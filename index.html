@@ -293,12 +293,8 @@ body:has(.landing:not([hidden]))>header{max-width:1200px;margin:auto;padding:18p
 .landing-feature .feature-kicker{font-size:13px;font-weight:650;color:var(--accent)}
 .feature-reverse>div:first-child{grid-column:2;grid-row:1}
 .feature-reverse>div:nth-child(2){grid-column:1;grid-row:1}
-.feature-dialogue,.feature-memory,.feature-comparison{padding:20px;border:1px solid var(--line);border-radius:24px;background:#f5f5f5;min-width:0}
+.feature-dialogue,.feature-comparison{padding:20px;border:1px solid var(--line);border-radius:24px;background:#f5f5f5;min-width:0}
 .feature-dialogue .bubble{margin:10px 0}.feature-dialogue .mine{margin-left:18%}
-.feature-memory{position:relative;min-height:195px;display:grid;justify-items:center;align-content:center;gap:0;background:radial-gradient(ellipse,#e7e7e7,#f8f8f8)}
-.feature-orbit{width:58%;height:46px;border:1px solid #959595;border-radius:50%;margin:-5px 0}
-.feature-memory i{position:absolute;left:40%;top:35%;width:11px;height:11px;background:#6c6c6c;border-radius:50%;box-shadow:0 0 10px #8f8f8f}
-.feature-memory i:nth-of-type(2){left:63%;top:51%;background:#9a9a9a}.feature-memory i:nth-of-type(3){left:50%;top:69%}
 .feature-comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feature-comparison>div{background:white;border-radius:11px;padding:13px}.feature-comparison>div:last-child{background:#e7e7e7}
 .landing-close{text-align:center;padding:72px 16px 24px}
 .landing-close p{color:var(--sub);max-width:440px;margin:0 auto 24px;font-size:16px}
@@ -371,8 +367,7 @@ body:has(.landing:not([hidden]))::before{
 }
 .landing .landing-hero{position:relative;background:transparent;border-radius:0;min-height:clamp(460px,64vh,650px);padding:36px 54px}
 .landing #homeOrb{width:min(100%,480px);margin:0 auto;background:transparent;filter:drop-shadow(0 0 15px #dddddd68)}
-.landing .feature-dialogue,.landing .feature-memory,.landing .feature-comparison{border:0;border-radius:0;background:transparent;padding-inline:0}
-.landing .feature-memory{background:radial-gradient(ellipse,#e3e3e380,transparent 70%)}
+.landing .feature-dialogue,.landing .feature-comparison{border:0;border-radius:0;background:transparent;padding-inline:0}
 .landing .feature-comparison>div,.landing .feature-comparison>div:last-child{background:transparent;border-radius:0;border-left:2px solid var(--line);padding-left:14px}
 .landing .feature-comparison>div:last-child{border-color:#969696}
 @media(max-width:700px){
@@ -575,7 +570,6 @@ body:has(.landing:not([hidden]))::before{
 #homeLogin{color:var(--accent);border-color:var(--line)}
 .landing .feature-dialogue .bubble{background:#efefef;color:var(--ink)}
 .landing .feature-dialogue .bubble.mine{background:#ebebeb;color:var(--ink)}
-.landing .feature-memory{background:radial-gradient(ellipse,#eaeaea,transparent 72%)}
 .landing .feature-comparison>div:last-child{border-color:#a7a7a7}
 .desktop-rail button[aria-current],.desktop-rail button[aria-expanded=true]{background:#e9e9e9;color:var(--accent)}
 .chat .composer button[type=submit],.chat .composer button[title="Send"]{background:var(--accent);border-color:var(--accent);color:white}
@@ -611,7 +605,6 @@ body:has(.landing:not([hidden]))::before{
 }
 .landing .feature-dialogue .bubble,.chat .bubble,.work.chat-start .chat .bubble{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .landing .feature-dialogue .bubble.mine,.chat .bubble.mine,.work.chat-start .chat .bubble.mine{background:var(--action);border-color:var(--action);color:#ffffff}
-.landing .feature-memory{background:radial-gradient(ellipse,#ededed,transparent 72%)}
 .desktop-rail button[aria-current],.desktop-rail button[aria-expanded=true]{background:var(--mint);color:var(--accent)}
 .chat .onboard-glass,.chat .source-catalog,.chat .similarity-card,.page-card,.map-detail,#profilePreview{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .overview-tabs,.overview-entry,.overview-profile,.chat .source-catalog .source-tile,
@@ -1210,7 +1203,7 @@ button.authorization-source:hover{border-color:#949494;background:var(--soft)}
 :root{--twin-brand:#625abc;--paper:#fff;--nav:#fff;--surface:#fff;--soft:#f6f6f6;--mint:#f1f1f1;--ink:#232323;--sub:#595959;--muted:#606060;--line:#e3e3e3;--accent:#333;--action:#262626;--action-hover:#181818}
 #identity,.desktop-rail .rail-label{color:var(--twin-brand)}
 body:has(.landing:not([hidden]))::before{background:none}
-.landing .landing-hero,.landing .feature-memory,#homeOrb,
+.landing .landing-hero,#homeOrb,
 .twin-welcome .welcome-mark,#twinPresence canvas,
 #sea .memory-scene.memory-constellation{background:#fff}
 #homeOrb,.twin-welcome .welcome-mark,#twinPresence canvas{background:transparent;filter:none}
@@ -1443,6 +1436,87 @@ body:has(.landing:not([hidden]))::before{background:none}
  .constellation-workspace:not(.has-selection) .show-memory-labels .memory-hit:not(:is(:hover,:focus-visible)) .map-point-caption{display:none}
  .constellation-detail>p{font-size:13px}
 }
+.memory-showcase{
+ min-width:0;border:1px solid #e7e3ec;border-radius:19px;background:#fff;
+ box-shadow:0 18px 43px -31px #6b547f60;
+}
+.memory-showcase-head,.memory-showcase-nav{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;
+}
+.memory-showcase-head strong{font-size:13px;letter-spacing:-.015em}
+.memory-showcase-head small{display:block;margin-top:1px;font-size:11px;color:#6d6675}
+.memory-showcase-player{
+ display:grid;place-items:center;width:34px;min-height:34px;padding:0;
+ border:1px solid #e7e1ee;border-radius:50%;color:#5e4b77;background:#faf7fc;
+}
+.memory-showcase-player svg{width:14px;height:14px}
+.memory-showcase-player[aria-pressed=true] .memory-play-icon,
+.memory-showcase-player[aria-pressed=false] .memory-pause-icon{display:none}
+.memory-showcase-stage{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);border-block:1px solid #f1edf4;
+ transition:grid-template-columns 360ms cubic-bezier(.2,.65,.3,1);
+}
+.memory-showcase[data-focused=true] .memory-showcase-stage{grid-template-columns:minmax(0,1fr) minmax(0,.64fr)}
+.memory-showcase-scene{
+ position:relative;isolation:isolate;min-width:0;height:clamp(235px,22vw,310px);overflow:hidden;
+ cursor:grab;touch-action:pan-y;
+ background:radial-gradient(ellipse at 47% 52%,#eee9f7a6 0%,#f9f7fc 43%,#fff 82%);
+}
+.memory-showcase-scene[data-dragging]{cursor:grabbing}
+.memory-showcase-scene:focus-visible{outline:2px solid #a790bf;outline-offset:-2px}
+.memory-showcase-scene canvas,.memory-showcase-hits{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.memory-showcase-scene canvas{pointer-events:none;background:transparent;border-radius:0;aspect-ratio:auto}
+.memory-showcase-hits{pointer-events:none}
+.memory-showcase-node{
+ position:absolute;translate:-50% -50%;width:28px;min-height:28px;padding:0;
+ border:1px solid transparent;border-radius:50%;background:transparent;pointer-events:auto;
+}
+.memory-showcase-node:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#9d87b7;background:#c1a1e01b;outline:none}
+.memory-showcase-node .memory-showcase-caption{
+ position:absolute;display:none;top:100%;left:50%;translate:calc(-50% + var(--caption-shift,0px)) 1px;padding:1px 4px;
+ font-size:10px;font-weight:650;line-height:1.3;white-space:nowrap;color:#4e4262;background:#fffc;
+ border-radius:5px;pointer-events:none;
+}
+.memory-showcase-node:is(:hover,:focus-visible,[aria-pressed=true],[data-caption]) .memory-showcase-caption{display:block}
+.memory-showcase-root{
+ position:absolute;translate:-50% 17px;font-size:10px;font-weight:650;white-space:nowrap;
+ color:#4d4260;pointer-events:none;
+}
+.memory-showcase-cue{
+ position:absolute;bottom:8px;left:10px;color:#6e617a;font-size:10px;pointer-events:none;
+}
+.memory-showcase-reader{
+ min-width:0;min-height:0;height:clamp(235px,22vw,310px);overflow:auto;
+ padding:14px 11px;border:0;border-left:1px solid #ece6f1;background:#fffc;
+}
+.memory-showcase-reader small{font-size:10px;color:#78638b}
+.memory-showcase-reader h3{margin:4px 0 6px;color:#30273a;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.landing .memory-showcase-reader p{margin:0;font-size:11px;line-height:1.44;color:#51465e}
+.landing .memory-showcase-reader .memory-showcase-quote{
+ padding:5px 0 5px 7px;border-inline-start:2px solid #d8c9e9;color:#453751;
+}
+.memory-showcase-links{display:grid;gap:3px;margin:9px 0 0;padding:0;list-style:none}
+.memory-showcase-links button{
+ width:100%;min-height:28px;padding:3px 6px;text-align:left;font-size:10px;line-height:1.3;
+ border:1px solid #ece5f1;border-radius:7px;background:#fff;color:#544465;
+}
+.memory-showcase-links button:hover{background:#f7f2fb;border-color:#d6c8e4}
+.memory-showcase-nav{justify-content:center;padding:7px 8px}
+.memory-showcase-nav button{
+ flex:1;min-height:31px;padding:4px 5px;font-size:11px;white-space:nowrap;
+ border-color:transparent;border-radius:7px;background:#fff;color:#625b6d;
+}
+.memory-showcase-nav button:is(:hover,[aria-pressed=true]){background:#f2edf8;color:#574475}
+@media(max-width:700px){
+ .memory-showcase-scene,.memory-showcase-reader{height:240px}
+ .memory-showcase[data-focused=true] .memory-showcase-stage{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}
+}
+@media(max-width:370px){
+ .memory-showcase-nav button{font-size:10px;padding-inline:2px}
+ .memory-showcase-reader{padding-inline:7px}
+ .memory-showcase-node[data-caption]:not([aria-pressed=true]) .memory-showcase-caption{display:none}
+}
+@media(prefers-reduced-motion:reduce){.memory-showcase-stage{transition:none}}
 </style>
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
@@ -1471,7 +1545,27 @@ body:has(.landing:not([hidden]))::before{background:none}
  </section>
  <section class="landing-feature feature-reverse">
   <div><h2>See what shaped a reply.</h2><p>Follow a reply back to the words it came from, the impression you confirmed and the correction you made. Nothing reaches a visitor until you allow it.</p></div>
-  <div class="feature-memory" aria-hidden="true"><div class="feature-orbit"></div><div class="feature-orbit"></div><div class="feature-orbit"></div><i></i><i></i><i></i></div>
+  <div class="memory-showcase" id="memoryShowcase" role="region" aria-label="Interactive 3D memory preview">
+   <div class="memory-showcase-head">
+    <div><strong>Memory map</strong><small>Sample memories</small></div>
+    <button class="memory-showcase-player" type="button" aria-label="Pause memory preview" aria-pressed="true">
+     <svg class="memory-pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9m5-9v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+     <svg class="memory-play-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z" fill="currentColor"/></svg>
+    </button>
+   </div>
+   <div class="memory-showcase-stage">
+    <div class="memory-showcase-scene" tabindex="0" role="group" aria-label="3D memory map. Drag or use arrow keys to rotate.">
+     <canvas aria-hidden="true"></canvas><div class="memory-showcase-hits"></div>
+     <span class="memory-showcase-cue" aria-hidden="true">Drag to rotate</span>
+    </div>
+    <aside class="memory-showcase-reader" aria-label="Selected sample memory" hidden></aside>
+   </div>
+   <div class="memory-showcase-nav" role="group" aria-label="Memory preview steps">
+    <button type="button" aria-pressed="true">Overview</button>
+    <button type="button" aria-pressed="false">Trace a reply</button>
+    <button type="button" aria-pressed="false">Read the source</button>
+   </div>
+  </div>
  </section>
  <section class="landing-feature">
   <div><h2>What would it be like to meet your Twin?</h2><p>Preview what someone else would hear when they ask your Twin a question. Its judgment is still being tested; you decide, answer by answer, which replies they can hear — and can take any of them back.</p></div>
@@ -4020,6 +4114,253 @@ function initMemoryScene(canvas){
   }
  };
 }
+function initHomeMemoryShowcase(){
+ const showcase=$("memoryShowcase");
+ const scene=showcase.querySelector(".memory-showcase-scene");
+ const hits=showcase.querySelector(".memory-showcase-hits");
+ const reader=showcase.querySelector(".memory-showcase-reader");
+ const player=showcase.querySelector(".memory-showcase-player");
+ const steps=[...showcase.querySelectorAll(".memory-showcase-nav button")];
+ let canvas=scene.querySelector("canvas");
+ const renderer=initMemoryScene(canvas);
+ let fallback=null;
+ if(!renderer){
+  const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
+  fallback=canvas.getContext("2d");
+  canvas.dataset.renderer="canvas";
+ }
+
+ const samples=[
+  ["My Twin","Memory",[0,0,0],"#9583cb","A collection of sample moments and how they shaped a reply."],
+  ["Draft reply","Response",[.87,.22,.47],"#9473c6","Want me to help shape it, or do you just want someone to read it?"],
+  ["Your correction","Correction",[1.38,.91,-.27],"#c988b0","First I ask whether they want ideas or just someone to listen."],
+  ["Original message","Source",[2.02,.00,.32],"#7eabc3","When a friend sent me an unfinished draft, they were mostly nervous about sharing it. I asked what kind of feedback they wanted before I offered edits."],
+  ["First impression","Interpretation",[1.36,-.78,-.30],"#a9a0c8","I jump in with suggestions when a friend shares unfinished work."],
+  ["Project notes","Source",[-.97,.54,-.55],"#98b3cc","The team tested the new layout with people who had never used it."],
+  ["User feedback","Experience",[-1.60,.91,.36],"#b1a0cb","The pauses in the first run told me where the instructions were unclear."],
+  ["Test decision","Decision",[-1.78,.09,-.44],"#b8a4cb","I wanted to observe a real attempt before changing the layout."],
+  ["Partner handoff","Decision",[.08,-.93,.51],"#c3a181","I sent the stable draft because a partner had already booked time to review it."],
+  ["Review window","Source",[.31,-1.31,-.42],"#a2b8cb","The partner set aside Tuesday afternoon for the first review."],
+  ["Internal review","Note",[-.79,-1.16,-.13],"#a69ac5","I kept a separate internal draft for changes the partner did not need to see."],
+  ["A recurring habit","Memory",[.01,.86,-.72],"#cab0ca","I like to ask what someone needs before deciding how to help."],
+  ["A question to ask","Memory",[-.35,1.26,.23],"#9fb5c9","Would you like a suggestion, or would it be more helpful if I just listened?"],
+  ["An earlier attempt","Response",[.55,1.27,.58],"#b29cc8","I began listing edits before I checked what my friend wanted."],
+  ["What they asked for","Source",[1.54,.75,.79],"#9cbbb9","My friend wanted to know whether the draft made sense to a reader."],
+  ["Before the correction","Response",[1.95,-.65,-.62],"#b6a7ca","I’d start by pointing out where the draft could be clearer."],
+  ["Ask before advising","Correction",[.91,.62,.82],"#c7a2be","Before offering advice, ask whether it would be helpful."],
+  ["Prototype draft","Source",[-2.04,.35,.24],"#9db3ca","The first draft included the sign-up form and a short set of instructions."],
+  ["Sign-up trouble","Note",[-1.47,-.43,.83],"#b3a5cd","Readers paused at the step where we asked them to confirm access."],
+  ["Partner feedback","Source",[-.72,-1.37,-.69],"#c3a891","The partner asked for a simpler explanation of what would be shared."],
+  ["Version to share","Decision",[.91,-1.16,.45],"#ceac8f","I shared the stable version and kept the experimental changes for the team."],
+  ["Writing notes","Source",[-.66,1.28,-.65],"#a5bfd0","I often explain the outcome first, then give the context someone needs."],
+  ["Private review note","Note",[-1.57,-.93,-.52],"#a999bd","The rest of the draft still needed an internal review."]
+ ];
+ const route=new Set([0,1,2,3,4,14,15,16]);
+ const links=[[0,1],[1,2],[2,3],[1,4],[0,5],[5,6],[5,7],[6,7],[0,8],[8,9],[8,10],[0,11],[11,12],[11,13],[11,2],
+  [3,14],[4,15],[2,16],[5,17],[7,18],[9,19],[8,20],[11,21],[10,22]];
+ const rootLabel=node("span","My Twin","memory-showcase-root");rootLabel.setAttribute("aria-hidden","true");hits.append(rootLabel);
+ const controls=samples.slice(1).map(([title,kind],index)=>{
+  const marker=button("",()=>choose(index===2?2:1,index+1));
+  marker.className="memory-showcase-node";
+  marker.setAttribute("aria-label",title+" · "+kind);
+  marker.append(node("span",title,"memory-showcase-caption"));
+  hits.append(marker);
+  return marker;
+ });
+ const orbit=[];
+ for(let part=0;part<64;part++){
+  const a=part*Math.PI/32,b=(part+1)*Math.PI/32;
+  orbit.push(Math.cos(a)*.38,Math.sin(a)*.135,Math.sin(a)*.28,
+   Math.cos(b)*.38,Math.sin(b)*.135,Math.sin(b)*.28);
+ }
+ const initial={yaw:.32,pitch:.23,distance:6.2,targetX:0,targetY:0,targetZ:0};
+ const camera={...initial,spread:3.8};
+ const target={...initial};
+ let selected=null,stage=-1,visible=false,frame=0,last=0,elapsed=0,drag=null,playing=false;
+ const cues=[0,4100,8350];
+ const end=12600;
+ function setPlaying(active){
+  playing=active;
+  player.setAttribute("aria-pressed",String(active));
+  player.setAttribute("aria-label",active?"Pause memory preview":reducedOrbMotion.matches?"Next memory preview step":"Play memory preview");
+  schedule();
+ }
+ function showStage(next,index=null){
+  stage=next;
+  selected=index??[null,1,3][next];
+  showcase.dataset.stage=["overview","trace","source"][next];
+  showcase.dataset.focused=String(selected!==null);
+  steps.forEach((step,i)=>step.setAttribute("aria-pressed",String(i===next)));
+  reader.hidden=selected===null;
+  const insideReader=reader.contains(document.activeElement);
+  reader.replaceChildren();
+  if(selected===null){
+   Object.assign(target,initial);
+  }else{
+   const [title,kind,xyz,,text]=samples[selected];
+   const heading=node("h3",title);heading.tabIndex=-1;
+   reader.append(node("small",kind),heading,node("p",text,"memory-showcase-quote"));
+   const neighbors=route.has(selected)?[1,2,3,4].filter(i=>i!==selected):
+    links.flatMap(([from,to])=>from===selected?[to]:to===selected?[from]:[]).filter(Boolean);
+   if(neighbors.length){
+    const trail=node("ul","","memory-showcase-links");
+    for(const neighbor of neighbors){
+     const item=node("li");
+     item.append(button(samples[neighbor][0],()=>choose(neighbor===3?2:1,neighbor)));
+     trail.append(item);
+    }
+    reader.append(trail);
+   }
+   if(insideReader)heading.focus({preventScroll:true});
+   Object.assign(target,{
+    yaw:next===2?-.38:-.23,pitch:.16,distance:5.45,
+    targetX:route.has(selected)?xyz[0]*.48:xyz[0]*.55,targetY:xyz[1]*.42,targetZ:xyz[2]*.37
+   });
+  }
+  controls.forEach((control,i)=>{
+   const key=i+1;
+   control.setAttribute("aria-pressed",String(key===selected));
+   control.toggleAttribute("data-caption",selected===null?[1,3].includes(key):route.has(selected)&&key!==selected&&[1,2].includes(key));
+  });
+  schedule();
+ }
+ function choose(next,index){
+  setPlaying(false);
+  elapsed=cues[next];
+  showStage(next,index);
+ }
+ player.addEventListener("click",()=>{
+  if(playing){setPlaying(false);return;}
+  if(reducedOrbMotion.matches){
+   choose((stage+1)%steps.length);
+   return;
+  }
+  if(elapsed>=end){elapsed=0;showStage(0);}
+  setPlaying(true);
+ });
+ steps.forEach((step,index)=>step.addEventListener("click",()=>choose(index)));
+
+ function schedule(){
+  if(!frame&&!document.hidden)frame=requestAnimationFrame(draw);
+ }
+ function draw(now){
+  frame=0;
+  const width=scene.clientWidth,height=scene.clientHeight;
+  if(!width||!height)return;
+  const reduced=reducedOrbMotion.matches;
+  const delta=last?Math.min(50,now-last):16;
+  last=now;
+  if(visible&&playing&&!reduced){
+   elapsed+=delta;
+   const next=elapsed>=cues[2]?2:elapsed>=cues[1]?1:0;
+   if(next!==stage)showStage(next);
+   if(elapsed>=end)setPlaying(false);
+  }
+  const ratio=Math.min(devicePixelRatio||1,2),aspect=width/height;
+  if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
+   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  }
+  const ease=reduced?1:1-Math.exp(-delta/155);
+  let unsettled=false;
+  for(const key of Object.keys(target)){
+   const drift=key==="yaw"&&playing&&!stage?Math.sin(elapsed/1950)*.30:0;
+   const offset=target[key]+drift-camera[key];
+   camera[key]+=offset*ease;
+   unsettled||=Math.abs(offset)>.004;
+  }
+  const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),cp=Math.cos(camera.pitch),sp=Math.sin(camera.pitch);
+  function view([x,y,z]){
+   x-=camera.targetX;y-=camera.targetY;z-=camera.targetZ;
+   const depth=x*sy+z*cy;
+   return [(x*cy-z*sy)/aspect,y*cp-depth*sp,y*sp+depth*cp];
+  }
+  const emphasis=selected===null?null:route.has(selected)?route:new Set([0,selected,...links.flatMap(([a,b])=>a===selected?[b]:b===selected?[a]:[])]);
+  let spread=Math.min(4.7,aspect*4.7);
+  const projected=samples.map(sample=>view(sample[2]));
+  projected.forEach(([x,y,depth],i)=>{
+   if(emphasis&&!emphasis.has(i))return;
+   const distance=camera.distance-depth;
+   spread=Math.min(spread,.83*distance/Math.max(.001,Math.abs(x)),.75*distance/Math.max(.001,Math.abs(y)));
+  });
+  camera.spread=spread;
+  function locate([x,y,depth]){
+   const zoom=spread/(camera.distance-depth);
+   return [(.5+x*zoom/2)*width,(.5-y*zoom/2)*height,depth];
+  }
+  const positions=projected.map(locate);
+  const activeLink=(a,b)=>emphasis?.has(a)&&emphasis?.has(b);
+  if(renderer){
+   renderer.begin(camera,aspect);
+   const base=[],strong=[];
+   for(const [a,b] of links)(activeLink(a,b)?strong:base).push(...samples[a][2],...samples[b][2]);
+   renderer.draw(base,"#a496b8",emphasis?.27:.52);
+   renderer.draw(strong,"#9772b6",.88);
+   renderer.draw(orbit,"#b49bc9",.54);
+   if(playing&&stage>0){
+    const progress=(elapsed%1250)/1250;
+    const from=samples[stage===1?0:2][2],to=samples[stage===1?1:3][2];
+    const pulse=from.map((value,i)=>value+(to[i]-value)*progress);
+    renderer.draw(pulse,"#b08fce",.78,"points",20*ratio,3);
+    renderer.draw(pulse,"#a078c7",.87,"points",6*ratio,2);
+   }
+   samples.forEach(([, ,xyz,color],i)=>{
+    const primary=i===0||i===selected,active=!emphasis||emphasis.has(i);
+    const detail=i>=14;
+    renderer.draw(xyz,color,active?.55:.13,"points",(primary?59:detail?21:33)*ratio,3);
+    renderer.draw(xyz,color,active?1:.36,"points",(i===0?29:primary?22:detail?8:13)*ratio,2);
+   });
+  }else if(fallback){
+   fallback.setTransform(ratio,0,0,ratio,0,0);
+   fallback.clearRect(0,0,width,height);
+   for(const [a,b] of links){
+    fallback.strokeStyle=activeLink(a,b)?"#9872bb":emphasis?"#cdbfda55":"#a496b87a";
+    fallback.beginPath();fallback.moveTo(...positions[a].slice(0,2));fallback.lineTo(...positions[b].slice(0,2));fallback.stroke();
+   }
+   samples.forEach(([, , ,color],i)=>{
+    const [x,y,depth]=positions[i],size=(i===0?14:i===selected?10:6)*6/(camera.distance-depth);
+    const paint=fallback.createRadialGradient(x-size/3,y-size/3,0,x,y,size);
+    paint.addColorStop(0,"#fff");paint.addColorStop(1,color);
+    fallback.fillStyle=paint;fallback.beginPath();fallback.arc(x,y,size,0,Math.PI*2);fallback.fill();
+   });
+  }
+  [rootLabel,...controls].forEach((element,i)=>{
+   const [x,y,depth]=positions[i];
+   element.style.left=x+"px";element.style.top=y+"px";
+   element.style.zIndex=String(Math.round(depth*50)+100);
+   if(i){
+    element.style.setProperty("--caption-shift",Math.max(51-x,Math.min(0,width-x-51))+"px");
+    element.hidden=x<12||x>width-12||y<12||y>height-15;
+   }
+  });
+  if((visible&&playing)||unsettled)schedule();
+ }
+ scene.addEventListener("pointerdown",event=>{
+  if(event.button!==0||event.target.closest("button"))return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+  scene.setPointerCapture(event.pointerId);scene.dataset.dragging="";
+  setPlaying(false);
+ });
+ scene.addEventListener("pointermove",event=>{
+  if(drag?.id!==event.pointerId)return;
+  target.yaw+=(event.clientX-drag.x)*.013;
+  target.pitch=Math.max(-.8,Math.min(1,target.pitch+(event.clientY-drag.y)*.009));
+  drag.x=event.clientX;drag.y=event.clientY;schedule();
+ });
+ scene.addEventListener("lostpointercapture",()=>{drag=null;delete scene.dataset.dragging;});
+ scene.addEventListener("keydown",event=>{
+  if(event.target!==scene||!event.key.startsWith("Arrow"))return;
+  event.preventDefault();setPlaying(false);
+  if(event.key==="ArrowLeft"||event.key==="ArrowRight")target.yaw+=event.key==="ArrowLeft"?-.20:.20;
+  if(event.key==="ArrowUp"||event.key==="ArrowDown")target.pitch=Math.max(-.8,Math.min(1,target.pitch+(event.key==="ArrowUp"?-.15:.15)));
+  schedule();
+ });
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=0;schedule();},{threshold:.27}).observe(showcase);
+ new ResizeObserver(schedule).observe(scene);
+ document.addEventListener("visibilitychange",()=>{last=0;schedule();});
+ reducedOrbMotion.addEventListener("change",()=>setPlaying(false));
+ showStage(0);
+ setPlaying(!reducedOrbMotion.matches);
+}
 function renderMemoryMap(body,entries,detail,mapOptions){
  const formation=memoryView==="formation";
  const layers=formation?[["What you shared","#666666"],["Twin’s interpretation","#555555"],["Your review","#444444"],["Sharing status","#777777"]]:memoryLayers;
@@ -5157,5 +5498,6 @@ $("scopeCancel").onclick=()=>$("sourceScope").close();
 $("scopeContinue").onclick=()=>{$("sourceScope").close();state.startWithSource=true;enterSignIn();};
 $("homeEnd").onclick=$("homeStart").onclick;
 $("homeLogin").onclick=enterSignIn;
+initHomeMemoryShowcase();
 showHome();
 </script></html>
