@@ -162,7 +162,14 @@
 
 @media (max-width: 600px) {
   .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
-    --chat-orb: clamp(92px, 15dvh, 110px);
+    --chat-orb: clamp(86px, 14dvh, 98px);
+    justify-content: flex-start;
+  }
+
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #stream {
+    flex: none;
+    overflow: visible;
+    padding-block: 7px 0;
   }
 
   .work .chat #chatForm[data-search-mode],
@@ -179,16 +186,5 @@
     gap: 7px;
     padding-block: 4px;
     font-size: 13px;
-  }
-}
-
-@media (max-width: 600px) and (max-height: 700px) {
-  .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
-    justify-content: flex-start;
-  }
-
-  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #stream {
-    flex: none;
-    overflow: visible;
   }
 }
