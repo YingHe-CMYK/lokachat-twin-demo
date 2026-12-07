@@ -1,7 +1,7 @@
 /* Private, session-local People Finder for the static Twin demo. */
 (() => {
   const examplePurpose = 'I need someone who has onboarded enterprise customers to review our first-run flow.';
-  const departments = ['Product', 'Engineering', 'Design', 'Growth', 'Operations', 'People'];
+  const departments = ['Product', 'Engineering', 'Design', 'Growth', 'Operations', 'People', 'Investment', 'Partnerships', 'User research'];
   const priorities = [
     { id: 'direct', title: 'Reach someone directly', detail: 'Start with someone I already know.' },
     { id: 'experience', title: 'Find the closest experience', detail: 'Take an extra introduction if the person has done this before.' },
@@ -20,10 +20,17 @@
     ['Casey Nguyen', 'Operations lead', 'Operations', 'Set up vendor procurement and organized customer support handoffs.', 'Jordan Lee', 'LinkedIn'],
     ['Jules Carter', 'Program manager', 'Operations', 'Coordinated events, partner launches, and community programs.', '', 'X'],
     ['Taylor Reed', 'Talent lead', 'People', 'Hired early engineers and designed technical interviews.', 'Alex Kim', 'LinkedIn'],
-    ['Dakota Morgan', 'People partner', 'People', 'Built employee onboarding and managed recruiting operations.', '', 'X']
+    ['Dakota Morgan', 'People partner', 'People', 'Built employee onboarding and managed recruiting operations.', '', 'X'],
+    ['Robin Patel', 'Early-stage investor', 'Investment', 'Backs seed-stage software and AI teams and reviews first fundraising rounds.', 'Jordan Lee', 'LinkedIn'],
+    ['Jamie Park', 'Studio project lead', 'Partnerships', 'Runs new product pilots and looks for partner teams to build them with.', '', 'LinkedIn'],
+    ['Riley Chen', 'Independent product builder', 'Partnerships', 'Partners with founders on product strategy and early launches.', 'Alex Kim', 'X'],
+    ['Drew Reyes', 'Small studio owner', 'User research', 'Takes part in early product trials and gives feedback on team workflows.', '', 'X']
   ].map(([name, role, team, evidence, via, platform]) => ({ name, role, team, evidence, via, platform }));
   const stopWords = new Set('i a an is can do who the to for of my we on our me with has have need want someone find help could should person people from and or will first run how what their this that about into through'.split(' '));
   const teamPatterns = [
+    ['User research', /\b(?:find users|beta users|research participants)\b|找用户|试用用户/i],
+    ['Investment', /\b(?:investors?|fundrais\w*|venture capital)\b|投资人|募资/i],
+    ['Partnerships', /\b(?:potential partner|project team|co-founder|partnerships?)\b|项目方|合伙人|合作伙伴/i],
     ['Engineering', /\b(engineer(?:ing)?|developer|technical|infrastructure|devops|backend|frontend|api)\b|工程|研发|技术|开发|前端|后端/i],
     ['Design', /\b(design(?:er)?|ux|ui|usability|creative)\b|设计|体验/i],
     ['Growth', /\b(growth|market(?:ing|er)|sales|acquisition|distribution|referral|gtm)\b|增长|市场|销售|分发/i],
@@ -626,9 +633,9 @@
       if (/^(?:帮我找|我想找|我需要找|找一个|找个人)/.test(request)) {
         return !/^(?:帮我找|我想找|我需要找)(?:一下|一个|个|到)*(?:文件|文档|资料|原因|答案)/.test(request);
       }
-      const ask = request.match(/^(?:(?:(?:can you|could you|please|help me) )?find (?:me )?|(?:i(?:’|'| a)m looking for|looking for|i need) (?:to find |to meet )?)(.*)$/i);
+      const ask = request.split(/\r?\n/, 1)[0].match(/^(?:(?:(?:can you|could you|please|help me) )?find (?:me )?|(?:i(?:’|'| a)m looking for|looking for|i need) (?:to find |to meet )?)(.*)$/i);
       if (!ask) return /^who (?:can|could) (?:introduce|connect)\b/i.test(request);
-      return /^(?:people|someone|anyone|contacts?|(?:a|an|the) (?:[\w-]+ ){0,4}(?:person|contact|founder|investor|operator|advisor|designer|engineer|recruiter|partner|manager|developer|director|officer|specialist|expert|researcher|lead|head|ceo|cto|cfo|vp|consultant))\b/i.test(ask[1]);
+      return /^(?:people|someone|anyone|contacts?|investors|users|customers|project teams|partners|(?:a|an|the) (?:[\w-]+ ){0,4}(?:person|contact|founder|investor|operator|advisor|designer|engineer|recruiter|partner|manager|developer|director|officer|specialist|expert|researcher|lead|head|ceo|cto|cfo|vp|consultant|team|user|customer))\b/i.test(ask[1]);
     }
   });
 })();
