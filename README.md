@@ -1,6 +1,6 @@
 # LokaChat Twin Demo
 
-A browser-based demo for creating a personal Twin. Try the interactive particle home page, in-chat source authorization, first-impression corrections, and the 3D memory map.
+A browser-based demo for creating a personal Twin. Its in-chat Find people plugin takes a purpose, department, selected social profiles and a priority, then shows a shortlist, introduction paths and editable outreach drafts. The original source Task and 3D memory map are still available.
 
 ## Run locally
 
@@ -11,3 +11,5 @@ python3 -m http.server 8000
 ```
 
 Open [localhost:8000](http://localhost:8000/). Sign-in uses the demo flow. The folder connector reads notes you approve in the browser session. Online services require their own configuration.
+
+LinkedIn and X use explicitly added profile details or a fictional example network. Profile details and searches stay in the current tab. Ranking is local, live OAuth is unavailable, and drafts are never sent by the demo.
