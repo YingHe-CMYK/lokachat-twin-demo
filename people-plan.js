@@ -14,16 +14,15 @@
     return control;
   }
 
-  function mount(root, { criteria = [], entity, onChange, onSearch }) {
+  function mount(root, { criteria = [], entity, onChange, onEditCriterion, onSearch }) {
     const company = entity === 'company';
     const entries = criteria.map(({ id, text, required }) => ({ id, text, required }));
-    let nextId = entries.length + 1;
     const copy = () => entries.map(entry => ({ ...entry }));
 
     const plan = element('div', '', 'people-plan');
     const introduction = company
       ? 'I’ll check the Exchange catalog against your conditions and show what supports each match.'
-      : 'I’ll check the profiles available to Twin against your conditions and show what supports each match.';
+      : 'I’ll check the curated profiles against your conditions and show what supports each match.';
     plan.append(element('p', introduction, 'people-plan-intro'));
 
     const form = element('form', '', 'people-plan-card');
@@ -39,16 +38,16 @@
     error.hidden = true;
     const actions = element('div', '', 'people-plan-actions');
     const add = button('Add criterion', 'quiet', () => {
-      let id;
-      do { id = 'criterion-added-' + nextId++; } while (entries.some(entry => entry.id === id));
-      entries.push({ id, text: '', required: false });
+      const entry = { id: 'criterion-added-' + crypto.randomUUID(), text: '', required: false };
+      entries.push(entry);
       change();
       drawRows();
-      rows.lastElementChild.querySelector('textarea').focus();
+      onEditCriterion({ ...entry }, entries.length - 1);
     });
     const submit = button(company ? 'Search companies' : 'Search people', 'primary');
     submit.type = 'submit';
-    actions.append(add, submit);
+    if (onEditCriterion) actions.append(add);
+    actions.append(submit);
     form.append(header, rows, error, actions);
     plan.append(form);
     root.append(plan);
@@ -64,16 +63,15 @@
       entries.forEach((entry, index) => {
         const number = index + 1;
         const row = element('div', '', 'people-plan-row');
-        const field = element('textarea');
-        field.rows = 2;
-        field.maxLength = 320;
-        field.value = entry.text;
-        field.placeholder = 'Describe a requirement or preference';
-        field.setAttribute('aria-label', 'Criterion ' + number);
-        field.addEventListener('input', () => {
-          entry.text = field.value;
-          change();
-        });
+        const caption = entry.text.trim() || 'Describe a requirement or preference';
+        const field = onEditCriterion ? button('', 'people-plan-criterion', () => onEditCriterion({ ...entry }, index))
+          : element('span', '', 'people-plan-criterion');
+        field.append(element('span', caption));
+        if (onEditCriterion) {
+          field.setAttribute('aria-label', 'Edit criterion ' + number);
+          field.setAttribute('aria-description', caption);
+          field.append(element('small', 'Edit', 'people-plan-edit-label'));
+        }
 
         const priority = element('select', '', 'people-plan-priority');
         priority.setAttribute('aria-label', 'Priority for criterion ' + number);
@@ -93,7 +91,7 @@
           change();
           drawRows();
           const remaining = rows.children[Math.min(index, entries.length - 1)];
-          (remaining?.querySelector('textarea') || add).focus();
+          (remaining?.querySelector('button.people-plan-criterion, select') || (onEditCriterion ? add : submit)).focus();
         });
         remove.setAttribute('aria-label', 'Remove criterion ' + number);
         row.append(field, priority, remove);
@@ -108,9 +106,9 @@
       if (!confirmed.length || firstBlank !== -1) {
         error.textContent = confirmed.length ? 'Complete or remove the empty criterion.' : 'Add at least one criterion to search.';
         error.hidden = false;
-        const empty = rows.children[firstBlank]?.querySelector('textarea');
+        const empty = rows.children[firstBlank]?.querySelector('button.people-plan-criterion');
         empty?.setAttribute('aria-invalid', 'true');
-        (empty || add).focus();
+        (empty || (onEditCriterion ? add : submit)).focus();
         return;
       }
       onSearch(confirmed);

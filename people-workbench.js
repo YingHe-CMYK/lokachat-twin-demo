@@ -797,7 +797,7 @@
   function newDraft(thread, original, automatic = false) {
     const purpose = thread.purposes.at(-1);
     return {
-      text: draftText(thread, purpose, original, automatic), purpose, replyToId: original?.id ?? null, automatic,
+      text: draftText(thread, purpose, original, automatic), purpose, replyToId: original?.id ?? null, automatic, channelSelected: false,
       to: !original && !thread.records.length && thread.introVia ? thread.introVia : thread.name,
       channel: original ? platformName(original.channel) || original.channel || 'Message'
         : channelsFor(thread)[0]?.[0] || thread.platform || 'Message'
@@ -827,7 +827,7 @@
     if (selected != null && (!original || original.kind === 'closed' || original.reviewDeferred
         || !canReplyTo(thread, original) || (original.kind === 'owner' && reply === undefined))) return null;
     const replyToId = original?.id ?? null;
-    const previous = [thread.draft, ...(thread.draftStash || [])].find(draft => draft && (draft.replyToId ?? null) === replyToId);
+    const previous = draftForReply(thread, replyToId);
     const draft = previous || newDraft(thread, original);
     if (original?.kind === 'owner' && draft.automatic) {
       if (!draft.userEdited) draft.text = '';
@@ -841,6 +841,132 @@
     bench.view.focusComposer = key;
     bench.save();
     return draft;
+  }
+
+  function draftForReply(thread, replyToId) {
+    return [thread.draft, ...(thread.draftStash || [])]
+      .find(draft => draft && (draft.replyToId ?? null) === (replyToId ?? null));
+  }
+
+  function activeOutreachDraft(thread, replyToId) {
+    if (!thread || thread.archived || declined(thread)) return null;
+    const draft = draftForReply(thread, replyToId);
+    if (!draft || draft.deferred) return null;
+    const original = replyForDraft(thread, draft);
+    if (draft.replyToId != null && (!original || original.reviewDeferred || original.kind === 'closed'
+        || !canReplyTo(thread, original) || (draft.automatic && (original.handled || original.kind === 'owner')))) return null;
+    return draft;
+  }
+
+  function draftDelivery(thread, draft) {
+    const original = replyForDraft(thread, draft);
+    const to = draft.to || thread.name;
+    const platform = original?.channel || draft.channel || thread.platform || 'Message';
+    const channel = platformName(platform) || platform;
+    const destination = channel === 'Email' && to === thread.name && !thread.sample && !original?.simulated
+      ? channelDetails(thread, 'Email')?.label || '' : '';
+    const delivery = destination ? 'email' : thread.sample ? 'sample' : 'draft';
+    const availableChannels = !original && to === thread.name ? channelsFor(thread).map(([name]) => name) : [];
+    const text = draft.text || '';
+    let emailUrl = '';
+    if (destination && text.trim()) {
+      const subject = original || thread.records.length ? 'Following up' : 'Quick introduction';
+      const query = new URLSearchParams({ subject, body: text.trim() }).toString().replace(/\+/g, '%20');
+      emailUrl = emailLink(destination) + '?' + query;
+    }
+    return {
+      key: thread.key, replyToId: draft.replyToId ?? null, text, channel, contact: thread.name,
+      to, destination, delivery, availableChannels, review: Boolean(draft.automatic && original), requiresOwner: original?.kind === 'owner',
+      original: original?.text || '', emailOpened: Boolean(emailUrl && draft.emailOpened === emailUrl), emailUrl
+    };
+  }
+
+  function getOutreachDraft(bench, key, replyToId) {
+    const thread = bench.get(key);
+    if (!thread || thread.archived || declined(thread)) return null;
+    const original = replyToId === undefined ? pending(thread) : replyForDraft(thread, { replyToId });
+    if (replyToId != null && !original) return null;
+    if (original && original.kind !== 'owner') bench.reviewReply(thread, original, { resume: true });
+    const draft = prepareDraft(bench, key, original || null);
+    if (!draft) return null;
+    bench.view.focusComposer = null;
+    if (!original && !thread.sample && draft.channelSelected === false && draft.to === thread.name
+        && draft.channel !== 'Email' && channelDetails(thread, 'Email')) {
+      draft.channel = 'Email';
+      draft.emailOpened = false;
+      bench.save();
+    }
+    return draftDelivery(thread, draft);
+  }
+
+  function saveOutreachDraft(bench, key, replyToId, text) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    if (!draft || typeof text !== 'string') return null;
+    const edited = text.slice(0, 4000);
+    if (draft.text !== edited) {
+      draft.text = edited;
+      draft.userEdited = true;
+      draft.approved = false;
+      draft.emailOpened = false;
+    }
+    selectDraft(thread, draft);
+    bench.save();
+    return draftDelivery(thread, draft);
+  }
+
+  function setOutreachChannel(bench, key, replyToId, channel) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    if (!draft || !draftDelivery(thread, draft).availableChannels.includes(channel)) return null;
+    if (draft.channel !== channel) {
+      draft.channel = channel;
+      draft.approved = false;
+      draft.emailOpened = false;
+    }
+    draft.channelSelected = true;
+    bench.save();
+    return draftDelivery(thread, draft);
+  }
+
+  function openOutreachEmail(bench, key, replyToId) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    if (!draft) return '';
+    const { emailUrl } = draftDelivery(thread, draft);
+    if (!emailUrl) return '';
+    draft.emailOpened = emailUrl;
+    bench.save();
+    return emailUrl;
+  }
+
+  function recordOutreachSend(bench, key, replyToId) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    if (!draft) return null;
+    const context = draftDelivery(thread, draft);
+    const simulated = context.delivery === 'sample';
+    const text = context.text.trim();
+    if (!text || (!simulated && !context.emailOpened)) return null;
+    bench.log(thread, { id: crypto.randomUUID(), direction: 'sent', text, channel: context.channel, to: context.to,
+      replyToId: context.replyToId, simulated, at: Date.now() });
+    if (thread.draft === draft) thread.draft = null;
+    else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
+    bench.view.editor = false;
+    bench.save();
+    return { ...context, simulated };
+  }
+
+  function deferOutreachDraft(bench, key, replyToId) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    const original = draft?.automatic ? replyForDraft(thread, draft) : null;
+    if (!original) return false;
+    draft.deferred = true;
+    original.reviewDeferred = true;
+    bench.view.editor = false;
+    bench.markRead(original.id);
+    return true;
   }
 
   function composerFor(thread, bench, recent) {
@@ -871,12 +997,9 @@
     const title = review ? 'Reply awaiting confirmation' : handoff ? 'Your reply' : reply ? 'Reply draft' : 'Message';
     if (review) section.classList.add('workbench-review-composer');
     section.setAttribute('aria-label', title);
-    const to = draft.to || thread.name;
+    const { to, channel, destination, delivery } = draftDelivery(thread, draft);
     const available = to === thread.name ? channelsFor(thread) : [];
-    const channel = reply ? platformName(reply.channel) || reply.channel || 'Message'
-      : platformName(draft.channel) || draft.channel || available[0]?.[0] || thread.platform || 'Message';
-    const destination = channel === 'Email' && to === thread.name ? channelDetails(thread, 'Email')?.label : '';
-    const email = Boolean(destination && !thread.sample && !reply?.simulated);
+    const email = delivery === 'email';
     const context = el('div', '', 'workbench-draft-context');
     const destinationLabel = email ? channel + ' · ' + destination : channel;
     context.append(el('strong', title), el('span', handoff ? destinationLabel : 'To ' + to + ' · ' + destinationLabel));
@@ -890,22 +1013,15 @@
     section.append(input);
     const actions = el('div', '', 'people-actions workbench-message-actions');
     const save = button(review ? 'Not now' : 'Save draft', () => {
-      if (review) {
-        draft.deferred = true;
-        reply.reviewDeferred = true;
-        bench.markRead(reply.id);
-      }
+      if (review) deferOutreachDraft(bench, thread.key, draft.replyToId);
       bench.view.editor = false;
       bench.save();
       select(thread.key);
     }, !review && !email && !thread.sample);
     const notice = el('small', '', 'people-quiet workbench-draft-notice');
-    const subject = reply || thread.records.length ? 'Following up' : 'Quick introduction';
     const open = email ? el('a', 'Open email draft', 'people-button primary') : null;
-    const sent = email ? button('Mark email sent', () => {
-      if (draft.emailOpened === emailDraft()) recordOutgoing(false);
-    }) : null;
-    const preview = thread.sample ? button(reply ? 'Send sample reply' : 'Send sample message', () => recordOutgoing(true), true) : null;
+    const sent = email ? button('Mark email sent', recordOutgoing) : null;
+    const preview = delivery === 'sample' ? button(reply ? 'Send sample reply' : 'Send sample message', recordOutgoing, true) : null;
 
     function changeDraft() {
       selectDraft(thread, draft);
@@ -915,29 +1031,10 @@
       bench.save();
     }
 
-    function emailDraft() {
-      const text = draft.text?.trim();
-      if (!text) return '';
-      const query = new URLSearchParams({ subject, body: text }).toString().replace(/\+/g, '%20');
-      return emailLink(destination) + '?' + query;
-    }
-
-    function recordOutgoing(simulated) {
-      const text = draft.text?.trim();
-      if (!text || !currentDraft()) return;
-      bench.log(thread, { id: crypto.randomUUID(), direction: 'sent', text, channel, to,
-        replyToId: draft.replyToId, simulated, at: Date.now() });
-      if (thread.draft === draft) {
-        thread.draft = null;
-      } else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
-      bench.view.editor = false;
-      bench.save();
-      select(thread.key);
-    }
-
-    function currentDraft() {
-      if (thread.archived || declined(thread) || (reply && !canReplyTo(thread, reply))) return false;
-      return review ? !draft.deferred && bench.reviewReply(thread, reply) === draft : thread.draft === draft;
+    function recordOutgoing() {
+      if (activeOutreachDraft(thread, draft.replyToId) === draft && recordOutreachSend(bench, thread.key, draft.replyToId)) {
+        select(thread.key);
+      }
     }
 
     function syncActions() {
@@ -945,10 +1042,11 @@
       if (!review) save.disabled = empty;
       if (preview) preview.disabled = empty;
       if (!open) return;
+      const { emailUrl, emailOpened } = draftDelivery(thread, draft);
       if (empty) open.removeAttribute('href');
-      else open.href = emailDraft();
+      else open.href = emailUrl;
       open.setAttribute('aria-disabled', String(empty));
-      sent.hidden = empty || draft.emailOpened !== emailDraft();
+      sent.hidden = empty || !emailOpened;
     }
 
     input.oninput = () => {
@@ -963,7 +1061,7 @@
       if (!available.some(([id]) => id === channel)) choice.append(new Option(channel));
       for (const [id] of available) choice.append(new Option(id));
       choice.value = channel;
-      choice.onchange = () => { draft.channel = choice.value; changeDraft(); select(thread.key); };
+      choice.onchange = () => { draft.channel = choice.value; draft.channelSelected = true; changeDraft(); select(thread.key); };
       actions.append(choice);
     }
     if (!reply && thread.purposes.length > 1) {
@@ -981,10 +1079,8 @@
     actions.append(save);
     if (open) {
       open.onclick = event => {
-        const url = emailDraft();
-        if (!url || !currentDraft()) { event.preventDefault(); return; }
-        draft.emailOpened = url;
-        bench.save();
+        if (activeOutreachDraft(thread, draft.replyToId) !== draft
+            || !openOutreachEmail(bench, thread.key, draft.replyToId)) { event.preventDefault(); return; }
         syncActions();
       };
       actions.append(open, sent);
@@ -1183,10 +1279,88 @@
     draw();
   }
 
+  function mountOutreachSummary(root, bench, thread, select, options) {
+    const panel = el('section', '', 'people-body workbench-rail-summary');
+    panel.setAttribute('aria-label', 'Outreach summary');
+    const editing = Boolean(options.isEditingInTwin);
+    const identity = el('div', '', 'workbench-rail-identity');
+    identity.append(el('h3', thread.name));
+    const caption = [thread.role, thread.organization, thread.sample ? 'Sample contact' : ''].filter(Boolean).join(' · ');
+    if (caption) identity.append(el('p', caption));
+    const state = editing ? 'Draft open in My Twin' : thread.archived ? 'Archived' : status(thread);
+    identity.append(el('span', state, 'workbench-rail-status'));
+    panel.append(identity);
+
+    const incoming = thread.records.filter(record => record.direction === 'received'
+      && Boolean(record.simulated) === Boolean(thread.sample)).sort((a, b) => recordTime(a) - recordTime(b)).at(-1);
+    if (!editing && incoming) {
+      const evidence = el('section', '', 'workbench-rail-evidence');
+      const heading = el('div', '', 'workbench-rail-evidence-heading');
+      heading.append(el('h4', thread.sample ? 'Latest sample reply' : 'Latest reply'));
+      const detail = [platformName(incoming.channel) || incoming.channel,
+        Number.isFinite(incoming.at) && incoming.at > 0 ? dateLabel(incoming.at) : ''].filter(Boolean).join(' · ');
+      if (detail) heading.append(el('small', detail));
+      evidence.append(heading, el('blockquote', incoming.text, 'workbench-rail-preview'));
+      panel.append(evidence);
+    }
+
+    if (!editing && !thread.archived && !declined(thread) && options.onEditInTwin) {
+      const replying = incoming && !incoming.handled && incoming.kind !== 'closed' && canReplyTo(thread, incoming);
+      const replyToId = replying ? incoming.id : null;
+      const draft = draftForReply(thread, replyToId);
+      const preview = incoming && replying && incoming.kind === 'owner' && draft?.automatic ? ''
+        : draft?.text || (!thread.records.length ? newDraft(thread, null).text : '');
+      if (preview) {
+        const proposal = el('section', '', 'workbench-rail-evidence');
+        proposal.append(el('h4', 'Draft'), el('p', preview, 'workbench-rail-preview'));
+        panel.append(proposal);
+      }
+
+      const actions = el('div', '', 'workbench-rail-actions');
+      const label = replying ? (incoming.kind === 'owner' ? 'Reply yourself' : 'Review reply') : 'Review message';
+      actions.append(button(label, () => {
+        const context = getOutreachDraft(bench, thread.key, replyToId);
+        if (context) options.onEditInTwin(context);
+        else options.onFeedback?.('This draft is no longer available.');
+      }, true));
+      if (draft?.automatic && !draft.deferred && !incoming?.reviewDeferred && incoming?.kind !== 'owner') {
+        const defer = button('Not now', () => {
+          if (!deferOutreachDraft(bench, thread.key, replyToId)) return;
+          select(thread.key);
+          options.onFeedback?.('Reply deferred');
+        });
+        defer.classList.add('workbench-rail-link');
+        actions.append(defer);
+      }
+      panel.append(actions);
+    }
+
+    const links = el('div', '', 'workbench-rail-links');
+    if (options.onOpenHistory) {
+      const history = button('View history', () => options.onOpenHistory(thread.key));
+      history.classList.add('workbench-rail-link');
+      links.append(history);
+    }
+    const profile = !thread.sample && publicHttpsUrl(channelDetails(thread, thread.platform)?.url || thread.profile);
+    if (profile) {
+      const link = el('a', 'View profile', 'workbench-rail-link');
+      link.href = profile;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      links.append(link);
+    }
+    if (links.childElementCount) panel.append(links);
+    root.replaceChildren(panel);
+  }
+
   function mount(root, bench, key, select, classify, backToResults, options = {}) {
     const body = el('div', '', 'people-body outreach-workbench');
     const thread = bench.get(key);
     if (!thread) { mountDirectory(root, body, bench, select, options); return; }
+    if (options.presentation === 'summary') {
+      mountOutreachSummary(root, bench, thread, select, options);
+      return;
+    }
     body.classList.add('workbench-room');
 
     const navigation = el('div', '', 'workbench-navigation');
@@ -1315,6 +1489,8 @@
 
     const room = el('section', '', 'workbench-thread');
     room.setAttribute('aria-label', 'Message thread');
+    room.dataset.contactKey = thread.key;
+    room.tabIndex = 0;
     const reply = pending(thread);
     const isClosed = declined(thread);
     const recording = !thread.archived && bench.view.record === key;
@@ -1412,5 +1588,8 @@
     }
   }
 
-  window.peopleWorkbench = Object.freeze({ create, mount, mountConversationList, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries });
+  window.peopleWorkbench = Object.freeze({
+    create, mount, mountConversationList, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries,
+    getOutreachDraft, saveOutreachDraft, setOutreachChannel, openOutreachEmail, recordOutreachSend, deferOutreachDraft
+  });
 })();

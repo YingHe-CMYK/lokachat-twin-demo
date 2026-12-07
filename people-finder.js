@@ -216,38 +216,23 @@
     next(hasDemo ? 1 : 4);
   }
 
-  function renderPurpose(body, flow, redraw) {
-    const form = el('form', '', 'people-form');
-    const input = el('textarea');
-    input.rows = 2;
-    input.required = true;
-    input.maxLength = 360;
-    input.value = flow.purpose;
-    input.placeholder = 'A role, a company, or what you need their help with';
-    input.addEventListener('input', () => { flow.purpose = input.value; });
-    const submit = el('button', 'Find a person', 'people-button primary');
-    submit.type = 'submit';
+  function renderPurpose(body, flow, redraw, onRequestDraft) {
+    const examples = el('div', '', 'people-form');
+    if (onRequestDraft) {
+      const scenario = action('', () => onRequestDraft(window.peopleOutreach.verifiedRequest), 'people-scenario-example');
+      scenario.append(el('strong', 'Cash Flow Exchange'), el('span', 'Find a financing partner for an AI subscription app.', 'people-quiet'));
+      examples.append(scenario);
+    }
     const actions = el('div', '', 'people-actions');
-    const scenario = action('', () => {
-      input.value = flow.purpose = window.peopleOutreach.verifiedRequest;
-      input.focus();
-    }, 'people-scenario-example');
-    scenario.append(el('strong', 'Cash Flow Exchange'), el('span', 'Find a financing partner for an AI subscription app.', 'people-quiet'));
-    actions.append(submit, action('Try a product example', () => {
+    actions.append(action('Try a product example', () => {
       beginRequest(flow, examplePurpose);
       flow.targetType = 'other';
       flow.customTarget = 'Product specialist';
+      onRequestDraft?.(null);
       redraw();
     }));
-    form.append(field('Your search', input), scenario, actions);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const purpose = input.value.trim();
-      if (!purpose) { input.focus(); return; }
-      beginRequest(flow, purpose);
-      redraw();
-    });
-    body.append(form);
+    examples.append(actions);
+    body.append(examples);
   }
 
   function renderPersonTypes(body, flow, next) {
@@ -462,11 +447,11 @@
     renderListing(body, rows, flow.demoSource + ' sample profiles', person => sampleContact(person, flow), contacts);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, ...contacts }) {
+  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onEditCriterion, ...contacts }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?'];
     const captions = [
-      'Tell me who you need to reach and what you want to get done.',
+      'Describe who you need to reach in the message box below.',
       'The public catalog has no match for these criteria. Try the labeled sample network.',
       'Choose a sample network for this search.',
       'Say I find one person you know and another who has done the exact work. What matters most for this search?'
@@ -508,6 +493,7 @@
         const restart = () => {
           beginRequest(flow, '');
           draw(true);
+          onRequestDraft?.('');
         };
         const actions = el('div', '', 'people-actions people-result-actions');
         actions.append(action('Edit criteria', revise), action('New search', restart));
@@ -530,7 +516,6 @@
           renderConfirmedCriteria(detailBody, flow.criteria);
           detailBody.append(actions);
         }
-        if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {
             openDetails();
         }, 'primary people-result-open');
@@ -545,11 +530,12 @@
           window.TwinPeoplePlan.mount(body, {
             criteria: flow.criteria,
             onChange: criteria => { flow.criteria = criteria; },
+            onEditCriterion,
             onSearch: criteria => confirmCriteria(flow, criteria, next)
           });
         }
         if (flow.step === 0) {
-          renderPurpose(body, flow, () => draw(true));
+          renderPurpose(body, flow, () => draw(true), onRequestDraft);
         }
         if (flow.step === 1) renderPersonTypes(body, flow, next);
         if (flow.step === 2) renderSources(body, flow, next);
@@ -557,7 +543,10 @@
         if (reviewing || flow.step > 0) {
           const footer = el('div', '', 'people-footer');
           const previous = reviewing ? 0 : flow.step === 1 ? 'review' : flow.step - 1;
-          footer.append(action(reviewing ? 'Edit request' : 'Back', () => next(previous), 'quiet'));
+          footer.append(action(reviewing ? 'Edit request' : 'Back', () => {
+            next(previous);
+            if (reviewing) onRequestDraft?.(flow.purpose);
+          }, 'quiet'));
           if (flow.step > 1) footer.append(el('span', targetLabel(flow), 'people-quiet'));
           body.append(footer);
         }

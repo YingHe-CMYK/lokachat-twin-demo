@@ -965,14 +965,20 @@
 .workbench-room {
   display: flex;
   flex-direction: column;
-  min-height: max(0px, calc(100dvh - 82px));
+  height: 100%;
+  min-height: 0;
 }
 
 .workbench-room .workbench-thread {
   flex: 1;
+  min-height: 0;
   border: 0;
   border-radius: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
+.workbench-room .workbench-profile[open] { max-height: 34dvh; flex: none; overflow-y: auto; }
+.workbench-room .workbench-thread:focus-visible { outline: 1px solid #818181; outline-offset: 3px; }
 
 .workbench-room .workbench-history-header { padding-inline: 0; }
 .workbench-room .workbench-timeline { padding-inline: 0; }
@@ -1005,9 +1011,7 @@
 }
 
 .workbench-room .workbench-composer-dock {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
+  flex: none;
   min-width: 0;
   padding: 11px 0 max(8px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--room-border);
@@ -1081,9 +1085,6 @@
 .workbench-room .workbench-thread > :is(.workbench-meeting, .workbench-plan) { margin: 0 var(--room-inset) 12px; }
 .workbench-room :is(button, summary, a, select):focus-visible { outline: 2px solid #565656; outline-offset: 2px; }
 
-@media (max-width: 959px) {
-  .workbench-room { min-height: max(0px, calc(100dvh - 113px)); }
-}
 @container outreach-room (max-width: 400px) {
   .workbench-room .workbench-contact-header { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 9px; }
   .workbench-room .workbench-contact-header .people-result-avatar { width: 36px; height: 36px; }
@@ -1091,3 +1092,114 @@
   .workbench-room .workbench-timeline li.workbench-message { max-width: 96%; }
   .workbench-room .workbench-timeline li.workbench-message[data-channel="email" i] { max-width: none; }
 }
+
+.people-finder .workbench-rail-summary {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.workbench-rail-identity {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.people-finder .workbench-rail-identity h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 660;
+  letter-spacing: -.025em;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.people-finder .workbench-rail-identity p,
+.workbench-rail-evidence-heading small {
+  margin: 0;
+  color: var(--people-muted);
+  font-size: .75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.workbench-rail-status {
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f2f1f3;
+  color: #434048;
+  font-size: .71rem;
+  font-weight: 580;
+  line-height: 1.38;
+}
+
+.workbench-rail-evidence {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.workbench-rail-evidence-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.people-finder .workbench-rail-evidence h4 {
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 645;
+  line-height: 1.4;
+}
+
+.people-finder .workbench-rail-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-size: .84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+blockquote.workbench-rail-preview {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid #e5e2e8;
+}
+
+.workbench-rail-actions,
+.workbench-rail-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+}
+
+.people-finder .workbench-rail-actions .people-button.primary { min-height: 35px; }
+
+.people-finder .workbench-rail-summary .workbench-rail-link {
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--people-muted);
+  font-size: .77rem;
+  font-weight: 520;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
+}
+
+.people-finder .workbench-rail-summary .workbench-rail-link:hover { background: transparent; color: var(--ink); }
+.workbench-rail-summary :is(button, a):focus-visible { outline: 2px solid #565656; outline-offset: 2px; }

@@ -58,7 +58,7 @@
   line-height: 1.55;
 }
 
-.cashflow-panel :is(button, a, summary, textarea):focus-visible {
+.cashflow-panel :is(button, a, summary):focus-visible {
   outline: 2px solid #505050;
   outline-offset: 2px;
 }
@@ -84,42 +84,27 @@
   border-color: #595959;
   font-weight: 660;
 }
-.cashflow-panel .cashflow-button.cashflow-primary:not(:disabled):hover { border-color: var(--cashflow-ink); }
-.cashflow-panel .cashflow-button.cashflow-primary:disabled {
-  color: #5e5e5e;
-  background: #f3f3f3;
-  border-color: var(--cashflow-line);
-  cursor: default;
-}
+.cashflow-panel .cashflow-button.cashflow-primary:hover { border-color: var(--cashflow-ink); }
 
-.cashflow-panel .cashflow-brief {
-  display: grid;
-  justify-items: start;
-  gap: 9px;
-  margin: 0;
+.cashflow-panel .cashflow-refinement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 5px 0 0;
 }
-.cashflow-panel .cashflow-brief label {
-  display: grid;
-  gap: 5px;
-  width: 100%;
-  font-size: .85rem;
-  font-weight: 600;
-}
-.cashflow-panel .cashflow-brief textarea {
-  padding: 8px 10px;
-  min-width: 0;
-  min-height: 62px;
-  border: 1px solid #d8d8d8;
-  border-radius: 9px;
+.cashflow-panel .cashflow-refine-action {
+  min-height: 38px;
+  padding: 4px 0;
+  border: 0;
   background: #fff;
-  color: var(--cashflow-ink);
-  font: 400 .875rem/1.45 var(--loka-type, system-ui, sans-serif);
-  resize: vertical;
+  color: var(--cashflow-sub);
+  font: 600 .84rem/1.3 var(--loka-type, system-ui, sans-serif);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.cashflow-panel .cashflow-brief textarea::placeholder { color: var(--cashflow-sub); }
-.cashflow-panel .cashflow-refine { margin-top: 16px; }
-.cashflow-panel .cashflow-refine .cashflow-brief { margin-top: 9px; }
-.cashflow-panel :is(.cashflow-refine, .cashflow-evidence) summary {
+.cashflow-panel .cashflow-refine-action:hover { color: var(--cashflow-ink); }
+.cashflow-panel .cashflow-evidence summary {
   width: fit-content;
   cursor: pointer;
   color: var(--cashflow-ink);

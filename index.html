@@ -1231,8 +1231,19 @@ body:has(.landing:not([hidden]))::before{background:none}
 .chat #composerContext:not([hidden]) button:not([hidden]){display:inline-flex!important}
 .chat #composerContext:not([hidden]){display:flex;justify-content:space-between;gap:10px;flex:none;width:min(calc(100% - 36px),var(--conversation-width));margin:0 auto;padding:3px 0}
 .chat #composerContext button{min-height:32px;padding:4px 7px;background:#fff;border-color:transparent;font-size:13px;color:var(--sub);line-height:1.4}
-.chat #composerContext #replyContext{min-width:0;max-width:calc(100% - 72px);display:block!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:start}
+.chat #composerContext #replyContext{min-width:0;display:block!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:start}
+.chat #composerContext #exitCorrection{flex:none;white-space:nowrap}
+.chat .outreach-chat-receipt strong{display:block}
+.chat .outreach-chat-source,.chat .outreach-chat-status{color:var(--sub);font-size:.8125rem}
+.chat .outreach-chat-receipt blockquote{border-inline-start:2px solid #d8d8d8;margin:8px 0;padding:2px 0 2px 12px;white-space:pre-wrap}
+.chat .outreach-chat-receipt p{margin:8px 0 0;white-space:pre-wrap}
+#peopleContactWorkspaceContent{min-height:0;overflow:auto;overscroll-behavior:contain}
+.people-workspace-heading{display:flex;min-width:0;align-items:center;gap:6px}
+.people-workspace-heading h2{white-space:nowrap}
+#workspace.people-workspace-open:has(#peopleContactWorkspaceContent:not([hidden])) #stream .people-result-open{display:none!important}
 .work .chat #chatForm[data-composer-task] #sendMessage{width:auto;min-height:38px;padding-inline:12px;border-radius:9px;font-size:13px;white-space:nowrap}
+.work .chat #chatForm[data-composer-task="outreach"] #message{min-height:62px}
+.work .chat #chatForm[data-composer-task="outreach"] #attachSource{display:none!important}
 .work:not(.chat-start) .chat{--chat-orb:clamp(60px,9vh,84px)}
 .chat #stream .impression-reading .source-review button,
 .chat #stream .twin-scenario-choices button{display:inline-flex!important;align-items:center}
@@ -1327,7 +1338,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 #sea .constellation-workspace .memory-map-frame{isolation:isolate}
 #sea.map-open .constellation-workspace .memory-constellation{
  height:var(--constellation-height);
- background:radial-gradient(ellipse at 52% 43%,#f8f8f8 0%,#fff 75%);
+ background:radial-gradient(ellipse at 52% 43%,#f8f8fa 0%,#fff 75%);
  border:1px solid var(--line);border-radius:16px;
 }
 .constellation-header{
@@ -1468,7 +1479,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 .memory-showcase-scene{
  position:relative;isolation:isolate;min-width:0;height:clamp(235px,22vw,310px);overflow:hidden;
  cursor:grab;touch-action:pan-y;
- background:radial-gradient(ellipse at 47% 52%,#ebebeba6 0%,#f8f8f8 43%,#fff 82%);
+ background:radial-gradient(ellipse at 47% 52%,#eee9f7a6 0%,#f9f7fc 43%,#fff 82%);
 }
 .memory-showcase-scene[data-dragging]{cursor:grabbing}
 .memory-showcase-scene:focus-visible{outline:2px solid #989898;outline-offset:-2px}
@@ -1535,7 +1546,9 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="people-plan.css">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
-#productPage .people-page[data-people-view=conversation]{width:min(100%,780px)}
+#productPage:has(.people-conversation-shell){overflow:hidden;padding:16px}
+#productPage .people-page[data-people-view=conversation]{width:min(100%,780px);height:100%;min-height:0}
+.people-conversation-shell,.people-conversation-shell>.people-page-content{min-height:0;height:100%}
 .people-page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 #productPage .people-page-header h1{margin:0}
 .people-page-criteria{margin:0 0 20px;padding:12px 0;border-block:1px solid var(--line)}
@@ -1550,10 +1563,10 @@ body:has(.landing:not([hidden]))::before{background:none}
 .people-page-header[data-conversation]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(min-width:1100px){
  #productPage:has(.people-conversation-shell){padding:0}
- #productPage .people-page[data-people-view=conversation]{width:100%;min-height:100%;margin:0}
- .people-conversation-shell{display:grid;grid-template-columns:clamp(238px,20vw,300px) minmax(0,1fr);min-height:100vh}
- .people-conversation-shell>.contact-inbox{display:block;position:sticky;top:0;align-self:start;height:100dvh;overflow:auto}
- .people-conversation-shell>.people-page-content{min-width:0;width:min(100%,1000px);justify-self:center;padding:32px clamp(24px,4vw,60px) 54px;box-sizing:border-box}
+ #productPage .people-page[data-people-view=conversation]{width:100%;margin:0}
+ .people-conversation-shell{display:grid;grid-template-columns:clamp(238px,20vw,300px) minmax(0,1fr)}
+ .people-conversation-shell>.contact-inbox{display:block;overflow:auto}
+ .people-conversation-shell>.people-page-content{min-width:0;width:min(100%,1000px);justify-self:center;padding:28px clamp(24px,4vw,60px) 20px;box-sizing:border-box}
  .people-conversation-shell .workbench-navigation:not(:has(button:nth-child(2))){display:none}
 }
 @media(max-width:959px){.people-page-header{margin-bottom:18px}}
@@ -1684,13 +1697,17 @@ body:has(.landing:not([hidden]))::before{background:none}
 <section id="peopleWorkspace" class="people-finder people-workspace" aria-labelledby="peopleWorkspaceTitle" hidden>
  <div id="peopleWorkspaceResize" role="separator" aria-orientation="vertical" aria-label="Resize search results" aria-controls="peopleWorkspace" tabindex="0"></div>
  <div class="people-workspace-header">
-  <h2 id="peopleWorkspaceTitle" tabindex="-1">Search results</h2>
+  <div class="people-workspace-heading">
+   <button class="people-panel-icon" id="backPeopleWorkspace" type="button" aria-label="Back to search results" title="Back to search results" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+   <h2 id="peopleWorkspaceTitle" tabindex="-1">Search results</h2>
+  </div>
   <div class="people-workspace-actions">
    <button class="people-panel-icon" id="expandPeopleWorkspace" type="button" aria-label="Widen search results" title="Widen search results" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6H5v4m10 8h4v-4M5 6l5 5m9 7-5-5"/></svg></button>
    <button class="people-panel-icon" id="closePeopleWorkspace" type="button" aria-label="Close search results" title="Collapse search results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M13.5 5v14m3-10 2 3-2 3"/></svg></button>
   </div>
  </div>
  <div id="peopleWorkspaceContent"></div>
+ <div id="peopleContactWorkspaceContent" hidden></div>
  <div id="cashflowWorkspaceContent" hidden></div>
 </section></main>
 <aside id="outreachNotice" class="outreach-notice" hidden aria-label="Meeting reminder"></aside>
@@ -2485,18 +2502,24 @@ function openDirectorySearch(edit=false){
  }else window.peopleFinder.beginRequest(message.peopleSearch,"");
  render();
  openChatMessage(message);
+ if(!edit)openFinderDraft(message);
 }
 function workspaceLabel(){
  if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
+ if(state.peoplePanelMode==="contact")return "Contact";
  return "Search results";
 }
 function syncPeopleWorkspace(){
  const details=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
- const cashflow=state.peoplePanelMode==="cashflow";
- const active=cashflow?state.cashflow?.open:details?.detailsOpen;
+ const mode=state.peoplePanelMode||"search";
+ const cashflow=mode==="cashflow";
+ const contact=mode==="contact";
+ const active=cashflow?state.cashflow?.open:contact?state.peopleContactOpen:details?.detailsOpen;
  const shown=canShowPeopleWorkspace()&&Boolean(active);
  $("peopleWorkspace").hidden=!shown;
- $("peopleWorkspaceContent").hidden=cashflow;
+ $("peopleWorkspaceContent").hidden=mode!=="search";
+ $("backPeopleWorkspace").hidden=!contact;
+ $("peopleContactWorkspaceContent").hidden=!contact;
  $("cashflowWorkspaceContent").hidden=!cashflow;
  work.classList.toggle("people-workspace-open",shown);
  syncPeopleDirectoryNav();
@@ -2510,7 +2533,7 @@ function syncPeopleWorkspace(){
  $("peopleStarters").hidden=!canUseSearchComposer()||!work.classList.contains("chat-start")||Boolean(details);
  refreshSearchComposer();
  const toggle=$("togglePeopleWorkspace");
- toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||details?.step===4);
+ toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||contact||details?.step===4);
  const label=workspaceLabel();
  const paneName=cashflow?label:label.toLowerCase();
  const toggleLabel="Open "+paneName;
@@ -2553,6 +2576,23 @@ function openPeopleFinder(request=""){
  }
  render();
  openChatMessage(message);
+ if(!request&&message.peopleSearch.step===0)openFinderDraft(message);
+}
+function openFinderDraft(message,preset){
+ if(preset===null){
+  if(composerTask?.kind==="people"&&composerTask.turn===message)finishComposerTask(false);
+  return;
+ }
+ startComposerTask("people",message);
+ if(typeof preset==="string"){
+  const input=$("message");
+  input.value=preset;
+  input.setSelectionRange(preset.length,preset.length);
+  refreshSearchComposer();
+ }
+}
+function editSearchCriterion(message,entry,index){
+ startComposerTask("criterion",message,{key:entry.id,value:entry.text,context:"Edit criterion "+(index+1)});
 }
 function cashflowProfile(brief){
  const notes=[];
@@ -2603,24 +2643,38 @@ function openCompanySearchPlan(request){
 function focusCompanySearchPlan(message){
  const index=state.messages.indexOf(message);
  const plan=$("chat-message-"+index)?.querySelector(".people-plan-card");
- const editor=plan?.querySelector("textarea")||plan?.querySelector("button");
+ const editor=plan?.querySelector("button");
  editor?.focus({preventScroll:true});
  editor?.scrollIntoView({block:"nearest"});
 }
 function editCompanySearchPlan(message){
+ if(window.matchMedia("(max-width: 959px)").matches)state.cashflow.open=false;
  $("chatNav").click();
  focusCompanySearchPlan(message);
+}
+function editCashflowBrief(){
+ const flow=state.cashflow;
+ if(flow?.status!=="ready"||flow.planMessage)return;
+ if(window.matchMedia("(max-width: 959px)").matches)flow.open=false;
+ openChatMessage(flow.message);
+ startComposerTask("brief",flow.message,{value:flow.brief});
+}
+function updateCashflowBrief(value){
+ const flow=state.cashflow;
+ if(flow?.status!=="ready"||flow.planMessage)return;
+ if(composerTask?.kind==="brief")finishComposerTask(false);
+ flow.message.composerDrafts?.delete("brief");
+ flow.brief=value;
+ updateCashflowMatches();
+ showCashflowWorkspace();
 }
 function mountCashflow(options={}){
  const flow=state.cashflow;
  const content=$("cashflowWorkspaceContent");
  window.TwinCashflowPanel.mount(content,{...flow,...options},{
   onEditCriteria:flow.planMessage?()=>editCompanySearchPlan(flow.planMessage):null,
-  onBrief:value=>{
-   flow.brief=value.trim().slice(0,600);
-   updateCashflowMatches();
-   mountCashflow({focus:true});
-  },
+  onEditBrief:editCashflowBrief,
+  onClearBrief:()=>updateCashflowBrief(""),
   onProject:key=>{
    const result=flow.results?.results.find(item=>item.project.key===key);
    if(!result)return;
@@ -2667,8 +2721,8 @@ function updateCashflowMatches(){
  flow.message.text=criteria?(found?`I found ${found} ${found===1?"project":"projects"} with evidence in the catalog for your criteria.`
   :"The Exchange catalog doesn’t give me enough evidence for a match on these criteria.")
   :found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
-  :flow.results.status==="insufficient"?"Add a project brief in Cash Flow Exchange, or browse the catalog."
-  :"I checked the Exchange catalog. I don’t have a strong match for this brief yet.";
+  :flow.results.status==="insufficient"?"Set your project priorities to see matches, or browse the Exchange catalog."
+  :"I checked the Exchange catalog and found no clear match for these priorities.";
  render();
 }
 async function runCashflowExchange(planMessage,criteria,fresh=false){
@@ -2708,7 +2762,110 @@ async function runCashflowExchange(planMessage,criteria,fresh=false){
 }
 function openCandidateConversation(person){
  const thread=state.peopleWorkbench.ensure(person);
- openWorkbench(thread.key,true,true);
+ showContactWorkspace(thread.key);
+}
+function showContactWorkspace(key,{focus=true}={}){
+ state.peopleContactKey=key;
+ state.peopleContactOpen=true;
+ state.peoplePanelMode="contact";
+ syncPeopleWorkspace();
+ renderContactWorkspace();
+ if(focus)$("peopleWorkspaceTitle").focus({preventScroll:true});
+}
+function renderContactWorkspace(){
+ const bench=state.peopleWorkbench;
+ const key=state.peopleContactKey;
+ if(!key||!bench?.get(key))return;
+ const root=$("peopleContactWorkspaceContent");
+ window.peopleWorkbench.mount(root,bench,key,()=>renderContactWorkspace(),window.peopleOutreach.assessReply,
+  returnToPeopleResults,{
+   presentation:"summary",
+   isEditingInTwin:composerTask?.kind==="outreach"&&composerTask.turn.outreachComposer.key===key,
+   onEditInTwin:editOutreachInTwin,
+   onOpenHistory:contactKey=>openWorkbench(contactKey,false,true),
+   onFeedback:message=>announceOutreach(message,key)
+  });
+}
+function editOutreachInTwin(context){
+ stopTwinVoice();
+ const {key,contact,to,channel,destination,original,requiresOwner}=context;
+ let turn=state.messages.find(item=>item.outreachComposer?.key===key&&item.outreachComposer.replyToId===context.replyToId);
+ if(!turn){
+  const title=original?"New reply from "+contact:"Message to "+to;
+  turn={who:"Twin",thread:"owner",text:title,outreachComposer:context};
+  state.messages.push(turn);
+ }else{
+  turn.outreachComposer=context;
+  delete turn.outreachStatus;
+ }
+ if(window.matchMedia("(max-width: 959px)").matches){
+  state.peopleContactOpen=false;
+  syncPeopleWorkspace();
+ }
+ render();
+ openChatMessage(turn);
+ const kind=requiresOwner?"Reply as yourself":"To "+to;
+ const details=[kind,channel,destination].filter(Boolean).join(" · ");
+ startComposerTask("outreach",turn,{value:context.text,context:details});
+ renderContactWorkspace();
+ requestAnimationFrame(()=>{
+  if(composerTask?.turn===turn)$("chat-message-"+state.messages.indexOf(turn))?.scrollIntoView({block:"nearest",inline:"nearest"});
+ });
+}
+function announceOutreach(message,key){
+ const turn=state.messages.findLast(item=>item.outreachComposer?.key===key);
+ if(turn){turn.outreachStatus=message;render();}
+ else add("Twin",message,"owner");
+ renderContactWorkspace();
+}
+function submitOutreach(value){
+ const {turn}=composerTask;
+ const context=turn.outreachComposer;
+ const {key,replyToId,delivery,to}=context;
+ const bench=state.peopleWorkbench;
+ const service=window.peopleWorkbench;
+ const draft=service.saveOutreachDraft(bench,key,replyToId,value);
+ if(!draft){
+  finishComposerTask(false);
+  announceOutreach("This draft is no longer available. Check the contact for the latest update.",key);
+  return;
+ }
+ if(draft.delivery!==delivery||draft.destination!==context.destination||draft.to!==to){
+  turn.outreachComposer=draft;
+  composerTask.context=[draft.requiresOwner?"Reply as yourself":"To "+draft.to,draft.channel,draft.destination].filter(Boolean).join(" · ");
+  renderReplyContext();
+  announceOutreach("The contact details changed. Review the recipient before continuing.",key);
+  return;
+ }
+ if(delivery==="email"&&!draft.emailOpened){
+  const url=service.openOutreachEmail(bench,key,replyToId);
+  if(url){
+   context.emailOpened=true;
+   context.text=value;
+   announceOutreach("Continue in your email app. After sending, mark the email sent here to update Progress.",key);
+   refreshSearchComposer();
+   window.location.assign(url);
+   return;
+  }
+ }
+ const sent=(delivery==="sample"||delivery==="email")&&service.recordOutreachSend(bench,key,replyToId);
+ finishComposerTask(false);
+ if(sent){
+  turn.outreachSent=value;
+  announceOutreach(delivery==="sample"?"Sample message sent to "+to+".":"Email to "+to+" marked sent.",key);
+ }else announceOutreach("Draft saved.",key);
+}
+function keepOutreachDraft(){
+ const {turn}=composerTask;
+ const {key,replyToId,review}=turn.outreachComposer;
+ const value=$("message").value.trim();
+ const service=window.peopleWorkbench;
+ if(value)service.saveOutreachDraft(state.peopleWorkbench,key,replyToId,value);
+ if(review)service.deferOutreachDraft(state.peopleWorkbench,key,replyToId);
+ finishComposerTask(false);
+ if(value)announceOutreach("Draft saved for later.",key);
+ else renderContactWorkspace();
+ $("message").focus({preventScroll:true});
 }
 function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
@@ -2817,6 +2974,7 @@ function refreshOpenOutreachConversation(notice){
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
+ if(state.peoplePanelMode==="contact"&&state.peopleContactKey===notice.key&&state.peopleContactOpen)renderContactWorkspace();
  const currentContact=isPeoplePage(currentPage)?state.peoplePageContact:null;
  if(currentContact===notice.key&&state.peopleWorkbench.get(currentContact)?.records.some(record=>record.id===notice.id&&record.direction==="received")){
   refreshOpenOutreachConversation(notice);
@@ -3029,7 +3187,7 @@ function offerPortrait(m){
   add("Twin","原计划突然遇到变化时，我猜你会先找出变化的原因，再决定要不要调整。你通常也是这样吗？\n依据 · 首轮探索情境，尚未读取你的资料","owner",true);
  }
  render();}
-const twinBrandRGB=getComputedStyle(document.documentElement).getPropertyValue("--twin-brand").trim().slice(1).match(/../g).map(channel=>parseInt(channel,16));
+const orbArtworkRGB=[98,90,188];
 const orbModes={
  idle:{label:"Ready when you are",animation:"breathing"},
  typing:{label:"Your turn",animation:"listening"},
@@ -3087,11 +3245,12 @@ const volumeParticles=Array.from({length:940},(_,index)=>{
  const drift=plume?Math.pow(seed,.62):0;
  return {x,y,z,seed,drift};
 });
-// Darker grains make the pearl-white highlights read against the page.
+// Rose, lilac and the pearl-shell highlights follow each particle through the turn.
 const homeParticleInk=volumeParticles.map(({x,seed})=>{
- const pearl=Math.max(0,Math.min(1,.5+x*.58+(seed-.43)*.48));
- const tone=seed>.94?215:seed>.86?184:Math.round(94+64*pearl);
- return [tone,tone,tone].join(",");
+ if(seed>.94)return x<0?"225,189,157":"165,186,226";
+ if(seed>.86)return "234,196,207";
+ const violet=Math.max(0,Math.min(1,.5+x*.58+(seed-.43)*.48));
+ return [Math.round(220-40*violet),Math.round(145+11*violet),Math.round(181+36*violet)].join(",");
 });
 const facePoses={
  idle:[0,0,1,.45],typing:[0,1.5,.86,.35],reading:[.6,.2,.46,.12],
@@ -3117,7 +3276,7 @@ function draw(){
  const face=[...facePoses.idle];
  let lookX=0,lookY=0;
  function ink(white,alpha){
-  const tint=twinBrandRGB.map(channel=>Math.round(channel+(255-channel)*white*.72));
+  const tint=orbArtworkRGB.map(channel=>Math.round(channel+(255-channel)*white*.72));
   return "rgba("+tint.join(",")+","+alpha+")";
  }
  function paintEntryOrb(time,reduced){
@@ -3162,7 +3321,7 @@ function draw(){
   const blink=reduced||blinkTime<4560?1:1-.88*Math.sin((blinkTime-4560)/160*Math.PI);
   const centerX=28.5+offsetX+lookX*3;
   const centerY=32.1+offsetY+lookY*2.2+(reduced?0:Math.sin(time/900)*.24);
-  ctx.fillStyle="#444444";
+  ctx.fillStyle="#403575";
   function point(x,y,size){
    ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();
   }
@@ -3448,27 +3607,33 @@ function renderReplyContext(){
  const row=$("composerContext");
  row.hidden=state.view!=="owner"||!context||Boolean(state.pastingSource)||state.teaching;
  $("exitCorrection").hidden=!correction&&!task;
- $("exitCorrection").textContent=task?"Cancel":"Cancel edit";
+ $("exitCorrection").textContent=task?.kind==="outreach"?"Keep for later":task?"Cancel":"Cancel edit";
  if(!row.hidden){
-  control.textContent=task?composerTaskCopy[task.kind].context:(correction?"Correcting: ":"Replying to: ")+context.text;
-  control.title=context.text;
+  control.textContent=task?(task.context||composerTaskCopy[task.kind].context):(correction?"Correcting: ":"Replying to: ")+context.text;
+  control.title=context.text||control.textContent;
   control.onclick=()=>openChatMessage(context);
  }
 }
 const composerTaskCopy={
  correction:{context:"Your correction",placeholder:"How would you put it?",submit:"Save correction"},
  answer:{context:"Teach Twin your answer",placeholder:"Answer in your own words…",submit:"Save and try"},
- name:{context:"Twin name",placeholder:"Enter a name for your Twin…",submit:"Save name"}
+ name:{context:"Twin name",placeholder:"Enter a name for your Twin…",submit:"Save name",maxLength:36},
+ people:{context:"Find people",placeholder:"Who would you like to find?",submit:"Find people",maxLength:360},
+ criterion:{context:"Edit criterion",placeholder:"What should Twin look for?",submit:"Save criterion",maxLength:320},
+ brief:{context:"Project priorities",placeholder:"What matters to you in a project?",submit:"Find projects",maxLength:360},
+ outreach:{context:"Outreach draft",placeholder:"Write your message…",submit:"Save draft",maxLength:4000}
 };
-function startComposerTask(kind,turn){
+function startComposerTask(kind,turn,{key=kind,value="",context=""}={}){
  const input=$("message");
- if(composerTask?.turn!==turn){
+ if(!composerTask||composerTask.turn!==turn||composerTask.kind!==kind||composerTask.key!==key){
   if(composerTask)finishComposerTask(true);
   state.correction=null;state.pastingSource=false;state.sourceQuestion=null;state.teaching=false;
-  composerTask={kind,turn,previousDraft:input.value};
-  input.value=turn.composerDraft||"";
-  input.placeholder=composerTaskCopy[kind].placeholder;
-  if(kind==="name")input.maxLength=36;
+  const copy=composerTaskCopy[kind];
+  composerTask={kind,turn,key,context,previousDraft:input.value};
+  input.value=turn.composerDrafts?.get(key)??value;
+  input.placeholder=copy.placeholder;
+  if(kind==="outreach")input.setAttribute("aria-label","Outreach message");
+  if(copy.maxLength)input.maxLength=copy.maxLength;
   renderReplyContext();refreshSearchComposer();
  }
  input.focus({preventScroll:true});
@@ -3477,15 +3642,23 @@ function finishComposerTask(keepDraft){
  const task=composerTask;
  if(!task)return;
  const input=$("message");
- if(keepDraft)task.turn.composerDraft=input.value;
- else delete task.turn.composerDraft;
+ if(keepDraft&&task.kind==="outreach"){
+  const {key,replyToId}=task.turn.outreachComposer;
+  const value=input.value.trim();
+  if(value)window.peopleWorkbench.saveOutreachDraft(state.peopleWorkbench,key,replyToId,value);
+ }else if(keepDraft){
+  task.turn.composerDrafts??=new Map();
+  task.turn.composerDrafts.set(task.key,input.value);
+ }else task.turn.composerDrafts?.delete(task.key);
  composerTask=null;
  input.value=task.previousDraft;
  input.placeholder="Write a message…";
+ input.setAttribute("aria-label","Message your Twin");
  input.removeAttribute("maxlength");
  renderReplyContext();refreshSearchComposer();
 }
 $("exitCorrection").onclick=()=>{
+ if(composerTask?.kind==="outreach"){keepOutreachDraft();return;}
  if(composerTask){finishComposerTask(true);$("message").focus({preventScroll:true});return;}
  state.correction=null;renderReplyContext();
  const input=$("message");
@@ -3701,6 +3874,8 @@ function render(){const visitor=state.view==="visitor";
     details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
     openConversation:openCandidateConversation,saveContact:saveCandidateContact,
     syncRecommendations:syncContactRecommendations,
+    onRequestDraft:preset=>openFinderDraft(m,preset),
+    onEditCriterion:(entry,index)=>editSearchCriterion(m,entry,index),
     isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
    }));
    stream.append(el);
@@ -3711,6 +3886,7 @@ function render(){const visitor=state.view==="visitor";
   if(!visitor){
    window.TwinPeoplePlan.mount(el,{entity:"company",criteria:m.companySearchPlan.criteria,
     onChange:criteria=>{m.companySearchPlan.criteria=criteria;},
+    onEditCriterion:(entry,index)=>editSearchCriterion(m,entry,index),
     onSearch:criteria=>runCashflowExchange(m,criteria)
    });
    stream.append(el);
@@ -3732,6 +3908,21 @@ function render(){const visitor=state.view==="visitor";
   const notice=node("div","","bubble workbench-chat-notice");
   notice.append(node("p",m.text),button("Open conversation",()=>{state.peopleWorkbench.markRead(m.meetingNotice.id);openWorkbench(m.meetingNotice.key);}));
   el.append(notice);stream.append(el);continue;
+ }
+ if(m.outreachComposer){
+  if(!visitor){
+   const {original,contact,channel}=m.outreachComposer;
+   const receipt=node("div","","bubble twin-reply outreach-chat-receipt");
+   receipt.append(node("strong",m.text));
+   if(original){
+    receipt.append(node("div",[contact,channel].filter(Boolean).join(" · "),"outreach-chat-source"));
+    receipt.append(node("blockquote",original));
+   }
+   if(m.outreachSent)receipt.append(node("p",m.outreachSent,"outreach-chat-sent"));
+   if(m.outreachStatus)receipt.append(node("p",m.outreachStatus,"outreach-chat-status"));
+   el.append(receipt);stream.append(el);
+  }
+  continue;
  }
  if(m.twinWelcome){
   const welcome=node("div","","bubble twin-reply twin-start-message");
@@ -4073,6 +4264,7 @@ function setPage(page){
  if(!isPeoplePage(page)&&!["chat","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
  currentPage=page;
  const open=page!=="chat";
+ if(open&&composerTask?.kind==="outreach")finishComposerTask(true);
  if(open){stopTwinVoice();showTwinSphere(false);showDesktopMemory(false);$("sea").classList.remove("expanded");}
  work.classList.toggle("product-open",open);
  $("productPage").hidden=!open;
@@ -4299,9 +4491,17 @@ function renderMemoryResults(root){
  if(!sources.length&&!unlinked.length)root.append(node("p","Your sources and decision comparisons will appear here.","muted"));
 }
 function renderIdentityPage(){
+ const previous=$("productPage").querySelector(".workbench-thread");
+ const previousTop=previous?.scrollTop||0;
+ const anchored=previous&&previous.scrollHeight-previous.clientHeight-previousTop<=38;
  const root=node("div","","page-content");
  $("productPage").replaceChildren(root);
- if(isPeoplePage(currentPage)){renderPeoplePage(root);return;}
+ if(isPeoplePage(currentPage)){
+  renderPeoplePage(root);
+  const history=root.querySelector(".workbench-thread");
+  if(history)history.scrollTop=previous?.dataset.contactKey===history.dataset.contactKey&&!anchored?previousTop:history.scrollHeight;
+  return;
+ }
  if(currentPage==="menu"){
   root.append(node("h1","Workspace"));
   const navigation=node("div","","space-menu");
@@ -4716,7 +4916,7 @@ function initMemoryScene(canvas){
    float lit=max(0.0,dot(n,l));
    float shine=pow(max(0.0,dot(n,normalize(vec3(-.31,-.38,.87)))),28.0);
    float rim=pow(1.0-n.z,2.1);
-   vec3 surface=color.rgb*(.38+.63*lit)+vec3(.93)*(.50*shine+.32*rim);
+   vec3 surface=color.rgb*(.38+.63*lit)+vec3(.82,.93,1.0)*(.50*shine+.32*rim);
    gl_FragColor=vec4(surface,color.a*(1.0-smoothstep(.88,1.0,radius)));
    return;
   }
@@ -4769,29 +4969,29 @@ function initHomeMemoryShowcase(){
  }
 
  const samples=[
-  ["My Twin","Memory",[0,0,0],"#8c8c8c","A collection of sample moments and how they shaped a reply."],
-  ["Draft reply","Response",[.87,.22,.47],"#808080","Want me to help shape it, or do you just want someone to read it?"],
-  ["Your correction","Correction",[1.38,.91,-.27],"#999999","First I ask whether they want ideas or just someone to listen."],
-  ["Original message","Source",[2.02,.00,.32],"#a3a3a3","When a friend sent me an unfinished draft, they were mostly nervous about sharing it. I asked what kind of feedback they wanted before I offered edits."],
-  ["First impression","Interpretation",[1.36,-.78,-.30],"#a5a5a5","I jump in with suggestions when a friend shares unfinished work."],
-  ["Project notes","Source",[-.97,.54,-.55],"#afafaf","The team tested the new layout with people who had never used it."],
-  ["User feedback","Experience",[-1.60,.91,.36],"#a7a7a7","The pauses in the first run told me where the instructions were unclear."],
-  ["Test decision","Decision",[-1.78,.09,-.44],"#ababab","I wanted to observe a real attempt before changing the layout."],
-  ["Partner handoff","Decision",[.08,-.93,.51],"#a6a6a6","I sent the stable draft because a partner had already booked time to review it."],
-  ["Review window","Source",[.31,-1.31,-.42],"#b5b5b5","The partner set aside Tuesday afternoon for the first review."],
-  ["Internal review","Note",[-.79,-1.16,-.13],"#a0a0a0","I kept a separate internal draft for changes the partner did not need to see."],
-  ["A recurring habit","Memory",[.01,.86,-.72],"#b7b7b7","I like to ask what someone needs before deciding how to help."],
-  ["A question to ask","Memory",[-.35,1.26,.23],"#b2b2b2","Would you like a suggestion, or would it be more helpful if I just listened?"],
-  ["An earlier attempt","Response",[.55,1.27,.58],"#a4a4a4","I began listing edits before I checked what my friend wanted."],
-  ["What they asked for","Source",[1.54,.75,.79],"#b4b4b4","My friend wanted to know whether the draft made sense to a reader."],
-  ["Before the correction","Response",[1.95,-.65,-.62],"#adadad","I’d start by pointing out where the draft could be clearer."],
-  ["Ask before advising","Correction",[.91,.62,.82],"#acacac","Before offering advice, ask whether it would be helpful."],
-  ["Prototype draft","Source",[-2.04,.35,.24],"#b0b0b0","The first draft included the sign-up form and a short set of instructions."],
-  ["Sign-up trouble","Note",[-1.47,-.43,.83],"#ababab","Readers paused at the step where we asked them to confirm access."],
-  ["Partner feedback","Source",[-.72,-1.37,-.69],"#acacac","The partner asked for a simpler explanation of what would be shared."],
-  ["Version to share","Decision",[.91,-1.16,.45],"#b1b1b1","I shared the stable version and kept the experimental changes for the team."],
-  ["Writing notes","Source",[-.66,1.28,-.65],"#bbbbbb","I often explain the outcome first, then give the context someone needs."],
-  ["Private review note","Note",[-1.57,-.93,-.52],"#9f9f9f","The rest of the draft still needed an internal review."]
+  ["My Twin","Memory",[0,0,0],"#9583cb","A collection of sample moments and how they shaped a reply."],
+  ["Draft reply","Response",[.87,.22,.47],"#9473c6","Want me to help shape it, or do you just want someone to read it?"],
+  ["Your correction","Correction",[1.38,.91,-.27],"#c988b0","First I ask whether they want ideas or just someone to listen."],
+  ["Original message","Source",[2.02,.00,.32],"#7eabc3","When a friend sent me an unfinished draft, they were mostly nervous about sharing it. I asked what kind of feedback they wanted before I offered edits."],
+  ["First impression","Interpretation",[1.36,-.78,-.30],"#a9a0c8","I jump in with suggestions when a friend shares unfinished work."],
+  ["Project notes","Source",[-.97,.54,-.55],"#98b3cc","The team tested the new layout with people who had never used it."],
+  ["User feedback","Experience",[-1.60,.91,.36],"#b1a0cb","The pauses in the first run told me where the instructions were unclear."],
+  ["Test decision","Decision",[-1.78,.09,-.44],"#b8a4cb","I wanted to observe a real attempt before changing the layout."],
+  ["Partner handoff","Decision",[.08,-.93,.51],"#c3a181","I sent the stable draft because a partner had already booked time to review it."],
+  ["Review window","Source",[.31,-1.31,-.42],"#a2b8cb","The partner set aside Tuesday afternoon for the first review."],
+  ["Internal review","Note",[-.79,-1.16,-.13],"#a69ac5","I kept a separate internal draft for changes the partner did not need to see."],
+  ["A recurring habit","Memory",[.01,.86,-.72],"#cab0ca","I like to ask what someone needs before deciding how to help."],
+  ["A question to ask","Memory",[-.35,1.26,.23],"#9fb5c9","Would you like a suggestion, or would it be more helpful if I just listened?"],
+  ["An earlier attempt","Response",[.55,1.27,.58],"#b29cc8","I began listing edits before I checked what my friend wanted."],
+  ["What they asked for","Source",[1.54,.75,.79],"#9cbbb9","My friend wanted to know whether the draft made sense to a reader."],
+  ["Before the correction","Response",[1.95,-.65,-.62],"#b6a7ca","I’d start by pointing out where the draft could be clearer."],
+  ["Ask before advising","Correction",[.91,.62,.82],"#c7a2be","Before offering advice, ask whether it would be helpful."],
+  ["Prototype draft","Source",[-2.04,.35,.24],"#9db3ca","The first draft included the sign-up form and a short set of instructions."],
+  ["Sign-up trouble","Note",[-1.47,-.43,.83],"#b3a5cd","Readers paused at the step where we asked them to confirm access."],
+  ["Partner feedback","Source",[-.72,-1.37,-.69],"#c3a891","The partner asked for a simpler explanation of what would be shared."],
+  ["Version to share","Decision",[.91,-1.16,.45],"#ceac8f","I shared the stable version and kept the experimental changes for the team."],
+  ["Writing notes","Source",[-.66,1.28,-.65],"#a5bfd0","I often explain the outcome first, then give the context someone needs."],
+  ["Private review note","Note",[-1.57,-.93,-.52],"#a999bd","The rest of the draft still needed an internal review."]
  ];
  const route=new Set([0,1,2,3,4,14,15,16]);
  const links=[[0,1],[1,2],[2,3],[1,4],[0,5],[5,6],[5,7],[6,7],[0,8],[8,9],[8,10],[0,11],[11,12],[11,13],[11,2],
@@ -4931,15 +5131,15 @@ function initHomeMemoryShowcase(){
    renderer.begin(camera,aspect);
    const base=[],strong=[];
    for(const [a,b] of links)(activeLink(a,b)?strong:base).push(...samples[a][2],...samples[b][2]);
-   renderer.draw(base,"#9b9b9b",emphasis?.27:.52);
-   renderer.draw(strong,"#7f7f7f",.88);
-   renderer.draw(orbit,"#a4a4a4",.54);
+   renderer.draw(base,"#a496b8",emphasis?.27:.52);
+   renderer.draw(strong,"#9772b6",.88);
+   renderer.draw(orbit,"#b49bc9",.54);
    if(playing&&stage>0){
     const progress=(elapsed%1250)/1250;
     const from=samples[stage===1?0:2][2],to=samples[stage===1?1:3][2];
     const pulse=from.map((value,i)=>value+(to[i]-value)*progress);
-    renderer.draw(pulse,"#9b9b9b",.78,"points",20*ratio,3);
-    renderer.draw(pulse,"#868686",.87,"points",6*ratio,2);
+    renderer.draw(pulse,"#b08fce",.78,"points",20*ratio,3);
+    renderer.draw(pulse,"#a078c7",.87,"points",6*ratio,2);
    }
    samples.forEach(([, ,xyz,color],i)=>{
     const primary=i===0||i===selected,active=!emphasis||emphasis.has(i);
@@ -4951,7 +5151,7 @@ function initHomeMemoryShowcase(){
    fallback.setTransform(ratio,0,0,ratio,0,0);
    fallback.clearRect(0,0,width,height);
    for(const [a,b] of links){
-    fallback.strokeStyle=activeLink(a,b)?"#7f7f7f":emphasis?"#c4c4c455":"#9b9b9b7a";
+    fallback.strokeStyle=activeLink(a,b)?"#9872bb":emphasis?"#cdbfda55":"#a496b87a";
     fallback.beginPath();fallback.moveTo(...positions[a].slice(0,2));fallback.lineTo(...positions[b].slice(0,2));fallback.stroke();
    }
    samples.forEach(([, , ,color],i)=>{
@@ -5280,7 +5480,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
  ]).flat():[];
  const hub=constellation?node("span","My Twin","constellation-hub"):null;
  const root=[0,0,0];
- const pointColors=["#767676","#878787","#6f6f6f","#959595"];
+ const pointColors=["#77748a","#888594","#706d7c","#9793a1"];
  const hubOrbit=[];
  if(constellation){
   for(let i=0;i<72;i++){
@@ -5338,26 +5538,26 @@ function renderMemoryMap(body,entries,detail,mapOptions){
   }
   renderer.begin(camera,aspect);
   if(constellation){
-   renderer.draw(stars,"#989898",.19,"points",1.9*ratio);
-   renderer.draw(hubOrbit,"#7a7a7a",.43);
-   renderer.draw(root,"#878787",.24,"points",108*ratio,3);
+   renderer.draw(stars,"#9996a2",.19,"points",1.9*ratio);
+   renderer.draw(hubOrbit,"#827599",.43);
+   renderer.draw(root,"#8d7ed1",.24,"points",108*ratio,3);
   }else{
    surfaces.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.11:.028,"triangles"));
    mesh.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.68:.16));
    const spine=[];for(let i=1;i<heights.length;i++)spine.push(0,heights[i-1],0,0,heights[i],0);
-   renderer.draw(spine,"#737373",.4);
+   renderer.draw(spine,"#5d7978",.4);
   }
   for(const {entry,xyz} of keys){
    if(constellation){
     const highlighted=entry===selected;
     const matched=!selected&&matching.has(entry);
-    renderer.draw([...root,...xyz],highlighted||matched?"#636363":pointColors[layerOf(entry)],
+    renderer.draw([...root,...xyz],highlighted||matched?"#625abc":pointColors[layerOf(entry)],
      highlighted||matched?.94:inContext(entry)&&!matching.size?.61:.23);
    }
    const linked=keys.filter(item=>item.entry!==entry&&referencesMemory(entry,item.entry));
    for(const item of linked){
     const highlighted=selected===entry||selected===item.entry;
-    const color=constellation?(highlighted?"#6c6c6c":"#8d8d8d"):(highlighted?"#303030":"#777777");
+    const color=constellation?(highlighted?"#7064b4":"#8e8b98"):(highlighted?"#303030":"#777777");
     renderer.draw([...xyz,...item.xyz],color,highlighted?.95:selected?.22:.44);
    }
   }
@@ -5368,7 +5568,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    element.style.zIndex=String(Math.round(depth*100)+300);
   }
   if(hub){
-   renderer.draw(root,"#8c8c8c",1,"points",33*ratio,2);
+   renderer.draw(root,"#9183d8",1,"points",33*ratio,2);
    project(root,hub);
   }
   for(const {label,xyz} of labels)project(xyz,label);
@@ -5380,7 +5580,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    const matched=!selected&&matching.has(entry);
    const emphasized=active||matched;
    const visibleContext=selected?inContext(entry):!matching.size||matched;
-   const color=constellation?(emphasized?"#838383":pointColors[layerOf(entry)]):memoryOrigins[memoryOrigin(entry)][1];
+   const color=constellation?(emphasized?"#8979d2":pointColors[layerOf(entry)]):memoryOrigins[memoryOrigin(entry)][1];
    if(constellation)renderer.draw(xyz,color,visibleContext?.25:.12,"points",(emphasized?62:44)*ratio,3);
    renderer.draw(xyz,color,visibleContext?1:.43,"points",(emphasized?25:constellation?18:11)*ratio,constellation?2:1);
   }
@@ -5871,15 +6071,18 @@ $("chatNav").onclick=()=>{
  setPage("chat");$("message").focus({preventScroll:true});
 };
 $("peopleNav").onclick=()=>openPeopleFinder();
+$("backPeopleWorkspace").onclick=returnToPeopleResults;
 $("closePeopleWorkspace").onclick=()=>{
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
+ else if(state.peoplePanelMode==="contact")state.peopleContactOpen=false;
  else if(flow)flow.detailsOpen=false;
  syncPeopleWorkspace();
  if(!$("togglePeopleWorkspace").hidden)$("togglePeopleWorkspace").focus({preventScroll:true});
 };
 $("togglePeopleWorkspace").onclick=()=>{
  if(state.peoplePanelMode==="cashflow"){showCashflowWorkspace();return;}
+ if(state.peoplePanelMode==="contact"&&state.peopleContactKey){showContactWorkspace(state.peopleContactKey);return;}
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(!flow)return;
  flow.detailsOpen=true;
@@ -5907,6 +6110,7 @@ function replyFromMemory(entry,text=entry.text){
 }
 $("message").addEventListener("keydown",event=>{
  if(event.key!=="Enter"||event.shiftKey||event.isComposing||event.keyCode===229)return;
+ if(composerTask?.kind==="outreach")return;
  event.preventDefault();
  if(!$("sendMessage").disabled)$("chatForm").requestSubmit();
 });
@@ -6024,17 +6228,30 @@ function handleTwinConversation(text){
 $("chatForm").onsubmit=e=>{
  if(!voiceSubmitting)stopTwinVoice();
  e.preventDefault();const input=$("message"),v=input.value.trim();if(!v||$("moreFiles").disabled||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
+ if(composerTask?.kind==="outreach"){submitOutreach(v);return;}
  if(composerTask){
-  const {kind,turn}=composerTask;
+  const {kind,turn,key}=composerTask;
   finishComposerTask(false);
   if(kind==="correction"){
    add("You",v,"owner");reviseVoice(turn,v);
   }else if(kind==="answer"){
    turn.taughtAnswer=saveMemoryAnswer(addTeachingQuestion(turn.teachPrompt),v);
    add("You",v,"owner");replyFromMemory(turn.taughtAnswer);
-  }else{
+  }else if(kind==="name"){
    state.name=v;state.profile.twinName=v;turn.naming=false;
    add("You",v,"owner");add("Twin","I’ll go by "+v+" from now on.","owner");
+  }else if(kind==="people"){
+   openPeopleFinder(v);
+  }else if(kind==="brief"){
+   updateCashflowBrief(v);
+  }else if(kind==="criterion"){
+   const plan=turn.companySearchPlan||turn.peopleSearch;
+   const entry=plan?.criteria.find(criterion=>criterion.id===key);
+   if(entry){
+    entry.text=v;
+    render();
+    openChatMessage(turn);
+   }
   }
   return;
  }
@@ -6167,15 +6384,19 @@ function refreshSearchComposer(){
  const form=$("chatForm"),send=$("sendMessage");
  if(mode)form.dataset.searchMode=mode;
  else delete form.dataset.searchMode;
- form.toggleAttribute("data-composer-task",Boolean(composerTask));
- const action=composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
+ if(composerTask)form.dataset.composerTask=composerTask.kind;
+ else delete form.dataset.composerTask;
+ const outreach=composerTask?.kind==="outreach"?composerTask.turn.outreachComposer:null;
+ const submitOutreachLabel=outreach?.delivery==="sample"?"Send sample"
+  :outreach?.delivery==="email"?(outreach.emailOpened&&input.value.trim()===outreach.text.trim()?"Mark email sent":"Open email draft"):"Save draft";
+ const action=outreach?submitOutreachLabel:composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
  const label=action||"Send";
  send.setAttribute("aria-label",label);
  send.title=label;
  send.querySelector(".composer-send-arrow").hidden=Boolean(action);
  const actionLabel=send.querySelector(".composer-send-find");
  actionLabel.hidden=!action;actionLabel.textContent=action;
- $("composerMic").hidden=state.view!=="owner"||!state.profileDone;
+ $("composerMic").hidden=state.view!=="owner"||!state.profileDone||Boolean(outreach);
  for(const choice of $("peopleStarters").querySelectorAll("button")){
   choice.setAttribute("aria-pressed",String(Boolean(mode)&&choice.dataset.peopleStarter===activePeopleStarter));
  }
@@ -6202,7 +6423,8 @@ let peoplePanelWidth=Number(sessionStorage.getItem("loka-people-width"))||0;
 let peoplePanelWide=false;
 function peopleWidthBounds(){
  const max=Math.max(310,Math.min(800,work.clientWidth-210-360));
- return {min:310,max,preferred:Math.min(max,Math.max(370,Math.min(520,window.innerWidth*.34)))};
+ const preferred=state.peoplePanelMode==="contact"?380:Math.max(370,Math.min(520,window.innerWidth*.34));
+ return {min:310,max,preferred:Math.min(max,preferred)};
 }
 function applyPeopleWorkspaceWidth(){
  const {min,max,preferred}=peopleWidthBounds();
@@ -6306,6 +6528,7 @@ function readVoiceReply(){
  window.speechSynthesis.speak(utterance);
 }
 async function startTwinVoice(draftOnly=false){
+ if(composerTask?.kind==="outreach")return;
  if(voiceRecognizer||voiceReply||voiceUtterance){stopTwinVoice();return;}
  if(!SpeechRecognitionAPI){
   showVoiceStatus("Voice input is unavailable in this browser. You can type below.");

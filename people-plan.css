@@ -47,7 +47,6 @@
   border-top: 1px solid var(--people-border, #e4e4e4);
 }
 
-.people-plan-row textarea,
 .people-plan-row select {
   min-width: 0;
   min-height: 38px;
@@ -59,14 +58,38 @@
   font: inherit;
 }
 
-.people-plan-row textarea {
+.people-plan-card .people-plan-criterion {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
   width: 100%;
-  padding: 8px 9px;
+  padding: 7px 3px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: .875rem;
+  font-weight: 480;
   line-height: 1.45;
-  field-sizing: content;
-  resize: vertical;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+}
+
+.people-plan-card button.people-plan-criterion:hover {
+  background: #fff;
+  border-color: #d9d9d9;
+}
+
+.people-plan-edit-label {
+  flex: none;
+  color: var(--people-muted, #595959);
+  font-size: .78rem;
+  font-weight: 600;
 }
 
 .people-plan-row select {
@@ -75,7 +98,7 @@
   font-size: .8rem;
 }
 
-.people-plan-row :is(textarea, select):focus-visible,
+.people-plan-row select:focus-visible,
 .people-plan-card .people-button:focus-visible {
   outline: 2px solid #505050;
   outline-offset: 2px;
@@ -144,7 +167,7 @@
     row-gap: 4px;
   }
 
-  .people-plan-row textarea {
+  .people-plan-row .people-plan-criterion {
     grid-column: 1 / -1;
     font-size: 1rem;
   }

@@ -30,8 +30,9 @@
    return mat2(cos(a),sin(a),-sin(a),cos(a));
   }
 
-  float interference(float phase){
-   return .91+.09*cos(phase);
+  vec3 interference(float phase){
+   vec3 hue = .5+.5*cos(phase+vec3(0.,2.094,4.189));
+   return mix(vec3(.87,.83,.95),hue,.22);
   }
 
   // Each layer has its own depth and curved profile inside the optical sphere.
@@ -72,21 +73,23 @@
    vec3 front = crossSheet(normal,ray,.24-lensBreath,.25);
    vec2 a = flowSheet(turn(-.085)*back.xy,phase*.68+.72,vec2(-.31,-.13),.72);
    vec2 b = flowSheet(turn(.022)*front.xy,phase,vec2(-.26,-.12),1.+emphasis*.15);
-   const float shell = .966;
-   const float pearl = 1.;
+   vec3 shell = vec3(.970,.946,.979);
+   vec3 pearl = vec3(1.,.983,.979);
+   vec3 rose = vec3(.963,.625,.746);
+   vec3 lilac = vec3(.754,.639,.909);
 
-   // The front and back of the pearl cast separate shadows. The folds occupy distinct surfaces
+   // Body tint changes with depth. The glass folds occupy distinct surfaces
    // along the refracted ray, so the shadow on the far fold does not sit on
    // the same plane as the near fold.
-   vec2 frontCenter = (b-vec2(.10,.015))*vec2(1.58,1.72);
-   float frontDensity = exp(-dot(frontCenter,frontCenter)*1.26);
-   vec2 rearCenter = (a-vec2(.35,-.19))*vec2(2.42,1.79);
-   float rearDensity = exp(-dot(rearCenter,rearCenter));
-   float underside = band(b.y+.19+.28*b.x,.34)
+   vec2 pigment = (b-vec2(.10,.015))*vec2(1.58,1.72);
+   float pinkCore = exp(-dot(pigment,pigment)*1.26);
+   vec2 bluePigment = (a-vec2(.35,-.19))*vec2(2.42,1.79);
+   float lavenderCore = exp(-dot(bluePigment,bluePigment));
+   float warmScatter = band(b.y+.19+.28*b.x,.34)
     * smoothstep(-.66,.10,b.x)*.22;
-   float color = mix(shell,.865,frontDensity*.78+underside);
-   color = mix(color,.805,rearDensity*.39);
-   color = mix(color,.992,
+   vec3 color = mix(shell,rose,pinkCore*.78+warmScatter);
+   color = mix(color,lilac,lavenderCore*.47);
+   color = mix(color,vec3(.991,.853,.784),
     band(b.x+.32,.36)*band(b.y+.03,.43)*.37);
    float innerRipples = length((a-vec2(.056,-.05))*vec2(.96,1.18));
    float underCurl = band(innerRipples-(.511+.041*sin(phase*.77)),.086)
@@ -108,13 +111,13 @@
    float innerEdge = band(farFolds.b,.022);
    float inside = 1.-smoothstep(.87,1.0,r);
    float curledLight = band(farFolds.g,.106)*inside;
-   color = mix(color,.957,curledLight*.55);
-   color = mix(color,.978,band(nearFolds.r,.105)*inside*.28);
-   color = mix(color,.64,rearRidge*inside*.31);
+   color = mix(color,vec3(.981,.884,.850),curledLight*.55);
+   color = mix(color,vec3(.978,.929,.977),band(nearFolds.r,.105)*inside*.28);
+   color = mix(color,vec3(.60,.505,.632),rearRidge*inside*.31);
    color = mix(color,pearl,rearGlint*inside*.70*glassLight);
-   color = mix(color,.55,frontRidge*inside*.52);
+   color = mix(color,vec3(.565,.487,.618),frontRidge*inside*.56);
    color = mix(color,pearl,frontGlint*inside*.82*travelingGlint);
-   color = mix(color,.72,innerEdge*.32);
+   color = mix(color,vec3(.688,.619,.809),innerEdge*.32);
    color = mix(color,pearl,band(displacedFar.b,.020)*.49);
 
    vec2 direction = normalize(p+vec2(.0001));
@@ -128,26 +131,26 @@
     +band(r-.804,.054)*pow(highRight,3.2)*.72
     +band(r-.873,.047)*pow(sideLeft,2.0)*.55;
    color = mix(color,interference(opticalPhase),glassReturn*.74);
-   float leftReflection = band(r-.710,.090)*pow(lowLeft,8.0);
-   float lowerReflection = band(r-.767,.070)*pow(max(0.,direction.x*.64-direction.y*.76),5.0);
-   color = mix(color,.994,leftReflection*.69);
-   color = mix(color,.78,lowerReflection*.36);
+   float amberPocket = band(r-.710,.090)*pow(lowLeft,8.0);
+   float bluePocket = band(r-.767,.070)*pow(max(0.,direction.x*.64-direction.y*.76),5.0);
+   color = mix(color,vec3(.999,.904,.738),amberPocket*.69);
+   color = mix(color,vec3(.664,.865,.990),bluePocket*.63);
    color = mix(color,pearl,band(r-.892,.038)*pow(bottom,2.1)*.40);
-   color = mix(color,.75,fresnel*(.26+.20*highRight));
-   color = mix(color,.995,band(r-.965,.027)*(.48+.32*bottom));
-   color = mix(color,.71,band(r-.993,.012)*(.22+.30*highRight));
+   color = mix(color,vec3(.741,.710,.753),fresnel*(.26+.20*highRight));
+   color = mix(color,vec3(.995,.988,1.),band(r-.965,.027)*(.48+.32*bottom));
+   color = mix(color,vec3(.71,.70,.732),band(r-.993,.012)*(.22+.30*highRight));
 
    float upperKey = max(0.,dot(normal,normalize(vec3(-.44,.77,.46))));
    float lowFill = max(0.,dot(normal,normalize(vec3(.56,-.62,.55))));
    float edgeReflectedShade = max(0.,dot(normal,normalize(vec3(.83,.46,.30))));
-   color = mix(color,.66,pow(edgeReflectedShade,19.)*.43);
-   color = mix(color,pearl,pow(upperKey,15.)*.62+pow(lowFill,30.)*.38);
-   color = mix(color,.76,focus*glassReturn*.25);
+   color = mix(color,vec3(.65,.576,.665),pow(edgeReflectedShade,19.)*.43);
+   color = mix(color,vec3(1.),pow(upperKey,15.)*.62+pow(lowFill,30.)*.38);
+   color = mix(color,vec3(.921,.66,.819),focus*glassReturn*.25);
    color = mix(color,pearl,emphasis*.12);
 
    float coverage = 1.-smoothstep(.990,1.009,r);
    float opacity = (.93-.080*band(r-.93,.071))*coverage;
-   gl_FragColor = vec4(vec3(color),opacity);
+   gl_FragColor = vec4(color,opacity);
   }
  `;
 
@@ -270,12 +273,12 @@
  function drawFallback(context,radius,flow){
   const x = 31,y = 32.25;
   const body = context.createRadialGradient(x-9,y-9,2,x,y,radius);
-  body.addColorStop(0,"#fff");
-  body.addColorStop(.48,"#ededed");
-  body.addColorStop(.79,"#d3d3d3");
-  body.addColorStop(.91,"#e8e8e8");
-  body.addColorStop(.97,"#fafafa");
-  body.addColorStop(1,"#bfbfbf");
+  body.addColorStop(0,"#fffbfe");
+  body.addColorStop(.48,"#f1c8de");
+  body.addColorStop(.79,"#dacafa");
+  body.addColorStop(.91,"#e5edf4");
+  body.addColorStop(.97,"#f8f5fc");
+  body.addColorStop(1,"#d6ccdf");
   context.fillStyle = body;
   context.beginPath();
   context.arc(x,y,radius,0,Math.PI*2);
@@ -286,11 +289,11 @@
   context.translate(x,y);
   context.rotate(.10*Math.sin(flow*.42));
   const pane = context.createLinearGradient(-15,-13,10,12);
-  pane.addColorStop(0,"#ffffffc9");
-  pane.addColorStop(.6,"#eeeeeea3");
-  pane.addColorStop(1,"#b6b6b6ae");
+  pane.addColorStop(0,"#fff8fbab");
+  pane.addColorStop(.6,"#f7d5e4a3");
+  pane.addColorStop(1,"#bcacf1ae");
   context.fillStyle = pane;
-  context.strokeStyle = "#fffffff0";
+  context.strokeStyle = "#fdf7fff0";
   context.lineWidth = .65;
   context.beginPath();
   context.moveTo(4,-21);
@@ -310,7 +313,7 @@
    const start = radius + 1.6 + strength*(.7+(index%3)*.42);
    const end = start + strength*(1.35+(index%4)*.52);
    const dx = Math.cos(angle),dy = Math.sin(angle);
-   context.strokeStyle = "rgba(110,110,110,"+strength*.56+")";
+   context.strokeStyle = "rgba(123,91,187,"+strength*.56+")";
    context.lineWidth = index%3===0?.83:.56;
    context.beginPath();
    context.moveTo(31+dx*start,32.25+dy*start);

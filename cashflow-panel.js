@@ -26,32 +26,6 @@
     return 'Fictional sample catalog';
   }
 
-  function briefForm(profile, onBrief, hasMatches) {
-    const form = element('form', '', 'cashflow-brief');
-    const label = element('label', 'What are you looking for in a project?');
-    const input = element('textarea');
-    input.rows = 2;
-    input.maxLength = 360;
-    input.value = profile.brief || '';
-    input.placeholder = 'Describe the sector, revenue model, or priorities that matter to you';
-    const submit = element('button', hasMatches ? 'Update matches' : 'Find matches', 'cashflow-button cashflow-primary');
-    submit.type = 'submit';
-    submit.disabled = !input.value.trim();
-    input.addEventListener('input', () => {
-      submit.disabled = !input.value.trim() && !profile.brief;
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      onBrief(input.value.trim());
-    });
-    label.append(input);
-    form.append(label, submit);
-    if (!hasMatches) return form;
-    const details = element('details', '', 'cashflow-refine');
-    details.append(element('summary', 'Refine matches'), form);
-    return details;
-  }
-
   function projectList(entries, onProject, isMatched) {
     const list = element('ul', '', 'cashflow-projects');
     list.setAttribute('aria-label', isMatched ? 'Matched projects' : 'Catalog projects');
@@ -186,10 +160,24 @@
         body.append(element('p', 'The available catalog doesn’t give us enough evidence for a project that fits these conditions.', 'cashflow-empty-copy'));
       } else {
         const note = results?.status === 'unmatched'
-          ? 'This catalog has no clear match for your priorities. Update your brief or browse the projects below.'
-          : 'Twin needs a little more direction to match projects to you. Add a priority or browse the catalog.';
-        body.append(element('p', note, 'cashflow-empty-copy'), briefForm(profile, actions.onBrief, false));
+          ? 'This catalog has no clear match. Update your priorities in chat or browse the catalog.'
+          : 'Set project priorities in chat or browse the catalog.';
+        body.append(element('p', note, 'cashflow-empty-copy'));
       }
+      const refinement = element('div', '', 'cashflow-refinement');
+      if (actions.onEditCriteria) {
+        refinement.append(button('Edit criteria', actions.onEditCriteria, 'cashflow-refine-action'));
+      } else {
+        const hasBrief = Boolean(profile.brief?.trim());
+        if (actions.onEditBrief) {
+          const label = hasBrief ? 'Edit project priorities' : 'Set project priorities';
+          refinement.append(button(label, actions.onEditBrief, 'cashflow-refine-action'));
+        }
+        if (hasBrief && actions.onClearBrief) {
+          refinement.append(button('Clear priorities', actions.onClearBrief, 'cashflow-refine-action'));
+        }
+      }
+      if (refinement.childElementCount) body.append(refinement);
       if (shown.length) {
         if (!hasMatches) body.append(element('h4', 'Browse the catalog', 'cashflow-browse-title'));
         const { list, focusTargets } = projectList(shown, actions.onProject, hasMatches);
@@ -198,11 +186,6 @@
       } else if (!hasMatches && !actions.onEditCriteria) {
         body.append(element('p', 'No projects to show for these preferences.', 'cashflow-caption'));
       }
-      if (actions.onEditCriteria) {
-        const edit = element('div', '', 'cashflow-refine');
-        edit.append(button('Edit criteria', actions.onEditCriteria));
-        body.append(edit);
-      } else if (hasMatches) body.append(briefForm(profile, actions.onBrief, true));
     }
     root.replaceChildren(body);
     if (previousProject) previousProject.focus();
