@@ -1,27 +1,27 @@
 # LokaChat Twin Demo
 
-Create a personal Twin, talk with it, connect the sources you choose and inspect its 3D memory map. When you need to reach someone, use Find people from Twin tools or ask in the conversation. The shortlist opens beside the same chat, where you can review evidence and prepare outreach.
+Create a Twin in your browser. Share a note or explain a decision, read Twin’s first impression alongside the source, and correct it in the same message field. You can test the correction in a different situation and inspect the original in the 3D Memory map.
 
-## Run locally
+## Try it locally
 
-From the repository root:
+Run this command from the repository root and open [localhost:8000](http://localhost:8000/).
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000/). Sign-in uses the demo flow. The folder connector reads notes you approve in the browser session. Online services require their own configuration.
+The demo setup works without an account. The optional email flow uses the displayed test code. Supported browsers can read selected notes from an approved local folder. Pasting an excerpt also works. Online connectors require separate configuration. The public demo uses local rules for impressions and decisions. The visitor preview stays in the same browser, and approving a reply does not publish a link.
 
-Find people uses a curated set of public-source records for financing examples. For other requests, choose the type of person and approve a source preview to see labeled sample profiles for that source. Searches and drafts stay in the current tab. LinkedIn and X account connections and automatic sending are unavailable.
+## Find people and follow up
 
-My Twin opens by default. Search examples beneath the composer fill an editable draft. Find companies searches Cash Flow Exchange for projects and opens reports in the right panel. The investor, project team, partner and user examples open the people search. Share a decision, correct the first impression and try a new situation in this conversation. In Find people, choose Cash Flow Exchange to prefill a request for financing user acquisition for an AI subscription app. The right-hand list shows each person’s role, evidence and level of fit. Refine by company, role or a documented AI app financing case. Drag the left edge of the desktop results panel to resize it. Collapse and reopen it to resume the same selection. Choose a person to review sources and prepare or resume their draft. Mark a message sent only after sending it on LinkedIn, then paste the reply to review the suggested handoff. Approving the draft stops the timer, and confirming a recorded reply updates the outreach metrics. Simulated replies are excluded.
+**Find people** turns a request into editable search criteria. The financing scenario uses a curated set of public profiles. Other requests can use a labeled sample network. The right column lists matches and filters. Opening a contact takes you to **Contacts**, with the conversation list beside one message timeline and one composer. Use **Back to results** to return to the same search.
 
-In the composer’s **+** menu, open **Cash Flow Exchange** to compare the public project catalog with the notes and corrections you’ve shared with your Twin. Add current priorities to refine the shortlist. Open a project for matched evidence, diligence questions, and public sources. Matching runs in the browser. The public catalog request carries no Twin data. When the Exchange cannot be reached, the workspace uses a dated snapshot of public listings.
+Incoming messages can prepare a draft in the bottom composer. Use **Not now** to defer it, then select the original message to continue. Valuation and contractual terms ask for your own reply. Explicit opt-outs stop drafting and reminders for that contact. Use **Profile** for contact channels, matching evidence, and recorded outside messages.
 
-Submitting a people or company search opens editable **Search criteria** in the conversation. Confirm the criteria to run the search. Required conditions need supporting evidence, and preferences can improve ranking. Open a match to review its evidence. People search uses the available public records or an explicitly labeled sample network. Company search checks the public Exchange catalog.
+Real LinkedIn and X messaging require access that this demo does not have. A sample send stays in the sample conversation. For email, open the draft in your mail app and mark it sent after sending. **Progress** counts recorded outreach separately from sample activity. Confirm a meeting time to receive a reminder 15 minutes before it starts while the tab is open. This build has no live inbox or background notifications.
 
-Open **Contacts** from the Twin sidebar or mobile menu. **Recommended** lists people who match the confirmed search, and **Contacted** lists people with recorded messages or replies. Each row shows the person, evidence behind the match, available contact routes, company, and public or saved email. Use **Contact channels** in their conversation to manage LinkedIn, X, WhatsApp, Instagram, and email. Conversation history can be filtered by its recorded channel. Open **Twins** to see public profiles or save a public Twin link a contact shared.
+## Cash Flow Exchange
 
-Use **Talk by voice** below the Twin to dictate a turn and hear its answer. This uses the browser’s speech recognition and readout. First use can require microphone permission and a speech language pack.
+Open **Cash Flow Exchange** from the composer’s add menu to compare the public project catalog with your brief and Twin notes. Reports explain the match, link to the available sources, and list questions to verify. Matching runs in the browser. The public catalog request carries no Twin data. If the directory is unavailable, the panel labels its dated snapshot.
 
-**Progress** shows recorded outreach totals, new replies, conversations that need your attention, meetings, and archived contacts. The current search is shown separately from the all-outreach totals. Use a person’s conversation to manage drafts, purposes, and meeting reminders. Select a search result to open the person's conversation. Incoming replies automatically get an editable draft below the original, with explicit confirmation and an option to defer. Each reply retains its own draft. Replies about deal terms or valuation open a handoff for the owner. Real LinkedIn and X contacts have local draft storage while messaging access is unavailable. Sample contacts can send explicitly in a preview. For a contact with an email address, open a prefilled draft in your mail app and mark it sent only after sending it there. Recorded replies and demo replies stay with their contact. Confirm the meeting time to get an in-app reminder 15 minutes beforehand while this tab is open. The demo uses messages you record and has no live inbox or background notifications.
+Twin chat, selected sources, and corrections reset on reload. Contact records and outreach drafts can survive a reload within the same tab.

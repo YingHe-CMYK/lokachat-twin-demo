@@ -1,10 +1,10 @@
 /* Search prompts share the conversation's measure and the same editable draft. */
 .work .chat {
   --finder-surface: #fff;
-  --finder-edge: #e4e5e8;
-  --finder-ink: #24272e;
-  --finder-muted: #626773;
-  --finder-active: #f5f6f8;
+  --finder-edge: #e4e4e4;
+  --finder-ink: #242424;
+  --finder-muted: #595959;
+  --finder-active: #f7f7f7;
 }
 
 .work .chat #chatForm[data-search-mode],
@@ -18,12 +18,12 @@
   border: 1px solid var(--finder-edge);
   border-radius: 19px;
   background: var(--finder-surface);
-  box-shadow: 0 4px 15px rgb(24 29 40 / .055);
+  box-shadow: 0 4px 15px rgb(0 0 0 / .045);
 }
 
 .work .chat #chatForm[data-search-mode]:focus-within,
 .work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm:focus-within {
-  border-color: #b3b6bf;
+  border-color: #909090;
 }
 
 .work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm {
@@ -93,14 +93,16 @@
   width: auto;
   min-width: 82px;
   padding-inline: 14px;
-  background: var(--finder-ink);
-  color: #fff;
+  border: 1px solid #595959;
+  background: var(--finder-surface);
+  color: var(--finder-ink);
   font-size: 14px;
   transition: none;
 }
 
 .work .chat #chatForm[data-search-mode] #sendMessage:not(:disabled):hover {
-  background: #373b44;
+  border-color: var(--finder-ink);
+  background: var(--finder-active);
 }
 
 .work .chat #chatForm #sendMessage .composer-send-find:not([hidden]) {
@@ -151,7 +153,7 @@
 }
 
 .work .chat #peopleStarters button[aria-pressed="true"] .starter-label {
-  border-color: #b8bcc5;
+  border-color: #b8b8b8;
   color: var(--finder-ink);
 }
 
@@ -170,6 +172,24 @@
 }
 
 .work.chat-start .chat:has(.people-extra-starters[open]) { overflow-y: auto; }
+
+@media (max-height: 760px) {
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
+    --chat-orb: clamp(78px, 16dvh, 118px);
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #stream {
+    flex: none;
+    overflow: visible;
+    padding-block: 8px 0;
+  }
+
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm {
+    margin-block: 5px 0;
+  }
+}
 
 @media (max-width: 600px) {
   .work.chat-start .chat:has(#peopleStarters:not([hidden])) {

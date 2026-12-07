@@ -59,7 +59,7 @@
 }
 
 .cashflow-panel :is(button, a, summary, textarea):focus-visible {
-  outline: 2px solid var(--twin-brand, #625abc);
+  outline: 2px solid #505050;
   outline-offset: 2px;
 }
 
@@ -81,11 +81,10 @@
 
 .cashflow-panel .cashflow-button:hover { background: var(--cashflow-hover); }
 .cashflow-panel .cashflow-button.cashflow-primary {
-  color: #fff;
-  background: var(--cashflow-ink);
-  border-color: var(--cashflow-ink);
+  border-color: #595959;
+  font-weight: 660;
 }
-.cashflow-panel .cashflow-button.cashflow-primary:hover { background: #393939; }
+.cashflow-panel .cashflow-button.cashflow-primary:not(:disabled):hover { border-color: var(--cashflow-ink); }
 .cashflow-panel .cashflow-button.cashflow-primary:disabled {
   color: #5e5e5e;
   background: #f3f3f3;

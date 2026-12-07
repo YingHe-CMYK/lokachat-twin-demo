@@ -1,9 +1,8 @@
 .twin-contact-progress {
-  --progress-ink: #26232d;
-  --progress-muted: #625d6b;
-  --progress-line: #e8e5ec;
-  --progress-tint: #f8f7fa;
-  --progress-accent: #4d3c70;
+  --progress-ink: #242424;
+  --progress-muted: #595959;
+  --progress-line: #e4e4e4;
+  --progress-focus: #505050;
   display: grid;
   gap: 18px;
   min-width: 0;
@@ -35,10 +34,12 @@
 .twin-progress-totals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 32rem);
+  box-sizing: border-box;
   margin: 0;
-  padding: 11px 10px;
-  border-radius: 12px;
-  background: var(--progress-tint);
+  padding: 12px 0;
+  border-block: 1px solid var(--progress-line);
+  background: white;
 }
 
 .twin-progress-measure {
@@ -51,6 +52,7 @@
 }
 
 .twin-progress-measure + .twin-progress-measure { border-left: 1px solid var(--progress-line); }
+.twin-progress-measure:first-child { padding-inline-start: 0; }
 
 .twin-progress-measure dt {
   color: var(--progress-muted);
@@ -66,8 +68,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
-
-.twin-progress-measure[data-metric="interested"] dd { color: var(--progress-accent); }
 
 .twin-progress-search {
   display: grid;
@@ -142,7 +142,7 @@
 
 .twin-progress-list > li { min-width: 0; }
 
-.twin-contact-progress :is(.twin-progress-card, .twin-progress-update) {
+:is(.people-finder, #productPage) .twin-contact-progress :is(.twin-progress-card, .twin-progress-update) {
   display: grid;
   gap: 8px;
   width: 100%;
@@ -158,9 +158,9 @@
   cursor: pointer;
 }
 
-.twin-contact-progress :is(.twin-progress-card, .twin-progress-update):hover {
-  border-color: #d9d4e0;
-  background: #fcfbfd;
+:is(.people-finder, #productPage) .twin-contact-progress :is(.twin-progress-card, .twin-progress-update):hover {
+  border-color: #bdbdbd;
+  background: #fafafa;
 }
 
 .twin-progress-card-top {
@@ -190,8 +190,9 @@
   height: 34px;
   overflow: hidden;
   border-radius: 50%;
-  background: #efedf4;
-  color: var(--progress-accent);
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--progress-line);
+  color: var(--progress-ink);
   font-size: .69rem;
   font-weight: 650;
 }
@@ -244,11 +245,13 @@
 }
 
 .twin-progress-status { color: var(--progress-muted); font-size: .73rem; font-weight: 590; line-height: 1.38; }
-.twin-progress-status[data-stage="needs-you"] { color: #76521e; }
-.twin-progress-status[data-stage="meeting"] { color: #2d6252; }
-.twin-progress-chevron { color: #77727f; font-size: 1.16rem; line-height: .9; }
+.twin-progress-status:is([data-stage="needs-you"], [data-stage="meeting"]) {
+  color: var(--progress-ink);
+  font-weight: 660;
+}
+.twin-progress-chevron { color: var(--progress-muted); font-size: 1.16rem; line-height: .9; }
 .twin-progress-update-title strong { font-size: .84rem; font-weight: 650; }
-.twin-contact-progress .twin-progress-update { border-inline-start: 3px solid #a596be; background: var(--progress-tint); }
+:is(.people-finder, #productPage) .twin-contact-progress .twin-progress-update { border-inline-start: 3px solid #909090; }
 
 .twin-progress-empty {
   display: grid;
@@ -267,6 +270,6 @@
 }
 
 .twin-contact-progress :is(button, summary):focus-visible {
-  outline: 2px solid var(--progress-accent);
+  outline: 2px solid var(--progress-focus);
   outline-offset: 2px;
 }

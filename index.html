@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
 <script type="application/json" id="drive-connection-config">{}</script>
-<meta name="description" content="Build a personal AI Twin that learns how you think and speak from what you share.">
+<meta name="description" content="Build a personal AI Twin, see what it takes from what you share, and correct what it gets wrong.">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:#ededed;font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:#dbdbdb;background:#232323;border:1px solid #4b4b4b;border-radius:11px;min-height:44px;padding:7px 13px}button:focus-visible,input:focus-visible{outline:2px solid #cfcfcf;outline-offset:2px}input{background:#131313;color:#ededed;border:1px solid #454545;border-radius:10px;padding:11px;min-width:0}a{color:#d8d8d8}header #identity{min-width:0;overflow-wrap:anywhere}header .tools{flex-shrink:0;align-items:center}input[type=file]{max-width:100%}aside{min-width:0}.setup{max-width:540px;margin:9vh auto;padding:24px}.setup label{display:block;margin:12px 0}.setup input:not([type=file]){display:block;width:100%;margin-top:6px}.muted,small{color:#b4b4b4}header{padding:14px 22px;border-bottom:1px solid #333333;display:flex;justify-content:space-between;align-items:center;gap:10px}main.work{display:grid;grid-template-columns:minmax(270px,39%) 1fr;min-height:calc(100dvh - 73px);max-width:1200px;margin:auto}aside{padding:18px;border-right:1px solid #333333}canvas{display:block;width:min(100%,350px);aspect-ratio:1;margin:auto}.chat{display:flex;flex-direction:column;padding:18px;min-width:0}.stream{flex:1}#trainingIntro h1{margin:4px 0;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}#trainingIntro p{margin:5px 0 12px}.training-tools button{background:transparent;border-color:transparent;padding-left:0}.portrait{padding:17px 18px}.learning-label{display:block;color:#b2b2b2;font-size:12px;letter-spacing:.08em;margin-bottom:8px}.setup h1{letter-spacing:-.035em}@media(max-width:670px){#sea:not([hidden]){display:none}#sea.expanded:not([hidden]){display:block}}.bubble{max-width:min(90%,570px);padding:9px 13px;margin:7px 0;background:#202020;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.portrait{background:#252525;border:1px solid #696969}.portrait strong{display:block;color:#e0e0e0;margin-bottom:8px}.mine{margin-left:auto;background:#313131}.message{margin:14px 0}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{font-size:14px}.composer{display:flex;gap:8px;margin-top:18px}.composer input{flex:1}.memory{display:block;text-align:left;margin:6px 0;max-width:100%;overflow-wrap:anywhere}.setup>p{margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}[hidden]{display:none!important}@media(max-width:670px){main.work{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #333333}canvas{width:175px}.setup{margin:3vh auto}header{padding:10px 12px}}
 .calibration-path{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#e0e0e0;margin:12px 0}.replay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}.replay-grid div{border:1px solid #454545;border-radius:10px;padding:12px;background:#171717}.replay-grid div:last-child{border-color:#808080}.replay-grid strong{display:block;margin-bottom:5px}.replay-actions{margin-top:12px}
@@ -967,7 +967,7 @@ body:has(.landing:not([hidden]))::before{background:radial-gradient(ellipse 37% 
  .chat #chatForm,.work.chat-start .chat #chatForm{padding:6px 8px}
 }
 /* The composer and both sides of the conversation share one surface. */
-.chat{--message-surface:#f7f7f7;--message-edge:#e1e1e1}
+.chat{--message-surface:#fff;--message-edge:#e1e1e1}
 .chat .message .bubble:is(.mine,.twin-reply,.impression-reading,.scenario-reply),
 .work.chat-start .chat .message .bubble:is(.mine,.twin-reply,.impression-reading,.scenario-reply){
  padding:12px 16px;border:1px solid var(--message-edge);border-radius:12px;
@@ -1200,7 +1200,7 @@ button.authorization-source:hover{border-color:#949494;background:var(--soft)}
 .authorization-plan summary span{float:right;font-size:12px;font-weight:500;color:var(--sub)}
 .authorization-plan ol{padding-left:20px;margin:0 0 10px;font-size:13px;color:var(--sub)}
 /* White surfaces, neutral interface controls, one color for the Twin identity. */
-:root{--twin-brand:#625abc;--paper:#fff;--nav:#fff;--surface:#fff;--soft:#f6f6f6;--mint:#f1f1f1;--ink:#232323;--sub:#595959;--muted:#606060;--line:#e3e3e3;--accent:#333;--action:#262626;--action-hover:#181818}
+:root{--twin-brand:#292929;--paper:#fff;--nav:#fff;--surface:#fff;--soft:#f6f6f6;--mint:#f1f1f1;--ink:#232323;--sub:#595959;--muted:#606060;--line:#e3e3e3;--accent:#333;--action:#262626;--action-hover:#181818}
 #identity,.desktop-rail .rail-label{color:var(--twin-brand)}
 body:has(.landing:not([hidden]))::before{background:none}
 .landing .landing-hero,#homeOrb,
@@ -1211,7 +1211,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 .work .desktop-rail,.chat,.work.chat-start .chat,#productPage,#sea,#twinOverview,#setup,
 #connectionDialog,#composerAttachments:popover-open,.authorization-plan{background:#fff}
 .chat .message:not(.outgoing)>.bubble{background:#fff;border:1px solid var(--line)}
-.chat .message.outgoing .bubble{background:#f5f5f5;color:var(--ink)}
+.chat .message.outgoing .bubble{background:#fff;color:var(--ink);border:1px solid #cecece}
 .authorization-source img{filter:grayscale(1)}
 .constellation-hub{color:#454545}
 :is(button,a,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #626262;outline-offset:2px}
@@ -1227,13 +1227,19 @@ body:has(.landing:not([hidden]))::before{background:none}
 .twin-scenario-choices{display:grid;gap:6px}
 .twin-scenario-choices button{display:flex;justify-content:space-between;gap:8px;text-align:left;min-height:42px}
 .twin-scenario-choices small{color:var(--sub)}
-.source-review .impression-editor{flex:0 0 100%;margin-top:4px}
-.impression-editor label{display:grid;gap:6px;font-size:13px;font-weight:650}
-.impression-editor textarea{width:100%;min-height:76px;padding:8px 10px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);resize:vertical}
-.impression-editor-actions{display:flex;gap:6px;margin-top:7px}
 .chat #stream button,.chat #chatForm button,.chat #composerContext button{display:none!important}
+.chat #composerContext:not([hidden]) button:not([hidden]){display:inline-flex!important}
+.chat #composerContext:not([hidden]){display:flex;justify-content:space-between;gap:10px;flex:none;width:min(calc(100% - 36px),var(--conversation-width));margin:0 auto;padding:3px 0}
+.chat #composerContext button{min-height:32px;padding:4px 7px;background:#fff;border-color:transparent;font-size:13px;color:var(--sub);line-height:1.4}
+.chat #composerContext #replyContext{min-width:0;max-width:calc(100% - 72px);display:block!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:start}
+.work .chat #chatForm[data-composer-task] #sendMessage{width:auto;min-height:38px;padding-inline:12px;border-radius:9px;font-size:13px;white-space:nowrap}
+.work:not(.chat-start) .chat{--chat-orb:clamp(60px,9vh,84px)}
 .chat #stream .impression-reading .source-review button,
 .chat #stream .twin-scenario-choices button{display:inline-flex!important;align-items:center}
+.chat #stream .conversation-action:not([hidden]){display:inline-flex!important;align-items:center;min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:13px;font-weight:580}
+.chat #stream .conversation-action:hover{border-color:#9e9e9e;background:#f7f7f7}
+.conversation-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+#workspace.people-workspace-open:has(#cashflowWorkspaceContent:not([hidden])) #stream [data-cashflow-details]{display:none!important}
 .chat #chatForm,.work.chat-start .chat #chatForm{display:block;padding:9px 12px}
 .twin-conversation-hint{margin:8px 0 0;font-size:12px}
 .chat .message>.model-interface{width:min(100%,var(--conversation-width));padding:14px 16px;background:white}
@@ -1264,27 +1270,27 @@ body:has(.landing:not([hidden]))::before{background:none}
 .chat .source-task>summary:focus-visible{outline:2px solid var(--twin-brand);outline-offset:-2px}
 .chat .source-task>summary::before{
  content:"";width:6px;height:6px;margin:0 4px 0 2px;flex:none;
- border-right:1px solid #74717c;border-bottom:1px solid #74717c;transform:rotate(-45deg);
+ border-right:1px solid #727272;border-bottom:1px solid #727272;transform:rotate(-45deg);
 }
 .chat .source-task[open]>summary::before{transform:rotate(45deg)}
 .chat .source-task>summary .source-task-meta{margin-left:auto;display:flex;align-items:center;gap:6px}
 .chat .source-task>summary .source-task-badge{
  margin:0;white-space:nowrap;font-size:11px;line-height:1.4;font-weight:600;
 }
-.source-task-badge{padding:3px 7px;border-radius:10px;background:#f4f3f6;color:#4a4655}
-.source-task[data-phase=done] .source-task-badge{background:#f1effa;color:#4d417f}
+.source-task-badge{padding:3px 7px;border-radius:10px;background:#f3f3f3;color:#484848}
+.source-task[data-phase=done] .source-task-badge{background:#f0f0f0;color:#484848}
 .source-task-steps{list-style:none;margin:0;padding:0 0 8px}
 .source-task-line{
  display:flex;align-items:center;gap:8px;min-height:29px;font-size:12px;line-height:1.45;
 }
 .source-task-mark{
  box-sizing:border-box;width:14px;height:14px;flex:0 0 14px;display:grid;place-items:center;
- border-radius:50%;font-size:10px;font-weight:700;background:#6657a6;color:#fff;
+ border-radius:50%;font-size:10px;font-weight:700;background:#606060;color:#fff;
 }
 #stream .source-task-source{
  display:inline-flex;align-items:center;gap:4px;flex:none;
- min-height:22px;padding:1px 7px;border:1px solid #e8e5ed;border-radius:99px;
- background:#f9f8fb;color:inherit;white-space:nowrap;font-size:inherit;
+ min-height:22px;padding:1px 7px;border:1px solid #e6e6e6;border-radius:99px;
+ background:#f8f8f8;color:inherit;white-space:nowrap;font-size:inherit;
 }
 .source-task-source img{width:11px;height:11px;flex:none;filter:grayscale(1)}
 .source-task-folder{font-size:11px;color:var(--sub);overflow-wrap:anywhere}
@@ -1298,9 +1304,9 @@ body:has(.landing:not([hidden]))::before{background:none}
 .task-more-sources>summary{min-height:34px;align-content:center;cursor:pointer;font-size:13px}
 .task-source-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:2px 0 10px}
 .task-source-actions button{align-items:center;min-height:36px;padding:3px 10px;border-radius:8px;background:#fff;color:var(--ink);font-size:12px;border-color:var(--line)}
-.task-source-actions .finish-authorization{border-color:#a49bbf;color:#4d417f;background:#f7f5fc}
+.task-source-actions .finish-authorization{border-color:#a0a0a0;color:#484848;background:#f6f6f6}
 .task-source-actions .finish-authorization:disabled{opacity:.55}
-.task-sources [data-authorized] .authorization-status{color:#4d417f}
+.task-sources [data-authorized] .authorization-status{color:#484848}
 .task-sources [data-authorized] .authorization-status::before{content:"✓";margin-right:4px}
 .generated-task summary{padding:4px 0;cursor:pointer;font-weight:600}
 .generated-task summary span{float:right;color:var(--sub);font-size:12px;font-weight:400;margin-left:8px}
@@ -1321,7 +1327,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 #sea .constellation-workspace .memory-map-frame{isolation:isolate}
 #sea.map-open .constellation-workspace .memory-constellation{
  height:var(--constellation-height);
- background:radial-gradient(ellipse at 52% 43%,#f8f8fa 0%,#fff 75%);
+ background:radial-gradient(ellipse at 52% 43%,#f8f8f8 0%,#fff 75%);
  border:1px solid var(--line);border-radius:16px;
 }
 .constellation-header{
@@ -1340,18 +1346,18 @@ body:has(.landing:not([hidden]))::before{background:none}
 #sea .constellation-workspace .map-camera button{
  min-width:32px;min-height:34px;padding:4px 7px;color:var(--ink);background:transparent;border-color:transparent;border-radius:6px;
 }
-#sea .constellation-workspace .map-camera button:hover{background:#f3f2f7}
+#sea .constellation-workspace .map-camera button:hover{background:#f3f3f3}
 #sea .constellation-workspace :is(.map-camera button,.memory-scene,.memory-hit):focus-visible{outline-color:var(--twin-brand)}
 #sea .constellation-workspace .memory-hit:is(:hover,:focus-visible,[aria-pressed=true]){
- outline:0;border-color:#8176b8;background:transparent;box-shadow:0 0 0 3px #655ab51f;
+ outline:0;border-color:#7d7d7d;background:transparent;box-shadow:0 0 0 3px #6363631f;
 }
 .constellation-workspace .constellation-hub{
- color:#464258;font-size:11px;font-weight:650;transform:translate(-50%,25px);
+ color:#444444;font-size:11px;font-weight:650;transform:translate(-50%,25px);
 }
 .map-point-caption{
  position:absolute;display:none;top:100%;left:50%;translate:-50% 3px;
  max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
- color:#373440;background:#ffffffec;border-radius:4px;padding:1px 5px;
+ color:#363636;background:#ffffffec;border-radius:4px;padding:1px 5px;
  font-size:11px;line-height:1.35;pointer-events:none;
 }
 .memory-hit:is(:hover,:focus-visible,[aria-pressed=true],[data-related]) .map-point-caption{display:block}
@@ -1362,34 +1368,34 @@ body:has(.landing:not([hidden]))::before{background:none}
 }
 #sea .memory-map-chat-toggle{
  position:absolute;z-index:2;right:10px;bottom:55px;width:43px;min-height:43px;
- display:grid;place-items:center;padding:0;border-radius:12px;background:#fff;border-color:#dad5e5;color:#625abc;
+ display:grid;place-items:center;padding:0;border-radius:12px;background:#fff;border-color:#d7d7d7;color:#636363;
 }
-#sea .memory-map-chat-toggle:hover,#sea .memory-map-chat-toggle[aria-expanded=true]{background:#f5f2fb;border-color:#b6aacc}
+#sea .memory-map-chat-toggle:hover,#sea .memory-map-chat-toggle[aria-expanded=true]{background:#f3f3f3;border-color:#afafaf}
 .memory-map-chat-toggle svg{width:20px;height:20px}
 #sea .constellation-workspace .memory-map-composer input{
  flex:1;width:auto;min-width:0;min-height:35px;margin:0;padding:4px 8px;border:0;background:transparent;color:var(--ink);font-size:13px;
 }
-#sea .memory-map-composer button{min-width:35px;min-height:35px;padding:0;border-radius:8px;background:#f2eff9;color:#4e437b}
+#sea .memory-map-composer button{min-width:35px;min-height:35px;padding:0 8px;border-radius:8px;background:#f5f5f5;color:#494949}
 .memory-search-reply{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px}
 .memory-search-reply p{margin:0 0 7px}
 .memory-search-matches{display:flex;flex-wrap:wrap;gap:5px}
 #sea .memory-search-matches button{min-height:32px;padding:3px 7px;font-size:12px;text-align:left}
-.memory-glyph{display:inline-grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border:1px solid #e1dce9;border-radius:7px;color:#5e547a;background:#fff}
+.memory-glyph{display:inline-grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border:1px solid #dedede;border-radius:7px;color:#595959;background:#fff}
 .memory-glyph svg{width:14px;height:14px;display:block}
 .memory-hit>.memory-glyph{position:absolute;left:calc(50% + 4px);top:1px;width:16px;height:16px;border-radius:5px;pointer-events:none}
 .memory-hit>.memory-glyph svg{width:10px;height:10px}
-.memory-hit[data-query-match=true]>.memory-glyph{border-color:#8b79c8;color:#594697;background:#f7f4fd}
+.memory-hit[data-query-match=true]>.memory-glyph{border-color:#838383;color:#505050;background:#f5f5f5}
 .memory-detail-title{display:flex;align-items:flex-start;gap:7px}
 .memory-detail-title>.memory-glyph{margin-top:1px}
 .memory-relationship-map{margin:12px 0;font-size:12px}
 .memory-relationship-map h3{margin:0 0 8px;font-size:13px}
 .memory-relationship-map ol{list-style:none;margin:0;padding:0}
-.memory-relationship-map li{position:relative;margin:0 0 0 11px;padding:6px 0 0 14px;border-left:1px solid #d8d0e7}
-.memory-relationship-map li::before{content:"";position:absolute;left:0;top:22px;width:12px;border-top:1px solid #d8d0e7}
+.memory-relationship-map li{position:relative;margin:0 0 0 11px;padding:6px 0 0 14px;border-left:1px solid #d3d3d3}
+.memory-relationship-map li::before{content:"";position:absolute;left:0;top:22px;width:12px;border-top:1px solid #d3d3d3}
 .memory-relationship-map .diagram-current,.memory-relationship-map button{
  display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px;text-align:left;overflow-wrap:anywhere;
 }
-.memory-relationship-map .diagram-current{font-weight:650;border:1px solid #e1dce9;border-radius:9px}
+.memory-relationship-map .diagram-current{font-weight:650;border:1px solid #dedede;border-radius:9px}
 #sea .memory-relationship-map button{min-height:34px;font-size:12px;background:#fff}
 .memory-relationship-map button small{margin:0;font-size:10px;font-weight:400;line-height:1.3}
 .constellation-workspace .memory-map-options{margin:8px 0 0;border-bottom:1px solid var(--line)}
@@ -1439,33 +1445,33 @@ body:has(.landing:not([hidden]))::before{background:none}
  .constellation-detail>p{font-size:13px}
 }
 .memory-showcase{
- min-width:0;border:1px solid #e7e3ec;border-radius:19px;background:#fff;
- box-shadow:0 18px 43px -31px #6b547f60;
+ min-width:0;border:1px solid #e5e5e5;border-radius:19px;background:#fff;
+ box-shadow:0 18px 43px -31px #5c5c5c60;
 }
 .memory-showcase-head,.memory-showcase-nav{
  display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;
 }
 .memory-showcase-head strong{font-size:13px;letter-spacing:-.015em}
-.memory-showcase-head small{display:block;margin-top:1px;font-size:11px;color:#6d6675}
+.memory-showcase-head small{display:block;margin-top:1px;font-size:11px;color:#696969}
 .memory-showcase-player{
  display:grid;place-items:center;width:34px;min-height:34px;padding:0;
- border:1px solid #e7e1ee;border-radius:50%;color:#5e4b77;background:#faf7fc;
+ border:1px solid #e3e3e3;border-radius:50%;color:#525252;background:#f8f8f8;
 }
 .memory-showcase-player svg{width:14px;height:14px}
 .memory-showcase-player[aria-pressed=true] .memory-play-icon,
 .memory-showcase-player[aria-pressed=false] .memory-pause-icon{display:none}
 .memory-showcase-stage{
- display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);border-block:1px solid #f1edf4;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);border-block:1px solid #eeeeee;
  transition:grid-template-columns 360ms cubic-bezier(.2,.65,.3,1);
 }
 .memory-showcase[data-focused=true] .memory-showcase-stage{grid-template-columns:minmax(0,1fr) minmax(0,.64fr)}
 .memory-showcase-scene{
  position:relative;isolation:isolate;min-width:0;height:clamp(235px,22vw,310px);overflow:hidden;
  cursor:grab;touch-action:pan-y;
- background:radial-gradient(ellipse at 47% 52%,#eee9f7a6 0%,#f9f7fc 43%,#fff 82%);
+ background:radial-gradient(ellipse at 47% 52%,#ebebeba6 0%,#f8f8f8 43%,#fff 82%);
 }
 .memory-showcase-scene[data-dragging]{cursor:grabbing}
-.memory-showcase-scene:focus-visible{outline:2px solid #a790bf;outline-offset:-2px}
+.memory-showcase-scene:focus-visible{outline:2px solid #989898;outline-offset:-2px}
 .memory-showcase-scene canvas,.memory-showcase-hits{position:absolute;inset:0;width:100%;height:100%;margin:0}
 .memory-showcase-scene canvas{pointer-events:none;background:transparent;border-radius:0;aspect-ratio:auto}
 .memory-showcase-hits{pointer-events:none}
@@ -1473,42 +1479,42 @@ body:has(.landing:not([hidden]))::before{background:none}
  position:absolute;translate:-50% -50%;width:28px;min-height:28px;padding:0;
  border:1px solid transparent;border-radius:50%;background:transparent;pointer-events:auto;
 }
-.memory-showcase-node:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#9d87b7;background:#c1a1e01b;outline:none}
+.memory-showcase-node:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#8f8f8f;background:#acacac1b;outline:none}
 .memory-showcase-node .memory-showcase-caption{
  position:absolute;display:none;top:100%;left:50%;translate:calc(-50% + var(--caption-shift,0px)) 1px;padding:1px 4px;
- font-size:10px;font-weight:650;line-height:1.3;white-space:nowrap;color:#4e4262;background:#fffc;
+ font-size:10px;font-weight:650;line-height:1.3;white-space:nowrap;color:#474747;background:#fffc;
  border-radius:5px;pointer-events:none;
 }
 .memory-showcase-node:is(:hover,:focus-visible,[aria-pressed=true],[data-caption]) .memory-showcase-caption{display:block}
 .memory-showcase-root{
  position:absolute;translate:-50% 17px;font-size:10px;font-weight:650;white-space:nowrap;
- color:#4d4260;pointer-events:none;
+ color:#474747;pointer-events:none;
 }
 .memory-showcase-cue{
- position:absolute;bottom:8px;left:10px;color:#6e617a;font-size:10px;pointer-events:none;
+ position:absolute;bottom:8px;left:10px;color:#666666;font-size:10px;pointer-events:none;
 }
 .memory-showcase-reader{
  min-width:0;min-height:0;height:clamp(235px,22vw,310px);overflow:auto;
- padding:14px 11px;border:0;border-left:1px solid #ece6f1;background:#fffc;
+ padding:14px 11px;border:0;border-left:1px solid #e8e8e8;background:#fffc;
 }
-.memory-showcase-reader small{font-size:10px;color:#78638b}
-.memory-showcase-reader h3{margin:4px 0 6px;color:#30273a;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-.landing .memory-showcase-reader p{margin:0;font-size:11px;line-height:1.44;color:#51465e}
+.memory-showcase-reader small{font-size:10px;color:#6a6a6a}
+.memory-showcase-reader h3{margin:4px 0 6px;color:#2a2a2a;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.landing .memory-showcase-reader p{margin:0;font-size:11px;line-height:1.44;color:#4a4a4a}
 .landing .memory-showcase-reader .memory-showcase-quote{
- padding:5px 0 5px 7px;border-inline-start:2px solid #d8c9e9;color:#453751;
+ padding:5px 0 5px 7px;border-inline-start:2px solid #cecece;color:#3c3c3c;
 }
 .memory-showcase-links{display:grid;gap:3px;margin:9px 0 0;padding:0;list-style:none}
 .memory-showcase-links button{
  width:100%;min-height:28px;padding:3px 6px;text-align:left;font-size:10px;line-height:1.3;
- border:1px solid #ece5f1;border-radius:7px;background:#fff;color:#544465;
+ border:1px solid #e7e7e7;border-radius:7px;background:#fff;color:#4a4a4a;
 }
-.memory-showcase-links button:hover{background:#f7f2fb;border-color:#d6c8e4}
+.memory-showcase-links button:hover{background:#f4f4f4;border-color:#cdcdcd}
 .memory-showcase-nav{justify-content:center;padding:7px 8px}
 .memory-showcase-nav button{
  flex:1;min-height:31px;padding:4px 5px;font-size:11px;white-space:nowrap;
- border-color:transparent;border-radius:7px;background:#fff;color:#625b6d;
+ border-color:transparent;border-radius:7px;background:#fff;color:#5e5e5e;
 }
-.memory-showcase-nav button:is(:hover,[aria-pressed=true]){background:#f2edf8;color:#574475}
+.memory-showcase-nav button:is(:hover,[aria-pressed=true]){background:#efefef;color:#4c4c4c}
 @media(max-width:700px){
  .memory-showcase-scene,.memory-showcase-reader{height:240px}
  .memory-showcase[data-focused=true] .memory-showcase-stage{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}
@@ -1552,14 +1558,14 @@ body:has(.landing:not([hidden]))::before{background:none}
 }
 @media(max-width:959px){.people-page-header{margin-bottom:18px}}
 </style>
-<header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
+<header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Open demo</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
   <div class="landing-copy">
    <h1>Create your AI Twin.</h1>
-   <p>Your Twin learns how you think and speak from what you share. Talk with it, see what it picks up, and make it more like you.</p>
+   <p>See what your Twin picks up about you from the notes and conversations you share. Correct what feels off and try it in a new situation.</p>
    <button id="homeStart" class="landing-primary" type="button">Build my Twin</button>
-   <button id="homeLearn" class="landing-secondary" type="button">See how a Twin learns</button>
+   <button id="homeLearn" class="landing-secondary" type="button">See how it works</button>
   </div>
   <canvas id="homeOrb" width="380" height="380" aria-hidden="true"></canvas>
  </section>
@@ -1578,7 +1584,7 @@ body:has(.landing:not([hidden]))::before{background:none}
   </div>
  </section>
  <section class="landing-feature feature-reverse">
-  <div><h2>See what shaped a reply.</h2><p>Follow a reply back to the words it came from, the impression you confirmed and the correction you made. Nothing reaches a visitor until you allow it.</p></div>
+  <div><h2>See what shaped a reply.</h2><p>Open a memory to see the words it came from, what Twin picked up and what you corrected.</p></div>
   <div class="memory-showcase" id="memoryShowcase" role="region" aria-label="Interactive 3D memory preview">
    <div class="memory-showcase-head">
     <div><strong>Memory map</strong><small>Sample memories</small></div>
@@ -1602,7 +1608,7 @@ body:has(.landing:not([hidden]))::before{background:none}
   </div>
  </section>
  <section class="landing-feature">
-  <div><h2>What would it be like to meet your Twin?</h2><p>Preview what someone else would hear when they ask your Twin a question. Its judgment is still being tested; you decide, answer by answer, which replies they can hear — and can take any of them back.</p></div>
+  <div><h2>See your Twin from the other side.</h2><p>Try the visitor view in your browser. Choose a reply to preview, then take it out again whenever you like.</p></div>
   <div class="feature-dialogue" aria-label="Visitor preview example">
    <small>Visitor preview</small>
    <p class="bubble"><small>Visitor</small><br>“What would you do if the client moved the deadline up?”</p>
@@ -1637,7 +1643,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  <button id="closeVisitorPreview" type="button">Back to settings</button>
  <button id="previewVisibility" type="button" hidden>Choose what visitors can see</button>
  <h2 id="visitorPreviewTitle">Visitor chat preview</h2>
- <p class="muted">Preview only. Only the answers you approve can be heard — and you can take any of them back.</p>
+ <p class="muted">This preview stays in your browser. It shows the replies you approve here.</p>
  <div class="visitor-preview-thread" role="log" aria-label="Visitor conversation"></div>
  <form class="page-form"><input name="question" aria-label="Ask as a visitor" placeholder="Ask as a visitor…" required><button>Send</button></form>
 </dialog>
@@ -1704,6 +1710,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 const $=id=>document.getElementById(id);
 const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
 const state={step:0,name:"",email:"",number:"",memory:[],messages:[],pending:false,pendingThread:"visitor", correction:null,view:"owner",shared:false,teaching:false,profile:{},voiceEdits:{},profileIndex:0,profileEditing:false,profileDone:false};
+let composerTask=null;
 let activePeopleStarter="";
 const setup=$("setup"), work=$("workspace");
 function form(body,fn){setup.innerHTML=body;const f=setup.querySelector("form");if(f)f.onsubmit=e=>{e.preventDefault();fn(new FormData(f))};}
@@ -1717,7 +1724,7 @@ function showHome(){
 }
 function step(){
  if(state.step===0){
-  form('<button class="auth-link auth-back" id="backHome" type="button">← Home</button><h1>Welcome to LokaChat</h1><p class="muted">A Twin that builds an understanding you can check and correct.</p><button class="auth-primary" id="googlePreview" type="button">Continue with Google<span>Demo</span></button><button class="auth-link" id="emailRoute" type="button">Use email</button><small>No account needed to try this preview.</small>');
+  form('<button class="auth-link auth-back" id="backHome" type="button">← Home</button><h1>Welcome to LokaChat</h1><p class="muted">Try creating a Twin in this browser.</p><button class="auth-primary" id="googlePreview" type="button">Continue to setup</button><button class="auth-link" id="emailRoute" type="button">Try the email flow</button><small>No account is needed for the demo.</small>');
   $("googlePreview").onclick=()=>showWelcome();
   $("backHome").onclick=showHome;
   $("emailRoute").onclick=()=>{state.step=0.25;step();setup.querySelector("input").focus();};
@@ -1728,7 +1735,7 @@ function step(){
   setup.querySelector("input").value=state.email;
   $("backAuth").onclick=()=>{state.step=0;step();};
  }else if(state.step===0.5){
-  form('<button class="auth-link auth-back" id="backEmail" type="button">← Change email</button><h1>Verify your email</h1><p class="muted">Enter <strong>246810</strong> to continue. The demo doesn’t send an email.</p><form><label>Verification code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="auth-primary">Verify and continue</button></form><p id="codeError" role="status"></p>',data=>{
+  form('<button class="auth-link auth-back" id="backEmail" type="button">← Change email</button><h1>Enter the demo code</h1><p class="muted">Use <strong>246810</strong> to try this step. No email is sent.</p><form><label>Demo code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button class="auth-primary">Continue to setup</button></form><p id="codeError" role="status"></p>',data=>{
    if(data.get("code")!=="246810"){$("codeError").textContent="Enter the demo code shown above.";return;}
    showWelcome();
   });
@@ -1853,7 +1860,10 @@ function renderAuthorizationSources(groups,task=null){
  function addConnection(grid,source){
    const [icon,name,scope,kind]=source;
    const previous=kind==="drive"?authorizedFolders.find(folder=>folder.handle.token):null;
-   if(!previous)addRow(grid,icon,name,scope,kind==="local"||kind==="drive"&&driveConfigured?"Connect":"Details",()=>openConnectionDetails(source));
+   if(previous)return;
+   const available=kind==="drive"&&driveConfigured||kind==="local"&&typeof window.showDirectoryPicker==="function";
+   const status=available?"Connect":kind==="native"?"Desktop only":kind==="local"?"Browser limited":"Unavailable";
+   addRow(grid,icon,name,available?scope:kind==="local"?"Paste a note in chat if this browser can’t open folders.":kind==="native"?"Requires a desktop connection.":"Account connection is unavailable in this demo.",status,()=>openConnectionDetails(source));
  }
  if(task){
   const primary=sectionGrid("");
@@ -1932,7 +1942,7 @@ function openConnectionDetails([icon,name,scope,kind],folder=null){
    }finally{edit.disabled=false;}
   });
   if(local&&!folder.readError)actions.append(edit);
-  status.textContent=folder.read?"These notes were read. Disconnecting stops further access.":folder.readError||"Connected: "+folder.name;
+  status.textContent=folder.read?"Disconnecting stops further reads. Notes already read stay in Memory until the page is reloaded.":folder.readError||"Connected: "+folder.name;
   actions.append(button("Disconnect",()=>{
    authorizedFolders.splice(authorizedFolders.indexOf(folder),1);
    if(folder.handle.token)google.accounts.oauth2.revoke(folder.handle.token,()=>{});
@@ -1957,7 +1967,7 @@ function openConnectionDetails([icon,name,scope,kind],folder=null){
    }finally{connect.disabled=false;}
   });
   connect.className="connection-primary";actions.append(connect);
- }else if(local&&!connected)status.textContent="Folder access is unavailable in this browser.";
+ }else if(local&&!connected)status.textContent="This browser can’t open folders. You can paste a note in chat.";
  if(kind==="drive"&&driveConfigured){
   const label=folder?.readError?"Reconnect Google Drive":folder?"Change documents":"Connect Google Drive";
   const connect=button(label,()=>openDrivePicker([icon,name,scope,kind],folder,dialog,status));
@@ -1966,6 +1976,13 @@ function openConnectionDetails([icon,name,scope,kind],folder=null){
    status.textContent="Google’s connection tools couldn’t load.";
    actions.append(button("Retry",()=>openConnectionDetails([icon,name,scope,kind],folder)));
   });
+ }
+ if(!connected&&kind!=="native"&&(local&&typeof window.showDirectoryPicker!=="function"||kind!=="local"&&!(kind==="drive"&&driveConfigured))){
+  actions.append(button("Paste an excerpt in chat",()=>{
+   dialog.close();finishComposerTask(true);$("chatNav").click();
+   state.pastingSource=local?true:name;state.correction=null;state.sourceQuestion=null;state.teaching=false;
+   render();$("message").placeholder="Paste the excerpt you want Twin to read…";$("message").focus();
+  }));
  }
  actions.append(button(local?"Back":"Done",()=>dialog.close()));
  if(!dialog.open)dialog.showModal();
@@ -2647,10 +2664,10 @@ function updateCashflowMatches(){
  flow.results=criteria?reviewedCompanyMatches(flow.catalog,flow.profile,criteria):window.TwinCashflowMatching.rank(flow.catalog,flow.profile);
  flow.report=null;flow.reportKey=null;
  const found=flow.results.results.filter(result=>result.matched).length;
- flow.message.text=criteria?(found?`I found ${found} ${found===1?"project":"projects"} that fit the checked criteria.`
+ flow.message.text=criteria?(found?`I found ${found} ${found===1?"project":"projects"} with evidence in the catalog for your criteria.`
   :"The Exchange catalog doesn’t give me enough evidence for a match on these criteria.")
   :found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
-  :flow.results.status==="insufficient"?"Tell me what you’re looking for and I’ll narrow down the Exchange catalog."
+  :flow.results.status==="insufficient"?"Add a project brief in Cash Flow Exchange, or browse the catalog."
   :"I checked the Exchange catalog. I don’t have a strong match for this brief yet.";
  render();
 }
@@ -2782,13 +2799,27 @@ function openWorkbench(key,review=false,fromResults=false){
  setPage("contacts");
  if(!bench.view.editor)$("peoplePageHeading")?.focus({preventScroll:true});
 }
+let pendingOutreachRefresh=null;
+$("productPage").addEventListener("focusout",()=>queueMicrotask(()=>{
+ const next=pendingOutreachRefresh;
+ pendingOutreachRefresh=null;
+ if(next)refreshOpenOutreachConversation(next);
+}));
+function refreshOpenOutreachConversation(notice){
+ const area=$("productPage");
+ if(!isPeoplePage(currentPage)||state.peoplePageContact!==notice.key)return;
+ if(!notice.forceRefresh&&[...area.querySelectorAll("[data-message-id]")].some(row=>row.dataset.messageId===notice.id))return;
+ if(area.contains(document.activeElement)&&document.activeElement.matches("textarea,input,select")){
+  pendingOutreachRefresh=notice;
+  return;
+ }
+ renderIdentityPage();
+}
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
  const currentContact=isPeoplePage(currentPage)?state.peoplePageContact:null;
  if(currentContact===notice.key&&state.peopleWorkbench.get(currentContact)?.records.some(record=>record.id===notice.id&&record.direction==="received")){
-  const area=$("productPage");
-  const shown=[...area.querySelectorAll("[data-message-id]")].some(row=>row.dataset.messageId===notice.id);
-  if(!shown&&!area.querySelector("textarea:focus"))renderIdentityPage();
+  refreshOpenOutreachConversation(notice);
  }else if(currentPage==="progress"&&!state.peoplePageContact){
   renderIdentityPage();
  }
@@ -2852,11 +2883,10 @@ async function readSourcesInChat(sources=authorizedFolders){
 }
 function startTwinNaming(){
  const existing=state.messages.find(message=>message.naming);
- if(existing){openChatMessage(existing);return;}
+ if(existing){startComposerTask("name",existing);return;}
  const message={who:"Twin",thread:"owner",naming:true,text:"What do people call you? I’ll use that name too."};
  state.messages.push(message);
- render();openChatMessage(message);
- $("stream").lastElementChild?.querySelector("input")?.focus();
+ render();openChatMessage(message);startComposerTask("name",message);
 }
 const profileFields=[
  {key:"twinName",label:"Twin name",prompt:"Glad you’re here. What do people call you? I’ll use that name too.",placeholder:"Enter your name"},
@@ -3004,7 +3034,7 @@ const orbModes={
  idle:{label:"Ready when you are",animation:"breathing"},
  typing:{label:"Your turn",animation:"listening"},
  reading:{label:"Reading what you shared",animation:"searching"},
- reply:{label:"Reply delivered",animation:"weaving"},
+ reply:{label:"Reply ready",animation:"weaving"},
  revised:{label:"Applied your correction",animation:"solving"}
 };
 let orbFrame=0,orbReset,orbModeStarted=0;
@@ -3057,12 +3087,11 @@ const volumeParticles=Array.from({length:940},(_,index)=>{
  const drift=plume?Math.pow(seed,.62):0;
  return {x,y,z,seed,drift};
 });
-// Rose, lilac and the pearl-shell highlights follow each particle through the turn.
+// Darker grains make the pearl-white highlights read against the page.
 const homeParticleInk=volumeParticles.map(({x,seed})=>{
- if(seed>.94)return x<0?"225,189,157":"165,186,226";
- if(seed>.86)return "234,196,207";
- const violet=Math.max(0,Math.min(1,.5+x*.58+(seed-.43)*.48));
- return [Math.round(220-40*violet),Math.round(145+11*violet),Math.round(181+36*violet)].join(",");
+ const pearl=Math.max(0,Math.min(1,.5+x*.58+(seed-.43)*.48));
+ const tone=seed>.94?215:seed>.86?184:Math.round(94+64*pearl);
+ return [tone,tone,tone].join(",");
 });
 const facePoses={
  idle:[0,0,1,.45],typing:[0,1.5,.86,.35],reading:[.6,.2,.46,.12],
@@ -3133,7 +3162,7 @@ function draw(){
   const blink=reduced||blinkTime<4560?1:1-.88*Math.sin((blinkTime-4560)/160*Math.PI);
   const centerX=28.5+offsetX+lookX*3;
   const centerY=32.1+offsetY+lookY*2.2+(reduced?0:Math.sin(time/900)*.24);
-  ctx.fillStyle="#403575";
+  ctx.fillStyle="#444444";
   function point(x,y,size){
    ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();
   }
@@ -3185,6 +3214,7 @@ $("message").addEventListener("input",()=>{
 });
 
 function button(label,action){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b}
+function conversationAction(label,action){const control=button(label,action);control.classList.add("conversation-action");return control;}
 const replayCases=[
  {scenario:"价格涨了 8%，但没有新消息，也还没到你原定的加仓时间。", before:"继续追加，沿用前几次追加买入的做法。", options:[["有新信息才加仓","继续观察。价格上涨本身没有满足加仓条件。"],["按计划分批加仓","等到原定时间再按计划执行。"],["上涨就加仓","追加买入。价格上涨已满足你设定的条件。"]]},
  {scenario:"原方案还有两天交付。团队此时提出一个新版本，但原因和收益都还不清楚。",before:"先问清楚为什么要换，再决定是否改方案。",options:[["先小范围试一试","先用一小部分做验证，同时维持当前交付计划。"],["按原计划走","按原方案交付，把新版本放到下一轮。"],["先了解原因","先问清楚提出变更的原因，再决定是否调整。"]]}
@@ -3278,7 +3308,8 @@ function appendDecisionControls(el,b,message,index){
   if(decision.correction){used.append(node("summary","Uses your correction"),node("p",decision.correction));b.append(used);}
   return;
  }
- el.append(button(decision.correction?"Edit my correction":"That doesn’t sound like me",()=>{
+ el.append(conversationAction(decision.correction?"Edit my correction":"That doesn’t sound like me",()=>{
+  finishComposerTask(true);
   state.correction=index;state.pastingSource=false;state.teaching=false;renderReplyContext();
   const input=$("message");
   if(decision.correction)input.value=decision.correction;
@@ -3288,7 +3319,7 @@ function appendDecisionControls(el,b,message,index){
  el.append(node("p","Your correction · "+decision.correction,"bubble mine"));
  const cases=node("div","","tools");
  for(const [key,situation] of Object.entries(deliverySituations)){
-  const test=button(situation.label,()=>tryDeliverySituation(decision,key));test.disabled=decision.trials.has(key);cases.append(test);
+  const test=conversationAction(situation.label,()=>tryDeliverySituation(decision,key));test.disabled=decision.trials.has(key);cases.append(test);
  }
  el.append(cases);
 }
@@ -3321,7 +3352,7 @@ function sourceDisclosure(source,label="Source · "+source.source,basis=null){
   documentLink.target="_blank";documentLink.rel="noopener noreferrer";
   details.append(documentLink);
  }
- if(source.entry)details.append(button("Find on 3D map",()=>openMemoryEntry(source.entry)));
+ if(source.entry&&isActiveMemory(source.entry))details.append(conversationAction("Find on 3D map",()=>openMemoryEntry(source.entry)));
  return details;
 }
 function deferSources(){
@@ -3412,23 +3443,57 @@ document.addEventListener("keydown",event=>{
 function renderReplyContext(){
  const control=$("replyContext");
  const correction=state.messages[state.correction];
- const context=correction||state.messages[state.sourceQuestion?.followUpIndex];
+ const task=composerTask;
+ const context=task?.turn||correction||state.messages[state.sourceQuestion?.followUpIndex];
  const row=$("composerContext");
  row.hidden=state.view!=="owner"||!context||Boolean(state.pastingSource)||state.teaching;
- $("exitCorrection").hidden=!correction;
+ $("exitCorrection").hidden=!correction&&!task;
+ $("exitCorrection").textContent=task?"Cancel":"Cancel edit";
  if(!row.hidden){
-  control.textContent=(correction?"Correcting: ":"Replying to: ")+context.text;
+  control.textContent=task?composerTaskCopy[task.kind].context:(correction?"Correcting: ":"Replying to: ")+context.text;
   control.title=context.text;
   control.onclick=()=>openChatMessage(context);
  }
 }
+const composerTaskCopy={
+ correction:{context:"Your correction",placeholder:"How would you put it?",submit:"Save correction"},
+ answer:{context:"Teach Twin your answer",placeholder:"Answer in your own words…",submit:"Save and try"},
+ name:{context:"Twin name",placeholder:"Enter a name for your Twin…",submit:"Save name"}
+};
+function startComposerTask(kind,turn){
+ const input=$("message");
+ if(composerTask?.turn!==turn){
+  if(composerTask)finishComposerTask(true);
+  state.correction=null;state.pastingSource=false;state.sourceQuestion=null;state.teaching=false;
+  composerTask={kind,turn,previousDraft:input.value};
+  input.value=turn.composerDraft||"";
+  input.placeholder=composerTaskCopy[kind].placeholder;
+  if(kind==="name")input.maxLength=36;
+  renderReplyContext();refreshSearchComposer();
+ }
+ input.focus({preventScroll:true});
+}
+function finishComposerTask(keepDraft){
+ const task=composerTask;
+ if(!task)return;
+ const input=$("message");
+ if(keepDraft)task.turn.composerDraft=input.value;
+ else delete task.turn.composerDraft;
+ composerTask=null;
+ input.value=task.previousDraft;
+ input.placeholder="Write a message…";
+ input.removeAttribute("maxlength");
+ renderReplyContext();refreshSearchComposer();
+}
 $("exitCorrection").onclick=()=>{
+ if(composerTask){finishComposerTask(true);$("message").focus({preventScroll:true});return;}
  state.correction=null;renderReplyContext();
  const input=$("message");
  input.placeholder=state.sourceQuestion?"Tell me what you were thinking…":"Write a message…";
  input.focus({preventScroll:true});
 };
 function editTestCorrection(result){
+ finishComposerTask(true);
  state.correction=state.messages.indexOf(result.testedImpression);
  state.pastingSource=false;state.teaching=false;renderReplyContext();
  const input=$("message");
@@ -3578,13 +3643,14 @@ function renderTwinInterface(interfaceData,message){
  if(interfaceData.origin==="local-model"){
   panel.classList.add("bubble","model-interface");
   for(const [index,block] of interfaceData.blocks.entries())panel.append(renderModelBlock(block,message,index));
-  panel.append(node("small","Generated on this device","muted"));
+  panel.append(node("small","Model-generated response","muted"));
  }else if(interfaceData.kind==="impression"){
   panel.classList.add("bubble","impression-reading");
   const heading=node("div","","impression-heading");
   heading.append(node("h2",interfaceData.title));
-  panel.append(heading,node("p",interfaceData.judgment,"first-impression-text"),sourceDisclosure(interfaceData.source,"See original"));
-  if(message.modelGenerated)panel.append(node("small","Generated on this device","muted"));
+  const source=interfaceData.source;
+  panel.append(heading,node("p",interfaceData.judgment,"first-impression-text"),sourceDisclosure(source,"See original"+(source?.source?" · "+source.source:"")));
+  if(message.modelGenerated)panel.append(node("small","Model-generated impression","muted"));
   if(!message.reviewed)panel.append(node("p","Tell me what fits, or put it in your own words.","muted twin-conversation-hint"));
  }else if(interfaceData.kind==="comparison"){
   panel.classList.add("bubble");renderReplay(panel,interfaceData.comparison);
@@ -3625,7 +3691,7 @@ function render(){const visitor=state.view==="visitor";
 
  $("teach").hidden=true;$("seaToggle").hidden=visitor;$("sea").hidden=visitor||state.inspectorClosed;
  $("share").textContent=visitor?"返回本人视角":state.shared?"打开访客视角":"Share preview";
- const firstTurn=!state.messages.some(message=>message.who==="You");
+ const firstTurn=!state.readingSources&&!composerTask&&state.messages.every(message=>message.twinWelcome);
  work.classList.toggle("chat-start",firstTurn);
  $("twinVoiceButton").hidden=visitor;
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
@@ -3717,7 +3783,7 @@ function render(){const visitor=state.view==="visitor";
   const forecast=node("section","","prediction-reading");
   forecast.append(node("h3","My first prediction"),node("p",m.prediction));
   b.append(forecast);
-  if(!showGuidance)el.append(button("Let’s talk it through",()=>{
+  if(!showGuidance)el.append(conversationAction("Let’s talk it through",()=>{
    m.guidanceOpen=true;
    render();
    const prompt=$("chat-message-"+i)?.querySelector(".prediction-prompt");
@@ -3726,7 +3792,8 @@ function render(){const visitor=state.view==="visitor";
   else if(!m.reviewed)el.append(node("p","Would you actually do that? Tell me what I got right or what I missed.","muted prediction-prompt"));
  }
  if(!visitor&&m.sourceFollowUp&&!m.sourceFollowUp.resolved&&m.sourceFollowUp!==state.sourceQuestion){
-  el.append(button("Answer this question",()=>{
+  el.append(conversationAction("Answer this question",()=>{
+   finishComposerTask(true);
    state.sourceQuestion=m.sourceFollowUp;
    state.awaitingSources=false;state.sourcesDeferred=false;state.pastingSource=false;state.correction=null;state.teaching=false;
    render();
@@ -3737,44 +3804,12 @@ function render(){const visitor=state.view==="visitor";
  if(!visitor&&m.intro&&i===0&&!state.name&&!state.messages.some(message=>message.naming)){
   el.append(button("Use my name",startTwinNaming));
  }
- if(!visitor&&m.naming){
-  const nameForm=identityForm("Your name","Use this name",value=>{
-   const firstName=!state.name;
-   state.name=value;state.profile.twinName=value;
-   state.number||="TW-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-   m.naming=false;
-   add("You",value,"owner");
-   add("Twin",firstName&&state.awaitingSources
-    ?"I’ll go by "+value+" too. Send me something you’d say in your own words. I’ll show you what it taught me about how you think."
-    :"I’ll go by "+value+" too. Let’s pick up where we left off.","owner");
-  });
-  nameForm.querySelector("input").maxLength=36;
-  nameForm.append(button("Keep going",()=>{m.naming=false;render();$("message").focus({preventScroll:true});}));
-  el.append(nameForm);
- }
- if(!visitor&&m.teachPrompt&&!m.taughtAnswer){
-  if(m.teachOpen){
-   const editor=identityForm("Answer in your own words","Save and try",answer=>{
-    const question=addTeachingQuestion(m.teachPrompt);
-    m.taughtAnswer=saveMemoryAnswer(question,answer);
-    replyFromMemory(m.taughtAnswer);
-   });
-   editor.append(button("Not now",()=>{
-    m.teachOpen=false;render();
-    $("chat-message-"+i)?.querySelector(".teach-answer-trigger")?.focus();
-   }));
-   el.append(editor);
-  }else{
-   const teachButton=button("Teach me your answer",()=>{
-    m.teachOpen=true;render();$("chat-message-"+i)?.querySelector("input")?.focus();
-   });
-   teachButton.className="teach-answer-trigger";
-   el.append(teachButton);
-  }
- }
+ if(!visitor&&m.naming)el.append(conversationAction("Set Twin name",()=>startComposerTask("name",m)));
+ if(!visitor&&m.teachPrompt&&!m.taughtAnswer)el.append(conversationAction("Teach me your answer",()=>startComposerTask("answer",m)));
  if(!visitor&&m.sourceError){
   const actions=node("div","","tools");
-  actions.append(button("Paste an excerpt",()=>{
+  actions.append(conversationAction("Paste an excerpt",()=>{
+   finishComposerTask(true);
    state.pastingSource=true;state.awaitingSources=false;state.correction=null;state.teaching=false;
    render();$("message").placeholder="Paste the passage you want me to read…";$("message").focus();
   }));
@@ -3784,14 +3819,14 @@ function render(){const visitor=state.view==="visitor";
   b.prepend(node("strong",m.testQuestion));
   const correction=node("details","","source-original");
   correction.append(node("summary","See your correction"),node("p",m.testCorrection),
-   button("Back to the original impression",()=>openChatMessage(m.testedImpression)));
+   conversationAction("Back to the original impression",()=>openChatMessage(m.testedImpression)));
   b.append(correction);
   if(m.needsContext&&m.testedEntry===m.testedImpression.reviewEntry){
-   el.append(button("Add to my correction",()=>editTestCorrection(m)));
+   el.append(conversationAction("Add to my correction",()=>editTestCorrection(m)));
   }
  }
  if(!visitor&&m.retestImpression&&!m.retestImpression.verified){
-  el.append(button("Test my new wording",()=>verifySource(m.retestImpression)));
+  el.append(conversationAction("Test my new wording",()=>verifySource(m.retestImpression)));
  }
  if(m.recalledMemory){
   b.prepend(node("small",m.recalledMemory.name==="Your correction"?"Uses your correction":"Uses an answer you taught me","learning-label"));
@@ -3801,7 +3836,7 @@ function render(){const visitor=state.view==="visitor";
  if(!visitor&&m.similarity){
   const card=node("section","","onboard-glass similarity-card");
   card.append(node("h2","Here’s the part I picked up on"),node("blockquote","“"+m.similarity.excerpt+"”"),sourceDisclosure(m.similarity));
-  if(!state.messages.some(message=>message.delivery?.kind==="initial"&&message.delivery.source===m.similarity))card.append(button("Try a delivery decision",()=>{state.sourceQuestion=null;startDeliveryDecision(m.similarity);}));
+  if(!state.messages.some(message=>message.delivery?.kind==="initial"&&message.delivery.source===m.similarity))card.append(conversationAction("Try a delivery decision",()=>{finishComposerTask(true);state.sourceQuestion=null;startDeliveryDecision(m.similarity);}));
   b.hidden=true;el.append(card);
  }
  if(!visitor&&m.sourceDraft&&showGuidance){
@@ -3826,7 +3861,7 @@ function render(){const visitor=state.view==="visitor";
    const reply={who:"Twin",thread:"owner",text:impression.revision,recalledMemory:impression.reviewEntry};
    state.messages.push(reply);render();openChatMessage(reply);
   }));
-  if(!impression.verified)retry.append(button(impression.firstImpression?"Try a new scenario":"Try a different question",()=>verifySource(impression)));
+  if(!impression.verified)retry.append(conversationAction(impression.firstImpression?"Try a new scenario":"Try a different question",()=>verifySource(impression)));
   if(retry.childElementCount)el.append(retry);
  }
  if(!visitor&&m.sourceDraft&&showGuidance&&!m.reviewed&&m.feedback.length){
@@ -3860,11 +3895,13 @@ function render(){const visitor=state.view==="visitor";
  }stream.append(el)}
  if(!visitor){
   for(const [index,result] of state.messages.entries()){
-   if(!result.testedAnswer)continue;
+   if(!result.testedAnswer||!result.testedEntry)continue;
    const row=$("chat-message-"+index);
+   const actions=node("div","","conversation-actions");
+   const current=result.testedEntry===result.testedImpression.reviewEntry&&isActiveMemory(result.testedEntry);
    if(result.confirmedAnswer){
-    row.append(node("small","You confirmed this answer","learning-label"));
-   }else row.append(button("This answer sounds like me",()=>{
+    row.append(node("small",current?"You confirmed this answer":"Confirmed before your latest correction","learning-label"));
+   }else if(current)actions.append(conversationAction("This answer sounds like me",()=>{
     result.confirmedAnswer=true;
     state.memory.push({
      name:"Confirmed test answer",text:result.testedAnswer,source:"Confirmed in private chat",
@@ -3872,17 +3909,17 @@ function render(){const visitor=state.view==="visitor";
     });
     render();openChatMessage(result);
    }));
-   if(result.testedEntry===result.testedImpression.reviewEntry){
-    row.append(button("I’d answer differently",()=>editTestCorrection(result)));
-   }
+   if(current)actions.append(conversationAction("I’d answer differently",()=>editTestCorrection(result)));
+   if(actions.childElementCount)row.append(actions);
   }
  }
  const latestImpression=state.messages.findLast(message=>message.sourceDraft);
  if(!visitor&&(latestImpression?.confirmed||latestImpression?.verified)&&!state.awaitingSources&&!state.sourceQuestion){
   const replayIndex=state.messages.findLastIndex(message=>message.testedImpression===latestImpression||message.confirmedImpression===latestImpression);
   const actionIndex=replayIndex<0?state.messages.indexOf(latestImpression):replayIndex;
-  const next=node("div","","tools");
-  next.append(button("Tell another story",()=>{
+  const next=node("div","","conversation-actions");
+  next.append(conversationAction("Tell another story",()=>{
+   finishComposerTask(true);
    state.sourceStage=2;state.awaitingSources=true;state.sourcesDeferred=false;
    const workStory=latestImpression.focus||/\b(team|client|project|coworker|colleague)\b/i.test(latestImpression.sourceContext?.excerpt||"");
    const question=workStory
@@ -3891,7 +3928,7 @@ function render(){const visitor=state.view==="visitor";
    add("Twin",question,"owner");
    const title=$("stream").querySelector(".source-catalog h2");
    if(title){title.tabIndex=-1;title.focus();}
-  }),button("Preview my Twin",()=>openVisitorPreview("Back to our chat")));
+  }),conversationAction("Preview my Twin",()=>openVisitorPreview("Back to our chat")));
   $("chat-message-"+actionIndex)?.append(next);
  }
  renderReplyContext();
@@ -4096,6 +4133,7 @@ function openVisitorPreview(closeLabel="Back to settings"){
  dialog.showModal();
 }
 function openChatSources(){
+ finishComposerTask(true);
  $("chatNav").click();showTwinSphere(false);
  const message=pendingSourceTask()||appendSourceTask();
  message.sourceTask.open=true;
@@ -4144,8 +4182,8 @@ function renderSettings(root){
  }else if(settingsView==="permissions"){
   const scope=addCard(content,"Read access");
   scope.append(node("p","Your Twin reads only what you select or paste. It has no ongoing access to your device or accounts."));
-  const visitors=addCard(content,"What visitors can see");
-  visitors.append(node("p","You decide what can be heard. Reading a source, keeping an understanding and sharing a reply are three separate choices. People hear an answer you've approved — never your sources, never the whole Twin. Nothing appears to visitors until you allow it, and you can take any reply back.","muted"),
+  const visitors=addCard(content,"Visitor preview");
+  visitors.append(node("p","Choose which replies to show in the visitor preview. It runs in this browser and does not create a public link. You can remove a reply from the preview at any time.","muted"),
    button("Preview visitor chat",()=>openVisitorPreview()),
    button("Back to my chat",()=>$("chatNav").click()));
   const latestAnswers=new Map(state.memory.filter(entry=>entry.answerTo).map(entry=>[entry.answerTo,entry]));
@@ -4170,13 +4208,15 @@ function renderSettings(root){
    detail.append(node("summary",entry.name),node("p",entry.raw));shared.append(detail);
   }
  }else{
-  const data=addCard(content,"Session data");
-  data.append(node("p","Sources, messages, and corrections are kept in this page session. Reloading the page starts a new session.","muted"));
+  const data=addCard(content,"Data in this browser");
+  data.append(node("p","Reloading clears this session’s Twin chat, source selections, impressions, and corrections.","muted"),
+   node("p","Contacts, outreach history, and outreach drafts can survive a reload in this tab. Closing the tab ends that session.","muted"));
  }
 }
 const twinGoals=[];
 function pendingImpressions(){
- return state.messages.filter(message=>message.thread==="owner"&&message.sourceDraft&&!message.reviewed);
+ return state.messages.filter(message=>message.thread==="owner"&&message.sourceDraft&&!message.reviewed
+  &&(!message.sourceContext?.entry||isActiveMemory(message.sourceContext.entry)));
 }
 function renderNextSteps(root){
   const queue=pendingImpressions();
@@ -4226,7 +4266,7 @@ function renderGoals(root){
 }
 function renderMemoryResults(root){
  root.append(node("h2","Sources & results"),node("p","Follow a source from the original words to Twin’s interpretation, your feedback, and the decisions you tested.","muted"));
- const sources=state.memory.filter(entry=>entry.raw);
+ const sources=state.memory.filter(entry=>entry.raw&&isActiveMemory(entry));
  const shown=new Set();
  for(const entry of sources){
   const card=addCard(root,entry.name);
@@ -4249,7 +4289,9 @@ function renderMemoryResults(root){
   else card.append(node("p","No interpretation or decision test linked to this source yet.","muted"));
   card.append(button("Find on 3D map",()=>openMemoryEntry(entry)));
  }
- const unlinked=state.messages.filter(message=>message.thread==="owner"&&!shown.has(message)&&(message.delivery?.kind==="result"||message.replay));
+ const unlinked=state.messages.filter(message=>message.thread==="owner"&&!shown.has(message)&&(message.delivery?.kind==="result"||message.replay)
+   &&(!message.delivery?.source?.entry||isActiveMemory(message.delivery.source.entry))
+   &&(!message.testedEntry||isActiveMemory(message.testedEntry)));
  for(const message of unlinked){
   const card=addCard(root,message.delivery?.scenario||"Decision comparison");
   card.append(node("p",message.text||message.replay.scenario),button("View in chat",()=>openChatMessage(message)));
@@ -4457,7 +4499,7 @@ function renderIdentityPage(){
 }
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $("mobilePages").onclick=()=>setPage(currentPage==="menu"?"chat":"menu");
-const seaViews=[["preview","Preview"],["memory","Memory"],["results","Sources & results"],["confirm","To confirm"],["history","History"],["access","Permissions"],["today","Learned today"],["record","Tested replies"]];
+const seaViews=[["preview","Preview"],["memory","Explore"],["results","Sources & results"],["confirm","To confirm"],["history","History"],["access","Permissions"],["today","Session activity"],["record","Tested replies"]];
 let seaView="memory",seaSource=0;
 let disposeMemoryScene=null;
 let memoryListOnly=false;
@@ -4544,17 +4586,18 @@ function memoryPreview(detail,entry,entries,selectRelated){
  if(mapDetail)detail.classList.remove("same-excerpt");
  detail.replaceChildren();
  if(!entry)return;
+ const active=isActiveMemory(entry);
  if(!mapDetail)detail.append(node("h3","Memory details"));
  const heading=node("h2",entry.name);
  const title=mapDetail?node("div","","memory-detail-title"):heading;
  if(mapDetail)title.append(memoryGlyph(entry),heading);
  detail.append(node("small",entry.source),title,node("p",entry.text,mapDetail?"memory-description":""));
- if(entry.formationLayer!==3)detail.append(node("small",entry.previewShared?"Visible in visitor preview":entry.share?"Available in visitor replies":"Only you can see this","muted"));
+ if(entry.formationLayer!==3)detail.append(node("small",entry.previewShared&&active?"Visible in visitor preview":"Private in this browser","muted"));
  if(entry.candidate)detail.append(node("p","Waiting for your review","muted"));
  if(archivedMemory.has(memoryKey(entry)))detail.append(node("small","Archived · Hidden from the default memory views","muted"));
  if(entry.answerTo){
   detail.append(node("p","Answered: "+entry.answerTo.name,"muted"));
-  if(!archivedMemory.has(memoryKey(entry)))detail.append(button("Try in chat",()=>{
+  if(active)detail.append(button("Try in chat",()=>{
    $("chatNav").click();
    add("You",entry.answerTo.name,"owner");
    replyFromMemory(entry);
@@ -4581,7 +4624,7 @@ function memoryPreview(detail,entry,entries,selectRelated){
   original.append(node("summary",source.limited?"View first 20,000 characters":"View original"),node("pre",source.raw));detail.append(original);
  }
  if(chatLink&&mapDetail)detail.append(chatLink);
- const related=entries.filter(item=>item!==entry&&!archivedMemory.has(memoryKey(item))&&(referencesMemory(entry,item)||referencesMemory(item,entry)));
+ const related=entries.filter(item=>item!==entry&&isActiveMemory(item)&&(referencesMemory(entry,item)||referencesMemory(item,entry)));
  if(related.length){
   if(mapDetail){
    const diagram=node("section","","memory-relationship-map");
@@ -4621,8 +4664,8 @@ function memoryPreview(detail,entry,entries,selectRelated){
    if(archivedMemory.has(key))archivedMemory.delete(key);
    else{
     archivedMemory.add(key);
-    entry.previewShared=false;
-    if(!showArchived&&memorySelected&&memoryKey(memorySelected)===key)memorySelected=null;
+    for(const item of state.memory)if(item.previewShared&&!isActiveMemory(item))item.previewShared=false;
+    if(!showArchived&&memorySelected&&!isActiveMemory(memorySelected))memorySelected=null;
    }
    renderSea();
   }));
@@ -4673,7 +4716,7 @@ function initMemoryScene(canvas){
    float lit=max(0.0,dot(n,l));
    float shine=pow(max(0.0,dot(n,normalize(vec3(-.31,-.38,.87)))),28.0);
    float rim=pow(1.0-n.z,2.1);
-   vec3 surface=color.rgb*(.38+.63*lit)+vec3(.82,.93,1.0)*(.50*shine+.32*rim);
+   vec3 surface=color.rgb*(.38+.63*lit)+vec3(.93)*(.50*shine+.32*rim);
    gl_FragColor=vec4(surface,color.a*(1.0-smoothstep(.88,1.0,radius)));
    return;
   }
@@ -4726,29 +4769,29 @@ function initHomeMemoryShowcase(){
  }
 
  const samples=[
-  ["My Twin","Memory",[0,0,0],"#9583cb","A collection of sample moments and how they shaped a reply."],
-  ["Draft reply","Response",[.87,.22,.47],"#9473c6","Want me to help shape it, or do you just want someone to read it?"],
-  ["Your correction","Correction",[1.38,.91,-.27],"#c988b0","First I ask whether they want ideas or just someone to listen."],
-  ["Original message","Source",[2.02,.00,.32],"#7eabc3","When a friend sent me an unfinished draft, they were mostly nervous about sharing it. I asked what kind of feedback they wanted before I offered edits."],
-  ["First impression","Interpretation",[1.36,-.78,-.30],"#a9a0c8","I jump in with suggestions when a friend shares unfinished work."],
-  ["Project notes","Source",[-.97,.54,-.55],"#98b3cc","The team tested the new layout with people who had never used it."],
-  ["User feedback","Experience",[-1.60,.91,.36],"#b1a0cb","The pauses in the first run told me where the instructions were unclear."],
-  ["Test decision","Decision",[-1.78,.09,-.44],"#b8a4cb","I wanted to observe a real attempt before changing the layout."],
-  ["Partner handoff","Decision",[.08,-.93,.51],"#c3a181","I sent the stable draft because a partner had already booked time to review it."],
-  ["Review window","Source",[.31,-1.31,-.42],"#a2b8cb","The partner set aside Tuesday afternoon for the first review."],
-  ["Internal review","Note",[-.79,-1.16,-.13],"#a69ac5","I kept a separate internal draft for changes the partner did not need to see."],
-  ["A recurring habit","Memory",[.01,.86,-.72],"#cab0ca","I like to ask what someone needs before deciding how to help."],
-  ["A question to ask","Memory",[-.35,1.26,.23],"#9fb5c9","Would you like a suggestion, or would it be more helpful if I just listened?"],
-  ["An earlier attempt","Response",[.55,1.27,.58],"#b29cc8","I began listing edits before I checked what my friend wanted."],
-  ["What they asked for","Source",[1.54,.75,.79],"#9cbbb9","My friend wanted to know whether the draft made sense to a reader."],
-  ["Before the correction","Response",[1.95,-.65,-.62],"#b6a7ca","I’d start by pointing out where the draft could be clearer."],
-  ["Ask before advising","Correction",[.91,.62,.82],"#c7a2be","Before offering advice, ask whether it would be helpful."],
-  ["Prototype draft","Source",[-2.04,.35,.24],"#9db3ca","The first draft included the sign-up form and a short set of instructions."],
-  ["Sign-up trouble","Note",[-1.47,-.43,.83],"#b3a5cd","Readers paused at the step where we asked them to confirm access."],
-  ["Partner feedback","Source",[-.72,-1.37,-.69],"#c3a891","The partner asked for a simpler explanation of what would be shared."],
-  ["Version to share","Decision",[.91,-1.16,.45],"#ceac8f","I shared the stable version and kept the experimental changes for the team."],
-  ["Writing notes","Source",[-.66,1.28,-.65],"#a5bfd0","I often explain the outcome first, then give the context someone needs."],
-  ["Private review note","Note",[-1.57,-.93,-.52],"#a999bd","The rest of the draft still needed an internal review."]
+  ["My Twin","Memory",[0,0,0],"#8c8c8c","A collection of sample moments and how they shaped a reply."],
+  ["Draft reply","Response",[.87,.22,.47],"#808080","Want me to help shape it, or do you just want someone to read it?"],
+  ["Your correction","Correction",[1.38,.91,-.27],"#999999","First I ask whether they want ideas or just someone to listen."],
+  ["Original message","Source",[2.02,.00,.32],"#a3a3a3","When a friend sent me an unfinished draft, they were mostly nervous about sharing it. I asked what kind of feedback they wanted before I offered edits."],
+  ["First impression","Interpretation",[1.36,-.78,-.30],"#a5a5a5","I jump in with suggestions when a friend shares unfinished work."],
+  ["Project notes","Source",[-.97,.54,-.55],"#afafaf","The team tested the new layout with people who had never used it."],
+  ["User feedback","Experience",[-1.60,.91,.36],"#a7a7a7","The pauses in the first run told me where the instructions were unclear."],
+  ["Test decision","Decision",[-1.78,.09,-.44],"#ababab","I wanted to observe a real attempt before changing the layout."],
+  ["Partner handoff","Decision",[.08,-.93,.51],"#a6a6a6","I sent the stable draft because a partner had already booked time to review it."],
+  ["Review window","Source",[.31,-1.31,-.42],"#b5b5b5","The partner set aside Tuesday afternoon for the first review."],
+  ["Internal review","Note",[-.79,-1.16,-.13],"#a0a0a0","I kept a separate internal draft for changes the partner did not need to see."],
+  ["A recurring habit","Memory",[.01,.86,-.72],"#b7b7b7","I like to ask what someone needs before deciding how to help."],
+  ["A question to ask","Memory",[-.35,1.26,.23],"#b2b2b2","Would you like a suggestion, or would it be more helpful if I just listened?"],
+  ["An earlier attempt","Response",[.55,1.27,.58],"#a4a4a4","I began listing edits before I checked what my friend wanted."],
+  ["What they asked for","Source",[1.54,.75,.79],"#b4b4b4","My friend wanted to know whether the draft made sense to a reader."],
+  ["Before the correction","Response",[1.95,-.65,-.62],"#adadad","I’d start by pointing out where the draft could be clearer."],
+  ["Ask before advising","Correction",[.91,.62,.82],"#acacac","Before offering advice, ask whether it would be helpful."],
+  ["Prototype draft","Source",[-2.04,.35,.24],"#b0b0b0","The first draft included the sign-up form and a short set of instructions."],
+  ["Sign-up trouble","Note",[-1.47,-.43,.83],"#ababab","Readers paused at the step where we asked them to confirm access."],
+  ["Partner feedback","Source",[-.72,-1.37,-.69],"#acacac","The partner asked for a simpler explanation of what would be shared."],
+  ["Version to share","Decision",[.91,-1.16,.45],"#b1b1b1","I shared the stable version and kept the experimental changes for the team."],
+  ["Writing notes","Source",[-.66,1.28,-.65],"#bbbbbb","I often explain the outcome first, then give the context someone needs."],
+  ["Private review note","Note",[-1.57,-.93,-.52],"#9f9f9f","The rest of the draft still needed an internal review."]
  ];
  const route=new Set([0,1,2,3,4,14,15,16]);
  const links=[[0,1],[1,2],[2,3],[1,4],[0,5],[5,6],[5,7],[6,7],[0,8],[8,9],[8,10],[0,11],[11,12],[11,13],[11,2],
@@ -4888,15 +4931,15 @@ function initHomeMemoryShowcase(){
    renderer.begin(camera,aspect);
    const base=[],strong=[];
    for(const [a,b] of links)(activeLink(a,b)?strong:base).push(...samples[a][2],...samples[b][2]);
-   renderer.draw(base,"#a496b8",emphasis?.27:.52);
-   renderer.draw(strong,"#9772b6",.88);
-   renderer.draw(orbit,"#b49bc9",.54);
+   renderer.draw(base,"#9b9b9b",emphasis?.27:.52);
+   renderer.draw(strong,"#7f7f7f",.88);
+   renderer.draw(orbit,"#a4a4a4",.54);
    if(playing&&stage>0){
     const progress=(elapsed%1250)/1250;
     const from=samples[stage===1?0:2][2],to=samples[stage===1?1:3][2];
     const pulse=from.map((value,i)=>value+(to[i]-value)*progress);
-    renderer.draw(pulse,"#b08fce",.78,"points",20*ratio,3);
-    renderer.draw(pulse,"#a078c7",.87,"points",6*ratio,2);
+    renderer.draw(pulse,"#9b9b9b",.78,"points",20*ratio,3);
+    renderer.draw(pulse,"#868686",.87,"points",6*ratio,2);
    }
    samples.forEach(([, ,xyz,color],i)=>{
     const primary=i===0||i===selected,active=!emphasis||emphasis.has(i);
@@ -4908,7 +4951,7 @@ function initHomeMemoryShowcase(){
    fallback.setTransform(ratio,0,0,ratio,0,0);
    fallback.clearRect(0,0,width,height);
    for(const [a,b] of links){
-    fallback.strokeStyle=activeLink(a,b)?"#9872bb":emphasis?"#cdbfda55":"#a496b87a";
+    fallback.strokeStyle=activeLink(a,b)?"#7f7f7f":emphasis?"#c4c4c455":"#9b9b9b7a";
     fallback.beginPath();fallback.moveTo(...positions[a].slice(0,2));fallback.lineTo(...positions[b].slice(0,2));fallback.stroke();
    }
    samples.forEach(([, , ,color],i)=>{
@@ -4963,7 +5006,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
  const filters=node("div","","tools map-filters");filters.setAttribute("role","group");filters.setAttribute("aria-label","Filter by memory layer");
  const anchor=memoryAnchor;
  const relevant=entry=>memoryKey(entry)===memoryKey(anchor)||referencesMemory(entry,anchor)||referencesMemory(anchor,entry);
- const query=memoryQuery.trim().toLowerCase();
+ const query=mapOptions?"":memoryQuery.trim().toLowerCase();
  const inView=entries.filter(entry=>(memoryView!=="local"||!anchor||relevant(entry))&&(!query||[entry.name,entry.text,entry.raw||""].some(value=>value.toLowerCase().includes(query))));
  const layerCounts=[0,0,0,0];
  for(const entry of inView)layerCounts[layerOf(entry)]++;
@@ -5045,10 +5088,10 @@ function renderMemoryMap(body,entries,detail,mapOptions){
   composer.id="memoryMapComposer";
   composer.hidden=!memoryConversationOpen;
   const prompt=node("input");
-  prompt.type="search";prompt.maxLength=240;prompt.placeholder="Ask about a memory…";prompt.value=memoryPrompt;
-  prompt.setAttribute("aria-label","Ask about a memory");
-  const submit=node("button","↑");
-  submit.type="submit";submit.setAttribute("aria-label","Find related memories");
+  prompt.type="search";prompt.maxLength=240;prompt.placeholder="Search memories…";prompt.value=memoryPrompt;
+  prompt.setAttribute("aria-label","Search your memories");
+  const submit=node("button","Search");
+  submit.type="submit";submit.setAttribute("aria-label","Find matching memories");
   composer.append(prompt,submit);
   const chatToggle=button("",()=>{
    memoryConversationOpen=!memoryConversationOpen;
@@ -5057,11 +5100,11 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    if(memoryConversationOpen)prompt.focus({preventScroll:true});
   });
   chatToggle.className="memory-map-chat-toggle";
-  chatToggle.title="Ask about a memory";
-  chatToggle.setAttribute("aria-label","Memory chat");
+  chatToggle.title="Search memories";
+  chatToggle.setAttribute("aria-label","Search memories");
   chatToggle.setAttribute("aria-expanded",String(memoryConversationOpen));
   chatToggle.setAttribute("aria-controls",composer.id);
-  chatToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.4a7.9 7.9 0 0 1-8 7.7c-1 0-1.9-.1-2.8-.5L5 20l1.2-3.7A7.4 7.4 0 0 1 4 11.4 7.9 7.9 0 0 1 12 4a7.9 7.9 0 0 1 8 7.4Z"/><path d="M8.5 11.7h7"/></svg>';
+  chatToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.4 15.4 4.6 4.6"/></svg>';
   composer.onsubmit=event=>{
    event.preventDefault();
    memoryPrompt=prompt.value.trim();
@@ -5237,7 +5280,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
  ]).flat():[];
  const hub=constellation?node("span","My Twin","constellation-hub"):null;
  const root=[0,0,0];
- const pointColors=["#77748a","#888594","#706d7c","#9793a1"];
+ const pointColors=["#767676","#878787","#6f6f6f","#959595"];
  const hubOrbit=[];
  if(constellation){
   for(let i=0;i<72;i++){
@@ -5295,26 +5338,26 @@ function renderMemoryMap(body,entries,detail,mapOptions){
   }
   renderer.begin(camera,aspect);
   if(constellation){
-   renderer.draw(stars,"#9996a2",.19,"points",1.9*ratio);
-   renderer.draw(hubOrbit,"#827599",.43);
-   renderer.draw(root,"#8d7ed1",.24,"points",108*ratio,3);
+   renderer.draw(stars,"#989898",.19,"points",1.9*ratio);
+   renderer.draw(hubOrbit,"#7a7a7a",.43);
+   renderer.draw(root,"#878787",.24,"points",108*ratio,3);
   }else{
    surfaces.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.11:.028,"triangles"));
    mesh.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.68:.16));
    const spine=[];for(let i=1;i<heights.length;i++)spine.push(0,heights[i-1],0,0,heights[i],0);
-   renderer.draw(spine,"#5d7978",.4);
+   renderer.draw(spine,"#737373",.4);
   }
   for(const {entry,xyz} of keys){
    if(constellation){
     const highlighted=entry===selected;
     const matched=!selected&&matching.has(entry);
-    renderer.draw([...root,...xyz],highlighted||matched?"#625abc":pointColors[layerOf(entry)],
+    renderer.draw([...root,...xyz],highlighted||matched?"#636363":pointColors[layerOf(entry)],
      highlighted||matched?.94:inContext(entry)&&!matching.size?.61:.23);
    }
    const linked=keys.filter(item=>item.entry!==entry&&referencesMemory(entry,item.entry));
    for(const item of linked){
     const highlighted=selected===entry||selected===item.entry;
-    const color=constellation?(highlighted?"#7064b4":"#8e8b98"):(highlighted?"#303030":"#777777");
+    const color=constellation?(highlighted?"#6c6c6c":"#8d8d8d"):(highlighted?"#303030":"#777777");
     renderer.draw([...xyz,...item.xyz],color,highlighted?.95:selected?.22:.44);
    }
   }
@@ -5325,7 +5368,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    element.style.zIndex=String(Math.round(depth*100)+300);
   }
   if(hub){
-   renderer.draw(root,"#9183d8",1,"points",33*ratio,2);
+   renderer.draw(root,"#8c8c8c",1,"points",33*ratio,2);
    project(root,hub);
   }
   for(const {label,xyz} of labels)project(xyz,label);
@@ -5337,7 +5380,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    const matched=!selected&&matching.has(entry);
    const emphasized=active||matched;
    const visibleContext=selected?inContext(entry):!matching.size||matched;
-   const color=constellation?(emphasized?"#8979d2":pointColors[layerOf(entry)]):memoryOrigins[memoryOrigin(entry)][1];
+   const color=constellation?(emphasized?"#838383":pointColors[layerOf(entry)]):memoryOrigins[memoryOrigin(entry)][1];
    if(constellation)renderer.draw(xyz,color,visibleContext?.25:.12,"points",(emphasized?62:44)*ratio,3);
    renderer.draw(xyz,color,visibleContext?1:.43,"points",(emphasized?25:constellation?18:11)*ratio,constellation?2:1);
   }
@@ -5394,12 +5437,12 @@ function renderMemoryMap(body,entries,detail,mapOptions){
  disposeMemoryScene=()=>{cancelAnimationFrame(focusFrame);observer.disconnect();renderer.dispose();};
 }
 function renderMemoryWorkspace(body,entries){
- if(memoryView==="local"&&(!memoryAnchor||(!showArchived&&archivedMemory.has(memoryKey(memoryAnchor))))){
+ if(memoryView==="local"&&(!memoryAnchor||(!showArchived&&!isActiveMemory(memoryAnchor)))){
   memoryView="global";memoryAnchor=null;memoryFilter=-1;
  }
  const unresolved=openMemoryQuestions.filter(question=>!question.resolved);
  const constellation=memoryView==="global"||memoryView==="local";
- const saved=entries.filter(entry=>!entry.candidate&&!archivedMemory.has(memoryKey(entry))).length;
+ const saved=entries.filter(entry=>!entry.candidate&&isActiveMemory(entry)).length;
  const status=node("p",saved+" saved · "+entries.filter(entry=>entry.candidate).length+" to confirm · "+unresolved.length+" open questions","memory-summary muted");
  const toolbar=node("div","","memory-toolbar");
  let emptyCard;
@@ -5467,18 +5510,18 @@ function renderMemoryWorkspace(body,entries){
  const mapOptions=constellation?node("details","","memory-map-options"):null;
  if(mapOptions){
   mapOptions.open=mapOptionsOpen;
-  const summary=node("summary","Search and filter");
+  const summary=node("summary","Filters");
   summary.onclick=()=>{mapOptionsOpen=!mapOptions.open;};
   mapOptions.append(summary);
  }
- if(memoryView!=="library"){
+ if(memoryView!=="library"&&!constellation){
   const searchForm=node("form","","tools memory-map-search");
   const search=node("input");search.type="search";search.placeholder="Search the map";search.setAttribute("aria-label","Search the map");search.value=memoryQuery;
   const submit=node("button","Search");submit.type="submit";
   searchForm.append(search,submit);
   if(memoryQuery)searchForm.append(button("Clear search",()=>{memoryQuery="";renderSea();}));
   searchForm.onsubmit=event=>{event.preventDefault();memoryQuery=search.value;renderSea();$("seaData input[type=search]")?.focus();};
-  (mapOptions||main).append(searchForm);
+  main.append(searchForm);
  }
  if(memoryView==="local"&&memoryAnchor)main.append(node("p","Centered on "+memoryAnchor.name,"muted"));
  const filters=node("div","","tools memory-options");
@@ -5486,7 +5529,7 @@ function renderMemoryWorkspace(body,entries){
   const control=node("label"),input=node("input");input.type="checkbox";input.checked=checked;
   input.onchange=()=>{change(input.checked);renderSea();};control.append(input,document.createTextNode(label));filters.append(control);
  }
- toggle("Show archived",showArchived,value=>{showArchived=value;if(!value&&memorySelected&&archivedMemory.has(memoryKey(memorySelected)))memorySelected=null;});
+ toggle("Show archived",showArchived,value=>{showArchived=value;if(!value&&memorySelected&&!isActiveMemory(memorySelected))memorySelected=null;});
  if(memoryView!=="library")toggle("Show open questions",showQuestions,value=>{
   showQuestions=value;
   if(!value&&memorySelected?.question&&!memorySelected.resolved)memorySelected=null;
@@ -5501,10 +5544,10 @@ function renderMemoryWorkspace(body,entries){
   summary.onclick=()=>{mapOptionsOpen=!options.open;};
   options.append(summary,filters);main.append(options);
  }
- const current=entries.filter(entry=>showArchived||!archivedMemory.has(memoryKey(entry)));
+ const current=entries.filter(entry=>showArchived||isActiveMemory(entry));
  const selected=memorySelected&&current.find(item=>memoryKey(item)===memoryKey(memorySelected));
  if(selected)memorySelected=selected;
- else if(memorySelected?.candidate)memorySelected=null;
+ else if(memorySelected?.candidate||memorySelected&&!isActiveMemory(memorySelected))memorySelected=null;
  const questions=showQuestions?unresolved.slice():[];
  if(memorySelected?.resolved)questions.push(memorySelected);
  if(memoryView==="library"){
@@ -5614,14 +5657,14 @@ function addMemoryQuestion(value){
  openMemoryQuestions.push({name:value,text:"Open question. Add an answer or supporting material in chat.",source:"You added this question",question:true});
 }
 function renderLearningSummary(body,entries){
- const panel=addCard(body,"Learned today");
+ const panel=addCard(body,"Session activity");
  const stamp=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
  panel.append(node("small",stamp+" · This browser session"));
  const update=button("Refresh summary",()=>{dailySnapshot=new Date();renderSea();});
  panel.append(update);
  if(dailySnapshot)panel.append(node("p","Refreshed "+dailySnapshot.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),"muted"));
  if(!entries.length){panel.append(node("p","Nothing to summarize yet. Share a source or correct a response in chat.","muted"));return;}
- const active=entries.filter(entry=>!archivedMemory.has(memoryKey(entry)));
+ const active=entries.filter(isActiveMemory);
  for(const [title,items] of [["Sources reviewed",active.filter(item=>item.raw&&!item.answerTo)],["Corrections and confirmations",active.filter(item=>/correction|confirmed/i.test(item.name))],["Answers you saved",active.filter(item=>item.answerTo)]]){
   const group=addCard(body,title);
   if(!items.length)group.append(node("p","No entries yet.","muted"));
@@ -5652,6 +5695,7 @@ function renderDecisionLedger(body){
    const card=addCard(body,replay.scenario);
    card.append(node("small","Before your correction"),node("p",replay.before),node("small","After your correction"),node("p",replay.option[1]),button("View in chat",()=>openChatMessage(message)));
    if(message.confirmedAnswer)card.append(node("small","You confirmed this answer","learning-label"));
+   if(message.testedEntry&&!isActiveMemory(message.testedEntry))card.append(node("small","This comparison used a memory that is no longer active.","learning-label"));
    continue;
   }
   if(message.recalledMemory){
@@ -5677,6 +5721,7 @@ function renderDecisionLedger(body){
 }
 
 function confirmImpression(message){
+  if(composerTask?.turn===message)finishComposerTask(false);
   message.confirmed=true;message.reviewed=true;
   if(state.messages[state.correction]===message){
    state.correction=null;$("message").placeholder="Write a message…";
@@ -5691,39 +5736,9 @@ function confirmImpression(message){
 function impressionActions(message){
  const confirm=button("That sounds like me",()=>confirmImpression(message));
  if(!message.firstImpression)return [confirm];
- const editor=node("form","","impression-editor");
- editor.id="impression-editor-"+state.messages.indexOf(message);
- editor.hidden=!message.inlineCorrectionOpen;
- const label=node("label","How would you put it?");
- const input=node("textarea");input.rows=3;input.required=true;
- input.value=message.inlineCorrectionDraft||"";
- label.append(input);
- const submit=node("button","Save correction");submit.type="submit";
- const toggle=button("In my own words",()=>setEditor(true));
- toggle.setAttribute("aria-controls",editor.id);
- toggle.setAttribute("aria-expanded",String(!editor.hidden));
- function setEditor(open){
-  message.inlineCorrectionOpen=open;editor.hidden=!open;
-  toggle.setAttribute("aria-expanded",String(open));
-  (open?input:toggle).focus();
-  if(!open&&$("twinPresence").dataset.tone==="typing")presence($("message").value?"typing":"idle");
- }
- input.addEventListener("input",()=>{
-  message.inlineCorrectionDraft=input.value;
-  if($("twinPresence").dataset.tone!=="reading")presence(input.value?"typing":"idle");
- });
- editor.onsubmit=event=>{
-  event.preventDefault();
-  const correction=input.value.trim();
-  if(!correction){input.value="";input.reportValidity();return;}
-  message.inlineCorrectionOpen=false;message.inlineCorrectionDraft="";
-  add("You",correction,"owner");
-  reviseVoice(message,correction);
- };
- const actions=node("div","","impression-editor-actions");
- actions.append(submit,button("Cancel",()=>setEditor(false)));
- editor.append(label,actions);
- return [confirm,toggle,editor];
+ const edit=button("In my own words",()=>startComposerTask("correction",message));
+ edit.setAttribute("aria-controls","message");
+ return [confirm,edit];
 }
 function openChatMessage(message){
  const index=state.messages.indexOf(message);
@@ -5794,9 +5809,11 @@ function renderSea(){
  if(seaView==="preview"){
   const grid=node("div","","sea-preview"),sources=node("div"),detail=node("article","","page-card");
   sources.append(node("h2","Sources"));
-  entries.forEach((entry,index)=>{const row=button(entry.name,()=>{seaSource=index;renderSea();$("seaData").querySelector('[aria-pressed="true"]')?.focus();});row.setAttribute("aria-pressed",String(index===seaSource));sources.append(row);});
+  const available=entries.filter(isActiveMemory);
+  if(seaSource>=available.length)seaSource=0;
+  available.forEach((entry,index)=>{const row=button(entry.name,()=>{seaSource=index;renderSea();$("seaData").querySelector('[aria-pressed="true"]')?.focus();});row.setAttribute("aria-pressed",String(index===seaSource));sources.append(row);});
   sources.append(button("+ Share a source",()=>openSourceGuide()));
-  const item=entries[seaSource]||entries[0];
+  const item=available[seaSource]||available[0];
   if(item){
    memoryPreview(detail,item,entries);
    const message=state.messages.find(message=>message.similarity?.entry===item||message.sourceContext?.entry===item);
@@ -6007,6 +6024,20 @@ function handleTwinConversation(text){
 $("chatForm").onsubmit=e=>{
  if(!voiceSubmitting)stopTwinVoice();
  e.preventDefault();const input=$("message"),v=input.value.trim();if(!v||$("moreFiles").disabled||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
+ if(composerTask){
+  const {kind,turn}=composerTask;
+  finishComposerTask(false);
+  if(kind==="correction"){
+   add("You",v,"owner");reviseVoice(turn,v);
+  }else if(kind==="answer"){
+   turn.taughtAnswer=saveMemoryAnswer(addTeachingQuestion(turn.teachPrompt),v);
+   add("You",v,"owner");replyFromMemory(turn.taughtAnswer);
+  }else{
+   state.name=v;state.profile.twinName=v;turn.naming=false;
+   add("You",v,"owner");add("Twin","I’ll go by "+v+" from now on.","owner");
+  }
+  return;
+ }
  const search=searchComposerMode(v);
  input.value="";input.placeholder="Write a message…";const visitor=state.view==="visitor";
  activePeopleStarter="";
@@ -6119,7 +6150,7 @@ $("visitorPreview").querySelector("form").onsubmit=event=>{
 };
 function canUseSearchComposer(){
  return state.step===3&&state.view==="owner"&&state.profileDone&&!state.pending
-  &&state.correction===null&&!state.teaching&&!state.pastingSource&&!state.sourceQuestion;
+  &&!composerTask&&state.correction===null&&!state.teaching&&!state.pastingSource&&!state.sourceQuestion;
 }
 function searchComposerMode(text){
  if(!text||!canUseSearchComposer())return "";
@@ -6136,11 +6167,14 @@ function refreshSearchComposer(){
  const form=$("chatForm"),send=$("sendMessage");
  if(mode)form.dataset.searchMode=mode;
  else delete form.dataset.searchMode;
- const label=mode?"Find":"Send";
+ form.toggleAttribute("data-composer-task",Boolean(composerTask));
+ const action=composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
+ const label=action||"Send";
  send.setAttribute("aria-label",label);
  send.title=label;
- send.querySelector(".composer-send-arrow").hidden=Boolean(mode);
- send.querySelector(".composer-send-find").hidden=!mode;
+ send.querySelector(".composer-send-arrow").hidden=Boolean(action);
+ const actionLabel=send.querySelector(".composer-send-find");
+ actionLabel.hidden=!action;actionLabel.textContent=action;
  $("composerMic").hidden=state.view!=="owner"||!state.profileDone;
  for(const choice of $("peopleStarters").querySelectorAll("button")){
   choice.setAttribute("aria-pressed",String(Boolean(mode)&&choice.dataset.peopleStarter===activePeopleStarter));

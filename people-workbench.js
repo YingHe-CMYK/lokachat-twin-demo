@@ -51,13 +51,41 @@
   }
   function dateLabel(ms) { return timeFormat.format(ms); }
   const latest = thread => thread.records.at(-1);
-  const pending = thread => thread.records.findLast(record =>
-    record.direction === 'received' && !record.handled && !record.reviewDeferred);
+  const replyCandidate = (thread, record) => record.direction === 'received' && (!record.simulated || thread.sample);
+  const recordTime = record => Number(record.at) || 0;
+  function contactBoundary(thread) {
+    let boundary;
+    for (const record of thread.records) {
+      if (replyCandidate(thread, record) && (record.optOut || record.optIn) && (!boundary || recordTime(record) >= recordTime(boundary))) {
+        boundary = record;
+      }
+    }
+    return boundary;
+  }
+  function canReplyTo(thread, record, boundary = contactBoundary(thread)) {
+    if (boundary?.optOut) return false;
+    if (!boundary) return true;
+    const difference = recordTime(record) - recordTime(boundary);
+    return difference > 0 || (difference === 0 && thread.records.indexOf(record) >= thread.records.indexOf(boundary));
+  }
+  function pending(thread) {
+    const boundary = contactBoundary(thread);
+    return thread.records.findLast(record => replyCandidate(thread, record) && !record.handled && !record.reviewDeferred
+      && canReplyTo(thread, record, boundary));
+  }
+  const optedOut = thread => Boolean(contactBoundary(thread)?.optOut);
+  function declined(thread) {
+    const boundary = contactBoundary(thread);
+    if (boundary?.optOut) return true;
+    const last = latest(thread);
+    return last?.kind === 'closed' && !last.optOut && !last.reopened && canReplyTo(thread, last, boundary);
+  }
   const upcoming = thread => thread.meeting?.at > Date.now();
   const acknowledged = record => ({ ...record, handled: record.handled ?? false });
   function status(thread) {
     const last = latest(thread);
-    if (last?.kind === 'closed' && !last.reopened) return 'Closed';
+    if (optedOut(thread)) return 'Opted out';
+    if (declined(thread)) return 'Closed';
     if (upcoming(thread)) return thread.meeting.simulated ? 'Demo meeting' : 'Meeting confirmed';
     const next = pending(thread);
     if (next) return nextSteps[next.kind]?.[0] || nextSteps.other[0];
@@ -89,15 +117,29 @@
       if (Array.isArray(saved?.recommendations)) recommendations = saved.recommendations;
       searchGoal = typeof saved?.searchGoal === 'string' ? saved.searchGoal : recommendations[0]?.goal || '';
     } catch {}
+    let migrated = false;
     for (const thread of threads) {
       thread.purposes ||= ['other'];
       thread.records = thread.records.map(record => {
         const entry = acknowledged(record);
-        if (entry.direction === 'received' && !entry.handled && typeof entry.text === 'string'
-            && window.peopleOutreach?.assessReply?.(entry.text)?.kind === 'owner') {
-          entry.kind = 'owner';
-          entry.reviewDeferred = false;
+        if (entry.direction === 'received' && typeof entry.text === 'string') {
+          const observed = window.peopleOutreach?.assessReply?.(entry.text);
+          if (entry.optOut || observed?.optOut) {
+            entry.kind = 'closed';
+            entry.optOut = true;
+            entry.reopened = false;
+            if (normalizeOptOutUpdate(thread, entry.id)) migrated = true;
+          } else if (observed?.optIn) {
+            entry.optIn = true;
+            entry.kind = observed.kind;
+          }
+          if (!entry.handled && !entry.optOut && observed?.kind === 'owner') {
+            entry.kind = 'owner';
+            entry.reviewDeferred = false;
+          }
         }
+        if (entry.kind !== record.kind || entry.optOut !== record.optOut || entry.optIn !== record.optIn
+            || entry.reopened !== record.reopened || entry.reviewDeferred !== record.reviewDeferred) migrated = true;
         return entry;
       });
     }
@@ -106,6 +148,7 @@
     function save() {
       try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations, searchGoal })); } catch {}
     }
+    if (migrated) save();
     const get = key => threads.find(thread => thread.key === key);
     const list = () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0));
     function setRecommendations(people, goal = searchGoal) {
@@ -176,19 +219,24 @@
       save();
       return thread;
     }
+    function normalizeOptOutUpdate(thread, id) {
+      const update = updates.find(update => update.key === thread.key && update.id === id);
+      if (!update || update.kind === 'Contact opted out') return false;
+      Object.assign(update, { title: 'Contact opted out', kind: 'Contact opted out', text: thread.name + ' asked to stop receiving messages.' });
+      return true;
+    }
     function post(thread, id, title, text, urgent = false, simulated = false) {
-      if ((thread.sample && !simulated) || updates.some(update => update.id === id)) return;
-      const item = { id, key: thread.key, title: simulated ? 'Demo · ' + title : title,
-        kind: title, simulated, text, at: Date.now(), read: false };
+      if (thread.archived || thread.sample || simulated || updates.some(update => update.id === id)) return;
+      const item = { id, key: thread.key, title, kind: title, text, at: Date.now(), read: false };
       updates.unshift(item);
       save();
       notify(item, urgent);
     }
     function reviewReply(thread, record, { resume = false } = {}) {
+      if (!record?.id) return null;
       const original = thread.records.find(entry => entry.id === record?.id && entry.direction === 'received');
-      const last = latest(thread);
       if (!original || original.handled || thread.archived || ['owner', 'closed'].includes(original.kind)
-          || Boolean(original.simulated) !== Boolean(thread.sample) || (last?.kind === 'closed' && !last.reopened)) return null;
+          || Boolean(original.simulated) !== Boolean(thread.sample) || declined(thread) || !canReplyTo(thread, original)) return null;
       const existing = thread.draft?.replyToId === original.id ? thread.draft
         : thread.draftStash?.find(draft => draft.replyToId === original.id);
       if (existing) {
@@ -210,14 +258,22 @@
     function log(person, record, quiet = false) {
       const thread = ensure(person);
       const assessed = record.direction === 'received' && typeof record.text === 'string'
-        ? window.peopleOutreach?.assessReply?.(record.text)?.kind : '';
-      const replyKind = assessed === 'owner' ? assessed : record.kind || assessed;
+        ? window.peopleOutreach?.assessReply?.(record.text) : null;
+      const replyKind = assessed?.optOut || assessed?.optIn || assessed?.kind === 'owner' ? assessed.kind : record.kind || assessed?.kind;
       const existing = thread.records.find(entry => entry.id === record.id);
       if (existing) {
-        if (replyKind && existing.kind !== replyKind) {
-          existing.kind = replyKind;
+        if (assessed?.optOut || assessed?.optIn || (replyKind && existing.kind !== replyKind)) {
+          const optOutChanged = assessed?.optOut && !existing.optOut;
+          if (assessed?.optOut) {
+            existing.optOut = true;
+            existing.reopened = false;
+            if (optOutChanged) existing.text = record.text;
+            normalizeOptOutUpdate(thread, existing.id);
+          } else if (assessed?.optIn) existing.optIn = true;
+          if (!existing.optOut || assessed?.optOut) existing.kind = replyKind;
           if (existing.direction === 'received') reviewReply(thread, existing);
           save();
+          if (optOutChanged && !quiet) notify({ id: existing.id, key: thread.key, silent: true, forceRefresh: true }, false);
         }
         return thread;
       }
@@ -228,14 +284,23 @@
         }
       }
       const entry = acknowledged(replyKind ? { ...record, kind: replyKind } : record);
+      if (entry.direction === 'received') {
+        entry.optOut = Boolean(assessed?.optOut);
+        entry.optIn = Boolean(assessed?.optIn);
+      }
       thread.records.push(entry);
       if (entry.direction === 'received') reviewReply(thread, entry);
       save();
       if (record.direction === 'received' && !quiet) {
+        const boundary = contactBoundary(thread);
+        if (entry.optOut ? boundary !== entry : !canReplyTo(thread, entry, boundary)) {
+          notify({ id: entry.id, key: thread.key, silent: true }, false);
+          return thread;
+        }
         const kind = replyKind || 'other';
         const [title] = nextSteps[kind] || nextSteps.other;
-        const lead = record.simulated ? 'Demo reply from ' + thread.name + '. ' : thread.name + ' replied. ';
-        post(thread, record.id, title, lead + (nextSteps[kind] || nextSteps.other)[1],
+        const detail = entry.optOut ? thread.name + ' asked to stop receiving messages.' : thread.name + ' replied. ' + (nextSteps[kind] || nextSteps.other)[1];
+        post(thread, record.id, entry.optOut ? 'Contact opted out' : title, detail,
           ['owner', 'meeting', 'materials', 'referral'].includes(kind), record.simulated);
       }
       return thread;
@@ -244,7 +309,7 @@
     function notifyMeeting(thread, type) {
       const meeting = thread.meeting;
       post(thread, meeting.id + '-' + type, type === 'due' ? 'Meeting soon' : 'Meeting confirmed',
-        (meeting.simulated ? 'Demo · ' : '') + (type === 'due'
+        (type === 'due'
           ? 'Your meeting with ' + thread.name + ' is coming up at ' + dateLabel(meeting.at) + '.'
           : 'Meeting with ' + thread.name + ' confirmed for ' + dateLabel(meeting.at) + '.'), true, meeting.simulated);
     }
@@ -253,7 +318,7 @@
       const now = Date.now();
       let nearest = Infinity;
       for (const thread of threads) {
-        if (!upcoming(thread) || thread.meeting.reminded || (latest(thread)?.kind === 'closed' && !latest(thread)?.reopened)) continue;
+        if (thread.archived || thread.sample || !upcoming(thread) || thread.meeting.simulated || thread.meeting.reminded || declined(thread)) continue;
         const due = thread.meeting.at - reminderLead;
         if (due <= now) {
           thread.meeting.reminded = true;
@@ -264,6 +329,7 @@
       if (Number.isFinite(nearest)) timer = setTimeout(checkReminders, Math.min(nearest - now, 2147483647));
     }
     function schedule(thread, at) {
+      if (thread.archived || declined(thread)) return;
       const record = pending(thread);
       thread.meeting = { id: crypto.randomUUID(), at, reminded: at - Date.now() <= reminderLead,
         simulated: Boolean(record?.simulated || thread.sample) };
@@ -279,13 +345,17 @@
     function setArchived(thread, archived) {
       thread.archived = archived;
       save();
+      checkReminders();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     return { get, ensure, log, reviewReply, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
       list, setRecommendations, listDirectory, openDirectoryContact, setArchived,
       searchGoal: () => searchGoal, recommendations: () => recommendations.slice(),
       updates: () => updates,
-      unread: () => updates.filter(update => !update.read).length
+      unread: () => updates.filter(update => {
+        const thread = get(update.key);
+        return thread && !thread.sample && !thread.archived && !update.simulated && !update.read;
+      }).length
     };
   }
 
@@ -302,6 +372,7 @@
 
   function setOpen(view, select, key) {
     view.editor = false;
+    view.record = null;
     select(key);
   }
 
@@ -438,12 +509,12 @@
     const latestRecord = latest(actual) || null;
     const replied = records.some(record => record.direction === 'received');
     const lastDecline = records.findLastIndex(record => record.direction === 'received' && record.kind === 'closed');
-    const interested = latestRecord?.kind !== 'closed' && (upcoming(actual) || records.slice(lastDecline + 1).some(record =>
+    const interested = !declined(actual) && (upcoming(actual) || records.slice(lastDecline + 1).some(record =>
       record.direction === 'received' && ['meeting', 'materials', 'referral'].includes(record.kind)));
     let stage = 'ready';
     if (thread.archived) stage = 'archived';
     else if (thread.sample) stage = 'ready';
-    else if (latestRecord?.kind === 'closed' && !latestRecord.reopened) stage = 'closed';
+    else if (declined(actual)) stage = 'closed';
     else if (upcoming(actual)) stage = 'meeting';
     else if (pending(actual)) stage = 'needs-you';
     else if (actual.draft) stage = 'draft';
@@ -733,43 +804,71 @@
     };
   }
 
+  function replyForDraft(thread, draft) {
+    if (draft?.replyToId == null) return undefined;
+    return thread.records.find(record => record.id === draft?.replyToId && replyCandidate(thread, record));
+  }
+
+  function selectDraft(thread, draft) {
+    if (thread.draft === draft) return;
+    const stash = (thread.draftStash ||= []);
+    const saved = stash.indexOf(draft);
+    if (saved >= 0) stash.splice(saved, 1);
+    if (thread.draft) stash.push(thread.draft);
+    thread.draft = draft;
+  }
+
   function prepareDraft(bench, key, reply = undefined) {
     const thread = bench.get(key);
-    if (!thread) return null;
+    if (!thread || thread.archived || declined(thread)) return null;
     let selected = reply?.id;
-    if (reply === undefined) selected = thread.draft ? thread.draft.replyToId : thread.records.findLast(record =>
-      record.direction === 'received' && !record.handled && !record.reviewDeferred && (!record.simulated || thread.sample))?.id;
-    const original = selected == null ? null : thread.records.find(record => record.id === selected && record.direction === 'received');
-    if (selected != null && !original) return null;
+    if (reply === undefined) selected = thread.draft ? thread.draft.replyToId : pending(thread)?.id;
+    const original = selected == null ? null : replyForDraft(thread, { replyToId: selected });
+    if (selected != null && (!original || original.kind === 'closed' || original.reviewDeferred
+        || !canReplyTo(thread, original) || (original.kind === 'owner' && reply === undefined))) return null;
     const replyToId = original?.id ?? null;
-    const current = thread.draft;
-    if (!current || (current.replyToId ?? null) !== replyToId) {
-      const stash = thread.draftStash ||= [];
-      if (current) stash.push(current);
-      const saved = stash.findIndex(draft => (draft.replyToId ?? null) === replyToId);
-      thread.draft = saved >= 0 ? stash.splice(saved, 1)[0] : newDraft(thread, original);
+    const previous = [thread.draft, ...(thread.draftStash || [])].find(draft => draft && (draft.replyToId ?? null) === replyToId);
+    const draft = previous || newDraft(thread, original);
+    if (original?.kind === 'owner' && draft.automatic) {
+      if (!draft.userEdited) draft.text = '';
+      draft.automatic = false;
+      draft.emailOpened = false;
     }
-    if (original?.kind === 'owner' && thread.draft.automatic) {
-      if (!thread.draft.userEdited) thread.draft.text = '';
-      thread.draft.automatic = false;
-      thread.draft.emailOpened = false;
-    }
-    thread.draft.replyToId = replyToId;
+    draft.replyToId = replyToId;
+    selectDraft(thread, draft);
     bench.view.editor = true;
+    bench.view.record = null;
+    bench.view.focusComposer = key;
     bench.save();
-    return thread.draft;
+    return draft;
   }
 
-  function startDraft(thread, bench, select, reply = undefined) {
-    if (prepareDraft(bench, thread.key, reply)) select(thread.key);
+  function composerFor(thread, bench, recent) {
+    const selected = bench.view.editor && thread.draft;
+    if (selected) {
+      const original = replyForDraft(thread, selected);
+      if (selected.replyToId == null) return { draft: selected };
+      if (original && canReplyTo(thread, original)) {
+        if (original.kind === 'owner' && !selected.automatic) return { draft: selected, mode: 'handoff' };
+        if (!['owner', 'closed'].includes(original.kind) && selected.automatic && !original.handled && !selected.deferred) {
+          return { draft: selected, mode: 'review' };
+        }
+        if (!selected.automatic && original.kind !== 'closed') return { draft: selected };
+      }
+    }
+    if (recent?.kind === 'owner') return { handoff: recent };
+    const suggested = bench.reviewReply(thread, recent);
+    if (suggested && !suggested.deferred) return { draft: suggested, mode: 'review' };
+    const followUp = [thread.draft, ...(thread.draftStash || [])].find(draft => draft && draft.replyToId == null);
+    return { draft: followUp || { ...newDraft(thread, null), text: '' }, mode: 'compose' };
   }
 
-  function draftEditor(thread, bench, select, { draft = thread.draft, mode } = {}) {
+  function draftEditor(thread, bench, select, { draft, mode }) {
     const section = el('section', '', 'workbench-draft workbench-composer');
     const review = mode === 'review';
     const handoff = mode === 'handoff';
-    const reply = thread.records.find(record => record.id === draft.replyToId && record.direction === 'received');
-    const title = review ? 'Reply awaiting confirmation' : handoff ? 'Your reply' : reply ? 'Reply draft' : thread.records.length ? 'Follow-up draft' : 'First message';
+    const reply = replyForDraft(thread, draft);
+    const title = review ? 'Reply awaiting confirmation' : handoff ? 'Your reply' : reply ? 'Reply draft' : 'Message';
     if (review) section.classList.add('workbench-review-composer');
     section.setAttribute('aria-label', title);
     const to = draft.to || thread.name;
@@ -782,12 +881,6 @@
     const destinationLabel = email ? channel + ' · ' + destination : channel;
     context.append(el('strong', title), el('span', handoff ? destinationLabel : 'To ' + to + ' · ' + destinationLabel));
     section.append(context);
-    if (reply && !review && !handoff) {
-      const quote = el('blockquote', '', 'workbench-quoted-reply');
-      const original = (reply.text || '').trim().replace(/\s+/g, ' ');
-      quote.append(el('strong', 'Replying to ' + thread.name), el('p', original.length > 160 ? original.slice(0, 159) + '…' : original));
-      section.append(quote);
-    }
     const input = el('textarea');
     input.rows = 3;
     input.maxLength = 4000;
@@ -802,7 +895,7 @@
         reply.reviewDeferred = true;
         bench.markRead(reply.id);
       }
-      if (thread.draft === draft) bench.view.editor = false;
+      bench.view.editor = false;
       bench.save();
       select(thread.key);
     }, !review && !email && !thread.sample);
@@ -812,11 +905,11 @@
     const sent = email ? button('Mark email sent', () => {
       if (draft.emailOpened === emailDraft()) recordOutgoing(false);
     }) : null;
-    const preview = thread.sample ? button(review ? 'Confirm send' : handoff ? 'Send sample reply' : 'Send in preview', () => recordOutgoing(true), true) : null;
-    const unavailable = review && !open && !preview ? button('Confirm send', () => {}, true) : null;
-    if (unavailable) unavailable.disabled = true;
+    const preview = thread.sample ? button(reply ? 'Send sample reply' : 'Send sample message', () => recordOutgoing(true), true) : null;
 
     function changeDraft() {
+      selectDraft(thread, draft);
+      bench.view.editor = true;
       draft.approved = false;
       draft.emailOpened = false;
       bench.save();
@@ -836,18 +929,20 @@
         replyToId: draft.replyToId, simulated, at: Date.now() });
       if (thread.draft === draft) {
         thread.draft = null;
-        bench.view.editor = false;
       } else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
+      bench.view.editor = false;
       bench.save();
       select(thread.key);
     }
 
     function currentDraft() {
+      if (thread.archived || declined(thread) || (reply && !canReplyTo(thread, reply))) return false;
       return review ? !draft.deferred && bench.reviewReply(thread, reply) === draft : thread.draft === draft;
     }
 
     function syncActions() {
       const empty = !draft.text?.trim();
+      if (!review) save.disabled = empty;
       if (preview) preview.disabled = empty;
       if (!open) return;
       if (empty) open.removeAttribute('href');
@@ -896,7 +991,6 @@
       notice.textContent = 'Send from your email app, then mark it sent here.';
     } else if (preview) {
       actions.append(preview);
-      if (!handoff) notice.textContent = 'This message stays in the preview.';
     } else if (reply?.simulated) {
       notice.textContent = 'This reply belongs to a preview. You can save a draft here.';
     } else if (channel === 'LinkedIn' || channel === 'X') {
@@ -904,7 +998,6 @@
     } else {
       notice.textContent = 'Sending is unavailable for this channel. You can save a draft here.';
     }
-    if (unavailable) actions.append(unavailable);
     section.append(actions);
     if (notice.textContent) section.append(notice);
     syncActions();
@@ -912,7 +1005,9 @@
   }
 
   function recordForm(thread, bench, select, classify) {
-    const form = el('form', '', 'workbench-record');
+    const form = el('form', '', 'workbench-record workbench-composer');
+    const title = 'Record outside message';
+    form.setAttribute('aria-label', title);
     const channel = el('select');
     channel.setAttribute('aria-label', 'Message channel');
     for (const id of contactPlatforms) channel.append(new Option(id));
@@ -931,16 +1026,22 @@
     note.placeholder = 'Paste the message here…';
     const add = el('button', 'Record message', 'people-button primary');
     add.type = 'submit';
-    form.append(direction, channel, note, add);
+    const actions = el('div', '', 'people-actions workbench-message-actions');
+    function close() {
+      bench.view.record = null;
+      select(thread.key);
+    }
+    actions.append(button('Cancel', close), add);
+    form.append(el('strong', title, 'workbench-draft-context'), direction, channel, note, actions);
     form.onsubmit = event => {
       event.preventDefault();
       const text = note.value.trim();
       if (!text) return;
       const received = direction.value === 'received';
       bench.log(thread, { id: crypto.randomUUID(), text, direction: direction.value, at: Date.now(),
-        channel: channel.value || thread.platform, kind: received ? classify(text).kind : undefined });
-      bench.view.record = thread.key;
-      select(thread.key);
+        channel: channel.value || thread.platform, replyToId: null, kind: received ? classify(text).kind : undefined });
+      bench.view.editor = false;
+      close();
     };
     return form;
   }
@@ -1018,6 +1119,7 @@
       return;
     }
     const records = thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+    const boundary = contactBoundary(thread);
     const channels = new Set(records.map(record => platformName(record.channel) || 'Other'));
     let active = historyChannel(view, thread.key);
     if (channels.size < 2 || !channels.has(active)) active = '';
@@ -1065,9 +1167,8 @@
           item.append(el('small', record.from + ' → ' + record.to, 'workbench-email-subject'));
         }
         item.append(el('p', record.text, 'workbench-message-body'));
-        const replyState = record.direction === 'received' && (!record.simulated || thread.sample)
-          ? renderReplyState?.(record) : null;
-        if (onReply && !replyState && record.direction === 'received' && (!record.simulated || thread.sample)) {
+        const replyState = replyCandidate(thread, record) ? renderReplyState?.(record) : null;
+        if (onReply && !replyState && replyCandidate(thread, record) && record.kind !== 'closed' && canReplyTo(thread, record, boundary)) {
           const reply = button('Reply', () => onReply(record));
           reply.classList.add('workbench-message-reply');
           reply.setAttribute('aria-label', 'Reply to ' + thread.name + (channel ? ' via ' + channel : ''));
@@ -1200,14 +1301,13 @@
     else info.prepend(purpose);
     if (!thread.sample) info.append(contactChannels(thread, bench, refreshProfile), contactTwin(thread, bench, refreshProfile));
     if (!thread.archived) {
-      if (!thread.sample) {
-        const record = el('details', '', 'workbench-plan');
-        record.append(el('summary', 'Record outside message'), recordForm(thread, bench, refreshProfile, classify));
-        record.open = bench.view.record === key;
-        record.ontoggle = () => { if (record.isConnected) bench.view.record = record.open ? key : null; };
-        info.append(record);
-      }
       const tools = el('div', '', 'workbench-profile-actions');
+      if (!thread.sample) tools.append(button('Record outside message', () => {
+        bench.view.profile = null;
+        bench.view.record = key;
+        bench.view.focusComposer = key;
+        select(thread.key);
+      }));
       tools.append(archive);
       info.append(tools);
     }
@@ -1215,77 +1315,66 @@
 
     const room = el('section', '', 'workbench-thread');
     room.setAttribute('aria-label', 'Message thread');
-    const reply = thread.records.findLast(record => record.direction === 'received'
-      && !record.handled && !record.reviewDeferred && (!record.simulated || thread.sample));
+    const reply = pending(thread);
+    const isClosed = declined(thread);
+    const recording = !thread.archived && bench.view.record === key;
+    const composer = !thread.archived && !isClosed && !recording ? composerFor(thread, bench, reply) : null;
+    const activeReply = composer?.draft?.replyToId;
     const plan = meetingForm(thread, bench, select);
-    const editingReply = bench.view.editor ? thread.draft?.replyToId : null;
-    let editingInline = false;
     function writeReply(record) {
       const selectedChannel = historyChannel(bench.view, thread.key);
       if (selectedChannel && selectedChannel !== platformName(record.channel)) bench.view.historyChannel = '';
-      startDraft(thread, bench, select, record);
+      if (record.reviewDeferred) bench.reviewReply(thread, record, { resume: true });
+      if (prepareDraft(bench, key, record)) select(key);
     }
     function renderReplyState(record) {
-      if (record.handled) return null;
-      const entry = el('li', '', 'workbench-reply-item');
-      if (editingReply === record.id) editingInline = true;
-      if (record.kind === 'owner') {
-        entry.dataset.replyState = 'owner';
-        const handoff = el('section', '', 'workbench-next workbench-owner-handoff');
-        const topic = window.peopleOutreach.assessReply(record.text).excerpt;
-        const valuation = /\bvaluations?\b|估值/i.test(topic);
-        const terms = /\bterms?\b|条款/i.test(topic);
-        const reason = valuation && terms ? 'They asked about valuation and deal terms.'
-          : valuation ? 'They asked about valuation.' : terms ? 'They asked about deal terms.'
-          : 'This reply needs a decision from you.';
-        handoff.append(el('h4', 'Needs your reply'), el('p', reason, 'people-quiet'));
-        if (editingReply === record.id) {
-          handoff.append(draftEditor(thread, bench, select, { mode: 'handoff' }));
-        } else {
-          handoff.append(button('Reply myself', () => writeReply(record), true));
-        }
-        entry.append(handoff);
+      const entry = el('li', '', 'workbench-reply-note');
+      if (record.optOut) {
+        entry.dataset.replyState = 'closed';
+        entry.append(el('span', 'Contact opted out'));
         return entry;
       }
+      if (record.handled) return null;
       if (record.kind === 'closed') {
         if (reply?.id !== record.id) return null;
         entry.dataset.replyState = 'closed';
-        const closed = el('div', '', 'workbench-deferred-reply');
-        closed.append(el('span', 'Contact declined'), button('Reopen conversation', () => {
+        entry.append(el('span', 'Contact declined'), button('Reopen conversation', () => {
           record.handled = true;
           record.reopened = true;
           bench.save();
           select(thread.key);
         }));
-        entry.append(closed);
+        return entry;
+      }
+      if (isClosed || !canReplyTo(thread, record)) return null;
+      if (record.kind === 'owner') {
+        entry.dataset.replyState = 'owner';
+        entry.append(el('span', 'Needs your reply'));
+        if (activeReply !== record.id && composer?.handoff?.id !== record.id) {
+          entry.append(button('Reply myself', () => writeReply(record)));
+        }
         return entry;
       }
       const draft = bench.reviewReply(thread, record);
-      if (!draft) return null;
-      if (draft.deferred) {
+      if (draft?.deferred || record.reviewDeferred) {
         entry.dataset.replyState = 'deferred';
-        const deferred = el('div', '', 'workbench-deferred-reply');
-        deferred.append(el('span', 'Reply deferred'), button('Review reply', () => {
-          bench.reviewReply(thread, record, { resume: true });
-          select(thread.key);
-        }));
-        entry.append(deferred);
+        entry.append(el('span', 'Reply deferred'), button('Review reply', () => writeReply(record)));
         return entry;
       }
+      if (!draft) return null;
       entry.dataset.replyState = 'review';
-      entry.append(draftEditor(thread, bench, select, { draft, mode: 'review' }));
+      entry.append(el('span', activeReply === record.id ? 'Draft below' : 'Draft ready'));
+      if (activeReply !== record.id) entry.append(button('Review reply', () => writeReply(record)));
       if (reply?.id === record.id && record.kind === 'meeting' && !thread.meeting) {
-        const actions = el('div', '', 'people-actions workbench-reply-meeting');
-        actions.append(button('Confirm time', () => {
+        entry.append(button('Confirm time', () => {
           plan.hidden = false;
           plan.open = true;
           plan.querySelector('input')?.focus();
         }));
-        entry.append(actions);
       }
       return entry;
     }
-    conversationHistory(room, thread, bench.view, thread.archived ? null : writeReply,
+    conversationHistory(room, thread, bench.view, thread.archived || isClosed ? null : writeReply,
       thread.archived ? null : renderReplyState);
     body.append(room);
     if (thread.meeting) {
@@ -1294,27 +1383,32 @@
         el('small', thread.sample ? 'Sample meeting' : 'Twin reminds you here 15 minutes before while this tab is open.'));
       room.append(meeting);
     }
-    if (reply?.kind === 'meeting' || thread.meeting) {
+    if (!thread.archived && !isClosed && (reply?.kind === 'meeting' || thread.meeting)) {
       plan.hidden = !thread.meeting;
       room.append(plan);
     }
-    if (!thread.archived) {
-      if (bench.view.editor && thread.draft && !editingInline) {
-        room.append(draftEditor(thread, bench, select));
-      } else if (!editingInline) {
-        const demo = demoReplies(thread, bench, select);
-        if (!reply && !demo && status(thread) !== 'Closed' && !thread.records.some(record => record.reviewDeferred && !record.handled)) {
-          const actions = el('div', '', 'people-actions');
-          const label = thread.draft ? 'Continue draft' : thread.records.length ? 'Write follow-up' : 'Write message';
-          actions.append(button(label, () => startDraft(thread, bench, select), !reply));
-          room.append(actions);
-        }
-        if (demo && !reply) room.append(demo);
+    if (composer || recording) {
+      const dock = el('div', '', 'workbench-composer-dock');
+      if (recording) {
+        dock.append(recordForm(thread, bench, select, classify));
+      } else if (composer.handoff) {
+        const record = composer.handoff;
+        const notice = el('div', '', 'workbench-handoff-notice');
+        notice.append(el('span', 'Twin paused here for your decision.'), button('Reply myself', () => writeReply(record), true));
+        dock.append(notice);
+      } else {
+        dock.append(draftEditor(thread, bench, select, composer));
       }
+      if (!recording && !reply) {
+        const demo = demoReplies(thread, bench, select);
+        if (demo) dock.append(demo);
+      }
+      body.append(dock);
     }
     root.replaceChildren(body);
-    if (bench.view.editor && thread.draft) {
-      body.querySelector('.workbench-owner-handoff textarea, .workbench-thread > .workbench-draft textarea')?.focus();
+    if (bench.view.focusComposer === key) {
+      bench.view.focusComposer = null;
+      queueMicrotask(() => body.querySelector('.workbench-composer textarea')?.focus());
     }
   }
 

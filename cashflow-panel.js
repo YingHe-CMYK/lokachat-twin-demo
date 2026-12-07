@@ -20,8 +20,10 @@
     return title;
   }
 
-  function catalogName(origin) {
-    return { exchange: 'Public Exchange catalog', snapshot: 'Exchange directory snapshot' }[origin] || 'Sample catalog';
+  function catalogName(origin, snapshotDate) {
+    if (origin === 'exchange') return 'Public Exchange directory';
+    if (origin === 'snapshot') return snapshotDate ? 'Public directory snapshot · ' + snapshotDate : 'Public directory snapshot';
+    return 'Fictional sample catalog';
   }
 
   function briefForm(profile, onBrief, hasMatches) {
@@ -96,14 +98,14 @@
     return link;
   }
 
-  function reportView(body, report, origin, onBack) {
+  function reportView(body, report, origin, snapshotDate, onBack) {
     const title = heading(report.title);
     const tab = button('All projects', onBack, 'cashflow-back');
-    body.append(tab, title, element('p', 'Project report · ' + catalogName(origin), 'cashflow-caption'));
-    const fit = reportSection(report.evidence.length ? 'Fit for you' : 'Fit evidence', report.fit);
+    body.append(tab, title, element('p', catalogName(origin, snapshotDate), 'cashflow-caption'));
+    const fit = reportSection('Match evidence', report.fit);
     if (report.evidence.length) {
       const evidence = element('details', '', 'cashflow-evidence');
-      evidence.append(element('summary', 'What Twin used to make this match'));
+      evidence.append(element('summary', 'What informed the match'));
       for (const clue of report.evidence) {
         const quote = element('figure');
         quote.append(element('blockquote', clue.quote), element('figcaption', clue.label));
@@ -126,7 +128,7 @@
       body.append(section);
     }
     if (report.overview) body.append(reportSection('Project overview', report.overview));
-    if (report.businessModel) body.append(reportSection('Revenue model', report.businessModel));
+    if (report.businessModel) body.append(reportSection('Reported revenue model', report.businessModel));
     if (report.checks.length) {
       const checks = element('section', '', 'cashflow-report-section');
       const list = element('ul', '', 'cashflow-checks');
@@ -136,10 +138,11 @@
     }
     if (report.nextStep) body.append(reportSection('Next step', report.nextStep));
     const foot = element('div', '', 'cashflow-report-foot');
-    const link = sourceLink(report.sourceUrl, 'Open Exchange source', 'cashflow-button');
+    const link = sourceLink(report.sourceUrl, origin === 'exchange' || origin === 'snapshot'
+      ? 'Open public directory' : 'Open sample project', 'cashflow-button');
     if (link) foot.append(link);
     const references = element('div', '', 'cashflow-references');
-    const disclosure = sourceLink(report.disclosureUrl, 'View company disclosure');
+    const disclosure = sourceLink(report.disclosureUrl, 'Read public reference');
     if (disclosure) {
       const item = element('span');
       item.append(disclosure);
@@ -170,15 +173,15 @@
       body.append(title, element('p', error || 'Retry to load projects from the Exchange.', 'cashflow-caption'));
       if (actions.onRetry) body.append(button('Retry', actions.onRetry, 'cashflow-button cashflow-primary'));
     } else if (report) {
-      title = reportView(body, report, origin, actions.onBack);
+      title = reportView(body, report, origin, snapshotDate, actions.onBack);
     } else {
       const hasMatches = results?.status === 'matched';
       const projects = results?.results || [];
       const shown = hasMatches ? projects.filter(result => result.matched) : projects;
-      title = heading(hasMatches ? 'Projects for you' : 'Find a project that fits');
-      body.append(title, element('p', catalogName(origin), 'cashflow-caption'));
+      title = heading(hasMatches ? 'Matching projects' : 'Find a project');
+      body.append(title, element('p', catalogName(origin, snapshotDate), 'cashflow-caption'));
       if (hasMatches) {
-        body.append(element('p', 'Open a project to see how it fits and what to verify.', 'cashflow-caption'));
+        body.append(element('p', 'Open a project to see the evidence and what to verify.', 'cashflow-caption'));
       } else if (actions.onEditCriteria) {
         body.append(element('p', 'The available catalog doesn’t give us enough evidence for a project that fits these conditions.', 'cashflow-empty-copy'));
       } else {
@@ -200,12 +203,6 @@
         edit.append(button('Edit criteria', actions.onEditCriteria));
         body.append(edit);
       } else if (hasMatches) body.append(briefForm(profile, actions.onBrief, true));
-      if (origin === 'snapshot') {
-        const note = snapshotDate ? 'Directory captured ' + snapshotDate + '.' : 'Project details reflect a saved copy of the public directory.';
-        body.append(element('p', note, 'cashflow-caption cashflow-origin-note'));
-      } else if (origin !== 'exchange') {
-        body.append(element('p', 'Sample projects illustrate how matching works.', 'cashflow-caption cashflow-origin-note'));
-      }
     }
     root.replaceChildren(body);
     if (previousProject) previousProject.focus();

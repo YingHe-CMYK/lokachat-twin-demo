@@ -90,7 +90,7 @@
     }
 
     const footer = element('span', '', 'twin-progress-card-footer');
-    const status = demo ? (entry.sample ? 'Sample contact' : 'Demo activity') : progress.status || 'Ready for outreach';
+    const status = demo ? (entry.archived ? 'Archived sample' : 'Sample activity') : progress.status || 'Ready for outreach';
     const label = element('span', status, 'twin-progress-status');
     label.id = 'twin-progress-status-' + ++nextStatusId;
     label.dataset.stage = demo ? 'demo' : progress.stage || 'ready';
@@ -155,11 +155,11 @@
     }
 
     const lead = element('header', '', 'twin-progress-lead');
-    lead.append(element('h3', 'All outreach', 'twin-progress-headline'));
+    lead.append(element('h3', 'Tracked outreach', 'twin-progress-headline'));
     const totals = element('dl', '', 'twin-progress-totals');
-    totals.setAttribute('aria-label', 'All outreach totals');
+    totals.setAttribute('aria-label', 'Totals from recorded conversations');
     const history = [...active, ...archived];
-    for (const [field, label] of [['contacted', 'Contacted'], ['replied', 'Replied'], ['interested', 'Interested']]) {
+    for (const [field, label] of [['contacted', 'In contact'], ['replied', 'Replied'], ['interested', 'Moved forward']]) {
       const total = history.filter(entry => entry.progress?.[field]).length;
       const measure = element('div', '', 'twin-progress-measure');
       measure.append(element('dt', label), element('dd', String(total)));
@@ -183,7 +183,7 @@
       const empty = element('div', '', 'twin-progress-empty');
       empty.append(element('h4', archived.length ? 'No active outreach' : 'No outreach yet'));
       empty.append(element('p', goalText ? 'Open Contacts to choose someone to reach out to.'
-        : 'Find people to reach out to and track your conversations here.'));
+        : 'Find contacts and track the messages you record here.'));
       if (goalText ? openContacts : openSearch) {
         empty.append(action(goalText ? 'View Contacts' : 'Find people', goalText ? openContacts : openSearch, 'people-button'));
       }
@@ -195,7 +195,7 @@
       addGroup(root, title, matching, onContact, { collapsed: groupStages.includes('closed') });
     }
     addGroup(root, 'Archived', archived, onContact, { collapsed: true });
-    addGroup(root, 'Demo activity', demo, onContact, { collapsed: active.length > 0, demo: true });
+    addGroup(root, 'Sample activity', demo, onContact, { collapsed: active.length > 0, demo: true });
     body.append(root);
   }
 

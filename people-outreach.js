@@ -186,26 +186,36 @@
 
   function assessReply(text) {
     const clauses = text.replace(/[,，]\s*(?:but\b|however\b|但是|但)/gi, '. ').match(/[^.!?。！？\n;；]+[.!?。！？]?/g) || [text];
+    const stopMessages = /(?:^\s*|[,，]\s*)(?:please\s+|(?:can|could|would) you (?:please\s+)?|i want you to )?(?:stop (?:contacting|messaging|emailing|reaching out to) (?:me|us)|(?:do not|don['’]t) (?:contact|message|email) (?:me|us))\b|(?:别|不要|请勿)再?联系(?:我|我们)/i;
+    const removeFromList = /^\s*(?:please\s+)?unsubscribe[.!\s]*$|\b(?:unsubscribe (?:me|us)|remove (?:me|us) from (?:your|the) (?:mailing |contact )?list)\b|(?:退订|把我从.{0,12}名单移除)/i;
+    const temporary = /\b(?:before|until)\b|之前|直到/i;
+    const optedOut = clauses.find(clause => removeFromList.test(clause) || (stopMessages.test(clause) && !temporary.test(clause)));
+    if (optedOut) return { kind: 'closed', excerpt: optedOut.trim(), optOut: true };
+    const allowsContact = /^(?:\s*yes[,，]\s*)?\s*(?:(?:you (?:can|may) contact (?:me|us) again|it['’]s okay to contact (?:me|us) again)(?: now)?|(?:你|您)可以再次联系(?:我|我们))[.!。！\s]*$/i;
+    const resumed = clauses.some(clause => allowsContact.test(clause));
     const dealTopic = /\b(?:valuations?|term sheets?|(?:investment|deal|financing|payment|equity) terms?|pre.money|post.money|equity stake)\b|估值|条款|股权比例/i;
     const asksDealTerms = clauses.find(clause => {
       const asks = /[?？]|^\s*(?:what|which|how|would you|could you|can you)\b|\b(?:please|share|confirm|tell me|tell us)\b|(?:请|能否|麻烦|需要知道|多少|是什么)/i.test(clause);
       const specifiesTerms = /\b(?:what|which)\s+(?:[\w-]+\s+){0,2}terms\b.{0,50}\b(?:accept|offer|agree|consider)\b|条款.{0,12}(?:是什么|什么|多少|接受)/i.test(clause);
       return asks && (dealTopic.test(clause) || specifiesTerms);
     });
-    if (asksDealTerms) return { kind: 'owner', excerpt: asksDealTerms.trim() };
+    if (asksDealTerms) return { kind: 'owner', excerpt: asksDealTerms.trim(), ...(resumed ? { optIn: true } : {}) };
     const rules = [
       ['owner', /\b(?:agree to|commit to|negotiate|confirm|accept)\b.{0,45}\b(?:valuation|terms|price|payment|investment|equity)\b|\b(?:sign|execute)\b.{0,35}\b(?:nda|agreement|contract|term sheet)\b|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|签署.{0,10}(?:协议|合同|条款)/i],
       ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:can|could|would)\s+(?:i|we)\s+speak\s+(?:directly\s+)?(?:with|to)\s+(?:you|the founder)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|\b(?:see you (?:on|at)|confirm(?:ing|ed)? (?:the |our )?(?:call|meeting)|that time works)\b|约个时间|约时间|约个会|聊一下|什么时候方便|本人聊/i],
       ['referral', /\b(?:i|we)\s+(?:can|could|will|would be happy to|(?:'|’)ll)\s+(?:put you in touch|introduce you|connect you|refer you)\b|\b(?:let me|happy to)\s+(?:connect|introduce|refer)\s+you\b|(?:我|可以|愿意).{0,7}(?:介绍|引荐|推荐|转给|帮你联系)/i],
       ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
-      ['closed', /\b(?:not interested|not a fit|won(?:'|’)t be moving forward|can(?:'|’)t help|please stop)\b|暂不考虑|没有兴趣|不感兴趣|不合适|别再联系/i]
+      ['closed', /\b(?:not interested|not a fit|won(?:'|’)t be moving forward|can(?:'|’)t help)\b|暂不考虑|没有兴趣|不感兴趣|不合适/i]
     ];
+    const availability = /\b(?:i(?:['’]m| am)|we(?:['’]re| are)|are you|(?:would|could|will) you be)\s+(?:available|free|open)\s+for\s+(?:(?:a|an|the)\s+)?(?:(?:brief|short|quick|introductory|intro|video)\s+)?(?:call|meeting|chat|conversation)\b/i;
+    const proposedTime = /\b(?:i(?:['’]m| am)|we(?:['’]re| are)|are you|(?:would|could|will) you be)\s+(?:available|free)\s+(?:(?:on\s+)?(?:(?:next|this)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|\d{4}-\d{2}-\d{2})\b|at\s+\d)|\bwhat (?:day|time) works (?:best )?for you\b/i;
     const positive = clauses.filter(clause => !/\b(?:can(?:'|’)t|cannot|won(?:'|’)t|unable to|not able to|don(?:'|’)t)\s+(?:introduce|connect|refer|meet|schedule|send|share|book)\b|(?:不能|不便|不方便|无法|暂不)(?:引荐|介绍|会议|约|分享|聊)/i.test(clause));
     for (const [kind, pattern] of rules) {
-      const evidence = (kind === 'closed' ? clauses : positive).find(clause => pattern.test(clause));
-      if (evidence) return { kind, excerpt: evidence.trim() };
+      const evidence = (kind === 'closed' ? clauses : positive).find(clause => pattern.test(clause)
+        || (kind === 'meeting' && (availability.test(clause) || proposedTime.test(clause))));
+      if (evidence) return { kind, excerpt: evidence.trim(), ...(resumed ? { optIn: true } : {}) };
     }
-    return { kind: 'other', excerpt: text };
+    return { kind: 'other', excerpt: text, ...(resumed ? { optIn: true } : {}) };
   }
 
   const storageKey = 'loka-people-outreach';

@@ -487,7 +487,7 @@
       const count = publicRows.length || matches.length;
       const head = el('div', '', 'people-header');
       head.append(el('span', 'Find people', 'people-plugin-tag'));
-      if (publicSearch) head.append(el('span', 'Public-source demo', 'people-quiet'));
+      if (publicSearch) head.append(el('span', 'Curated public profiles', 'people-quiet'));
       const body = el('div', '', 'people-body');
       const resultTitle = count ? (count === 1 ? 'I found 1 person' : 'I found ' + count + ' people') : 'No people found';
       const heading = el('h3', hasDetails ? resultTitle : reviewing ? 'Your search plan' : titles[flow.step]);
@@ -524,7 +524,7 @@
           filters.append(actions);
           detailBody.append(filters);
         } else {
-          const scope = 'The public records available in this demo don’t support a match for this search.';
+          const scope = 'The curated profiles don’t provide enough evidence for a match.';
           body.append(el('p', scope, 'people-description'));
           detailBody.append(el('p', scope, 'people-search-empty'));
           renderConfirmedCriteria(detailBody, flow.criteria);
