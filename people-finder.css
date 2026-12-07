@@ -716,3 +716,313 @@
   .workbench-contact-header .people-result-avatar { width: 34px; height: 34px; }
   .workbench-contact-header .workbench-state { grid-column: 2; justify-self: start; }
 }
+
+.workbench-room {
+  --room-border: #e5e3e9;
+  --room-muted: #605a69;
+  --room-muted-fill: #f5f4f7;
+  --room-outgoing: #f1edf8;
+  --room-inset: 16px;
+  container: outreach-room / inline-size;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-navigation .people-button {
+  padding-inline: 9px;
+  border: 1px solid var(--room-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--room-muted);
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-navigation .people-button:hover {
+  background: var(--room-muted-fill);
+  color: var(--ink);
+}
+
+.workbench-room .workbench-contact-header .workbench-state {
+  max-width: none;
+  text-align: start;
+}
+
+.workbench-room .workbench-thread {
+  min-width: 0;
+  margin-block: 18px 0;
+  border: 1px solid var(--room-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.workbench-room .workbench-history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px 12px;
+  padding: 13px var(--room-inset);
+  border-bottom: 1px solid var(--room-border);
+}
+
+.workbench-room .workbench-history-header :is(h3, h4) {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 660;
+}
+
+.workbench-room .workbench-timeline-filters {
+  min-width: 0;
+  gap: 4px;
+  margin: 0;
+  border: 0;
+}
+
+.workbench-room .workbench-thread > .workbench-timeline-filters { padding: 8px var(--room-inset) 0; }
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-timeline-filters .people-button {
+  min-height: 31px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background: transparent;
+  color: var(--room-muted);
+  font-size: .75rem;
+  font-weight: 550;
+  transition: none;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-timeline-filters .people-button:hover {
+  background: var(--room-muted-fill);
+  color: var(--ink);
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-timeline-filters .people-button[aria-pressed="true"] {
+  border-color: var(--room-border);
+  background: var(--room-muted-fill);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.workbench-room .workbench-thread-empty {
+  margin: 0;
+  padding: 19px var(--room-inset);
+  color: var(--room-muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.workbench-room .workbench-thread-empty p { margin: 0; }
+
+.workbench-room .workbench-timeline {
+  gap: 12px;
+  margin: 0;
+  padding: var(--room-inset);
+}
+
+.workbench-room .workbench-timeline li.workbench-message {
+  display: grid;
+  gap: 6px;
+  width: fit-content;
+  max-width: min(89%, 37rem);
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 13px 13px 13px 4px;
+  background: var(--room-muted-fill);
+  white-space: normal;
+}
+
+.workbench-room .workbench-timeline li.workbench-message[data-direction="sent"] {
+  border-radius: 13px 13px 4px 13px;
+  background: var(--room-outgoing);
+}
+
+.workbench-room .workbench-timeline li.workbench-message[data-channel="email" i] {
+  justify-self: stretch;
+  width: auto;
+  max-width: none;
+  border-color: var(--room-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.workbench-room .workbench-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  color: var(--room-muted);
+  font-size: .73rem;
+  line-height: 1.44;
+}
+
+.workbench-room .workbench-message-sender { color: var(--ink); font-weight: 660; }
+
+.workbench-room .workbench-message-channel {
+  padding-inline: 5px;
+  border: 1px solid var(--room-border);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.workbench-room .workbench-message-meta time {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.workbench-room .workbench-timeline .workbench-message-body {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.workbench-room .workbench-email-subject {
+  margin: 0;
+  padding-block: 2px 6px;
+  border-bottom: 1px solid var(--room-border);
+  font-size: .86rem;
+  font-weight: 660;
+}
+
+.workbench-room strong.workbench-email-subject:has(+ small.workbench-email-subject) {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.workbench-room small.workbench-email-subject {
+  color: var(--room-muted);
+  font-size: .75rem;
+  font-weight: 450;
+}
+
+.workbench-room .workbench-quoted-reply {
+  margin: 0 0 8px;
+  padding: 5px 9px;
+  border-inline-start: 2px solid #c5b8de;
+  border-radius: 0 6px 6px 0;
+  background: var(--room-muted-fill);
+  color: var(--room-muted);
+  font-size: .76rem;
+}
+
+.workbench-room .workbench-quoted-reply summary { cursor: pointer; }
+.workbench-room .workbench-quoted-reply p { margin: 3px 0 0; font-size: inherit; white-space: pre-wrap; }
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-message-reply {
+  justify-self: start;
+  min-height: 29px;
+  padding: 3px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--people-accent);
+  font-size: .75rem;
+}
+
+.workbench-room .workbench-composer {
+  min-width: 0;
+  padding: 13px var(--room-inset);
+  margin-block: 13px 0;
+  border-color: var(--room-border);
+  border-radius: 13px;
+}
+
+.workbench-room .workbench-thread .workbench-composer {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0 0 13px 13px;
+}
+
+.workbench-room :is(.workbench-draft-context, .workbench-composer > p:first-child) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-block: 0 9px;
+  color: var(--room-muted);
+  font-size: .78rem;
+  line-height: 1.44;
+}
+
+.workbench-room .workbench-draft-context > * { min-width: 0; overflow-wrap: anywhere; }
+
+.workbench-room .workbench-composer textarea {
+  min-height: 90px;
+  padding: 9px 11px;
+  border-color: var(--room-border);
+  font-size: .8625rem;
+  line-height: 1.5;
+}
+
+.workbench-room .workbench-composer .workbench-message-actions { gap: 6px; }
+
+.workbench-room .workbench-thread > .people-actions {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0 var(--room-inset) 13px;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-thread .people-actions .people-button.primary {
+  border-color: #292633;
+  background: #292633;
+  color: #fff;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-thread .people-actions .people-button.primary:hover {
+  border-color: #44404e;
+  background: #44404e;
+  color: #fff;
+}
+
+.workbench-room .workbench-thread > :is(.workbench-next, .workbench-meeting, .workbench-plan) {
+  margin: 0 var(--room-inset) 12px;
+}
+
+.workbench-room .workbench-next[data-attention="true"] {
+  border-color: #e8d8bd;
+  border-inline-start-color: #b48a4b;
+}
+
+.workbench-room .workbench-draft-notice {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--room-muted);
+  font-size: .76rem;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+
+.workbench-room .workbench-utility {
+  margin-block: 14px 0;
+  padding-block: 11px 0;
+  border-top: 1px solid var(--room-border);
+}
+
+.workbench-room .workbench-utility summary {
+  width: fit-content;
+  margin: 0 0 7px;
+  color: var(--room-muted);
+  font-size: .81rem;
+  cursor: pointer;
+}
+
+.workbench-room .workbench-utility > .workbench-plan {
+  margin: 6px 0 11px;
+  padding: 5px 0 0 10px;
+  border: 0;
+}
+
+.workbench-room :is(button, summary, a, textarea, select):focus-visible {
+  outline: 2px solid var(--people-accent, #514596);
+  outline-offset: 2px;
+}
+
+@container outreach-room (max-width: 400px) {
+  .workbench-room .workbench-history-header,
+  .workbench-room .workbench-timeline,
+  .workbench-room .workbench-thread > .workbench-timeline-filters,
+  .workbench-room .workbench-thread-empty,
+  .workbench-room .workbench-thread > .people-actions,
+  .workbench-room .workbench-composer { padding-inline: 10px; }
+
+  .workbench-room .workbench-timeline li.workbench-message { max-width: 96%; }
+  .workbench-room .workbench-timeline li.workbench-message[data-channel="email" i] { max-width: none; }
+}

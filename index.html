@@ -2783,6 +2783,9 @@ function receiveOutreachUpdate(notice,urgent){
   mountOutreachWorkbench();
  }
  if(!urgent)return;
+ const currentContact=currentPage==="chat"&&!$("peopleWorkbenchContent").hidden&&!$("peopleWorkspace").hidden
+  ?state.workbenchContact:isPeoplePage(currentPage)?state.peoplePageContact:null;
+ if(currentContact===notice.key&&notice.kind!=="Meeting soon")return;
  if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.kind||notice.title)){
   const message={who:"Twin",thread:"owner",text:notice.text,meetingNotice:notice};
   state.messages.push(message);
