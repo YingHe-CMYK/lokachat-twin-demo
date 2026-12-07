@@ -13,7 +13,7 @@
       evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
       match: 'Braavo ties acquisition financing to new subscription revenue.',
       fit: 'Exact case',
-      reason: 'Financed Lovi’s AI subscription app',
+      reason: 'Financed Lovi’s AI app',
       roleGroup: 'chief-executive',
       hasAiAppCase: true,
       draft: 'Hi Mark, I saw how Braavo financed Lovi’s user acquisition. We’re exploring funding for an AI app, repaid from the subscriptions one campaign brings in. Who on your team should I speak with?',
@@ -45,7 +45,7 @@
       evidence: 'Singhvi co-authored the description of a strategy that funds customer acquisition and recovers its investment from the resulting customer value.',
       match: 'Written a growth financing strategy linked to the value of newly acquired customers.',
       fit: 'Related fit',
-      reason: 'Acquisition spend funded against customer value',
+      reason: 'Customer value financing',
       roleGroup: 'investment',
       draft: 'Hi Pranav, I read your piece on funding customer acquisition against the value those customers generate. We’re exploring a similar structure for an AI subscription app. Would your team review this type of opportunity?'
     },

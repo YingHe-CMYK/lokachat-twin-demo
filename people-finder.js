@@ -328,17 +328,32 @@
     message.focus();
   }
 
-  function renderSearchCriteria(body, session, redraw) {
+  function renderSearchCriteria(body, session, count, redraw) {
     const search = session.search;
     const criteria = window.peopleOutreach.criteriaFor(session);
     const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
     const options = window.peopleOutreach.allCandidates(session);
-    const conditions = el('div', '', 'people-search-conditions');
     const purpose = window.peopleWorkbench.purposeFor(search.goal);
-    for (const label of [window.peopleWorkbench.purposeLabel(purpose), criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
-    const refine = el('details', '', 'people-search-refine');
-    refine.open = Boolean(search.refineOpen);
-    refine.append(el('summary', 'Refine search'));
+    const active = Number(Boolean(filters.company)) + Number(Boolean(filters.role)) + Number(Boolean(filters.exactCase));
+    const toolbar = el('div', '', 'people-search-toolbar');
+    const scope = el('div', '', 'people-search-scope');
+    scope.append(el('strong', count + (count === 1 ? ' person' : ' people')),
+      el('span', window.peopleWorkbench.purposeLabel(purpose), 'people-search-purpose'));
+    const refine = el('section', '', 'people-search-refine');
+    refine.id = 'people-search-filters';
+    refine.hidden = !search.refineOpen;
+    const toggle = action(active ? 'Filters ' + active : 'Filters', () => {
+      search.refineOpen = refine.hidden;
+      refine.hidden = !search.refineOpen;
+      toggle.setAttribute('aria-expanded', String(search.refineOpen));
+      window.peopleOutreach.remember(session);
+    }, 'people-filters-toggle');
+    toggle.setAttribute('aria-label', 'Refine search');
+    toggle.setAttribute('aria-expanded', String(!refine.hidden));
+    toggle.setAttribute('aria-controls', refine.id);
+    toolbar.append(scope, toggle);
+    const conditions = el('div', '', 'people-search-conditions');
+    for (const label of [criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
     const fields = el('div', '', 'people-refine-fields');
     function criterion(label, key, initial, pairs) {
       const select = el('select');
@@ -376,21 +391,16 @@
       exact.append(check, el('span', 'Documented AI app deal only'));
       fields.append(exact);
     }
-    refine.addEventListener('toggle', () => {
-      if (!refine.isConnected) return;
-      search.refineOpen = refine.open;
-      window.peopleOutreach.remember(session);
-    });
-    refine.append(fields);
-    body.append(conditions, refine);
-    return criteria.unverified;
+    refine.append(conditions, fields, el('p', criteria.unverified, 'people-quiet people-filter-note'));
+    body.append(toolbar, refine);
   }
 
   function renderListing(root, rows, label, select) {
     const summary = el('div', '', 'people-list-summary');
     summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
     if (!rows.length) {
-      root.append(summary, el('p', 'No people match these filters. Adjust the company, role or evidence requirement.', 'people-quiet'));
+      if (label) root.append(summary);
+      root.append(el('p', 'No people match these filters.', 'people-search-empty'));
       return;
     }
     const list = el('ul', '', 'people-results-list');
@@ -404,8 +414,12 @@
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
-      if (row.reason) identity.append(el('span', row.reason, 'people-row-reason'));
-      const match = el('span', row.fit, 'people-list-fit');
+      if (row.reason) {
+        const evidence = el('span', row.reason, 'people-row-reason');
+        evidence.title = row.reason;
+        identity.append(evidence);
+      }
+      const match = el('span', row.fit === 'Related fit' ? 'Related' : row.fit, 'people-list-fit');
       if (row.hasAiAppCase) match.classList.add('people-exact-fit');
       open.append(avatar, identity, match);
       item.append(open);
@@ -420,7 +434,8 @@
       }
       list.append(item);
     }
-    root.append(summary, list);
+    if (label) root.append(summary);
+    root.append(list);
   }
 
   function renderResults(body, flow, next, redraw, workbench, openConversation) {
@@ -558,13 +573,12 @@
             }, 'people-back-link'));
             window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart, workbench, openConversation);
           } else {
-            const pendingChecks = renderSearchCriteria(detailBody, flow.outreach, () => draw(true));
-            const label = flow.outreach.search.ids.some(id => id !== 'coinbase') ? 'Cash Flow Exchange' : 'Public sources';
-            renderListing(detailBody, publicRows, label, index => {
+            detailBody.classList.add('people-search-results');
+            renderSearchCriteria(detailBody, flow.outreach, publicRows.length, () => draw(true));
+            renderListing(detailBody, publicRows, '', index => {
               window.peopleOutreach.selectContact(flow.outreach, publicRows[index].id);
               draw(true);
             });
-            if (publicRows.length) detailBody.append(el('p', pendingChecks, 'people-quiet people-list-note'));
             const actions = el('div', '', 'people-actions people-result-actions');
             actions.append(action('Edit search', editSearch), action('New search', restart));
             detailBody.append(actions);
