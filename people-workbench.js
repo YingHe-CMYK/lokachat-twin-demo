@@ -102,7 +102,7 @@
       });
     }
     let timer;
-    const view = { tab: 'contacts', channel: null, purpose: 'all', query: '', editor: false };
+    const view = { tab: 'contacts', channel: null, purpose: 'all', query: '', editor: false, profile: null };
     function save() {
       try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations, searchGoal })); } catch {}
     }
@@ -850,8 +850,9 @@
   function draftEditor(thread, bench, select, { draft = thread.draft, mode } = {}) {
     const section = el('section', '', 'workbench-draft workbench-composer');
     const review = mode === 'review';
+    const handoff = mode === 'handoff';
     const reply = thread.records.find(record => record.id === draft.replyToId && record.direction === 'received');
-    const title = review ? 'Reply awaiting confirmation' : reply ? 'Reply draft' : thread.records.length ? 'Follow-up draft' : 'First message';
+    const title = review ? 'Reply awaiting confirmation' : handoff ? 'Your reply' : reply ? 'Reply draft' : thread.records.length ? 'Follow-up draft' : 'First message';
     if (review) section.classList.add('workbench-review-composer');
     section.setAttribute('aria-label', title);
     const to = draft.to || thread.name;
@@ -861,10 +862,10 @@
     const destination = channel === 'Email' && to === thread.name ? channelDetails(thread, 'Email')?.label : '';
     const email = Boolean(destination && !thread.sample && !reply?.simulated);
     const context = el('div', '', 'workbench-draft-context');
-    context.append(el('strong', title),
-      el('span', 'To ' + to + ' · ' + channel + (email ? ' · ' + destination : '')));
+    const destinationLabel = email ? channel + ' · ' + destination : channel;
+    context.append(el('strong', title), el('span', handoff ? destinationLabel : 'To ' + to + ' · ' + destinationLabel));
     section.append(context);
-    if (reply && !review) {
+    if (reply && !review && !handoff) {
       const quote = el('blockquote', '', 'workbench-quoted-reply');
       const original = (reply.text || '').trim().replace(/\s+/g, ' ');
       quote.append(el('strong', 'Replying to ' + thread.name), el('p', original.length > 160 ? original.slice(0, 159) + '…' : original));
@@ -894,7 +895,7 @@
     const sent = email ? button('Mark email sent', () => {
       if (draft.emailOpened === emailDraft()) recordOutgoing(false);
     }) : null;
-    const preview = thread.sample ? button(review ? 'Confirm send' : 'Send in preview', () => recordOutgoing(true), true) : null;
+    const preview = thread.sample ? button(review ? 'Confirm send' : handoff ? 'Send sample reply' : 'Send in preview', () => recordOutgoing(true), true) : null;
     const unavailable = review && !open && !preview ? button('Confirm send', () => {}, true) : null;
     if (unavailable) unavailable.disabled = true;
 
@@ -978,7 +979,7 @@
       notice.textContent = 'Send from your email app, then mark it sent here.';
     } else if (preview) {
       actions.append(preview);
-      notice.textContent = 'This message stays in the preview.';
+      if (!handoff) notice.textContent = 'This message stays in the preview.';
     } else if (reply?.simulated) {
       notice.textContent = 'This reply belongs to a preview. You can save a draft here.';
     } else if (channel === 'LinkedIn' || channel === 'X') {
@@ -987,7 +988,8 @@
       notice.textContent = 'Sending is unavailable for this channel. You can save a draft here.';
     }
     if (unavailable) actions.append(unavailable);
-    section.append(actions, notice);
+    section.append(actions);
+    if (notice.textContent) section.append(notice);
     syncActions();
     return section;
   }
@@ -1138,7 +1140,7 @@
           : thread.name;
         metadata.append(el('strong', sender, 'workbench-message-sender'));
         if (channel || record.channel) metadata.append(el('span', channel || record.channel, 'workbench-message-channel'));
-        if (record.simulated) metadata.append(el('span', 'Preview', 'workbench-message-channel'));
+        if (record.simulated && !thread.sample) metadata.append(el('span', 'Preview', 'workbench-message-channel'));
         if (record.at && Number.isFinite(new Date(record.at).valueOf())) {
           const time = el('time', messageTime.format(record.at));
           time.dateTime = new Date(record.at).toISOString();
@@ -1185,7 +1187,12 @@
     });
     if (thread.archived) navigation.append(archive);
     body.append(navigation);
-    const identity = el('div', '', 'workbench-contact-header');
+    const profile = el('details', '', 'workbench-profile workbench-room-header');
+    profile.open = bench.view.profile === thread.key;
+    profile.ontoggle = () => {
+      if (profile.isConnected) bench.view.profile = profile.open ? thread.key : null;
+    };
+    const identity = el('summary', '', 'workbench-contact-header');
     const initials = thread.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
     const avatar = el('span', initials, 'people-result-avatar');
     avatar.setAttribute('aria-hidden', 'true');
@@ -1198,14 +1205,43 @@
       image.onload = () => { avatar.replaceChildren(image); };
       image.src = photo;
     }
-    const contact = el('div', '', 'workbench-contact-name');
-    contact.append(el('h3', thread.name), el('p', [thread.role, thread.organization, thread.sample ? 'Sample contact' : thread.platform].filter(Boolean).join(' · '), 'people-quiet'));
-    identity.append(avatar, contact, el('span', thread.archived ? 'Archived' : status(thread), 'workbench-state'));
-    body.append(identity);
-    const info = el('details', '', 'workbench-plan workbench-contact-info');
-    info.open = bench.view.contactChannels === thread.key || bench.view.twinLinks === thread.key;
-    info.append(el('summary', 'About this contact'));
-    if (thread.evidence) info.append(el('p', thread.evidence, 'people-quiet'));
+    const contact = el('span', '', 'workbench-contact-name');
+    const contactState = thread.archived ? 'Archived' : status(thread);
+    const role = [thread.role, thread.organization].filter(Boolean).join(' · ');
+    contact.append(el('span', thread.name, 'workbench-contact-title'));
+    if (role) contact.append(el('span', role, 'workbench-contact-meta'));
+    if (contactState) contact.append(el('span', contactState, 'workbench-contact-status'));
+    const profileLabel = el('span', 'Profile', 'workbench-profile-label');
+    profileLabel.setAttribute('aria-hidden', 'true');
+    identity.setAttribute('aria-label', thread.name + ' profile');
+    identity.setAttribute('aria-description', [thread.role, thread.organization, contactState].filter(Boolean).join('. '));
+    identity.append(avatar, contact, profileLabel);
+    const info = el('div', '', 'workbench-contact-info');
+    profile.append(identity, info);
+    profile.onkeydown = event => {
+      if (event.key !== 'Escape' || !profile.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      profile.open = false;
+      bench.view.profile = null;
+      identity.focus({ preventScroll: true });
+    };
+    function refreshProfile() {
+      bench.view.profile = thread.key;
+      const previous = document.activeElement;
+      const surface = root.closest('#peopleWorkspace, #productPage');
+      const label = previous?.getAttribute('aria-label');
+      const buttonText = previous?.matches('button') ? previous.textContent : '';
+      select(thread.key);
+      queueMicrotask(() => {
+        const openProfile = (surface || root).querySelector('.workbench-profile[open]');
+        const control = [...(openProfile?.querySelectorAll('button, input, select, summary') || [])].find(item =>
+          (label && item.getAttribute('aria-label') === label) || (buttonText && item.matches('button') && item.textContent === buttonText));
+        (control || openProfile?.querySelector('summary'))?.focus({ preventScroll: true });
+      });
+    }
+    const evidence = el('div', '', 'workbench-profile-evidence');
+    if (thread.evidence) info.append(el('p', thread.evidence, 'workbench-profile-bio'));
     if (thread.match?.checks?.length) {
       const criteria = el('ul', '', 'workbench-list');
       for (const check of thread.match.checks) {
@@ -1214,20 +1250,27 @@
         if (typeof check.evidence === 'string' && check.evidence) row.append(el('p', check.evidence, 'people-quiet'));
         criteria.append(row);
       }
-      info.append(el('h4', 'Match criteria'), criteria);
+      evidence.append(criteria);
     }
+    const sources = el('div', '', 'workbench-profile-sources');
     for (const [text, url] of thread.links || []) {
       const link = el('a', text, 'people-evidence-link');
       link.href = url;
       link.target = '_blank'; link.rel = 'noopener noreferrer';
-      info.append(link);
+      sources.append(link);
+    }
+    if (sources.childElementCount) evidence.append(sources);
+    if (evidence.childElementCount) {
+      const match = el('details', '', 'workbench-plan');
+      match.append(el('summary', 'Match and sources'), evidence);
+      info.append(match);
     }
     const tags = el('div', '', 'people-search-conditions');
     for (const id of thread.purposes) {
       if (id === 'other') { tags.append(el('span', purposeLabel(id))); continue; }
       const chip = button(purposeLabel(id)+' ×', () => {
         bench.removePurpose(thread, id);
-        select(thread.key);
+        refreshProfile();
       });
       chip.classList.add('workbench-purpose-tag');
       chip.setAttribute('aria-label', 'Remove '+purposeLabel(id)+' purpose');
@@ -1238,10 +1281,27 @@
     addPurpose.append(new Option('Add purpose', ''));
     for (const [id, label] of purposes) if (!thread.purposes.includes(id)) addPurpose.append(new Option(label, id));
     addPurpose.onchange = () => {
-      if (addPurpose.value) { bench.setPurpose(thread, addPurpose.value); select(thread.key); }
+      if (addPurpose.value) { bench.setPurpose(thread, addPurpose.value); refreshProfile(); }
     };
     tags.append(addPurpose);
-    info.append(tags);
+    const purpose = el('section', '', 'workbench-profile-purpose');
+    purpose.append(el('h4', 'Contact purpose'), tags);
+    if (thread.evidence) info.firstElementChild.after(purpose);
+    else info.prepend(purpose);
+    if (!thread.sample) info.append(contactChannels(thread, bench, refreshProfile), contactTwin(thread, bench, refreshProfile));
+    if (!thread.archived) {
+      if (!thread.sample) {
+        const record = el('details', '', 'workbench-plan');
+        record.append(el('summary', 'Record outside message'), recordForm(thread, bench, refreshProfile, classify));
+        record.open = bench.view.record === key;
+        record.ontoggle = () => { if (record.isConnected) bench.view.record = record.open ? key : null; };
+        info.append(record);
+      }
+      const tools = el('div', '', 'workbench-profile-actions');
+      tools.append(archive);
+      info.append(tools);
+    }
+    body.append(profile);
 
     const room = el('section', '', 'workbench-thread');
     room.setAttribute('aria-label', 'Message thread');
@@ -1270,7 +1330,7 @@
           : 'This reply needs a decision from you.';
         handoff.append(el('h4', 'Needs your reply'), el('p', reason, 'people-quiet'));
         if (editingReply === record.id) {
-          handoff.append(draftEditor(thread, bench, select));
+          handoff.append(draftEditor(thread, bench, select, { mode: 'handoff' }));
         } else {
           handoff.append(button('Reply myself', () => writeReply(record), true));
         }
@@ -1341,24 +1401,6 @@
         }
         if (demo && !reply) room.append(demo);
       }
-    }
-    if (!thread.sample) {
-      info.append(contactChannels(thread, bench, select), contactTwin(thread, bench, select));
-    }
-    body.append(info);
-    if (!thread.archived) {
-      const tools = el('details', '', 'workbench-plan workbench-utility');
-      tools.open = bench.view.record === key;
-      tools.append(el('summary', 'Contact tools'));
-      if (!thread.sample) {
-        const record = el('details', '', 'workbench-plan');
-        record.append(el('summary', 'Record outside message'), recordForm(thread, bench, select, classify));
-        record.open = bench.view.record === key;
-        record.ontoggle = () => { if (record.isConnected) bench.view.record = record.open ? key : null; };
-        tools.append(record);
-      }
-      tools.append(archive);
-      body.append(tools);
     }
     root.replaceChildren(body);
     if (bench.view.editor && thread.draft) {
