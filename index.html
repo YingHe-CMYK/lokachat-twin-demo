@@ -1521,6 +1521,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 @media(prefers-reduced-motion:reduce){.memory-showcase-stage{transition:none}}
 </style>
 <link rel="stylesheet" href="people-finder.css">
+<link rel="stylesheet" href="cashflow-panel.css">
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
@@ -1633,6 +1634,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  <div class="composer-menu-group" role="group" aria-labelledby="composerPluginsLabel">
   <p id="composerPluginsLabel">Twin tools</p>
   <button type="button" id="composerPeople"><img src="source-icons/contacts.svg" alt=""><span>Find people</span></button>
+  <button type="button" id="composerCashflow"><img src="source-icons/cashflow-exchange.svg" alt=""><span>Cash Flow Exchange</span></button>
  </div>
 </div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="sendMessage" aria-label="Send" title="Send">↑</button></form></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
 <section id="peopleWorkspace" class="people-finder people-workspace" aria-labelledby="peopleWorkspaceTitle" hidden>
@@ -1646,6 +1648,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  </div>
  <div id="peopleWorkspaceContent"></div>
  <div id="peopleWorkbenchContent" hidden></div>
+ <div id="cashflowWorkspaceContent" hidden></div>
 </section></main>
 <aside id="outreachNotice" class="outreach-notice" hidden aria-label="Meeting reminder"></aside>
 <script src="rive-face/chat-face.js"></script>
@@ -1653,6 +1656,9 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="people-outreach.js"></script>
 <script src="people-finder.js"></script>
 <script src="people-workbench.js"></script>
+<script src="cashflow-catalog.js"></script>
+<script src="cashflow-matching.js"></script>
+<script src="cashflow-panel.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
@@ -2342,13 +2348,21 @@ function canShowPeopleWorkspace(){
  return state.view==="owner"&&currentPage==="chat"
   &&!work.classList.contains("memory-open")&&!work.classList.contains("overview-open");
 }
+function workspaceLabel(){
+ if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
+ if(state.peoplePanelMode==="outreach")return state.workbenchContact?"Conversation":"Outreach workbench";
+ return "Search results";
+}
 function syncPeopleWorkspace(){
  const details=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  const outreach=state.peoplePanelMode==="outreach";
- const shown=canShowPeopleWorkspace()&&Boolean(outreach?state.outreachOpen:details?.detailsOpen);
+ const cashflow=state.peoplePanelMode==="cashflow";
+ const active=cashflow?state.cashflow?.open:outreach?state.outreachOpen:details?.detailsOpen;
+ const shown=canShowPeopleWorkspace()&&Boolean(active);
  $("peopleWorkspace").hidden=!shown;
  $("peopleWorkbenchContent").hidden=!outreach;
- $("peopleWorkspaceContent").hidden=outreach;
+ $("peopleWorkspaceContent").hidden=outreach||cashflow;
+ $("cashflowWorkspaceContent").hidden=!cashflow;
  work.classList.toggle("people-workspace-open",shown);
  const unread=state.peopleWorkbench?.unread()||0;
  $("outreachBadge").textContent=unread;
@@ -2357,16 +2371,22 @@ function syncPeopleWorkspace(){
  else $("outreachNav").removeAttribute("aria-label");
  $("peopleStarters").hidden=state.view!=="owner"||!work.classList.contains("chat-start")||Boolean(details);
  const toggle=$("togglePeopleWorkspace");
- toggle.hidden=shown||!canShowPeopleWorkspace()||!(outreach||details?.outreach.search||details?.step===4);
- const toggleLabel=outreach?"Open outreach workbench":"Open search results";
+ toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||outreach||details?.outreach.search||details?.step===4);
+ const label=workspaceLabel();
+ const toggleLabel=outreach?"Open outreach workbench":"Open "+(cashflow?label:label.toLowerCase());
  toggle.setAttribute("aria-label",toggleLabel);
  toggle.title=toggleLabel;
  toggle.setAttribute("aria-expanded",String(shown));
- if(shown)applyPeopleWorkspaceWidth();
- $("peopleWorkspaceTitle").textContent=outreach?(state.workbenchContact?"Conversation":"Outreach workbench"):"Search results";
+ if(shown)setPeopleWorkspaceWide(peoplePanelWide);
+ $("peopleWorkspaceTitle").textContent=label;
+ $("closePeopleWorkspace").setAttribute("aria-label","Close "+(cashflow?label:label.toLowerCase()));
+ $("closePeopleWorkspace").title="Close "+(cashflow?label:label.toLowerCase());
+ $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+(cashflow?label:label.toLowerCase()));
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
-  trigger.setAttribute("aria-expanded",String(shown&&!outreach));
+  trigger.setAttribute("aria-expanded",String(shown&&!outreach&&!cashflow));
  }
+ const cashflowTrigger=$("stream").querySelector("[data-cashflow-details]");
+ cashflowTrigger?.setAttribute("aria-expanded",String(shown&&cashflow));
 }
 function syncChatNavigation(){
  const inChat=currentPage==="chat";
@@ -2393,6 +2413,107 @@ function openPeopleFinder(request=""){
  }
  render();
  openChatMessage(message);
+}
+function cashflowProfile(brief){
+ const notes=[];
+ const included=new Set();
+ const memoryText=new Set();
+ function remember(label,text,kind){
+  const value=text?.trim();
+  if(!value||included.has(value))return;
+  included.add(value);
+  notes.push({label,text:value.slice(0,8000),kind});
+ }
+ for(const entry of state.memory.slice().reverse()){
+  if(entry.raw)memoryText.add(entry.raw.trim());
+  if(entry.text)memoryText.add(entry.text.trim());
+  if(notes.length>=24||!isActiveMemory(entry)||entry.fromSuggestion)continue;
+  const correction=["Your correction","Taught by you"].includes(entry.name)
+   &&!["Impression review","访客对话"].includes(entry.source);
+  if(correction)remember(entry.name,entry.text,"correction");
+  else if(entry.raw&&/^(?:Shared by you|Local file|Google Drive|Calendar event note|Your own words|Pasted by you from\b)/.test(entry.source)){
+   remember(entry.name,entry.raw,"source");
+  }
+ }
+ for(const message of state.messages.slice(-16).reverse()){
+  if(message.thread!=="owner"||message.who!=="You"||!message.text||memoryText.has(message.text.trim()))continue;
+  if(window.peopleFinder.isRequest(message.text))continue;
+  if(/\b(?:i(?:[’']m| am| work| run| build| prefer| invest| want| need| focus)|my (?:team|project|business|company|customers|goal|background))\b|我是|我做|我在|我希望|我偏好|我的(?:项目|公司|团队)/i.test(message.text)){
+   remember("Your Twin conversation",message.text,"chat");
+  }
+ }
+ return {notes,brief};
+}
+function showCashflowWorkspace(){
+ state.cashflow.open=true;
+ state.peoplePanelMode="cashflow";
+ if(work.classList.contains("overview-open"))showTwinSphere(false);
+ if(work.classList.contains("memory-open"))showDesktopMemory(false);
+ setPage("chat");
+ mountCashflow();
+ $("peopleWorkspaceTitle").focus({preventScroll:true});
+}
+function mountCashflow(options={}){
+ const flow=state.cashflow;
+ const content=$("cashflowWorkspaceContent");
+ window.TwinCashflowPanel.mount(content,{...flow,...options},{
+  onBrief:value=>{
+   flow.brief=value.trim().slice(0,600);
+   updateCashflowMatches();
+   mountCashflow({focus:true});
+  },
+  onProject:key=>{
+   const result=flow.results?.results.find(item=>item.project.key===key);
+   if(!result)return;
+   flow.reportKey=key;
+   flow.report=window.TwinCashflowMatching.buildReport(result,flow.profile);
+   mountCashflow({focus:true});
+   content.scrollTop=0;
+  },
+  onBack:()=>{
+   const restoreFocusKey=flow.reportKey;
+   flow.report=null;flow.reportKey=null;
+   mountCashflow({restoreFocusKey,focus:true});
+  },
+  onRetry:runCashflowExchange
+ });
+}
+function updateCashflowMatches(){
+ const flow=state.cashflow;
+ flow.profile=cashflowProfile(flow.brief);
+ flow.results=window.TwinCashflowMatching.rank(flow.catalog,flow.profile);
+ flow.report=null;flow.reportKey=null;
+ const found=flow.results.results.filter(result=>result.matched).length;
+ flow.message.text=found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
+  :flow.results.status==="insufficient"?"Tell me what you’re looking for and I’ll narrow down the Exchange catalog."
+  :"I checked the Exchange catalog. I don’t have a strong match for this brief yet.";
+ render();
+}
+async function runCashflowExchange(){
+ if(state.view!=="owner"||state.step!==3)return;
+ const flow=state.cashflow||={brief:"",profile:cashflowProfile(""),status:"idle",message:{
+  who:"Twin",thread:"owner",cashflowRun:true,text:""
+ }};
+ if(flow.status==="loading"){showCashflowWorkspace();return;}
+ flow.status="loading";
+ flow.report=null;flow.reportKey=null;
+ flow.error="";
+ flow.message.text="I’m looking for projects that fit what you’ve shared.";
+ if(!state.messages.includes(flow.message))state.messages.push(flow.message);
+ showCashflowWorkspace();
+ render();
+ $("stream").scrollTop=$("stream").scrollHeight;
+ try{
+  const {projects,origin,snapshotDate}=await window.TwinCashflowCatalog.load();
+  Object.assign(flow,{catalog:projects,origin,snapshotDate,status:"ready"});
+  updateCashflowMatches();
+ }catch{
+  flow.status="error";
+  flow.error="The Exchange catalog is unavailable. Try again to look for projects.";
+  flow.message.text=flow.error;
+  render();
+ }
+ if(state.peoplePanelMode==="cashflow"&&flow.open)mountCashflow();
 }
 function openCandidateConversation(person){
  const thread=state.peopleWorkbench.ensure(person);
@@ -3258,6 +3379,17 @@ function render(){const visitor=state.view==="visitor";
   if(!visitor){
    el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,openConversation:openCandidateConversation}));
    stream.append(el);
+  }
+  continue;
+ }
+ if(m.cashflowRun){
+  if(!visitor){
+   const receipt=node("div","","bubble twin-reply cashflow-receipt");
+   const open=button("Open Cash Flow Exchange",showCashflowWorkspace);
+   open.dataset.cashflowDetails="";
+   open.setAttribute("aria-controls","peopleWorkspace");
+   receipt.append(node("p",m.text),open);
+   el.append(receipt);stream.append(el);
   }
   continue;
  }
@@ -5444,6 +5576,7 @@ $("chatNav").onclick=()=>{
  const search=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(search)search.detailsOpen=false;
  state.outreachOpen=false;
+ if(state.cashflow)state.cashflow.open=false;
  showDesktopMemory(false);
  setPage("chat");$("message").focus({preventScroll:true});
 };
@@ -5451,12 +5584,14 @@ $("peopleNav").onclick=()=>openPeopleFinder();
 $("closePeopleWorkspace").onclick=()=>{
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(state.peoplePanelMode==="outreach")state.outreachOpen=false;
+ else if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
  else if(flow)flow.detailsOpen=false;
  syncPeopleWorkspace();
  if(!$("togglePeopleWorkspace").hidden)$("togglePeopleWorkspace").focus({preventScroll:true});
 };
 $("togglePeopleWorkspace").onclick=()=>{
  if(state.peoplePanelMode==="outreach"){openWorkbench(state.workbenchContact);return;}
+ if(state.peoplePanelMode==="cashflow"){showCashflowWorkspace();return;}
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(!flow)return;
  flow.detailsOpen=true;
@@ -5756,7 +5891,8 @@ function setPeopleWorkspaceWidth(width){
 function setPeopleWorkspaceWide(wide){
  peoplePanelWide=wide;
  const toggle=$("expandPeopleWorkspace");
- const label=wide?"Restore search results width":"Widen search results";
+ const pane=state.peoplePanelMode==="cashflow"?workspaceLabel():workspaceLabel().toLowerCase();
+ const label=wide?"Restore "+pane+" width":"Widen "+pane;
  toggle.setAttribute("aria-pressed",String(wide));
  toggle.setAttribute("aria-label",label);
  toggle.title=label;
@@ -5952,6 +6088,10 @@ $("composerSources").onclick=()=>{
 $("composerPeople").onclick=()=>{
  $("composerAttachments").hidePopover();
  openPeopleFinder();
+};
+$("composerCashflow").onclick=()=>{
+ $("composerAttachments").hidePopover();
+ runCashflowExchange();
 };
 $("homeStart").onclick=()=>{state.startWithSource=false;enterSignIn();};
 $("homeLearn").onclick=()=>{
