@@ -11,7 +11,9 @@
       source: 'https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/',
       sourceLabel: 'Braavo’s Lovi case study',
       evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
-      draft: 'Hi Mark, I read Braavo’s case study on funding user acquisition for Lovi. At Loka, we’re looking for a financing partner for an AI subscription app. The idea is to fund one acquisition campaign and repay from the subscriptions it generates. Is that a fit for your team, and who should we speak with about the initial criteria?'
+      match: 'Braavo ties acquisition financing to new subscription revenue.',
+      draft: 'Hi Mark, I saw how Braavo financed Lovi’s user acquisition. We’re exploring funding for an AI app, repaid from the subscriptions one campaign brings in. Who on your team should I speak with?',
+      previousDraft: 'Hi Mark, I read Braavo’s case study on funding user acquisition for Lovi. At Loka, we’re looking for a financing partner for an AI subscription app. The idea is to fund one acquisition campaign and repay from the subscriptions it generates. Is that a fit for your team, and who should we speak with about the initial criteria?'
     },
     coinbase: {
       name: 'Matt Boyd',
@@ -22,7 +24,9 @@
       source: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
       sourceLabel: 'Original LinkedIn post',
       evidence: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
-      draft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
+      match: 'Leads financing for institutions at Coinbase Prime.',
+      draft: 'Hi Matt, I read your post on financing at Coinbase Prime. Would your team be the right place to discuss an institutional financing partnership?',
+      previousDraft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
     }
   };
   const personFor = attempt => contacts[attempt.contactId] || contacts.coinbase;
@@ -119,6 +123,10 @@
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
       if (saved?.owner === owner && Array.isArray(saved.attempts)) {
         session.attempts = saved.attempts;
+        for (const attempt of session.attempts) {
+          const contact = personFor(attempt);
+          if (!attempt.approved && !attempt.sent && attempt.draft === contact.previousDraft) attempt.draft = contact.draft;
+        }
         session.active = session.attempts[saved.activeIndex] || null;
         session.rules = { ...session.rules, ...saved.rules };
       }
@@ -198,15 +206,15 @@
     const section = el('section', '', 'people-outreach-stage');
     const contact = personFor(attempt);
     const header = el('div', '', 'people-draft-heading');
-    header.append(el('h4', 'Message to send'),
+    header.append(el('h4', 'LinkedIn message'),
       el('span', attempt.approved ? 'Approved' : 'Draft', 'people-draft-status'));
     const draft = el('textarea');
-    draft.rows = attempt.contactId === 'cashflow' ? 6 : 4;
+    draft.rows = 4;
     draft.maxLength = 1600;
     draft.value = attempt.draft;
     draft.readOnly = attempt.approved;
     draft.setAttribute('aria-label', 'LinkedIn message draft');
-    section.append(header, el('p', 'To ' + contact.name + ' · LinkedIn', 'people-draft-recipient'), draft);
+    section.append(header, draft);
     const actions = el('div', '', 'people-actions');
     if (!attempt.approved) {
       const approve = button('Approve draft', () => {
@@ -248,17 +256,15 @@
 
   function renderReplyEntry(root, session, attempt, update) {
     const section = el('section', '', 'people-outreach-stage');
-    section.append(el('h4', attempt.sent ? 'Waiting for a reply' : 'Continue on LinkedIn'));
     if (!attempt.sent) {
-      section.append(el('p', 'Send the approved draft from your LinkedIn account, then record it here.'));
-      const actions = el('div', '', 'people-actions');
-      actions.append(button('Mark as sent on LinkedIn', () => {
+      section.append(button('Mark as sent on LinkedIn', () => {
         attempt.sent = true;
         attempt.reply = null;
         update();
-      }, true));
-      section.append(actions);
+      }));
     } else {
+      section.dataset.outreachStage = 'reply';
+      section.append(el('h4', 'Waiting for a reply'));
       const form = el('form');
       const input = el('textarea');
       input.rows = 3;
@@ -302,6 +308,7 @@
   function renderAssessment(root, session, attempt, update) {
     const reply = attempt.reply;
     const section = el('section', '', 'people-outreach-stage');
+    section.dataset.outreachStage = 'reply';
     section.append(el('h4', reply.sample ? 'Simulated reply' : 'Reply you recorded'), el('blockquote', reply.text));
     const needsOwner = reply.kind === 'owner' || session.rules[reply.kind];
     if (reply.confirmed) {
@@ -362,26 +369,34 @@
     remember(session);
     const card = el('div', '', 'people-outreach-card');
     const contact = personFor(attempt);
-    const proof = el('div', '', 'people-outreach-contact');
+    const profile = el('div', '', 'people-outreach-contact');
+    const initials = contact.name.split(' ').map(part => part[0]).join('');
+    const avatar = el('span', initials, 'people-contact-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
     const identity = el('div');
     identity.append(el('h4', contact.name), el('p', contact.role + ' · ' + contact.organization, 'people-quiet'));
-    proof.append(identity, link('Verify role', contact.roleSource));
-    const evidence = el('section', '', 'people-outreach-evidence');
-    evidence.append(el('h4', 'Why this person'), el('p', contact.evidence), link(contact.sourceLabel, contact.source));
-    card.append(proof, evidence);
+    profile.append(avatar, identity);
+    const sources = el('details', '', 'people-outreach-sources');
+    sources.open = Boolean(attempt.sourcesOpen);
+    sources.append(el('summary', '2 sources'), el('p', contact.evidence),
+      link('Verify role', contact.roleSource), link(contact.sourceLabel, contact.source));
+    sources.addEventListener('toggle', () => { if (sources.isConnected) attempt.sourcesOpen = sources.open; });
+    card.append(profile, el('p', contact.match, 'people-outreach-match'), sources);
     if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
     if (attempt.approved && !attempt.reply) {
       renderReplyEntry(card, session, attempt, update);
       if (!attempt.sent) renderSamples(card, attempt, update);
     }
     if (attempt.reply) renderAssessment(card, session, attempt, update);
+    const more = el('details', '', 'people-outreach-more');
+    more.open = Boolean(attempt.moreOpen);
     const request = el('details', '', 'people-outreach-request');
     request.append(el('summary', 'Your search'), el('p', attempt.goal));
-    card.append(rulePanel(session), request);
-    card.append(metrics(session, attempt), el('p', 'Counts confirmed, non-simulated outcomes. Drafts and replies stay in this browser tab.', 'people-quiet people-metric-note'));
-    const footer = el('div', '', 'people-actions');
-    footer.append(button('Start another search', restart));
-    card.append(footer);
+    more.append(el('summary', 'More'), rulePanel(session), request, metrics(session, attempt),
+      el('p', 'Counts confirmed, non-simulated outcomes. Drafts and replies stay in this browser tab.', 'people-quiet people-metric-note'),
+      button('Start another search', restart));
+    more.addEventListener('toggle', () => { if (more.isConnected) attempt.moreOpen = more.open; });
+    card.append(more);
     root.append(card);
   }
 

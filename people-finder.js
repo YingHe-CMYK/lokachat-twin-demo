@@ -460,7 +460,7 @@
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {
-        const stage = focusStage && flow.detailsOpen ? detailBody?.querySelector('.people-outreach-stage:last-of-type') : null;
+        const stage = focusStage && flow.detailsOpen ? detailBody?.querySelector('[data-outreach-stage=reply]') : null;
         const detailHeading = hasDetails && flow.detailsOpen ? document.getElementById('peopleWorkspaceTitle') : null;
         const target = stage?.querySelector('h4') || detailHeading || heading;
         target.tabIndex = -1;

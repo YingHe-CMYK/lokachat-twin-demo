@@ -264,25 +264,12 @@
   font-weight: 650;
 }
 .people-outreach-card h4:focus { outline: none; }
-.people-outreach-contact {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 12px;
-  padding: 12px 14px;
-  margin: 10px 0 8px;
-  border: 1px solid var(--people-border);
-  border-radius: 10px;
-  background: #fcfbfd;
-}
-.people-outreach-contact p { margin: 0; font-size: .8125rem; }
 .people-evidence-link {
   color: var(--people-accent);
   font-size: .875rem;
   font-weight: 620;
   text-underline-offset: 3px;
 }
-.people-outreach-contact .people-evidence-link { flex: none; }
 .people-outreach-rules, .people-outreach-stage {
   margin-top: 14px;
   padding-top: 12px;
@@ -374,7 +361,6 @@
 }
 .people-workspace-header h2:focus { outline: none; }
 #peopleWorkspaceContent { overflow: auto; overscroll-behavior: contain; }
-#peopleWorkspaceContent > .people-body { padding: 14px 16px 22px; }
 #peopleWorkspaceContent .people-body > .people-description { margin-top: 1px; }
 #peopleWorkspaceContent .people-route { display: block; }
 @media (min-width: 960px) {
@@ -439,16 +425,56 @@
 .composer-menu-group button img { width: 21px; height: 21px; display: block; }
 .composer-menu-group button span { min-width: 0; }
 
-#peopleWorkspaceContent > .people-body { padding: 16px 19px 22px; }
-.people-outreach-contact { margin: 0; align-items: center; }
+#peopleWorkspaceContent > .people-body { padding: 20px 22px; }
+.people-outreach-contact {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.people-contact-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--people-tint);
+  color: var(--people-accent);
+  font-size: .85rem;
+  font-weight: 680;
+}
 .people-outreach-contact h4 { font-size: 1.23rem; }
 .people-outreach-contact p { margin: 2px 0 0; }
-.people-outreach-evidence { padding: 12px 0; }
-.people-outreach-evidence h4, .people-draft-heading h4 { font-size: 1rem; }
-.people-outreach-evidence p { margin: 4px 0 6px; }
-.people-draft-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.people-draft-status { padding: 3px 8px; background: var(--people-tint); color: var(--people-accent); border-radius: 10px; font-size: .75rem; font-weight: 620; }
-.people-outreach-stage .people-draft-recipient { margin: 3px 0 8px; color: var(--people-muted); font-size: .8125rem; }
+.people-outreach-card p.people-outreach-match { margin: 14px 0 5px; }
+.people-outreach-sources summary,
+.people-outreach-more summary,
+.people-outreach-request summary { cursor: pointer; font-size: .875rem; font-weight: 620; }
+.people-outreach-sources summary { color: var(--people-accent); }
+.people-outreach-sources[open] { padding-bottom: 4px; }
+.people-outreach-sources p { margin: 6px 0; }
+.people-outreach-sources a + a { margin-left: 13px; }
+.people-draft-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.people-draft-heading h4 { font-size: 1rem; }
+.people-draft-status {
+  padding: 3px 8px;
+  background: var(--people-tint);
+  color: var(--people-accent);
+  border-radius: 10px;
+  font-size: .75rem;
+  font-weight: 620;
+}
 .people-outreach-stage textarea[aria-label="LinkedIn message draft"] {
   display: block;
   width: 100%;
@@ -460,13 +486,14 @@
   background: #fff;
   color: var(--people-text);
   resize: vertical;
-  font: 400 .9375rem/1.5 var(--loka-type,system-ui,sans-serif);
+  font: 400 .9375rem/1.5 var(--loka-type, system-ui, sans-serif);
 }
 .people-outreach-stage textarea[aria-label="LinkedIn message draft"]:focus-visible {
   outline: 2px solid var(--people-accent);
   outline-offset: 2px;
 }
-.people-outreach-evidence + .people-outreach-stage { margin-top: 0; }
+.people-outreach-more { margin-top: 16px; color: var(--people-muted); }
+.people-outreach-more > summary { min-height: 33px; align-content: center; }
+.people-outreach-more > .people-outreach-rules { margin-top: 5px; }
 .people-outreach-request { margin-top: 8px; }
-.people-outreach-request summary { cursor: pointer; font-size: .875rem; font-weight: 620; }
-.people-outreach-request p { margin: 4px 0 0; font-size: .8125rem; color: var(--people-muted); }
+.people-outreach-request p { margin: 4px 0 0; font-size: .8125rem; }
