@@ -180,7 +180,9 @@
     flow.team = '';
     flow.priority = '';
     flow.step = 1;
-    if (window.peopleOutreach.supports(purpose)) window.peopleOutreach.start(flow.outreach, purpose);
+    const contactId = window.peopleOutreach.findContact(purpose);
+    flow.detailsOpen = Boolean(contactId);
+    if (contactId) window.peopleOutreach.start(flow.outreach, purpose, contactId);
     else {
       flow.outreach.active = null;
       window.peopleOutreach.remember(flow.outreach);
@@ -194,20 +196,22 @@
     input.required = true;
     input.maxLength = 360;
     input.value = flow.purpose;
-    input.placeholder = 'e.g. Find the person at Coinbase who handles financing.';
+    input.placeholder = 'A role, a company, or what you need their help with';
     input.addEventListener('input', () => { flow.purpose = input.value; });
     const submit = el('button', 'Find a person', 'people-button primary');
     submit.type = 'submit';
     const actions = el('div', '', 'people-actions');
-    actions.append(submit, action('Try a verified contact', () => {
-      beginRequest(flow, window.peopleOutreach.verifiedRequest);
-      redraw();
-    }), action('Try an example', () => {
+    const scenario = action('', () => {
+      input.value = flow.purpose = window.peopleOutreach.verifiedRequest;
+      input.focus();
+    }, 'people-scenario-example');
+    scenario.append(el('strong', 'Cash Flow Exchange'), el('span', 'Find a financing partner for an AI subscription app.', 'people-quiet'));
+    actions.append(submit, action('Try a product example', () => {
       flow.purpose = examplePurpose;
       flow.team = 'Product';
       next(1);
     }));
-    form.append(field('What do you need their help with?', input), actions);
+    form.append(field('Your search', input), scenario, actions);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const purpose = input.value.trim();
@@ -377,45 +381,76 @@
     body.append(actions);
   }
 
-  function mount(flow) {
+  function mount(flow, { details, syncDetails, activateDetails }) {
     const panel = el('section', '', 'people-finder');
-    const titles = ['Who are you looking for?', 'Which department should I look in?', 'Which profiles can I use?', 'Who would you reach out to first?', 'Who I’d start with'];
+    const titles = ['What kind of person are you looking for?', 'Which department should I look in?', 'Which profiles can I use?', 'Who would you reach out to first?', 'I’ve checked your results'];
     const captions = [
-      'Tell me what you want to get done. I’ll help find the right person and a way to reach them.',
+      'Tell me who you need to reach and what you want to get done.',
       'Pick the team that’s most likely to help.',
       'Add people from places you already know. You decide what I can use.',
       'Say I find one person you know and another who has done the exact work. What matters most for this search?'
     ];
+
+    function openDetails() {
+      flow.detailsOpen = true;
+      activateDetails();
+      document.getElementById('peopleWorkspaceTitle').focus({ preventScroll: true });
+    }
+
     function draw(moveFocus = false, focusStage = false) {
       const attempt = flow.outreach.active;
+      const hasDetails = Boolean(attempt) || flow.step === 4;
       const head = el('div', '', 'people-header');
-      const position = attempt ? 'LinkedIn outreach' : (flow.step + 1) + ' of ' + titles.length;
-      head.append(el('span', 'Find people', 'people-plugin-tag'), el('span', position, 'people-quiet'));
+      head.append(el('span', 'Find people', 'people-plugin-tag'));
+      if (attempt) head.append(el('span', 'LinkedIn outreach', 'people-quiet'));
       const body = el('div', '', 'people-body');
-      const heading = el('h3', attempt ? 'A contact for your request' : titles[flow.step]);
+      const heading = el('h3', attempt ? 'I found someone to start with' : titles[flow.step]);
       heading.id = 'people-finder-title';
       heading.tabIndex = -1;
       body.append(heading);
-      const next = step => { flow.step = step; draw(true); };
-      if (attempt) {
-        body.append(el('p', attempt.goal, 'people-description'));
-        window.peopleOutreach.draw(body, flow.outreach, attempt, () => draw(true, true), () => {
-          flow.outreach.active = null;
-          window.peopleOutreach.remember(flow.outreach);
-          flow.purpose = '';
-          next(0);
-        });
+      const next = step => {
+        flow.step = step;
+        flow.detailsOpen = step === 4;
+        draw(true);
+      };
+      let detailBody;
+      if (hasDetails) {
+        detailBody = el('div', '', 'people-body');
+        if (attempt) {
+          const person = window.peopleOutreach.personFor(attempt);
+          body.append(el('p', person.name + ' · ' + person.organization, 'people-description'));
+          detailBody.append(el('p', attempt.goal, 'people-description'));
+          window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), () => {
+            flow.outreach.active = null;
+            window.peopleOutreach.remember(flow.outreach);
+            flow.purpose = '';
+            next(0);
+          });
+        } else {
+          const matches = matchPeople(flow);
+          const summary = matches.length ? matches[0].name + ' · ' + matches[0].role : 'No matches in the sources you chose.';
+          body.append(el('p', summary, 'people-description'));
+          renderResults(detailBody, flow, next);
+        }
+        const open = action(attempt ? 'Open outreach' : 'Open results', openDetails, 'primary');
+        open.dataset.peopleDetails = '';
+        open.setAttribute('aria-controls', 'peopleWorkspace');
+        body.append(open);
+        details.replaceChildren(detailBody);
       } else {
+        details.replaceChildren();
         if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
         if (flow.step === 0) {
           renderPurpose(body, flow, next, () => draw(true));
-          window.peopleOutreach.renderHistory(body, flow.outreach, () => draw(true));
+          window.peopleOutreach.renderHistory(body, flow.outreach, () => {
+            flow.detailsOpen = true;
+            draw(true);
+          });
         }
         if (flow.step === 1) renderDepartment(body, flow, next);
         if (flow.step === 2) renderSources(body, flow, next, () => draw(true));
         if (flow.step === 3) renderScenario(body, flow, next);
-        if (flow.step === 4) renderResults(body, flow, next);
-        if (flow.step > 0 && flow.step < 4) {
+        if (flow.step > 0) {
           const footer = el('div', '', 'people-footer');
           footer.append(action('Back', () => next(flow.step - 1), 'quiet'),
             el('span', flow.step === 1 ? flow.purpose : flow.team, 'people-quiet'));
@@ -423,12 +458,19 @@
         }
       }
       panel.replaceChildren(head, body);
+      if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
+      else syncDetails();
       if (moveFocus) {
-        const stage = focusStage ? body.querySelector('.people-outreach-stage:last-of-type') : null;
-        const target = stage?.querySelector('h4') || heading;
+        const stage = focusStage && flow.detailsOpen ? detailBody?.querySelector('.people-outreach-stage:last-of-type') : null;
+        const detailHeading = hasDetails && flow.detailsOpen ? document.getElementById('peopleWorkspaceTitle') : null;
+        const target = stage?.querySelector('h4') || detailHeading || heading;
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
-        (stage || panel).scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (stage) {
+          details.scrollTop += stage.getBoundingClientRect().top - details.getBoundingClientRect().top - 8;
+        }
+        else if (detailHeading) details.scrollTop = 0;
+        else panel.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     }
     panel.setAttribute('aria-labelledby', 'people-finder-title');
@@ -437,9 +479,12 @@
   }
 
   window.peopleFinder = Object.freeze({
-    create: owner => ({ step: 0, purpose: '', team: '', mode: 'none', priority: '', people: [], outreach: window.peopleOutreach.create(owner) }),
+    create: owner => {
+      const outreach = window.peopleOutreach.create(owner);
+      return { step: 0, purpose: '', team: '', mode: 'none', priority: '', people: [], outreach, detailsOpen: Boolean(outreach.active) };
+    },
     mount,
     beginRequest,
-    isRequest: text => window.peopleOutreach.supports(text) || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
+    isRequest: text => Boolean(window.peopleOutreach.findContact(text)) || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
   });
 })();

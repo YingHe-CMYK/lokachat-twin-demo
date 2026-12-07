@@ -329,3 +329,62 @@
 @media (max-width: 600px) {
   .chat:has(.people-outreach-card) { --chat-orb: 72px; }
 }
+
+#workspace[data-chat-area=people] .chat { --chat-orb: clamp(72px, 12vh, 112px); }
+.work .desktop-rail #peopleNav[aria-current=page] {
+  background: #e7e7e7;
+  color: #303030;
+  box-shadow: inset 3px 0 #707070;
+}
+.people-form .people-scenario-example {
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 14px;
+  text-align: left;
+  padding: 12px;
+  border-color: var(--people-border);
+  background: #faf9fc;
+}
+.people-form .people-scenario-example strong { font-size: .9375rem; }
+#peopleWorkspace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--people-border);
+  border-radius: 0;
+  background: #fff;
+}
+.people-workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--people-border);
+}
+.people-workspace-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 660;
+}
+.people-workspace-header h2:focus { outline: none; }
+#peopleWorkspaceContent { overflow: auto; overscroll-behavior: contain; }
+#peopleWorkspaceContent > .people-body { padding: 14px 16px 22px; }
+#peopleWorkspaceContent .people-body > .people-description { margin-top: 1px; }
+#peopleWorkspaceContent .people-route { display: block; }
+@media (min-width: 960px) {
+  main.work.people-workspace-open {
+    grid-template-columns: 210px minmax(0, 1fr) clamp(370px, 34vw, 520px);
+    grid-template-areas: "rail chat people";
+  }
+  #peopleWorkspace { grid-area: people; }
+}
+@media (max-width: 959px) {
+  #peopleWorkspace { grid-area: 2 / 1; border-left: 0; }
+  .work.people-workspace-open .chat { grid-area: 2 / 1; visibility: hidden; }
+}

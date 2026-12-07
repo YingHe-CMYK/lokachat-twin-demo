@@ -1,16 +1,31 @@
 /* In-chat outreach review. No account access or sending is performed here. */
 (() => {
-  const verifiedRequest = 'Find the person at Coinbase responsible for institutional financing partnerships.';
-  const contact = {
-    name: 'Matt Boyd',
-    role: 'Head of Prime Financing',
-    organization: 'Coinbase Institutional',
-    profile: 'https://www.linkedin.com/in/matt-boyd-b871b51/',
-    roleSource: 'https://www.coinbase.com/institutional/about',
-    post: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
-    postSummary: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
-    draft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
+  const verifiedRequest = 'I’m looking for someone who can fund user acquisition for an AI subscription app and be repaid from the subscriptions that campaign brings in.';
+  const contacts = {
+    cashflow: {
+      name: 'Mark Loranger',
+      role: 'CEO',
+      organization: 'Braavo Capital',
+      profile: 'https://www.linkedin.com/in/markloranger',
+      roleSource: 'https://www.prnewswire.com/news-releases/braavo-capital-commits-over-60mm-to-ua-cohort-financing-facilities-302915373.html',
+      source: 'https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/',
+      sourceLabel: 'Braavo’s Lovi case study',
+      evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
+      draft: 'Hi Mark, I read Braavo’s case study on funding user acquisition for Lovi. At Loka, we’re looking for a financing partner for an AI subscription app. The idea is to fund one acquisition campaign and repay from the subscriptions it generates. Is that a fit for your team, and who should we speak with about the initial criteria?'
+    },
+    coinbase: {
+      name: 'Matt Boyd',
+      role: 'Head of Prime Financing',
+      organization: 'Coinbase Institutional',
+      profile: 'https://www.linkedin.com/in/matt-boyd-b871b51/',
+      roleSource: 'https://www.coinbase.com/institutional/about',
+      source: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
+      sourceLabel: 'Original LinkedIn post',
+      evidence: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
+      draft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
+    }
   };
+  const personFor = attempt => contacts[attempt.contactId] || contacts.coinbase;
   const outcomes = {
     referral: { label: 'Offered an introduction', handoff: 'Decide whether to take the introduction and what to tell the new contact.' },
     materials: { label: 'Asked for materials', handoff: 'Choose which materials to share and review the reply.' },
@@ -29,10 +44,15 @@
 
   function matchRequest(text) {
     const value = text.normalize('NFKC').toLowerCase();
-    const matchCompany = /\bcoinbase\b|币贝/.test(value);
-    const matchScope = /\b(?:financ(?:ing|e)|lend(?:ing)?|credit|collateral)\b|融资|信贷|借贷|抵押/.test(value);
-    const excludeCompany = /\b(?:not|except|excluding|exclude|without|avoid)\s+coinbase\b|(?:不要|排除|除了)\s*coinbase/.test(value);
-    return matchCompany && matchScope && !excludeCompany;
+    const financing = /\b(?:financ\w*|fund\w*|lend\w*|credit|collateral|capital)\b|融资|出资|资金方|借贷|信贷/.test(value);
+    const excluded = company => new RegExp('(?:not|except|exclud(?:e|ing)|without|avoid|不要|排除|除了)\\s*' + company, 'i').test(value);
+    if (/\bcoinbase\b|币贝/.test(value)) return financing && !excluded('coinbase') ? 'coinbase' : '';
+    if (!financing || excluded('braavo')) return '';
+    if (/\bbraavo\b/.test(value)) return 'cashflow';
+    const app = /\b(?:ai|app\w*|saas|subscription\w*)\b|应用|订阅|产品/.test(value);
+    const cashflow = /\b(?:cash[ -]?flow|subscription revenue|recurring revenue|user acquisition|paid acquisition|cohort)\b|现金流|订阅回款|订阅收入|获客|回款/.test(value);
+    const explicitlyNamedCompany = /\b(?:at|with|from)\s+[A-Z][\p{L}\d&]+/u.test(text);
+    return app && cashflow && !explicitlyNamedCompany ? 'cashflow' : '';
   }
 
   function assessReply(text) {
@@ -147,10 +167,12 @@
     return row;
   }
 
-  function newAttempt(session, goal) {
+  function newAttempt(session, goal, contactId) {
+    const contact = contacts[contactId];
     const attempt = {
       goal,
-      draft: /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
+      contactId,
+      draft: contactId === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
         ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
         : contact.draft,
       startedAt: Date.now(),
@@ -176,11 +198,12 @@
     const section = el('section', '', 'people-outreach-stage');
     section.append(el('h4', 'First message'), el('p', 'Use this draft to check if their team handles the partnership.'));
     const draft = el('textarea');
-    draft.rows = 4;
+    draft.rows = attempt.contactId === 'cashflow' ? 6 : 4;
     draft.maxLength = 1600;
     draft.value = attempt.draft;
     draft.readOnly = attempt.approved;
-    const source = link('LinkedIn post used in this draft', contact.post);
+    const contact = personFor(attempt);
+    const source = link('Source used in this draft', contact.source);
     section.append(field('LinkedIn message draft', draft), source);
     const actions = el('div', '', 'people-actions');
     if (!attempt.approved) {
@@ -336,12 +359,12 @@
   function draw(root, session, attempt, update, restart) {
     remember(session);
     const card = el('div', '', 'people-outreach-card');
+    const contact = personFor(attempt);
     const proof = el('div', '', 'people-outreach-contact');
     const identity = el('div');
     identity.append(el('h4', contact.name), el('p', contact.role + ' · ' + contact.organization, 'people-quiet'));
     proof.append(identity, link('Verify role', contact.roleSource));
-    card.append(proof, el('p', contact.postSummary),
-      link('Read original LinkedIn post', contact.post), rulePanel(session));
+    card.append(proof, el('p', contact.evidence), link(contact.sourceLabel, contact.source), rulePanel(session));
     if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
     if (attempt.approved && !attempt.reply) {
       renderReplyEntry(card, session, attempt, update);
@@ -357,7 +380,8 @@
 
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
-    supports: matchRequest,
+    findContact: matchRequest,
+    personFor,
     create: restore,
     remember,
     renderHistory,
