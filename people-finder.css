@@ -257,3 +257,75 @@
   .people-route li:not(:last-child)::after { top: 28px; height: 10px; }
 }
 .chat #chatForm #composerAttachments:popover-open button { display: flex !important; }
+.people-outreach-card h4 {
+  font-size: 1.125rem;
+  letter-spacing: -.023em;
+  margin: 0;
+  font-weight: 650;
+}
+.people-outreach-card h4:focus { outline: none; }
+.people-outreach-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 10px 0 8px;
+  border: 1px solid var(--people-border);
+  border-radius: 10px;
+  background: #fcfbfd;
+}
+.people-outreach-contact p { margin: 0; font-size: .8125rem; }
+.people-evidence-link {
+  color: var(--people-accent);
+  font-size: .875rem;
+  font-weight: 620;
+  text-underline-offset: 3px;
+}
+.people-outreach-contact .people-evidence-link { flex: none; }
+.people-outreach-rules, .people-outreach-stage {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--people-border);
+}
+.people-outreach-stage { scroll-margin-top: 8px; }
+.people-outreach-rules summary { cursor: pointer; font-size: .875rem; font-weight: 620; }
+.people-outreach-choices { display: grid; gap: 7px; margin: 9px 0; }
+.people-outreach-choices label { display: flex; align-items: center; gap: 7px; font-size: .875rem; }
+.people-outreach-choices input { accent-color: var(--people-accent); }
+.people-outreach-rules p, .people-outreach-stage p.people-quiet { font-size: .8125rem; }
+.people-outreach-stage .people-evidence-link { display: inline-block; margin-top: 6px; }
+.people-outreach-stage form { display: grid; justify-items: start; gap: 9px; }
+.people-outreach-stage form .people-field { width: 100%; }
+.people-outreach-stage blockquote {
+  margin: 5px 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--people-border);
+  border-left: 3px solid #b9aed8;
+  border-radius: 7px;
+  font-size: .9375rem;
+  white-space: pre-wrap;
+}
+.people-outreach-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.people-outreach-metrics div, .people-outreach-outcome, .people-outreach-handoff {
+  background: #f6f5f8;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.people-outreach-metrics dt { color: var(--people-muted); font-size: .8125rem; line-height: 1.4; }
+.people-outreach-metrics dd { margin: 3px 0 0; font-weight: 650; }
+.people-outreach-handoff { background: var(--people-tint); border: 1px solid #ddd5ef; }
+.people-outreach-outcome + .people-button, .people-outreach-handoff + .people-button { margin-top: 8px; }
+.people-outreach-stage p:empty { display: none; }
+.people-finder .people-button:disabled { opacity: .55; cursor: default; }
+.people-outreach-card p.people-metric-note { font-size: .75rem; }
+.people-outreach-rules .people-options { margin-top: 8px; }
+.chat:has(.people-outreach-card) { --chat-orb: 96px; }
+@media (max-width: 600px) {
+  .chat:has(.people-outreach-card) { --chat-orb: 72px; }
+}

@@ -175,19 +175,34 @@
     dialog.showModal();
   }
 
-  function renderPurpose(body, flow, next) {
+  function beginRequest(flow, purpose) {
+    flow.purpose = purpose;
+    flow.team = '';
+    flow.priority = '';
+    flow.step = 1;
+    if (window.peopleOutreach.supports(purpose)) window.peopleOutreach.start(flow.outreach, purpose);
+    else {
+      flow.outreach.active = null;
+      window.peopleOutreach.remember(flow.outreach);
+    }
+  }
+
+  function renderPurpose(body, flow, next, redraw) {
     const form = el('form', '', 'people-form');
     const input = el('textarea');
     input.rows = 2;
     input.required = true;
     input.maxLength = 360;
     input.value = flow.purpose;
-    input.placeholder = 'e.g. I need someone who’s onboarded enterprise customers.';
+    input.placeholder = 'e.g. Find the person at Coinbase who handles financing.';
     input.addEventListener('input', () => { flow.purpose = input.value; });
-    const submit = el('button', 'Choose a department', 'people-button primary');
+    const submit = el('button', 'Find a person', 'people-button primary');
     submit.type = 'submit';
     const actions = el('div', '', 'people-actions');
-    actions.append(submit, action('Try an example', () => {
+    actions.append(submit, action('Try a verified contact', () => {
+      beginRequest(flow, window.peopleOutreach.verifiedRequest);
+      redraw();
+    }), action('Try an example', () => {
       flow.purpose = examplePurpose;
       flow.team = 'Product';
       next(1);
@@ -197,8 +212,8 @@
       event.preventDefault();
       const purpose = input.value.trim();
       if (!purpose) { input.focus(); return; }
-      flow.purpose = purpose;
-      next(1);
+      beginRequest(flow, purpose);
+      redraw();
     });
     body.append(form);
   }
@@ -371,31 +386,49 @@
       'Add people from places you already know. You decide what I can use.',
       'Say I find one person you know and another who has done the exact work. What matters most for this search?'
     ];
-    function draw(moveFocus = false) {
+    function draw(moveFocus = false, focusStage = false) {
+      const attempt = flow.outreach.active;
       const head = el('div', '', 'people-header');
-      head.append(el('span', 'Find people', 'people-plugin-tag'), el('span', (flow.step + 1) + ' of ' + titles.length, 'people-quiet'));
+      const position = attempt ? 'LinkedIn outreach' : (flow.step + 1) + ' of ' + titles.length;
+      head.append(el('span', 'Find people', 'people-plugin-tag'), el('span', position, 'people-quiet'));
       const body = el('div', '', 'people-body');
-      const heading = el('h3', titles[flow.step]);
+      const heading = el('h3', attempt ? 'A contact for your request' : titles[flow.step]);
       heading.id = 'people-finder-title';
       heading.tabIndex = -1;
       body.append(heading);
-      if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
       const next = step => { flow.step = step; draw(true); };
-      if (flow.step === 0) renderPurpose(body, flow, next);
-      if (flow.step === 1) renderDepartment(body, flow, next);
-      if (flow.step === 2) renderSources(body, flow, next, () => draw(true));
-      if (flow.step === 3) renderScenario(body, flow, next);
-      if (flow.step === 4) renderResults(body, flow, next);
-      if (flow.step > 0 && flow.step < 4) {
-        const footer = el('div', '', 'people-footer');
-        footer.append(action('Back', () => next(flow.step - 1), 'quiet'),
-          el('span', flow.step === 1 ? flow.purpose : flow.team, 'people-quiet'));
-        body.append(footer);
+      if (attempt) {
+        body.append(el('p', attempt.goal, 'people-description'));
+        window.peopleOutreach.draw(body, flow.outreach, attempt, () => draw(true, true), () => {
+          flow.outreach.active = null;
+          window.peopleOutreach.remember(flow.outreach);
+          flow.purpose = '';
+          next(0);
+        });
+      } else {
+        if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
+        if (flow.step === 0) {
+          renderPurpose(body, flow, next, () => draw(true));
+          window.peopleOutreach.renderHistory(body, flow.outreach, () => draw(true));
+        }
+        if (flow.step === 1) renderDepartment(body, flow, next);
+        if (flow.step === 2) renderSources(body, flow, next, () => draw(true));
+        if (flow.step === 3) renderScenario(body, flow, next);
+        if (flow.step === 4) renderResults(body, flow, next);
+        if (flow.step > 0 && flow.step < 4) {
+          const footer = el('div', '', 'people-footer');
+          footer.append(action('Back', () => next(flow.step - 1), 'quiet'),
+            el('span', flow.step === 1 ? flow.purpose : flow.team, 'people-quiet'));
+          body.append(footer);
+        }
       }
       panel.replaceChildren(head, body);
       if (moveFocus) {
-        heading.focus({ preventScroll: true });
-        panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+        const stage = focusStage ? body.querySelector('.people-outreach-stage:last-of-type') : null;
+        const target = stage?.querySelector('h4') || heading;
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        (stage || panel).scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     }
     panel.setAttribute('aria-labelledby', 'people-finder-title');
@@ -404,8 +437,9 @@
   }
 
   window.peopleFinder = Object.freeze({
-    create: () => ({ step: 0, purpose: '', team: '', mode: 'none', priority: '', people: [] }),
+    create: owner => ({ step: 0, purpose: '', team: '', mode: 'none', priority: '', people: [], outreach: window.peopleOutreach.create(owner) }),
     mount,
-    isRequest: text => /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
+    beginRequest,
+    isRequest: text => window.peopleOutreach.supports(text) || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
   });
 })();

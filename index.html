@@ -1618,6 +1618,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation"><button type="button" id="composerUpload">Upload a file</button><button type="button" id="composerSources">Choose a source</button></div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="sendMessage" aria-label="Send" title="Send">↑</button></form></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section></main>
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
+<script src="people-outreach.js"></script>
 <script src="people-finder.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -2299,7 +2300,7 @@ function appendSourceTask(){
 function peopleFinderMessage(){
  let message=state.messages.find(item=>item.peopleSearch);
  if(!message){
-  message={who:"Twin",thread:"owner",peopleSearch:window.peopleFinder.create()};
+  message={who:"Twin",thread:"owner",peopleSearch:window.peopleFinder.create((state.email||"").toLowerCase()+"|"+state.name)};
   state.messages.push(message);
  }
  return message;
@@ -2307,11 +2308,7 @@ function peopleFinderMessage(){
 function openPeopleFinder(request=""){
  const message=peopleFinderMessage();
  if(request){
-  const flow=message.peopleSearch;
-  flow.purpose=request.slice(0,360);
-  flow.team="";
-  flow.priority="";
-  flow.step=1;
+  window.peopleFinder.beginRequest(message.peopleSearch,request.slice(0,360));
   state.messages.push({who:"You",text:request,thread:"owner"});
   state.messages.splice(state.messages.indexOf(message),1);
   state.messages.push(message);

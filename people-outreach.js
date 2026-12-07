@@ -1,0 +1,367 @@
+/* In-chat outreach review. No account access or sending is performed here. */
+(() => {
+  const verifiedRequest = 'Find the person at Coinbase responsible for institutional financing partnerships.';
+  const contact = {
+    name: 'Matt Boyd',
+    role: 'Head of Prime Financing',
+    organization: 'Coinbase Institutional',
+    profile: 'https://www.linkedin.com/in/matt-boyd-b871b51/',
+    roleSource: 'https://www.coinbase.com/institutional/about',
+    post: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
+    postSummary: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
+    draft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
+  };
+  const outcomes = {
+    referral: { label: 'Offered an introduction', handoff: 'Decide whether to take the introduction and what to tell the new contact.' },
+    materials: { label: 'Asked for materials', handoff: 'Choose which materials to share and review the reply.' },
+    meeting: { label: 'Wants to meet', handoff: 'Choose a time and confirm what you want to discuss.' },
+    owner: { label: 'Needs your decision', handoff: 'Review the request personally before a commitment or disclosure.' },
+    closed: { label: 'Declined', handoff: '' },
+    other: { label: 'No next step yet', handoff: '' }
+  };
+  const advanceTypes = ['referral', 'materials', 'meeting'];
+  const examples = [
+    ['A polite reply', 'Thanks for reaching out. Appreciate the note.'],
+    ['An introduction', 'I can introduce you to the person who handles financing partnerships.'],
+    ['A request for materials', 'Could you send a short overview of what you’re building?'],
+    ['A meeting request', 'Happy to chat. Does next Tuesday work for a 15-minute call?']
+  ];
+
+  function matchRequest(text) {
+    const value = text.normalize('NFKC').toLowerCase();
+    const matchCompany = /\bcoinbase\b|币贝/.test(value);
+    const matchScope = /\b(?:financ(?:ing|e)|lend(?:ing)?|credit|collateral)\b|融资|信贷|借贷|抵押/.test(value);
+    const excludeCompany = /\b(?:not|except|excluding|exclude|without|avoid)\s+coinbase\b|(?:不要|排除|除了)\s*coinbase/.test(value);
+    return matchCompany && matchScope && !excludeCompany;
+  }
+
+  function assessReply(text) {
+    const clauses = text.replace(/[,，]\s*(?:but\b|however\b|但是|但)/gi, '. ').match(/[^.!?。！？\n;；]+[.!?。！？]?/g) || [text];
+    const rules = [
+      ['owner', /\b(?:can|could|would|will|please|want to|need to|let(?:'|’)s)\b.{0,60}\b(?:agree to|pric(?:e|ing)|valuation|term sheet|sign|commit|nda|confidential|directly with you|speak with (?:you|the founder))\b|签署|保密协议|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|本人聊/i],
+      ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|约个时间|约时间|约个会|聊一下|什么时候方便/i],
+      ['referral', /\b(?:i|we)\s+(?:can|could|will|would be happy to|(?:'|’)ll)\s+(?:put you in touch|introduce you|connect you|refer you)\b|\b(?:let me|happy to)\s+(?:connect|introduce|refer)\s+you\b|(?:我|可以|愿意).{0,7}(?:介绍|引荐|推荐|转给|帮你联系)/i],
+      ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
+      ['closed', /\b(?:not interested|not a fit|won(?:'|’)t be moving forward|can(?:'|’)t help|please stop)\b|暂不考虑|没有兴趣|不感兴趣|不合适|别再联系/i]
+    ];
+    const positive = clauses.filter(clause => !/\b(?:can(?:'|’)t|cannot|won(?:'|’)t|unable to|not able to|don(?:'|’)t)\s+(?:introduce|connect|refer|meet|schedule|send|share|book)\b|(?:不能|不便|不方便|无法|暂不)(?:引荐|介绍|会议|约|分享|聊)/i.test(clause));
+    for (const [kind, pattern] of rules) {
+      const evidence = (kind === 'closed' ? clauses : positive).find(clause => pattern.test(clause));
+      if (evidence) return { kind, excerpt: evidence.trim() };
+    }
+    return { kind: 'other', excerpt: text };
+  }
+
+  function el(tag, content, className) {
+    const element = document.createElement(tag);
+    if (content) element.textContent = content;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function button(label, onClick, primary = false) {
+    const action = el('button', label, 'people-button' + (primary ? ' primary' : ''));
+    action.type = 'button';
+    action.addEventListener('click', onClick);
+    return action;
+  }
+
+  function link(label, url, className = 'people-evidence-link') {
+    const anchor = el('a', label, className);
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    return anchor;
+  }
+
+  function field(label, input) {
+    const wrapper = el('label', '', 'people-field');
+    wrapper.append(el('span', label), input);
+    return wrapper;
+  }
+
+  const storageKey = 'loka-people-outreach';
+
+  function remember(session) {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        owner: session.owner,
+        attempts: session.attempts,
+        activeIndex: session.attempts.indexOf(session.active),
+        rules: session.rules
+      }));
+    } catch {}
+  }
+
+  function restore(owner) {
+    const session = { owner, active: null, attempts: [], rules: { referral: true, materials: true, meeting: true }, rulesOpen: false };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      if (saved?.owner === owner && Array.isArray(saved.attempts)) {
+        session.attempts = saved.attempts;
+        session.active = session.attempts[saved.activeIndex] || null;
+        session.rules = { ...session.rules, ...saved.rules };
+      }
+    } catch {}
+    return session;
+  }
+
+  function rulePanel(session) {
+    const details = el('details', '', 'people-outreach-rules');
+    details.open = session.rulesOpen;
+    details.append(el('summary', 'When should I ask you to take over?'));
+    const choices = el('div', '', 'people-outreach-choices');
+    for (const kind of advanceTypes) {
+      const label = el('label');
+      const checkbox = el('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = session.rules[kind];
+      checkbox.addEventListener('change', () => {
+        session.rules[kind] = checkbox.checked;
+        remember(session);
+      });
+      label.append(checkbox, el('span', outcomes[kind].label));
+      choices.append(label);
+    }
+    details.append(choices, el('p', 'Requests involving terms, commitments or confidential material always need you.', 'people-quiet'));
+    details.addEventListener('toggle', () => { session.rulesOpen = details.open; });
+    return details;
+  }
+
+  function metrics(session, attempt) {
+    const recorded = session.attempts.filter(item => item.reply?.confirmed && !item.reply.sample);
+    const advanced = recorded.filter(item => advanceTypes.includes(item.reply.kind));
+    const row = el('dl', '', 'people-outreach-metrics');
+    const seconds = attempt.approvedAt === null ? null : Math.floor((attempt.approvedAt - attempt.startedAt) / 1000);
+    const elapsed = seconds === null ? 'Pending' : seconds < 1 ? '<1 sec' : seconds + ' sec';
+    const values = [
+      ['Time to approved draft', elapsed],
+      ['Replies that moved things forward', advanced.length + ' of ' + recorded.length]
+    ];
+    for (const [label, value] of values) {
+      const piece = el('div');
+      piece.append(el('dt', label), el('dd', value));
+      row.append(piece);
+    }
+    row.title = 'Draft time begins at submission. Counts one confirmed outcome per recorded conversation. Sample replies are excluded.';
+    return row;
+  }
+
+  function newAttempt(session, goal) {
+    const attempt = {
+      goal,
+      draft: /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
+        ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
+        : contact.draft,
+      startedAt: Date.now(),
+      approvedAt: null,
+      approved: false,
+      sent: false,
+      samplesOpen: false,
+      replyText: '',
+      reply: null,
+      ownerTookOver: false
+    };
+    session.attempts.push(attempt);
+    session.active = attempt;
+  }
+
+  function recordReply(attempt, text, sample) {
+    const value = text.trim();
+    const { kind, excerpt } = assessReply(value);
+    attempt.reply = { text: value, excerpt, kind, suggested: kind, sample, confirmed: false };
+  }
+
+  function renderDraft(root, session, attempt, update) {
+    const section = el('section', '', 'people-outreach-stage');
+    section.append(el('h4', 'First message'), el('p', 'Use this draft to check if their team handles the partnership.'));
+    const draft = el('textarea');
+    draft.rows = 4;
+    draft.maxLength = 1600;
+    draft.value = attempt.draft;
+    draft.readOnly = attempt.approved;
+    const source = link('LinkedIn post used in this draft', contact.post);
+    section.append(field('LinkedIn message draft', draft), source);
+    const actions = el('div', '', 'people-actions');
+    if (!attempt.approved) {
+      const approve = button('Approve draft', () => {
+        const value = draft.value.trim();
+        if (!value) return;
+        attempt.draft = value;
+        attempt.approved = true;
+        attempt.approvedAt ??= Date.now();
+        update();
+      }, true);
+      approve.disabled = !draft.value.trim();
+      draft.addEventListener('input', () => {
+        attempt.draft = draft.value;
+        approve.disabled = !draft.value.trim();
+        remember(session);
+      });
+      actions.append(approve);
+    } else {
+      const status = el('p', '', 'people-quiet');
+      status.setAttribute('role', 'status');
+      const copy = button('Copy draft', async () => {
+        try {
+          await navigator.clipboard.writeText(attempt.draft);
+          status.textContent = 'Draft copied.';
+        } catch {
+          draft.select();
+          status.textContent = 'Draft selected for copying.';
+        }
+      });
+      actions.append(copy, link('Open LinkedIn', contact.profile, 'people-button'), button('Edit draft', () => {
+        attempt.approved = false;
+        update();
+      }));
+      section.append(actions, status);
+    }
+    if (!attempt.approved) section.append(actions);
+    root.append(section);
+  }
+
+  function renderReplyEntry(root, session, attempt, update) {
+    const section = el('section', '', 'people-outreach-stage');
+    section.append(el('h4', attempt.sent ? 'Waiting for a reply' : 'Continue on LinkedIn'));
+    if (!attempt.sent) {
+      section.append(el('p', 'Send the approved draft from your LinkedIn account, then record it here.'));
+      const actions = el('div', '', 'people-actions');
+      actions.append(button('Mark as sent on LinkedIn', () => {
+        attempt.sent = true;
+        attempt.reply = null;
+        update();
+      }, true));
+      section.append(actions);
+    } else {
+      const form = el('form');
+      const input = el('textarea');
+      input.rows = 3;
+      input.maxLength = 2400;
+      input.required = true;
+      input.value = attempt.replyText;
+      input.addEventListener('input', () => {
+        attempt.replyText = input.value;
+        remember(session);
+      });
+      const submit = el('button', 'Review reply', 'people-button primary');
+      submit.type = 'submit';
+      form.append(field('Paste the reply you received', input), submit);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!input.value.trim()) { input.focus(); return; }
+        recordReply(attempt, input.value, false);
+        update();
+      });
+      section.append(form);
+    }
+    root.append(section);
+  }
+
+  function renderSamples(root, attempt, update) {
+    const details = el('details', '', 'people-outreach-rules');
+    details.open = attempt.samplesOpen;
+    details.append(el('summary', 'Try a simulated reply'));
+    const actions = el('div', '', 'people-actions');
+    for (const [label, sample] of examples) {
+      actions.append(button(label, () => {
+        recordReply(attempt, sample, true);
+        update();
+      }));
+    }
+    details.append(actions);
+    details.addEventListener('toggle', () => { attempt.samplesOpen = details.open; });
+    root.append(details);
+  }
+
+  function renderAssessment(root, session, attempt, update) {
+    const reply = attempt.reply;
+    const section = el('section', '', 'people-outreach-stage');
+    section.append(el('h4', reply.sample ? 'Simulated reply' : 'Reply you recorded'), el('blockquote', reply.text));
+    const needsOwner = reply.kind === 'owner' || session.rules[reply.kind];
+    if (reply.confirmed) {
+      const title = attempt.ownerTookOver ? 'You’ve taken over' : needsOwner ? 'Over to you' : outcomes[reply.kind].label;
+      const outcome = el('div', '', needsOwner ? 'people-outreach-handoff' : 'people-outreach-outcome');
+      outcome.append(el('h4', title));
+      if (needsOwner) outcome.append(el('p', outcomes[reply.kind].handoff));
+      if (needsOwner && !attempt.ownerTookOver) {
+        outcome.append(button('I’ll take it', () => { attempt.ownerTookOver = true; update(); }, true));
+      }
+      section.append(outcome);
+    } else {
+      const select = el('select');
+      for (const [kind, outcome] of Object.entries(outcomes)) select.append(new Option(outcome.label, kind));
+      select.value = reply.kind;
+      select.addEventListener('change', () => { reply.kind = select.value; update(); });
+      section.append(field('What changed in this reply?', select));
+      if (reply.suggested === reply.kind && reply.kind !== 'other') {
+        section.append(el('p', 'What I picked up: “' + reply.excerpt.slice(0, 210) + '”', 'people-quiet'));
+      }
+      const actions = el('div', '', 'people-actions');
+      actions.append(button('Confirm outcome', () => { reply.confirmed = true; update(); }, true),
+        button('Cancel review', () => { attempt.reply = null; update(); }));
+      section.append(actions);
+    }
+    if (reply.confirmed && reply.sample) {
+      section.append(button('End simulation', () => {
+        attempt.reply = null;
+        attempt.ownerTookOver = false;
+        update();
+      }));
+    }
+    root.append(section);
+  }
+
+  function renderHistory(root, session, resume) {
+    if (!session.attempts.length) return;
+    const details = el('details', '', 'people-outreach-rules');
+    details.append(el('summary', 'Previous outreach in this tab'));
+    const list = el('div', '', 'people-options');
+    for (const attempt of session.attempts.slice().reverse()) {
+      const label = attempt.ownerTookOver ? 'Taken over'
+        : attempt.reply?.confirmed && !attempt.reply.sample ? outcomes[attempt.reply.kind].label
+        : attempt.sent ? 'Waiting for a reply' : 'Draft';
+      const item = button('', () => {
+        session.active = attempt;
+        resume();
+      });
+      item.classList.add('people-option');
+      item.append(el('strong', attempt.goal), el('span', label, 'people-quiet'));
+      list.append(item);
+    }
+    details.append(list);
+    root.append(details);
+  }
+
+  function draw(root, session, attempt, update, restart) {
+    remember(session);
+    const card = el('div', '', 'people-outreach-card');
+    const proof = el('div', '', 'people-outreach-contact');
+    const identity = el('div');
+    identity.append(el('h4', contact.name), el('p', contact.role + ' · ' + contact.organization, 'people-quiet'));
+    proof.append(identity, link('Verify role', contact.roleSource));
+    card.append(proof, el('p', contact.postSummary),
+      link('Read original LinkedIn post', contact.post), rulePanel(session));
+    if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
+    if (attempt.approved && !attempt.reply) {
+      renderReplyEntry(card, session, attempt, update);
+      if (!attempt.sent) renderSamples(card, attempt, update);
+    }
+    if (attempt.reply) renderAssessment(card, session, attempt, update);
+    card.append(metrics(session, attempt), el('p', 'Counts confirmed, non-simulated outcomes. Drafts and replies stay in this browser tab.', 'people-quiet people-metric-note'));
+    const footer = el('div', '', 'people-actions');
+    footer.append(button('Start another search', restart));
+    card.append(footer);
+    root.append(card);
+  }
+
+  window.peopleOutreach = Object.freeze({
+    verifiedRequest,
+    supports: matchRequest,
+    create: restore,
+    remember,
+    renderHistory,
+    start: newAttempt,
+    draw
+  });
+})();
