@@ -119,7 +119,7 @@
       if (target.href !== endpoint && target.origin !== window.location.origin) throw new Error('Unsupported directory endpoint');
       const response = await fetch(target, {
         credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store',
-        signal: AbortSignal.timeout(3200)
+        signal: AbortSignal.timeout(8000)
       });
       if (!response.ok) throw new Error('Directory unavailable');
       const { projects: rows } = await response.json();
