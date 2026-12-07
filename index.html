@@ -5830,15 +5830,18 @@ voiceButton.onclick=async()=>{
   const options={langs:[recognition.lang],processLocally:true};
   voiceStartTimer=setTimeout(()=>{
    stopTwinVoice();
-   showVoiceStatus("Voice is still getting ready. Try again in a moment.");
-  },35000);
+   showVoiceStatus("Couldn’t start voice. Try again, or type below.");
+  },8000);
   try{
    const availability=await SpeechRecognitionAPI.available(options);
    if(voiceRecognizer!==recognition)return;
    if(availability==="available")recognition.processLocally=true;
    else if((availability==="downloadable"||availability==="downloading")&&typeof SpeechRecognitionAPI.install==="function"){
     showVoiceStatus("Preparing voice on this device…",true);
-    recognition.processLocally=await SpeechRecognitionAPI.install(options);
+    recognition.processLocally=await Promise.race([
+     SpeechRecognitionAPI.install(options),
+     new Promise(resolve=>setTimeout(()=>resolve(false),1800))
+    ]);
    }
   }catch{recognition.processLocally=false;}
   if(voiceRecognizer!==recognition)return;
