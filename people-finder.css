@@ -127,7 +127,8 @@
 .people-types, .people-sources, .people-options { display: grid; gap: 8px; }
 .people-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .people-types .people-type-option {
-  display: grid !important; justify-items: start; align-content: center; gap: 3px; min-height: 70px;
+  display: grid; flex-direction: column; align-items: flex-start; justify-items: start;
+  align-content: center; justify-content: center; gap: 3px; min-height: 70px;
   text-align: left; padding: 10px 13px; border-radius: 12px; border-color: #e8e3ee;
 }
 .people-types .suggested, .people-types .people-button[aria-current="true"] {
@@ -135,6 +136,7 @@
 }
 .people-type-option strong { color: var(--people-text); font-size: .97rem; }
 .people-type-option small { color: var(--people-muted); font-size: .75rem; font-weight: 480; line-height: 1.3; }
+#people-finder-title:focus { outline: none; }
 .people-other-type { margin: 12px 0 0; }
 .people-other-type summary { color: var(--people-accent); cursor: pointer; font-size: .85rem; font-weight: 620; }
 .people-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px; margin-top: 12px; }

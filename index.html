@@ -5323,8 +5323,9 @@ function openChatMessage(message){
  }else $("chatNav").click();
  const target=$("chat-message-"+index);
  if(!target)return;
- target.tabIndex=-1;
- target.focus({preventScroll:true});
+ const focus=message.peopleSearch?target.querySelector("#people-finder-title")||target:target;
+ focus.tabIndex=-1;
+ focus.focus({preventScroll:true});
  target.scrollIntoView({block:"center"});
 }
 const sourceScopes=[
