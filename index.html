@@ -1523,6 +1523,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="people-finder.css">
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
+<link rel="stylesheet" href="people-directory.css">
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
@@ -1621,6 +1622,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <span id="twinToolsLabel">Twin tools</span>
 <button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
 <button id="outreachNav" type="button" aria-controls="peopleWorkspace"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h17v10h-11l-6 4z"/><path d="M8 10.5h8"/></svg><span>Outreach</span><span id="outreachBadge" hidden></span></button></div>
+<div class="people-directory-nav" id="peopleDirectoryNav" role="group" aria-label="People directory" hidden></div>
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-describedby="twinVoiceStatus" aria-pressed="false" title="Uses your browser’s microphone and speech services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg><span>Talk by voice</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
@@ -2352,9 +2354,57 @@ function canShowPeopleWorkspace(){
  return state.view==="owner"&&currentPage==="chat"
   &&!work.classList.contains("memory-open")&&!work.classList.contains("overview-open");
 }
+const peopleDirectoryLinks=[
+ ["all","Contacts","contacts"],
+ ["Email","Email","email"],
+ ["LinkedIn","LinkedIn","linkedin"],
+ ["WhatsApp","WhatsApp","whatsapp"],
+ ["Instagram","Instagram","instagram"]
+];
+function mountPeopleDirectoryNav(directory){
+ directory.append(node("p","People directory","people-directory-heading"));
+ for(const [key,label,icon] of peopleDirectoryLinks){
+  const link=button("",()=>openPeopleDirectory(key));
+  link.dataset.peopleChannel=key;
+  link.setAttribute("aria-controls","peopleWorkspace");
+  const image=node("img");
+  image.alt="";
+  image.src="source-icons/channel-"+icon+".svg";
+  const count=node("small","","people-directory-count");
+  count.hidden=true;
+  count.setAttribute("aria-hidden","true");
+  link.append(image,node("span",label),count);
+  directory.append(link);
+ }
+}
+function syncPeopleDirectoryNav(shown){
+ const enabled=Boolean(state.peopleDirectoryEnabled&&state.view==="owner");
+ const active=shown&&state.peoplePanelMode==="outreach"?state.peopleWorkbench.view.channel:null;
+ const counts=enabled?window.peopleWorkbench.contactChannelCounts(state.peopleWorkbench):{};
+ for(const directory of work.querySelectorAll(".people-directory-nav")){
+  directory.hidden=!enabled;
+  for(const link of directory.querySelectorAll("[data-people-channel]")){
+   const key=link.dataset.peopleChannel;
+   if(key===active)link.setAttribute("aria-current","page");
+   else link.removeAttribute("aria-current");
+   const count=link.querySelector(".people-directory-count");
+   count.textContent=counts[key]||"";
+   count.hidden=!counts[key];
+  }
+ }
+}
+function openPeopleDirectory(channel){
+ const view=state.peopleWorkbench.view;
+ Object.assign(view,{channel,tab:"contacts",query:"",purpose:"all",editor:false,fromResults:null});
+ openWorkbench();
+}
 function workspaceLabel(){
  if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
- if(state.peoplePanelMode==="outreach")return state.workbenchContact?"Conversation":"Outreach workbench";
+ if(state.peoplePanelMode==="outreach"){
+  if(state.workbenchContact)return "Conversation";
+  const channel=state.peopleWorkbench.view.channel;
+  return channel==="all"?"Contacts":channel||"Outreach workbench";
+ }
  return "Search results";
 }
 function syncPeopleWorkspace(){
@@ -2368,6 +2418,7 @@ function syncPeopleWorkspace(){
  $("peopleWorkspaceContent").hidden=outreach||cashflow;
  $("cashflowWorkspaceContent").hidden=!cashflow;
  work.classList.toggle("people-workspace-open",shown);
+ syncPeopleDirectoryNav(shown);
  const unread=state.peopleWorkbench?.unread()||0;
  $("outreachBadge").textContent=unread;
  $("outreachBadge").hidden=!unread;
@@ -2378,15 +2429,16 @@ function syncPeopleWorkspace(){
  const toggle=$("togglePeopleWorkspace");
  toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||outreach||details?.outreach.search||details?.step===4);
  const label=workspaceLabel();
- const toggleLabel=outreach?"Open outreach workbench":"Open "+(cashflow?label:label.toLowerCase());
+ const paneName=cashflow||(outreach&&state.peopleWorkbench.view.channel)?label:label.toLowerCase();
+ const toggleLabel=outreach&&!state.peopleWorkbench.view.channel?"Open outreach workbench":"Open "+paneName;
  toggle.setAttribute("aria-label",toggleLabel);
  toggle.title=toggleLabel;
  toggle.setAttribute("aria-expanded",String(shown));
  if(shown)setPeopleWorkspaceWide(peoplePanelWide);
  $("peopleWorkspaceTitle").textContent=label;
- $("closePeopleWorkspace").setAttribute("aria-label","Close "+(cashflow?label:label.toLowerCase()));
- $("closePeopleWorkspace").title="Close "+(cashflow?label:label.toLowerCase());
- $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+(cashflow?label:label.toLowerCase()));
+ $("closePeopleWorkspace").setAttribute("aria-label","Close "+paneName);
+ $("closePeopleWorkspace").title="Close "+paneName;
+ $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+paneName);
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
   trigger.setAttribute("aria-expanded",String(shown&&!outreach&&!cashflow));
  }
@@ -2409,6 +2461,10 @@ function activatePeopleWorkspace(){
  setPage("chat");
 }
 function openPeopleFinder(request=""){
+ if(!state.peopleDirectoryEnabled){
+  state.peopleDirectoryEnabled=true;
+  try{sessionStorage.setItem(state.peopleDirectoryStorageKey,"1");}catch{}
+ }
  const message=peopleFinderMessage();
  if(request){
   window.peopleFinder.beginRequest(message.peopleSearch,request.slice(0,360));
@@ -2529,8 +2585,19 @@ async function runCashflowExchange(brief){
 }
 function openCandidateConversation(person){
  const thread=state.peopleWorkbench.ensure(person);
+ state.peopleWorkbench.view.channel=null;
  state.peopleWorkbench.view.fromResults=thread.key;
  openWorkbench(thread.key,true);
+}
+function saveCandidateContact(person){
+ state.peopleWorkbench.ensure(person);
+ syncPeopleWorkspace();
+}
+function mountOutreachWorkbench(){
+ window.peopleWorkbench.mount($("peopleWorkbenchContent"),state.peopleWorkbench,state.workbenchContact,openWorkbench,
+  window.peopleOutreach.assessReply,()=>openPeopleFinder(),{
+   openContacts:()=>openPeopleDirectory("all"),openSearch:()=>openPeopleFinder()
+  });
 }
 function openWorkbench(key=null,review=false){
  state.peoplePanelMode="outreach";
@@ -2545,13 +2612,13 @@ function openWorkbench(key=null,review=false){
  const thread=state.peopleWorkbench.get(key);
  if(review&&thread&&(thread.draft||!thread.records.length))window.peopleWorkbench.prepareDraft(state.peopleWorkbench,key);
  syncPeopleWorkspace();
- window.peopleWorkbench.mount(content,state.peopleWorkbench,key,openWorkbench,window.peopleOutreach.assessReply,()=>openPeopleFinder());
+ mountOutreachWorkbench();
  if(!state.peopleWorkbench.view.editor)$("peopleWorkspaceTitle").focus({preventScroll:true});
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
  if(state.outreachOpen&&state.peoplePanelMode==="outreach"&&!state.workbenchContact){
-  window.peopleWorkbench.mount($("peopleWorkbenchContent"),state.peopleWorkbench,null,openWorkbench,window.peopleOutreach.assessReply);
+  mountOutreachWorkbench();
  }
  if(!urgent)return;
  if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.kind||notice.title)){
@@ -2576,8 +2643,12 @@ function openChat(){
  const owner=(state.email||"").toLowerCase()+"|"+state.name;
  state.peopleWorkbench=window.peopleWorkbench.create(owner,(notice,urgent)=>queueMicrotask(()=>receiveOutreachUpdate(notice,urgent)));
  window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
+ state.peopleDirectoryStorageKey="loka-people-directory:"+owner;
+ state.peopleDirectoryEnabled=Boolean(state.peopleWorkbench.list().length);
+ try{state.peopleDirectoryEnabled||=sessionStorage.getItem(state.peopleDirectoryStorageKey)==="1";}catch{}
+ mountPeopleDirectoryNav($("peopleDirectoryNav"));
  state.peopleWorkbench.checkReminders();
- $("outreachNav").onclick=()=>openWorkbench();
+ $("outreachNav").onclick=()=>openPeopleDirectory(null);
  syncChatNavigation();
  state.profileIndex=profileFields.length;state.profileDone=true;state.sourceStage=1;
  state.sourcesDeferred=true;state.awaitingSources=false;
@@ -3389,7 +3460,11 @@ function render(){const visitor=state.view==="visitor";
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
  for(const [i,m] of state.messages.entries()){if(visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.peopleSearch){
   if(!visitor){
-   el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,openConversation:openCandidateConversation}));
+   el.append(window.peopleFinder.mount(m.peopleSearch,{
+    details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
+    openConversation:openCandidateConversation,saveContact:saveCandidateContact,
+    isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
+   }));
    stream.append(el);
   }
   continue;
@@ -4011,8 +4086,12 @@ function renderIdentityPage(){
    button("Settings",()=>setPage("settings"))
   );
   const tools=node("div","","space-menu twin-menu-tools");
-  tools.append(node("h2","Twin tools"),button("Find people",()=>openPeopleFinder()),button("Outreach",()=>openWorkbench()));
-  root.append(navigation,tools);
+  tools.append(node("h2","Twin tools"),button("Find people",()=>openPeopleFinder()),button("Outreach",()=>openPeopleDirectory(null)));
+  const directory=node("div","","people-directory-nav");
+  directory.setAttribute("role","group");
+  directory.setAttribute("aria-label","People directory");
+  mountPeopleDirectoryNav(directory);
+  root.append(navigation,tools,directory);
   return;
  }
  if(currentPage==="settings"){renderSettings(root);return;}

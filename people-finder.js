@@ -321,7 +321,7 @@
     body.append(toolbar, refine);
   }
 
-  function renderListing(root, rows, label, select) {
+  function renderListing(root, rows, label, personForRow, { openConversation, saveContact, isContactSaved }) {
     const summary = el('div', '', 'people-list-summary');
     summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
     if (!rows.length) {
@@ -331,9 +331,10 @@
     }
     const list = el('ul', '', 'people-results-list');
     list.setAttribute('aria-label', 'People found');
-    for (const [index, row] of rows.entries()) {
+    for (const row of rows) {
+      const person = personForRow(row);
       const item = el('li');
-      const open = action('', () => select(index), 'people-result-person');
+      const open = action('', () => openConversation(person), 'people-result-person');
       open.setAttribute('aria-label', 'View ' + row.name);
       const avatar = el('span', row.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join(''), 'people-result-avatar');
       avatar.setAttribute('aria-hidden', 'true');
@@ -358,13 +359,28 @@
         link.setAttribute('aria-label', 'Open ' + row.name + ' on ' + platform);
         item.append(link);
       }
+      if (saveContact && isContactSaved) {
+        const save = action('', () => {
+          if (isContactSaved(person.key)) return;
+          saveContact(person);
+          updateSave();
+        }, 'people-result-save');
+        function updateSave() {
+          const saved = isContactSaved(person.key);
+          save.textContent = saved ? 'Saved' : 'Save';
+          save.setAttribute('aria-label', (saved ? 'Saved ' : 'Save ') + person.name + ' to contacts');
+          save.setAttribute('aria-disabled', String(Boolean(saved)));
+        }
+        updateSave();
+        item.append(save);
+      }
       list.append(item);
     }
     if (label) root.append(summary);
     root.append(list);
   }
 
-  function renderResults(body, flow, next, openConversation) {
+  function renderResults(body, flow, next, contacts) {
     const matches = matchPeople(flow);
     const context = el('div', '', 'people-result-meta');
     context.append(el('span', targetLabel(flow)));
@@ -383,14 +399,11 @@
       fit: person.score ? 'Relevant experience' : 'Type match',
       reason: person.evidence?.split(/[.;]/, 1)[0] || ''
     }));
-    renderListing(body, rows, flow.demoSource + ' demo', index => {
-      const person = rows[index];
-      openConversation({
-        key: 'sample:' + person.name, name: person.name, role: person.role, platform: person.platform,
-        purpose: flow.targetType, goal: flow.purpose, sample: true, evidence: person.evidence,
-        introVia: flow.priority === 'warm' ? person.via : ''
-      });
-    });
+    renderListing(body, rows, flow.demoSource + ' demo', person => ({
+      key: 'sample:' + person.name, name: person.name, role: person.role, platform: person.platform,
+      purpose: flow.targetType, goal: flow.purpose, sample: true, evidence: person.evidence,
+      introVia: flow.priority === 'warm' ? person.via : ''
+    }), contacts);
     const actions = el('div', '', 'people-actions people-result-actions');
     actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)), action('New search', () => {
       beginRequest(flow, '');
@@ -399,7 +412,7 @@
     body.append(actions);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, openConversation }) {
+  function mount(flow, { details, syncDetails, activateDetails, ...contacts }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?', 'I’ve checked your results'];
     const captions = [
@@ -451,15 +464,13 @@
           };
           detailBody.classList.add('people-search-results');
           renderSearchCriteria(detailBody, flow.outreach, publicRows.length, () => draw(true));
-          renderListing(detailBody, publicRows, '', index => {
-            openConversation(window.peopleOutreach.conversationPerson(publicRows[index], flow.outreach.search.goal));
-          });
+          renderListing(detailBody, publicRows, '', row => window.peopleOutreach.conversationPerson(row, flow.outreach.search.goal), contacts);
           const actions = el('div', '', 'people-actions people-result-actions');
           actions.append(action('Edit search', editSearch), action('New search', restart));
           detailBody.append(actions);
         } else {
           if (!matches.length) body.append(el('p', 'No matches in the sources you chose.', 'people-description'));
-          renderResults(detailBody, flow, next, openConversation);
+          renderResults(detailBody, flow, next, contacts);
         }
         if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {
