@@ -179,14 +179,10 @@
     flow.purpose = purpose;
     flow.team = '';
     flow.priority = '';
-    flow.step = 1;
-    const contactId = window.peopleOutreach.findContact(purpose);
-    flow.detailsOpen = Boolean(contactId);
-    if (contactId) window.peopleOutreach.start(flow.outreach, purpose, contactId);
-    else {
-      flow.outreach.active = null;
-      window.peopleOutreach.remember(flow.outreach);
-    }
+    flow.resultPerson = null;
+    flow.resultDrafts.clear();
+    flow.detailsOpen = window.peopleOutreach.beginSearch(flow.outreach, purpose);
+    flow.step = flow.detailsOpen ? 4 : 1;
   }
 
   function renderPurpose(body, flow, next, redraw) {
@@ -301,9 +297,12 @@
     const draft = el('div', '', 'people-draft');
     const message = el('textarea');
     message.rows = 5;
-    message.value = person.via
+    const draftKey = person.url || person.name;
+    const starter = person.via
       ? 'Hi ' + person.via + ', would you be comfortable introducing me to ' + person.name + '? Here’s what I’m working on: ' + flow.purpose + '\n\nI’d value their perspective if they’re open to a short conversation. Thanks!'
       : 'Hi ' + person.name + ', could I get your perspective on something? ' + flow.purpose + '\n\nWould you be open to a short conversation?';
+    message.value = flow.resultDrafts.get(draftKey) ?? starter;
+    message.addEventListener('input', () => { flow.resultDrafts.set(draftKey, message.value); });
     const status = el('p', '', 'people-quiet');
     status.setAttribute('role', 'status');
     const copy = action('Copy draft', async () => {
@@ -321,7 +320,37 @@
     message.focus();
   }
 
-  function renderResults(body, flow, next) {
+  function renderListing(root, rows, label, select) {
+    const summary = el('div', '', 'people-list-summary');
+    summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
+    const list = el('ul', '', 'people-results-list');
+    list.setAttribute('aria-label', 'People found');
+    for (const [index, row] of rows.entries()) {
+      const item = el('li');
+      const open = action('', () => select(index), 'people-result-person');
+      open.setAttribute('aria-label', 'View ' + row.name);
+      const avatar = el('span', row.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join(''), 'people-result-avatar');
+      avatar.setAttribute('aria-hidden', 'true');
+      const identity = el('span', '', 'people-result-identity');
+      const position = [row.role, row.organization].filter(Boolean).join(' · ');
+      identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
+      open.append(avatar, identity, el('span', row.fit, 'people-list-fit'));
+      item.append(open);
+      if (row.profile) {
+        const platform = row.platform === 'X' ? 'X' : 'LinkedIn';
+        const link = el('a', platform === 'X' ? '𝕏' : 'in', 'people-profile-link');
+        link.href = row.profile;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', 'Open ' + row.name + ' on ' + platform);
+        item.append(link);
+      }
+      list.append(item);
+    }
+    root.append(summary, list);
+  }
+
+  function renderResults(body, flow, next, redraw) {
     const matches = matchPeople(flow);
     const priority = priorities.find(item => item.id === flow.priority);
     const context = el('div', '', 'people-result-meta');
@@ -336,7 +365,7 @@
       return;
     }
     body.append(context);
-    const addMatch = (person, best) => {
+    const addMatch = person => {
       const card = el('article', '', 'people-match');
       const title = el('h4', person.name);
       card.append(title, el('p', person.role + ' · ' + person.platform, 'people-quiet'));
@@ -352,7 +381,7 @@
         const existing = card.querySelector('.people-draft textarea');
         if (existing) existing.focus();
         else makeDraft(flow, person, card);
-      }, (best ? 'primary ' : '') + 'people-draft-trigger');
+      }, 'primary people-draft-trigger');
       actions.append(draft);
       if (person.url) {
         const link = el('a', 'Open profile', 'people-button');
@@ -364,13 +393,23 @@
       card.append(actions);
       return card;
     };
-    body.append(addMatch(matches[0], true));
-    if (matches.length > 1) {
-      const rest = el('details', '', 'people-more');
-      rest.append(el('summary', 'See ' + (matches.length - 1) + ' other ' + (matches.length === 2 ? 'match' : 'matches')));
-      for (const person of matches.slice(1)) rest.append(addMatch(person, false));
-      body.append(rest);
+    const selected = flow.resultPerson === null ? null : matches[flow.resultPerson];
+    if (selected) {
+      body.append(action('Back to results', () => {
+        flow.resultPerson = null;
+        redraw();
+      }, 'people-back-link'), addMatch(selected));
+      return;
     }
+    const rows = matches.map(person => ({
+      ...person,
+      fit: person.score ? 'Relevant experience' : 'Department match',
+      profile: person.url
+    }));
+    renderListing(body, rows, flow.mode === 'sample' ? 'Example network' : 'Your profiles', index => {
+      flow.resultPerson = index;
+      redraw();
+    });
     const actions = el('div', '', 'people-actions people-result-actions');
     actions.append(action('Change priority', () => next(3)), action('Start another search', () => {
       flow.purpose = '';
@@ -399,39 +438,63 @@
 
     function draw(moveFocus = false, focusStage = false) {
       const attempt = flow.outreach.active;
-      const hasDetails = Boolean(attempt) || flow.step === 4;
+      const publicRows = window.peopleOutreach.candidates(flow.outreach);
+      const matches = !publicRows.length && flow.step === 4 ? matchPeople(flow) : [];
+      const hasDetails = publicRows.length > 0 || flow.step === 4;
+      const count = publicRows.length || matches.length;
       const head = el('div', '', 'people-header');
       head.append(el('span', 'Find people', 'people-plugin-tag'));
-      if (attempt) head.append(el('span', 'LinkedIn outreach', 'people-quiet'));
+      if (publicRows.length) head.append(el('span', 'Public-source demo', 'people-quiet'));
       const body = el('div', '', 'people-body');
-      const heading = el('h3', attempt ? 'I found someone to start with' : titles[flow.step]);
+      const resultTitle = count ? (count === 1 ? 'I found 1 person' : 'I found ' + count + ' people') : 'No people found';
+      const heading = el('h3', hasDetails ? resultTitle : titles[flow.step]);
       heading.id = 'people-finder-title';
       heading.tabIndex = -1;
       body.append(heading);
       const next = step => {
         flow.step = step;
+        flow.resultPerson = null;
         flow.detailsOpen = step === 4;
         draw(true);
       };
       let detailBody;
       if (hasDetails) {
         detailBody = el('div', '', 'people-body');
-        if (attempt) {
-          const person = window.peopleOutreach.personFor(attempt);
-          body.append(el('p', person.name + ' · ' + person.organization, 'people-description'));
-          window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), () => {
-            flow.outreach.active = null;
-            window.peopleOutreach.remember(flow.outreach);
+        if (publicRows.length) {
+          const restart = () => {
+            window.peopleOutreach.beginSearch(flow.outreach, '');
             flow.purpose = '';
             next(0);
-          });
+          };
+          if (attempt) {
+            detailBody.append(action('Back to results', () => {
+              flow.outreach.active = null;
+              window.peopleOutreach.remember(flow.outreach);
+              draw(true);
+            }, 'people-back-link'));
+            window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart);
+          } else {
+            const label = publicRows.some(person => person.id === 'cashflow' || person.id === 'pvx')
+              ? 'Cash Flow Exchange' : 'Public sources';
+            renderListing(detailBody, publicRows, label, index => {
+              window.peopleOutreach.selectContact(flow.outreach, publicRows[index].id);
+              draw(true);
+            });
+            const actions = el('div', '', 'people-actions people-result-actions');
+            actions.append(action('Start another search', restart));
+            detailBody.append(actions);
+          }
         } else {
-          const matches = matchPeople(flow);
-          const summary = matches.length ? matches[0].name + ' · ' + matches[0].role : 'No matches in the sources you chose.';
-          body.append(el('p', summary, 'people-description'));
-          renderResults(detailBody, flow, next);
+          if (!matches.length) body.append(el('p', 'No matches in the sources you chose.', 'people-description'));
+          renderResults(detailBody, flow, next, () => draw(true));
         }
-        const open = action(attempt ? 'Open outreach' : 'Open results', openDetails, 'primary');
+        const open = action('Open results', () => {
+          flow.outreach.active = null;
+          flow.resultPerson = null;
+          window.peopleOutreach.remember(flow.outreach);
+          draw();
+          openDetails();
+        }, 'primary people-result-open');
         open.dataset.peopleDetails = '';
         open.setAttribute('aria-controls', 'peopleWorkspace');
         body.append(open);
@@ -480,10 +543,10 @@
   window.peopleFinder = Object.freeze({
     create: owner => {
       const outreach = window.peopleOutreach.create(owner);
-      return { step: 0, purpose: '', team: '', mode: 'none', priority: '', people: [], outreach, detailsOpen: Boolean(outreach.active) };
+      return { step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', team: '', mode: 'none', priority: '', people: [], outreach, detailsOpen: Boolean(outreach.search), resultPerson: null, resultDrafts: new Map() };
     },
     mount,
     beginRequest,
-    isRequest: text => Boolean(window.peopleOutreach.findContact(text)) || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
+    isRequest: text => window.peopleOutreach.findContacts(text).length > 0 || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
   });
 })();

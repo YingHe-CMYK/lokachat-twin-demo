@@ -12,8 +12,22 @@
       sourceLabel: 'Braavo’s Lovi case study',
       evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
       match: 'Braavo ties acquisition financing to new subscription revenue.',
+      fit: 'AI subscription precedent',
       draft: 'Hi Mark, I saw how Braavo financed Lovi’s user acquisition. We’re exploring funding for an AI app, repaid from the subscriptions one campaign brings in. Who on your team should I speak with?',
       previousDraft: 'Hi Mark, I read Braavo’s case study on funding user acquisition for Lovi. At Loka, we’re looking for a financing partner for an AI subscription app. The idea is to fund one acquisition campaign and repay from the subscriptions it generates. Is that a fit for your team, and who should we speak with about the initial criteria?'
+    },
+    pvx: {
+      name: 'Jeff Cohen',
+      role: 'Head of Origination',
+      organization: 'PvX Partners',
+      profile: 'https://www.linkedin.com/in/jeff-cohen-29930455',
+      roleSource: 'https://pvxpartners.com/team',
+      source: 'https://pvxpartners.com/faq',
+      sourceLabel: 'PvX cohort financing',
+      evidence: 'PvX describes funding user acquisition with repayment tied to the performance of the new users acquired during the financing period.',
+      match: 'PvX finances consumer app acquisition against new-user revenue.',
+      fit: 'Cohort-based financing',
+      draft: 'Hi Jeff, I saw that PvX funds acquisition for consumer apps against new-user revenue. We’re exploring a similar setup for an AI subscription app. Are you the right person to ask about initial eligibility?'
     },
     coinbase: {
       name: 'Matt Boyd',
@@ -25,6 +39,7 @@
       sourceLabel: 'Original LinkedIn post',
       evidence: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
       match: 'Leads financing for institutions at Coinbase Prime.',
+      fit: 'Institutional financing',
       draft: 'Hi Matt, I read your post on financing at Coinbase Prime. Would your team be the right place to discuss an institutional financing partnership?',
       previousDraft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
     }
@@ -49,14 +64,18 @@
   function matchRequest(text) {
     const value = text.normalize('NFKC').toLowerCase();
     const financing = /\b(?:financ\w*|fund\w*|lend\w*|credit|collateral|capital)\b|融资|出资|资金方|借贷|信贷/.test(value);
+    if (!financing) return [];
     const excluded = company => new RegExp('(?:not|except|exclud(?:e|ing)|without|avoid|不要|排除|除了)\\s*' + company, 'i').test(value);
-    if (/\bcoinbase\b|币贝/.test(value)) return financing && !excluded('coinbase') ? 'coinbase' : '';
-    if (!financing || excluded('braavo')) return '';
-    if (/\bbraavo\b/.test(value)) return 'cashflow';
+    const named = [];
+    if (/\bcoinbase\b|币贝/.test(value) && !excluded('coinbase')) named.push('coinbase');
+    if (/\bbraavo\b/.test(value) && !excluded('braavo')) named.push('cashflow');
+    if (/\bpvx\b/.test(value) && !excluded('pvx')) named.push('pvx');
+    if (named.length) return named;
     const app = /\b(?:ai|app\w*|saas|subscription\w*)\b|应用|订阅|产品/.test(value);
     const cashflow = /\b(?:cash[ -]?flow|subscription revenue|recurring revenue|user acquisition|paid acquisition|cohort)\b|现金流|订阅回款|订阅收入|获客|回款/.test(value);
     const explicitlyNamedCompany = /\b(?:at|with|from)\s+[A-Z][\p{L}\d&]+/u.test(text);
-    return app && cashflow && !explicitlyNamedCompany ? 'cashflow' : '';
+    if (!app || !cashflow || explicitlyNamedCompany) return [];
+    return [['cashflow', 'braavo'], ['pvx', 'pvx']].filter(([, name]) => !excluded(name)).map(([id]) => id);
   }
 
   function assessReply(text) {
@@ -111,6 +130,7 @@
       sessionStorage.setItem(storageKey, JSON.stringify({
         owner: session.owner,
         attempts: session.attempts,
+        search: session.search,
         activeIndex: session.attempts.indexOf(session.active),
         rules: session.rules
       }));
@@ -118,7 +138,7 @@
   }
 
   function restore(owner) {
-    const session = { owner, active: null, attempts: [], rules: { referral: true, materials: true, meeting: true }, rulesOpen: false };
+    const session = { owner, active: null, search: null, attempts: [], rules: { referral: true, materials: true, meeting: true }, rulesOpen: false };
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
       if (saved?.owner === owner && Array.isArray(saved.attempts)) {
@@ -128,6 +148,14 @@
           if (!attempt.approved && !attempt.sent && attempt.draft === contact.previousDraft) attempt.draft = contact.draft;
         }
         session.active = session.attempts[saved.activeIndex] || null;
+        session.search = saved.search || null;
+        if (session.active && !session.search) {
+          const attempt = session.active;
+          const ids = [...new Set([...matchRequest(attempt.goal), attempt.contactId || 'coinbase'])];
+          session.search = { id: attempt.searchId || crypto.randomUUID(), goal: attempt.goal, ids, startedAt: attempt.startedAt };
+          attempt.searchId = session.search.id;
+          session.active = null;
+        }
         session.rules = { ...session.rules, ...saved.rules };
       }
     } catch {}
@@ -175,15 +203,31 @@
     return row;
   }
 
-  function newAttempt(session, goal, contactId) {
+  function beginSearch(session, goal) {
+    const ids = matchRequest(goal);
+    session.active = null;
+    session.search = ids.length ? { id: crypto.randomUUID(), goal, ids, startedAt: Date.now() } : null;
+    remember(session);
+    return Boolean(session.search);
+  }
+
+  function selectContact(session, contactId) {
+    const search = session.search;
+    if (!search?.ids.includes(contactId)) return;
+    const existing = session.attempts.find(attempt => attempt.searchId === search.id && (attempt.contactId || 'coinbase') === contactId);
+    if (existing) {
+      session.active = existing;
+      return;
+    }
     const contact = contacts[contactId];
     const attempt = {
-      goal,
+      goal: search.goal,
+      searchId: search.id,
       contactId,
-      draft: contactId === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
+      draft: contactId === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(search.goal)
         ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
         : contact.draft,
-      startedAt: Date.now(),
+      startedAt: search.startedAt,
       approvedAt: null,
       approved: false,
       sent: false,
@@ -354,6 +398,12 @@
         : attempt.reply?.confirmed && !attempt.reply.sample ? outcomes[attempt.reply.kind].label
         : attempt.sent ? 'Waiting for a reply' : 'Draft';
       const item = button('', () => {
+        const contactId = attempt.contactId || 'coinbase';
+        if (session.search?.id !== attempt.searchId || !session.search) {
+          const ids = [...new Set([...matchRequest(attempt.goal), contactId])];
+          session.search = { id: attempt.searchId || crypto.randomUUID(), goal: attempt.goal, ids, startedAt: attempt.startedAt };
+          attempt.searchId = session.search.id;
+        }
         session.active = attempt;
         resume();
       });
@@ -402,12 +452,14 @@
 
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
-    findContact: matchRequest,
+    findContacts: matchRequest,
+    candidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
     personFor,
     create: restore,
     remember,
     renderHistory,
-    start: newAttempt,
+    beginSearch,
+    selectContact,
     draw
   });
 })();

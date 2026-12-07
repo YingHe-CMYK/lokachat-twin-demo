@@ -2323,7 +2323,7 @@ function syncPeopleWorkspace(){
   &&!work.classList.contains("memory-open")&&!work.classList.contains("overview-open")&&Boolean(details?.detailsOpen);
  $("peopleWorkspace").hidden=!shown;
  work.classList.toggle("people-workspace-open",shown);
- $("peopleWorkspaceTitle").textContent=details?.outreach.active?"Outreach":"Search results";
+ $("peopleWorkspaceTitle").textContent=details?.outreach.active?"Outreach":details?.resultPerson!=null?"Contact":"Search results";
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
   trigger.setAttribute("aria-expanded",String(shown));
  }
