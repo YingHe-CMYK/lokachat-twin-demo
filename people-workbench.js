@@ -20,91 +20,160 @@
     return element;
   }
 
+  const purposes = [
+    ['investors', 'Investors', /\b(?:investors?|fundrais\w*|financ\w*|fund (?:user |paid )?acquisition|capital provider|seed round)\b|投资人|融资|现金流/],
+    ['projects', 'Project teams', /\b(?:project teams?|project leads?|project founders?)\b|项目方|项目团队/],
+    ['partners', 'Partners', /\b(?:partners?|partnerships?|co-founders?|collaborat\w*)\b|合伙|合作伙伴/],
+    ['users', 'Users', /\b(?:find users|beta users|user research|research participants|trial users)\b|找用户|试用用户/],
+    ['other', 'Other', null]
+  ];
+  const nextSteps = {
+    meeting: ['Confirm the meeting', 'Check the exact date, time and time zone before setting a reminder.', 'Confirm time'],
+    materials: ['Review what to share', 'They asked for materials. Decide what they should receive before replying.', 'Draft a reply'],
+    referral: ['Review the introduction', 'Check who they can introduce you to and whether the introduction serves this goal.', 'Draft a reply'],
+    owner: ['Your decision needed', 'This involves terms, a commitment or confidential information. Take a look yourself.'],
+    closed: ['Declined', 'The contact declined. You can reopen this conversation if the situation changes.'],
+    other: ['Reply to review', 'Read their reply and decide how to follow up.', 'Draft a reply']
+  };
+  const purposeLabel = id => purposes.find(([key]) => key === id)?.[1] || 'Other';
+  function purposeFor(goal = '') {
+    const value = goal.toLowerCase();
+    // The opening request takes precedence over context mentioned later.
+    const firstClause = value.split(/[.!?。\n]/, 1)[0];
+    return purposes.slice(0, -1)
+      .map(([key, , pattern]) => ({ key, index: firstClause.search(pattern) }))
+      .filter(match => match.index >= 0).sort((a, b) => a.index - b.index)[0]?.key || 'other';
+  }
   function dateLabel(ms) { return timeFormat.format(ms); }
+  const latest = thread => thread.records.at(-1);
+  const pending = thread => thread.records.findLast(record => record.direction === 'received' && !record.handled);
+  const upcoming = thread => thread.meeting?.at > Date.now();
+  const acknowledged = record => ({ ...record, handled: record.handled ?? false });
+  function status(thread) {
+    if (latest(thread)?.kind === 'closed' && !latest(thread)?.reopened) return 'Closed';
+    if (upcoming(thread)) return 'Meeting confirmed';
+    const next = pending(thread);
+    if (next) return nextSteps[next.kind]?.[0] || nextSteps.other[0];
+    if (thread.draft) return thread.draft.approved ? 'Approved draft' : 'Draft in progress';
+    return latest(thread)?.direction === 'sent' ? 'Waiting for reply' : 'Ready for outreach';
+  }
 
   function create(owner, notify) {
     const storageKey = 'loka-outreach-workbench:' + owner;
-    let threads = [];
+    let threads = [], updates = [];
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
-      if (Array.isArray(saved)) threads = saved;
+      threads = Array.isArray(saved) ? saved : saved?.threads || [];
+      updates = Array.isArray(saved?.updates) ? saved.updates : [];
     } catch {}
+    for (const thread of threads) {
+      thread.purposes ||= ['other'];
+      thread.records = thread.records.map(acknowledged);
+    }
     let timer;
+    const view = { tab: 'contacts', purpose: 'all', query: '', editor: false };
     function save() {
-      try { sessionStorage.setItem(storageKey, JSON.stringify(threads)); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates })); } catch {}
     }
     const get = key => threads.find(thread => thread.key === key);
+    function setPurpose(thread, purpose) {
+      if (thread.ignoredPurposes) thread.ignoredPurposes = thread.ignoredPurposes.filter(id => id !== purpose);
+      let purposes = thread.purposes;
+      if (purpose !== 'other') purposes = purposes.filter(id => id !== 'other');
+      thread.purposes = [...new Set([...purposes, purpose])];
+      save();
+    }
+    function removePurpose(thread, purpose) {
+      thread.ignoredPurposes = [...new Set([...(thread.ignoredPurposes || []), purpose])];
+      thread.purposes = thread.purposes.filter(id => id !== purpose);
+      if (!thread.purposes.length) thread.purposes.push('other');
+      save();
+    }
     function ensure(person) {
-      const existing = get(person.key);
-      if (existing) return existing;
-      const thread = { ...person, records: [], meeting: null };
-      threads.push(thread);
+      let thread = get(person.key);
+      if (!thread) {
+        thread = { ...person, records: [], purposes: [], meeting: null };
+        threads.push(thread);
+      }
+      if (person.goal) {
+        thread.goal = person.goal;
+        const purpose = purposeFor(person.goal);
+        if (!thread.ignoredPurposes?.includes(purpose)) setPurpose(thread, purpose);
+      } else if (!thread.purposes.length) setPurpose(thread, 'other');
+      if (person.profile && !thread.profile) thread.profile = person.profile;
       save();
       return thread;
     }
-
-    function log(person, record) {
+    function post(thread, id, title, text, urgent = false) {
+      if (thread.sample || updates.some(update => update.id === id)) return;
+      const item = { id, key: thread.key, title, text, at: Date.now(), read: false };
+      updates.unshift(item);
+      save();
+      notify(item, urgent);
+    }
+    function log(person, record, quiet = false) {
       const thread = ensure(person);
-      if (thread.records.some(entry => entry.id === record.id)) return thread;
-      thread.records.push(record);
+      const existing = thread.records.find(entry => entry.id === record.id);
+      if (existing) {
+        if (record.kind && existing.kind !== record.kind) {
+          existing.kind = record.kind;
+          save();
+        }
+        return thread;
+      }
+      if (record.direction === 'sent') {
+        for (const entry of thread.records) if (entry.direction === 'received') entry.handled = true;
+      }
+      thread.records.push(acknowledged(record));
       save();
+      if (record.direction === 'received' && !quiet) {
+        const kind = record.kind || 'other';
+        const [title] = nextSteps[kind] || nextSteps.other;
+        post(thread, record.id, title, thread.name + ' replied. ' + (nextSteps[kind] || nextSteps.other)[1],
+          ['owner', 'meeting', 'materials', 'referral'].includes(kind));
+      }
       return thread;
     }
 
-    function meetingNotice(thread, type) {
+    function notifyMeeting(thread, type) {
       const meeting = thread.meeting;
-      return { id: meeting.id + '-' + type, key: thread.key, text: type === 'due'
-        ? 'Your meeting with ' + thread.name + ' is coming up at ' + dateLabel(meeting.at) + '.'
-        : 'Meeting with ' + thread.name + ' confirmed for ' + dateLabel(meeting.at) + '.' };
+      post(thread, meeting.id + '-' + type, type === 'due' ? 'Meeting soon' : 'Meeting confirmed',
+        type === 'due' ? 'Your meeting with ' + thread.name + ' is coming up at ' + dateLabel(meeting.at) + '.'
+          : 'Meeting with ' + thread.name + ' confirmed for ' + dateLabel(meeting.at) + '.', true);
     }
-
     function checkReminders() {
       clearTimeout(timer);
       const now = Date.now();
-      const outstanding = threads.filter(thread => thread.meeting?.at > now && !thread.meeting.reminded && !thread.sample);
       let nearest = Infinity;
-      for (const thread of outstanding) {
+      for (const thread of threads) {
+        if (!upcoming(thread) || thread.meeting.reminded || thread.sample || (latest(thread)?.kind === 'closed' && !latest(thread)?.reopened)) continue;
         const due = thread.meeting.at - reminderLead;
         if (due <= now) {
           thread.meeting.reminded = true;
           save();
-          notify(meetingNotice(thread, 'due'));
+          notifyMeeting(thread, 'due');
         } else nearest = Math.min(nearest, due);
       }
       if (Number.isFinite(nearest)) timer = setTimeout(checkReminders, Math.min(nearest - now, 2147483647));
     }
-
     function schedule(thread, at) {
       thread.meeting = { id: crypto.randomUUID(), at, reminded: at - Date.now() <= reminderLead };
+      const record = pending(thread);
+      if (record?.kind === 'meeting') record.handled = true;
       save();
-      if (!thread.sample) {
-        notify(meetingNotice(thread, 'confirmed'));
-        checkReminders();
-      }
-    }
-
-    function cancelMeeting(thread) {
-      thread.meeting = null;
-      save();
+      notifyMeeting(thread, 'confirmed');
       checkReminders();
     }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkReminders();
-    });
-    return { get, ensure, log, schedule, cancelMeeting, checkReminders, list: () => threads.slice().reverse() };
-  }
-
-  function latest(thread) {
-    return thread.records.at(-1);
-  }
-
-  function status(thread) {
-    if (thread.meeting?.at > Date.now()) return 'Meeting set';
-    const last = latest(thread);
-    if (!last) return 'No messages yet';
-    if (last.kind === 'meeting') return 'Confirm a time';
-    return last.direction === 'sent' ? 'Waiting for reply' : 'Reply recorded';
+    function markRead(id) {
+      for (const update of updates) if (!id || update.id === id) update.read = true;
+      save();
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+    return { get, ensure, log, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
+      list: () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0)),
+      updates: () => updates,
+      unread: () => updates.filter(update => !update.read).length
+    };
   }
 
   function suggestedDate(thread) {
@@ -118,52 +187,275 @@
     return date.toISOString().slice(0, 16);
   }
 
-  function mount(root, bench, key, select, classify) {
-    const body = el('div', '', 'people-body outreach-workbench');
-    const thread = bench.get(key);
-    if (!thread) {
-      const threads = bench.list();
-      body.append(el('p', threads.length
-        ? 'Open a contact to review your messages and upcoming meeting.'
-        : 'Open a person from Find people to start a conversation log.', 'people-quiet'));
-      const list = el('ul', '', 'workbench-list');
-      for (const person of threads) {
-        const entry = el('li');
-        const open = button('', () => select(person.key));
-        const identity = el('span');
-        identity.append(el('strong', person.name), el('small', [person.organization, person.sample ? 'Sample contact' : person.platform].filter(Boolean).join(' · ')));
-        open.append(identity, el('span', status(person), 'workbench-state'));
-        entry.append(open);
-        list.append(entry);
+  function setOpen(view, select, key) {
+    view.editor = false;
+    select(key);
+  }
+
+  function mountDirectory(root, body, bench, select) {
+    const view = bench.view;
+    const refresh = () => select(null);
+    const tabs = el('div', '', 'workbench-tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'Outreach panel');
+    const unread = bench.unread();
+    const attention = bench.list().filter(thread => status(thread) !== 'Closed' && (pending(thread) || (thread.draft && !thread.draft.approved)));
+    const tabsToShow = [
+      ['contacts', 'Contacts'],
+      ['attention', attention.length ? 'Needs you ('+attention.length+')' : 'Needs you'],
+      ['updates', unread ? 'Updates ('+unread+')' : 'Updates']
+    ];
+    for (const [id, label] of tabsToShow) {
+      const tab = button(label, () => { view.tab = id; refresh(); });
+      tab.dataset.workbenchTab = id;
+      tab.setAttribute('aria-pressed', String(view.tab === id));
+      tabs.append(tab);
+    }
+    body.append(tabs);
+
+    if (view.tab === 'updates') {
+      const header = el('div', '', 'workbench-section-header');
+      header.append(el('h3', 'Updates'));
+      if (unread) header.append(button('Mark all read', () => { bench.markRead(); refresh(); }));
+      body.append(header, el('p', 'From conversations recorded in this tab.', 'people-quiet'));
+      const updates = el('ul', '', 'workbench-list workbench-updates');
+      for (const update of bench.updates()) {
+        const row = el('li');
+        const open = button('', () => {
+          bench.markRead(update.id);
+          setOpen(view, select, update.key);
+        });
+        open.dataset.unread = String(!update.read);
+        const text = el('span');
+        text.append(el('strong', update.title), el('small', update.text), el('small', dateLabel(update.at)));
+        open.append(text);
+        row.append(open);
+        updates.append(row);
       }
-      body.append(list);
+      if (!updates.childElementCount) body.append(el('p', 'Replies and meeting reminders will appear here.', 'people-quiet'));
+      else body.append(updates);
       root.replaceChildren(body);
       return;
     }
 
-    body.append(button('All conversations', () => select(null)), el('h3', thread.name));
-    body.append(el('p', [thread.role, thread.organization, thread.sample ? 'Sample contact' : thread.platform].filter(Boolean).join(' · '), 'people-quiet'));
-    if (thread.meeting) {
-      const meeting = el('div', '', 'workbench-meeting');
-      meeting.append(el('strong', thread.meeting.at > Date.now() ? 'Meeting confirmed' : 'Past meeting'), el('p', dateLabel(thread.meeting.at)),
-        el('small', thread.sample ? 'Sample meeting' : 'Twin reminds you here 15 minutes before while this tab is open.'));
-      body.append(meeting);
+    if (view.tab === 'attention') {
+      const list = el('ul', '', 'workbench-list');
+      for (const thread of attention) {
+        const next = pending(thread);
+        const [title, detail] = next ? nextSteps[next.kind] || nextSteps.other : ['Review draft', 'Check the recipient and message before approving.'];
+        const row = el('li');
+        const open = button('', () => setOpen(view, select, thread.key));
+        const text = el('span');
+        text.append(el('strong', thread.name+' · '+title), el('small', detail));
+        open.append(text);
+        row.append(open);
+        list.append(row);
+      }
+      if (!attention.length) body.append(el('p', 'Replies and drafts that need your input appear here.', 'people-quiet'));
+      else body.append(list);
+      root.replaceChildren(body);
+      return;
     }
 
-    const timeline = el('ol', '', 'workbench-timeline');
-    timeline.setAttribute('aria-label', 'Conversation history with ' + thread.name);
-    for (const record of thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0))) {
-      const item = el('li');
-      item.dataset.direction = record.direction;
-      item.append(el('small', (record.direction === 'sent' ? 'You sent' : thread.name + ' replied') +
-        (record.at ? ' · ' + dateLabel(record.at) : ' · Previously recorded')),
-        el('p', record.text));
-      timeline.append(item);
+    const threads = bench.list();
+    const filters = el('div', '', 'workbench-filters');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter by purpose');
+    for (const [id, label] of [['all', 'All'], ...purposes]) {
+      const count = id === 'all' ? threads.length : threads.filter(thread => thread.purposes.includes(id)).length;
+      const control = button(label + (count ? ' ' + count : ''), () => { view.purpose = id; refresh(); });
+      control.dataset.purposeFilter = id;
+      control.setAttribute('aria-pressed', String(view.purpose === id));
+      filters.append(control);
     }
-    if (thread.records.length) body.append(timeline);
-    else body.append(el('p', 'Messages you record will appear here in order.', 'people-quiet'));
+    body.append(filters);
+    if (!threads.length) {
+      body.append(el('p', 'Open a match in Find people, then choose View conversation to start here.', 'people-quiet'));
+      root.replaceChildren(body);
+      return;
+    }
+    const search = el('input', '', 'workbench-search');
+    search.type = 'search';
+    search.placeholder = 'Find a contact';
+    search.setAttribute('aria-label', 'Find a contact');
+    search.value = view.query;
+    const list = el('ul', '', 'workbench-list');
+    const empty = el('p', 'No contacts match these filters.', 'people-quiet');
+    const drawList = () => {
+      list.replaceChildren();
+      const query = view.query.trim().toLowerCase();
+      for (const thread of threads) {
+        if (view.purpose !== 'all' && !thread.purposes.includes(view.purpose)) continue;
+        if (query && ![thread.name, thread.organization, thread.role].join(' ').toLowerCase().includes(query)) continue;
+        const row = el('li');
+        const open = button('', () => setOpen(view, select, thread.key));
+        const identity = el('span');
+        identity.append(el('strong', thread.name), el('small', [thread.organization, thread.platform].filter(Boolean).join(' · ')),
+          el('small', thread.purposes.map(purposeLabel).join(' · ')));
+        open.append(identity, el('span', status(thread), 'workbench-state'));
+        row.append(open);
+        list.append(row);
+      }
+      empty.hidden = Boolean(list.childElementCount);
+    };
+    search.oninput = () => { view.query = search.value; drawList(); };
+    body.append(search, list, empty);
+    drawList();
+    root.replaceChildren(body);
+  }
 
+  function safeProfile(thread) {
+    try {
+      const url = new URL(thread.profile);
+      if (url.protocol === 'https:' && /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$|^(?:www\.)?(?:x|twitter)\.com$/i.test(url.hostname)) return url.href;
+    } catch {}
+    return '';
+  }
+
+  function channelsFor(thread) {
+    const channels = [];
+    const profile = safeProfile(thread);
+    if (profile && thread.platform) channels.push([thread.platform, profile]);
+    if (thread.email) channels.push(['Email', thread.email]);
+    const order = ['LinkedIn', 'Email', 'X'];
+    return channels.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  }
+
+  function contactChannels(thread, bench, select) {
+    const details = el('details', '', 'workbench-plan');
+    details.append(el('summary', 'Contact channels'));
+    const profile = safeProfile(thread);
+    if (profile) details.append(el('p', thread.platform+' profile saved', 'people-quiet'));
     const form = el('form', '', 'workbench-record');
+    const address = el('input');
+    address.type = 'email';
+    address.value = thread.email || '';
+    address.setAttribute('aria-label', 'Contact email address');
+    address.placeholder = 'Add an email address';
+    const save = el('button', 'Save email', 'people-button');
+    save.type = 'submit';
+    form.append(address, save);
+    form.onsubmit = event => {
+      event.preventDefault();
+      thread.email = address.value.trim();
+      if (thread.draft?.channel === 'Email' && !thread.email) {
+        thread.draft.channel = channelsFor(thread)[0]?.[0] || thread.platform || 'Message';
+        thread.draft.approved = false;
+      }
+      bench.save();
+      select(thread.key);
+    };
+    details.append(form, el('p', 'Add an address you’ve verified. Messages open in your email app for you to send.', 'people-quiet'));
+    return details;
+  }
+
+  function draftText(thread, purpose) {
+    const first = thread.name.split(' ')[0];
+    const kind = pending(thread)?.kind;
+    const text = {
+      meeting: 'Could you confirm the date, time and time zone for our call?',
+      materials: 'Thanks for the request. I’ll follow up with the details we can share.',
+      referral: 'Thanks for offering to introduce us. Would you be comfortable making the introduction by email?'
+    }[kind] || ({
+      investors: 'I’d like to see if what we’re building fits your investment focus. Would you be open to a short conversation?',
+      projects: 'I’d like to learn more about your project and see if our work overlaps. Would you be open to a short conversation?',
+      partners: 'I think there may be a way for us to work together. Would you be open to comparing what we’re building?',
+      users: 'Would you be open to trying an early version of my product and telling me what works for you?',
+      other: 'Would you be open to a short conversation about your work?'
+    }[purpose]);
+    return 'Hi '+first+', '+text;
+  }
+
+  function startDraft(thread, bench, select) {
+    const purpose = thread.purposes.at(-1);
+    thread.draft ||= { text: draftText(thread, purpose), purpose, channel: channelsFor(thread)[0]?.[0] || thread.platform || 'Message', approved: false };
+    bench.view.editor = true;
+    bench.save();
+    select(thread.key);
+  }
+
+  function draftEditor(thread, bench, select) {
+    const section = el('section', '', 'workbench-draft');
+    const draft = thread.draft;
+    const available = channelsFor(thread);
+    const channel = draft.channel || available[0]?.[0] || thread.platform || 'Message';
+    const destination = available.find(([id]) => id === channel)?.[1];
+    section.append(el('h4', draft.approved ? 'Approved draft' : 'Draft a message'));
+    section.append(el('p', 'To '+thread.name+' · '+channel+' · '+purposeLabel(draft.purpose), 'people-quiet'));
+    if (channel === 'Email' && destination) section.append(el('small', destination, 'people-quiet'));
+    const input = el('textarea');
+    input.rows = 4;
+    input.maxLength = 4000;
+    input.setAttribute('aria-label', 'Outreach draft');
+    input.value = draft.text;
+    input.readOnly = draft.approved;
+    section.append(input);
+    const actions = el('div', '', 'people-actions');
+    if (draft.approved) {
+      const status = el('p', '', 'people-quiet');
+      status.setAttribute('role', 'status');
+      actions.append(button('Copy draft', async () => {
+        try { await navigator.clipboard.writeText(draft.text); status.textContent = 'Draft copied.'; }
+        catch { input.select(); status.textContent = 'Copy the selected text.'; }
+      }), button('Edit draft', () => { draft.approved = false; bench.save(); select(thread.key); }));
+      const url = channel === 'Email' && destination
+        ? 'mailto:'+encodeURIComponent(destination).replace('%40','@')+'?'+new URLSearchParams({body: draft.text}).toString().replace(/\+/g,'%20')
+        : destination;
+      if (url) {
+        const link = el('a', 'Open '+channel, 'people-button');
+        link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        actions.append(link);
+      }
+      actions.append(button('Record as sent', () => {
+        const text = draft.text;
+        thread.draft = null;
+        bench.view.editor = false;
+        bench.log(thread, { id: crypto.randomUUID(), direction: 'sent', text, channel, at: Date.now() });
+        select(thread.key);
+      }, true));
+      section.append(actions, status);
+      section.append(el('small', 'Send it on '+channel+' before recording it here.', 'people-quiet'));
+    } else {
+      const approve = button('Approve draft', () => {
+        if (!draft.text.trim()) return;
+        draft.text = draft.text.trim(); draft.approved = true;
+        bench.save(); select(thread.key);
+      }, true);
+      approve.disabled = !draft.text.trim();
+      input.oninput = () => { draft.text = input.value; approve.disabled = !draft.text.trim(); bench.save(); };
+      if (available.length > 1) {
+        const choice = el('select');
+        choice.setAttribute('aria-label', 'Outreach channel');
+        for (const [id] of available) choice.append(new Option(id));
+        choice.value = channel;
+        choice.onchange = () => { draft.channel = choice.value; bench.save(); select(thread.key); };
+        actions.append(choice);
+      }
+      if (thread.purposes.length > 1) {
+        const purpose = el('select');
+        purpose.setAttribute('aria-label', 'Draft purpose');
+        for (const id of thread.purposes) purpose.append(new Option(purposeLabel(id), id));
+        purpose.value = draft.purpose;
+        actions.append(purpose, button('Use purpose template', () => {
+          draft.purpose = purpose.value;
+          draft.text = draftText(thread, draft.purpose);
+          bench.save();
+          select(thread.key);
+        }));
+      }
+      actions.append(approve, button('Keep as draft', () => { bench.view.editor = false; select(thread.key); }));
+      section.append(actions);
+    }
+    return section;
+  }
+
+  function recordForm(thread, bench, select, classify) {
+    const form = el('form', '', 'workbench-record');
+    const channels = channelsFor(thread);
+    const channel = el('select');
+    channel.setAttribute('aria-label', 'Message channel');
+    for (const [id] of channels) channel.append(new Option(id));
+    channel.hidden = channels.length < 2;
     const direction = el('select');
     direction.setAttribute('aria-label', 'Message direction');
     direction.append(new Option('Received reply', 'received'), new Option('Message I sent', 'sent'));
@@ -175,43 +467,43 @@
     note.placeholder = 'Paste the message here…';
     const add = el('button', 'Record message', 'people-button primary');
     add.type = 'submit';
-    form.append(direction, note, add);
-    form.addEventListener('submit', event => {
+    form.append(direction, channel, note, add);
+    form.onsubmit = event => {
       event.preventDefault();
       const text = note.value.trim();
       if (!text) return;
       const received = direction.value === 'received';
-      bench.log(thread, {
-        id: crypto.randomUUID(), text, direction: direction.value, at: Date.now(),
-        kind: received ? classify(text).kind : undefined
-      });
+      bench.log(thread, { id: crypto.randomUUID(), text, direction: direction.value, at: Date.now(),
+        channel: channel.value || thread.platform, kind: received ? classify(text).kind : undefined });
+      bench.view.record = thread.key;
       select(thread.key);
-    });
-    body.append(form);
+    };
+    return form;
+  }
 
+  function meetingForm(thread, bench, select) {
     const plan = el('details', '', 'workbench-plan');
-    plan.open = !thread.meeting && status(thread) === 'Confirm a time';
+    plan.open = !thread.meeting && pending(thread)?.kind === 'meeting';
     plan.append(el('summary', thread.meeting ? 'Change meeting time' : 'Confirm a meeting time'));
-    const meetingForm = el('form', '', 'workbench-record');
+    const form = el('form', '', 'workbench-record');
     const time = el('input');
     time.type = 'datetime-local';
     time.required = true;
     time.setAttribute('aria-label', 'Meeting date and time');
     time.value = suggestedDate(thread);
+    time.id = 'workbenchMeetingTime';
+    const zoneLabel = el('label', 'Your local time · ' + zone);
+    zoneLabel.htmlFor = time.id;
     const confirm = el('button', 'Confirm meeting', 'people-button primary');
     confirm.type = 'submit';
     const error = el('p', '', 'people-quiet');
     error.setAttribute('role', 'status');
-    const zoneLabel = el('label', 'Your local time · ' + zone);
-    zoneLabel.htmlFor = 'workbenchMeetingTime';
-    time.id = 'workbenchMeetingTime';
-    meetingForm.append(zoneLabel, time, confirm);
-    if (thread.meeting) meetingForm.append(button('Remove meeting reminder', () => {
-      bench.cancelMeeting(thread);
-      select(thread.key);
+    form.append(zoneLabel, time, confirm);
+    if (thread.meeting) form.append(button('Remove meeting reminder', () => {
+      thread.meeting = null; bench.save(); bench.checkReminders(); select(thread.key);
     }));
-    meetingForm.append(error);
-    meetingForm.addEventListener('submit', event => {
+    form.append(error);
+    form.onsubmit = event => {
       event.preventDefault();
       const at = new Date(time.value).getTime();
       if (!Number.isFinite(at) || at <= Date.now()) {
@@ -220,11 +512,97 @@
       }
       bench.schedule(thread, at);
       select(thread.key);
-    });
-    plan.append(meetingForm);
-    body.append(plan);
-    root.replaceChildren(body);
+    };
+    plan.append(form);
+    return plan;
   }
 
-  window.peopleWorkbench = Object.freeze({ create, mount });
+  function mount(root, bench, key, select, classify) {
+    const body = el('div', '', 'people-body outreach-workbench');
+    const thread = bench.get(key);
+    if (!thread) { mountDirectory(root, body, bench, select); return; }
+
+    body.append(button('All conversations', () => setOpen(bench.view, select, null)));
+    const identity = el('div', '', 'workbench-contact-header');
+    identity.append(el('h3', thread.name), el('span', status(thread), 'workbench-state'));
+    body.append(identity, el('p', [thread.role, thread.organization, thread.sample ? 'Sample contact' : thread.platform].filter(Boolean).join(' · '), 'people-quiet'));
+    const tags = el('div', '', 'people-search-conditions');
+    for (const id of thread.purposes) {
+      if (id === 'other') { tags.append(el('span', purposeLabel(id))); continue; }
+      const chip = button(purposeLabel(id)+' ×', () => {
+        bench.removePurpose(thread, id);
+        select(thread.key);
+      });
+      chip.classList.add('workbench-purpose-tag');
+      chip.setAttribute('aria-label', 'Remove '+purposeLabel(id)+' purpose');
+      tags.append(chip);
+    }
+    const addPurpose = el('select');
+    addPurpose.setAttribute('aria-label', 'Add a purpose');
+    addPurpose.append(new Option('Add purpose', ''));
+    for (const [id, label] of purposes) if (!thread.purposes.includes(id)) addPurpose.append(new Option(label, id));
+    addPurpose.onchange = () => {
+      if (addPurpose.value) { bench.setPurpose(thread, addPurpose.value); select(thread.key); }
+    };
+    tags.append(addPurpose);
+    body.append(tags);
+
+    const plan = meetingForm(thread, bench, select);
+    if (thread.meeting) {
+      const meeting = el('div', '', 'workbench-meeting');
+      meeting.append(el('strong', upcoming(thread) ? 'Meeting confirmed' : 'Past meeting'), el('p', dateLabel(thread.meeting.at)),
+        el('small', thread.sample ? 'Sample meeting' : 'Twin reminds you here 15 minutes before while this tab is open.'));
+      body.append(meeting);
+    }
+    const reply = pending(thread);
+    if (reply) {
+      const [title, detail, action] = nextSteps[reply.kind] || nextSteps.other;
+      const next = el('section', '', 'workbench-next');
+      next.append(el('h4', title), el('p', detail, 'people-quiet'));
+      const actions = el('div', '', 'people-actions');
+      if (action) actions.append(button(action, () => {
+        if (reply.kind === 'meeting') {
+          plan.open = true; plan.querySelector('input').focus();
+        } else startDraft(thread, bench, select);
+      }, true));
+      actions.append(button(reply.kind === 'closed' ? 'Reopen conversation' : 'Mark handled', () => {
+        reply.handled = true;
+        if (reply.kind === 'closed') reply.reopened = true;
+        bench.save(); select(thread.key);
+      }));
+      next.append(actions);
+      body.append(next);
+    }
+    if (reply?.kind === 'meeting') body.append(plan);
+    if (bench.view.editor && thread.draft) body.append(draftEditor(thread, bench, select));
+
+    const timeline = el('ol', '', 'workbench-timeline');
+    timeline.setAttribute('aria-label', 'Conversation history with ' + thread.name);
+    for (const record of thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0))) {
+      const item = el('li');
+      item.dataset.direction = record.direction;
+      item.append(el('small', (record.direction === 'sent' ? 'You sent' : thread.name + ' replied') +
+        (record.channel ? ' · ' + record.channel : '') +
+        (record.at ? ' · ' + dateLabel(record.at) : ' · Previously recorded')), el('p', record.text));
+      timeline.append(item);
+    }
+    body.append(el('h4', 'Conversation', 'workbench-section-title'));
+    if (thread.records.length) body.append(timeline);
+    else body.append(el('p', 'Messages you record will appear here.', 'people-quiet'));
+
+    if (!bench.view.editor && (!latest(thread)?.kind || latest(thread)?.kind !== 'closed' || latest(thread)?.reopened)) {
+      body.append(button(thread.draft ? 'Continue draft' : 'Draft next message', () => startDraft(thread, bench, select)));
+    }
+    const record = el('details', '', 'workbench-plan');
+    record.append(el('summary', 'Record a message'), recordForm(thread, bench, select, classify));
+    record.open = bench.view.record === key;
+    record.ontoggle = () => { if (record.isConnected) bench.view.record = record.open ? key : null; };
+    body.append(record);
+    if (!body.contains(plan)) body.append(plan);
+    if (!thread.sample) body.append(contactChannels(thread, bench, select));
+    root.replaceChildren(body);
+    if (bench.view.editor) body.querySelector('.workbench-draft textarea')?.focus({preventScroll:true});
+  }
+
+  window.peopleWorkbench = Object.freeze({ create, mount, purposeFor, purposeLabel });
 })();

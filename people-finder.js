@@ -334,7 +334,8 @@
     const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
     const options = window.peopleOutreach.allCandidates(session);
     const conditions = el('div', '', 'people-search-conditions');
-    for (const label of [criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
+    const purpose = window.peopleWorkbench.purposeFor(search.goal);
+    for (const label of [window.peopleWorkbench.purposeLabel(purpose), criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
     const refine = el('details', '', 'people-search-refine');
     refine.open = Boolean(search.refineOpen);
     refine.append(el('summary', 'Refine search'));
@@ -456,7 +457,7 @@
       }, 'primary people-draft-trigger');
       actions.append(draft, action('View conversation', () => {
         const key = person.url ? person.platform.toLowerCase() + ':' + person.url.replace(/\/$/, '') : 'sample:' + person.name;
-        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, sample: !person.url });
+        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, profile: person.url, goal: flow.purpose, sample: !person.url });
         openConversation(thread.key);
       }));
       if (person.url) {

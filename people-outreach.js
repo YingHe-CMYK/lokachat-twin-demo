@@ -69,16 +69,16 @@
   const personFor = attempt => contacts[attempt.contactId] || contacts.coinbase;
   function workbenchPerson(attempt) {
     const person = personFor(attempt);
-    return { key: 'linkedin:' + person.profile.replace(/\/$/, ''), name: person.name, role: person.role, organization: person.organization, platform: 'LinkedIn' };
+    return { key: 'linkedin:' + person.profile.replace(/\/$/, ''), name: person.name, role: person.role, organization: person.organization, profile: person.profile, platform: 'LinkedIn', goal: attempt.goal };
   }
-  function recordTimeline(workbench, attempt) {
+  function recordTimeline(workbench, attempt, quiet = false) {
     const person = workbenchPerson(attempt);
     const prefix = attempt.searchId || attempt.contactId + '-' + attempt.startedAt;
     if (attempt.sent) workbench.log(person, { id: prefix + '-sent', direction: 'sent',
-      text: attempt.draft, at: attempt.sentAt });
+      text: attempt.draft, channel: 'LinkedIn', at: attempt.sentAt });
     const reply = attempt.reply;
-    if (reply?.confirmed && !reply.sample) workbench.log(person, { id: reply.id || prefix + '-reply',
-      direction: 'received', text: reply.text, at: reply.at, kind: reply.kind });
+    if (reply && !reply.sample) workbench.log(person, { id: reply.id || prefix + '-reply',
+      direction: 'received', text: reply.text, channel: 'LinkedIn', at: reply.at, kind: reply.kind }, quiet);
   }
   const outcomes = {
     referral: { label: 'Offered an introduction', handoff: 'Decide whether to take the introduction and what to tell the new contact.' },
@@ -538,7 +538,7 @@
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
     assessReply,
-    importTimeline: (session, workbench) => session.attempts.forEach(attempt => recordTimeline(workbench, attempt)),
+    importTimeline: (session, workbench) => session.attempts.forEach(attempt => recordTimeline(workbench, attempt, true)),
     findContacts: matchRequest,
     candidates,
     criteriaFor,
