@@ -18,6 +18,8 @@ My Twin opens by default. Search examples beneath the composer fill an editable 
 
 In the composer’s **+** menu, open **Cash Flow Exchange** to compare the public project catalog with the notes and corrections you’ve shared with your Twin. Add current priorities to refine the shortlist. Open a project for matched evidence, diligence questions, and public sources. Matching runs in the browser. The public catalog request carries no Twin data. When the Exchange cannot be reached, the workspace uses a dated snapshot of public listings.
 
+Submitting a people or company search opens editable **Search criteria** in the conversation. Confirm the criteria to run the search. Required conditions need supporting evidence, and preferences can improve ranking. Open a match to review its evidence. People search uses the available public records or an explicitly labeled sample network. Company search checks the public Exchange catalog.
+
 Opening **Find people** adds a People directory to the Twin sidebar and mobile menu. Save profiles from search results, then open **Contacts**, **Email**, **LinkedIn**, **WhatsApp**, or **Instagram** to view the details and correspondence recorded in this tab. Open a contact’s **Contact channels** to edit their email address, WhatsApp number, or Instagram username. The directory uses saved details and recorded messages.
 
 Use **Talk by voice** below the Twin to dictate a turn and hear its answer. This uses the browser’s speech recognition and readout. First use can require microphone permission and a speech language pack.

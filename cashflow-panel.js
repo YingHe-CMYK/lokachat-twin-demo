@@ -112,6 +112,19 @@
       fit.append(evidence);
     }
     body.append(fit);
+    if (report.criteriaChecks?.length) {
+      const section = element('section', '', 'cashflow-report-section');
+      const checks = element('ul', '', 'cashflow-checks');
+      for (const check of report.criteriaChecks) {
+        const line = element('li');
+        const status = check.state === 'supported' ? 'Supported' : 'Unverified';
+        line.append(element('strong', status + ' · '), document.createTextNode(check.text));
+        if (check.evidence) line.append(element('p', check.evidence, 'cashflow-caption'));
+        checks.append(line);
+      }
+      section.append(element('h4', 'Search criteria review'), checks);
+      body.append(section);
+    }
     if (report.overview) body.append(reportSection('Project overview', report.overview));
     if (report.businessModel) body.append(reportSection('Revenue model', report.businessModel));
     if (report.checks.length) {
@@ -166,6 +179,8 @@
       body.append(title, element('p', catalogName(origin), 'cashflow-caption'));
       if (hasMatches) {
         body.append(element('p', 'Open a project to see how it fits and what to verify.', 'cashflow-caption'));
+      } else if (actions.onEditCriteria) {
+        body.append(element('p', 'The available catalog doesn’t give us enough evidence for a project that fits these conditions.', 'cashflow-empty-copy'));
       } else {
         const note = results?.status === 'unmatched'
           ? 'This catalog has no clear match for your priorities. Update your brief or browse the projects below.'
@@ -177,10 +192,14 @@
         const { list, focusTargets } = projectList(shown, actions.onProject, hasMatches);
         body.append(list);
         previousProject = focusTargets.get(restoreFocusKey);
-      } else if (!hasMatches) {
+      } else if (!hasMatches && !actions.onEditCriteria) {
         body.append(element('p', 'No projects to show for these preferences.', 'cashflow-caption'));
       }
-      if (hasMatches) body.append(briefForm(profile, actions.onBrief, true));
+      if (actions.onEditCriteria) {
+        const edit = element('div', '', 'cashflow-refine');
+        edit.append(button('Edit criteria', actions.onEditCriteria));
+        body.append(edit);
+      } else if (hasMatches) body.append(briefForm(profile, actions.onBrief, true));
       if (origin === 'snapshot') {
         const note = snapshotDate ? 'Directory captured ' + snapshotDate + '.' : 'Project details reflect a saved copy of the public directory.';
         body.append(element('p', note, 'cashflow-caption cashflow-origin-note'));

@@ -160,6 +160,17 @@
   overflow-wrap: anywhere;
 }
 
+.people-extra-starters > summary {
+  width: fit-content;
+  min-height: 35px;
+  padding-block: 6px;
+  color: var(--finder-muted);
+  cursor: pointer;
+  font-size: .8125rem;
+}
+
+.work.chat-start .chat:has(.people-extra-starters[open]) { overflow-y: auto; }
+
 @media (max-width: 600px) {
   .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
     --chat-orb: clamp(86px, 14dvh, 98px);

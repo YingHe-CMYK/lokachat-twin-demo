@@ -1524,6 +1524,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
 <link rel="stylesheet" href="people-directory.css">
+<link rel="stylesheet" href="people-plan.css">
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
@@ -1636,11 +1637,16 @@ body:has(.landing:not([hidden]))::before{background:none}
  </div>
 </div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="composerMic" type="button" aria-label="Dictate a draft" title="Dictate a draft" aria-describedby="twinVoiceStatus" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg></button><button id="sendMessage" type="submit" aria-label="Send" title="Send"><span class="composer-send-arrow" aria-hidden="true">↑</span><span class="composer-send-find" hidden>Find</span></button></form>
 <div class="people-starters" id="peopleStarters" role="group" aria-label="Search examples" hidden>
+ <button type="button" data-people-starter="clients" aria-labelledby="example-clients" aria-describedby="prompt-clients" aria-pressed="false"><span id="example-clients" class="starter-label">Find clients</span><span id="prompt-clients" class="starter-prompt">Find US small business owners who need a website redesign, with public LinkedIn or email contact.</span></button>
+ <button type="button" data-people-starter="companies" aria-labelledby="example-companies" aria-describedby="prompt-companies" aria-pressed="false"><span id="example-companies" class="starter-label">Find companies</span><span id="prompt-companies" class="starter-prompt">Find companies building GPU software, preferably supporting model training.</span></button>
+ <button type="button" data-people-starter="influencers" aria-labelledby="example-influencers" aria-describedby="prompt-influencers" aria-pressed="false"><span id="example-influencers" class="starter-label">Find influencers</span><span id="prompt-influencers" class="starter-prompt">Find TikTok makeup creators with at least 50,000 followers who are open to brand partnerships.</span></button>
+ <button type="button" data-people-starter="candidates" aria-labelledby="example-candidates" aria-describedby="prompt-candidates" aria-pressed="false"><span id="example-candidates" class="starter-label">Find candidates</span><span id="prompt-candidates" class="starter-prompt">Find AI researchers who published on LLM reasoning at NeurIPS or ICML in the past year.</span></button>
+ <details class="people-extra-starters"><summary>More searches</summary>
  <button type="button" data-people-starter="investors" aria-labelledby="example-investors" aria-describedby="prompt-investors" aria-pressed="false"><span id="example-investors" class="starter-label">Find investors</span><span id="prompt-investors" class="starter-prompt">Find investors who back B2B AI and understand subscription revenue.</span></button>
- <button type="button" data-people-starter="companies" aria-labelledby="example-companies" aria-describedby="prompt-companies" aria-pressed="false"><span id="example-companies" class="starter-label">Find companies</span><span id="prompt-companies" class="starter-prompt">Find AI infrastructure companies that provide cloud GPU capacity for model training.</span></button>
  <button type="button" data-people-starter="projects" aria-labelledby="example-projects" aria-describedby="prompt-projects" aria-pressed="false"><span id="example-projects" class="starter-label">Find project teams</span><span id="prompt-projects" class="starter-prompt">Find a project team building voice AI tools that I could work with.</span></button>
  <button type="button" data-people-starter="partners" aria-labelledby="example-partners" aria-describedby="prompt-partners" aria-pressed="false"><span id="example-partners" class="starter-label">Find partners</span><span id="prompt-partners" class="starter-prompt">Find a technical partner with ML infrastructure experience for an AI product.</span></button>
  <button type="button" data-people-starter="users" aria-labelledby="example-users" aria-describedby="prompt-users" aria-pressed="false"><span id="example-users" class="starter-label">Find users</span><span id="prompt-users" class="starter-prompt">Find users willing to try an AI tool and share feedback about their workflow.</span></button>
+ </details>
 </div></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
 <section id="peopleWorkspace" class="people-finder people-workspace" aria-labelledby="peopleWorkspaceTitle" hidden>
  <div id="peopleWorkspaceResize" role="separator" aria-orientation="vertical" aria-label="Resize search results" aria-controls="peopleWorkspace" tabindex="0"></div>
@@ -1659,6 +1665,8 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
 <script src="people-outreach.js"></script>
+<script src="people-criteria.js"></script>
+<script src="people-plan.js"></script>
 <script src="people-finder.js"></script>
 <script src="people-workbench.js"></script>
 <script src="cashflow-catalog.js"></script>
@@ -2514,10 +2522,29 @@ function showCashflowWorkspace(){
  mountCashflow();
  $("peopleWorkspaceTitle").focus({preventScroll:true});
 }
+function openCompanySearchPlan(request){
+ $("chatNav").click();
+ const message={who:"Twin",thread:"owner",companySearchPlan:{request,criteria:window.TwinPeopleCriteria.create(request,{entity:"company"})}};
+ state.messages.push({who:"You",thread:"owner",text:request,cashflowQuery:true},message);
+ render();
+ focusCompanySearchPlan(message);
+}
+function focusCompanySearchPlan(message){
+ const index=state.messages.indexOf(message);
+ const plan=$("chat-message-"+index)?.querySelector(".people-plan-card");
+ const editor=plan?.querySelector("textarea")||plan?.querySelector("button");
+ editor?.focus({preventScroll:true});
+ editor?.scrollIntoView({block:"nearest"});
+}
+function editCompanySearchPlan(message){
+ $("chatNav").click();
+ focusCompanySearchPlan(message);
+}
 function mountCashflow(options={}){
  const flow=state.cashflow;
  const content=$("cashflowWorkspaceContent");
  window.TwinCashflowPanel.mount(content,{...flow,...options},{
+  onEditCriteria:flow.planMessage?()=>editCompanySearchPlan(flow.planMessage):null,
   onBrief:value=>{
    flow.brief=value.trim().slice(0,600);
    updateCashflowMatches();
@@ -2528,6 +2555,11 @@ function mountCashflow(options={}){
    if(!result)return;
    flow.reportKey=key;
    flow.report=window.TwinCashflowMatching.buildReport(result,flow.profile);
+   if(result.criteriaChecks){
+    const required=result.criteriaChecks.filter(check=>check.required).length;
+    flow.report.fit=required?"The Exchange catalog supports the required conditions below.":"This project is relevant to one or more of your preferences.";
+    flow.report.criteriaChecks=result.criteriaChecks;
+   }
    mountCashflow({focus:true});
    content.scrollTop=0;
   },
@@ -2539,28 +2571,48 @@ function mountCashflow(options={}){
   onRetry:()=>runCashflowExchange()
  });
 }
+function reviewedCompanyMatches(catalog,profile,criteria){
+ const assessed=catalog.map(project=>({project,assessment:window.TwinPeopleCriteria.evaluate(criteria,{
+  name:project.name,role:project.category,category:project.category,evidence:project.summary,tags:project.tags,kind:"company"
+ })})).filter(row=>row.assessment.matches&&row.assessment.checks.some(check=>check.state==="supported"));
+ const ranked=window.TwinCashflowMatching.rank(assessed.map(row=>row.project),profile);
+ const personalized=new Map(ranked.results.map(result=>[result.project.key,result]));
+ const hits=assessed.map(({project,assessment})=>{
+  const result=personalized.get(project.key);
+  const supported=assessment.checks.filter(check=>check.state==="supported");
+  return {project,matched:true,matches:result?.matches||[],criteriaChecks:assessment.checks,
+   score:assessment.score,personalScore:result?.score||0,
+   reason:"Supported by catalog · "+supported[0].text};
+ }).sort((a,b)=>b.score-a.score||b.personalScore-a.personalScore);
+ return {status:hits.length?"matched":"unmatched",results:hits.slice(0,6)};
+}
 function updateCashflowMatches(){
  const flow=state.cashflow;
- flow.profile=cashflowProfile(flow.brief);
- flow.results=window.TwinCashflowMatching.rank(flow.catalog,flow.profile);
+ const criteria=flow.confirmedCriteria;
+ flow.profile=cashflowProfile(criteria?criteria.map(condition=>condition.text).join(". "):flow.brief);
+ flow.results=criteria?reviewedCompanyMatches(flow.catalog,flow.profile,criteria):window.TwinCashflowMatching.rank(flow.catalog,flow.profile);
  flow.report=null;flow.reportKey=null;
  const found=flow.results.results.filter(result=>result.matched).length;
- flow.message.text=found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
+ flow.message.text=criteria?(found?`I found ${found} ${found===1?"project":"projects"} that fit the checked criteria.`
+  :"The Exchange catalog doesn’t give me enough evidence for a match on these criteria.")
+  :found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
   :flow.results.status==="insufficient"?"Tell me what you’re looking for and I’ll narrow down the Exchange catalog."
   :"I checked the Exchange catalog. I don’t have a strong match for this brief yet.";
  render();
 }
-async function runCashflowExchange(brief){
+async function runCashflowExchange(planMessage,criteria,fresh=false){
  if(state.view!=="owner"||state.step!==3)return;
  const flow=state.cashflow||={brief:"",profile:cashflowProfile(""),status:"idle",message:{
   who:"Twin",thread:"owner",cashflowRun:true,text:""
  }};
- flow.message.text="I’m looking for projects that fit what you’ve shared.";
- if(brief){
-  flow.brief=brief.slice(0,600);
+ if(fresh){flow.planMessage=null;flow.confirmedCriteria=null;flow.brief="";}
+ flow.message.text="I’m checking the Exchange catalog.";
+ if(planMessage){
+  flow.planMessage=planMessage;
+  flow.confirmedCriteria=criteria;
+  flow.brief=planMessage.companySearchPlan.request;
   const previous=state.messages.indexOf(flow.message);
   if(previous>=0)state.messages.splice(previous,1);
-  state.messages.push({who:"You",thread:"owner",text:brief,cashflowQuery:true});
  }
  if(!state.messages.includes(flow.message))state.messages.push(flow.message);
  const alreadyLoading=flow.status==="loading";
@@ -3465,6 +3517,16 @@ function render(){const visitor=state.view==="visitor";
     openConversation:openCandidateConversation,saveContact:saveCandidateContact,
     isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
    }));
+   stream.append(el);
+  }
+  continue;
+ }
+ if(m.companySearchPlan){
+  if(!visitor){
+   window.TwinPeoplePlan.mount(el,{entity:"company",criteria:m.companySearchPlan.criteria,
+    onChange:criteria=>{m.companySearchPlan.criteria=criteria;},
+    onSearch:criteria=>runCashflowExchange(m,criteria)
+   });
    stream.append(el);
   }
   continue;
@@ -5839,7 +5901,7 @@ $("chatForm").onsubmit=e=>{
  }
  if(!visitor&&state.pending&&state.correction===null&&!state.teaching){state.pending=false;add("Owner · Taking over",v,state.pendingThread);return;}
  if(search){
-  if(search==="companies")runCashflowExchange(v);
+  if(search==="companies")openCompanySearchPlan(v);
   else openPeopleFinder(v);
   return;
  }
@@ -6212,7 +6274,7 @@ $("composerPeople").onclick=()=>{
 };
 $("composerCashflow").onclick=()=>{
  $("composerAttachments").hidePopover();
- runCashflowExchange();
+ runCashflowExchange(null,null,true);
 };
 $("homeStart").onclick=()=>{state.startWithSource=false;enterSignIn();};
 $("homeLearn").onclick=()=>{

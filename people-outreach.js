@@ -205,6 +205,18 @@
     return Boolean(session.search);
   }
 
+  function beginCriteriaSearch(session, goal, criteria) {
+    const ids = Object.keys(contacts).filter(id => {
+      const review = window.TwinPeopleCriteria.evaluate(criteria, contacts[id]);
+      return review.matches && review.checks.some(check => check.state === 'supported');
+    });
+    session.search = ids.length
+      ? { goal, ids, criteria, filters: { role: '', company: '', exactCase: false } }
+      : null;
+    remember(session);
+    return Boolean(session.search);
+  }
+
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
     assessReply,
@@ -216,6 +228,7 @@
     allCandidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
     create: restore,
     remember,
-    beginSearch
+    beginSearch,
+    beginCriteriaSearch
   });
 })();
