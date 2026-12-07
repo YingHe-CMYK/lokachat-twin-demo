@@ -2363,7 +2363,7 @@ function syncPeopleWorkspace(){
  toggle.title=toggleLabel;
  toggle.setAttribute("aria-expanded",String(shown));
  if(shown)applyPeopleWorkspaceWidth();
- $("peopleWorkspaceTitle").textContent=outreach?"Outreach workbench":details?.outreach.active?"Outreach":details?.resultPerson!=null?"Contact":"Search results";
+ $("peopleWorkspaceTitle").textContent=outreach?(state.workbenchContact?"Conversation":"Outreach workbench"):"Search results";
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
   trigger.setAttribute("aria-expanded",String(shown&&!outreach));
  }
@@ -2394,7 +2394,12 @@ function openPeopleFinder(request=""){
  render();
  openChatMessage(message);
 }
-function openWorkbench(key=null){
+function openCandidateConversation(person){
+ const thread=state.peopleWorkbench.ensure(person);
+ state.peopleWorkbench.view.fromResults=thread.key;
+ openWorkbench(thread.key,true);
+}
+function openWorkbench(key=null,review=false){
  state.peoplePanelMode="outreach";
  state.outreachOpen=true;
  if(work.classList.contains("overview-open"))showTwinSphere(false);
@@ -2404,8 +2409,11 @@ function openWorkbench(key=null){
  const sameContact=state.workbenchContact===key;
  state.workbenchContact=key;
  if(!sameContact){content.scrollTop=0;state.peopleWorkbench.view.editor=false;}
- window.peopleWorkbench.mount(content,state.peopleWorkbench,key,openWorkbench,window.peopleOutreach.assessReply);
- $("peopleWorkspaceTitle").focus({preventScroll:true});
+ const thread=state.peopleWorkbench.get(key);
+ if(review&&thread&&(thread.draft||!thread.records.length))window.peopleWorkbench.prepareDraft(state.peopleWorkbench,key);
+ syncPeopleWorkspace();
+ window.peopleWorkbench.mount(content,state.peopleWorkbench,key,openWorkbench,window.peopleOutreach.assessReply,()=>openPeopleFinder());
+ if(!state.peopleWorkbench.view.editor)$("peopleWorkspaceTitle").focus({preventScroll:true});
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
@@ -2413,7 +2421,7 @@ function receiveOutreachUpdate(notice,urgent){
   window.peopleWorkbench.mount($("peopleWorkbenchContent"),state.peopleWorkbench,null,openWorkbench,window.peopleOutreach.assessReply);
  }
  if(!urgent)return;
- if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.title)){
+ if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.kind||notice.title)){
   const message={who:"Twin",thread:"owner",text:notice.text,meetingNotice:notice};
   state.messages.push(message);
   render();
@@ -3248,7 +3256,7 @@ function render(){const visitor=state.view==="visitor";
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
  for(const [i,m] of state.messages.entries()){if(visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.peopleSearch){
   if(!visitor){
-   el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,workbench:state.peopleWorkbench,openConversation:openWorkbench}));
+   el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,openConversation:openCandidateConversation}));
    stream.append(el);
   }
   continue;

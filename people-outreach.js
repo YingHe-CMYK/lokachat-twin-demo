@@ -66,35 +66,35 @@
       previousDraft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
     }
   };
-  const personFor = attempt => contacts[attempt.contactId] || contacts.coinbase;
-  function workbenchPerson(attempt) {
-    const person = personFor(attempt);
-    return { key: 'linkedin:' + person.profile.replace(/\/$/, ''), name: person.name, role: person.role, organization: person.organization, profile: person.profile, platform: 'LinkedIn', goal: attempt.goal };
+  function conversationPerson(contact, goal) {
+    const draftSeed = contact.id === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
+      ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
+      : contact.draft;
+    return {
+      key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
+      organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
+      evidence: contact.evidence, links: [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]]
+    };
   }
-  function recordTimeline(workbench, attempt, quiet = false) {
-    const person = workbenchPerson(attempt);
-    const prefix = attempt.searchId || attempt.contactId + '-' + attempt.startedAt;
-    if (attempt.sent) workbench.log(person, { id: prefix + '-sent', direction: 'sent',
-      text: attempt.draft, channel: 'LinkedIn', at: attempt.sentAt });
-    const reply = attempt.reply;
-    if (reply && !reply.sample) workbench.log(person, { id: reply.id || prefix + '-reply',
-      direction: 'received', text: reply.text, channel: 'LinkedIn', at: reply.at, kind: reply.kind }, quiet);
+
+  function importTimeline(session, workbench) {
+    for (const attempt of session.attempts) {
+      const id = attempt.contactId || 'coinbase';
+      if (!contacts[id]) continue;
+      const person = conversationPerson({ ...contacts[id], id }, attempt.goal || '');
+      const thread = workbench.ensure(person);
+      const prefix = attempt.searchId || id + '-' + attempt.startedAt;
+      if (attempt.sent && attempt.draft) workbench.log(person, { id: prefix + '-sent', direction: 'sent',
+        text: attempt.draft, channel: 'LinkedIn', at: attempt.sentAt }, true);
+      const reply = attempt.reply;
+      if (reply && !reply.sample) workbench.log(person, { id: reply.id || prefix + '-reply',
+        direction: 'received', text: reply.text, channel: 'LinkedIn', at: reply.at, kind: reply.kind }, true);
+      if (!attempt.sent && attempt.draft && !thread.records.length && !thread.draft) {
+        thread.draft = { text: attempt.draft, approved: attempt.approved, purpose: thread.purposes[0], channel: 'LinkedIn' };
+        workbench.save();
+      }
+    }
   }
-  const outcomes = {
-    referral: { label: 'Offered an introduction', handoff: 'Decide whether to take the introduction and what to tell the new contact.' },
-    materials: { label: 'Asked for materials', handoff: 'Choose which materials to share and review the reply.' },
-    meeting: { label: 'Wants to meet', handoff: 'Choose a time and confirm what you want to discuss.' },
-    owner: { label: 'Needs your decision', handoff: 'Review the request personally before a commitment or disclosure.' },
-    closed: { label: 'Declined', handoff: '' },
-    other: { label: 'No next step yet', handoff: '' }
-  };
-  const advanceTypes = ['referral', 'materials', 'meeting'];
-  const examples = [
-    ['A polite reply', 'Thanks for reaching out. Appreciate the note.'],
-    ['An introduction', 'I can introduce you to the person who handles financing partnerships.'],
-    ['A request for materials', 'Could you send a short overview of what you’re building?'],
-    ['A meeting request', 'Happy to chat. Does next Tuesday work for a 15-minute call?']
-  ];
 
   function matchRequest(text) {
     const value = text.normalize('NFKC').toLowerCase();
@@ -175,381 +175,47 @@
     return { kind: 'other', excerpt: text };
   }
 
-  function el(tag, content, className) {
-    const element = document.createElement(tag);
-    if (content) element.textContent = content;
-    if (className) element.className = className;
-    return element;
-  }
-
-  function button(label, onClick, primary = false) {
-    const action = el('button', label, 'people-button' + (primary ? ' primary' : ''));
-    action.type = 'button';
-    action.addEventListener('click', onClick);
-    return action;
-  }
-
-  function link(label, url, className = 'people-evidence-link') {
-    const anchor = el('a', label, className);
-    anchor.href = url;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    return anchor;
-  }
-
-  function field(label, input) {
-    const wrapper = el('label', '', 'people-field');
-    wrapper.append(el('span', label), input);
-    return wrapper;
-  }
-
   const storageKey = 'loka-people-outreach';
 
   function remember(session) {
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify({
-        owner: session.owner,
-        attempts: session.attempts,
-        search: session.search,
-        activeIndex: session.attempts.indexOf(session.active),
-        rules: session.rules
-      }));
-    } catch {}
+    try { sessionStorage.setItem(storageKey, JSON.stringify(session)); } catch {}
   }
 
   function restore(owner) {
-    const session = { owner, active: null, search: null, attempts: [], rules: { referral: true, materials: true, meeting: true }, rulesOpen: false };
+    const session = { owner, search: null, attempts: [] };
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
-      if (saved?.owner === owner && Array.isArray(saved.attempts)) {
-        session.attempts = saved.attempts;
-        for (const attempt of session.attempts) {
-          const contact = personFor(attempt);
-          if (!attempt.approved && !attempt.sent && attempt.draft === contact.previousDraft) attempt.draft = contact.draft;
-        }
-        session.active = session.attempts[saved.activeIndex] || null;
+      if (saved?.owner === owner) {
+        session.attempts = Array.isArray(saved.attempts) ? saved.attempts : [];
         session.search = saved.search || null;
-        if (session.active && !session.search) {
-          const attempt = session.active;
-          const ids = [...new Set([...matchRequest(attempt.goal), attempt.contactId || 'coinbase'])];
-          session.search = { id: attempt.searchId || crypto.randomUUID(), goal: attempt.goal, ids, startedAt: attempt.startedAt };
-          attempt.searchId = session.search.id;
-          session.active = null;
+        const active = session.attempts[saved.activeIndex];
+        if (!session.search && active?.goal) {
+          const ids = [...new Set([...matchRequest(active.goal), active.contactId || 'coinbase'])];
+          session.search = { goal: active.goal, ids, filters: requestedFilters(active.goal) };
         }
-        session.rules = { ...session.rules, ...saved.rules };
       }
     } catch {}
     return session;
   }
 
-  function rulePanel(session) {
-    const details = el('details', '', 'people-outreach-rules');
-    details.open = session.rulesOpen;
-    details.append(el('summary', 'When should I ask you to take over?'));
-    const choices = el('div', '', 'people-outreach-choices');
-    for (const kind of advanceTypes) {
-      const label = el('label');
-      const checkbox = el('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = session.rules[kind];
-      checkbox.addEventListener('change', () => {
-        session.rules[kind] = checkbox.checked;
-        remember(session);
-      });
-      label.append(checkbox, el('span', outcomes[kind].label));
-      choices.append(label);
-    }
-    details.append(choices, el('p', 'Requests involving terms, commitments or confidential material always need you.', 'people-quiet'));
-    details.addEventListener('toggle', () => { session.rulesOpen = details.open; });
-    return details;
-  }
-
-  function metrics(session, attempt) {
-    const recorded = session.attempts.filter(item => item.reply?.confirmed && !item.reply.sample);
-    const advanced = recorded.filter(item => advanceTypes.includes(item.reply.kind));
-    const row = el('dl', '', 'people-outreach-metrics');
-    const seconds = attempt.approvedAt === null ? null : Math.floor((attempt.approvedAt - attempt.startedAt) / 1000);
-    const elapsed = seconds === null ? 'Pending' : seconds < 1 ? '<1 sec' : seconds + ' sec';
-    const values = [
-      ['Time to approved draft', elapsed],
-      ['Replies that moved things forward', advanced.length + ' of ' + recorded.length]
-    ];
-    for (const [label, value] of values) {
-      const piece = el('div');
-      piece.append(el('dt', label), el('dd', value));
-      row.append(piece);
-    }
-    row.title = 'Draft time begins at submission. Counts one confirmed outcome per recorded conversation. Sample replies are excluded.';
-    return row;
-  }
-
   function beginSearch(session, goal) {
     const ids = matchRequest(goal);
-    session.active = null;
-    session.search = ids.length ? { id: crypto.randomUUID(), goal, ids, filters: requestedFilters(goal), startedAt: Date.now() } : null;
+    session.search = ids.length ? { goal, ids, filters: requestedFilters(goal) } : null;
     remember(session);
     return Boolean(session.search);
-  }
-
-  function selectContact(session, contactId) {
-    const search = session.search;
-    if (!search?.ids.includes(contactId)) return;
-    const existing = session.attempts.find(attempt => attempt.searchId === search.id && (attempt.contactId || 'coinbase') === contactId);
-    if (existing) {
-      session.active = existing;
-      return;
-    }
-    const contact = contacts[contactId];
-    const attempt = {
-      goal: search.goal,
-      searchId: search.id,
-      contactId,
-      draft: contactId === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(search.goal)
-        ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
-        : contact.draft,
-      startedAt: search.startedAt,
-      approvedAt: null,
-      approved: false,
-      sent: false,
-      samplesOpen: false,
-      replyText: '',
-      reply: null,
-      ownerTookOver: false
-    };
-    session.attempts.push(attempt);
-    session.active = attempt;
-  }
-
-  function recordReply(attempt, text, sample) {
-    const value = text.trim();
-    const { kind, excerpt } = assessReply(value);
-    attempt.reply = { id: crypto.randomUUID(), at: Date.now(), text: value, excerpt, kind, suggested: kind, sample, confirmed: false };
-  }
-
-  function renderDraft(root, session, attempt, update) {
-    const section = el('section', '', 'people-outreach-stage');
-    const contact = personFor(attempt);
-    const header = el('div', '', 'people-draft-heading');
-    header.append(el('h4', 'LinkedIn message'),
-      el('span', attempt.approved ? 'Approved' : 'Draft', 'people-draft-status'));
-    const draft = el('textarea');
-    draft.rows = 4;
-    draft.maxLength = 1600;
-    draft.value = attempt.draft;
-    draft.readOnly = attempt.approved;
-    draft.setAttribute('aria-label', 'LinkedIn message draft');
-    section.append(header, draft);
-    const actions = el('div', '', 'people-actions');
-    if (!attempt.approved) {
-      const approve = button('Approve draft', () => {
-        const value = draft.value.trim();
-        if (!value) return;
-        attempt.draft = value;
-        attempt.approved = true;
-        attempt.approvedAt ??= Date.now();
-        update();
-      }, true);
-      approve.disabled = !draft.value.trim();
-      draft.addEventListener('input', () => {
-        attempt.draft = draft.value;
-        approve.disabled = !draft.value.trim();
-        remember(session);
-      });
-      actions.append(approve);
-    } else {
-      const status = el('p', '', 'people-quiet');
-      status.setAttribute('role', 'status');
-      const copy = button('Copy draft', async () => {
-        try {
-          await navigator.clipboard.writeText(attempt.draft);
-          status.textContent = 'Draft copied.';
-        } catch {
-          draft.select();
-          status.textContent = 'Draft selected for copying.';
-        }
-      });
-      actions.append(copy, link('Open LinkedIn', contact.profile, 'people-button'), button('Edit draft', () => {
-        attempt.approved = false;
-        update();
-      }));
-      section.append(actions, status);
-    }
-    if (!attempt.approved) section.append(actions);
-    root.append(section);
-  }
-
-  function renderReplyEntry(root, session, attempt, update) {
-    const section = el('section', '', 'people-outreach-stage');
-    if (!attempt.sent) {
-      section.append(button('Mark as sent on LinkedIn', () => {
-        attempt.sent = true;
-        attempt.sentAt = Date.now();
-        attempt.reply = null;
-        update();
-      }));
-    } else {
-      section.dataset.outreachStage = 'reply';
-      section.append(el('h4', 'Waiting for a reply'));
-      const form = el('form');
-      const input = el('textarea');
-      input.rows = 3;
-      input.maxLength = 2400;
-      input.required = true;
-      input.value = attempt.replyText;
-      input.addEventListener('input', () => {
-        attempt.replyText = input.value;
-        remember(session);
-      });
-      const submit = el('button', 'Review reply', 'people-button primary');
-      submit.type = 'submit';
-      form.append(field('Paste the reply you received', input), submit);
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        if (!input.value.trim()) { input.focus(); return; }
-        recordReply(attempt, input.value, false);
-        update();
-      });
-      section.append(form);
-    }
-    root.append(section);
-  }
-
-  function renderSamples(root, attempt, update) {
-    const details = el('details', '', 'people-outreach-rules');
-    details.open = attempt.samplesOpen;
-    details.append(el('summary', 'Try a simulated reply'));
-    const actions = el('div', '', 'people-actions');
-    for (const [label, sample] of examples) {
-      actions.append(button(label, () => {
-        recordReply(attempt, sample, true);
-        update();
-      }));
-    }
-    details.append(actions);
-    details.addEventListener('toggle', () => { attempt.samplesOpen = details.open; });
-    root.append(details);
-  }
-
-  function renderAssessment(root, session, attempt, update) {
-    const reply = attempt.reply;
-    const section = el('section', '', 'people-outreach-stage');
-    section.dataset.outreachStage = 'reply';
-    section.append(el('h4', reply.sample ? 'Simulated reply' : 'Reply you recorded'), el('blockquote', reply.text));
-    const needsOwner = reply.kind === 'owner' || session.rules[reply.kind];
-    if (reply.confirmed) {
-      const title = attempt.ownerTookOver ? 'You’ve taken over' : needsOwner ? 'Over to you' : outcomes[reply.kind].label;
-      const outcome = el('div', '', needsOwner ? 'people-outreach-handoff' : 'people-outreach-outcome');
-      outcome.append(el('h4', title));
-      if (needsOwner) outcome.append(el('p', outcomes[reply.kind].handoff));
-      if (needsOwner && !attempt.ownerTookOver) {
-        outcome.append(button('I’ll take it', () => { attempt.ownerTookOver = true; update(); }, true));
-      }
-      section.append(outcome);
-    } else {
-      const select = el('select');
-      for (const [kind, outcome] of Object.entries(outcomes)) select.append(new Option(outcome.label, kind));
-      select.value = reply.kind;
-      select.addEventListener('change', () => { reply.kind = select.value; update(); });
-      section.append(field('What changed in this reply?', select));
-      if (reply.suggested === reply.kind && reply.kind !== 'other') {
-        section.append(el('p', 'What I picked up: “' + reply.excerpt.slice(0, 210) + '”', 'people-quiet'));
-      }
-      const actions = el('div', '', 'people-actions');
-      actions.append(button('Confirm outcome', () => { reply.confirmed = true; update(); }, true),
-        button('Cancel review', () => { attempt.reply = null; update(); }));
-      section.append(actions);
-    }
-    if (reply.confirmed && reply.sample) {
-      section.append(button('End simulation', () => {
-        attempt.reply = null;
-        attempt.ownerTookOver = false;
-        update();
-      }));
-    }
-    root.append(section);
-  }
-
-  function renderHistory(root, session, resume) {
-    if (!session.attempts.length) return;
-    const details = el('details', '', 'people-outreach-rules');
-    details.append(el('summary', 'Previous outreach in this tab'));
-    const list = el('div', '', 'people-options');
-    for (const attempt of session.attempts.slice().reverse()) {
-      const label = attempt.ownerTookOver ? 'Taken over'
-        : attempt.reply?.confirmed && !attempt.reply.sample ? outcomes[attempt.reply.kind].label
-        : attempt.sent ? 'Waiting for a reply' : 'Draft';
-      const item = button('', () => {
-        const contactId = attempt.contactId || 'coinbase';
-        if (session.search?.id !== attempt.searchId || !session.search) {
-          const ids = [...new Set([...matchRequest(attempt.goal), contactId])];
-          session.search = { id: attempt.searchId || crypto.randomUUID(), goal: attempt.goal, ids, startedAt: attempt.startedAt };
-          attempt.searchId = session.search.id;
-        }
-        session.active = attempt;
-        resume();
-      });
-      item.classList.add('people-option');
-      item.append(el('strong', attempt.goal), el('span', label, 'people-quiet'));
-      list.append(item);
-    }
-    details.append(list);
-    root.append(details);
-  }
-
-  function draw(root, session, attempt, update, restart, workbench, openConversation) {
-    const refresh = update;
-    update = () => { recordTimeline(workbench, attempt); refresh(); };
-    recordTimeline(workbench, attempt);
-    remember(session);
-    const card = el('div', '', 'people-outreach-card');
-    const contact = personFor(attempt);
-    const profile = el('div', '', 'people-outreach-contact');
-    const initials = contact.name.split(' ').map(part => part[0]).join('');
-    const avatar = el('span', initials, 'people-contact-avatar');
-    avatar.setAttribute('aria-hidden', 'true');
-    const identity = el('div');
-    identity.append(el('h4', contact.name), el('p', contact.role + ' · ' + contact.organization, 'people-quiet'));
-    profile.append(avatar, identity);
-    const sources = el('details', '', 'people-outreach-sources');
-    sources.open = Boolean(attempt.sourcesOpen);
-    sources.append(el('summary', '2 sources'), el('p', contact.evidence),
-      link('Verify role', contact.roleSource), link(contact.sourceLabel, contact.source));
-    sources.addEventListener('toggle', () => { if (sources.isConnected) attempt.sourcesOpen = sources.open; });
-    card.append(profile, el('p', contact.match, 'people-outreach-match'), sources,
-      button('View conversation', () => openConversation(workbench.ensure(workbenchPerson(attempt)).key)));
-    if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
-    if (attempt.approved && !attempt.reply) {
-      renderReplyEntry(card, session, attempt, update);
-      if (!attempt.sent) renderSamples(card, attempt, update);
-    }
-    if (attempt.reply) renderAssessment(card, session, attempt, update);
-    const more = el('details', '', 'people-outreach-more');
-    more.open = Boolean(attempt.moreOpen);
-    const request = el('details', '', 'people-outreach-request');
-    request.append(el('summary', 'Your search'), el('p', attempt.goal));
-    more.append(el('summary', 'More'), rulePanel(session), request, metrics(session, attempt),
-      el('p', 'Counts confirmed, non-simulated outcomes. Drafts and replies stay in this browser tab.', 'people-quiet people-metric-note'),
-      button('Start another search', restart));
-    more.addEventListener('toggle', () => { if (more.isConnected) attempt.moreOpen = more.open; });
-    card.append(more);
-    root.append(card);
   }
 
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
     assessReply,
-    importTimeline: (session, workbench) => session.attempts.forEach(attempt => recordTimeline(workbench, attempt, true)),
-    findContacts: matchRequest,
+    importTimeline,
+    conversationPerson,
     candidates,
     criteriaFor,
     requestedFilters,
     allCandidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
-    personFor,
     create: restore,
     remember,
-    renderHistory,
-    beginSearch,
-    selectContact,
-    draw
+    beginSearch
   });
 })();

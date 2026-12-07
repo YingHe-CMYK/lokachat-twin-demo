@@ -111,21 +111,6 @@
     return wrapper;
   }
 
-  function route(person) {
-    const list = el('ol', '', 'people-route');
-    const people = [{ name: 'You', role: 'Start here' }];
-    if (person.via) people.push({ name: person.via, role: 'Could introduce you' });
-    people.push({ name: person.name, role: person.via ? 'Person to meet' : 'Direct contact' });
-    for (const item of people) {
-      const row = el('li');
-      row.append(el('span', item.name.split(/\s+/).slice(0, 2).map(part => [...part][0]).join('').toUpperCase(), 'people-monogram'),
-        el('strong', item.name), el('span', item.role, 'people-quiet'));
-      list.append(row);
-    }
-    list.setAttribute('aria-label', 'Introduction path');
-    return list;
-  }
-
   function authorizeSource(platform, done) {
     const dialog = el('dialog', '', 'people-permission people-authorization');
     dialog.setAttribute('aria-labelledby', 'people-permission-title');
@@ -155,8 +140,6 @@
     flow.demoSource = '';
     flow.mode = 'none';
     flow.priority = '';
-    flow.resultPerson = null;
-    flow.resultDrafts.clear();
     const targetType = window.peopleWorkbench.purposeFor(purpose);
     const fundingRequest = targetType === 'investors' || targetType === 'other';
     flow.detailsOpen = window.peopleOutreach.beginSearch(flow.outreach, fundingRequest ? purpose : '');
@@ -271,33 +254,6 @@
     body.append(list);
   }
 
-  function makeDraft(flow, person, result) {
-    const draft = el('div', '', 'people-draft');
-    const message = el('textarea');
-    message.rows = 5;
-    const draftKey = person.url || person.name;
-    const starter = person.via
-      ? 'Hi ' + person.via + ', would you be comfortable introducing me to ' + person.name + '? Here’s what I’m working on: ' + flow.purpose + '\n\nI’d value their perspective if they’re open to a short conversation. Thanks!'
-      : 'Hi ' + person.name + ', could I get your perspective on something? ' + flow.purpose + '\n\nWould you be open to a short conversation?';
-    message.value = flow.resultDrafts.get(draftKey) ?? starter;
-    message.addEventListener('input', () => { flow.resultDrafts.set(draftKey, message.value); });
-    const status = el('p', '', 'people-quiet');
-    status.setAttribute('role', 'status');
-    const copy = action('Copy draft', async () => {
-      try { await navigator.clipboard.writeText(message.value); status.textContent = 'Copied.'; }
-      catch { message.select(); status.textContent = 'The draft is selected. Copy it from here.'; }
-    }, 'primary');
-    const close = action('Close draft', () => {
-      draft.remove();
-      result.querySelector('.people-draft-trigger')?.focus();
-    });
-    const actions = el('div', '', 'people-actions');
-    actions.append(copy, close);
-    draft.append(field('Your draft', message), actions, status);
-    result.append(draft);
-    message.focus();
-  }
-
   function renderSearchCriteria(body, session, count, redraw) {
     const search = session.search;
     const criteria = window.peopleOutreach.criteriaFor(session);
@@ -408,10 +364,11 @@
     root.append(list);
   }
 
-  function renderResults(body, flow, next, redraw, workbench, openConversation) {
+  function renderResults(body, flow, next, openConversation) {
     const matches = matchPeople(flow);
     const context = el('div', '', 'people-result-meta');
     context.append(el('span', targetLabel(flow)));
+    body.append(context);
     if (!matches.length) {
       body.append(el('p', flow.mode === 'none'
         ? 'Authorize a source to see matches.'
@@ -421,69 +378,28 @@
       body.append(actions);
       return;
     }
-    body.append(context);
-    const addMatch = person => {
-      const card = el('article', '', 'people-match');
-      const title = el('h4', person.name);
-      card.append(title, el('p', person.role + ' · ' + person.platform, 'people-quiet'));
-      const reason = flow.priority === 'direct' && !person.via ? 'You can contact them directly.'
-        : flow.priority === 'warm' && person.via ? 'Start with ' + person.via + ' for an introduction.'
-        : '';
-      if (reason) card.append(el('p', reason, 'people-match-reason'));
-      if (person.evidence) card.append(el('p', person.evidence));
-      if (!person.score) card.append(el('p', 'Matches the person type you chose. Check their experience for this request.', 'people-quiet'));
-      card.append(route(person));
-      const actions = el('div', '', 'people-actions');
-      const draft = action(person.via ? 'Draft intro request' : 'Draft a message', () => {
-        const existing = card.querySelector('.people-draft textarea');
-        if (existing) existing.focus();
-        else makeDraft(flow, person, card);
-      }, 'primary people-draft-trigger');
-      actions.append(draft, action('View conversation', () => {
-        const key = person.url ? person.platform.toLowerCase() + ':' + person.url.replace(/\/$/, '') : 'sample:' + person.name;
-        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, profile: person.url, purpose: flow.targetType, goal: flow.purpose, sample: !person.url });
-        openConversation(thread.key);
-      }));
-      if (person.url) {
-        const link = el('a', 'Open profile', 'people-button');
-        link.href = person.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        actions.append(link);
-      }
-      card.append(actions);
-      return card;
-    };
-    const selected = flow.resultPerson === null ? null : matches[flow.resultPerson];
-    if (selected) {
-      body.append(action('Back to results', () => {
-        flow.resultPerson = null;
-        redraw();
-      }, 'people-back-link'), addMatch(selected));
-      return;
-    }
     const rows = matches.map(person => ({
       ...person,
       fit: person.score ? 'Relevant experience' : 'Type match',
-      profile: person.url,
       reason: person.evidence?.split(/[.;]/, 1)[0] || ''
     }));
     renderListing(body, rows, flow.demoSource + ' demo', index => {
-      flow.resultPerson = index;
-      redraw();
+      const person = rows[index];
+      openConversation({
+        key: 'sample:' + person.name, name: person.name, role: person.role, platform: person.platform,
+        purpose: flow.targetType, goal: flow.purpose, sample: true, evidence: person.evidence,
+        introVia: flow.priority === 'warm' ? person.via : ''
+      });
     });
     const actions = el('div', '', 'people-actions people-result-actions');
-    actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)), action('Start another search', () => {
-      flow.purpose = '';
-      flow.targetType = '';
-      flow.customTarget = '';
-      flow.priority = '';
+    actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)), action('New search', () => {
+      beginRequest(flow, '');
       next(0);
     }));
     body.append(actions);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, workbench, openConversation }) {
+  function mount(flow, { details, syncDetails, activateDetails, openConversation }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?', 'I’ve checked your results'];
     const captions = [
@@ -499,8 +415,7 @@
       document.getElementById('peopleWorkspaceTitle').focus({ preventScroll: true });
     }
 
-    function draw(moveFocus = false, focusStage = false) {
-      const attempt = flow.outreach.active;
+    function draw(moveFocus = false) {
       const publicSearch = Boolean(flow.outreach.search);
       const publicRows = window.peopleOutreach.candidates(flow.outreach);
       const matches = !publicSearch && flow.step === 4 ? matchPeople(flow) : [];
@@ -517,7 +432,6 @@
       body.append(heading);
       const next = step => {
         flow.step = step;
-        flow.resultPerson = null;
         flow.detailsOpen = step === 4;
         draw(true);
       };
@@ -535,35 +449,21 @@
             flow.purpose = '';
             next(0);
           };
-          if (attempt) {
-            detailBody.append(action('Back to results', () => {
-              flow.outreach.active = null;
-              window.peopleOutreach.remember(flow.outreach);
-              draw(true);
-            }, 'people-back-link'));
-            window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart, workbench, openConversation);
-          } else {
-            detailBody.classList.add('people-search-results');
-            renderSearchCriteria(detailBody, flow.outreach, publicRows.length, () => draw(true));
-            renderListing(detailBody, publicRows, '', index => {
-              window.peopleOutreach.selectContact(flow.outreach, publicRows[index].id);
-              draw(true);
-            });
-            const actions = el('div', '', 'people-actions people-result-actions');
-            actions.append(action('Edit search', editSearch), action('New search', restart));
-            detailBody.append(actions);
-          }
+          detailBody.classList.add('people-search-results');
+          renderSearchCriteria(detailBody, flow.outreach, publicRows.length, () => draw(true));
+          renderListing(detailBody, publicRows, '', index => {
+            openConversation(window.peopleOutreach.conversationPerson(publicRows[index], flow.outreach.search.goal));
+          });
+          const actions = el('div', '', 'people-actions people-result-actions');
+          actions.append(action('Edit search', editSearch), action('New search', restart));
+          detailBody.append(actions);
         } else {
           if (!matches.length) body.append(el('p', 'No matches in the sources you chose.', 'people-description'));
-          renderResults(detailBody, flow, next, () => draw(true), workbench, openConversation);
+          renderResults(detailBody, flow, next, openConversation);
         }
         if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {
-          flow.outreach.active = null;
-          flow.resultPerson = null;
-          window.peopleOutreach.remember(flow.outreach);
-          draw();
-          openDetails();
+            openDetails();
         }, 'primary people-result-open');
         open.dataset.peopleDetails = '';
         open.setAttribute('aria-controls', 'peopleWorkspace');
@@ -574,10 +474,6 @@
         if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
         if (flow.step === 0) {
           renderPurpose(body, flow, next, () => draw(true));
-          window.peopleOutreach.renderHistory(body, flow.outreach, () => {
-            flow.detailsOpen = true;
-            draw(true);
-          });
         }
         if (flow.step === 1) renderPersonTypes(body, flow, next);
         if (flow.step === 2) renderSources(body, flow, next);
@@ -593,15 +489,11 @@
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {
-        const stage = focusStage && flow.detailsOpen ? detailBody?.querySelector('[data-outreach-stage=reply]') : null;
         const detailHeading = hasDetails && flow.detailsOpen ? document.getElementById('peopleWorkspaceTitle') : null;
-        const target = stage?.querySelector('h4') || detailHeading || heading;
+        const target = detailHeading || heading;
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
-        if (stage) {
-          details.scrollTop += stage.getBoundingClientRect().top - details.getBoundingClientRect().top - 8;
-        }
-        else if (detailHeading) details.scrollTop = 0;
+        if (detailHeading) details.scrollTop = 0;
         else panel.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     }
@@ -613,7 +505,7 @@
   window.peopleFinder = Object.freeze({
     create: owner => {
       const outreach = window.peopleOutreach.create(owner);
-      return { step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', targetType: '', customTarget: '', demoSource: '', mode: 'none', priority: '', outreach, detailsOpen: Boolean(outreach.search), resultPerson: null, resultDrafts: new Map() };
+      return { step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', targetType: '', customTarget: '', demoSource: '', mode: 'none', priority: '', outreach, detailsOpen: Boolean(outreach.search) };
     },
     mount,
     beginRequest,
