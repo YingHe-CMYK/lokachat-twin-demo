@@ -1,17 +1,44 @@
 .landing .landing-copy h1 { max-width: 13ch; }
-#peoplePreview { scroll-margin-top: 24px; }
-.people-preview-path {
-  padding: clamp(18px, 4vw, 38px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #fbfafc;
+.twin-capability {
+  margin: 0 clamp(12px, 4vw, 42px);
+  border-bottom: 1px solid var(--line);
 }
-.people-preview-path > p { margin: 0 0 14px; color: var(--sub); font-size: .875rem; }
-.people-preview-path .people-route { margin: 0; }
-
-#peopleNav { margin-bottom: 4px; }
+.twin-capability summary {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.twin-capability summary::-webkit-details-marker { display: none; }
+.twin-capability summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--sub);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.twin-capability[open] summary::after { transform: rotate(225deg); }
+.twin-capability summary strong, .twin-capability summary small { display: block; }
+.twin-capability summary small { color: var(--sub); font-size: .875rem; margin-top: 3px; }
+.twin-capability-example { max-width: 65ch; padding: 0 22px 22px 38px; }
+.twin-capability-example p { color: var(--sub); margin: 0 0 8px; font-size: .9rem; }
+.twin-capability-example .people-evidence-link { color: var(--accent); }
+.twin-tool-group {
+  display: grid;
+  gap: 3px;
+  margin-top: 11px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.twin-tool-group > span { padding: 0 10px; color: var(--sub); font-size: .75rem; }
+.twin-menu-tools { margin-top: 24px; }
+.twin-menu-tools h2 { margin: 0 0 8px; font-size: .875rem; color: var(--sub); }
 .chat #stream .message:has(>.people-finder) { width: 100%; max-width: 100%; }
-.people-finder, .people-permission, .people-preview-path {
+.people-finder, .people-permission {
   --people-accent: #514596;
   --people-tint: #f2eff9;
   --people-text: #22212a;
@@ -317,12 +344,7 @@
   .chat:has(.people-outreach-card) { --chat-orb: 72px; }
 }
 
-#workspace[data-chat-area=people] .chat { --chat-orb: clamp(72px, 12vh, 112px); }
-.work .desktop-rail #peopleNav[aria-current=page] {
-  background: #e7e7e7;
-  color: #303030;
-  box-shadow: inset 3px 0 #707070;
-}
+#workspace.people-workspace-open .chat { --chat-orb: clamp(72px, 12vh, 112px); }
 .people-form .people-scenario-example {
   width: 100%;
   flex-direction: column;
@@ -567,7 +589,6 @@
   .people-list-fit { grid-column: 2; }
 }
 .people-finder .people-result-open { margin-top: 9px; }
-.twin-tool-divider { height: 1px; background: var(--line); margin: 7px 10px; }
 .twin-start-message p { margin: 0; }
 .twin-start-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
 .chat #stream .twin-start-actions button {

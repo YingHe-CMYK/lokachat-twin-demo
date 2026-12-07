@@ -621,6 +621,14 @@
     },
     mount,
     beginRequest,
-    isRequest: text => window.peopleOutreach.findContacts(text).length > 0 || /^(?:can you |please |help me )?(?:find (?:me |someone|people|a\s|an\s|the\s)|looking for |i(?:’|'| a)m looking for |i need (?:to find|someone)|who (?:can|could) (?:help|introduce))|^(?:帮我找|我想找|我需要找|找一个|找个人)/i.test(text.trim())
+    isRequest: text => {
+      const request = text.normalize('NFKC').trim();
+      if (/^(?:帮我找|我想找|我需要找|找一个|找个人)/.test(request)) {
+        return !/^(?:帮我找|我想找|我需要找)(?:一下|一个|个|到)*(?:文件|文档|资料|原因|答案)/.test(request);
+      }
+      const ask = request.match(/^(?:(?:(?:can you|could you|please|help me) )?find (?:me )?|(?:i(?:’|'| a)m looking for|looking for|i need) (?:to find |to meet )?)(.*)$/i);
+      if (!ask) return /^who (?:can|could) (?:introduce|connect)\b/i.test(request);
+      return /^(?:people|someone|anyone|contacts?|(?:a|an|the) (?:[\w-]+ ){0,4}(?:person|contact|founder|investor|operator|advisor|designer|engineer|recruiter|partner|manager|developer|director|officer|specialist|expert|researcher|lead|head|ceo|cto|cfo|vp|consultant))\b/i.test(ask[1]);
+    }
   });
 })();
