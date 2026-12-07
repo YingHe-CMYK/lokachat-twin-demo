@@ -1,0 +1,312 @@
+.twin-directory {
+  --directory-ink: #26232d;
+  --directory-muted: #625d6b;
+  --directory-line: #e8e5ec;
+  --directory-canvas: #f7f6f9;
+  --directory-accent: #4d3c70;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: var(--directory-ink);
+}
+
+.twin-directory-controls {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.twin-directory-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--directory-line);
+  border-radius: 12px;
+  background: var(--directory-canvas);
+}
+
+.people-finder .twin-directory .twin-directory-tab {
+  display: flex;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--directory-muted);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+
+.people-finder .twin-directory .twin-directory-tab[aria-pressed="true"] {
+  border-color: var(--directory-line);
+  background: white;
+  color: var(--directory-ink);
+  font-weight: 680;
+}
+
+.people-finder .twin-directory .twin-directory-tab[aria-pressed="false"]:hover {
+  color: var(--directory-ink);
+}
+
+.twin-directory-count {
+  color: var(--directory-muted);
+  font-size: .73rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.twin-directory-search {
+  min-height: 36px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.twin-directory-results { min-width: 0; }
+
+.twin-directory-list {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twin-directory-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--directory-line);
+  border-radius: 13px;
+  background: white;
+}
+
+.twin-directory-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.twin-directory-card-header .twin-directory-contact-open {
+  flex: 1 1 154px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--directory-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.twin-directory-contact-open:hover .twin-directory-contact-name {
+  color: var(--directory-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.twin-directory-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.twin-directory-identity-labels {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.twin-directory-initials {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #efedf4;
+  color: var(--directory-accent);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.twin-directory-contact-name {
+  font-size: .9375rem;
+  font-weight: 680;
+  line-height: 1.26;
+}
+
+.twin-directory-role,
+.twin-directory-status {
+  color: var(--directory-muted);
+  font-size: .74rem;
+  line-height: 1.38;
+}
+
+.twin-directory-status {
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--directory-canvas);
+  overflow-wrap: anywhere;
+}
+
+.twin-directory-status[data-contacted="true"] {
+  background: #eaf3ef;
+  color: #285b50;
+}
+
+.twin-directory-status[data-sample="true"] {
+  background: #f2eef8;
+  color: var(--directory-accent);
+}
+
+.twin-directory-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 15px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--directory-line);
+}
+
+.twin-directory-field { min-width: 0; }
+
+.twin-directory-facts dt {
+  margin-bottom: 2px;
+  color: var(--directory-muted);
+  font-size: .72rem;
+}
+
+.twin-directory-facts dd {
+  margin: 0;
+  color: var(--directory-ink);
+  font-size: .81rem;
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.twin-directory a {
+  color: var(--directory-accent);
+  text-underline-offset: 3px;
+}
+
+.twin-directory-unavailable { color: var(--directory-muted); }
+
+.twin-directory-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.twin-directory .twin-directory-match-note,
+.twin-directory-shared-source {
+  margin: 0;
+  color: var(--directory-muted);
+  font-size: .77rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.twin-directory-match-note,
+.twin-directory-record p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.twin-directory-record {
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--directory-canvas);
+}
+
+.twin-directory-record-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--directory-muted);
+  font-size: .7rem;
+}
+
+.twin-directory-record p {
+  margin: 3px 0 0;
+  font-size: .8rem;
+  line-height: 1.44;
+  overflow-wrap: anywhere;
+}
+
+.twin-directory-inline-twin {
+  justify-self: start;
+  font-size: .81rem;
+}
+
+.twin-directory-shared-card .people-button {
+  min-height: 34px;
+  font-size: .8rem;
+}
+
+.twin-directory-shared-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  margin-inline-start: 43px;
+}
+
+.twin-directory-public-twins > h3 {
+  margin: 0 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--directory-line);
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.twin-directory-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px 2px;
+}
+
+.twin-directory-empty h3 {
+  margin: 0;
+  font-size: .98rem;
+}
+
+.twin-directory-empty p {
+  margin: 0 0 3px;
+  color: var(--directory-muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.twin-directory :is(button, a, input):focus-visible {
+  outline: 2px solid var(--directory-accent);
+  outline-offset: 2px;
+}
+
+.people-twin-form input[type="url"] { width: 100%; }
+
+.people-twin-form .people-twin-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.4;
+}
+
+.people-twin-form input[type="checkbox"] { width: auto; min-height: 0; }

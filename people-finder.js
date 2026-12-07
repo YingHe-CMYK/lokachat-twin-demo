@@ -100,6 +100,38 @@
       .sort((a, b) => b.review.score - a.review.score);
   }
 
+  const lastRecommendations = new WeakMap();
+
+  function sampleRow(person) {
+    return {
+      ...person,
+      fit: person.score ? 'Relevant experience' : 'Type match',
+      reason: person.evidence?.split(/[.;]/, 1)[0] || ''
+    };
+  }
+
+  function sampleContact(person, flow) {
+    return {
+      key: 'sample:' + person.name, name: person.name, role: person.role, platform: person.platform,
+      purpose: flow.targetType, goal: flow.purpose, sample: true, evidence: person.evidence,
+      introVia: flow.priority === 'warm' ? person.via : '',
+      match: window.peopleOutreach.contactMatch(person)
+    };
+  }
+
+  function publishRecommendations(flow, sampleRows, syncRecommendations) {
+    if (!syncRecommendations) return;
+    const publicSearch = flow.outreach.search;
+    const people = publicSearch
+      ? reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria)
+        .map(person => window.peopleOutreach.conversationPerson(person, publicSearch.goal))
+      : sampleRows.map(person => sampleContact(person, flow));
+    const signature = JSON.stringify(people);
+    if (lastRecommendations.get(flow) === signature) return;
+    lastRecommendations.set(flow, signature);
+    syncRecommendations(people);
+  }
+
   function el(tag, text, className) {
     const element = document.createElement(tag);
     if (text) element.textContent = text;
@@ -438,23 +470,14 @@
     root.append(list);
   }
 
-  function renderDemoResults(body, flow, matches, contacts) {
+  function renderDemoResults(body, flow, rows, contacts) {
     const context = el('div', '', 'people-result-meta');
     context.append(el('span', targetLabel(flow)));
     body.append(context);
-    const rows = matches.map(person => ({
-      ...person,
-      fit: person.score ? 'Relevant experience' : 'Type match',
-      reason: person.evidence?.split(/[.;]/, 1)[0] || ''
-    }));
-    renderListing(body, rows, flow.demoSource + ' sample profiles', person => ({
-      key: 'sample:' + person.name, name: person.name, role: person.role, platform: person.platform,
-      purpose: flow.targetType, goal: flow.purpose, sample: true, evidence: person.evidence,
-      introVia: flow.priority === 'warm' ? person.via : ''
-    }), contacts);
+    renderListing(body, rows, flow.demoSource + ' sample profiles', person => sampleContact(person, flow), contacts);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, ...contacts }) {
+  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, ...contacts }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?'];
     const captions = [
@@ -475,7 +498,7 @@
       const reviewing = flow.step === 'review';
       const publicSearch = hasDetails && Boolean(flow.outreach.search);
       const publicRows = publicSearch ? reviewCandidates(window.peopleOutreach.candidates(flow.outreach), flow.criteria) : [];
-      const matches = hasDetails && !publicSearch ? matchPeople(flow) : [];
+      const matches = hasDetails && !publicSearch ? matchPeople(flow).map(sampleRow) : [];
       const count = publicRows.length || matches.length;
       const head = el('div', '', 'people-header');
       head.append(el('span', 'Find people', 'people-plugin-tag'));
@@ -553,6 +576,7 @@
         }
       }
       panel.replaceChildren(head, body);
+      if (hasDetails) publishRecommendations(flow, matches, syncRecommendations);
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {

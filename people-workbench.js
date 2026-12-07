@@ -61,13 +61,25 @@
     return 'Ready for outreach';
   }
 
+  const matchFields = ['name', 'role', 'organization', 'profile', 'platform', 'goal', 'purpose',
+    'sample', 'evidence', 'links', 'draftSeed', 'introVia', 'match', 'email', 'whatsapp', 'instagram'];
+
+  function recommendationData(person) {
+    const row = { key: person.key };
+    for (const field of matchFields) {
+      if (field in person) row[field] = person[field];
+    }
+    return row;
+  }
+
   function create(owner, notify) {
     const storageKey = 'loka-outreach-workbench:' + owner;
-    let threads = [], updates = [];
+    let threads = [], updates = [], recommendations = [];
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
       threads = Array.isArray(saved) ? saved : saved?.threads || [];
       updates = Array.isArray(saved?.updates) ? saved.updates : [];
+      if (Array.isArray(saved?.recommendations)) recommendations = saved.recommendations;
     } catch {}
     for (const thread of threads) {
       thread.purposes ||= ['other'];
@@ -76,9 +88,41 @@
     let timer;
     const view = { tab: 'contacts', channel: null, purpose: 'all', query: '', editor: false };
     function save() {
-      try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates })); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations })); } catch {}
     }
     const get = key => threads.find(thread => thread.key === key);
+    const list = () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0));
+    function setRecommendations(people) {
+      const unique = new Map();
+      for (const person of people) {
+        if (person?.key && person.name && !unique.has(person.key)) {
+          unique.set(person.key, recommendationData(person));
+        }
+      }
+      const next = [...unique.values()];
+      if (JSON.stringify(next) === JSON.stringify(recommendations)) return false;
+      recommendations = next;
+      save();
+      return true;
+    }
+    function listDirectory() {
+      const matched = new Map(recommendations.map(person => [person.key, person]));
+      const directory = list().map(thread => {
+        const recommendation = matched.get(thread.key);
+        matched.delete(thread.key);
+        return { ...recommendation, ...thread, match: recommendation?.match || thread.match, saved: true };
+      });
+      for (const person of matched.values()) {
+        directory.push({ ...person, records: [], purposes: [person.purpose || purposeFor(person.goal)], saved: false });
+      }
+      return directory;
+    }
+    function openDirectoryContact(key) {
+      const saved = get(key);
+      if (saved) return saved;
+      const person = recommendations.find(candidate => candidate.key === key);
+      return person ? ensure(person) : null;
+    }
     function setPurpose(thread, purpose) {
       if (thread.ignoredPurposes) thread.ignoredPurposes = thread.ignoredPurposes.filter(id => id !== purpose);
       let purposes = thread.purposes;
@@ -95,7 +139,7 @@
     function ensure(person) {
       let thread = get(person.key);
       if (!thread) {
-        thread = { ...person, records: [], purposes: [], meeting: null };
+        thread = { ...recommendationData(person), records: [], purposes: [], meeting: null };
         threads.push(thread);
       }
       if (person.goal) {
@@ -104,7 +148,8 @@
         if (!thread.ignoredPurposes?.includes(purpose)) setPurpose(thread, purpose);
       } else if (!thread.purposes.length) setPurpose(thread, 'other');
       if (person.profile && !thread.profile) thread.profile = person.profile;
-      for (const field of ['evidence', 'links', 'draftSeed', 'introVia']) {
+      if (!('email' in thread) && person.email) thread.email = person.email;
+      for (const field of ['evidence', 'links', 'draftSeed', 'introVia', 'match']) {
         if (field in person) thread[field] = person[field];
       }
       save();
@@ -180,7 +225,7 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     return { get, ensure, log, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
-      list: () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0)),
+      list, setRecommendations, listDirectory, openDirectoryContact, recommendations: () => recommendations.slice(),
       updates: () => updates,
       unread: () => updates.filter(update => !update.read).length
     };
@@ -205,8 +250,24 @@
   function mountDirectory(root, body, bench, select, options) {
     const view = bench.view;
     const refresh = () => select(null);
-    if (view.channel === 'all') {
-      mountContacts(root, body, bench, select, options);
+    if (view.channel === 'all' || view.channel === 'twins') {
+      const entries = directoryEntries(bench);
+      const mode = view.channel === 'twins' ? 'twins' : 'contacts';
+      const tab = view.directoryTab || (entries.some(entry => entry.contacted) ? 'contacted' : 'recommended');
+      const openView = channel => { view.channel = channel; view.query = ''; refresh(); };
+      body.classList.add('people-directory-view');
+      window.TwinContactDirectory.mount(body, {
+        entries, mode, tab, query: view.query, publicTwins: options.publicTwins,
+        onQuery: query => { view.query = query; },
+        onTab: value => { view.directoryTab = value; },
+        onContact: key => {
+          if (bench.openDirectoryContact(key)) setOpen(view, select, key);
+        },
+        openContacts: options.openContacts || (() => openView('all')),
+        openTwins: options.openTwins || (() => openView('twins')),
+        openSearch: options.openSearch
+      });
+      root.replaceChildren(body);
       return;
     }
     if (contactPlatforms.includes(view.channel)) {
@@ -280,9 +341,7 @@
 
   function mountContacts(root, body, bench, select, options) {
     const view = bench.view;
-    const standalone = view.channel === 'all';
     const threads = bench.list();
-    if (standalone) body.classList.add('people-directory-view');
     if (!threads.length) {
       const empty = el('section', '', 'people-directory-empty');
       empty.append(el('h3', 'No contacts yet'), el('p', 'Save a match from Find people to find them here later.', 'people-quiet'));
@@ -307,7 +366,7 @@
     search.placeholder = 'Find a contact';
     search.setAttribute('aria-label', 'Find a contact');
     search.value = view.query;
-    const list = el('ul', '', 'workbench-list' + (standalone ? ' people-directory-list' : ''));
+    const list = el('ul', '', 'workbench-list');
     list.setAttribute('aria-label', 'Saved contacts');
     const empty = el('p', 'No contacts match these filters.', 'people-quiet');
     const drawList = () => {
@@ -316,12 +375,10 @@
       for (const thread of threads) {
         if (view.purpose !== 'all' && !thread.purposes.includes(view.purpose)) continue;
         if (query && ![thread.name, thread.organization, thread.role].join(' ').toLowerCase().includes(query)) continue;
-        const row = el('li', '', standalone ? 'people-directory-row' : '');
+        const row = el('li');
         const open = button('', () => setOpen(view, select, thread.key));
-        if (standalone) open.classList.add('people-directory-person');
         const identity = el('span');
-        const profileDetails = standalone ? [thread.role, thread.organization, thread.sample ? 'Sample contact' : thread.platform] : [thread.organization, thread.platform];
-        identity.append(el('strong', thread.name), el('small', profileDetails.filter(Boolean).join(' · ')),
+        identity.append(el('strong', thread.name), el('small', [thread.organization, thread.platform].filter(Boolean).join(' · ')),
           el('small', thread.purposes.map(purposeLabel).join(' · ')));
         open.append(identity, el('span', status(thread), 'workbench-state'));
         row.append(open);
@@ -342,6 +399,42 @@
           && /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$|^(?:www\.)?(?:x|twitter)\.com$/i.test(url.hostname)) return url.href;
     } catch {}
     return '';
+  }
+
+  function publicTwinUrl(value = '') {
+    if (typeof value !== 'string' || /[\s\\]/u.test(value)) return '';
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+          !host.includes('.') || /(?:^|\.)(?:localhost|local|internal)\.?$/.test(host) ||
+          /^\d+(?:\.\d+){3}$/.test(host)) return '';
+      return url.href;
+    } catch { return ''; }
+  }
+
+  function sharedTwin(thread) {
+    return !thread.sample && thread.twinConfirmed === true ? publicTwinUrl(thread.twinUrl) : '';
+  }
+
+  function directoryEntries(bench) {
+    return bench.listDirectory().map(thread => {
+      const records = thread.sample ? [] : thread.records.filter(record =>
+        !record.simulated && ['sent', 'received'].includes(record.direction));
+      const contacted = records.length > 0;
+      const ordered = (contacted ? records : thread.records).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+      const lastRecord = ordered.at(-1) || null;
+      const platform = lastRecord?.channel || thread.platform || '';
+      const profile = channelDetails(thread, platform)?.url || (sameChannel(thread.platform, platform) ? safeProfile(thread) : '');
+      return {
+        key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
+        email: channelDetails(thread, 'Email')?.label || '', profile, platform, twinUrl: sharedTwin(thread),
+        match: typeof thread.match === 'string' ? { label: thread.match } : thread.match || null,
+        contacted, sample: Boolean(thread.sample), demo: !contacted && Boolean(lastRecord?.simulated),
+        saved: thread.saved, lastRecord, status: status(contacted ? { ...thread, records } : thread)
+      };
+    }).sort((a, b) => Number(b.contacted) - Number(a.contacted)
+      || (a.contacted ? (b.lastRecord?.at || 0) - (a.lastRecord?.at || 0) : 0));
   }
 
   function whatsappNumber(value = '') {
@@ -385,7 +478,8 @@
 
   function contactChannelCounts(bench) {
     const threads = bench.list();
-    return { all: threads.length, ...Object.fromEntries(contactPlatforms.map(channel => [channel,
+    return { all: bench.listDirectory().length, twins: threads.filter(thread => Boolean(sharedTwin(thread))).length,
+      ...Object.fromEntries(contactPlatforms.map(channel => [channel,
       threads.filter(thread => savedOnChannel(thread, channel)).length])) };
   }
 
@@ -508,6 +602,59 @@
     }
     for (const channel of ['Email', 'WhatsApp', 'Instagram']) details.append(channelEditor(channel, thread, bench, select));
     details.append(el('p', 'Contact details are saved in this tab.', 'people-quiet'));
+    return details;
+  }
+
+  function contactTwin(thread, bench, select) {
+    const current = sharedTwin(thread);
+    const details = el('details', '', 'workbench-plan people-channel-editor');
+    details.open = bench.view.twinLinks === thread.key;
+    details.ontoggle = () => {
+      if (details.isConnected) bench.view.twinLinks = details.open ? thread.key : null;
+    };
+    details.append(el('summary', 'Public Twin link'));
+    if (current) details.append(channelLink({ url: current, label: 'Open public Twin' }, 'people-evidence-link'));
+    const form = el('form', '', 'workbench-record people-twin-form');
+    const address = el('input');
+    address.type = 'url';
+    address.maxLength = 2048;
+    address.placeholder = 'https://…';
+    address.value = current;
+    address.setAttribute('aria-label', 'Public Twin URL');
+    const confirmation = el('input');
+    confirmation.type = 'checkbox';
+    confirmation.checked = Boolean(current);
+    const label = el('label', '', 'people-twin-confirmation');
+    label.append(confirmation, document.createTextNode(' This person publicly shared their Twin link.'));
+    const error = el('p', '', 'people-quiet');
+    error.setAttribute('role', 'status');
+    const save = el('button', 'Save Twin link', 'people-button primary');
+    save.type = 'submit';
+    function apply(url) {
+      thread.twinUrl = url;
+      thread.twinConfirmed = Boolean(url);
+      bench.view.twinLinks = thread.key;
+      bench.save();
+      select(thread.key);
+    }
+    address.addEventListener('input', () => {
+      confirmation.checked = false;
+      error.textContent = '';
+    });
+    form.onsubmit = event => {
+      event.preventDefault();
+      const url = publicTwinUrl(address.value.trim());
+      if (!url) {
+        error.textContent = 'Enter a public HTTPS link.';
+        address.focus();
+      } else if (!confirmation.checked) {
+        error.textContent = 'Confirm the person shared this Twin publicly.';
+        confirmation.focus();
+      } else apply(url);
+    };
+    form.append(address, label, save, error);
+    if (current) form.append(button('Remove Twin link', () => apply('')));
+    details.append(form);
     return details;
   }
 
@@ -730,7 +877,8 @@
 
     const navigation = el('div', '', 'workbench-navigation');
     if (!bench.view.channel && bench.view.fromResults === thread.key && backToResults) navigation.append(button('Back to results', backToResults));
-    const backLabel = bench.view.channel ? 'Back to ' + (bench.view.channel === 'all' ? 'Contacts' : bench.view.channel) : 'All conversations';
+    const channel = bench.view.channel;
+    const backLabel = channel ? 'Back to ' + (channel === 'all' ? 'Contacts' : channel === 'twins' ? 'Twins' : channel) : 'All conversations';
     navigation.append(button(backLabel, () => setOpen(bench.view, select, null)));
     body.append(navigation);
     const identity = el('div', '', 'workbench-contact-header');
@@ -741,7 +889,7 @@
     identity.append(avatar, contact, el('span', status(thread), 'workbench-state'));
     body.append(identity);
     const info = el('details', '', 'workbench-plan workbench-contact-info');
-    info.open = bench.view.contactChannels === thread.key;
+    info.open = bench.view.contactChannels === thread.key || bench.view.twinLinks === thread.key;
     info.append(el('summary', 'About this contact'));
     if (thread.evidence) info.append(el('p', thread.evidence, 'people-quiet'));
     for (const [text, url] of thread.links || []) {
@@ -826,7 +974,7 @@
     record.ontoggle = () => { if (record.isConnected) bench.view.record = record.open ? key : null; };
     if (!thread.sample) {
       body.append(record);
-      info.append(contactChannels(thread, bench, select));
+      info.append(contactChannels(thread, bench, select), contactTwin(thread, bench, select));
     }
     if (!body.contains(plan) && (thread.meeting || pending(thread)?.kind === 'meeting')) body.append(plan);
     body.append(info);
@@ -837,5 +985,5 @@
     }
   }
 
-  window.peopleWorkbench = Object.freeze({ create, mount, prepareDraft, purposeFor, purposeLabel, contactChannelCounts });
+  window.peopleWorkbench = Object.freeze({ create, mount, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries });
 })();

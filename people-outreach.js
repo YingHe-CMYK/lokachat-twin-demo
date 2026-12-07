@@ -66,14 +66,27 @@
       previousDraft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
     }
   };
+  function contactMatch(contact) {
+    const checks = contact.review?.checks || [];
+    const supported = checks.filter(check => check.state === 'supported');
+    return {
+      supported: supported.length,
+      total: checks.length,
+      label: checks.length ? supported.length + ' / ' + checks.length + ' criteria' : (contact.fit || ''),
+      reason: supported[0]?.text || contact.reason || contact.match || ''
+    };
+  }
+
   function conversationPerson(contact, goal) {
     const draftSeed = contact.id === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
       ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
       : contact.draft;
+    const email = contact.publicEmail?.trim();
     return {
       key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
       organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
-      evidence: contact.evidence, links: [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]]
+      evidence: contact.evidence, links: [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]],
+      match: contactMatch(contact), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') ? { email } : {})
     };
   }
 
@@ -148,11 +161,16 @@
     };
   }
 
+  function allCandidates(session) {
+    return (session.search?.ids || []).filter(id => Object.hasOwn(contacts, id))
+      .map(id => ({ id, ...contacts[id] }));
+  }
+
   function candidates(session) {
     const search = session.search;
     if (!search) return [];
     const filters = search.filters || requestedFilters(search.goal);
-    return search.ids.map(id => ({ id, ...contacts[id] })).filter(person =>
+    return allCandidates(session).filter(person =>
       (!filters.role || person.roleGroup === filters.role) &&
       (!filters.company || person.organization === filters.company) &&
       (!filters.exactCase || person.hasAiAppCase));
@@ -222,10 +240,11 @@
     assessReply,
     importTimeline,
     conversationPerson,
+    contactMatch,
     candidates,
     criteriaFor,
     requestedFilters,
-    allCandidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
+    allCandidates,
     create: restore,
     remember,
     beginSearch,

@@ -1524,6 +1524,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
 <link rel="stylesheet" href="people-directory.css">
+<link rel="stylesheet" href="contact-directory.css">
 <link rel="stylesheet" href="people-plan.css">
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
@@ -1668,6 +1669,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="people-criteria.js"></script>
 <script src="people-plan.js"></script>
 <script src="people-finder.js"></script>
+<script src="contact-directory.js"></script>
 <script src="people-workbench.js"></script>
 <script src="cashflow-catalog.js"></script>
 <script src="cashflow-matching.js"></script>
@@ -2364,10 +2366,33 @@ function canShowPeopleWorkspace(){
 }
 const peopleDirectoryLinks=[
  ["all","Contacts","contacts"],
+ ["twins","Twins","twins"],
  ["Email","Email","email"],
  ["LinkedIn","LinkedIn","linkedin"],
  ["WhatsApp","WhatsApp","whatsapp"],
  ["Instagram","Instagram","instagram"]
+];
+const publicTwinProfiles=[
+ {
+  key:"public:dara-ladjevardian",
+  name:"Dara Ladjevardian",
+  role:"Founder & CEO",
+  organization:"Delphi",
+  platform:"Delphi",
+  twinUrl:"https://www.delphi.co/dara",
+  sourceUrl:"https://www.delphi.co/about",
+  sourceLabel:"Delphi's official profile"
+ },
+ {
+  key:"public:jason-lemkin",
+  name:"Jason M. Lemkin",
+  role:"Founder & CEO",
+  organization:"SaaStr",
+  platform:"Delphi",
+  twinUrl:"https://www.delphi.co/saastr",
+  sourceUrl:"https://www.saastr.com/digital-jason-has-answered-questions-and-its-free-try-it/",
+  sourceLabel:"Jason's announcement"
+ }
 ];
 function mountPeopleDirectoryNav(directory){
  directory.append(node("p","People directory","people-directory-heading"));
@@ -2411,6 +2436,7 @@ function workspaceLabel(){
  if(state.peoplePanelMode==="outreach"){
   if(state.workbenchContact)return "Conversation";
   const channel=state.peopleWorkbench.view.channel;
+  if(channel==="twins")return "Twins";
   return channel==="all"?"Contacts":channel||"Outreach workbench";
  }
  return "Search results";
@@ -2645,10 +2671,16 @@ function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
  syncPeopleWorkspace();
 }
+function syncContactRecommendations(people){
+ state.peopleWorkbench.setRecommendations(people);
+}
 function mountOutreachWorkbench(){
  window.peopleWorkbench.mount($("peopleWorkbenchContent"),state.peopleWorkbench,state.workbenchContact,openWorkbench,
   window.peopleOutreach.assessReply,()=>openPeopleFinder(),{
-   openContacts:()=>openPeopleDirectory("all"),openSearch:()=>openPeopleFinder()
+   openContacts:()=>openPeopleDirectory("all"),
+   openTwins:()=>openPeopleDirectory("twins"),
+   openSearch:()=>openPeopleFinder(),
+   publicTwins:publicTwinProfiles
   });
 }
 function openWorkbench(key=null,review=false){
@@ -2696,7 +2728,7 @@ function openChat(){
  state.peopleWorkbench=window.peopleWorkbench.create(owner,(notice,urgent)=>queueMicrotask(()=>receiveOutreachUpdate(notice,urgent)));
  window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
  state.peopleDirectoryStorageKey="loka-people-directory:"+owner;
- state.peopleDirectoryEnabled=Boolean(state.peopleWorkbench.list().length);
+ state.peopleDirectoryEnabled=Boolean(state.peopleWorkbench.listDirectory().length);
  try{state.peopleDirectoryEnabled||=sessionStorage.getItem(state.peopleDirectoryStorageKey)==="1";}catch{}
  mountPeopleDirectoryNav($("peopleDirectoryNav"));
  state.peopleWorkbench.checkReminders();
@@ -3515,6 +3547,7 @@ function render(){const visitor=state.view==="visitor";
    el.append(window.peopleFinder.mount(m.peopleSearch,{
     details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
     openConversation:openCandidateConversation,saveContact:saveCandidateContact,
+    syncRecommendations:syncContactRecommendations,
     isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
    }));
    stream.append(el);

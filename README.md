@@ -20,7 +20,7 @@ In the composer’s **+** menu, open **Cash Flow Exchange** to compare the publi
 
 Submitting a people or company search opens editable **Search criteria** in the conversation. Confirm the criteria to run the search. Required conditions need supporting evidence, and preferences can improve ranking. Open a match to review its evidence. People search uses the available public records or an explicitly labeled sample network. Company search checks the public Exchange catalog.
 
-Opening **Find people** adds a People directory to the Twin sidebar and mobile menu. Save profiles from search results, then open **Contacts**, **Email**, **LinkedIn**, **WhatsApp**, or **Instagram** to view the details and correspondence recorded in this tab. Open a contact’s **Contact channels** to edit their email address, WhatsApp number, or Instagram username. The directory uses saved details and recorded messages.
+Opening **Find people** adds a People directory to the Twin sidebar and mobile menu. **Contacts** shows recommended people from your search and people with recorded messages or replies. Each row shows the criteria match, platform, company, and any available email. Open a contact to view the conversation or edit **Contact channels**. Use **Twins** to open public Twin profiles or save a link a contact has shared with you from **About this contact**. Your contact details and records stay in this tab.
 
 Use **Talk by voice** below the Twin to dictate a turn and hear its answer. This uses the browser’s speech recognition and readout. First use can require microphone permission and a speech language pack.
 
