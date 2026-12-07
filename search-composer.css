@@ -1,0 +1,194 @@
+/* Search prompts share the conversation's measure and the same editable draft. */
+.work .chat {
+  --finder-surface: #fff;
+  --finder-edge: #e4e5e8;
+  --finder-ink: #24272e;
+  --finder-muted: #626773;
+  --finder-active: #f5f6f8;
+}
+
+.work .chat #chatForm[data-search-mode],
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 4px;
+  padding: 12px 13px 9px;
+  border: 1px solid var(--finder-edge);
+  border-radius: 19px;
+  background: var(--finder-surface);
+  box-shadow: 0 4px 15px rgb(24 29 40 / .055);
+}
+
+.work .chat #chatForm[data-search-mode]:focus-within,
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm:focus-within {
+  border-color: #b3b6bf;
+}
+
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm {
+  margin-bottom: 0;
+}
+
+.work .chat #chatForm[data-search-mode] #message,
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #message {
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  min-height: 56px;
+  max-height: min(148px, 24dvh);
+  padding: 4px 6px;
+  color: var(--finder-ink);
+  font-size: 16px;
+  line-height: 1.48;
+}
+
+.work .chat #chatForm[data-search-mode] #attachSource,
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #attachSource {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  margin: 0;
+  background: transparent;
+  color: var(--finder-muted);
+}
+
+.work .chat #chatForm[data-search-mode] #composerMic:not([hidden]),
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #composerMic:not([hidden]) {
+  display: inline-grid !important;
+  grid-column: 2;
+  grid-row: 2;
+  place-items: center;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--finder-muted);
+}
+
+.work .chat #chatForm #composerMic svg {
+  width: 18px;
+  height: 18px;
+}
+
+.work .chat #chatForm[data-search-mode] #composerMic:is(:hover, [aria-pressed="true"]),
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #composerMic:is(:hover, [aria-pressed="true"]),
+.work .chat #chatForm[data-search-mode] #attachSource:is(:hover, [aria-expanded="true"]),
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #attachSource:is(:hover, [aria-expanded="true"]) {
+  background: var(--finder-active);
+  color: var(--finder-ink);
+}
+
+.work .chat #chatForm[data-search-mode] #sendMessage,
+.work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm #sendMessage {
+  grid-column: 3;
+  grid-row: 2;
+  border-radius: 999px;
+}
+
+.work .chat #chatForm[data-search-mode] #sendMessage {
+  width: auto;
+  min-width: 82px;
+  padding-inline: 14px;
+  background: var(--finder-ink);
+  color: #fff;
+  font-size: 14px;
+  transition: none;
+}
+
+.work .chat #chatForm[data-search-mode] #sendMessage:not(:disabled):hover {
+  background: #373b44;
+}
+
+.work .chat #chatForm #sendMessage .composer-send-find:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.work .chat #peopleStarters {
+  display: grid;
+  flex: none;
+  gap: 3px;
+  margin: 13px auto max(12px, env(safe-area-inset-bottom));
+}
+
+.work .chat #peopleStarters button {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  min-height: 43px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--finder-surface);
+  color: var(--finder-ink);
+  text-align: start;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.work .chat #peopleStarters button:is(:hover, [aria-pressed="true"]) {
+  background: var(--finder-active);
+}
+
+.work .chat #peopleStarters .starter-label {
+  border: 1px solid var(--finder-edge);
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: var(--finder-surface);
+  color: var(--finder-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.work .chat #peopleStarters button[aria-pressed="true"] .starter-label {
+  border-color: #b8bcc5;
+  color: var(--finder-ink);
+}
+
+.work .chat #peopleStarters .starter-prompt {
+  padding-inline-end: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
+    --chat-orb: clamp(92px, 15dvh, 110px);
+  }
+
+  .work .chat #chatForm[data-search-mode],
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #chatForm {
+    padding: 9px 9px 6px;
+  }
+
+  .work .chat #peopleStarters {
+    gap: 2px;
+    margin-top: 8px;
+  }
+
+  .work .chat #peopleStarters button {
+    gap: 7px;
+    padding-block: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
+    justify-content: flex-start;
+  }
+
+  .work.chat-start .chat:has(#peopleStarters:not([hidden])) #stream {
+    flex: none;
+    overflow: visible;
+  }
+}

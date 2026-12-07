@@ -1522,6 +1522,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 </style>
 <link rel="stylesheet" href="people-finder.css">
 <link rel="stylesheet" href="cashflow-panel.css">
+<link rel="stylesheet" href="search-composer.css">
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
@@ -1620,12 +1621,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <span id="twinToolsLabel">Twin tools</span>
 <button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
 <button id="outreachNav" type="button" aria-controls="peopleWorkspace"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h17v10h-11l-6 4z"/><path d="M8 10.5h8"/></svg><span>Outreach</span><span id="outreachBadge" hidden></span></button></div>
-<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-describedby="twinVoiceStatus" aria-pressed="false" title="Uses your browser’s microphone and speech services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg><span>Talk by voice</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><div class="people-starters" id="peopleStarters" role="group" aria-label="Find people starters" hidden>
- <button type="button" data-people-starter="investors">Find investors</button>
- <button type="button" data-people-starter="projects">Find project teams</button>
- <button type="button" data-people-starter="partners">Find partners</button>
- <button type="button" data-people-starter="users">Find users</button>
-</div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
+<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-describedby="twinVoiceStatus" aria-pressed="false" title="Uses your browser’s microphone and speech services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg><span>Talk by voice</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
   <button type="button" id="composerUpload"><img src="source-icons/documents.svg" alt=""><span>Attach a file</span></button>
@@ -1636,7 +1632,14 @@ body:has(.landing:not([hidden]))::before{background:none}
   <button type="button" id="composerPeople"><img src="source-icons/contacts.svg" alt=""><span>Find people</span></button>
   <button type="button" id="composerCashflow"><img src="source-icons/cashflow-exchange.svg" alt=""><span>Cash Flow Exchange</span></button>
  </div>
-</div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="sendMessage" aria-label="Send" title="Send">↑</button></form></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
+</div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="composerMic" type="button" aria-label="Dictate a draft" title="Dictate a draft" aria-describedby="twinVoiceStatus" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg></button><button id="sendMessage" type="submit" aria-label="Send" title="Send"><span class="composer-send-arrow" aria-hidden="true">↑</span><span class="composer-send-find" hidden>Find</span></button></form>
+<div class="people-starters" id="peopleStarters" role="group" aria-label="Search examples" hidden>
+ <button type="button" data-people-starter="investors" aria-labelledby="example-investors" aria-describedby="prompt-investors" aria-pressed="false"><span id="example-investors" class="starter-label">Find investors</span><span id="prompt-investors" class="starter-prompt">Find investors who back B2B AI and understand subscription revenue.</span></button>
+ <button type="button" data-people-starter="companies" aria-labelledby="example-companies" aria-describedby="prompt-companies" aria-pressed="false"><span id="example-companies" class="starter-label">Find companies</span><span id="prompt-companies" class="starter-prompt">Find AI infrastructure companies that provide cloud GPU capacity for model training.</span></button>
+ <button type="button" data-people-starter="projects" aria-labelledby="example-projects" aria-describedby="prompt-projects" aria-pressed="false"><span id="example-projects" class="starter-label">Find project teams</span><span id="prompt-projects" class="starter-prompt">Find a project team building voice AI tools that I could work with.</span></button>
+ <button type="button" data-people-starter="partners" aria-labelledby="example-partners" aria-describedby="prompt-partners" aria-pressed="false"><span id="example-partners" class="starter-label">Find partners</span><span id="prompt-partners" class="starter-prompt">Find a technical partner with ML infrastructure experience for an AI product.</span></button>
+ <button type="button" data-people-starter="users" aria-labelledby="example-users" aria-describedby="prompt-users" aria-pressed="false"><span id="example-users" class="starter-label">Find users</span><span id="prompt-users" class="starter-prompt">Find users willing to try an AI tool and share feedback about their workflow.</span></button>
+</div></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
 <section id="peopleWorkspace" class="people-finder people-workspace" aria-labelledby="peopleWorkspaceTitle" hidden>
  <div id="peopleWorkspaceResize" role="separator" aria-orientation="vertical" aria-label="Resize search results" aria-controls="peopleWorkspace" tabindex="0"></div>
  <div class="people-workspace-header">
@@ -1663,6 +1666,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 const $=id=>document.getElementById(id);
 const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
 const state={step:0,name:"",email:"",number:"",memory:[],messages:[],pending:false,pendingThread:"visitor", correction:null,view:"owner",shared:false,teaching:false,profile:{},voiceEdits:{},profileIndex:0,profileEditing:false,profileDone:false};
+let activePeopleStarter="";
 const setup=$("setup"), work=$("workspace");
 function form(body,fn){setup.innerHTML=body;const f=setup.querySelector("form");if(f)f.onsubmit=e=>{e.preventDefault();fn(new FormData(f))};}
 function enterSignIn(){
@@ -2369,7 +2373,8 @@ function syncPeopleWorkspace(){
  $("outreachBadge").hidden=!unread;
  if(unread)$("outreachNav").setAttribute("aria-label","Outreach, "+unread+" unread updates");
  else $("outreachNav").removeAttribute("aria-label");
- $("peopleStarters").hidden=state.view!=="owner"||!work.classList.contains("chat-start")||Boolean(details);
+ $("peopleStarters").hidden=!canUseSearchComposer()||!work.classList.contains("chat-start")||Boolean(details);
+ refreshSearchComposer();
  const toggle=$("togglePeopleWorkspace");
  toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||outreach||details?.outreach.search||details?.step===4);
  const label=workspaceLabel();
@@ -2436,7 +2441,7 @@ function cashflowProfile(brief){
   }
  }
  for(const message of state.messages.slice(-16).reverse()){
-  if(message.thread!=="owner"||message.who!=="You"||!message.text||memoryText.has(message.text.trim()))continue;
+  if(message.thread!=="owner"||message.who!=="You"||message.cashflowQuery||!message.text||memoryText.has(message.text.trim()))continue;
   if(window.peopleFinder.isRequest(message.text))continue;
   if(/\b(?:i(?:[’']m| am| work| run| build| prefer| invest| want| need| focus)|my (?:team|project|business|company|customers|goal|background))\b|我是|我做|我在|我希望|我偏好|我的(?:项目|公司|团队)/i.test(message.text)){
    remember("Your Twin conversation",message.text,"chat");
@@ -2475,7 +2480,7 @@ function mountCashflow(options={}){
    flow.report=null;flow.reportKey=null;
    mountCashflow({restoreFocusKey,focus:true});
   },
-  onRetry:runCashflowExchange
+  onRetry:()=>runCashflowExchange()
  });
 }
 function updateCashflowMatches(){
@@ -2489,20 +2494,27 @@ function updateCashflowMatches(){
   :"I checked the Exchange catalog. I don’t have a strong match for this brief yet.";
  render();
 }
-async function runCashflowExchange(){
+async function runCashflowExchange(brief){
  if(state.view!=="owner"||state.step!==3)return;
  const flow=state.cashflow||={brief:"",profile:cashflowProfile(""),status:"idle",message:{
   who:"Twin",thread:"owner",cashflowRun:true,text:""
  }};
- if(flow.status==="loading"){showCashflowWorkspace();return;}
+ flow.message.text="I’m looking for projects that fit what you’ve shared.";
+ if(brief){
+  flow.brief=brief.slice(0,600);
+  const previous=state.messages.indexOf(flow.message);
+  if(previous>=0)state.messages.splice(previous,1);
+  state.messages.push({who:"You",thread:"owner",text:brief,cashflowQuery:true});
+ }
+ if(!state.messages.includes(flow.message))state.messages.push(flow.message);
+ const alreadyLoading=flow.status==="loading";
  flow.status="loading";
  flow.report=null;flow.reportKey=null;
  flow.error="";
- flow.message.text="I’m looking for projects that fit what you’ve shared.";
- if(!state.messages.includes(flow.message))state.messages.push(flow.message);
  showCashflowWorkspace();
  render();
  $("stream").scrollTop=$("stream").scrollHeight;
+ if(alreadyLoading)return;
  try{
   const {projects,origin,snapshotDate}=await window.TwinCashflowCatalog.load();
   Object.assign(flow,{catalog:projects,origin,snapshotDate,status:"ready"});
@@ -5736,7 +5748,10 @@ function handleTwinConversation(text){
 $("chatForm").onsubmit=e=>{
  if(!voiceSubmitting)stopTwinVoice();
  e.preventDefault();const input=$("message"),v=input.value.trim();if(!v||$("moreFiles").disabled||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
+ const search=searchComposerMode(v);
  input.value="";input.placeholder="Write a message…";const visitor=state.view==="visitor";
+ activePeopleStarter="";
+ refreshSearchComposer();
  if(!visitor&&profileFields[state.profileIndex]){
   const field=profileFields[state.profileIndex];
   if(field.key==="photo")add("Twin","Choose a photo or skip for now.","owner");
@@ -5744,9 +5759,9 @@ $("chatForm").onsubmit=e=>{
   return;
  }
  if(!visitor&&state.pending&&state.correction===null&&!state.teaching){state.pending=false;add("Owner · Taking over",v,state.pendingThread);return;}
- if(!visitor&&state.correction===null&&!state.teaching&&!state.pastingSource&&!state.sourceQuestion
-    &&window.peopleFinder.isRequest(v)){
-  openPeopleFinder(v);
+ if(search){
+  if(search==="companies")runCashflowExchange(v);
+  else openPeopleFinder(v);
   return;
  }
  if(!visitor&&handleTwinConversation(v))return;
@@ -5843,24 +5858,47 @@ $("visitorPreview").querySelector("form").onsubmit=event=>{
  messages.append(node("p",value,"bubble mine"),node("p",rule?.text||"I don’t have an approved answer for that yet.","bubble"));
  input.value="";messages.scrollTop=messages.scrollHeight;input.focus();
 };
-const peopleStarterPrompts={
- investors:"Find an investor who knows my industry and would consider a new funding round.",
- projects:"Find a project team working on something relevant to mine and a project lead I can contact.",
- partners:"Find a potential partner with complementary skills who is open to working together.",
- users:"Find users who would try my product and tell me what works and what doesn’t."
-};
-let activePeopleStarter="";
+function canUseSearchComposer(){
+ return state.step===3&&state.view==="owner"&&state.profileDone&&!state.pending
+  &&state.correction===null&&!state.teaching&&!state.pastingSource&&!state.sourceQuestion;
+}
+function searchComposerMode(text){
+ if(!text||!canUseSearchComposer())return "";
+ const english=text.match(/^(?:(?:please |help me )?find (?:me )?|(?:i[’']m )?looking for )((?:[\w-]+ ){0,4})(?:companies|startups|businesses)\b/i);
+ if((english&&!/founder|investor|people|person|contact|candidate|leader/i.test(english[1]))
+    ||/^(?:帮我|我想|我要)?找.{0,32}(?:公司|企业)(?=[\s，。,.!?]|$)/u.test(text))return "companies";
+ if(activePeopleStarter==="companies")return "companies";
+ if(activePeopleStarter||window.peopleFinder.isRequest(text))return "people";
+ return "";
+}
+function refreshSearchComposer(){
+ const input=$("message");
+ const mode=searchComposerMode(input.value.trim());
+ const form=$("chatForm"),send=$("sendMessage");
+ if(mode)form.dataset.searchMode=mode;
+ else delete form.dataset.searchMode;
+ const label=mode?"Find":"Send";
+ send.setAttribute("aria-label",label);
+ send.title=label;
+ send.querySelector(".composer-send-arrow").hidden=Boolean(mode);
+ send.querySelector(".composer-send-find").hidden=!mode;
+ $("composerMic").hidden=state.view!=="owner"||!state.profileDone;
+ for(const choice of $("peopleStarters").querySelectorAll("button")){
+  choice.setAttribute("aria-pressed",String(Boolean(mode)&&choice.dataset.peopleStarter===activePeopleStarter));
+ }
+}
+$("message").addEventListener("input",event=>{
+ if(!event.currentTarget.value.trim())activePeopleStarter="";
+ refreshSearchComposer();
+});
 $("peopleStarters").addEventListener("click",event=>{
  const choice=event.target.closest("[data-people-starter]");
  if(!choice)return;
- const input=$("message"),prompt=peopleStarterPrompts[choice.dataset.peopleStarter];
- const prior=peopleStarterPrompts[activePeopleStarter];
+ const input=$("message"),prompt=choice.querySelector(".starter-prompt").textContent;
+ const prior=$("prompt-"+activePeopleStarter)?.textContent;
  const extra=prior&&input.value.startsWith(prior)?input.value.slice(prior.length).trim():input.value.trim();
  input.value=extra?prompt+"\n\n"+extra:prompt;
  activePeopleStarter=choice.dataset.peopleStarter;
- for(const button of $("peopleStarters").querySelectorAll("button")){
-  button.setAttribute("aria-pressed",String(button===choice));
- }
  input.dispatchEvent(new Event("input",{bubbles:true}));
  input.focus();
  input.setSelectionRange(input.value.length,input.value.length);
@@ -5933,6 +5971,8 @@ function showVoiceStatus(text,active=false){
  voiceCaption.textContent=text;
  voiceButton.setAttribute("aria-pressed",String(active));
  voiceButton.querySelector("span").textContent=active?"Stop voice":"Talk by voice";
+ $("composerMic").setAttribute("aria-pressed",String(active));
+ $("composerMic").setAttribute("aria-label",active?"Stop voice":"Dictate a draft");
 }
 function stopTwinVoice(){
  const instance=voiceRecognizer;
@@ -5972,7 +6012,7 @@ function readVoiceReply(){
  showVoiceStatus("Twin is speaking…",true);
  window.speechSynthesis.speak(utterance);
 }
-voiceButton.onclick=async()=>{
+async function startTwinVoice(draftOnly=false){
  if(voiceRecognizer||voiceReply||voiceUtterance){stopTwinVoice();return;}
  if(!SpeechRecognitionAPI){
   showVoiceStatus("Voice input is unavailable in this browser. You can type below.");
@@ -6020,7 +6060,7 @@ voiceButton.onclick=async()=>{
   const draft=input.value.trim();
   input.value=draft?draft+"\n"+spoken:spoken;
   input.dispatchEvent(new Event("input",{bubbles:true}));
-  if(draft||$("sendMessage").disabled||$("moreFiles").disabled||state.modelImpressionPending||state.modelScenarioPending){
+  if(draftOnly||draft||$("sendMessage").disabled||$("moreFiles").disabled||state.modelImpressionPending||state.modelScenarioPending){
    input.focus();
    showVoiceStatus("Voice added to your draft. Review it and send.");
    return;
@@ -6064,7 +6104,9 @@ voiceButton.onclick=async()=>{
   clearTimeout(voiceStartTimer);
   showVoiceStatus("Couldn’t start the microphone. You can type below.");
  }
-};
+}
+voiceButton.onclick=()=>startTwinVoice();
+$("composerMic").onclick=()=>startTwinVoice(true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTwinVoice();});
 
 $("composerAttachments").addEventListener("beforetoggle",event=>{
