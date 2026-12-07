@@ -5800,7 +5800,7 @@ voiceButton.onclick=async()=>{
   if(voiceRecognizer!==recognition)return;
   voiceRecognizer=null;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus("I didn’t hear anything. Try again when you’re ready.");
+  showVoiceStatus("No words were transcribed. Try again, or type below.");
   presence($("message").value?"typing":"idle");
  };
  recognition.onresult=event=>{
@@ -5827,7 +5827,7 @@ voiceButton.onclick=async()=>{
  };
  showVoiceStatus("Starting microphone…",true);
  if(typeof SpeechRecognitionAPI.available==="function"&&"processLocally" in recognition){
-  const options={langs:[recognition.lang],processLocally:true,quality:"dictation"};
+  const options={langs:[recognition.lang],processLocally:true};
   voiceStartTimer=setTimeout(()=>{
    stopTwinVoice();
    showVoiceStatus("Voice is still getting ready. Try again in a moment.");
