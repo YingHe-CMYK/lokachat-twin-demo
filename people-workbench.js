@@ -27,7 +27,8 @@
     ['users', 'Users', /\b(?:find users|beta users|user research|research participants|trial users|product testers|customers)\b|找用户|试用用户/],
     ['other', 'Other', null]
   ];
-  const contactPlatforms = ['LinkedIn', 'Email', 'WhatsApp', 'Instagram'];
+  const contactPlatforms = ['LinkedIn', 'X', 'WhatsApp', 'Instagram', 'Email'];
+  const outreachPlatforms = ['LinkedIn', 'Email', 'X'];
   const nextSteps = {
     meeting: ['Confirm the meeting', 'Check the exact date, time and time zone before setting a reminder.', 'Confirm time'],
     materials: ['Review what to share', 'They asked for materials. Decide what they should receive before replying.', 'Draft a reply'],
@@ -61,7 +62,7 @@
     return 'Ready for outreach';
   }
 
-  const matchFields = ['name', 'role', 'organization', 'profile', 'platform', 'goal', 'purpose',
+  const matchFields = ['name', 'role', 'organization', 'profile', 'platform', 'goal', 'purpose', 'avatarUrl',
     'sample', 'evidence', 'links', 'draftSeed', 'introVia', 'match', 'email', 'whatsapp', 'instagram'];
 
   function recommendationData(person) {
@@ -69,17 +70,19 @@
     for (const field of matchFields) {
       if (field in person) row[field] = person[field];
     }
+    if (Array.isArray(person.channels)) row.channels = mergeChannels([], person.channels);
     return row;
   }
 
   function create(owner, notify) {
     const storageKey = 'loka-outreach-workbench:' + owner;
-    let threads = [], updates = [], recommendations = [];
+    let threads = [], updates = [], recommendations = [], searchGoal = '';
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey));
       threads = Array.isArray(saved) ? saved : saved?.threads || [];
       updates = Array.isArray(saved?.updates) ? saved.updates : [];
       if (Array.isArray(saved?.recommendations)) recommendations = saved.recommendations;
+      searchGoal = typeof saved?.searchGoal === 'string' ? saved.searchGoal : recommendations[0]?.goal || '';
     } catch {}
     for (const thread of threads) {
       thread.purposes ||= ['other'];
@@ -88,11 +91,11 @@
     let timer;
     const view = { tab: 'contacts', channel: null, purpose: 'all', query: '', editor: false };
     function save() {
-      try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations })); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations, searchGoal })); } catch {}
     }
     const get = key => threads.find(thread => thread.key === key);
     const list = () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0));
-    function setRecommendations(people) {
+    function setRecommendations(people, goal = searchGoal) {
       const unique = new Map();
       for (const person of people) {
         if (person?.key && person.name && !unique.has(person.key)) {
@@ -100,8 +103,9 @@
         }
       }
       const next = [...unique.values()];
-      if (JSON.stringify(next) === JSON.stringify(recommendations)) return false;
+      if (JSON.stringify(next) === JSON.stringify(recommendations) && JSON.stringify(goal) === JSON.stringify(searchGoal)) return false;
       recommendations = next;
+      searchGoal = goal;
       save();
       return true;
     }
@@ -110,18 +114,18 @@
       const directory = list().map(thread => {
         const recommendation = matched.get(thread.key);
         matched.delete(thread.key);
-        return { ...recommendation, ...thread, match: recommendation?.match || thread.match, saved: true };
+        return { ...recommendation, ...thread, match: recommendation?.match || thread.match,
+          channels: mergeChannels(thread.channels, recommendation?.channels), recommended: Boolean(recommendation), saved: true };
       });
       for (const person of matched.values()) {
-        directory.push({ ...person, records: [], purposes: [person.purpose || purposeFor(person.goal)], saved: false });
+        directory.push({ ...person, records: [], purposes: [person.purpose || purposeFor(person.goal)],
+          recommended: true, saved: false });
       }
       return directory;
     }
     function openDirectoryContact(key) {
-      const saved = get(key);
-      if (saved) return saved;
       const person = recommendations.find(candidate => candidate.key === key);
-      return person ? ensure(person) : null;
+      return person ? ensure(person) : get(key) || null;
     }
     function setPurpose(thread, purpose) {
       if (thread.ignoredPurposes) thread.ignoredPurposes = thread.ignoredPurposes.filter(id => id !== purpose);
@@ -148,7 +152,11 @@
         if (!thread.ignoredPurposes?.includes(purpose)) setPurpose(thread, purpose);
       } else if (!thread.purposes.length) setPurpose(thread, 'other');
       if (person.profile && !thread.profile) thread.profile = person.profile;
-      if (!('email' in thread) && person.email) thread.email = person.email;
+      for (const field of ['email', 'whatsapp', 'instagram']) {
+        if (!(field in thread) && person[field]) thread[field] = person[field];
+      }
+      if (!thread.avatarUrl && person.avatarUrl) thread.avatarUrl = person.avatarUrl;
+      if (Array.isArray(person.channels)) thread.channels = mergeChannels(thread.channels, person.channels);
       for (const field of ['evidence', 'links', 'draftSeed', 'introVia', 'match']) {
         if (field in person) thread[field] = person[field];
       }
@@ -174,7 +182,9 @@
         return thread;
       }
       if (record.direction === 'sent') {
-        for (const entry of thread.records) if (entry.direction === 'received') entry.handled = true;
+        for (const entry of thread.records) {
+          if (entry.direction === 'received' && Boolean(entry.simulated) === Boolean(record.simulated)) entry.handled = true;
+        }
       }
       thread.records.push(acknowledged(record));
       save();
@@ -223,9 +233,14 @@
       for (const update of updates) if (!id || update.id === id) update.read = true;
       save();
     }
+    function setArchived(thread, archived) {
+      thread.archived = archived;
+      save();
+    }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     return { get, ensure, log, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
-      list, setRecommendations, listDirectory, openDirectoryContact, recommendations: () => recommendations.slice(),
+      list, setRecommendations, listDirectory, openDirectoryContact, setArchived,
+      searchGoal: () => searchGoal, recommendations: () => recommendations.slice(),
       updates: () => updates,
       unread: () => updates.filter(update => !update.read).length
     };
@@ -250,14 +265,33 @@
   function mountDirectory(root, body, bench, select, options) {
     const view = bench.view;
     const refresh = () => select(null);
-    if (view.channel === 'all' || view.channel === 'twins') {
-      const entries = directoryEntries(bench);
+    if (view.channel === 'progress') {
+      body.classList.add('people-directory-view');
+      const entries = directoryEntries(bench).filter(entry => entry.saved);
+      window.TwinContactProgress.mount(body, {
+        entries, goal: options.goal || bench.searchGoal(), updates: bench.updates(),
+        onContact: key => { if (bench.get(key)) setOpen(view, select, key); },
+        onUpdate: update => {
+          bench.markRead(update.id);
+          if (bench.get(update.key)) setOpen(view, select, update.key);
+          else refresh();
+        },
+        openContacts: options.openContacts,
+        openSearch: options.openSearch
+      });
+      root.replaceChildren(body);
+      return;
+    }
+    if (view.channel === 'all' || view.channel === 'twins' || contactPlatforms.includes(view.channel)) {
       const mode = view.channel === 'twins' ? 'twins' : 'contacts';
+      const channel = contactPlatforms.includes(view.channel) ? view.channel : '';
+      const entries = directoryEntries(bench).filter(entry => mode === 'twins' ||
+        visibleInContacts(entry, bench.searchGoal()) && (!channel || entry.platforms.includes(channel)));
       const tab = view.directoryTab || (entries.some(entry => entry.contacted) ? 'contacted' : 'recommended');
       const openView = channel => { view.channel = channel; view.query = ''; refresh(); };
       body.classList.add('people-directory-view');
       window.TwinContactDirectory.mount(body, {
-        entries, mode, tab, query: view.query, publicTwins: options.publicTwins,
+        entries, mode, tab, channel, query: view.query, publicTwins: options.publicTwins,
         onQuery: query => { view.query = query; },
         onTab: value => { view.directoryTab = value; },
         onContact: key => {
@@ -270,15 +304,12 @@
       root.replaceChildren(body);
       return;
     }
-    if (contactPlatforms.includes(view.channel)) {
-      mountChannel(root, body, bench, select, options);
-      return;
-    }
     const tabs = el('div', '', 'workbench-tabs');
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', 'Outreach panel');
     const unread = bench.unread();
-    const attention = bench.list().filter(thread => status(thread) !== 'Closed' && (pending(thread) || (thread.draft && !thread.draft.approved)));
+    const attention = bench.list().filter(thread => !thread.archived && status(thread) !== 'Closed' &&
+      (pending(thread) || (thread.draft && !thread.draft.approved)));
     const tabsToShow = [
       ['contacts', 'Contacts'],
       ['attention', attention.length ? 'Needs you ('+attention.length+')' : 'Needs you'],
@@ -341,7 +372,7 @@
 
   function mountContacts(root, body, bench, select, options) {
     const view = bench.view;
-    const threads = bench.list();
+    const threads = bench.list().filter(thread => !thread.archived);
     if (!threads.length) {
       const empty = el('section', '', 'people-directory-empty');
       empty.append(el('h3', 'No contacts yet'), el('p', 'Save a match from Find people to find them here later.', 'people-quiet'));
@@ -392,16 +423,7 @@
     root.replaceChildren(body);
   }
 
-  function safeProfile(thread) {
-    try {
-      const url = new URL(thread.profile);
-      if (url.protocol === 'https:' && !url.username && !url.password && !url.port
-          && /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$|^(?:www\.)?(?:x|twitter)\.com$/i.test(url.hostname)) return url.href;
-    } catch {}
-    return '';
-  }
-
-  function publicTwinUrl(value = '') {
+  function publicHttpsUrl(value = '') {
     if (typeof value !== 'string' || /[\s\\]/u.test(value)) return '';
     try {
       const url = new URL(value);
@@ -414,27 +436,63 @@
   }
 
   function sharedTwin(thread) {
-    return !thread.sample && thread.twinConfirmed === true ? publicTwinUrl(thread.twinUrl) : '';
+    return !thread.sample && thread.twinConfirmed === true ? publicHttpsUrl(thread.twinUrl) : '';
   }
 
   function directoryEntries(bench) {
     return bench.listDirectory().map(thread => {
       const records = thread.sample ? [] : thread.records.filter(record =>
-        !record.simulated && ['sent', 'received'].includes(record.direction));
+        !record.simulated && (record.direction === 'received' || record.direction === 'sent' && (!record.to || record.to === thread.name)))
+        .sort((a, b) => (a.at || 0) - (b.at || 0));
       const contacted = records.length > 0;
-      const ordered = (contacted ? records : thread.records).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-      const lastRecord = ordered.at(-1) || null;
+      const lastRecord = records.at(-1) || thread.records.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
       const platform = lastRecord?.channel || thread.platform || '';
-      const profile = channelDetails(thread, platform)?.url || (sameChannel(thread.platform, platform) ? safeProfile(thread) : '');
+      const profile = channelDetails(thread, platform)?.url || '';
+      const channels = [];
+      for (const name of contactPlatforms) {
+        const detail = channelDetails(thread, name);
+        if (detail) channels.push({ name, url: detail.url });
+      }
+      const platforms = contactPlatforms.filter(name => savedOnChannel(thread, name));
+      const progress = contactProgress(thread, records);
       return {
         key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
         email: channelDetails(thread, 'Email')?.label || '', profile, platform, twinUrl: sharedTwin(thread),
+        channels, platforms, avatarUrl: thread.sample ? '' : publicHttpsUrl(thread.avatarUrl), goal: thread.goal || '',
+        archived: Boolean(thread.archived), recommended: Boolean(thread.recommended), progress,
         match: typeof thread.match === 'string' ? { label: thread.match } : thread.match || null,
         contacted, sample: Boolean(thread.sample), demo: !contacted && Boolean(lastRecord?.simulated),
-        saved: thread.saved, lastRecord, status: status(contacted ? { ...thread, records } : thread)
+        saved: thread.saved, lastRecord, status: contacted ? progress.status : status(thread)
       };
     }).sort((a, b) => Number(b.contacted) - Number(a.contacted)
-      || (a.contacted ? (b.lastRecord?.at || 0) - (a.lastRecord?.at || 0) : 0));
+      || (a.contacted ? (b.lastRecord?.at || 0) - (a.lastRecord?.at || 0)
+        : (b.match?.supported || 0) - (a.match?.supported || 0)));
+  }
+
+  function visibleInContacts(entry, goal) {
+    return !entry.archived && (entry.contacted || entry.recommended || !goal);
+  }
+
+  function contactProgress(thread, records) {
+    const actual = { ...thread, records, meeting: thread.sample || thread.meeting?.simulated ? null : thread.meeting };
+    const latestRecord = latest(actual) || null;
+    const replied = records.some(record => record.direction === 'received');
+    const lastDecline = records.findLastIndex(record => record.direction === 'received' && record.kind === 'closed');
+    const interested = latestRecord?.kind !== 'closed' && (upcoming(actual) || records.slice(lastDecline + 1).some(record =>
+      record.direction === 'received' && ['meeting', 'materials', 'referral'].includes(record.kind)));
+    let stage = 'ready';
+    if (thread.archived) stage = 'archived';
+    else if (thread.sample) stage = 'ready';
+    else if (latestRecord?.kind === 'closed' && !latestRecord.reopened) stage = 'closed';
+    else if (upcoming(actual)) stage = 'meeting';
+    else if (pending(actual)) stage = 'needs-you';
+    else if (actual.draft) stage = 'draft';
+    else if (latestRecord?.direction === 'sent') stage = 'waiting';
+    else if (replied) stage = 'replied';
+    return {
+      stage, contacted: Boolean(latestRecord), replied, interested, latestRecord, meeting: actual.meeting || null,
+      status: thread.archived ? 'Archived' : stage === 'replied' ? 'Replied' : status(actual)
+    };
   }
 
   function whatsappNumber(value = '') {
@@ -451,24 +509,83 @@
     return 'mailto:' + encodeURIComponent(address).replace('%40', '@');
   }
 
-  const sameChannel = (label, channel) => typeof label === 'string' && label.toLowerCase() === channel.toLowerCase();
-  function channelDetails(thread, channel) {
-    if (channel === 'LinkedIn' && sameChannel(thread.platform, channel)) {
-      const url = safeProfile(thread);
-      if (url && /(^|\.)linkedin\.com$/i.test(new URL(url).hostname)) return { url, label: 'Open LinkedIn profile' };
+  function platformName(label) {
+    if (typeof label !== 'string') return '';
+    const key = label.toLowerCase();
+    return key === 'twitter' ? 'X' : contactPlatforms.find(name => name.toLowerCase() === key) || '';
+  }
+
+  function sameChannel(label, channel) {
+    const name = platformName(label);
+    return name ? name === platformName(channel) : label === channel;
+  }
+
+  function normalizeEmail(value) {
+    return typeof value === 'string' && /^[^\s@]+@[^\s@]+$/.test(value) ? value : '';
+  }
+
+  function platformAddress(name, value) {
+    if (name === 'Email') {
+      const email = normalizeEmail(value);
+      return email ? { url: emailLink(email), label: email } : null;
     }
-    if (channel === 'Email' && typeof thread.email === 'string' && /^[^\s@]+@[^\s@]+$/.test(thread.email)) {
-      return { url: emailLink(thread.email), label: thread.email };
+    if (name === 'WhatsApp') {
+      const number = typeof value === 'string' && whatsappNumber(value);
+      return number ? { url: 'https://wa.me/' + number.slice(1), label: number } : null;
     }
-    if (channel === 'WhatsApp' && typeof thread.whatsapp === 'string') {
-      const number = whatsappNumber(thread.whatsapp);
-      if (number) return { url: 'https://wa.me/' + number.slice(1), label: number };
+    if (name === 'Instagram') {
+      const username = typeof value === 'string' && instagramUsername(value);
+      return username ? { url: 'https://www.instagram.com/' + encodeURIComponent(username) + '/', label: '@' + username } : null;
     }
-    if (channel === 'Instagram' && typeof thread.instagram === 'string') {
-      const name = instagramUsername(thread.instagram);
-      if (name) return { url: 'https://www.instagram.com/' + encodeURIComponent(name) + '/', label: '@' + name };
-    }
+    return platformLink(name, value);
+  }
+
+  function platformLink(name, value) {
+    if (typeof value !== 'string' || /[\s\\]/u.test(value)) return null;
+    try {
+      const url = new URL(value);
+      if (name === 'Email' && url.protocol === 'mailto:' && !url.search && !url.hash) {
+        return platformAddress(name, decodeURIComponent(url.pathname));
+      }
+      if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+      const host = url.hostname.toLowerCase();
+      if (name === 'LinkedIn' && /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$/.test(host) && /^\/(?:in|pub)\/[^/]+/i.test(url.pathname)) {
+        return { url: url.origin + url.pathname, label: 'Open LinkedIn profile' };
+      }
+      if (name === 'X' && /^(?:www\.)?(?:x|twitter)\.com$/.test(host) && /^\/[a-z\d_]{1,15}\/?$/i.test(url.pathname)
+          && !/^\/(?:home|explore|intent|search|settings|login|signup|i|messages|notifications|share|compose|privacy|tos|about)\/?$/i.test(url.pathname)) {
+        return { url: 'https://x.com' + url.pathname, label: 'Open X profile' };
+      }
+      if (name === 'WhatsApp' && host === 'wa.me' && /^\/\d+\/?$/.test(url.pathname)) {
+        return platformAddress(name, '+' + url.pathname.replaceAll('/', ''));
+      }
+      if (name === 'Instagram' && /^(?:www\.)?instagram\.com$/.test(host) && /^\/[^/]+\/?$/.test(url.pathname)
+          && !/^\/(?:accounts|explore|reels|reel|stories|direct|p)\/?$/i.test(url.pathname)) {
+        return platformAddress(name, url.pathname.replaceAll('/', ''));
+      }
+    } catch {}
     return null;
+  }
+
+  function mergeChannels(saved = [], found = []) {
+    const routes = new Map();
+    for (const item of [...(Array.isArray(found) ? found : []), ...(Array.isArray(saved) ? saved : [])]) {
+      const name = platformName(item?.name);
+      const details = platformLink(name, item?.url);
+      if (details) routes.set(name, { name, url: details.url });
+    }
+    return [...routes.values()];
+  }
+
+  const channelFields = { Email: 'email', WhatsApp: 'whatsapp', Instagram: 'instagram' };
+  function channelDetails(thread, channel) {
+    const name = platformName(channel);
+    if (!name) return null;
+    const field = channelFields[name];
+    if (field && Object.hasOwn(thread, field)) return platformAddress(name, thread[field]);
+    if (Object.hasOwn(thread.channelProfiles || {}, name)) return platformLink(name, thread.channelProfiles[name]);
+    const route = Array.isArray(thread.channels) && thread.channels.find(item => platformName(item?.name) === name);
+    return platformLink(name, route?.url) || platformLink(name, thread.profile);
   }
 
   function savedOnChannel(thread, channel) {
@@ -477,8 +594,9 @@
   }
 
   function contactChannelCounts(bench) {
-    const threads = bench.list();
-    return { all: bench.listDirectory().length, twins: threads.filter(thread => Boolean(sharedTwin(thread))).length,
+    const threads = bench.listDirectory().filter(thread => !thread.archived);
+    const all = directoryEntries(bench).filter(entry => visibleInContacts(entry, bench.searchGoal())).length;
+    return { all, twins: bench.list().filter(thread => Boolean(sharedTwin(thread))).length,
       ...Object.fromEntries(contactPlatforms.map(channel => [channel,
       threads.filter(thread => savedOnChannel(thread, channel)).length])) };
   }
@@ -490,77 +608,37 @@
     return link;
   }
 
-  function mountChannel(root, body, bench, select, options) {
-    const view = bench.view;
-    const channel = view.channel;
-    const threads = bench.list().filter(thread => savedOnChannel(thread, channel));
-    body.classList.add('people-directory-view');
-    if (!threads.length) {
-      const empty = el('section', '', 'people-directory-empty');
-      empty.append(el('h3', 'No ' + channel + ' contacts yet'), el('p',
-        channel === 'LinkedIn' ? 'Save a LinkedIn match from Find people to see it here.'
-          : 'Open a saved contact and add their ' + channel + ' details in Contact channels.', 'people-quiet'));
-      const actions = el('div', '', 'people-directory-actions');
-      if (options.openContacts) actions.append(button('Open Contacts', options.openContacts, true));
-      if (channel === 'LinkedIn' && options.openSearch) actions.append(button('Find people', options.openSearch));
-      empty.append(actions);
-      body.append(empty);
-    } else {
-      body.append(el('p', 'Contact details and messages saved in this Twin.', 'people-quiet'));
-      const list = el('ul', '', 'workbench-list people-directory-list');
-      list.setAttribute('aria-label', channel + ' contacts');
-      for (const thread of threads) {
-        const row = el('li', '', 'people-directory-row');
-        const open = button('', () => setOpen(view, select, thread.key));
-        open.classList.add('people-directory-person');
-        const identity = el('span');
-        const records = thread.records.filter(record => sameChannel(record.channel, channel));
-        const context = [thread.role, thread.organization, thread.sample ? 'Sample contact' : ''].filter(Boolean).join(' · ');
-        identity.append(el('strong', thread.name), el('small', context));
-        const recent = records.at(-1);
-        if (recent?.text) {
-          const snippet = recent.text.trim().replace(/\s+/g, ' ');
-          const preview = snippet.length > 80 ? snippet.slice(0, 79) + '…' : snippet;
-          identity.append(el('small', (recent.simulated ? 'Demo · ' : '') + preview));
-        }
-        open.append(identity);
-        row.append(open);
-        const details = channelDetails(thread, channel);
-        if (details) row.append(channelLink(details, 'people-directory-address'));
-        list.append(row);
-      }
-      body.append(list);
-    }
-    root.replaceChildren(body);
-  }
-
   function channelsFor(thread) {
     const channels = [];
-    const profile = safeProfile(thread);
-    if (profile && thread.platform) channels.push([thread.platform, profile]);
-    if (thread.email) channels.push(['Email', thread.email]);
-    const order = ['LinkedIn', 'Email', 'X'];
-    return channels.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+    for (const name of outreachPlatforms) {
+      const details = channelDetails(thread, name);
+      if (details) channels.push([name, name === 'Email' ? details.label : details.url]);
+    }
+    return channels;
   }
 
   function channelEditor(channel, thread, bench, select) {
     const fields = {
-      Email: ['email', 'email', 'Contact email address', 'Add an email address', 'Save email'],
-      WhatsApp: ['whatsapp', 'tel', 'WhatsApp phone number', '+1 415 555 0132', 'Save WhatsApp'],
-      Instagram: ['instagram', 'text', 'Instagram username', '@username', 'Save Instagram']
+      LinkedIn: ['url', 'LinkedIn profile URL', 'https://www.linkedin.com/in/…', 'Enter a LinkedIn profile URL.'],
+      X: ['url', 'X profile URL', 'https://x.com/username', 'Enter an X or Twitter profile URL.'],
+      Email: ['email', 'Contact email address', 'Add an email address', 'Enter a valid email address.'],
+      WhatsApp: ['tel', 'WhatsApp phone number', '+1 415 555 0132', 'Use an international number starting with + and a country code.'],
+      Instagram: ['text', 'Instagram username', '@username', 'Enter an Instagram username with up to 30 letters, numbers, dots or underscores.']
     };
-    const [field, type, label, placeholder, action] = fields[channel];
+    const [type, label, placeholder, invalid] = fields[channel];
+    const field = channelFields[channel];
     const form = el('form', '', 'workbench-record people-channel-form');
     const caption = el('label', channel);
     const address = el('input');
-    address.id = 'workbench-' + field;
+    address.id = 'workbench-' + channel.toLowerCase();
     address.type = type;
-    address.value = thread[field] || '';
+    const previous = channelDetails(thread, channel);
+    address.value = (field ? previous?.label : previous?.url) || '';
     address.setAttribute('aria-label', label);
     address.placeholder = placeholder;
-    address.maxLength = type === 'email' ? 254 : 36;
+    address.maxLength = type === 'url' ? 2048 : type === 'email' ? 254 : 36;
     caption.htmlFor = address.id;
-    const save = el('button', action, 'people-button');
+    const save = el('button', 'Save ' + channel, 'people-button');
     save.type = 'submit';
     const error = el('p', '', 'people-quiet people-channel-error');
     error.setAttribute('role', 'status');
@@ -570,17 +648,21 @@
     form.onsubmit = event => {
       event.preventDefault();
       const raw = address.value.trim();
-      const value = field === 'whatsapp' ? whatsappNumber(raw) : field === 'instagram' ? instagramUsername(raw) : raw;
-      if (raw && !value) {
-        error.textContent = field === 'whatsapp' ? 'Use an international number starting with + and a country code.'
-          : 'Enter an Instagram username with up to 30 letters, numbers, dots or underscores.';
+      const next = platformAddress(channel, raw);
+      if (raw && !next) {
+        error.textContent = invalid;
         error.hidden = false;
         return;
       }
-      thread[field] = value;
-      if (field === 'email' && thread.draft?.channel === 'Email' && !thread.email) {
-        thread.draft.channel = channelsFor(thread)[0]?.[0] || thread.platform || 'Message';
+      if (field) thread[field] = next?.label || '';
+      else {
+        thread.channelProfiles ||= {};
+        thread.channelProfiles[channel] = next?.url || '';
+      }
+      if (thread.draft && sameChannel(thread.draft.channel, channel) && previous?.url !== next?.url) {
+        if (!next) thread.draft.channel = channelsFor(thread)[0]?.[0] || thread.platform || 'Message';
         thread.draft.approved = false;
+        thread.draft.emailOpened = false;
       }
       bench.view.contactChannels = thread.key;
       bench.save();
@@ -600,7 +682,7 @@
       const saved = channelDetails(thread, channel);
       if (saved) details.append(channelLink(saved, 'people-evidence-link'));
     }
-    for (const channel of ['Email', 'WhatsApp', 'Instagram']) details.append(channelEditor(channel, thread, bench, select));
+    for (const channel of contactPlatforms) details.append(channelEditor(channel, thread, bench, select));
     details.append(el('p', 'Contact details are saved in this tab.', 'people-quiet'));
     return details;
   }
@@ -643,7 +725,7 @@
     });
     form.onsubmit = event => {
       event.preventDefault();
-      const url = publicTwinUrl(address.value.trim());
+      const url = publicHttpsUrl(address.value.trim());
       if (!url) {
         error.textContent = 'Enter a public HTTPS link.';
         address.focus();
@@ -778,15 +860,13 @@
 
   function recordForm(thread, bench, select, classify) {
     const form = el('form', '', 'workbench-record');
-    const channels = new Set(channelsFor(thread).map(([id]) => id));
-    for (const candidate of ['WhatsApp', 'Instagram']) {
-      if (savedOnChannel(thread, candidate)) channels.add(candidate);
-    }
     const channel = el('select');
     channel.setAttribute('aria-label', 'Message channel');
-    for (const id of channels) channel.append(new Option(id));
-    if (channels.has(bench.view.channel)) channel.value = bench.view.channel;
-    channel.hidden = channels.size < 2;
+    for (const id of contactPlatforms) channel.append(new Option(id));
+    channel.append(new Option('Other', 'Other'));
+    const preferred = historyChannel(bench.view, thread.key) || platformName(bench.view.channel) ||
+      platformName(thread.platform) || contactPlatforms.find(name => channelDetails(thread, name));
+    channel.value = preferred || 'Other';
     const direction = el('select');
     direction.setAttribute('aria-label', 'Message direction');
     direction.append(new Option('Received reply', 'received'), new Option('Message I sent', 'sent'));
@@ -870,6 +950,58 @@
     return panel;
   }
 
+  function historyChannel(view, key) {
+    return view.historyContact === key ? view.historyChannel : '';
+  }
+
+  function conversationHistory(body, thread, view) {
+    if (!thread.records.length) return;
+    body.append(el('h4', 'Conversation', 'workbench-section-title'));
+    const records = thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+    const counts = new Map();
+    for (const record of records) {
+      const channel = platformName(record.channel) || 'Other';
+      counts.set(channel, (counts.get(channel) || 0) + 1);
+    }
+    let active = historyChannel(view, thread.key);
+    if (!counts.has(active)) active = '';
+    const filters = el('div', '', 'workbench-tabs workbench-timeline-filters');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter conversation by channel');
+    const timeline = el('ol', '', 'workbench-timeline');
+    const controls = new Map();
+    for (const [channel, count] of [['', records.length], ...counts]) {
+      const filter = button((channel || 'All messages') + ' (' + count + ')', () => {
+        active = channel;
+        view.historyContact = thread.key;
+        view.historyChannel = channel;
+        draw();
+      });
+      controls.set(channel, filter);
+      filters.append(filter);
+    }
+    function draw() {
+      for (const [channel, filter] of controls) filter.setAttribute('aria-pressed', String(channel === active));
+      timeline.setAttribute('aria-label', (active || 'All') + ' messages with ' + thread.name);
+      const entries = [];
+      for (const record of records) {
+        if (active && (platformName(record.channel) || 'Other') !== active) continue;
+        const item = el('li');
+        item.dataset.direction = record.direction;
+        const label = record.direction === 'sent'
+          ? (record.simulated ? 'Sent in demo' : 'You sent') + (record.to && record.to !== thread.name ? ' to '+record.to : '')
+          : (record.simulated ? 'Demo reply' : thread.name + ' replied');
+        item.append(el('small', label +
+          (record.channel ? ' · ' + record.channel : '') +
+          (record.at ? ' · ' + dateLabel(record.at) : ' · Previously recorded')), el('p', record.text));
+        entries.push(item);
+      }
+      timeline.replaceChildren(...entries);
+    }
+    body.append(filters, timeline);
+    draw();
+  }
+
   function mount(root, bench, key, select, classify, backToResults, options = {}) {
     const body = el('div', '', 'people-body outreach-workbench');
     const thread = bench.get(key);
@@ -878,20 +1010,45 @@
     const navigation = el('div', '', 'workbench-navigation');
     if (!bench.view.channel && bench.view.fromResults === thread.key && backToResults) navigation.append(button('Back to results', backToResults));
     const channel = bench.view.channel;
-    const backLabel = channel ? 'Back to ' + (channel === 'all' ? 'Contacts' : channel === 'twins' ? 'Twins' : channel) : 'All conversations';
+    const backLabel = channel ? 'Back to ' + ({ all: 'Contacts', twins: 'Twins', progress: 'Progress' }[channel] || channel) : 'All conversations';
     navigation.append(button(backLabel, () => setOpen(bench.view, select, null)));
+    navigation.append(button(thread.archived ? 'Restore contact' : 'Archive contact', () => {
+      bench.setArchived(thread, !thread.archived);
+      select(thread.archived ? null : thread.key);
+    }));
     body.append(navigation);
     const identity = el('div', '', 'workbench-contact-header');
-    const avatar = el('span', thread.name.split(/\s+/).slice(0, 2).map(part => part[0]).join(''), 'people-result-avatar');
+    const initials = thread.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
+    const avatar = el('span', initials, 'people-result-avatar');
     avatar.setAttribute('aria-hidden', 'true');
+    const photo = !thread.sample && publicHttpsUrl(thread.avatarUrl);
+    if (photo) {
+      const image = el('img');
+      image.alt = '';
+      image.referrerPolicy = 'no-referrer';
+      Object.assign(image.style, { width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' });
+      image.onerror = () => { avatar.textContent = initials; };
+      avatar.replaceChildren(image);
+      image.src = photo;
+    }
     const contact = el('div', '', 'workbench-contact-name');
     contact.append(el('h3', thread.name), el('p', [thread.role, thread.organization, thread.sample ? 'Sample contact' : thread.platform].filter(Boolean).join(' · '), 'people-quiet'));
-    identity.append(avatar, contact, el('span', status(thread), 'workbench-state'));
+    identity.append(avatar, contact, el('span', thread.archived ? 'Archived' : status(thread), 'workbench-state'));
     body.append(identity);
     const info = el('details', '', 'workbench-plan workbench-contact-info');
     info.open = bench.view.contactChannels === thread.key || bench.view.twinLinks === thread.key;
     info.append(el('summary', 'About this contact'));
     if (thread.evidence) info.append(el('p', thread.evidence, 'people-quiet'));
+    if (thread.match?.checks?.length) {
+      const criteria = el('ul', '', 'workbench-list');
+      for (const check of thread.match.checks) {
+        const row = el('li');
+        row.append(el('strong', check.text), el('small', check.state === 'supported' ? 'Supported' : 'Unverified', 'people-quiet'));
+        if (typeof check.evidence === 'string' && check.evidence) row.append(el('p', check.evidence, 'people-quiet'));
+        criteria.append(row);
+      }
+      info.append(el('h4', 'Match criteria'), criteria);
+    }
     for (const [text, url] of thread.links || []) {
       const link = el('a', text, 'people-evidence-link');
       link.href = url;
@@ -948,20 +1105,7 @@
     if (reply?.kind === 'meeting') body.append(plan);
     if (bench.view.editor && thread.draft) body.append(draftEditor(thread, bench, select));
 
-    const timeline = el('ol', '', 'workbench-timeline');
-    timeline.setAttribute('aria-label', 'Conversation history with ' + thread.name);
-    for (const record of thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0))) {
-      const item = el('li');
-      item.dataset.direction = record.direction;
-      const label = record.direction === 'sent'
-        ? (record.simulated ? 'Sent in demo' : 'You sent') + (record.to && record.to !== thread.name ? ' to '+record.to : '')
-        : (record.simulated ? 'Demo reply' : thread.name + ' replied');
-      item.append(el('small', label +
-        (record.channel ? ' · ' + record.channel : '') +
-        (record.at ? ' · ' + dateLabel(record.at) : ' · Previously recorded')), el('p', record.text));
-      timeline.append(item);
-    }
-    if (thread.records.length) body.append(el('h4', 'Conversation', 'workbench-section-title'), timeline);
+    conversationHistory(body, thread, bench.view);
     const demo = demoReplies(thread, bench, select);
     if (!bench.view.editor && !reply && !demo && status(thread) !== 'Closed') {
       body.append(button(thread.draft ? 'Continue draft' : 'Write message', () => startDraft(thread, bench, select), !thread.records.length));

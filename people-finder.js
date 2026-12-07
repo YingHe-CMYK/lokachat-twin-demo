@@ -126,10 +126,11 @@
       ? reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria)
         .map(person => window.peopleOutreach.conversationPerson(person, publicSearch.goal))
       : sampleRows.map(person => sampleContact(person, flow));
-    const signature = JSON.stringify(people);
+    const goal = publicSearch?.goal || flow.purpose;
+    const signature = JSON.stringify([goal, people]);
     if (lastRecommendations.get(flow) === signature) return;
     lastRecommendations.set(flow, signature);
-    syncRecommendations(people);
+    syncRecommendations(people, goal);
   }
 
   function el(tag, text, className) {
@@ -190,6 +191,15 @@
   function clearPublicSearch(flow) {
     flow.outreach.search = null;
     window.peopleOutreach.remember(flow.outreach);
+  }
+
+  function editCriteria(flow, goal = flow.purpose) {
+    if (!goal) return;
+    if (flow.purpose !== goal) flow.criteria = [];
+    flow.purpose = goal;
+    if (!flow.criteria?.length) flow.criteria = window.TwinPeopleCriteria.create(goal);
+    flow.detailsOpen = false;
+    flow.step = 'review';
   }
 
   function confirmCriteria(flow, criteria, next) {
@@ -517,9 +527,8 @@
       if (hasDetails) {
         const detailBody = el('div', '', 'people-body');
         const revise = () => {
-          if (!flow.criteria?.length) flow.criteria = window.TwinPeopleCriteria.create(flow.purpose);
-          clearPublicSearch(flow);
-          next('review');
+          editCriteria(flow);
+          draw(true);
         };
         const restart = () => {
           beginRequest(flow, '');
@@ -603,6 +612,7 @@
       };
     },
     mount,
+    editCriteria,
     beginRequest,
     isRequest: text => {
       const request = text.normalize('NFKC').trim();

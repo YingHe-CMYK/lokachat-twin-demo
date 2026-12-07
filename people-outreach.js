@@ -7,6 +7,8 @@
       role: 'CEO',
       organization: 'Braavo Capital',
       profile: 'https://www.linkedin.com/in/markloranger',
+      avatarUrl: 'https://www.getbraavo.com/wp-content/images/Mark_Loranger.png',
+      avatarSource: 'https://www.getbraavo.com/cc2018/',
       roleSource: 'https://www.prnewswire.com/news-releases/braavo-capital-commits-over-60mm-to-ua-cohort-financing-facilities-302915373.html',
       source: 'https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/',
       sourceLabel: 'Braavo’s Lovi case study',
@@ -24,6 +26,7 @@
       role: 'Head of Origination',
       organization: 'PvX Partners',
       profile: 'https://www.linkedin.com/in/jeff-cohen-29930455',
+      avatarUrl: 'https://storage.googleapis.com/pvx-prd-strapi-uploads/uploads/PvXheadshots_Jeff.png-u5b7lq.png',
       roleSource: 'https://pvxpartners.com/team',
       source: 'https://pvxpartners.com/faq',
       sourceLabel: 'PvX cohort financing',
@@ -39,6 +42,8 @@
       role: 'Managing Director',
       organization: 'General Catalyst',
       profile: 'https://www.linkedin.com/in/pranavsinghvi',
+      avatarUrl: 'https://cdn.prod.website-files.com/69df4e62ff62d7b5568fc591/69df4e62ff62d7b5568fcd7b_Pranav%20Singvhi1x1.jpg',
+      publicEmail: 'psinghvi@generalcatalyst.com',
       roleSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
       source: 'https://www.generalcatalyst.com/stories/the-unbundling-of-growth-equity',
       sourceLabel: 'Customer Value financing strategy',
@@ -73,7 +78,8 @@
       supported: supported.length,
       total: checks.length,
       label: checks.length ? supported.length + ' / ' + checks.length + ' criteria' : (contact.fit || ''),
-      reason: supported[0]?.text || contact.reason || contact.match || ''
+      reason: supported[0]?.text || contact.reason || contact.match || '',
+      checks
     };
   }
 
@@ -82,10 +88,12 @@
       ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
       : contact.draft;
     const email = contact.publicEmail?.trim();
+    const links = [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]];
+    if (contact.avatarSource) links.push(['Photo source', contact.avatarSource]);
     return {
       key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
       organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
-      evidence: contact.evidence, links: [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]],
+      avatarUrl: contact.avatarUrl || '', evidence: contact.evidence, links,
       match: contactMatch(contact), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') ? { email } : {})
     };
   }

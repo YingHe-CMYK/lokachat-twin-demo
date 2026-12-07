@@ -1,5 +1,6 @@
 (() => {
   const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  const contactFields = ['Match', 'Platform', 'Company', 'Email'];
 
   function element(tag, text = '', className = '') {
     const node = document.createElement(tag);
@@ -39,6 +40,17 @@
     const group = element('div', '', 'twin-directory-identity');
     const badge = element('span', initials(contact.name), 'twin-directory-initials');
     badge.setAttribute('aria-hidden', 'true');
+    const avatarUrl = contact.sample ? null : publicUrl(contact.avatarUrl);
+    if (avatarUrl) {
+      const avatar = element('img', '', 'twin-directory-avatar');
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.decoding = 'async';
+      avatar.referrerPolicy = 'no-referrer';
+      avatar.addEventListener('load', () => { avatar.dataset.loaded = 'true'; }, { once: true });
+      avatar.src = avatarUrl.href;
+      badge.append(avatar);
+    }
     const labels = element('span', '', 'twin-directory-identity-labels');
     labels.append(element('strong', contact.name, 'twin-directory-contact-name'));
     if (contact.role) labels.append(element('span', contact.role, 'twin-directory-role'));
@@ -54,13 +66,11 @@
     return match?.label || '';
   }
 
-  function metadataField(list, label, value, link) {
+  function metadataField(list, label, value) {
     const item = element('div', '', `twin-directory-field twin-directory-field-${label.toLowerCase()}`);
     const description = element('dd');
-    if (link) {
-      description.append(link);
-    } else if (value) {
-      description.textContent = value;
+    if (value) {
+      description.append(value);
     } else {
       const dash = element('span', '—', 'twin-directory-unavailable');
       dash.setAttribute('aria-hidden', 'true');
@@ -77,8 +87,57 @@
     return link;
   }
 
+  function visibleChannels(contact) {
+    const channels = new Map();
+    for (const { name, url } of contact.channels || []) {
+      if (name) channels.set(name, contact.sample ? null : publicUrl(url));
+    }
+    for (const name of contact.sample ? contact.platforms || [] : []) {
+      if (!channels.has(name)) channels.set(name, null);
+    }
+    if (!contact.platforms && contact.platform && !channels.has(contact.platform)) {
+      channels.set(contact.platform, contact.sample ? null : publicUrl(contact.profile));
+    }
+    if (channels.size > 1 && contact.email) channels.delete('Email');
+    return channels;
+  }
+
+  function platformChoices(contact, channels) {
+    if (!channels.size) return null;
+    const list = element('ul', '', 'twin-directory-platforms');
+    for (const [name, url] of channels) {
+      const item = element('li');
+      const link = url ? externalLink(name, url) : name === 'Email' && !contact.sample ? mailLink(contact.email) : null;
+      if (link) link.setAttribute('aria-label', `${name} for ${contact.name}`);
+      item.append(link || name);
+      list.append(item);
+    }
+    return list;
+  }
+
+  function matchEvidence(match) {
+    const label = matchLabel(match);
+    if (!match?.reason) return label;
+    const disclosure = element('details', '', 'twin-directory-match-evidence');
+    disclosure.append(element('summary', label || 'View evidence'));
+    if (match.checks?.length) {
+      const checks = element('ul', '', 'twin-directory-match-checks');
+      for (const check of match.checks) {
+        const item = element('li');
+        item.append(element('strong', check.text),
+          element('span', check.state === 'supported' ? check.evidence || 'Supported' : 'Unverified'));
+        checks.append(item);
+      }
+      disclosure.append(checks);
+    } else {
+      disclosure.append(element('p', match.reason, 'twin-directory-match-note'));
+    }
+    return disclosure;
+  }
+
   function contactCard(contact, onContact) {
-    const item = element('li', '', 'twin-directory-card');
+    const item = element('li', '', 'twin-directory-card twin-directory-contact-row');
+    const main = element('div', '', 'twin-directory-row-main');
     const header = element('div', '', 'twin-directory-card-header');
     const open = action('', () => onContact(contact.key), 'twin-directory-contact-open');
     open.setAttribute('aria-label', 'Open ' + contact.name);
@@ -93,17 +152,13 @@
     }
 
     const facts = element('dl', '', 'twin-directory-facts');
-    const profile = publicUrl(contact.profile);
-    const platformLink = profile && contact.platform ? externalLink(contact.platform, profile) : null;
-    metadataField(facts, 'Match', matchLabel(contact.match));
-    metadataField(facts, 'Platform', contact.platform, platformLink);
+    metadataField(facts, 'Match', matchEvidence(contact.match));
+    metadataField(facts, 'Platform', platformChoices(contact, visibleChannels(contact)));
     metadataField(facts, 'Company', contact.organization);
-    metadataField(facts, 'Email', contact.email, mailLink(contact.email));
-    item.append(header, facts);
+    metadataField(facts, 'Email', contact.sample ? contact.email : mailLink(contact.email));
+    main.append(header, facts);
+    item.append(main);
 
-    if (contact.match?.reason) {
-      item.append(element('p', contact.match.reason, 'twin-directory-match-note'));
-    }
     if (contact.lastRecord?.text) {
       const record = contact.lastRecord;
       const note = element('div', '', 'twin-directory-record');
@@ -180,7 +235,7 @@
   }
 
   function mount(body, { entries = [], publicTwins = [], tab = 'recommended', onTab, onContact, openContacts,
-    openSearch, query = '', onQuery, mode = 'contacts' }) {
+    openSearch, query = '', onQuery, channel = '', mode = 'contacts' }) {
     const root = element('section', '', 'twin-directory');
     body.append(root);
     if (mode === 'twins') {
@@ -190,7 +245,9 @@
 
     const buckets = { contacted: [], recommended: [] };
     for (const contact of entries) {
-      buckets[contact.contacted && !contact.sample ? 'contacted' : 'recommended'].push(contact);
+      if (!contact.archived && contact.progress?.stage !== 'archived') {
+        buckets[contact.contacted && !contact.sample ? 'contacted' : 'recommended'].push(contact);
+      }
     }
     const labels = { contacted: 'Contacted', recommended: 'Recommended' };
     let activeTab = tab === 'contacted' ? tab : 'recommended';
@@ -216,7 +273,7 @@
     search.placeholder = 'Find a contact';
     search.setAttribute('aria-label', 'Find a contact');
     search.value = query;
-    search.hidden = !entries.length;
+    search.hidden = !buckets.contacted.length && !buckets.recommended.length;
     search.addEventListener('input', () => {
       onQuery?.(search.value);
       drawList();
@@ -231,13 +288,19 @@
       }
       const bucket = buckets[activeTab];
       const filter = search.value.trim().toLowerCase();
-      const visible = bucket.filter(contact => [contact.name, contact.role, contact.organization, contact.email, contact.platform]
-        .filter(Boolean).join(' ').toLowerCase().includes(filter));
+      const visible = bucket.filter(contact => [contact.name, contact.role, contact.organization, contact.email,
+        ...visibleChannels(contact).keys()].filter(Boolean).join(' ').toLowerCase().includes(filter));
       if (visible.length) {
-        const list = element('ul', '', 'twin-directory-list');
+        const heading = element('div', '', 'twin-directory-columns');
+        heading.setAttribute('aria-hidden', 'true');
+        const columnNames = element('div', '', 'twin-directory-column-facts');
+        columnNames.append(...contactFields.map(field => element('span', field)));
+        heading.append(element('span', 'Contact'), columnNames);
+        const list = element('ul', '', 'twin-directory-list twin-directory-contact-list');
+        list.setAttribute('role', 'list');
         list.setAttribute('aria-label', labels[activeTab] + ' contacts');
         list.append(...visible.map(contact => contactCard(contact, onContact)));
-        results.replaceChildren(list);
+        results.replaceChildren(heading, list);
         return;
       }
       const visited = activeTab === 'contacted';
@@ -248,7 +311,8 @@
             recommendedTab.focus();
             recommendedTab.click();
           })
-        : emptyState('No recommendations yet', 'Run a people search to find relevant contacts.', 'Find people', openSearch);
+        : emptyState(channel ? `No ${channel} recommendations yet` : 'No recommendations yet',
+          'Run a people search to find relevant contacts.', 'Find people', openSearch);
       results.replaceChildren(empty);
     }
 

@@ -4,6 +4,9 @@
   --directory-line: #e8e5ec;
   --directory-canvas: #f7f6f9;
   --directory-accent: #4d3c70;
+  --directory-row-cols: minmax(10rem, .92fr) minmax(0, 2.35fr);
+  --directory-fact-cols: minmax(0, .92fr) minmax(0, 1fr) minmax(0, 1.03fr) minmax(0, 1.28fr);
+  container: twin-contacts / inline-size;
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -26,7 +29,7 @@
   background: var(--directory-canvas);
 }
 
-.people-finder .twin-directory .twin-directory-tab {
+:is(.people-finder, #productPage) .twin-directory .twin-directory-tab {
   display: flex;
   gap: 7px;
   min-height: 34px;
@@ -37,16 +40,18 @@
   color: var(--directory-muted);
   font-size: .8125rem;
   overflow-wrap: anywhere;
+  transition: none;
 }
 
-.people-finder .twin-directory .twin-directory-tab[aria-pressed="true"] {
+:is(.people-finder, #productPage) .twin-directory .twin-directory-tab[aria-pressed="true"] {
   border-color: var(--directory-line);
   background: white;
   color: var(--directory-ink);
   font-weight: 680;
 }
 
-.people-finder .twin-directory .twin-directory-tab[aria-pressed="false"]:hover {
+:is(.people-finder, #productPage) .twin-directory .twin-directory-tab[aria-pressed="false"]:hover {
+  background: #eeecf2;
   color: var(--directory-ink);
 }
 
@@ -63,6 +68,8 @@
 }
 
 .twin-directory-results { min-width: 0; }
+
+.twin-directory-columns { display: none; }
 
 .twin-directory-list {
   display: grid;
@@ -83,6 +90,10 @@
   background: white;
 }
 
+.twin-directory-row-main { min-width: 0; }
+
+.twin-directory-row-main > .twin-directory-card-header { margin-bottom: 10px; }
+
 .twin-directory-card-header {
   display: flex;
   flex-wrap: wrap;
@@ -92,7 +103,7 @@
   min-width: 0;
 }
 
-.twin-directory-card-header .twin-directory-contact-open {
+:is(.people-finder, #productPage) .twin-directory-card-header .twin-directory-contact-open {
   flex: 1 1 154px;
   min-width: 0;
   padding: 0;
@@ -104,6 +115,8 @@
   text-align: left;
   cursor: pointer;
 }
+
+:is(.people-finder, #productPage) .twin-directory-card-header .twin-directory-contact-open:hover { background: transparent; }
 
 .twin-directory-contact-open:hover .twin-directory-contact-name {
   color: var(--directory-accent);
@@ -126,6 +139,7 @@
 }
 
 .twin-directory-initials {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 34px;
@@ -136,6 +150,34 @@
   color: var(--directory-accent);
   font-size: .75rem;
   font-weight: 650;
+}
+
+.twin-directory-avatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  background: #efedf4;
+  opacity: 0;
+}
+
+.twin-directory-avatar[data-loaded="true"] { opacity: 1; }
+
+.twin-directory-match-checks {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 9px 0 0;
+  list-style: none;
+}
+
+.twin-directory-match-checks li span {
+  display: block;
+  color: var(--directory-muted);
+  font-size: .75rem;
+  line-height: 1.42;
 }
 
 .twin-directory-contact-name {
@@ -195,6 +237,17 @@
   overflow-wrap: anywhere;
 }
 
+.twin-directory-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twin-directory-platforms li { min-width: 0; }
+
 .twin-directory a {
   color: var(--directory-accent);
   text-underline-offset: 3px;
@@ -222,7 +275,17 @@
   overflow-wrap: anywhere;
 }
 
-.twin-directory-match-note,
+.twin-directory-match-evidence summary {
+  cursor: pointer;
+  text-underline-offset: 3px;
+}
+
+.twin-directory-match-evidence summary:hover { text-decoration: underline; }
+
+.twin-directory-match-evidence summary::marker { color: var(--directory-muted); }
+
+.twin-directory-match-evidence[open] > summary { margin-bottom: 5px; }
+
 .twin-directory-record p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -295,9 +358,101 @@
   line-height: 1.5;
 }
 
-.twin-directory :is(button, a, input):focus-visible {
+.twin-directory :is(button, a, input, summary):focus-visible {
   outline: 2px solid var(--directory-accent);
   outline-offset: 2px;
+}
+
+@container twin-contacts (min-width: 690px) {
+  .twin-directory-controls {
+    grid-template-columns: max-content minmax(11rem, 16.25rem);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .twin-directory-tabs { grid-template-columns: repeat(2, max-content); }
+
+  :is(.people-finder, #productPage) .twin-directory .twin-directory-tab { padding-inline: 15px; }
+
+  .twin-directory-columns,
+  .twin-directory-row-main {
+    display: grid;
+    grid-template-columns: var(--directory-row-cols);
+    align-items: start;
+    gap: 19px;
+  }
+
+  .twin-directory-columns {
+    padding: 12px 14px;
+    border-block: 1px solid var(--directory-line);
+    border-radius: 8px 8px 0 0;
+    background: var(--directory-canvas);
+    color: var(--directory-muted);
+    font-size: .74rem;
+    font-weight: 630;
+  }
+
+  .twin-directory-column-facts,
+  .twin-directory-contact-row .twin-directory-facts {
+    display: grid;
+    grid-template-columns: var(--directory-fact-cols);
+    gap: 14px;
+  }
+
+  .twin-directory-contact-list { gap: 0; }
+
+  .twin-directory-contact-row {
+    padding: 17px 14px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--directory-line);
+    border-radius: 0;
+  }
+
+  .twin-directory-row-main > .twin-directory-card-header {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    justify-content: stretch;
+    margin-bottom: 0;
+  }
+
+  .twin-directory-row-main .twin-directory-status {
+    justify-self: start;
+    margin-left: 49px;
+  }
+
+  .twin-directory-row-main .twin-directory-initials {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .twin-directory-contact-row .twin-directory-facts {
+    padding-top: 2px;
+    border-top: 0;
+  }
+
+  .twin-directory-contact-row .twin-directory-facts dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .twin-directory-contact-row .twin-directory-record {
+    margin-left: 49px;
+    padding: 7px 10px;
+  }
+
+  .twin-directory-contact-row .twin-directory-record p { -webkit-line-clamp: 1; }
+
+  .twin-directory-inline-twin { margin-left: 49px; }
+
+  .twin-directory-shared-card { padding-inline: 16px; }
 }
 
 .people-twin-form input[type="url"] { width: 100%; }
