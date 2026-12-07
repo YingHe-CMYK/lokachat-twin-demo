@@ -422,7 +422,7 @@
     root.append(summary, list);
   }
 
-  function renderResults(body, flow, next, redraw) {
+  function renderResults(body, flow, next, redraw, workbench, openConversation) {
     const matches = matchPeople(flow);
     const priority = priorities.find(item => item.id === flow.priority);
     const context = el('div', '', 'people-result-meta');
@@ -454,7 +454,11 @@
         if (existing) existing.focus();
         else makeDraft(flow, person, card);
       }, 'primary people-draft-trigger');
-      actions.append(draft);
+      actions.append(draft, action('View conversation', () => {
+        const key = person.url ? person.platform.toLowerCase() + ':' + person.url.replace(/\/$/, '') : 'sample:' + person.name;
+        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, sample: !person.url });
+        openConversation(thread.key);
+      }));
       if (person.url) {
         const link = el('a', 'Open profile', 'people-button');
         link.href = person.url;
@@ -493,7 +497,7 @@
     body.append(actions);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails }) {
+  function mount(flow, { details, syncDetails, activateDetails, workbench, openConversation }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Which department should I look in?', 'Which profiles can I use?', 'Who would you reach out to first?', 'I’ve checked your results'];
     const captions = [
@@ -551,7 +555,7 @@
               window.peopleOutreach.remember(flow.outreach);
               draw(true);
             }, 'people-back-link'));
-            window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart);
+            window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart, workbench, openConversation);
           } else {
             const pendingChecks = renderSearchCriteria(detailBody, flow.outreach, () => draw(true));
             const label = flow.outreach.search.ids.some(id => id !== 'coinbase') ? 'Cash Flow Exchange' : 'Public sources';
@@ -566,7 +570,7 @@
           }
         } else {
           if (!matches.length) body.append(el('p', 'No matches in the sources you chose.', 'people-description'));
-          renderResults(detailBody, flow, next, () => draw(true));
+          renderResults(detailBody, flow, next, () => draw(true), workbench, openConversation);
         }
         if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {

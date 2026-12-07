@@ -1617,7 +1617,8 @@ body:has(.landing:not([hidden]))::before{background:none}
 <button id="memoryNav" type="button" aria-controls="sea"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 11h.1m4 4h.1m3-6h.1"/></svg>Memory</button>
 <div class="twin-tool-group" role="group" aria-labelledby="twinToolsLabel">
 <span id="twinToolsLabel">Twin tools</span>
-<button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button></div>
+<button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
+<button id="outreachNav" type="button" aria-controls="peopleWorkspace"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h17v10h-11l-6 4z"/><path d="M8 10.5h8"/></svg>Outreach</button></div>
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-describedby="twinVoiceStatus" aria-pressed="false" title="Uses your browser’s microphone and speech services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg><span>Talk by voice</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><div class="people-starters" id="peopleStarters" role="group" aria-label="Find people starters" hidden>
  <button type="button" data-people-starter="investors">Find investors</button>
  <button type="button" data-people-starter="projects">Find project teams</button>
@@ -1644,11 +1645,14 @@ body:has(.landing:not([hidden]))::before{background:none}
   </div>
  </div>
  <div id="peopleWorkspaceContent"></div>
+ <div id="peopleWorkbenchContent" hidden></div>
 </section></main>
+<aside id="outreachNotice" class="outreach-notice" hidden aria-label="Meeting reminder"></aside>
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
 <script src="people-outreach.js"></script>
 <script src="people-finder.js"></script>
+<script src="people-workbench.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
@@ -2340,17 +2344,23 @@ function canShowPeopleWorkspace(){
 }
 function syncPeopleWorkspace(){
  const details=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
- const shown=canShowPeopleWorkspace()&&Boolean(details?.detailsOpen);
+ const outreach=state.peoplePanelMode==="outreach";
+ const shown=canShowPeopleWorkspace()&&Boolean(outreach?state.outreachOpen:details?.detailsOpen);
  $("peopleWorkspace").hidden=!shown;
+ $("peopleWorkbenchContent").hidden=!outreach;
+ $("peopleWorkspaceContent").hidden=outreach;
  work.classList.toggle("people-workspace-open",shown);
  $("peopleStarters").hidden=state.view!=="owner"||!work.classList.contains("chat-start")||Boolean(details);
  const toggle=$("togglePeopleWorkspace");
- toggle.hidden=shown||!canShowPeopleWorkspace()||!(details?.outreach.search||details?.step===4);
+ toggle.hidden=shown||!canShowPeopleWorkspace()||!(outreach||details?.outreach.search||details?.step===4);
+ const toggleLabel=outreach?"Open outreach workbench":"Open search results";
+ toggle.setAttribute("aria-label",toggleLabel);
+ toggle.title=toggleLabel;
  toggle.setAttribute("aria-expanded",String(shown));
  if(shown)applyPeopleWorkspaceWidth();
- $("peopleWorkspaceTitle").textContent=details?.outreach.active?"Outreach":details?.resultPerson!=null?"Contact":"Search results";
+ $("peopleWorkspaceTitle").textContent=outreach?"Outreach workbench":details?.outreach.active?"Outreach":details?.resultPerson!=null?"Contact":"Search results";
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
-  trigger.setAttribute("aria-expanded",String(shown));
+  trigger.setAttribute("aria-expanded",String(shown&&!outreach));
  }
 }
 function syncChatNavigation(){
@@ -2363,6 +2373,7 @@ function syncChatNavigation(){
  syncPeopleWorkspace();
 }
 function activatePeopleWorkspace(){
+ state.peoplePanelMode="search";
  if(work.classList.contains("overview-open"))showTwinSphere(false);
  if(work.classList.contains("memory-open"))showDesktopMemory(false);
  setPage("chat");
@@ -2378,12 +2389,42 @@ function openPeopleFinder(request=""){
  render();
  openChatMessage(message);
 }
+function openWorkbench(key=null){
+ state.peoplePanelMode="outreach";
+ state.outreachOpen=true;
+ if(work.classList.contains("overview-open"))showTwinSphere(false);
+ if(work.classList.contains("memory-open"))showDesktopMemory(false);
+ setPage("chat");
+ const content=$("peopleWorkbenchContent");
+ const sameContact=state.workbenchContact===key;
+ state.workbenchContact=key;
+ if(!sameContact)content.scrollTop=0;
+ window.peopleWorkbench.mount(content,state.peopleWorkbench,key,openWorkbench,window.peopleOutreach.assessReply);
+ $("peopleWorkspaceTitle").focus({preventScroll:true});
+}
+function announceMeeting(notice){
+ const message={who:"Twin",thread:"owner",text:notice.text,meetingNotice:notice};
+ state.messages.push(message);
+ render();
+ const banner=$("outreachNotice");
+ const label=node("p",notice.text);
+ label.setAttribute("role","status");
+ const open=button("View conversation",()=>{banner.hidden=true;openWorkbench(notice.key);});
+ const dismiss=button("Dismiss",()=>{banner.hidden=true;});
+ banner.replaceChildren(label,open,dismiss);
+ banner.hidden=false;
+}
 function openChat(){
  if(state.step===3)return;
  cancelAnimationFrame(orbFrame);orbFrame=0;
  setup.classList.remove("twin-welcome");setup.hidden=true;work.hidden=false;
  $("seaToggle").hidden=false;$("share").hidden=false;state.step=3;showDesktopMemory(false);$("identity").textContent="LokaChat";
  $("mobilePages").hidden=false;
+ const owner=(state.email||"").toLowerCase()+"|"+state.name;
+ state.peopleWorkbench=window.peopleWorkbench.create(owner,notice=>queueMicrotask(()=>announceMeeting(notice)));
+ window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
+ state.peopleWorkbench.checkReminders();
+ $("outreachNav").onclick=()=>openWorkbench();
  syncChatNavigation();
  state.profileIndex=profileFields.length;state.profileDone=true;state.sourceStage=1;
  state.sourcesDeferred=true;state.awaitingSources=false;
@@ -3195,10 +3236,15 @@ function render(){const visitor=state.view==="visitor";
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
  for(const [i,m] of state.messages.entries()){if(visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.peopleSearch){
   if(!visitor){
-   el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace}));
+   el.append(window.peopleFinder.mount(m.peopleSearch,{details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,workbench:state.peopleWorkbench,openConversation:openWorkbench}));
    stream.append(el);
   }
   continue;
+ }
+ if(m.meetingNotice){
+  const notice=node("div","","bubble workbench-chat-notice");
+  notice.append(node("p",m.text),button("Open conversation",()=>openWorkbench(m.meetingNotice.key)));
+  el.append(notice);stream.append(el);continue;
  }
  if(m.twinWelcome){
   const welcome=node("div","","bubble twin-reply twin-start-message");
@@ -3801,7 +3847,7 @@ function renderIdentityPage(){
    button("Settings",()=>setPage("settings"))
   );
   const tools=node("div","","space-menu twin-menu-tools");
-  tools.append(node("h2","Twin tools"),button("Find people",()=>openPeopleFinder()));
+  tools.append(node("h2","Twin tools"),button("Find people",()=>openPeopleFinder()),button("Outreach",()=>openWorkbench()));
   root.append(navigation,tools);
   return;
  }
@@ -5376,17 +5422,20 @@ function showDesktopMemory(open){
 $("chatNav").onclick=()=>{
  const search=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(search)search.detailsOpen=false;
+ state.outreachOpen=false;
  showDesktopMemory(false);
  setPage("chat");$("message").focus({preventScroll:true});
 };
 $("peopleNav").onclick=()=>openPeopleFinder();
 $("closePeopleWorkspace").onclick=()=>{
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
- if(flow)flow.detailsOpen=false;
+ if(state.peoplePanelMode==="outreach")state.outreachOpen=false;
+ else if(flow)flow.detailsOpen=false;
  syncPeopleWorkspace();
  if(!$("togglePeopleWorkspace").hidden)$("togglePeopleWorkspace").focus({preventScroll:true});
 };
 $("togglePeopleWorkspace").onclick=()=>{
+ if(state.peoplePanelMode==="outreach"){openWorkbench(state.workbenchContact);return;}
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(!flow)return;
  flow.detailsOpen=true;

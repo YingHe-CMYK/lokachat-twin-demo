@@ -723,3 +723,44 @@
   font-size: .75rem;
 }
 #twinVoiceStatus:empty { display: none; }
+
+#peopleWorkbenchContent { overflow: auto; overscroll-behavior: contain; }
+.outreach-workbench { min-width: 0; padding: 20px 22px; }
+.outreach-workbench h3 { margin: 16px 0 2px; }
+.workbench-list, .workbench-timeline { padding: 0; list-style: none; }
+.workbench-list li { border-bottom: 1px solid var(--line); }
+.workbench-list .people-button {
+  width: 100%; display: flex; justify-content: space-between; gap: 12px;
+  padding: 11px 7px; text-align: left; border-color: transparent;
+}
+.workbench-list small { display: block; color: var(--sub); }
+.workbench-state { align-self: center; color: var(--people-accent); font-size: .75rem; text-align: right; }
+.workbench-timeline { display: grid; gap: 10px; margin: 18px 0; }
+.workbench-timeline li {
+  justify-self: start; max-width: 92%; padding: 8px 11px;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 11px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.workbench-timeline li[data-direction="sent"] { justify-self: end; background: var(--people-tint); }
+.workbench-timeline li p { margin: 4px 0 0; }
+.workbench-timeline small, .workbench-meeting small { color: var(--sub); }
+.workbench-record { display: grid; justify-items: start; gap: 7px; }
+.workbench-record textarea { width: 100%; }
+.workbench-record :is(textarea,input,select) {
+  max-width: 100%; min-height: 36px; border: 1px solid var(--line);
+  border-radius: 8px; background: #fff; color: var(--ink); font: inherit; padding: 7px;
+}
+.workbench-plan { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.workbench-plan summary { cursor: pointer; font-weight: 650; margin-bottom: 8px; }
+.workbench-meeting { padding: 12px; margin: 14px 0; border-radius: 10px; background: var(--people-tint); }
+.workbench-meeting p { margin: 4px 0; }
+.outreach-notice {
+  position: fixed; z-index: 5; top: 10px; right: 12px; width: min(306px, calc(100% - 24px));
+  padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: white;
+  box-shadow: 0 5px 16px #0001; font-size: .84rem;
+}
+.outreach-notice p, .workbench-chat-notice p { margin: 0 0 6px; }
+.outreach-notice button, .chat #stream .workbench-chat-notice button {
+  display: inline-flex !important; margin-right: 5px; padding: 4px 8px; min-height: 32px;
+  border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font-size: .78rem;
+}

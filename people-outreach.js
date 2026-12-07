@@ -67,6 +67,19 @@
     }
   };
   const personFor = attempt => contacts[attempt.contactId] || contacts.coinbase;
+  function workbenchPerson(attempt) {
+    const person = personFor(attempt);
+    return { key: 'linkedin:' + person.profile.replace(/\/$/, ''), name: person.name, role: person.role, organization: person.organization, platform: 'LinkedIn' };
+  }
+  function recordTimeline(workbench, attempt) {
+    const person = workbenchPerson(attempt);
+    const prefix = attempt.searchId || attempt.contactId + '-' + attempt.startedAt;
+    if (attempt.sent) workbench.log(person, { id: prefix + '-sent', direction: 'sent',
+      text: attempt.draft, at: attempt.sentAt });
+    const reply = attempt.reply;
+    if (reply?.confirmed && !reply.sample) workbench.log(person, { id: reply.id || prefix + '-reply',
+      direction: 'received', text: reply.text, at: reply.at, kind: reply.kind });
+  }
   const outcomes = {
     referral: { label: 'Offered an introduction', handoff: 'Decide whether to take the introduction and what to tell the new contact.' },
     materials: { label: 'Asked for materials', handoff: 'Choose which materials to share and review the reply.' },
@@ -149,7 +162,7 @@
     const clauses = text.replace(/[,，]\s*(?:but\b|however\b|但是|但)/gi, '. ').match(/[^.!?。！？\n;；]+[.!?。！？]?/g) || [text];
     const rules = [
       ['owner', /\b(?:can|could|would|will|please|want to|need to|let(?:'|’)s)\b.{0,60}\b(?:agree to|pric(?:e|ing)|valuation|term sheet|sign|commit|nda|confidential|directly with you|speak with (?:you|the founder))\b|签署|保密协议|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|本人聊/i],
-      ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|约个时间|约时间|约个会|聊一下|什么时候方便/i],
+      ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|\b(?:see you (?:on|at)|confirm(?:ing|ed)? (?:the |our )?(?:call|meeting)|that time works)\b|约个时间|约时间|约个会|聊一下|什么时候方便/i],
       ['referral', /\b(?:i|we)\s+(?:can|could|will|would be happy to|(?:'|’)ll)\s+(?:put you in touch|introduce you|connect you|refer you)\b|\b(?:let me|happy to)\s+(?:connect|introduce|refer)\s+you\b|(?:我|可以|愿意).{0,7}(?:介绍|引荐|推荐|转给|帮你联系)/i],
       ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
       ['closed', /\b(?:not interested|not a fit|won(?:'|’)t be moving forward|can(?:'|’)t help|please stop)\b|暂不考虑|没有兴趣|不感兴趣|不合适|别再联系/i]
@@ -310,7 +323,7 @@
   function recordReply(attempt, text, sample) {
     const value = text.trim();
     const { kind, excerpt } = assessReply(value);
-    attempt.reply = { text: value, excerpt, kind, suggested: kind, sample, confirmed: false };
+    attempt.reply = { id: crypto.randomUUID(), at: Date.now(), text: value, excerpt, kind, suggested: kind, sample, confirmed: false };
   }
 
   function renderDraft(root, session, attempt, update) {
@@ -370,6 +383,7 @@
     if (!attempt.sent) {
       section.append(button('Mark as sent on LinkedIn', () => {
         attempt.sent = true;
+        attempt.sentAt = Date.now();
         attempt.reply = null;
         update();
       }));
@@ -482,7 +496,10 @@
     root.append(details);
   }
 
-  function draw(root, session, attempt, update, restart) {
+  function draw(root, session, attempt, update, restart, workbench, openConversation) {
+    const refresh = update;
+    update = () => { recordTimeline(workbench, attempt); refresh(); };
+    recordTimeline(workbench, attempt);
     remember(session);
     const card = el('div', '', 'people-outreach-card');
     const contact = personFor(attempt);
@@ -498,7 +515,8 @@
     sources.append(el('summary', '2 sources'), el('p', contact.evidence),
       link('Verify role', contact.roleSource), link(contact.sourceLabel, contact.source));
     sources.addEventListener('toggle', () => { if (sources.isConnected) attempt.sourcesOpen = sources.open; });
-    card.append(profile, el('p', contact.match, 'people-outreach-match'), sources);
+    card.append(profile, el('p', contact.match, 'people-outreach-match'), sources,
+      button('View conversation', () => openConversation(workbench.ensure(workbenchPerson(attempt)).key)));
     if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
     if (attempt.approved && !attempt.reply) {
       renderReplyEntry(card, session, attempt, update);
@@ -519,6 +537,8 @@
 
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
+    assessReply,
+    importTimeline: (session, workbench) => session.attempts.forEach(attempt => recordTimeline(workbench, attempt)),
     findContacts: matchRequest,
     candidates,
     criteriaFor,
