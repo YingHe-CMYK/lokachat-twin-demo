@@ -158,11 +158,8 @@
         body.append(element('p', 'Open a project to see the evidence and what to verify.', 'cashflow-caption'));
       } else if (actions.onEditCriteria) {
         body.append(element('p', 'The available catalog doesn’t give us enough evidence for a project that fits these conditions.', 'cashflow-empty-copy'));
-      } else {
-        const note = results?.status === 'unmatched'
-          ? 'This catalog has no clear match. Update your priorities in chat or browse the catalog.'
-          : 'Set project priorities in chat or browse the catalog.';
-        body.append(element('p', note, 'cashflow-empty-copy'));
+      } else if (results?.status === 'unmatched' && shown.length) {
+        body.append(element('p', 'No clear match for your priorities in this catalog.', 'cashflow-empty-copy'));
       }
       const refinement = element('div', '', 'cashflow-refinement');
       if (actions.onEditCriteria) {

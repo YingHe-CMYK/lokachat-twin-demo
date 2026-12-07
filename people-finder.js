@@ -328,7 +328,10 @@
     toggle.setAttribute('aria-label', 'Refine search');
     toggle.setAttribute('aria-expanded', String(!refine.hidden));
     toggle.setAttribute('aria-controls', refine.id);
-    toolbar.append(el('strong', count + (count === 1 ? ' person' : ' people')), toggle);
+    const summary = el('div', '', 'people-search-summary');
+    summary.append(el('strong', count + (count === 1 ? ' person' : ' people')),
+      el('small', 'Curated public profiles', 'people-quiet'));
+    toolbar.append(summary, toggle);
     const fields = el('div', '', 'people-refine-fields');
     function criterion(label, key, initial, pairs) {
       const select = el('select');
@@ -457,34 +460,22 @@
       'Say I find one person you know and another who has done the exact work. What matters most for this search?'
     ];
 
-    function openDetails() {
-      flow.detailsOpen = true;
-      activateDetails();
-      document.getElementById('peopleWorkspaceTitle').focus({ preventScroll: true });
-    }
-
     function draw(moveFocus = false) {
       const hasDetails = flow.step === 4;
       const reviewing = flow.step === 'review';
       const publicSearch = hasDetails && Boolean(flow.outreach.search);
       const publicRows = publicSearch ? reviewCandidates(window.peopleOutreach.candidates(flow.outreach), flow.criteria) : [];
       const matches = hasDetails && !publicSearch ? matchPeople(flow).map(sampleRow) : [];
-      const count = publicRows.length || matches.length;
-      const head = el('div', '', 'people-header');
-      head.append(el('span', 'Find people', 'people-plugin-tag'));
-      if (publicSearch) head.append(el('span', 'Curated public profiles', 'people-quiet'));
-      const body = el('div', '', 'people-body');
-      const resultTitle = count ? (count === 1 ? 'I found 1 person' : 'I found ' + count + ' people') : 'No people found';
-      const heading = el('h3', hasDetails ? resultTitle : reviewing ? 'Your search plan' : titles[flow.step]);
-      heading.id = 'people-finder-title';
-      heading.tabIndex = -1;
-      body.append(heading);
       const next = step => {
         flow.step = step;
         flow.detailsOpen = step === 4;
         draw(true);
       };
+      panel.hidden = hasDetails;
+      let heading;
       if (hasDetails) {
+        panel.removeAttribute('aria-labelledby');
+        panel.replaceChildren();
         const detailBody = el('div', '', 'people-body');
         const revise = () => {
           editCriteria(flow);
@@ -511,20 +502,22 @@
           detailBody.append(filters);
         } else {
           const scope = 'The curated profiles don’t provide enough evidence for a match.';
-          body.append(el('p', scope, 'people-description'));
           detailBody.append(el('p', scope, 'people-search-empty'));
           renderConfirmedCriteria(detailBody, flow.criteria);
           detailBody.append(actions);
         }
-        const open = action('Open results', () => {
-            openDetails();
-        }, 'primary people-result-open');
-        open.dataset.peopleDetails = '';
-        open.setAttribute('aria-controls', 'peopleWorkspace');
-        body.append(open);
         details.replaceChildren(detailBody);
+        publishRecommendations(flow, matches, syncRecommendations);
       } else {
         details.replaceChildren();
+        const head = el('div', '', 'people-header');
+        head.append(el('span', 'Find people', 'people-plugin-tag'));
+        const body = el('div', '', 'people-body');
+        heading = el('h3', reviewing ? 'Your search plan' : titles[flow.step]);
+        heading.id = 'people-finder-title';
+        heading.tabIndex = -1;
+        panel.setAttribute('aria-labelledby', heading.id);
+        body.append(heading);
         if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
         if (reviewing) {
           window.TwinPeoplePlan.mount(body, {
@@ -550,21 +543,21 @@
           if (flow.step > 1) footer.append(el('span', targetLabel(flow), 'people-quiet'));
           body.append(footer);
         }
+        panel.replaceChildren(head, body);
       }
-      panel.replaceChildren(head, body);
-      if (hasDetails) publishRecommendations(flow, matches, syncRecommendations);
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {
         const detailHeading = hasDetails && flow.detailsOpen ? document.getElementById('peopleWorkspaceTitle') : null;
-        const target = detailHeading || heading;
-        target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-        if (detailHeading) details.scrollTop = 0;
-        else panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (detailHeading) {
+          detailHeading.focus({ preventScroll: true });
+          details.scrollTop = 0;
+        } else if (heading) {
+          heading.focus({ preventScroll: true });
+          panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
       }
     }
-    panel.setAttribute('aria-labelledby', 'people-finder-title');
     draw();
     return panel;
   }

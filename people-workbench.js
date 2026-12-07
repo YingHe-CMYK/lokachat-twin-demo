@@ -380,6 +380,24 @@
     return name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
   }
 
+  function verifiedContactPhoto(thread) {
+    return !thread.sample && publicHttpsUrl(window.peopleOutreach?.verifiedPortraitFor?.(thread.profile));
+  }
+
+  function contactAvatar(thread, className = 'people-result-avatar') {
+    const avatar = el('span', contactInitials(thread.name), className);
+    avatar.setAttribute('aria-hidden', 'true');
+    const photo = verifiedContactPhoto(thread);
+    if (!photo) return avatar;
+    const image = el('img', '', 'workbench-avatar-portrait');
+    image.alt = '';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => { if (image.naturalWidth) avatar.replaceChildren(image); };
+    image.src = photo;
+    return avatar;
+  }
+
   function mountConversationList(root, bench, key, select, back, backLabel) {
     root.classList.add('contact-inbox');
     const header = el('div', '', 'contact-inbox-header');
@@ -398,8 +416,7 @@
       });
       open.classList.add('contact-inbox-row');
       if (thread.key === key) open.setAttribute('aria-current', 'true');
-      const avatar = el('span', contactInitials(thread.name), 'people-result-avatar contact-inbox-avatar');
-      avatar.setAttribute('aria-hidden', 'true');
+      const avatar = contactAvatar(thread, 'people-result-avatar contact-inbox-avatar');
       const copy = el('span', '', 'contact-inbox-copy');
       const message = latest(thread)?.text?.trim().replace(/\s+/g, ' ');
       const preview = message && message.length > 110 ? message.slice(0, 109) + '…' : message;
@@ -489,7 +506,7 @@
       return {
         key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
         email: channelDetails(thread, 'Email')?.label || '', profile, platform, twinUrl: sharedTwin(thread),
-        channels, platforms, avatarUrl: thread.sample ? '' : publicHttpsUrl(thread.avatarUrl), goal: thread.goal || '',
+        channels, platforms, avatarUrl: verifiedContactPhoto(thread) || '', goal: thread.goal || '',
         archived: Boolean(thread.archived), recommended: Boolean(thread.recommended), progress,
         match: typeof thread.match === 'string' ? { label: thread.match } : thread.match || null,
         contacted, sample: Boolean(thread.sample), demo: !contacted && Boolean(lastRecord?.simulated),
@@ -1284,11 +1301,13 @@
     panel.setAttribute('aria-label', 'Outreach summary');
     const editing = Boolean(options.isEditingInTwin);
     const identity = el('div', '', 'workbench-rail-identity');
-    identity.append(el('h3', thread.name));
+    const person = el('div', '', 'workbench-rail-person');
+    person.append(el('h3', thread.name));
     const caption = [thread.role, thread.organization, thread.sample ? 'Sample contact' : ''].filter(Boolean).join(' · ');
-    if (caption) identity.append(el('p', caption));
+    if (caption) person.append(el('p', caption));
     const state = editing ? 'Draft open in My Twin' : thread.archived ? 'Archived' : status(thread);
-    identity.append(el('span', state, 'workbench-rail-status'));
+    person.append(el('span', state, 'workbench-rail-status'));
+    identity.append(contactAvatar(thread), person);
     panel.append(identity);
 
     const incoming = thread.records.filter(record => record.direction === 'received'
@@ -1379,17 +1398,7 @@
       if (profile.isConnected) bench.view.profile = profile.open ? thread.key : null;
     };
     const identity = el('summary', '', 'workbench-contact-header');
-    const avatar = el('span', contactInitials(thread.name), 'people-result-avatar');
-    avatar.setAttribute('aria-hidden', 'true');
-    const photo = !thread.sample && publicHttpsUrl(thread.avatarUrl);
-    if (photo) {
-      const image = el('img');
-      image.alt = '';
-      image.referrerPolicy = 'no-referrer';
-      Object.assign(image.style, { width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' });
-      image.onload = () => { avatar.replaceChildren(image); };
-      image.src = photo;
-    }
+    const avatar = contactAvatar(thread);
     const contact = el('span', '', 'workbench-contact-name');
     const contactState = thread.archived ? 'Archived' : status(thread);
     const role = [thread.role, thread.organization].filter(Boolean).join(' · ');

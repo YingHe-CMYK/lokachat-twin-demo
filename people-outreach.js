@@ -27,6 +27,7 @@
       organization: 'PvX Partners',
       profile: 'https://www.linkedin.com/in/jeff-cohen-29930455',
       avatarUrl: 'https://storage.googleapis.com/pvx-prd-strapi-uploads/uploads/PvXheadshots_Jeff.png-u5b7lq.png',
+      avatarSource: 'https://pvxpartners.com/team',
       roleSource: 'https://pvxpartners.com/team',
       source: 'https://pvxpartners.com/faq',
       sourceLabel: 'PvX cohort financing',
@@ -43,6 +44,7 @@
       organization: 'General Catalyst',
       profile: 'https://www.linkedin.com/in/pranavsinghvi',
       avatarUrl: 'https://cdn.prod.website-files.com/69df4e62ff62d7b5568fc591/69df4e62ff62d7b5568fcd7b_Pranav%20Singvhi1x1.jpg',
+      avatarSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
       publicEmail: 'psinghvi@generalcatalyst.com',
       roleSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
       source: 'https://www.generalcatalyst.com/stories/the-unbundling-of-growth-equity',
@@ -59,6 +61,8 @@
       role: 'Head of Prime Financing',
       organization: 'Coinbase Institutional',
       profile: 'https://www.linkedin.com/in/matt-boyd-b871b51/',
+      avatarUrl: 'https://financialwomensf.org/assets/images/2023-images/Matt-Boyd.jpg',
+      avatarSource: 'https://financialwomensf.org/2023-crypto-is-here-to-stay',
       roleSource: 'https://www.coinbase.com/institutional/about',
       source: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
       sourceLabel: 'Original LinkedIn post',
@@ -83,13 +87,20 @@
     };
   }
 
+  function verifiedPortraitFor(profile) {
+    if (typeof profile !== 'string') return '';
+    const key = profile.replace(/\/$/, '');
+    const contact = Object.values(contacts).find(item => item.profile.replace(/\/$/, '') === key);
+    return contact?.avatarSource ? contact.avatarUrl : '';
+  }
+
   function conversationPerson(contact, goal) {
     const draftSeed = contact.id === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
       ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
       : contact.draft;
     const email = contact.publicEmail?.trim();
     const links = [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]];
-    if (contact.avatarSource) links.push(['Photo source', contact.avatarSource]);
+    if (contact.avatarSource && contact.avatarSource !== contact.roleSource) links.push(['Photo source', contact.avatarSource]);
     return {
       key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
       organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
@@ -262,6 +273,7 @@
 
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
+    verifiedPortraitFor,
     assessReply,
     importTimeline,
     conversationPerson,

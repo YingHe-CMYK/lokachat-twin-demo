@@ -1240,7 +1240,6 @@ body:has(.landing:not([hidden]))::before{background:none}
 #peopleContactWorkspaceContent{min-height:0;overflow:auto;overscroll-behavior:contain}
 .people-workspace-heading{display:flex;min-width:0;align-items:center;gap:6px}
 .people-workspace-heading h2{white-space:nowrap}
-#workspace.people-workspace-open:has(#peopleContactWorkspaceContent:not([hidden])) #stream .people-result-open{display:none!important}
 .work .chat #chatForm[data-composer-task] #sendMessage{width:auto;min-height:38px;padding-inline:12px;border-radius:9px;font-size:13px;white-space:nowrap}
 .work .chat #chatForm[data-composer-task="outreach"] #message{min-height:62px}
 .work .chat #chatForm[data-composer-task="outreach"] #attachSource{display:none!important}
@@ -1540,6 +1539,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="people-finder.css">
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
+<link rel="stylesheet" href="twin-call.css">
 <link rel="stylesheet" href="people-directory.css">
 <link rel="stylesheet" href="contact-directory.css">
 <link rel="stylesheet" href="contact-progress.css">
@@ -1670,7 +1670,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
 <button id="outreachNav" type="button" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14l4-5 4 3 4-6"/><circle cx="18" cy="6" r="1.5"/></svg><span>Progress</span><span id="outreachBadge" aria-hidden="true" hidden></span></button></div>
 <div class="people-directory-nav" id="peopleDirectoryNav" role="group" aria-label="People directory" hidden></div>
-<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-describedby="twinVoiceStatus" aria-pressed="false" title="Uses your browser’s microphone and speech services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg><span>Talk by voice</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
+<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-haspopup="dialog" title="Call your Twin in this browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3.7h-3a1.7 1.7 0 0 0-1.7 1.9c.9 8 6.9 14 14.9 14.9a1.7 1.7 0 0 0 1.9-1.7v-3l-5-2-1.5 2a11.3 11.3 0 0 1-5.6-5.6l2-1.5z"/></svg><span>Call Twin</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
   <button type="button" id="composerUpload"><img src="source-icons/documents.svg" alt=""><span>Attach a file</span></button>
@@ -1723,6 +1723,8 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="cashflow-catalog.js"></script>
 <script src="cashflow-matching.js"></script>
 <script src="cashflow-panel.js"></script>
+<script src="twin-call-memory.js"></script>
+<script src="twin-call.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
@@ -2545,9 +2547,6 @@ function syncPeopleWorkspace(){
  $("closePeopleWorkspace").setAttribute("aria-label","Close "+paneName);
  $("closePeopleWorkspace").title="Close "+paneName;
  $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+paneName);
- for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
-  trigger.setAttribute("aria-expanded",String(shown&&!cashflow));
- }
  const cashflowTrigger=$("stream").querySelector("[data-cashflow-details]");
  cashflowTrigger?.setAttribute("aria-expanded",String(shown&&cashflow));
 }
@@ -2573,7 +2572,7 @@ function openPeopleFinder(request=""){
   state.messages.push({who:"You",text:request,thread:"owner"});
   state.messages.splice(state.messages.indexOf(message),1);
   state.messages.push(message);
- }
+ }else if(message.peopleSearch.step===4)message.peopleSearch.detailsOpen=true;
  render();
  openChatMessage(message);
  if(!request&&message.peopleSearch.step===0)openFinderDraft(message);
@@ -2611,6 +2610,7 @@ function cashflowProfile(brief){
   const correction=["Your correction","Taught by you"].includes(entry.name)
    &&!["Impression review","访客对话"].includes(entry.source);
   if(correction)remember(entry.name,entry.text,"correction");
+  else if(entry.call)remember(entry.name,entry.userTurns.join("\n"),"source");
   else if(entry.raw&&/^(?:Shared by you|Local file|Google Drive|Calendar event note|Your own words|Pasted by you from\b)/.test(entry.source)){
    remember(entry.name,entry.raw,"source");
   }
@@ -2649,15 +2649,18 @@ function focusCompanySearchPlan(message){
 }
 function editCompanySearchPlan(message){
  if(window.matchMedia("(max-width: 959px)").matches)state.cashflow.open=false;
- $("chatNav").click();
+ syncPeopleWorkspace();
  focusCompanySearchPlan(message);
 }
 function editCashflowBrief(){
  const flow=state.cashflow;
  if(flow?.status!=="ready"||flow.planMessage)return;
  if(window.matchMedia("(max-width: 959px)").matches)flow.open=false;
- openChatMessage(flow.message);
+ syncPeopleWorkspace();
  startComposerTask("brief",flow.message,{value:flow.brief});
+ requestAnimationFrame(()=>{
+  if(composerTask?.turn===flow.message)$("chat-message-"+state.messages.indexOf(flow.message))?.scrollIntoView({block:"nearest",inline:"nearest"});
+ });
 }
 function updateCashflowBrief(value){
  const flow=state.cashflow;
@@ -3004,6 +3007,10 @@ function openChat(){
  $("seaToggle").hidden=false;$("share").hidden=false;state.step=3;showDesktopMemory(false);$("identity").textContent="LokaChat";
  $("mobilePages").hidden=false;
  const owner=(state.email||"").toLowerCase()+"|"+state.name;
+ state.callStorageOwner=state.email?"email:"+state.email.toLowerCase():"twin:"+state.name.toLowerCase();
+ const savedCalls=window.TwinCallMemory.load(state.callStorageOwner);
+ state.memory.push(...savedCalls);
+ for(const entry of savedCalls)if(entry.call.archived)archivedMemory.add(memoryKey(entry));
  state.peopleWorkbench=window.peopleWorkbench.create(owner,(notice,urgent)=>queueMicrotask(()=>receiveOutreachUpdate(notice,urgent)));
  window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
  mountPeopleDirectoryNav($("peopleDirectoryNav"));
@@ -3909,6 +3916,15 @@ function render(){const visitor=state.view==="visitor";
   notice.append(node("p",m.text),button("Open conversation",()=>{state.peopleWorkbench.markRead(m.meetingNotice.id);openWorkbench(m.meetingNotice.key);}));
   el.append(notice);stream.append(el);continue;
  }
+ if(m.callReceipt){
+  if(!visitor){
+   const receipt=node("div","","bubble twin-reply");
+   receipt.append(node("p",m.text));
+   if(state.memory.includes(m.callEntry))receipt.append(conversationAction("View in Memory",()=>openMemoryEntry(m.callEntry)));
+   el.append(receipt);stream.append(el);
+  }
+  continue;
+ }
  if(m.outreachComposer){
   if(!visitor){
    const {original,contact,channel}=m.outreachComposer;
@@ -4215,7 +4231,6 @@ function render(){const visitor=state.view==="visitor";
  $("attachSource").hidden=visitor||!state.profileDone;
  $("seaToggle").textContent=work.classList.contains("memory-open")?"Back to chat":"Memory";
  renderProfile();renderSea();renderOverview();syncChatNavigation();
- queueMicrotask(readVoiceReply);
  $("count").textContent=state.memory.length+" memories · This session only";
  const list=$("memories");list.replaceChildren();state.memory.forEach(m=>{const b=button(m.name+" · "+m.source,()=>{$("detail").textContent=m.text});b.className="memory";list.append(b)});draw();
 }
@@ -4264,6 +4279,7 @@ function setPage(page){
  if(!isPeoplePage(page)&&!["chat","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
  currentPage=page;
  const open=page!=="chat";
+ if(open)liveTwinCall?.close("navigation");
  if(open&&composerTask?.kind==="outreach")finishComposerTask(true);
  if(open){stopTwinVoice();showTwinSphere(false);showDesktopMemory(false);$("sea").classList.remove("expanded");}
  work.classList.toggle("product-open",open);
@@ -4402,7 +4418,7 @@ function renderSettings(root){
  }else{
   const data=addCard(content,"Data in this browser");
   data.append(node("p","Reloading clears this session’s Twin chat, source selections, impressions, and corrections.","muted"),
-   node("p","Contacts, outreach history, and outreach drafts can survive a reload in this tab. Closing the tab ends that session.","muted"));
+   node("p","Saved call transcripts and outreach history can survive a reload in this tab. You can delete a transcript from Memory. Closing the tab ends the session.","muted"));
  }
 }
 const twinGoals=[];
@@ -4770,7 +4786,7 @@ function memoryOrigin(entry){
  if(entry.question||entry.candidate)return 5;
  if(/web|looked up/i.test(entry.source))return 2;
  if(/local file|shared sources/i.test(entry.source))return 1;
- if(/shared by you|impression review|delivery decision/i.test(entry.source)||entry.name==="Your correction")return 0;
+ if(entry.call||/shared by you|impression review|delivery decision/i.test(entry.source)||entry.name==="Your correction")return 0;
  return /inferred/i.test(entry.source)?3:4;
 }
 function saveMemoryAnswer(question,answer){
@@ -4867,7 +4883,19 @@ function memoryPreview(detail,entry,entries,selectRelated){
     for(const item of state.memory)if(item.previewShared&&!isActiveMemory(item))item.previewShared=false;
     if(!showArchived&&memorySelected&&!isActiveMemory(memorySelected))memorySelected=null;
    }
+   if(entry.call){
+    entry.call.archived=archivedMemory.has(key);
+    window.TwinCallMemory.save(state.callStorageOwner,state.memory);
+   }
    renderSea();
+  }));
+  if(entry.call)detail.append(button("Delete transcript",()=>{
+   if(!window.confirm("Delete this call transcript from Memory?"))return;
+   state.memory.splice(state.memory.indexOf(entry),1);
+   archivedMemory.delete(key);
+   if(memorySelected===entry)memorySelected=null;
+   window.TwinCallMemory.save(state.callStorageOwner,state.memory);
+   render();
   }));
  }
 }
@@ -6114,13 +6142,72 @@ $("message").addEventListener("keydown",event=>{
  event.preventDefault();
  if(!$("sendMessage").disabled)$("chatForm").requestSubmit();
 });
-async function requestTwinInterface(payload){
+async function requestTwinInterface(payload,signal=AbortSignal.timeout(90000)){
  const response=await fetch(twinInterfaceEndpoint,{
   method:"POST",headers:{"Content-Type":"application/json"},
-  body:JSON.stringify(payload),signal:AbortSignal.timeout(90000)
+  body:JSON.stringify(payload),signal
  });
  if(!response.ok)throw Error("Local inference unavailable");
  return response.json();
+}
+function modelMemoryText(entry){
+ return entry.call?entry.userTurns.join("\n"):entry.raw||entry.text;
+}
+function callRecallText(note,question){
+ const excerpt=note.length>420?note.slice(0,417)+"…":note;
+ return /[\u3400-\u9fff]/.test(question)?"你之前在通话里说过：「"+excerpt+"」":"In a saved call, you said, “"+excerpt+"”";
+}
+async function replyInTwinCall(message,{turns=[],signal}={}){
+ const currentMemories=state.memory.filter(isActiveMemory);
+ const cited=window.TwinCallMemory.recall(currentMemories,message,{explicit:true});
+ if(cited)return callRecallText(cited.text,message);
+ if(window.TwinCallMemory.recallRequest.test(message)){
+  return /[\u3400-\u9fff]/.test(message)?"这个标签页里还没有保存过通话。":"I don’t have a saved call in this tab yet.";
+ }
+ if(twinInterfaceEndpoint){
+  try{
+   const history=turns.slice(-9,-1).map(turn=>({
+    role:turn.speaker==="user"?"user":"assistant",text:turn.text.slice(0,1800)
+   }));
+   const records=currentMemories.map(modelMemoryText).filter(Boolean).slice(-8).map(text=>text.slice(0,1600));
+   const surface=await requestTwinInterface({message:message.slice(0,4000),records,history},signal);
+   const spoken=surface.blocks.flatMap(block=>[block.body,...block.rows.map(row=>row.label+". "+row.detail)]).filter(Boolean).join(" ");
+   if(spoken)return spoken.slice(0,1500);
+  }catch(error){
+   if(signal?.aborted)throw error;
+  }
+ }
+ const chinese=/[\u3400-\u9fff]/.test(message);
+ const heard=window.TwinCallMemory.inCall(turns,message);
+ if(heard){
+  const excerpt=heard.length>310?heard.slice(0,307)+"…":heard;
+  return chinese?"你刚才说：「"+excerpt+"」":"Earlier in this call, you said, “"+excerpt+"”";
+ }
+ const related=window.TwinCallMemory.recall(currentMemories,message);
+ if(related)return callRecallText(related.text,message);
+ if(/\b(?:decided|chose|chose to|deciding|choice|prefer|priority)\b|决定|选择|更在意/i.test(message)){
+  return chinese?"做这个决定时，你最在意的是什么？":"What mattered most to you when you made that choice?";
+ }
+ const count=turns.filter(turn=>turn.speaker==="user").length;
+ const prompts=chinese?["那件事是怎么开始的？","哪一点让你改变了想法？","回头看，你还会做同样的选择吗？"]
+  :["What got you thinking about that?","Was there a moment when your mind changed?","Looking back, would you make the same choice?"];
+ return prompts[(Math.max(1,count)-1)%prompts.length];
+}
+function finishTwinCall({turns,saveToMemory,connected,durationMs}){
+ if(!connected)return {saved:false};
+ const entry=saveToMemory?window.TwinCallMemory.make({turns,durationMs}):null;
+ let text="Call ended.",saved=false;
+ if(entry){
+  state.memory.push(entry);
+  saved=window.TwinCallMemory.save(state.callStorageOwner,state.memory);
+  state.sourcesDeferred=false;
+  text=saved?"Call transcript saved to Memory. I can use it in this tab.":"Call transcript added for now. Your browser couldn’t keep it after reload.";
+ }else if(turns.some(turn=>turn.speaker==="user"))text="Call ended. The transcript wasn’t saved.";
+ const receipt={who:"Twin",thread:"owner",text,callReceipt:true,callEntry:entry};
+ state.messages.push(receipt);
+ render();
+ if(currentPage==="chat")requestAnimationFrame(()=>$("chat-message-"+state.messages.indexOf(receipt))?.scrollIntoView({block:"end"}));
+ return {saved};
 }
 async function publishModelScenario(impression){
  const revision=impression.revision,entry=impression.reviewEntry;
@@ -6181,8 +6268,8 @@ async function replyWithLocalModel(message){
  const pending={who:"Twin",thread:"owner",text:"I’m thinking this through."};
  state.messages.push(pending);render();$("stream").lastElementChild?.scrollIntoView({block:"nearest"});
  try{
-  const approved=state.memory.filter(entry=>isActiveMemory(entry)&&(entry.raw||entry.text)?.trim())
-   .slice(-8).map((entry,index)=>({id:index+1,entry,excerpt:(entry.raw||entry.text).slice(0,1600)}));
+  const approved=state.memory.filter(entry=>isActiveMemory(entry)&&modelMemoryText(entry)?.trim())
+   .slice(-8).map((entry,index)=>({id:index+1,entry,excerpt:modelMemoryText(entry).slice(0,1600)}));
   const surface=await requestTwinInterface({message,records:approved.map(source=>source.excerpt),history});
   const blocks=surface.blocks.map(block=>({
    ...block,sources:block.sources.map(id=>approved[id-1]).filter(Boolean)
@@ -6200,6 +6287,13 @@ async function replyWithLocalModel(message){
 }
 function handleTwinConversation(text){
  const normalized=normalizeMemoryQuestion(text);
+ if(window.TwinCallMemory.recallRequest.test(text)&&!state.pastingSource&&!state.teaching&&state.correction===null){
+  const recalled=window.TwinCallMemory.recall(state.memory.filter(isActiveMemory),text,{explicit:true});
+  add("You",text,"owner");
+  if(recalled)replyFromMemory(recalled.entry,callRecallText(recalled.text,text));
+  else add("Twin","I don’t have a saved call in this tab yet.","owner");
+  return true;
+ }
  if(/^(connect|choose|add|share|review|manage) (my |your |a )?sources?$/.test(normalized)||/^(授权|连接|查看)(资料|来源)$/.test(normalized)){
   openChatSources();return true;
  }
@@ -6226,7 +6320,7 @@ function handleTwinConversation(text){
  return false;
 }
 $("chatForm").onsubmit=e=>{
- if(!voiceSubmitting)stopTwinVoice();
+ stopTwinVoice();
  e.preventDefault();const input=$("message"),v=input.value.trim();if(!v||$("moreFiles").disabled||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
  if(composerTask?.kind==="outreach"){submitOutreach(v);return;}
  if(composerTask){
@@ -6481,13 +6575,11 @@ window.addEventListener("resize",()=>{if(!$("peopleWorkspace").hidden)applyPeopl
 const voiceButton=$("twinVoiceButton");
 const voiceCaption=$("twinVoiceStatus");
 const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
-let voiceRecognizer=null,voiceReply=null,voiceUtterance=null,voiceSubmitting=false,voiceStartTimer=0;
+let voiceRecognizer=null,voiceStartTimer=0;
 function showVoiceStatus(text,active=false){
  voiceCaption.textContent=text;
- voiceButton.setAttribute("aria-pressed",String(active));
- voiceButton.querySelector("span").textContent=active?"Stop voice":"Talk by voice";
  $("composerMic").setAttribute("aria-pressed",String(active));
- $("composerMic").setAttribute("aria-label",active?"Stop voice":"Dictate a draft");
+ $("composerMic").setAttribute("aria-label",active?"Stop dictation":"Dictate a draft");
 }
 function stopTwinVoice(){
  const instance=voiceRecognizer;
@@ -6497,39 +6589,11 @@ function stopTwinVoice(){
   instance.abort();
   if($("twinPresence").dataset.tone==="typing")presence($("message").value?"typing":"idle");
  }
- voiceReply=null;
- if(voiceUtterance){
-  voiceUtterance=null;
-  window.speechSynthesis.cancel();
- }
  showVoiceStatus("");
 }
-function readVoiceReply(){
- if(!voiceReply||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
- const reply=state.messages.slice(voiceReply.after).findLast(message=>
-  message.who==="Twin"&&message.thread==="owner"&&(message.peopleSearch||message.text));
- if(!reply)return;
- const recognitionLanguage=voiceReply.language;
- voiceReply=null;
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
-  showVoiceStatus("Your Twin’s reply is in the chat.");
-  return;
- }
- const spoken=reply.peopleSearch
-  ? $("stream").querySelector(".people-finder h3")?.textContent
-  : reply.text;
- if(!spoken){showVoiceStatus("");return;}
- const utterance=new SpeechSynthesisUtterance(spoken);
- utterance.lang=/[\u3400-\u9fff]/.test(spoken)?(recognitionLanguage.startsWith("zh")?recognitionLanguage:"zh-CN"):"en-US";
- voiceUtterance=utterance;
- utterance.onend=()=>{if(voiceUtterance===utterance){voiceUtterance=null;showVoiceStatus("");}};
- utterance.onerror=()=>{if(voiceUtterance===utterance){voiceUtterance=null;showVoiceStatus("Read your Twin’s reply in the chat.");}};
- showVoiceStatus("Twin is speaking…",true);
- window.speechSynthesis.speak(utterance);
-}
-async function startTwinVoice(draftOnly=false){
+async function startTwinVoice(){
  if(composerTask?.kind==="outreach")return;
- if(voiceRecognizer||voiceReply||voiceUtterance){stopTwinVoice();return;}
+ if(voiceRecognizer){stopTwinVoice();return;}
  if(!SpeechRecognitionAPI){
   showVoiceStatus("Voice input is unavailable in this browser. You can type below.");
   return;
@@ -6576,16 +6640,8 @@ async function startTwinVoice(draftOnly=false){
   const draft=input.value.trim();
   input.value=draft?draft+"\n"+spoken:spoken;
   input.dispatchEvent(new Event("input",{bubbles:true}));
-  if(draftOnly||draft||$("sendMessage").disabled||$("moreFiles").disabled||state.modelImpressionPending||state.modelScenarioPending){
-   input.focus();
-   showVoiceStatus("Voice added to your draft. Review it and send.");
-   return;
-  }
-  voiceReply={after:state.messages.length,language:recognition.lang};
-  showVoiceStatus("Waiting for your Twin…",true);
-  voiceSubmitting=true;
-  try{$("chatForm").requestSubmit();}
-  finally{voiceSubmitting=false;}
+  input.focus();
+  showVoiceStatus("Voice added to your draft. Review it and send.");
  };
  showVoiceStatus("Starting microphone…",true);
  if(typeof SpeechRecognitionAPI.available==="function"&&"processLocally" in recognition){
@@ -6621,8 +6677,19 @@ async function startTwinVoice(draftOnly=false){
   showVoiceStatus("Couldn’t start the microphone. You can type below.");
  }
 }
-voiceButton.onclick=()=>startTwinVoice();
-$("composerMic").onclick=()=>startTwinVoice(true);
+const liveTwinCall=window.TwinCall?.create({
+ name:()=>state.name||"My Twin",
+ greet:({name,language})=>language?.startsWith("zh")?"你好，我是 "+name+"。今天想聊点什么？":"Hi, it’s "+name+". What’s on your mind?",
+ reply:replyInTwinCall,
+ onFinish:finishTwinCall,
+ presence:status=>presence(({listening:"typing",waiting:"reading",speaking:"reply",incoming:"typing",connecting:"reading"})[status]||"idle")
+});
+voiceButton.onclick=()=>{
+ stopTwinVoice();
+ if(liveTwinCall)liveTwinCall.open();
+ else showVoiceStatus("The call could not start. Try reloading this page.");
+};
+$("composerMic").onclick=()=>startTwinVoice();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTwinVoice();});
 
 $("composerAttachments").addEventListener("beforetoggle",event=>{
