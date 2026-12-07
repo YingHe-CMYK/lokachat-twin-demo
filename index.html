@@ -1540,6 +1540,16 @@ body:has(.landing:not([hidden]))::before{background:none}
 .people-page.people-finder{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 .people-page-content>.outreach-workbench{padding:0}
 .people-page-content .people-directory-view{margin:0}
+.people-conversation-shell>.contact-inbox{display:none}
+.people-page-header[data-conversation]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1100px){
+ #productPage:has(.people-conversation-shell){padding:0}
+ #productPage .people-page[data-people-view=conversation]{width:100%;min-height:100%;margin:0}
+ .people-conversation-shell{display:grid;grid-template-columns:clamp(238px,20vw,300px) minmax(0,1fr);min-height:100vh}
+ .people-conversation-shell>.contact-inbox{display:block;position:sticky;top:0;align-self:start;height:100dvh;overflow:auto}
+ .people-conversation-shell>.people-page-content{min-width:0;width:min(100%,1000px);justify-self:center;padding:32px clamp(24px,4vw,60px) 54px;box-sizing:border-box}
+ .people-conversation-shell .workbench-navigation:not(:has(button:nth-child(2))){display:none}
+}
 @media(max-width:959px){.people-page-header{margin-bottom:18px}}
 </style>
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Sign in</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
@@ -1675,7 +1685,6 @@ body:has(.landing:not([hidden]))::before{background:none}
   </div>
  </div>
  <div id="peopleWorkspaceContent"></div>
- <div id="peopleWorkbenchContent" hidden></div>
  <div id="cashflowWorkspaceContent" hidden></div>
 </section></main>
 <aside id="outreachNotice" class="outreach-notice" hidden aria-label="Meeting reminder"></aside>
@@ -2446,7 +2455,7 @@ function syncPeopleDirectoryNav(){
 function openPeopleDirectory(page){
  if(!state.peopleWorkbench||!isPeoplePage(page))return;
  const view=state.peopleWorkbench.view;
- Object.assign(view,{query:"",editor:false});
+ Object.assign(view,{query:"",editor:false,fromResults:null});
  state.peoplePageContact=null;
  if(page==="progress")$("outreachNotice").hidden=true;
  setPage(page);
@@ -2462,21 +2471,15 @@ function openDirectorySearch(edit=false){
 }
 function workspaceLabel(){
  if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
- if(state.peoplePanelMode==="outreach"){
-  if(state.workbenchContact)return "Conversation";
-  return "Conversation";
- }
  return "Search results";
 }
 function syncPeopleWorkspace(){
  const details=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
- const outreach=state.peoplePanelMode==="outreach";
  const cashflow=state.peoplePanelMode==="cashflow";
- const active=cashflow?state.cashflow?.open:outreach?state.outreachOpen:details?.detailsOpen;
+ const active=cashflow?state.cashflow?.open:details?.detailsOpen;
  const shown=canShowPeopleWorkspace()&&Boolean(active);
  $("peopleWorkspace").hidden=!shown;
- $("peopleWorkbenchContent").hidden=!outreach;
- $("peopleWorkspaceContent").hidden=outreach||cashflow;
+ $("peopleWorkspaceContent").hidden=cashflow;
  $("cashflowWorkspaceContent").hidden=!cashflow;
  work.classList.toggle("people-workspace-open",shown);
  syncPeopleDirectoryNav();
@@ -2490,7 +2493,7 @@ function syncPeopleWorkspace(){
  $("peopleStarters").hidden=!canUseSearchComposer()||!work.classList.contains("chat-start")||Boolean(details);
  refreshSearchComposer();
  const toggle=$("togglePeopleWorkspace");
- toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||outreach||details?.step===4);
+ toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||details?.step===4);
  const label=workspaceLabel();
  const paneName=cashflow?label:label.toLowerCase();
  const toggleLabel="Open "+paneName;
@@ -2503,7 +2506,7 @@ function syncPeopleWorkspace(){
  $("closePeopleWorkspace").title="Close "+paneName;
  $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+paneName);
  for(const trigger of $("stream").querySelectorAll("[data-people-details]")){
-  trigger.setAttribute("aria-expanded",String(shown&&!outreach&&!cashflow));
+  trigger.setAttribute("aria-expanded",String(shown&&!cashflow));
  }
  const cashflowTrigger=$("stream").querySelector("[data-cashflow-details]");
  cashflowTrigger?.setAttribute("aria-expanded",String(shown&&cashflow));
@@ -2688,9 +2691,7 @@ async function runCashflowExchange(planMessage,criteria,fresh=false){
 }
 function openCandidateConversation(person){
  const thread=state.peopleWorkbench.ensure(person);
- state.peopleWorkbench.view.channel=null;
- state.peopleWorkbench.view.fromResults=thread.key;
- openWorkbench(thread.key,true);
+ openWorkbench(thread.key,true,true);
 }
 function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
@@ -2707,19 +2708,21 @@ function outreachOptions(){
    publicTwins:publicTwinProfiles
  };
 }
-function mountOutreachWorkbench(){
- state.peopleWorkbench.view.channel=null;
- window.peopleWorkbench.mount($("peopleWorkbenchContent"),state.peopleWorkbench,state.workbenchContact,openWorkbench,
-  window.peopleOutreach.assessReply,()=>openPeopleFinder(),{...outreachOptions(),openSearch:()=>openPeopleFinder()});
-}
 function openDirectoryConversation(key=null){
  const sameContact=state.peoplePageContact===key;
  const scroll=$("productPage").scrollTop;
  state.peoplePageContact=key;
+ if(!key)state.peopleWorkbench.view.fromResults=null;
  if(!sameContact)state.peopleWorkbench.view.editor=false;
  renderIdentityPage();
  $("productPage").scrollTop=sameContact?scroll:0;
  if(!sameContact)$("peoplePageHeading")?.focus({preventScroll:true});
+}
+function returnToPeopleResults(){
+ const message=state.messages.find(item=>item.peopleSearch);
+ if(!message||message.peopleSearch.step!==4){openPeopleDirectory("contacts");return;}
+ message.peopleSearch.detailsOpen=true;
+ openChatMessage(message);
 }
 function renderPeoplePage(root){
  const bench=state.peopleWorkbench;
@@ -2729,6 +2732,7 @@ function renderPeoplePage(root){
  root.dataset.peopleView=thread?"conversation":currentPage;
  const head=node("div","","people-page-header");
  const heading=node("h1",thread?"Conversation":label);
+ if(thread)head.dataset.conversation="";
  heading.id="peoplePageHeading";
  heading.tabIndex=-1;
  root.setAttribute("role","region");
@@ -2754,41 +2758,39 @@ function renderPeoplePage(root){
   head.append(edit);
  }
  const content=node("div","","people-page-content");
- root.append(content);
  bench.view.channel=channel;
+ const backToResults=thread&&bench.view.fromResults===thread.key?returnToPeopleResults:null;
+ if(thread){
+  const layout=node("div","","people-conversation-shell");
+  const list=node("aside");
+  const backLabel=backToResults?"Back to results":currentPage==="contacts"?"All contacts":"Back to "+label;
+  window.peopleWorkbench.mountConversationList(list,bench,thread.key,openDirectoryConversation,backToResults||(()=>openDirectoryConversation()),backLabel);
+  layout.append(list,content);
+  root.append(layout);
+ }else root.append(content);
  window.peopleWorkbench.mount(content,bench,thread?.key,openDirectoryConversation,window.peopleOutreach.assessReply,
-  null,{...outreachOptions(),openSearch:()=>openDirectorySearch()});
+  backToResults,{...outreachOptions(),openSearch:()=>openDirectorySearch()});
 }
-function openWorkbench(key=null,review=false){
- state.peoplePanelMode="outreach";
- state.outreachOpen=true;
- if(work.classList.contains("overview-open"))showTwinSphere(false);
- if(work.classList.contains("memory-open"))showDesktopMemory(false);
- setPage("chat");
- const content=$("peopleWorkbenchContent");
- const sameContact=state.workbenchContact===key;
- state.workbenchContact=key;
- if(!sameContact){content.scrollTop=0;state.peopleWorkbench.view.editor=false;}
- const thread=state.peopleWorkbench.get(key);
- if(review&&thread&&(thread.draft||!thread.records.length))window.peopleWorkbench.prepareDraft(state.peopleWorkbench,key);
- syncPeopleWorkspace();
- mountOutreachWorkbench();
- if(!state.peopleWorkbench.view.editor)$("peopleWorkspaceTitle").focus({preventScroll:true});
+function openWorkbench(key,review=false,fromResults=false){
+ const bench=state.peopleWorkbench;
+ const thread=bench?.get(key);
+ if(!thread){openPeopleDirectory("contacts");return;}
+ if(currentPage!=="contacts"||state.peoplePageContact!==key)bench.view.editor=false;
+ bench.view.fromResults=fromResults?key:null;
+ state.peoplePageContact=key;
+ if(review&&(thread.draft||!thread.records.length))window.peopleWorkbench.prepareDraft(bench,key);
+ setPage("contacts");
+ if(!bench.view.editor)$("peoplePageHeading")?.focus({preventScroll:true});
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
- const side=currentPage==="chat"&&!$("peopleWorkbenchContent").hidden&&!$("peopleWorkspace").hidden;
- const currentContact=side?state.workbenchContact:isPeoplePage(currentPage)?state.peoplePageContact:null;
+ const currentContact=isPeoplePage(currentPage)?state.peoplePageContact:null;
  if(currentContact===notice.key&&state.peopleWorkbench.get(currentContact)?.records.some(record=>record.id===notice.id&&record.direction==="received")){
-  const area=side?$("peopleWorkbenchContent"):$("productPage");
+  const area=$("productPage");
   const shown=[...area.querySelectorAll("[data-message-id]")].some(row=>row.dataset.messageId===notice.id);
-  if(!shown&&!area.querySelector("textarea:focus")){
-   if(side)mountOutreachWorkbench();else renderIdentityPage();
-  }
+  if(!shown&&!area.querySelector("textarea:focus"))renderIdentityPage();
  }else if(currentPage==="progress"&&!state.peoplePageContact){
   renderIdentityPage();
- }else if(currentPage==="chat"&&state.outreachOpen&&state.peoplePanelMode==="outreach"&&!state.workbenchContact){
-  mountOutreachWorkbench();
  }
  if(!urgent)return;
  if(currentContact===notice.key&&notice.kind!=="Meeting soon")return;
@@ -4041,7 +4043,6 @@ function setPage(page){
   if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
  if(open){renderIdentityPage();$("productPage").scrollTop=0;}
- else if(state.outreachOpen&&state.peoplePanelMode==="outreach")mountOutreachWorkbench();
  syncChatNavigation();
 }
 function identityForm(label,buttonText,submit,type="text"){
@@ -5848,7 +5849,6 @@ function showDesktopMemory(open){
 $("chatNav").onclick=()=>{
  const search=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(search)search.detailsOpen=false;
- state.outreachOpen=false;
  if(state.cashflow)state.cashflow.open=false;
  showDesktopMemory(false);
  setPage("chat");$("message").focus({preventScroll:true});
@@ -5856,14 +5856,12 @@ $("chatNav").onclick=()=>{
 $("peopleNav").onclick=()=>openPeopleFinder();
 $("closePeopleWorkspace").onclick=()=>{
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
- if(state.peoplePanelMode==="outreach")state.outreachOpen=false;
- else if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
+ if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
  else if(flow)flow.detailsOpen=false;
  syncPeopleWorkspace();
  if(!$("togglePeopleWorkspace").hidden)$("togglePeopleWorkspace").focus({preventScroll:true});
 };
 $("togglePeopleWorkspace").onclick=()=>{
- if(state.peoplePanelMode==="outreach"){openWorkbench(state.workbenchContact);return;}
  if(state.peoplePanelMode==="cashflow"){showCashflowWorkspace();return;}
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(!flow)return;

@@ -324,17 +324,13 @@
     body.append(list);
   }
 
-  function renderSearchCriteria(body, session, count, redraw) {
+  function renderSearchCriteria(body, session, count, confirmed, actions, redraw) {
     const search = session.search;
     const criteria = window.peopleOutreach.criteriaFor(session);
     const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
     const options = window.peopleOutreach.allCandidates(session);
-    const purpose = window.peopleWorkbench.purposeFor(search.goal);
     const active = Number(Boolean(filters.company)) + Number(Boolean(filters.role)) + Number(Boolean(filters.exactCase));
     const toolbar = el('div', '', 'people-search-toolbar');
-    const scope = el('div', '', 'people-search-scope');
-    scope.append(el('strong', count + (count === 1 ? ' person' : ' people')),
-      el('span', window.peopleWorkbench.purposeLabel(purpose), 'people-search-purpose'));
     const refine = el('section', '', 'people-search-refine');
     refine.id = 'people-search-filters';
     refine.hidden = !search.refineOpen;
@@ -347,7 +343,7 @@
     toggle.setAttribute('aria-label', 'Refine search');
     toggle.setAttribute('aria-expanded', String(!refine.hidden));
     toggle.setAttribute('aria-controls', refine.id);
-    toolbar.append(scope, toggle);
+    toolbar.append(el('strong', count + (count === 1 ? ' person' : ' people')), toggle);
     const fields = el('div', '', 'people-refine-fields');
     function criterion(label, key, initial, pairs) {
       const select = el('select');
@@ -391,6 +387,8 @@
       refine.append(conditions);
     }
     refine.append(fields, el('p', criteria.unverified, 'people-quiet people-filter-note'));
+    renderConfirmedCriteria(refine, confirmed);
+    refine.append(actions);
     body.append(toolbar, refine);
   }
 
@@ -404,20 +402,6 @@
     }
     details.append(list);
     body.append(details);
-  }
-
-  function renderResultEvidence(review, name) {
-    const details = el('details', '', 'people-result-evidence');
-    const list = el('ul');
-    details.append(el('summary', 'Review evidence for ' + name));
-    for (const check of review.checks) {
-      const item = el('li');
-      item.append(el('strong', check.text), el('small', check.state === 'supported' ? ' · Supported' : ' · Unverified'));
-      if (check.evidence) item.append(el('div', check.evidence, 'people-quiet'));
-      list.append(item);
-    }
-    details.append(list);
-    return details;
   }
 
   function renderListing(root, rows, label, personForRow, { openConversation, saveContact, isContactSaved }) {
@@ -440,11 +424,6 @@
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
-      if (row.reason) {
-        const evidence = el('span', row.reason, 'people-row-reason');
-        evidence.title = row.reason;
-        identity.append(evidence);
-      }
       const match = el('span', row.fit === 'Related fit' ? 'Related' : row.fit, 'people-list-fit');
       if (row.hasAiAppCase) match.classList.add('people-exact-fit');
       open.append(avatar, identity, match);
@@ -473,7 +452,6 @@
         updateSave();
         item.append(save);
       }
-      if (row.review) item.append(renderResultEvidence(row.review, row.name));
       list.append(item);
     }
     if (label) root.append(summary);
@@ -481,9 +459,6 @@
   }
 
   function renderDemoResults(body, flow, rows, contacts) {
-    const context = el('div', '', 'people-result-meta');
-    context.append(el('span', targetLabel(flow)));
-    body.append(context);
     renderListing(body, rows, flow.demoSource + ' sample profiles', person => sampleContact(person, flow), contacts);
   }
 
@@ -538,20 +513,23 @@
         actions.append(action('Edit criteria', revise), action('New search', restart));
         if (publicSearch) {
           detailBody.classList.add('people-search-results');
-          renderSearchCriteria(detailBody, flow.outreach, publicRows.length, () => draw(true));
-          renderConfirmedCriteria(detailBody, flow.criteria);
+          renderSearchCriteria(detailBody, flow.outreach, publicRows.length, flow.criteria, actions, () => draw(true));
           renderListing(detailBody, publicRows, '', row => window.peopleOutreach.conversationPerson(row, flow.outreach.search.goal), contacts);
         } else if (flow.mode === 'sample') {
-          renderConfirmedCriteria(detailBody, flow.criteria);
           renderDemoResults(detailBody, flow, matches, contacts);
           actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)));
+          const filters = el('details', '', 'people-confirmed-criteria people-result-options');
+          filters.append(el('summary', 'Search options'));
+          renderConfirmedCriteria(filters, flow.criteria);
+          filters.append(actions);
+          detailBody.append(filters);
         } else {
           const scope = 'The public records available in this demo don’t support a match for this search.';
           body.append(el('p', scope, 'people-description'));
           detailBody.append(el('p', scope, 'people-search-empty'));
           renderConfirmedCriteria(detailBody, flow.criteria);
+          detailBody.append(actions);
         }
-        detailBody.append(actions);
         if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {
             openDetails();

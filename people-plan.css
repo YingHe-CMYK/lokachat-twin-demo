@@ -111,19 +111,6 @@
   display: inline-flex !important;
 }
 
-.people-results-list > li:has(> .people-result-evidence) {
-  flex-wrap: wrap;
-}
-
-.people-result-evidence {
-  flex: 1 1 100%;
-  min-width: 0;
-  margin: 0 4px 8px 11px;
-  font-size: .8rem;
-  overflow-wrap: anywhere;
-}
-
-.people-result-evidence summary,
 .people-confirmed-criteria summary {
   width: fit-content;
   color: var(--people-accent, #514596);
@@ -131,27 +118,16 @@
   cursor: pointer;
 }
 
-.people-result-evidence summary:focus-visible,
 .people-confirmed-criteria summary:focus-visible {
   outline: 2px solid var(--people-accent, #514596);
   outline-offset: 2px;
 }
 
-.people-result-evidence ul,
 .people-confirmed-criteria ul {
   display: grid;
   gap: 6px;
   margin: 7px 0 2px;
   padding-inline-start: 17px;
-}
-
-.people-results-list .people-result-evidence li {
-  display: list-item;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  line-height: 1.45;
 }
 
 .people-confirmed-criteria {

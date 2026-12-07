@@ -102,7 +102,7 @@
       });
     }
     let timer;
-    const view = { tab: 'contacts', channel: null, purpose: 'all', query: '', editor: false, profile: null };
+    const view = { channel: null, query: '', editor: false, profile: null };
     function save() {
       try { sessionStorage.setItem(storageKey, JSON.stringify({ threads, updates, recommendations, searchGoal })); } catch {}
     }
@@ -305,6 +305,43 @@
     select(key);
   }
 
+  function contactInitials(name) {
+    return name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
+  }
+
+  function mountConversationList(root, bench, key, select, back, backLabel) {
+    root.classList.add('contact-inbox');
+    const header = el('div', '', 'contact-inbox-header');
+    header.append(el('h2', 'Conversations'));
+    if (back && backLabel) {
+      const browse = button(backLabel, back);
+      browse.classList.add('contact-inbox-back');
+      header.append(browse);
+    }
+    const conversations = bench.list().filter(thread => thread.key === key
+      || (!thread.archived && (thread.records.length || thread.draft || thread.draftStash?.length)));
+    const list = el('ul', '', 'contact-inbox-list');
+    for (const thread of conversations) {
+      const open = button('', () => {
+        if (thread.key !== key) setOpen(bench.view, select, thread.key);
+      });
+      open.classList.add('contact-inbox-row');
+      if (thread.key === key) open.setAttribute('aria-current', 'true');
+      const avatar = el('span', contactInitials(thread.name), 'people-result-avatar contact-inbox-avatar');
+      avatar.setAttribute('aria-hidden', 'true');
+      const copy = el('span', '', 'contact-inbox-copy');
+      const message = latest(thread)?.text?.trim().replace(/\s+/g, ' ');
+      const preview = message && message.length > 110 ? message.slice(0, 109) + '…' : message;
+      copy.append(el('strong', thread.name), el('small', preview || (thread.archived ? 'Archived' : status(thread))));
+      open.append(avatar, copy);
+      const row = el('li');
+      row.append(open);
+      list.append(row);
+    }
+    const content = list.childElementCount ? list : el('p', 'Your conversations will appear here.', 'contact-inbox-empty');
+    root.replaceChildren(header, content);
+  }
+
   function mountDirectory(root, body, bench, select, options) {
     const view = bench.view;
     const refresh = () => select(null);
@@ -325,144 +362,24 @@
       root.replaceChildren(body);
       return;
     }
-    if (view.channel === 'all' || view.channel === 'twins' || contactPlatforms.includes(view.channel)) {
-      const mode = view.channel === 'twins' ? 'twins' : 'contacts';
-      const channel = contactPlatforms.includes(view.channel) ? view.channel : '';
-      const entries = directoryEntries(bench).filter(entry => mode === 'twins' ||
-        visibleInContacts(entry, bench.searchGoal()) && (!channel || entry.platforms.includes(channel)));
-      const tab = view.directoryTab || (entries.some(entry => entry.contacted) ? 'contacted' : 'recommended');
-      const openView = channel => { view.channel = channel; view.query = ''; refresh(); };
-      body.classList.add('people-directory-view');
-      window.TwinContactDirectory.mount(body, {
-        entries, mode, tab, channel, query: view.query, publicTwins: options.publicTwins,
-        onQuery: query => { view.query = query; },
-        onTab: value => { view.directoryTab = value; },
-        onContact: key => {
-          if (bench.openDirectoryContact(key)) setOpen(view, select, key);
-        },
-        openContacts: options.openContacts || (() => openView('all')),
-        openTwins: options.openTwins || (() => openView('twins')),
-        openSearch: options.openSearch
-      });
-      root.replaceChildren(body);
-      return;
-    }
-    const tabs = el('div', '', 'workbench-tabs');
-    tabs.setAttribute('role', 'group');
-    tabs.setAttribute('aria-label', 'Outreach panel');
-    const unread = bench.unread();
-    const attention = bench.list().filter(thread => !thread.archived && status(thread) !== 'Closed' &&
-      (pending(thread) || (thread.draft && !thread.draft.approved)));
-    const tabsToShow = [
-      ['contacts', 'Contacts'],
-      ['attention', attention.length ? 'Needs you ('+attention.length+')' : 'Needs you'],
-      ['updates', unread ? 'Updates ('+unread+')' : 'Updates']
-    ];
-    for (const [id, label] of tabsToShow) {
-      const tab = button(label, () => { view.tab = id; refresh(); });
-      tab.dataset.workbenchTab = id;
-      tab.setAttribute('aria-pressed', String(view.tab === id));
-      tabs.append(tab);
-    }
-    body.append(tabs);
-
-    if (view.tab === 'updates') {
-      const header = el('div', '', 'workbench-section-header');
-      header.append(el('h3', 'Updates'));
-      if (unread) header.append(button('Mark all read', () => { bench.markRead(); refresh(); }));
-      body.append(header, el('p', 'From conversations recorded in this tab.', 'people-quiet'));
-      const updates = el('ul', '', 'workbench-list workbench-updates');
-      for (const update of bench.updates()) {
-        const row = el('li');
-        const open = button('', () => {
-          bench.markRead(update.id);
-          setOpen(view, select, update.key);
-        });
-        open.dataset.unread = String(!update.read);
-        const text = el('span');
-        text.append(el('strong', update.title), el('small', update.text), el('small', dateLabel(update.at)));
-        open.append(text);
-        row.append(open);
-        updates.append(row);
-      }
-      if (!updates.childElementCount) body.append(el('p', 'Replies and meeting reminders will appear here.', 'people-quiet'));
-      else body.append(updates);
-      root.replaceChildren(body);
-      return;
-    }
-
-    if (view.tab === 'attention') {
-      const list = el('ul', '', 'workbench-list');
-      for (const thread of attention) {
-        const next = pending(thread);
-        const [title, detail] = next ? nextSteps[next.kind] || nextSteps.other : ['Review draft', 'Check the recipient and message before approving.'];
-        const row = el('li');
-        const open = button('', () => setOpen(view, select, thread.key));
-        const text = el('span');
-        text.append(el('strong', thread.name+' · '+title), el('small', detail));
-        open.append(text);
-        row.append(open);
-        list.append(row);
-      }
-      if (!attention.length) body.append(el('p', 'Replies and drafts that need your input appear here.', 'people-quiet'));
-      else body.append(list);
-      root.replaceChildren(body);
-      return;
-    }
-
-    mountContacts(root, body, bench, select, options);
-  }
-
-  function mountContacts(root, body, bench, select, options) {
-    const view = bench.view;
-    const threads = bench.list().filter(thread => !thread.archived);
-    if (!threads.length) {
-      const empty = el('section', '', 'people-directory-empty');
-      empty.append(el('h3', 'No contacts yet'), el('p', 'Save a match from Find people to find them here later.', 'people-quiet'));
-      if (options.openSearch) empty.append(button('Find people', options.openSearch, true));
-      body.append(empty);
-      root.replaceChildren(body);
-      return;
-    }
-    const filters = el('div', '', 'workbench-filters');
-    filters.setAttribute('role', 'group');
-    filters.setAttribute('aria-label', 'Filter by purpose');
-    for (const [id, label] of [['all', 'All'], ...purposes]) {
-      const count = id === 'all' ? threads.length : threads.filter(thread => thread.purposes.includes(id)).length;
-      const control = button(label + (count ? ' ' + count : ''), () => { view.purpose = id; select(null); });
-      control.dataset.purposeFilter = id;
-      control.setAttribute('aria-pressed', String(view.purpose === id));
-      filters.append(control);
-    }
-    body.append(filters);
-    const search = el('input', '', 'workbench-search');
-    search.type = 'search';
-    search.placeholder = 'Find a contact';
-    search.setAttribute('aria-label', 'Find a contact');
-    search.value = view.query;
-    const list = el('ul', '', 'workbench-list');
-    list.setAttribute('aria-label', 'Saved contacts');
-    const empty = el('p', 'No contacts match these filters.', 'people-quiet');
-    const drawList = () => {
-      list.replaceChildren();
-      const query = view.query.trim().toLowerCase();
-      for (const thread of threads) {
-        if (view.purpose !== 'all' && !thread.purposes.includes(view.purpose)) continue;
-        if (query && ![thread.name, thread.organization, thread.role].join(' ').toLowerCase().includes(query)) continue;
-        const row = el('li');
-        const open = button('', () => setOpen(view, select, thread.key));
-        const identity = el('span');
-        identity.append(el('strong', thread.name), el('small', [thread.organization, thread.platform].filter(Boolean).join(' · ')),
-          el('small', thread.purposes.map(purposeLabel).join(' · ')));
-        open.append(identity, el('span', status(thread), 'workbench-state'));
-        row.append(open);
-        list.append(row);
-      }
-      empty.hidden = Boolean(list.childElementCount);
-    };
-    search.oninput = () => { view.query = search.value; drawList(); };
-    body.append(search, list, empty);
-    drawList();
+    const mode = view.channel === 'twins' ? 'twins' : 'contacts';
+    const channel = contactPlatforms.includes(view.channel) ? view.channel : '';
+    const entries = directoryEntries(bench).filter(entry => mode === 'twins' ||
+      visibleInContacts(entry, bench.searchGoal()) && (!channel || entry.platforms.includes(channel)));
+    const tab = view.directoryTab || (entries.some(entry => entry.contacted) ? 'contacted' : 'recommended');
+    const openView = channel => { view.channel = channel; view.query = ''; refresh(); };
+    body.classList.add('people-directory-view');
+    window.TwinContactDirectory.mount(body, {
+      entries, mode, tab, channel, query: view.query, publicTwins: options.publicTwins,
+      onQuery: query => { view.query = query; },
+      onTab: value => { view.directoryTab = value; },
+      onContact: key => {
+        if (bench.openDirectoryContact(key)) setOpen(view, select, key);
+      },
+      openContacts: options.openContacts || (() => openView('all')),
+      openTwins: options.openTwins || (() => openView('twins')),
+      openSearch: options.openSearch
+    });
     root.replaceChildren(body);
   }
 
@@ -1101,30 +1018,25 @@
       return;
     }
     const records = thread.records.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-    const counts = new Map();
-    for (const record of records) {
-      const channel = platformName(record.channel) || 'Other';
-      counts.set(channel, (counts.get(channel) || 0) + 1);
-    }
+    const channels = new Set(records.map(record => platformName(record.channel) || 'Other'));
     let active = historyChannel(view, thread.key);
-    if (!counts.has(active)) active = '';
-    const filters = el('div', '', 'workbench-tabs workbench-timeline-filters');
-    filters.setAttribute('role', 'group');
-    filters.setAttribute('aria-label', 'Filter conversation by channel');
+    if (channels.size < 2 || !channels.has(active)) active = '';
     const timeline = el('ol', '', 'workbench-timeline');
-    const controls = new Map();
-    for (const [channel, count] of [['', records.length], ...counts]) {
-      const filter = button((channel || 'All messages') + ' (' + count + ')', () => {
-        active = channel;
+    if (channels.size > 1) {
+      const filter = el('select', '', 'workbench-channel-filter');
+      filter.setAttribute('aria-label', 'Filter by channel');
+      filter.append(new Option('All channels', ''));
+      for (const channel of channels) filter.append(new Option(channel, channel));
+      filter.value = active;
+      filter.onchange = () => {
+        active = filter.value;
         view.historyContact = thread.key;
-        view.historyChannel = channel;
+        view.historyChannel = active;
         draw();
-      });
-      controls.set(channel, filter);
-      filters.append(filter);
+      };
+      header.append(filter);
     }
     function draw() {
-      for (const [channel, filter] of controls) filter.setAttribute('aria-pressed', String(channel === active));
       timeline.setAttribute('aria-label', (active || 'All') + ' messages with ' + thread.name);
       const entries = [];
       for (const record of records) {
@@ -1166,7 +1078,7 @@
       }
       timeline.replaceChildren(...entries);
     }
-    body.append(filters, timeline);
+    body.append(timeline);
     draw();
   }
 
@@ -1179,8 +1091,7 @@
     const navigation = el('div', '', 'workbench-navigation');
     const channel = bench.view.channel;
     const backLabel = channel ? 'Back to ' + ({ all: 'Contacts', twins: 'Twins', progress: 'Progress' }[channel] || channel) : 'All conversations';
-    const fromResults = !channel && bench.view.fromResults === thread.key && backToResults;
-    navigation.append(fromResults ? button('Back to results', backToResults) : button(backLabel, () => setOpen(bench.view, select, null)));
+    navigation.append(backToResults ? button('Back to results', backToResults) : button(backLabel, () => setOpen(bench.view, select, null)));
     const archive = button(thread.archived ? 'Restore contact' : 'Archive contact', () => {
       bench.setArchived(thread, !thread.archived);
       select(thread.archived ? null : thread.key);
@@ -1193,8 +1104,7 @@
       if (profile.isConnected) bench.view.profile = profile.open ? thread.key : null;
     };
     const identity = el('summary', '', 'workbench-contact-header');
-    const initials = thread.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
-    const avatar = el('span', initials, 'people-result-avatar');
+    const avatar = el('span', contactInitials(thread.name), 'people-result-avatar');
     avatar.setAttribute('aria-hidden', 'true');
     const photo = !thread.sample && publicHttpsUrl(thread.avatarUrl);
     if (photo) {
@@ -1408,5 +1318,5 @@
     }
   }
 
-  window.peopleWorkbench = Object.freeze({ create, mount, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries });
+  window.peopleWorkbench = Object.freeze({ create, mount, mountConversationList, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries });
 })();
