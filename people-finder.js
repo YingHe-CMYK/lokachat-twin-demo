@@ -419,7 +419,6 @@
         if (attempt) {
           const person = window.peopleOutreach.personFor(attempt);
           body.append(el('p', person.name + ' · ' + person.organization, 'people-description'));
-          detailBody.append(el('p', attempt.goal, 'people-description'));
           window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), () => {
             flow.outreach.active = null;
             window.peopleOutreach.remember(flow.outreach);

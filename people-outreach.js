@@ -196,15 +196,17 @@
 
   function renderDraft(root, session, attempt, update) {
     const section = el('section', '', 'people-outreach-stage');
-    section.append(el('h4', 'First message'), el('p', 'Use this draft to check if their team handles the partnership.'));
+    const contact = personFor(attempt);
+    const header = el('div', '', 'people-draft-heading');
+    header.append(el('h4', 'Message to send'),
+      el('span', attempt.approved ? 'Approved' : 'Draft', 'people-draft-status'));
     const draft = el('textarea');
     draft.rows = attempt.contactId === 'cashflow' ? 6 : 4;
     draft.maxLength = 1600;
     draft.value = attempt.draft;
     draft.readOnly = attempt.approved;
-    const contact = personFor(attempt);
-    const source = link('Source used in this draft', contact.source);
-    section.append(field('LinkedIn message draft', draft), source);
+    draft.setAttribute('aria-label', 'LinkedIn message draft');
+    section.append(header, el('p', 'To ' + contact.name + ' · LinkedIn', 'people-draft-recipient'), draft);
     const actions = el('div', '', 'people-actions');
     if (!attempt.approved) {
       const approve = button('Approve draft', () => {
@@ -364,13 +366,18 @@
     const identity = el('div');
     identity.append(el('h4', contact.name), el('p', contact.role + ' · ' + contact.organization, 'people-quiet'));
     proof.append(identity, link('Verify role', contact.roleSource));
-    card.append(proof, el('p', contact.evidence), link(contact.sourceLabel, contact.source), rulePanel(session));
+    const evidence = el('section', '', 'people-outreach-evidence');
+    evidence.append(el('h4', 'Why this person'), el('p', contact.evidence), link(contact.sourceLabel, contact.source));
+    card.append(proof, evidence);
     if (!attempt.sent && !attempt.reply) renderDraft(card, session, attempt, update);
     if (attempt.approved && !attempt.reply) {
       renderReplyEntry(card, session, attempt, update);
       if (!attempt.sent) renderSamples(card, attempt, update);
     }
     if (attempt.reply) renderAssessment(card, session, attempt, update);
+    const request = el('details', '', 'people-outreach-request');
+    request.append(el('summary', 'Your search'), el('p', attempt.goal));
+    card.append(rulePanel(session), request);
     card.append(metrics(session, attempt), el('p', 'Counts confirmed, non-simulated outcomes. Drafts and replies stay in this browser tab.', 'people-quiet people-metric-note'));
     const footer = el('div', '', 'people-actions');
     footer.append(button('Start another search', restart));
