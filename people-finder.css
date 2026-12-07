@@ -567,3 +567,37 @@
   .people-list-fit { grid-column: 2; }
 }
 .people-finder .people-result-open { margin-top: 9px; }
+.twin-tool-divider { height: 1px; background: var(--line); margin: 7px 10px; }
+.twin-start-message p { margin: 0; }
+.twin-start-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.chat #stream .twin-start-actions button {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: .8125rem;
+  font-weight: 590;
+}
+.chat #stream .twin-start-actions button:hover { background: var(--soft); }
+.people-search-conditions { display: flex; flex-wrap: wrap; gap: 5px; }
+.people-search-conditions span {
+  padding: 3px 8px;
+  background: #f4f2f7;
+  color: var(--people-muted);
+  border-radius: 14px;
+  font-size: .75rem;
+}
+.people-search-refine { margin: 9px 0 15px; }
+.people-search-refine summary { cursor: pointer; font-size: .8125rem; font-weight: 640; color: var(--people-accent); }
+.people-refine-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding-top: 9px; }
+.people-refine-fields .people-field { font-size: .8125rem; }
+.people-refine-fields select { font-size: .875rem; }
+.people-refine-exact { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; font-size: .8125rem; }
+.people-refine-exact input { accent-color: var(--people-accent); }
+.people-row-reason { color: var(--people-muted); font-size: .75rem; font-weight: 470; }
+.people-list-fit.people-exact-fit { color: var(--people-accent); font-weight: 690; }
+.people-workspace .people-body p.people-list-note { margin: 7px 0 0; font-size: .75rem; }

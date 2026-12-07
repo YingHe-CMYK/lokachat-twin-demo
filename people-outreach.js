@@ -12,7 +12,10 @@
       sourceLabel: 'Braavo’s Lovi case study',
       evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
       match: 'Braavo ties acquisition financing to new subscription revenue.',
-      fit: 'AI subscription precedent',
+      fit: 'Exact case',
+      reason: 'Financed Lovi’s AI subscription app',
+      roleGroup: 'chief-executive',
+      hasAiAppCase: true,
       draft: 'Hi Mark, I saw how Braavo financed Lovi’s user acquisition. We’re exploring funding for an AI app, repaid from the subscriptions one campaign brings in. Who on your team should I speak with?',
       previousDraft: 'Hi Mark, I read Braavo’s case study on funding user acquisition for Lovi. At Loka, we’re looking for a financing partner for an AI subscription app. The idea is to fund one acquisition campaign and repay from the subscriptions it generates. Is that a fit for your team, and who should we speak with about the initial criteria?'
     },
@@ -26,8 +29,25 @@
       sourceLabel: 'PvX cohort financing',
       evidence: 'PvX describes funding user acquisition with repayment tied to the performance of the new users acquired during the financing period.',
       match: 'PvX finances consumer app acquisition against new-user revenue.',
-      fit: 'Cohort-based financing',
+      fit: 'Related fit',
+      reason: 'New-user cohort financing',
+      roleGroup: 'origination',
       draft: 'Hi Jeff, I saw that PvX funds acquisition for consumer apps against new-user revenue. We’re exploring a similar setup for an AI subscription app. Are you the right person to ask about initial eligibility?'
+    },
+    catalyst: {
+      name: 'Pranav Singhvi',
+      role: 'Managing Director',
+      organization: 'General Catalyst',
+      profile: 'https://www.linkedin.com/in/pranavsinghvi',
+      roleSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
+      source: 'https://www.generalcatalyst.com/stories/the-unbundling-of-growth-equity',
+      sourceLabel: 'Customer Value financing strategy',
+      evidence: 'Singhvi co-authored the description of a strategy that funds customer acquisition and recovers its investment from the resulting customer value.',
+      match: 'Written a growth financing strategy linked to the value of newly acquired customers.',
+      fit: 'Related fit',
+      reason: 'Acquisition spend funded against customer value',
+      roleGroup: 'investment',
+      draft: 'Hi Pranav, I read your piece on funding customer acquisition against the value those customers generate. We’re exploring a similar structure for an AI subscription app. Would your team review this type of opportunity?'
     },
     coinbase: {
       name: 'Matt Boyd',
@@ -39,7 +59,9 @@
       sourceLabel: 'Original LinkedIn post',
       evidence: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
       match: 'Leads financing for institutions at Coinbase Prime.',
-      fit: 'Institutional financing',
+      fit: 'Role match',
+      reason: 'Leads institutional financing',
+      roleGroup: 'financing',
       draft: 'Hi Matt, I read your post on financing at Coinbase Prime. Would your team be the right place to discuss an institutional financing partnership?',
       previousDraft: 'Hi Matt, I saw your post about structured lending and collateral management at Coinbase Prime. I’m looking for the right person to speak with about an institutional financing partnership. Would your team be the right place to start?'
     }
@@ -70,12 +92,57 @@
     if (/\bcoinbase\b|币贝/.test(value) && !excluded('coinbase')) named.push('coinbase');
     if (/\bbraavo\b/.test(value) && !excluded('braavo')) named.push('cashflow');
     if (/\bpvx\b/.test(value) && !excluded('pvx')) named.push('pvx');
+    if (/\bgeneral catalyst\b/.test(value) && !excluded('general catalyst')) named.push('catalyst');
     if (named.length) return named;
     const app = /\b(?:ai|app\w*|saas|subscription\w*)\b|应用|订阅|产品/.test(value);
-    const cashflow = /\b(?:cash[ -]?flow|subscription revenue|recurring revenue|user acquisition|paid acquisition|cohort)\b|现金流|订阅回款|订阅收入|获客|回款/.test(value);
-    const explicitlyNamedCompany = /\b(?:at|with|from)\s+[A-Z][\p{L}\d&]+/u.test(text);
+    const cashflow = /\b(?:cash[ -]?flow|subscription revenue|recurring revenue|acquisition|cohort)\b|现金流|订阅回款|订阅收入|获客|回款/.test(value);
+    const explicitlyNamedCompany = /\b(?:at|with|from)\s+(?!AI\b|SaaS\b)[A-Z][\p{L}\d&]+/u.test(text);
     if (!app || !cashflow || explicitlyNamedCompany) return [];
-    return [['cashflow', 'braavo'], ['pvx', 'pvx']].filter(([, name]) => !excluded(name)).map(([id]) => id);
+    return [['cashflow', 'braavo'], ['pvx', 'pvx'], ['catalyst', 'general catalyst']]
+      .filter(([, name]) => !excluded(name)).map(([id]) => id);
+  }
+
+  function requestedFilters(goal) {
+    const role = /\b(?:head of origination|origination lead)\b|(?:项目拓展|融资获客)负责人/i.test(goal) ? 'origination'
+      : /\b(?:chief executive|ceo)\b|首席执行官/i.test(goal) ? 'chief-executive'
+      : /\b(?:managing director|investment lead)\b|投资负责人|董事总经理/i.test(goal) ? 'investment'
+      : /\b(?:head of prime financing|prime financing lead)\b|机构融资负责人/i.test(goal) ? 'financing' : '';
+    const exactCase = /\b(?:only|must|require|need).{0,30}\b(?:prior|previous|verified|documented|direct)\b.{0,35}\b(?:ai (?:app|subscription)|(?:funding|financing) case)\b|(?:只要|必须|仅限|要有).{0,24}(?:AI.{0,20}案例|(?:投过|做过|资助过).{0,12}AI|(?:可核实|公开|已验证).{0,10}案例)/i.test(goal);
+    return { role, company: '', exactCase };
+  }
+
+  function criteriaFor(session) {
+    const search = session.search;
+    const institutional = search.ids.every(id => id === 'coinbase');
+    const goal = search.goal;
+    const conditions = [];
+    if (institutional) conditions.push('Prime financing');
+    if (/\bai\b|人工智能/i.test(goal) && /\b(?:app|subscription)\b|订阅|应用/i.test(goal)) {
+      conditions.push(/subscription|订阅/i.test(goal) ? 'AI subscription app' : 'AI app');
+    }
+    if (!institutional && /\b(?:repay\w*|repaid|cohort|cash[ -]?flow|revenue)\b|回款|现金流|营收|收入/i.test(goal)) {
+      conditions.push('Revenue-linked repayment');
+    }
+    const checks = [];
+    if (/[$€£¥]|\b\d+\s*(?:k|m|mm|million)\b|\d+(?:万|亿)|额度|金额/i.test(goal)) checks.push('amount');
+    if (/\b\d+\s*(?:days|weeks)\b|\d+(?:天|周)|到账/i.test(goal)) checks.push('timing');
+    if (/\b(?:europe|asia|uk|us only|singapore|canada)\b|地区|地域|欧洲|美国|新加坡/i.test(goal)) checks.push('location');
+    if (/\b(?:arr|mrr)\b|最低收入/i.test(goal)) checks.push('revenue threshold');
+    return {
+      goal: institutional ? 'Institutional financing' : 'Fund customer acquisition',
+      conditions,
+      unverified: checks.length ? 'Confirm ' + checks.join(', ') + ' and eligibility before outreach.' : 'Eligibility and terms still need confirmation.'
+    };
+  }
+
+  function candidates(session) {
+    const search = session.search;
+    if (!search) return [];
+    const filters = search.filters || requestedFilters(search.goal);
+    return search.ids.map(id => ({ id, ...contacts[id] })).filter(person =>
+      (!filters.role || person.roleGroup === filters.role) &&
+      (!filters.company || person.organization === filters.company) &&
+      (!filters.exactCase || person.hasAiAppCase));
   }
 
   function assessReply(text) {
@@ -206,7 +273,7 @@
   function beginSearch(session, goal) {
     const ids = matchRequest(goal);
     session.active = null;
-    session.search = ids.length ? { id: crypto.randomUUID(), goal, ids, startedAt: Date.now() } : null;
+    session.search = ids.length ? { id: crypto.randomUUID(), goal, ids, filters: requestedFilters(goal), startedAt: Date.now() } : null;
     remember(session);
     return Boolean(session.search);
   }
@@ -453,7 +520,10 @@
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
     findContacts: matchRequest,
-    candidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
+    candidates,
+    criteriaFor,
+    requestedFilters,
+    allCandidates: session => (session.search?.ids || []).map(id => ({ id, ...contacts[id] })),
     personFor,
     create: restore,
     remember,

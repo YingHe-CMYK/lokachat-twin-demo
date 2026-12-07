@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Find the right person</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
 <script type="application/json" id="drive-connection-config">{}</script>
-<meta name="description" content="Tell your Twin who you need to meet. Get a shortlist from the relationships you share and see who could introduce you.">
+<meta name="description" content="Build a personal AI Twin that learns how you think and speak from what you share.">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:#ededed;font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:#dbdbdb;background:#232323;border:1px solid #4b4b4b;border-radius:11px;min-height:44px;padding:7px 13px}button:focus-visible,input:focus-visible{outline:2px solid #cfcfcf;outline-offset:2px}input{background:#131313;color:#ededed;border:1px solid #454545;border-radius:10px;padding:11px;min-width:0}a{color:#d8d8d8}header #identity{min-width:0;overflow-wrap:anywhere}header .tools{flex-shrink:0;align-items:center}input[type=file]{max-width:100%}aside{min-width:0}.setup{max-width:540px;margin:9vh auto;padding:24px}.setup label{display:block;margin:12px 0}.setup input:not([type=file]){display:block;width:100%;margin-top:6px}.muted,small{color:#b4b4b4}header{padding:14px 22px;border-bottom:1px solid #333333;display:flex;justify-content:space-between;align-items:center;gap:10px}main.work{display:grid;grid-template-columns:minmax(270px,39%) 1fr;min-height:calc(100dvh - 73px);max-width:1200px;margin:auto}aside{padding:18px;border-right:1px solid #333333}canvas{display:block;width:min(100%,350px);aspect-ratio:1;margin:auto}.chat{display:flex;flex-direction:column;padding:18px;min-width:0}.stream{flex:1}#trainingIntro h1{margin:4px 0;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}#trainingIntro p{margin:5px 0 12px}.training-tools button{background:transparent;border-color:transparent;padding-left:0}.portrait{padding:17px 18px}.learning-label{display:block;color:#b2b2b2;font-size:12px;letter-spacing:.08em;margin-bottom:8px}.setup h1{letter-spacing:-.035em}@media(max-width:670px){#sea:not([hidden]){display:none}#sea.expanded:not([hidden]){display:block}}.bubble{max-width:min(90%,570px);padding:9px 13px;margin:7px 0;background:#202020;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.portrait{background:#252525;border:1px solid #696969}.portrait strong{display:block;color:#e0e0e0;margin-bottom:8px}.mine{margin-left:auto;background:#313131}.message{margin:14px 0}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{font-size:14px}.composer{display:flex;gap:8px;margin-top:18px}.composer input{flex:1}.memory{display:block;text-align:left;margin:6px 0;max-width:100%;overflow-wrap:anywhere}.setup>p{margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}[hidden]{display:none!important}@media(max-width:670px){main.work{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #333333}canvas{width:175px}.setup{margin:3vh auto}header{padding:10px 12px}}
 .calibration-path{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#e0e0e0;margin:12px 0}.replay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}.replay-grid div{border:1px solid #454545;border-radius:10px;padding:12px;background:#171717}.replay-grid div:last-child{border-color:#808080}.replay-grid strong{display:block;margin-bottom:5px}.replay-actions{margin-top:12px}
@@ -1523,21 +1523,12 @@ body:has(.landing:not([hidden]))::before{background:none}
 <main id="home" class="landing">
  <section class="landing-hero">
   <div class="landing-copy">
-   <h1>Find the right person through people you know.</h1>
-   <p>Tell your Twin who you need to meet and what you’re trying to do. It can suggest who to start with and show who could introduce you.</p>
-   <button id="homeStart" class="landing-primary" type="button">Find people with my Twin</button>
-   <button id="homeConnect" class="landing-secondary" type="button">See the Cash Flow Exchange example</button>
+   <h1>Create your AI Twin.</h1>
+   <p>Give your Twin a few of your own words. It learns how you think and speak, and you can shape it as you go.</p>
+   <button id="homeStart" class="landing-primary" type="button">Build my Twin</button>
+   <button id="homeConnect" class="landing-secondary" type="button">See what your Twin can do</button>
   </div>
   <canvas id="homeOrb" width="380" height="380" aria-hidden="true"></canvas>
- </section>
- <section class="landing-feature" id="peoplePreview">
-  <div><h2>Find a financing partner for an AI app.</h2><p>Start with someone who can fund user acquisition and evaluate repayment from the subscriptions that campaign brings in.</p></div>
-  <div class="people-preview-path">
-   <p>Cash Flow Exchange</p>
-   <p><strong>Mark Loranger · CEO, Braavo Capital</strong></p>
-   <p>Braavo’s published Lovi case shows how it funded user acquisition for an AI subscription app, with repayment tied to the new subscribers’ revenue.</p>
-   <a class="people-evidence-link" href="https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/" target="_blank" rel="noopener noreferrer">Read the financing case</a>
-  </div>
  </section>
  <section class="landing-feature">
   <div><h2>If it doesn't sound like you, fix it in one sentence.</h2><p>Your Twin starts with a first impression from what you share. Correct it once and see the next answer change. Try a different question to see what changes.</p></div>
@@ -1586,7 +1577,16 @@ body:has(.landing:not([hidden]))::before{background:none}
    <p class="muted">Only the answers you approve appear here.</p>
   </div>
  </section>
- <section class="landing-close"><h2>Who are you looking for?</h2><p>Tell your Twin what you need, and see how you could reach the right person.</p><button id="homeEnd" class="landing-primary" type="button">Find people with my Twin</button></section>
+ <section class="landing-feature" id="peoplePreview">
+  <div><h2>Ask your Twin to find someone.</h2><p>Describe who you need. Your Twin can give you a shortlist, show its sources, and help draft the first message.</p></div>
+  <div class="people-preview-path">
+   <p>Cash Flow Exchange</p>
+   <p><strong>Mark Loranger · CEO, Braavo Capital</strong></p>
+   <p>Braavo’s published Lovi case shows how it funded user acquisition for an AI subscription app, with repayment tied to the new subscribers’ revenue.</p>
+   <a class="people-evidence-link" href="https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/" target="_blank" rel="noopener noreferrer">Read the financing case</a>
+  </div>
+ </section>
+ <section class="landing-close"><h2>Start with a few words of your own.</h2><p>Share something you wrote and see what your Twin understood.</p><button id="homeEnd" class="landing-primary" type="button">Build my Twin</button></section>
 </main>
 <dialog id="connectionDialog" aria-labelledby="connectionTitle">
  <div id="connectionDetail"></div>
@@ -1610,9 +1610,10 @@ body:has(.landing:not([hidden]))::before{background:none}
 <section class="setup" id="setup" hidden></section>
 <main class="work" id="workspace" hidden><nav class="desktop-rail" aria-label="Workspace">
 <span class="rail-label">LokaChat</span>
-<button id="peopleNav" type="button" aria-controls="stream" aria-current="page"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
-<button id="chatNav" type="button"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg><span id="railName" class="rail-contact">My Twin</span></button>
+<button id="chatNav" type="button" aria-current="page"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg><span id="railName" class="rail-contact">My Twin</span></button>
 <button id="memoryNav" type="button" aria-controls="sea"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 11h.1m4 4h.1m3-6h.1"/></svg>Memory</button>
+<span class="twin-tool-divider" aria-hidden="true"></span>
+<button id="peopleNav" type="button" aria-controls="stream"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 4v2"/></svg>Find people</button>
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav><aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
@@ -2360,14 +2361,14 @@ function openChat(){
  setup.classList.remove("twin-welcome");setup.hidden=true;work.hidden=false;
  $("seaToggle").hidden=false;$("share").hidden=false;state.step=3;showDesktopMemory(false);$("identity").textContent="LokaChat";
  $("mobilePages").hidden=false;
- state.chatArea=state.startWithSource?"twin":"people";
+ state.chatArea="twin";
  syncChatNavigation();
  state.profileIndex=profileFields.length;state.profileDone=true;state.sourceStage=1;
  state.sourcesDeferred=true;state.awaitingSources=false;
  $("message").placeholder="Write a message…";
- state.messages.push({who:"Twin",thread:"owner",text:"I’m "+state.name+", your Twin."});
+ state.messages.push({who:"Twin",thread:"owner",twinWelcome:!state.startWithSource,
+  text:"I’m "+state.name+", your Twin. Tell me about a choice you made, or share a few lines you wrote."});
  if(state.startWithSource)appendSourceTask();
- else peopleFinderMessage();
  render();
 }
 async function readSourcesInChat(sources=authorizedFolders){
@@ -3170,6 +3171,13 @@ function render(){const visitor=state.view==="visitor";
   }
   continue;
  }
+ if(m.twinWelcome){
+  const welcome=node("div","","bubble twin-reply twin-start-message");
+  welcome.append(node("p",m.text));
+  const actions=node("div","","twin-start-actions");
+  actions.append(button("Connect a source",openChatSources),button("Find people",()=>openPeopleFinder()));
+  welcome.append(actions);el.append(welcome);stream.append(el);continue;
+ }
  const interfaceData=twinInterfaceFor(m);
  if(interfaceData?.origin==="local-model"){
   el.append(renderTwinInterface(interfaceData,m));stream.append(el);continue;
@@ -3758,9 +3766,9 @@ function renderIdentityPage(){
   root.append(node("h1","Workspace"));
   const navigation=node("div","","space-menu");
   navigation.append(
-   button("Find people",()=>openPeopleFinder()),
    button("My Twin",()=>$("chatNav").click()),
    button("Memory",()=>openSpaceView("memory")),
+   button("Find people",()=>openPeopleFinder()),
    button("Settings",()=>setPage("settings"))
   );
   root.append(navigation);

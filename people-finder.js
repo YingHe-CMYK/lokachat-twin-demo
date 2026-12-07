@@ -65,10 +65,10 @@
     return (flow.mode === 'sample' ? samplePeople : flow.people)
       .filter(person => person.team.toLowerCase() === flow.team.toLowerCase())
       .map(person => {
-        const evidence = terms([person.name, person.role, person.evidence].join(' '));
-        const score = requested.filter(term => evidence.includes(term)).length;
+        const evidence = terms([person.name, person.role, person.organization, person.evidence].join(' '));
+        const signals = requested.filter(term => evidence.includes(term));
         const preferredPath = Number((choice === 'direct' && !person.via) || (choice === 'warm' && Boolean(person.via)));
-        return { ...person, score, preferredPath };
+        return { ...person, score: signals.length, signals, preferredPath };
       })
       .sort((a, b) => b.preferredPath - a.preferredPath || b.score - a.score || a.name.localeCompare(b.name));
   }
@@ -131,6 +131,7 @@
     const details = [
       ['name', 'Name', 'e.g. Maya Chen', 65, true],
       ['role', 'Role', 'e.g. Head of Product', 100, true],
+      ['organization', 'Company (optional)', 'e.g. Acme', 100, false],
       ['url', 'Public profile link', platform === 'LinkedIn' ? 'https://www.linkedin.com/in/…' : 'https://x.com/…', 300, true],
       ['evidence', 'Relevant experience (optional)', 'What do you know they’ve worked on?', 300, false],
       ['via', 'Who could introduce you? (optional)', 'Leave blank if you know them directly', 65, false]
@@ -320,9 +321,70 @@
     message.focus();
   }
 
+  function renderSearchCriteria(body, session, redraw) {
+    const search = session.search;
+    const criteria = window.peopleOutreach.criteriaFor(session);
+    const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
+    const options = window.peopleOutreach.allCandidates(session);
+    const conditions = el('div', '', 'people-search-conditions');
+    for (const label of [criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
+    const refine = el('details', '', 'people-search-refine');
+    refine.open = Boolean(search.refineOpen);
+    refine.append(el('summary', 'Refine search'));
+    const fields = el('div', '', 'people-refine-fields');
+    function criterion(label, key, initial, pairs) {
+      const select = el('select');
+      select.setAttribute('aria-label', label);
+      select.append(new Option(initial, ''));
+      for (const [value, text] of new Map(pairs)) select.append(new Option(text, value));
+      select.value = filters[key];
+      select.addEventListener('change', () => {
+        filters[key] = select.value;
+        search.refineOpen = true;
+        window.peopleOutreach.remember(session);
+        redraw();
+      });
+      return field(label, select);
+    }
+    const roles = {
+      'chief-executive': 'Executive',
+      origination: 'Origination',
+      investment: 'Investment',
+      financing: 'Prime financing'
+    };
+    fields.append(criterion('Company', 'company', 'Any company', options.map(person => [person.organization, person.organization])),
+      criterion('Role', 'role', 'Any role', options.map(person => [person.roleGroup, roles[person.roleGroup]])));
+    if (options.some(person => person.hasAiAppCase)) {
+      const exact = el('label', '', 'people-refine-exact');
+      const check = el('input');
+      check.type = 'checkbox';
+      check.checked = filters.exactCase;
+      check.addEventListener('change', () => {
+        filters.exactCase = check.checked;
+        search.refineOpen = true;
+        window.peopleOutreach.remember(session);
+        redraw();
+      });
+      exact.append(check, el('span', 'Documented AI app deal only'));
+      fields.append(exact);
+    }
+    refine.addEventListener('toggle', () => {
+      if (!refine.isConnected) return;
+      search.refineOpen = refine.open;
+      window.peopleOutreach.remember(session);
+    });
+    refine.append(fields);
+    body.append(conditions, refine);
+    return criteria.unverified;
+  }
+
   function renderListing(root, rows, label, select) {
     const summary = el('div', '', 'people-list-summary');
     summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
+    if (!rows.length) {
+      root.append(summary, el('p', 'No people match these filters. Adjust the company, role or evidence requirement.', 'people-quiet'));
+      return;
+    }
     const list = el('ul', '', 'people-results-list');
     list.setAttribute('aria-label', 'People found');
     for (const [index, row] of rows.entries()) {
@@ -334,7 +396,10 @@
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
-      open.append(avatar, identity, el('span', row.fit, 'people-list-fit'));
+      if (row.reason) identity.append(el('span', row.reason, 'people-row-reason'));
+      const match = el('span', row.fit, 'people-list-fit');
+      if (row.hasAiAppCase) match.classList.add('people-exact-fit');
+      open.append(avatar, identity, match);
       item.append(open);
       if (row.profile) {
         const platform = row.platform === 'X' ? 'X' : 'LinkedIn';
@@ -404,7 +469,8 @@
     const rows = matches.map(person => ({
       ...person,
       fit: person.score ? 'Relevant experience' : 'Department match',
-      profile: person.url
+      profile: person.url,
+      reason: person.signals?.length ? person.signals.slice(0, 3).join(' · ') : ''
     }));
     renderListing(body, rows, flow.mode === 'sample' ? 'Example network' : 'Your profiles', index => {
       flow.resultPerson = index;
@@ -438,13 +504,14 @@
 
     function draw(moveFocus = false, focusStage = false) {
       const attempt = flow.outreach.active;
+      const publicSearch = Boolean(flow.outreach.search);
       const publicRows = window.peopleOutreach.candidates(flow.outreach);
-      const matches = !publicRows.length && flow.step === 4 ? matchPeople(flow) : [];
-      const hasDetails = publicRows.length > 0 || flow.step === 4;
+      const matches = !publicSearch && flow.step === 4 ? matchPeople(flow) : [];
+      const hasDetails = publicSearch || flow.step === 4;
       const count = publicRows.length || matches.length;
       const head = el('div', '', 'people-header');
       head.append(el('span', 'Find people', 'people-plugin-tag'));
-      if (publicRows.length) head.append(el('span', 'Public-source demo', 'people-quiet'));
+      if (publicSearch) head.append(el('span', 'Public-source demo', 'people-quiet'));
       const body = el('div', '', 'people-body');
       const resultTitle = count ? (count === 1 ? 'I found 1 person' : 'I found ' + count + ' people') : 'No people found';
       const heading = el('h3', hasDetails ? resultTitle : titles[flow.step]);
@@ -460,7 +527,12 @@
       let detailBody;
       if (hasDetails) {
         detailBody = el('div', '', 'people-body');
-        if (publicRows.length) {
+        if (publicSearch) {
+          const editSearch = () => {
+            flow.purpose = flow.outreach.search.goal;
+            window.peopleOutreach.beginSearch(flow.outreach, '');
+            next(0);
+          };
           const restart = () => {
             window.peopleOutreach.beginSearch(flow.outreach, '');
             flow.purpose = '';
@@ -474,20 +546,22 @@
             }, 'people-back-link'));
             window.peopleOutreach.draw(detailBody, flow.outreach, attempt, () => draw(true, true), restart);
           } else {
-            const label = publicRows.some(person => person.id === 'cashflow' || person.id === 'pvx')
-              ? 'Cash Flow Exchange' : 'Public sources';
+            const pendingChecks = renderSearchCriteria(detailBody, flow.outreach, () => draw(true));
+            const label = flow.outreach.search.ids.some(id => id !== 'coinbase') ? 'Cash Flow Exchange' : 'Public sources';
             renderListing(detailBody, publicRows, label, index => {
               window.peopleOutreach.selectContact(flow.outreach, publicRows[index].id);
               draw(true);
             });
+            if (publicRows.length) detailBody.append(el('p', pendingChecks, 'people-quiet people-list-note'));
             const actions = el('div', '', 'people-actions people-result-actions');
-            actions.append(action('Start another search', restart));
+            actions.append(action('Edit search', editSearch), action('New search', restart));
             detailBody.append(actions);
           }
         } else {
           if (!matches.length) body.append(el('p', 'No matches in the sources you chose.', 'people-description'));
           renderResults(detailBody, flow, next, () => draw(true));
         }
+        if (publicSearch) body.append(el('p', flow.outreach.search.goal, 'people-description people-result-request'));
         const open = action('Open results', () => {
           flow.outreach.active = null;
           flow.resultPerson = null;
