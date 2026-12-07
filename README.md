@@ -12,7 +12,7 @@ python3 -m http.server 8000
 
 Open [localhost:8000](http://localhost:8000/). Sign-in uses the demo flow. The folder connector reads notes you approve in the browser session. Online services require their own configuration.
 
-Find people uses a curated set of public-source records for financing examples, and manually added profiles or a labeled fictional network for other requests. Searches and drafts stay in the current tab. LinkedIn and X account connections and automatic sending are unavailable.
+Find people uses a curated set of public-source records for financing examples. For other requests, choose the type of person and approve a source preview to see labeled sample profiles for that source. Searches and drafts stay in the current tab. LinkedIn and X account connections and automatic sending are unavailable.
 
 My Twin opens by default. Four quick prompts fill an editable draft for finding investors, project teams, partners or users. Share a decision, correct the first impression and try a new situation in this conversation. In Find people, choose Cash Flow Exchange to prefill a request for financing user acquisition for an AI subscription app. The right-hand list shows each person’s role, evidence and level of fit. Refine by company, role or a documented AI app financing case. Drag the left edge of the desktop results panel to resize it. Collapse and reopen it to resume the same selection. Choose a person to review sources and prepare or resume their draft. Mark a message sent only after sending it on LinkedIn, then paste the reply to review the suggested handoff. Approving the draft stops the timer, and confirming a recorded reply updates the outreach metrics. Simulated replies are excluded.
 

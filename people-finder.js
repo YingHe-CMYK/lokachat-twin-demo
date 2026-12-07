@@ -1,7 +1,14 @@
 /* Private, session-local People Finder for the static Twin demo. */
 (() => {
   const examplePurpose = 'I need someone who has onboarded enterprise customers to review our first-run flow.';
-  const departments = ['Product', 'Engineering', 'Design', 'Growth', 'Operations', 'People', 'Investment', 'Partnerships', 'User research'];
+  const audienceTypes = [
+    ['investors', 'Funders and capital providers'],
+    ['projects', 'Founders and project leads'],
+    ['partners', 'Co-founders and collaborators'],
+    ['users', 'Customers and product testers']
+  ];
+  const typeLabel = id => window.peopleWorkbench.purposeLabel(id);
+  const targetLabel = flow => flow.targetType === 'other' ? flow.customTarget : typeLabel(flow.targetType);
   const priorities = [
     { id: 'direct', title: 'Reach someone directly', detail: 'Start with someone I already know.' },
     { id: 'experience', title: 'Find the closest experience', detail: 'Take an extra introduction if the person has done this before.' },
@@ -21,24 +28,19 @@
     ['Jules Carter', 'Program manager', 'Operations', 'Coordinated events, partner launches, and community programs.', '', 'X'],
     ['Taylor Reed', 'Talent lead', 'People', 'Hired early engineers and designed technical interviews.', 'Alex Kim', 'LinkedIn'],
     ['Dakota Morgan', 'People partner', 'People', 'Built employee onboarding and managed recruiting operations.', '', 'X'],
-    ['Robin Patel', 'Early-stage investor', 'Investment', 'Backs seed-stage software and AI teams and reviews first fundraising rounds.', 'Jordan Lee', 'LinkedIn'],
-    ['Jamie Park', 'Studio project lead', 'Partnerships', 'Runs new product pilots and looks for partner teams to build them with.', '', 'LinkedIn'],
-    ['Riley Chen', 'Independent product builder', 'Partnerships', 'Partners with founders on product strategy and early launches.', 'Alex Kim', 'X'],
-    ['Drew Reyes', 'Small studio owner', 'User research', 'Takes part in early product trials and gives feedback on team workflows.', '', 'X']
-  ].map(([name, role, team, evidence, via, platform]) => ({ name, role, team, evidence, via, platform }));
+    ['Robin Patel', 'Early-stage investor', 'investors', 'Backs seed-stage software and AI teams and reviews first fundraising rounds.', 'Jordan Lee', 'LinkedIn'],
+    ['Jamie Park', 'Studio project lead', 'projects', 'Runs new product pilots and looks for partner teams to build them with.', '', 'LinkedIn'],
+    ['Riley Chen', 'Independent product builder', 'partners', 'Partners with founders on product strategy and early launches.', 'Alex Kim', 'X'],
+    ['Drew Reyes', 'Small studio owner', 'users', 'Takes part in early product trials and gives feedback on team workflows.', '', 'X'],
+    ['Ari Brooks', 'Angel investor', 'investors', 'Reviews early software products and invests in pre-seed founders.', '', 'X'],
+    ['Devon Shah', 'Project founder', 'projects', 'Leads a pilot and works with independent product teams.', '', 'X'],
+    ['Morgan Liu', 'Early-stage co-founder', 'partners', 'Works with new partners on product research and launches.', '', 'LinkedIn'],
+    ['Kai Lin', 'Beta participant', 'users', 'Tests early tools and gives usability feedback.', '', 'LinkedIn']
+  ].map(([name, role, specialty, evidence, via, platform]) => ({
+    name, role, specialty, evidence, via, platform,
+    type: audienceTypes.some(([id]) => id === specialty) ? specialty : 'other'
+  }));
   const stopWords = new Set('i a an is can do who the to for of my we on our me with has have need want someone find help could should person people from and or will first run how what their this that about into through'.split(' '));
-  const teamPatterns = [
-    ['User research', /\b(?:find users|beta users|research participants)\b|找用户|试用用户/i],
-    ['Investment', /\b(?:investors?|fundrais\w*|venture capital)\b|投资人|募资/i],
-    ['Partnerships', /\b(?:potential partner|project team|co-founder|partnerships?)\b|项目方|合伙人|合作伙伴/i],
-    ['Engineering', /\b(engineer(?:ing)?|developer|technical|infrastructure|devops|backend|frontend|api)\b|工程|研发|技术|开发|前端|后端/i],
-    ['Design', /\b(design(?:er)?|ux|ui|usability|creative)\b|设计|体验/i],
-    ['Growth', /\b(growth|market(?:ing|er)|sales|acquisition|distribution|referral|gtm)\b|增长|市场|销售|分发/i],
-    ['Operations', /\b(operations?|coordinat\w*|procurement|community|organize)\b|运营|统筹|采购|组织/i],
-    ['People', /\b(talent|recruit\w*|hir(?:e|ing)|hr|people ops)\b|人力|招聘|招人/i],
-    ['Product', /\b(product|onboard\w*|activation|pm)\b|产品|引导/i]
-  ];
-
   const concepts = [
     ['enterprise', /企业级|企业客户|大客户/],
     ['customer', /客户|用户/],
@@ -67,15 +69,24 @@
   }
 
   function matchPeople(flow) {
-    const requested = terms(flow.purpose).filter(term => !terms(flow.team).includes(term));
+    const target = terms(targetLabel(flow) || '');
+    const broad = new Set(['specialist', 'specialists', 'expert', 'experts', 'professional', 'professionals']);
+    const specifics = target.filter(term => !broad.has(term));
+    const requested = terms(flow.purpose).filter(term => !target.includes(term));
     const choice = flow.priority;
-    return (flow.mode === 'sample' ? samplePeople : flow.people)
-      .filter(person => person.team.toLowerCase() === flow.team.toLowerCase())
+    const pool = flow.mode === 'sample' ? samplePeople : [];
+    return pool.filter(person => {
+        if (person.type !== flow.targetType || person.platform !== flow.demoSource) return false;
+        if (flow.targetType !== 'other') return true;
+        if (person.specialty?.trim().toLowerCase() === flow.customTarget.toLowerCase()) return true;
+        const identity = terms([person.role, person.specialty].join(' '));
+        return specifics.length > 0 && specifics.every(term => identity.includes(term));
+      })
       .map(person => {
         const evidence = terms([person.name, person.role, person.organization, person.evidence].join(' '));
         const signals = requested.filter(term => evidence.includes(term));
         const preferredPath = Number((choice === 'direct' && !person.via) || (choice === 'warm' && Boolean(person.via)));
-        return { ...person, score: signals.length, signals, preferredPath };
+        return { ...person, score: signals.length, preferredPath };
       })
       .sort((a, b) => b.preferredPath - a.preferredPath || b.score - a.score || a.name.localeCompare(b.name));
   }
@@ -100,19 +111,6 @@
     return wrapper;
   }
 
-  function profileUrl(value, platform) {
-    try {
-      const url = new URL(value.trim());
-      if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
-      if (platform === 'LinkedIn' && /^(?:[a-z]{2}\.|www\.)?linkedin\.com$/i.test(url.hostname)
-        && /^\/in\/[\p{L}\d%_-]+\/?$/u.test(url.pathname)) return url.origin + url.pathname;
-      if (platform === 'X' && /^(?:www\.)?(?:x|twitter)\.com$/i.test(url.hostname)
-        && /^\/[a-z0-9_]{1,15}\/?$/i.test(url.pathname)
-        && !/^\/(?:home|explore|search|account|settings|notifications|messages|i|intent|compose|login|signup)\/?$/i.test(url.pathname)) return url.origin + url.pathname;
-    } catch {}
-    return '';
-  }
-
   function route(person) {
     const list = el('ol', '', 'people-route');
     const people = [{ name: 'You', role: 'Start here' }];
@@ -128,68 +126,40 @@
     return list;
   }
 
-  function addProfile(platform, flow, onSave) {
-    const dialog = el('dialog', '', 'people-permission');
+  function authorizeSource(platform, done) {
+    const dialog = el('dialog', '', 'people-permission people-authorization');
     dialog.setAttribute('aria-labelledby', 'people-permission-title');
-    const title = el('h2', 'Add a profile from ' + platform);
+    const header = el('div', '', 'people-authorization-header');
+    const mark = el('span', platform === 'LinkedIn' ? 'in' : '𝕏', 'people-source-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    const title = el('h2', 'Authorize ' + platform);
     title.id = 'people-permission-title';
-    dialog.append(title, el('p', 'Live account access is unavailable in this demo. Share a person you already know or someone a mutual contact could introduce.'));
-    const form = el('form');
-    const details = [
-      ['name', 'Name', 'e.g. Maya Chen', 65, true],
-      ['role', 'Role', 'e.g. Head of Product', 100, true],
-      ['organization', 'Company (optional)', 'e.g. Acme', 100, false],
-      ['url', 'Public profile link', platform === 'LinkedIn' ? 'https://www.linkedin.com/in/…' : 'https://x.com/…', 300, true],
-      ['evidence', 'Relevant experience (optional)', 'What do you know they’ve worked on?', 300, false],
-      ['via', 'Who could introduce you? (optional)', 'Leave blank if you know them directly', 65, false]
-    ];
-    for (const [key, label, placeholder, limit, required] of details) {
-      const input = el('input');
-      input.name = key;
-      input.type = key === 'url' ? 'url' : 'text';
-      input.placeholder = placeholder;
-      input.maxLength = limit;
-      input.required = required;
-      form.append(field(label, input));
-    }
-    const team = el('select');
-    team.name = 'team';
-    for (const item of [...new Set([flow.team, ...departments])]) team.append(new Option(item));
-    form.append(field('Department', team), el('p', 'Twin will use only these details in this tab.', 'people-quiet'));
-    const error = el('p', '', 'people-error');
-    error.setAttribute('role', 'alert');
-    const save = el('button', 'Allow and add profile', 'people-button primary');
-    save.type = 'submit';
+    header.append(mark, title);
+    const scope = el('div', '', 'people-authorization-scope');
+    scope.append(el('strong', 'Find people from this source'), el('small', 'Read-only · This search'));
     const actions = el('div', '', 'people-actions');
-    actions.append(action('Cancel', () => dialog.close()), save);
-    form.append(error, actions);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const person = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-      person.url = profileUrl(person.url, platform);
-      if (!person.url) { error.textContent = 'Enter a public ' + platform + ' profile link.'; return; }
-      if (!person.name || !person.role) { error.textContent = 'Add the person’s name and role.'; return; }
-      person.platform = platform;
-      const index = flow.people.findIndex(previous => previous.url.toLowerCase() === person.url.toLowerCase());
-      if (index < 0) flow.people.push(person);
-      else flow.people[index] = person;
-      flow.mode = 'profiles';
+    actions.append(action('Cancel', () => dialog.close()), action('Allow demo access', () => {
       dialog.close();
-      onSave();
-    });
-    dialog.append(form);
-    dialog.addEventListener('close', () => dialog.remove());
+      done();
+    }, 'primary'));
+    dialog.append(header, el('p', 'This preview uses sample profiles.', 'people-quiet'), scope, actions);
     document.body.append(dialog);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
     dialog.showModal();
   }
 
   function beginRequest(flow, purpose) {
     flow.purpose = purpose;
-    flow.team = '';
+    flow.targetType = '';
+    flow.customTarget = '';
+    flow.demoSource = '';
+    flow.mode = 'none';
     flow.priority = '';
     flow.resultPerson = null;
     flow.resultDrafts.clear();
-    flow.detailsOpen = window.peopleOutreach.beginSearch(flow.outreach, purpose);
+    const targetType = window.peopleWorkbench.purposeFor(purpose);
+    const fundingRequest = targetType === 'investors' || targetType === 'other';
+    flow.detailsOpen = window.peopleOutreach.beginSearch(flow.outreach, fundingRequest ? purpose : '');
     flow.step = flow.detailsOpen ? 4 : 1;
   }
 
@@ -211,8 +181,9 @@
     }, 'people-scenario-example');
     scenario.append(el('strong', 'Cash Flow Exchange'), el('span', 'Find a financing partner for an AI subscription app.', 'people-quiet'));
     actions.append(submit, action('Try a product example', () => {
-      flow.purpose = examplePurpose;
-      flow.team = 'Product';
+      beginRequest(flow, examplePurpose);
+      flow.targetType = 'other';
+      flow.customTarget = 'Product specialist';
       next(1);
     }));
     form.append(field('Your search', input), scenario, actions);
@@ -226,68 +197,67 @@
     body.append(form);
   }
 
-  function renderDepartment(body, flow, next) {
-    const suggested = teamPatterns.find(([, pattern]) => pattern.test(flow.purpose))?.[0];
-    const select = el('div', '', 'people-teams');
-    for (const team of departments) {
-      const choice = action(team, () => { flow.team = team; next(2); });
-      if (team === suggested) {
-        choice.classList.add('suggested');
-        choice.append(el('small', 'Suggested'));
-      }
-      if (team === flow.team) choice.setAttribute('aria-current', 'true');
+  function renderPersonTypes(body, flow, next) {
+    const suggested = window.peopleWorkbench.purposeFor(flow.purpose);
+    const select = el('div', '', 'people-types');
+    select.setAttribute('role', 'group');
+    select.setAttribute('aria-label', 'What kind of person');
+    for (const [type, detail] of audienceTypes) {
+      const choice = action('', () => { flow.targetType = type; next(2); }, 'people-type-option');
+      choice.setAttribute('aria-label', typeLabel(type));
+      choice.append(el('strong', typeLabel(type)), el('small', detail));
+      if (type === suggested) choice.classList.add('suggested');
+      if (type === flow.targetType) choice.setAttribute('aria-current', 'true');
       select.append(choice);
     }
+
+    const other = el('details', '', 'people-other-type');
+    other.open = flow.targetType === 'other';
+    other.append(el('summary', 'Another type of person'));
     const custom = el('form', '', 'people-custom');
     const name = el('input');
-    name.placeholder = 'e.g. Partnerships';
+    name.placeholder = 'e.g. Product specialist';
     name.maxLength = 55;
     name.required = true;
-    if (flow.team && !departments.includes(flow.team)) name.value = flow.team;
-    const submit = el('button', 'Use department', 'people-button');
-    custom.append(field('Another department', name), submit);
-    custom.addEventListener('submit', event => {
+    name.value = flow.customTarget;
+    const submit = el('button', 'Use this type', 'people-button');
+    custom.append(field('Who should I look for?', name), submit);
+    custom.onsubmit = event => {
       event.preventDefault();
-      const department = name.value.trim();
-      if (!department) return;
-      flow.team = departments.find(team => team.toLowerCase() === department.toLowerCase()) || department;
+      const value = name.value.trim();
+      if (!value) return;
+      const exact = audienceTypes.find(([id]) => typeLabel(id).toLowerCase() === value.toLowerCase());
+      const type = exact?.[0] || window.peopleWorkbench.purposeFor(value);
+      flow.targetType = type;
+      flow.customTarget = type === 'other' ? value : '';
       next(2);
-    });
-    body.append(select, custom);
+    };
+    other.append(custom);
+    body.append(select, other);
   }
 
-  function renderSources(body, flow, next, redraw) {
+  function renderSources(body, flow, next) {
     const choices = el('div', '', 'people-sources');
+    const proceed = platform => {
+      flow.demoSource = platform;
+      flow.mode = platform ? 'sample' : 'none';
+      flow.priority ||= 'experience';
+      next(4);
+    };
     for (const platform of ['LinkedIn', 'X']) {
-      const box = el('div', '', 'people-source');
+      const box = el('div', '', 'people-source people-authorization-source');
       const mark = el('span', platform === 'LinkedIn' ? 'in' : '𝕏', 'people-source-mark');
       mark.setAttribute('aria-hidden', 'true');
       const info = el('div');
-      const count = flow.people.filter(person => person.platform === platform).length;
-      info.append(el('strong', platform), el('span', count ? count + (count === 1 ? ' profile added' : ' profiles added') : 'Account access unavailable in demo', 'people-quiet'));
-      box.append(mark, info, action('Add profile', () => addProfile(platform, flow, redraw)));
+      info.append(el('strong', platform), el('small', 'Demo authorization', 'people-quiet'));
+      const authorize = action('Authorize', () => authorizeSource(platform, () => proceed(platform)));
+      authorize.setAttribute('aria-label', 'Authorize ' + platform);
+      box.append(mark, info, authorize);
       choices.append(box);
     }
-    body.append(choices);
-    if (flow.people.length) {
-      const list = el('ul', '', 'people-added');
-      for (const person of flow.people) {
-        const item = el('li');
-        const remove = action('Remove', () => {
-          flow.people.splice(flow.people.indexOf(person), 1);
-          redraw();
-        });
-        remove.setAttribute('aria-label', 'Remove ' + person.name);
-        item.append(el('span', person.name + ' · ' + person.team), remove);
-        list.append(item);
-      }
-      body.append(list);
-    }
     const actions = el('div', '', 'people-actions');
-    if (flow.people.length) actions.append(action('Use my profiles', () => { flow.mode = 'profiles'; next(3); }, 'primary'));
-    actions.append(action('Try an example network', () => { flow.mode = 'sample'; next(3); }, flow.people.length ? '' : 'primary'),
-      action('Skip for now', () => { flow.mode = 'none'; next(3); }, 'quiet'));
-    body.append(actions);
+    actions.append(action('Skip for now', () => proceed(''), 'quiet'));
+    body.append(choices, actions);
   }
 
   function renderScenario(body, flow, next) {
@@ -440,15 +410,14 @@
 
   function renderResults(body, flow, next, redraw, workbench, openConversation) {
     const matches = matchPeople(flow);
-    const priority = priorities.find(item => item.id === flow.priority);
     const context = el('div', '', 'people-result-meta');
-    context.append(el('span', flow.team), el('span', priority.title), el('span', flow.mode === 'sample' ? 'Fictional example network' : 'Session profiles'));
+    context.append(el('span', targetLabel(flow)));
     if (!matches.length) {
       body.append(el('p', flow.mode === 'none'
-        ? 'Add a profile before I can suggest a real person or an introduction.'
-        : 'There’s nobody in ' + flow.team + ' in this network.'));
+        ? 'Authorize a source to see matches.'
+        : 'This network has no matches for this type of person.'));
       const actions = el('div', '', 'people-actions');
-      actions.append(action('Choose sources', () => next(2), 'primary'), action('Change department', () => next(1)));
+      actions.append(action('Choose sources', () => next(2), 'primary'), action('Change person type', () => next(1)));
       body.append(actions);
       return;
     }
@@ -462,7 +431,7 @@
         : '';
       if (reason) card.append(el('p', reason, 'people-match-reason'));
       if (person.evidence) card.append(el('p', person.evidence));
-      if (!person.score) card.append(el('p', 'Department match. Check their experience for this request.', 'people-quiet'));
+      if (!person.score) card.append(el('p', 'Matches the person type you chose. Check their experience for this request.', 'people-quiet'));
       card.append(route(person));
       const actions = el('div', '', 'people-actions');
       const draft = action(person.via ? 'Draft intro request' : 'Draft a message', () => {
@@ -472,7 +441,7 @@
       }, 'primary people-draft-trigger');
       actions.append(draft, action('View conversation', () => {
         const key = person.url ? person.platform.toLowerCase() + ':' + person.url.replace(/\/$/, '') : 'sample:' + person.name;
-        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, profile: person.url, goal: flow.purpose, sample: !person.url });
+        const thread = workbench.ensure({ key, name: person.name, role: person.role, organization: person.organization, platform: person.platform, profile: person.url, purpose: flow.targetType, goal: flow.purpose, sample: !person.url });
         openConversation(thread.key);
       }));
       if (person.url) {
@@ -495,18 +464,19 @@
     }
     const rows = matches.map(person => ({
       ...person,
-      fit: person.score ? 'Relevant experience' : 'Department match',
+      fit: person.score ? 'Relevant experience' : 'Type match',
       profile: person.url,
-      reason: person.signals?.length ? person.signals.slice(0, 3).join(' · ') : ''
+      reason: person.evidence?.split(/[.;]/, 1)[0] || ''
     }));
-    renderListing(body, rows, flow.mode === 'sample' ? 'Example network' : 'Your profiles', index => {
+    renderListing(body, rows, flow.demoSource + ' demo', index => {
       flow.resultPerson = index;
       redraw();
     });
     const actions = el('div', '', 'people-actions people-result-actions');
-    actions.append(action('Change priority', () => next(3)), action('Start another search', () => {
+    actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)), action('Start another search', () => {
       flow.purpose = '';
-      flow.team = '';
+      flow.targetType = '';
+      flow.customTarget = '';
       flow.priority = '';
       next(0);
     }));
@@ -515,11 +485,11 @@
 
   function mount(flow, { details, syncDetails, activateDetails, workbench, openConversation }) {
     const panel = el('section', '', 'people-finder');
-    const titles = ['What kind of person are you looking for?', 'Which department should I look in?', 'Which profiles can I use?', 'Who would you reach out to first?', 'I’ve checked your results'];
+    const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?', 'I’ve checked your results'];
     const captions = [
       'Tell me who you need to reach and what you want to get done.',
-      'Pick the team that’s most likely to help.',
-      'Add people from places you already know. You decide what I can use.',
+      '',
+      'Choose a source for this search.',
       'Say I find one person you know and another who has done the exact work. What matters most for this search?'
     ];
 
@@ -609,13 +579,13 @@
             draw(true);
           });
         }
-        if (flow.step === 1) renderDepartment(body, flow, next);
-        if (flow.step === 2) renderSources(body, flow, next, () => draw(true));
+        if (flow.step === 1) renderPersonTypes(body, flow, next);
+        if (flow.step === 2) renderSources(body, flow, next);
         if (flow.step === 3) renderScenario(body, flow, next);
         if (flow.step > 0) {
           const footer = el('div', '', 'people-footer');
-          footer.append(action('Back', () => next(flow.step - 1), 'quiet'),
-            el('span', flow.step === 1 ? flow.purpose : flow.team, 'people-quiet'));
+          footer.append(action('Back', () => next(flow.step - 1), 'quiet'));
+          if (flow.step > 1) footer.append(el('span', targetLabel(flow), 'people-quiet'));
           body.append(footer);
         }
       }
@@ -643,7 +613,7 @@
   window.peopleFinder = Object.freeze({
     create: owner => {
       const outreach = window.peopleOutreach.create(owner);
-      return { step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', team: '', mode: 'none', priority: '', people: [], outreach, detailsOpen: Boolean(outreach.search), resultPerson: null, resultDrafts: new Map() };
+      return { step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', targetType: '', customTarget: '', demoSource: '', mode: 'none', priority: '', outreach, detailsOpen: Boolean(outreach.search), resultPerson: null, resultDrafts: new Map() };
     },
     mount,
     beginRequest,

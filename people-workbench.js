@@ -21,10 +21,10 @@
   }
 
   const purposes = [
-    ['investors', 'Investors', /\b(?:investors?|fundrais\w*|financ\w*|fund (?:user |paid )?acquisition|capital provider|seed round)\b|投资人|融资|现金流/],
+    ['investors', 'Investors', /\b(?:investors?|funders?|fundrais\w*|financ\w*|fund (?:user |paid )?acquisition|capital provider|seed round)\b|投资人|融资|现金流/],
     ['projects', 'Project teams', /\b(?:project teams?|project leads?|project founders?)\b|项目方|项目团队/],
     ['partners', 'Partners', /\b(?:partners?|partnerships?|co-founders?|collaborat\w*)\b|合伙|合作伙伴/],
-    ['users', 'Users', /\b(?:find users|beta users|user research|research participants|trial users)\b|找用户|试用用户/],
+    ['users', 'Users', /\b(?:find users|beta users|user research|research participants|trial users|product testers|customers)\b|找用户|试用用户/],
     ['other', 'Other', null]
   ];
   const nextSteps = {
@@ -97,7 +97,7 @@
       }
       if (person.goal) {
         thread.goal = person.goal;
-        const purpose = purposeFor(person.goal);
+        const purpose = person.purpose || purposeFor(person.goal);
         if (!thread.ignoredPurposes?.includes(purpose)) setPurpose(thread, purpose);
       } else if (!thread.purposes.length) setPurpose(thread, 'other');
       if (person.profile && !thread.profile) thread.profile = person.profile;
