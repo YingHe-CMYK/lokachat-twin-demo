@@ -1026,3 +1026,125 @@
   .workbench-room .workbench-timeline li.workbench-message { max-width: 96%; }
   .workbench-room .workbench-timeline li.workbench-message[data-channel="email" i] { max-width: none; }
 }
+
+.workbench-room .workbench-timeline > li.workbench-reply-item {
+  justify-self: stretch;
+  max-width: none;
+  min-width: 0;
+  margin-block: -5px 3px;
+  margin-inline-start: 13px;
+  padding: 0;
+  padding-inline-start: 11px;
+  border: 0;
+  border-inline-start: 2px solid var(--room-border);
+  border-radius: 0;
+  background: transparent;
+  white-space: normal;
+}
+
+.workbench-room .workbench-timeline > li.workbench-reply-item[data-reply-state="owner"] {
+  border-inline-start-color: #caa775;
+}
+
+.workbench-room .workbench-thread .workbench-reply-item :is(.workbench-review-composer, .workbench-owner-handoff) {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--room-border);
+  border-radius: 10px;
+}
+
+.workbench-room .workbench-reply-item .workbench-review-composer {
+  background: #fff;
+}
+
+.workbench-room .workbench-reply-item :is(.workbench-review-composer, .workbench-owner-handoff) h4 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: .88rem;
+  line-height: 1.38;
+}
+
+.workbench-room .workbench-reply-item .workbench-review-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  margin-block: 8px;
+  box-sizing: border-box;
+}
+
+.workbench-room .workbench-thread .workbench-reply-item .workbench-owner-handoff {
+  border-color: #e8dbc7;
+  background: #fdfaf5;
+}
+
+.workbench-room .workbench-reply-item .workbench-owner-handoff h4 { color: #624928; }
+
+.workbench-room .workbench-timeline .workbench-owner-handoff > p {
+  margin: 0;
+  color: var(--room-muted);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+
+.workbench-room .workbench-thread .workbench-owner-handoff .workbench-composer {
+  margin-top: 9px;
+  padding: 9px 0 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-owner-handoff > .people-button {
+  margin-top: 8px;
+  border-color: #e8dbc7;
+  background: #fff;
+  color: #624928;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-owner-handoff > .people-button:hover {
+  background: #f6eee1;
+}
+
+.workbench-room .workbench-reply-item .people-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 0;
+}
+
+.workbench-room .workbench-owner-handoff .people-actions { justify-content: flex-start; }
+
+.workbench-room .workbench-deferred-reply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  min-width: 0;
+  color: var(--room-muted);
+  font-size: .79rem;
+  line-height: 1.43;
+}
+
+.workbench-room .workbench-deferred-reply :is(a, button) {
+  color: var(--people-accent);
+  font-size: inherit;
+  text-underline-offset: 3px;
+}
+
+:is(#peopleWorkspace, #productPage) .workbench-room .workbench-deferred-reply .people-button {
+  min-height: 28px;
+  padding: 3px 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--people-accent);
+  text-decoration: underline;
+}
+
+@container outreach-room (max-width: 400px) {
+  .workbench-room .workbench-timeline > li.workbench-reply-item {
+    margin-inline-start: 5px;
+    padding-inline-start: 7px;
+  }
+
+  .workbench-room .workbench-thread .workbench-reply-item :is(.workbench-review-composer, .workbench-owner-handoff) {
+    padding: 9px;
+  }
+}

@@ -2777,14 +2777,20 @@ function openWorkbench(key=null,review=false){
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
- if(currentPage==="progress"&&!state.peoplePageContact){
+ const side=currentPage==="chat"&&!$("peopleWorkbenchContent").hidden&&!$("peopleWorkspace").hidden;
+ const currentContact=side?state.workbenchContact:isPeoplePage(currentPage)?state.peoplePageContact:null;
+ if(currentContact===notice.key&&state.peopleWorkbench.get(currentContact)?.records.some(record=>record.id===notice.id&&record.direction==="received")){
+  const area=side?$("peopleWorkbenchContent"):$("productPage");
+  const shown=[...area.querySelectorAll("[data-message-id]")].some(row=>row.dataset.messageId===notice.id);
+  if(!shown&&!area.querySelector("textarea:focus")){
+   if(side)mountOutreachWorkbench();else renderIdentityPage();
+  }
+ }else if(currentPage==="progress"&&!state.peoplePageContact){
   renderIdentityPage();
  }else if(currentPage==="chat"&&state.outreachOpen&&state.peoplePanelMode==="outreach"&&!state.workbenchContact){
   mountOutreachWorkbench();
  }
  if(!urgent)return;
- const currentContact=currentPage==="chat"&&!$("peopleWorkbenchContent").hidden&&!$("peopleWorkspace").hidden
-  ?state.workbenchContact:isPeoplePage(currentPage)?state.peoplePageContact:null;
  if(currentContact===notice.key&&notice.kind!=="Meeting soon")return;
  if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.kind||notice.title)){
   const message={who:"Twin",thread:"owner",text:notice.text,meetingNotice:notice};

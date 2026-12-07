@@ -186,6 +186,13 @@
 
   function assessReply(text) {
     const clauses = text.replace(/[,，]\s*(?:but\b|however\b|但是|但)/gi, '. ').match(/[^.!?。！？\n;；]+[.!?。！？]?/g) || [text];
+    const dealTopic = /\b(?:valuations?|term sheets?|(?:investment|deal|financing|payment|equity) terms?|pre.money|post.money|equity stake)\b|估值|条款|股权比例/i;
+    const asksDealTerms = clauses.find(clause => {
+      const asks = /[?？]|^\s*(?:what|which|how|would you|could you|can you)\b|\b(?:please|share|confirm|tell me|tell us)\b|(?:请|能否|麻烦|需要知道|多少|是什么)/i.test(clause);
+      const specifiesTerms = /\b(?:what|which)\s+(?:[\w-]+\s+){0,2}terms\b.{0,50}\b(?:accept|offer|agree|consider)\b|条款.{0,12}(?:是什么|什么|多少|接受)/i.test(clause);
+      return asks && (dealTopic.test(clause) || specifiesTerms);
+    });
+    if (asksDealTerms) return { kind: 'owner', excerpt: asksDealTerms.trim() };
     const rules = [
       ['owner', /\b(?:can|could|would|will|please|want to|need to|let(?:'|’)s)\b.{0,60}\b(?:agree to|pric(?:e|ing)|valuation|term sheet|sign|commit|nda|confidential|directly with you|speak with (?:you|the founder))\b|签署|保密协议|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|本人聊/i],
       ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|\b(?:see you (?:on|at)|confirm(?:ing|ed)? (?:the |our )?(?:call|meeting)|that time works)\b|约个时间|约时间|约个会|聊一下|什么时候方便/i],
