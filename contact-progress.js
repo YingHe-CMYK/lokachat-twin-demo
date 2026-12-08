@@ -169,7 +169,7 @@
       measure.dataset.metric = field;
       totals.append(measure);
     }
-    const totalsTitle = element('h3', 'All outreach', 'twin-progress-goal-label');
+    const totalsTitle = element('span', 'All outreach', 'twin-progress-goal-label twin-progress-totals-title');
     totalsTitle.id = 'twin-progress-totals-title';
     lead.append(totalsTitle, totals);
     root.append(lead);
