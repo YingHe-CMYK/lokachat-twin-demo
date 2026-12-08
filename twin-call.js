@@ -218,6 +218,7 @@
     function releaseCapture(call, capture) {
       if (capture.finished) return;
       capture.finished = true;
+      clearTimeout(capture.startTimer);
       clearTimeout(capture.releaseTimer);
       if (call.capture === capture) call.capture = null;
       capture.recognition.onstart = capture.recognition.onresult = capture.recognition.onerror = capture.recognition.onend = null;
@@ -273,6 +274,7 @@
       capture.done = new Promise(resolve => { capture.resolve = resolve; });
       call.capture = capture;
       recognition.onstart = () => {
+        clearTimeout(capture.startTimer);
         if (active(call) && call.capture === capture && !capture.stopping) transition(call, 'listening', retainedNote);
       };
       recognition.onresult = ({ results, resultIndex }) => {
@@ -296,6 +298,11 @@
         if (!stopped && active(call)) ready(call, recognitionNotes['no-speech']);
       };
       transition(call, 'requesting', retainedNote);
+      capture.startTimer = setTimeout(() => {
+        if (!active(call) || call.capture !== capture || capture.stopping) return;
+        stopListening(call);
+        ready(call, 'The microphone didn’t start. Check browser permissions and try again.');
+      }, 15000);
       try { recognition.start(); } catch {
         releaseCapture(call, capture);
         ready(call, 'Listening couldn’t start. Use Start listening to retry.');

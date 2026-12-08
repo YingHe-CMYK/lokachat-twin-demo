@@ -407,8 +407,7 @@
       const item = el('li');
       const open = action('', () => openConversation(person), 'people-result-person');
       open.setAttribute('aria-label', 'View ' + row.name);
-      const avatar = el('span', row.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join(''), 'people-result-avatar');
-      avatar.setAttribute('aria-hidden', 'true');
+      const avatar = window.peopleWorkbench.contactAvatar(person);
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));

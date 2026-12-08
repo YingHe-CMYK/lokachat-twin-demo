@@ -1,6 +1,7 @@
 /* A private outreach log for this browser tab. */
 (() => {
   const reminderLead = 15 * 60 * 1000;
+  const reminderCheckInterval = 30000;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const timeFormat = new Intl.DateTimeFormat('en-US', {
     year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
@@ -326,7 +327,7 @@
           notifyMeeting(thread, 'due');
         } else nearest = Math.min(nearest, due);
       }
-      if (Number.isFinite(nearest)) timer = setTimeout(checkReminders, Math.min(nearest - now, 2147483647));
+      if (Number.isFinite(nearest)) timer = setTimeout(checkReminders, Math.min(nearest - now, reminderCheckInterval));
     }
     function schedule(thread, at) {
       if (thread.archived || declined(thread)) return;
@@ -348,6 +349,7 @@
       checkReminders();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+    window.addEventListener?.('focus', checkReminders);
     return { get, ensure, log, reviewReply, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
       list, setRecommendations, listDirectory, openDirectoryContact, setArchived,
       searchGoal: () => searchGoal, recommendations: () => recommendations.slice(),
@@ -1598,7 +1600,7 @@
   }
 
   window.peopleWorkbench = Object.freeze({
-    create, mount, mountConversationList, prepareDraft, purposeFor, purposeLabel, contactChannelCounts, directoryEntries,
+    create, mount, mountConversationList, prepareDraft, purposeFor, purposeLabel, contactAvatar, contactChannelCounts, directoryEntries,
     getOutreachDraft, saveOutreachDraft, setOutreachChannel, openOutreachEmail, recordOutreachSend, deferOutreachDraft
   });
 })();
