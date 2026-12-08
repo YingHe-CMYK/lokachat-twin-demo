@@ -155,25 +155,23 @@
     }
 
     const lead = element('header', '', 'twin-progress-lead');
-    lead.append(element('h3', 'Tracked outreach', 'twin-progress-headline'));
+    if (goalText) {
+      lead.append(element('span', 'Current search', 'twin-progress-goal-label'),
+        element('p', goalText, 'twin-progress-headline'));
+    }
     const totals = element('dl', '', 'twin-progress-totals');
-    totals.setAttribute('aria-label', 'Totals from recorded conversations');
+    totals.setAttribute('aria-labelledby', 'twin-progress-totals-title');
     const history = [...active, ...archived];
-    for (const [field, label] of [['contacted', 'In contact'], ['replied', 'Replied'], ['interested', 'Moved forward']]) {
+    for (const [field, label] of [['interested', 'Moved forward'], ['replied', 'Replied'], ['contacted', 'Contacted']]) {
       const total = history.filter(entry => entry.progress?.[field]).length;
       const measure = element('div', '', 'twin-progress-measure');
       measure.append(element('dt', label), element('dd', String(total)));
       measure.dataset.metric = field;
       totals.append(measure);
     }
-    lead.append(totals);
-    if (goalText) {
-      const search = element('div', '', 'twin-progress-search');
-      const description = element('p', goalText);
-      description.title = goalText;
-      search.append(element('span', 'Current search'), description);
-      lead.append(search);
-    }
+    const totalsTitle = element('h3', 'All outreach', 'twin-progress-goal-label');
+    totalsTitle.id = 'twin-progress-totals-title';
+    lead.append(totalsTitle, totals);
     root.append(lead);
 
     const entryKeys = new Set(active.map(entry => entry.key));

@@ -16,7 +16,7 @@ The demo setup works without an account. The optional email flow uses the displa
 
 **Find people** turns a request into editable requirements and preferences. It checks curated public profiles and people you add in this tab. The result list opens automatically beside the chat. The match count shows how many criteria have evidence, and you can open the supporting details. A labeled sample network is available for practice.
 
-**Contacts** shows **Contacted** for people with a recorded incoming or outgoing message and **Recommended** for matches to the current search. Saved contacts and drafts stay in this browser tab. **Review message** opens a draft in My Twin. **View history** opens the contact’s conversation with dates, channels, original messages and one reply box.
+My Twin contains **Chat**, **Progress**, **Contacts**, and **Twins**. The **Contacts** cards show people with recorded messages under **Contacted** and matches to the current search under **Recommended**. Open a card or choose **View history** from a search result to see the contact’s match evidence, available channels, original messages, and reply box. **Review message** takes the draft into My Twin chat. Saved contacts and drafts stay in this browser tab.
 
 Use **Record outside message** under **Profile** to add an incoming or outgoing message. Twin can draft a reply for review. Use **Not now** to defer it and return to the original later. Valuation and contractual terms ask for your own reply. An explicit opt-out pauses drafting and reminders for that contact.
 

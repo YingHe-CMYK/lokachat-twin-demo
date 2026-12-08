@@ -27,16 +27,6 @@
 .twin-capability-example { max-width: 65ch; padding: 0 22px 22px 38px; }
 .twin-capability-example p { color: var(--sub); margin: 0 0 8px; font-size: .9rem; }
 .twin-capability-example .people-evidence-link { color: var(--accent); }
-.twin-tool-group {
-  display: grid;
-  gap: 3px;
-  margin-top: 11px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.twin-tool-group > span { padding: 0 10px; color: var(--sub); font-size: .75rem; }
-.twin-menu-tools { margin-top: 24px; }
-.twin-menu-tools h2 { margin: 0 0 8px; font-size: .875rem; color: var(--sub); }
 .chat #stream .message:has(>.people-finder) { width: 100%; max-width: 100%; }
 .chat #stream .people-search-receipt {
   display: flex;
@@ -626,10 +616,6 @@
   border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font-size: .78rem;
 }
 
-#outreachBadge {
-  margin-left: auto; border-radius: 10px; padding: 1px 6px; background: #eaeaea;
-  color: #414141; font-size: .72rem; line-height: 1.5;
-}
 .outreach-workbench .people-search-conditions { margin: 9px 0 15px; align-items: center; }
 .workbench-search, .outreach-workbench select, .workbench-draft textarea {
   border: 1px solid var(--line); border-radius: 8px; background: #fff;
@@ -710,7 +696,8 @@
   color: var(--ink);
 }
 
-.workbench-profile {
+.workbench-contact-overview {
+  margin: 0 1px 18px;
   border: 1px solid var(--room-border);
   border-radius: 14px;
   background: #fff;
@@ -718,74 +705,98 @@
 
 .workbench-room .workbench-contact-header {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px;
-  padding: 13px var(--room-inset);
-  border-radius: 13px;
+  padding: 15px 17px;
+}
+
+.workbench-contact-header .people-result-avatar { width: 48px; height: 48px; }
+.workbench-contact-name { display: grid; justify-items: start; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.workbench-contact-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; }
+.workbench-contact-name .workbench-contact-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.22rem;
+  font-weight: 680;
+  line-height: 1.2;
+}
+.workbench-contact-name .workbench-contact-meta { margin: 0; }
+.workbench-contact-meta, .workbench-contact-status { color: var(--room-muted); font-size: .84rem; line-height: 1.45; }
+.workbench-contact-status {
+  align-self: start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--room-muted-fill);
+  text-align: center;
+}
+.workbench-contact-routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 3px;
+  max-width: 100%;
+}
+.workbench-contact-route {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  max-width: 100%;
+  color: var(--people-accent);
+  font-size: .8rem;
+  text-underline-offset: 3px;
+}
+
+.workbench-contact-overview > details { border-top: 1px solid var(--room-border); }
+.workbench-contact-overview summary::-webkit-details-marker { display: none; }
+.workbench-contact-overview > details > summary,
+.workbench-contact-info > details > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 41px;
+  margin: 0;
+  padding: 6px 0;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 640;
   list-style: none;
   cursor: pointer;
 }
-
-.workbench-contact-header::-webkit-details-marker,
-.workbench-contact-info > details > summary::-webkit-details-marker { display: none; }
-.workbench-contact-header:hover { background: #f9f9f9; }
-.workbench-profile[open] > summary { border-radius: 13px 13px 0 0; }
-.workbench-contact-header .people-result-avatar { width: 42px; height: 42px; }
-.workbench-contact-name { display: grid; justify-items: start; gap: 2px; overflow-wrap: anywhere; }
-.workbench-contact-title { color: var(--ink); font-size: 1.08rem; font-weight: 680; line-height: 1.2; }
-.workbench-contact-meta, .workbench-contact-status { color: var(--room-muted); font-size: .8rem; line-height: 1.4; }
-.workbench-contact-status { color: var(--people-accent); margin-top: 2px; }
-
-.workbench-profile-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--room-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink);
-  font-size: .8rem;
-  font-weight: 620;
-}
-
-.workbench-profile-label::after,
-.workbench-contact-info > details > summary::after {
-  content: '';
+.workbench-contact-overview > details > summary { padding-inline: 17px; }
+.workbench-contact-overview summary:hover { color: var(--people-accent); }
+.workbench-contact-overview summary::after {
+  flex: none;
   width: 6px;
   height: 6px;
+  margin-inline-start: auto;
   border: solid var(--room-muted);
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
+  content: '';
 }
-
-.workbench-profile[open] > summary .workbench-profile-label::after,
-.workbench-contact-info > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-
-.workbench-contact-info { padding: 0 var(--room-inset); border-top: 1px solid var(--room-border); }
+.workbench-contact-overview details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.workbench-criteria-count { color: var(--room-muted); font-size: .8rem; font-weight: 580; }
+.workbench-profile-evidence, .workbench-contact-info { padding: 0 17px 12px; }
 .workbench-contact-info > .workbench-plan { margin: 0; padding: 0; border-top: 1px solid var(--room-border); }
-.workbench-contact-info > details > summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  min-height: 43px;
-  margin: 0;
-  padding-block: 6px;
-  color: var(--ink);
-  font-size: .875rem;
-  list-style: none;
-}
-.workbench-contact-info > details > summary:hover { color: var(--people-accent); }
 .workbench-contact-info > details[open] { padding-bottom: 12px; }
-.workbench-contact-info .workbench-profile-bio { margin: 12px 0 0; color: var(--room-muted); font-size: .875rem; }
+.workbench-profile-evidence .workbench-profile-bio { margin: 0 0 8px; color: var(--room-muted); font-size: .875rem; }
+.workbench-match-criteria { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.workbench-match-criteria > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--room-border);
+  font-size: .83rem;
+}
+.workbench-match-criteria > li > p { grid-column: 1 / -1; margin: 0; font-size: .82rem; }
 .workbench-profile-purpose, .workbench-profile-actions { padding-block: 12px; }
 .workbench-profile-purpose h4 { margin: 0; font-size: .875rem; font-weight: 650; }
 .workbench-profile-purpose .people-search-conditions { margin: 6px 0 0; }
-.workbench-profile-actions { border-top: 1px solid var(--room-border); }
+.workbench-profile-actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--room-border); }
 .workbench-profile-actions .people-button { color: var(--room-muted); }
-.workbench-profile-sources { display: flex; flex-wrap: wrap; gap: 7px 12px; }
+.workbench-profile-sources { display: flex; flex-wrap: wrap; gap: 5px 13px; padding-top: 4px; }
 
 .workbench-room .workbench-thread {
   min-width: 0;
@@ -840,93 +851,12 @@
 .workbench-room .workbench-thread-empty p { margin: 0; }
 
 @media (min-width: 1100px) {
-  #productPage .contact-inbox {
-    box-sizing: border-box;
-    padding: 24px 13px 28px;
-    border-inline-end: 1px solid #e8e8e8;
-    background: #fff;
-  }
-
-  .contact-inbox-header {
-    position: sticky;
-    z-index: 1;
-    top: -24px;
-    display: grid;
-    justify-items: start;
-    gap: 4px;
-    margin: 0 0 9px;
-    padding: 6px 10px 13px;
-    border-bottom: 1px solid #e8e8e8;
-    background: #fff;
-  }
-  #productPage .contact-inbox-header h2 { margin: 0; color: var(--ink); font-size: 1.13rem; font-weight: 680; }
-  #productPage .contact-inbox-back {
-    min-height: 27px;
-    margin-inline: -2px;
-    padding: 2px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--people-accent);
-    font-size: .82rem;
-    font-weight: 590;
-  }
-  #productPage .contact-inbox-back:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .contact-inbox-list { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
-  #productPage .contact-inbox-row {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
-    width: 100%;
-    padding: 10px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: transparent;
-    text-align: left;
-  }
-  #productPage .contact-inbox-row:hover { background: #f8f8f8; }
-  #productPage .contact-inbox-row[aria-current] { background: #f7f7f7; border-color: #dedede; }
-  #productPage .contact-inbox :is(button, a):focus-visible { outline: 2px solid #565656; outline-offset: 1px; }
-  .contact-inbox-avatar { width: 36px; height: 36px; font-weight: 650; }
-  .contact-inbox-copy { display: grid; min-width: 0; gap: 3px; }
-  .contact-inbox-latest {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 5px;
-    min-width: 0;
-  }
-  .contact-inbox-copy strong, .contact-inbox-copy small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .contact-inbox-copy strong { color: var(--ink); font-size: .9rem; font-weight: 650; }
-  .contact-inbox-copy small, .contact-inbox-empty { color: var(--people-muted); font-size: .8rem; }
-  .contact-inbox-empty { padding-inline: 10px; }
-  .contact-inbox-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 7px;
-    color: var(--people-muted);
-    font-size: .72rem;
-  }
-  .contact-inbox-time { flex: none; color: var(--people-muted); font-size: .68rem; white-space: nowrap; }
-  .contact-inbox-copy .contact-inbox-preview { color: var(--ink); }
-  .contact-inbox-status { color: var(--people-muted); font-size: .73rem; font-weight: 590; }
-
   .people-conversation-shell .workbench-room { --room-inset: 0px; }
-  .people-conversation-shell .workbench-profile {
-    border-width: 0 0 1px;
-    border-radius: 0;
-  }
   .people-conversation-shell .workbench-contact-header {
-    grid-template-columns: 49px minmax(0, 1fr) auto;
     gap: 15px;
-    padding: 0 0 20px;
-    border-radius: 0;
+    padding: 18px 17px;
   }
-  .people-conversation-shell .workbench-contact-header:hover { background: #fff; }
-  .people-conversation-shell .workbench-contact-header:hover .workbench-profile-label { background: #f9f9f9; }
-  .people-conversation-shell .workbench-contact-header .people-result-avatar { width: 49px; height: 49px; }
-  .people-conversation-shell .workbench-contact-title { font-size: 1.45rem; letter-spacing: -.026em; }
+  .people-conversation-shell .workbench-contact-name .workbench-contact-title { font-size: 1.45rem; letter-spacing: -.026em; }
   .people-conversation-shell .workbench-contact-meta, .people-conversation-shell .workbench-contact-status { font-size: .875rem; }
   .people-conversation-shell .workbench-contact-name { gap: 3px; }
   .people-conversation-shell .workbench-thread { margin-top: 8px; border: 0; }
@@ -1043,7 +973,6 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
-.workbench-room .workbench-profile[open] { max-height: 34dvh; flex: none; overflow-y: auto; }
 .workbench-room .workbench-thread:focus-visible { outline: 1px solid #818181; outline-offset: 3px; }
 
 .workbench-room .workbench-timeline { padding-inline: 0; }
@@ -1222,25 +1151,26 @@
 }
 #productPage .workbench-room :is(.workbench-composer-dock, .workbench-thread) .people-button.primary:hover { border-color: #262626; background: #f3f3f3; }
 #productPage .workbench-room .people-button:disabled { opacity: .63; }
-.workbench-room .workbench-thread > :is(.workbench-meeting, .workbench-plan) { margin: 0 var(--room-inset) 12px; }
+.workbench-room .workbench-history > :is(.workbench-meeting, .workbench-plan) { margin: 0 var(--room-inset) 12px; }
 .workbench-room :is(button, summary, a, select):focus-visible { outline: 2px solid #565656; outline-offset: 2px; }
 
 @container outreach-room (max-width: 400px) {
-  .workbench-room .workbench-profile {
-    border-width: 0 0 1px;
-    border-radius: 0;
-  }
+  .workbench-room .workbench-thread { margin-block-start: 4px; }
+  .workbench-contact-overview { margin-block-end: 8px; }
   .workbench-room .workbench-contact-header {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    gap: 9px;
-    padding: 6px 0 12px;
-    border-radius: 0;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 5px 9px;
+    padding: 12px;
   }
   .workbench-room .workbench-contact-header .people-result-avatar { width: 36px; height: 36px; }
-  .workbench-profile-label { padding-inline: 8px; }
+  .workbench-room .workbench-contact-status { grid-column: 2; justify-self: start; }
+  .workbench-room:has(.workbench-review-composer) .workbench-contact-status[data-awaiting-confirmation] { display: none; }
+  .workbench-contact-overview > details > summary,
+  .workbench-profile-evidence, .workbench-contact-info { padding-inline: 12px; }
+  .workbench-contact-route { min-height: 34px; }
   #productPage .workbench-room .workbench-navigation .people-button,
   .workbench-room .workbench-channel-filter { min-height: 40px; }
-  .workbench-room .workbench-navigation { margin-bottom: 4px; }
+  .workbench-room .workbench-navigation { margin-bottom: 2px; }
   #productPage .workbench-room .workbench-navigation .people-button {
     padding-inline: 2px 5px;
     border-color: transparent;
@@ -1254,8 +1184,7 @@
     transform: rotate(45deg);
     content: "";
   }
-  .workbench-room .workbench-contact-info { padding-inline: 0; }
-  .workbench-room .workbench-history-header { min-height: 48px; padding-block: 3px; }
+  .workbench-room .workbench-history-header { min-height: 44px; padding-block: 2px; }
   .workbench-room .workbench-timeline li.workbench-message { max-width: 96%; }
   .workbench-room .workbench-timeline li.workbench-message[data-channel="email" i] { max-width: none; }
   .workbench-room .workbench-composer-dock { padding-block: 8px max(5px, env(safe-area-inset-bottom)); }

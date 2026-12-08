@@ -173,6 +173,9 @@
 
 .work.chat-start .chat:has(.people-extra-starters[open]) { overflow-y: auto; }
 
+.work.twin-area.chat-start .chat:has(#peopleStarters:not([hidden])) { overflow-y: auto; }
+.work.twin-area.chat-start .chat:has(#peopleStarters:not([hidden])) #stream { flex: none; }
+
 @media (max-height: 760px) {
   .work.chat-start .chat:has(#peopleStarters:not([hidden])) {
     --chat-orb: clamp(78px, 16dvh, 118px);
