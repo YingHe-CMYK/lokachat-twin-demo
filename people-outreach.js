@@ -12,6 +12,10 @@
       roleSource: 'https://www.prnewswire.com/news-releases/braavo-capital-commits-over-60mm-to-ua-cohort-financing-facilities-302915373.html',
       source: 'https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/',
       sourceLabel: 'Braavo’s Lovi case study',
+      teamChannels: [{
+        name: 'Email', url: 'mailto:support@getbraavo.com', label: 'Braavo team',
+        source: 'https://support.getbraavo.com/en/articles/3901422-how-much-funding-can-i-receive'
+      }],
       evidence: 'Braavo financed Lovi’s user acquisition, tying repayment to the revenue from the group of customers each campaign brought in.',
       match: 'Braavo ties acquisition financing to new subscription revenue.',
       fit: 'Exact case',
@@ -31,6 +35,10 @@
       roleSource: 'https://pvxpartners.com/team',
       source: 'https://pvxpartners.com/faq',
       sourceLabel: 'PvX cohort financing',
+      teamChannels: [{
+        name: 'Email', url: 'mailto:info@pvxpartners.com', label: 'PvX partnerships',
+        source: 'https://pvxpartners.com/media'
+      }],
       evidence: 'PvX describes funding user acquisition with repayment tied to the performance of the new users acquired during the financing period.',
       match: 'PvX finances consumer app acquisition against new-user revenue.',
       fit: 'Related fit',
@@ -66,6 +74,10 @@
       roleSource: 'https://www.coinbase.com/institutional/about',
       source: 'https://www.linkedin.com/posts/matt-boyd-b871b51_the-next-wave-of-institutional-crypto-is-activity-7391190044599906304-71HG',
       sourceLabel: 'Original LinkedIn post',
+      teamChannels: [{
+        name: 'X', url: 'https://x.com/CoinbaseInsto', label: 'Coinbase Institutional',
+        source: 'https://help.coinbase.com/en/coinbase/other-topics/other/is-coinbase-present-on-social-media'
+      }],
       evidence: 'He wrote about structured lending and collateral management at Coinbase Prime and invited people exploring institutional financing to message him.',
       match: 'Leads financing for institutions at Coinbase Prime.',
       fit: 'Role match',
@@ -101,10 +113,14 @@
     const email = contact.publicEmail?.trim();
     const links = [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]];
     if (contact.avatarSource && contact.avatarSource !== contact.roleSource) links.push(['Photo source', contact.avatarSource]);
+    const teamChannels = contact.teamChannels || [];
+    for (const route of teamChannels) {
+      if (route.source && !links.some(([, url]) => url === route.source)) links.push([route.label + ' contact source', route.source]);
+    }
     return {
       key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
       organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
-      avatarUrl: contact.avatarUrl || '', evidence: contact.evidence, links,
+      avatarUrl: contact.avatarUrl || '', evidence: contact.evidence, links, teamChannels,
       match: contactMatch(contact), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') ? { email } : {})
     };
   }
@@ -145,6 +161,16 @@
     if (!app || !cashflow || explicitlyNamedCompany) return [];
     return [['cashflow', 'braavo'], ['pvx', 'pvx'], ['catalyst', 'general catalyst']]
       .filter(([, name]) => !excluded(name)).map(([id]) => id);
+  }
+
+  function isNamedContactRequest(text, privateContacts = () => []) {
+    const target = text.normalize('NFKC').trim().match(/^(?:(?:please |help me )?find(?: me)?|(?:i['’]m |i am )?looking for)\s+(.+)$/i)?.[1]?.toLowerCase();
+    if (!target) return false;
+    const startsWithName = ({ name }) => {
+      const plain = name.normalize('NFKC').toLowerCase();
+      return target === plain || (target.startsWith(plain) && /^[\s.,?!]/u.test(target.slice(plain.length)));
+    };
+    return Object.values(contacts).some(startsWithName) || privateContacts().some(startsWithName);
   }
 
   function requestedFilters(goal) {
@@ -230,15 +256,18 @@
   }
 
   const storageKey = 'loka-people-outreach';
+  const ownerStorageKey = owner => storageKey + ':' + encodeURIComponent(owner);
 
   function remember(session) {
-    try { sessionStorage.setItem(storageKey, JSON.stringify(session)); } catch {}
+    try { sessionStorage.setItem(ownerStorageKey(session.owner), JSON.stringify(session)); } catch {}
   }
 
   function restore(owner) {
     const session = { owner, search: null, attempts: [] };
     try {
-      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      const key = ownerStorageKey(owner);
+      const stored = sessionStorage.getItem(key);
+      const saved = JSON.parse(stored ?? sessionStorage.getItem(storageKey));
       if (saved?.owner === owner) {
         session.attempts = Array.isArray(saved.attempts) ? saved.attempts : [];
         session.search = saved.search || null;
@@ -247,6 +276,7 @@
           const ids = [...new Set([...matchRequest(active.goal), active.contactId || 'coinbase'])];
           session.search = { goal: active.goal, ids, filters: requestedFilters(active.goal) };
         }
+        if (stored == null) remember(session);
       }
     } catch {}
     return session;
@@ -264,11 +294,9 @@
       const review = window.TwinPeopleCriteria.evaluate(criteria, contacts[id]);
       return review.matches && review.checks.some(check => check.state === 'supported');
     });
-    session.search = ids.length
-      ? { goal, ids, criteria, filters: { role: '', company: '', exactCase: false } }
-      : null;
+    session.search = { goal, ids, criteria, filters: { role: '', company: '', exactCase: false } };
     remember(session);
-    return Boolean(session.search);
+    return ids.length > 0;
   }
 
   window.peopleOutreach = Object.freeze({
@@ -282,6 +310,7 @@
     criteriaFor,
     requestedFilters,
     allCandidates,
+    isNamedContactRequest,
     create: restore,
     remember,
     beginSearch,

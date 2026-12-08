@@ -1535,6 +1535,19 @@ body:has(.landing:not([hidden]))::before{background:none}
  .memory-showcase-node[data-caption]:not([aria-pressed=true]) .memory-showcase-caption{display:none}
 }
 @media(prefers-reduced-motion:reduce){.memory-showcase-stage{transition:none}}
+#addKnownContactDialog{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:24px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);overflow:auto;box-shadow:0 18px 55px #2222}
+#addKnownContactDialog::backdrop{background:#26262655}
+#addKnownContactDialog h2{margin:0 0 5px;font-size:24px;letter-spacing:-.03em}
+#addKnownContactDialog p{font-size:14px;margin:0 0 16px;color:var(--sub)}
+#addKnownContactDialog form{display:grid;gap:12px}
+#addKnownContactDialog label{display:grid;gap:5px;font-size:13px;font-weight:600}
+#addKnownContactDialog input,#addKnownContactDialog select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+#addKnownContactDialog label small{font-size:12px;font-weight:400;color:var(--sub)}
+#addKnownContactDialog :focus-visible{outline:2px solid #555;outline-offset:2px}
+#addKnownContactDialog [aria-invalid=true]{border-color:#555}
+#addKnownContactDialog .contact-add-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+#addKnownContactDialog .contact-add-submit{background:#262626;color:white}
+#addKnownContactDialog .contact-add-error{margin:0;font-size:13px}
 </style>
 <link rel="stylesheet" href="people-finder.css">
 <link rel="stylesheet" href="cashflow-panel.css">
@@ -2500,7 +2513,11 @@ function openPeopleDirectory(page){
 function openDirectorySearch(edit=false){
  const message=peopleFinderMessage();
  if(edit){
-  window.peopleFinder.editCriteria(message.peopleSearch,state.peopleWorkbench.searchGoal());
+  const goal=state.peopleWorkbench.searchGoal();
+  if(!goal){openDirectorySearch();return;}
+  window.peopleFinder.editCriteria(message.peopleSearch,goal);
+  const criteria=state.peopleWorkbench.searchCriteria();
+  if(criteria.length)message.peopleSearch.criteria=criteria;
  }else window.peopleFinder.beginRequest(message.peopleSearch,"");
  render();
  openChatMessage(message);
@@ -2549,6 +2566,8 @@ function syncPeopleWorkspace(){
  $("peopleWorkspaceResize").setAttribute("aria-label","Resize "+paneName);
  const cashflowTrigger=$("stream").querySelector("[data-cashflow-details]");
  cashflowTrigger?.setAttribute("aria-expanded",String(shown&&cashflow));
+ const resultsTrigger=$("stream").querySelector(".people-view-results");
+ resultsTrigger?.setAttribute("aria-expanded",String(shown&&mode==="search"));
 }
 function syncChatNavigation(){
  const inChat=currentPage==="chat";
@@ -2786,15 +2805,23 @@ function renderContactWorkspace(){
    isEditingInTwin:composerTask?.kind==="outreach"&&composerTask.turn.outreachComposer.key===key,
    onEditInTwin:editOutreachInTwin,
    onOpenHistory:contactKey=>openWorkbench(contactKey,false,true),
-   onFeedback:message=>announceOutreach(message,key)
+   onFeedback:(message,replyToId)=>announceOutreach(message,outreachTurn(key,replyToId))
   });
+}
+function outreachTurn(key,replyToId){
+ return state.messages.findLast(item=>item.outreachComposer?.key===key
+  &&item.outreachComposer.replyToId===replyToId&&!item.outreachSent);
+}
+function outreachRecipient(draft){
+ const label=draft.requiresOwner?"Reply as yourself":"To "+draft.to;
+ return [label,draft.channel,draft.destination].filter(Boolean).join(" · ");
 }
 function editOutreachInTwin(context){
  stopTwinVoice();
- const {key,contact,to,channel,destination,original,requiresOwner}=context;
- let turn=state.messages.find(item=>item.outreachComposer?.key===key&&item.outreachComposer.replyToId===context.replyToId);
+ const {key,contact,to,original,originalSender}=context;
+ let turn=outreachTurn(key,context.replyToId);
  if(!turn){
-  const title=original?"New reply from "+contact:"Message to "+to;
+  const title=original?"Reply from "+(originalSender||contact):"Message to "+to;
   turn={who:"Twin",thread:"owner",text:title,outreachComposer:context};
   state.messages.push(turn);
  }else{
@@ -2807,16 +2834,13 @@ function editOutreachInTwin(context){
  }
  render();
  openChatMessage(turn);
- const kind=requiresOwner?"Reply as yourself":"To "+to;
- const details=[kind,channel,destination].filter(Boolean).join(" · ");
- startComposerTask("outreach",turn,{value:context.text,context:details});
+ startComposerTask("outreach",turn,{value:context.text,context:outreachRecipient(context)});
  renderContactWorkspace();
  requestAnimationFrame(()=>{
   if(composerTask?.turn===turn)$("chat-message-"+state.messages.indexOf(turn))?.scrollIntoView({block:"nearest",inline:"nearest"});
  });
 }
-function announceOutreach(message,key){
- const turn=state.messages.findLast(item=>item.outreachComposer?.key===key);
+function announceOutreach(message,turn){
  if(turn){turn.outreachStatus=message;render();}
  else add("Twin",message,"owner");
  renderContactWorkspace();
@@ -2830,43 +2854,47 @@ function submitOutreach(value){
  const draft=service.saveOutreachDraft(bench,key,replyToId,value);
  if(!draft){
   finishComposerTask(false);
-  announceOutreach("This draft is no longer available. Check the contact for the latest update.",key);
+  announceOutreach("This draft is no longer available. Check the contact for the latest update.",turn);
   return;
  }
- if(draft.delivery!==delivery||draft.destination!==context.destination||draft.to!==to){
+ if(draft.delivery!==delivery||draft.channel!==context.channel||draft.destination!==context.destination||draft.to!==to){
   turn.outreachComposer=draft;
-  composerTask.context=[draft.requiresOwner?"Reply as yourself":"To "+draft.to,draft.channel,draft.destination].filter(Boolean).join(" · ");
+  composerTask.context=outreachRecipient(draft);
   renderReplyContext();
-  announceOutreach("The contact details changed. Review the recipient before continuing.",key);
+  announceOutreach("The contact details changed. Review the recipient before continuing.",turn);
   return;
  }
- if(delivery==="email"&&!draft.emailOpened){
-  const url=service.openOutreachEmail(bench,key,replyToId);
+ const external=delivery==="email"||delivery==="whatsapp";
+ if(external&&!draft.handoffOpened){
+  const url=service.openOutreachHandoff(bench,key,replyToId);
   if(url){
-   context.emailOpened=true;
+   context.handoffOpened=true;
    context.text=value;
-   announceOutreach("Continue in your email app. After sending, mark the email sent here to update Progress.",key);
+   announceOutreach(delivery==="email"?"Send it from your email app, then mark it sent here."
+    :"Send it in WhatsApp, then mark it sent here.",turn);
    refreshSearchComposer();
-   window.location.assign(url);
+   if(delivery==="whatsapp")window.open(url,"_blank","noopener,noreferrer");
+   else window.location.assign(url);
    return;
   }
  }
- const sent=(delivery==="sample"||delivery==="email")&&service.recordOutreachSend(bench,key,replyToId);
+ const sent=(delivery==="sample"||external)&&service.recordOutreachSend(bench,key,replyToId);
  finishComposerTask(false);
  if(sent){
   turn.outreachSent=value;
-  announceOutreach(delivery==="sample"?"Sample message sent to "+to+".":"Email to "+to+" marked sent.",key);
- }else announceOutreach("Draft saved.",key);
+  announceOutreach(delivery==="sample"?"Sample message sent to "+to+".":draft.channel+" message marked sent.",turn);
+ }else announceOutreach(external?"Draft saved. You can reopen it from the contact.":"Draft saved.",turn);
 }
 function keepOutreachDraft(){
  const {turn}=composerTask;
  const {key,replyToId,review}=turn.outreachComposer;
  const value=$("message").value.trim();
  const service=window.peopleWorkbench;
- if(value)service.saveOutreachDraft(state.peopleWorkbench,key,replyToId,value);
+ const saved=value&&service.saveOutreachDraft(state.peopleWorkbench,key,replyToId,value);
  if(review)service.deferOutreachDraft(state.peopleWorkbench,key,replyToId);
  finishComposerTask(false);
- if(value)announceOutreach("Draft saved for later.",key);
+ if(saved)announceOutreach("Draft saved for later.",turn);
+ else if(value)announceOutreach("This draft is no longer available.",turn);
  else renderContactWorkspace();
  $("message").focus({preventScroll:true});
 }
@@ -2874,12 +2902,13 @@ function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
  syncPeopleWorkspace();
 }
-function syncContactRecommendations(people,goal){
- state.peopleWorkbench.setRecommendations(people,goal);
+function syncContactRecommendations(people,goal,criteria){
+ state.peopleWorkbench.setRecommendations(people,goal,criteria);
 }
 function outreachOptions(){
  return {
    goal:state.peopleWorkbench.searchGoal(),
+   openEditCriteria:()=>openDirectorySearch(true),
    openContacts:()=>openPeopleDirectory("contacts"),
    openTwins:()=>openPeopleDirectory("twins"),
    publicTwins:publicTwinProfiles
@@ -2894,6 +2923,66 @@ function openDirectoryConversation(key=null){
  renderIdentityPage();
  $("productPage").scrollTop=sameContact?scroll:0;
  if(!sameContact)$("peoplePageHeading")?.focus({preventScroll:true});
+}
+function openAddKnownContact(){
+ const bench=state.peopleWorkbench;
+ if(!bench)return;
+ const dialog=node("dialog");dialog.id="addKnownContactDialog";
+ dialog.setAttribute("aria-labelledby","contactAddTitle");
+ dialog.setAttribute("aria-describedby","contactAddScope");
+ dialog.innerHTML=`
+  <h2 id="contactAddTitle">Add contact</h2>
+  <p id="contactAddScope">Keep their details in this tab and include them in future contact searches.</p>
+  <form>
+   <label>Name<input name="name" maxlength="72" autocomplete="off" required autofocus></label>
+   <label>Company <small>Optional</small><input name="organization" maxlength="90" autocomplete="off"></label>
+   <label>Role <small>Optional</small><input name="role" maxlength="80" autocomplete="off"></label>
+   <label>Platform<select name="channel"><option>LinkedIn</option><option value="X">X (Twitter)</option><option>WhatsApp</option><option>Instagram</option><option>Email</option></select></label>
+   <label id="newContactAddressLabel"><span></span><input name="address" maxlength="300" autocomplete="off" required></label>
+   <p class="contact-add-error" role="alert" hidden></p>
+   <div class="contact-add-actions"><button type="button" class="contact-add-cancel">Cancel</button><button type="submit" class="contact-add-submit">Save contact</button></div>
+  </form>`;
+ const form=dialog.querySelector("form");
+ const address=form.elements.address,channel=form.elements.channel;
+ const error=form.querySelector(".contact-add-error");
+ const channels={
+  LinkedIn:["LinkedIn profile link","https://www.linkedin.com/in/name","url"],
+  X:["X profile link","https://x.com/username","url"],
+  WhatsApp:["WhatsApp number","+1 555 123 4567","tel"],
+  Instagram:["Instagram username","@username","text"],
+  Email:["Email address","name@example.com","email"]
+ };
+ function updateAddress(){
+  const [label,example,mode]=channels[channel.value];
+  form.querySelector("#newContactAddressLabel span").textContent=label;
+  address.placeholder=example;
+  address.inputMode=mode;
+ }
+ updateAddress();
+ channel.onchange=()=>{address.value="";updateAddress();};
+ form.addEventListener("input",event=>{
+  error.hidden=true;
+  event.target.removeAttribute("aria-invalid");
+ });
+ form.querySelector(".contact-add-cancel").onclick=()=>dialog.close();
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const result=bench.addKnownContact(Object.fromEntries(new FormData(form)));
+  if(!result.ok){
+   error.textContent=result.error;
+   error.hidden=false;
+   const field=form.elements[result.field];
+   field?.setAttribute("aria-invalid","true");
+   field?.focus();
+   return;
+  }
+  dialog.close();
+  openDirectoryConversation(result.key);
+  syncPeopleDirectoryNav();
+ };
+ document.body.append(dialog);
+ dialog.showModal();
 }
 function returnToPeopleResults(){
  const message=state.messages.find(item=>item.peopleSearch);
@@ -2915,25 +3004,13 @@ function renderPeoplePage(root){
  root.setAttribute("role","region");
  root.setAttribute("aria-labelledby",heading.id);
  head.append(heading);
- root.append(head);
- const goal=bench.searchGoal();
- if(currentPage==="contacts"&&!thread&&goal){
-  const brief=node("details","","people-page-criteria");
-  brief.append(node("summary","Search criteria"),node("p",goal));
-  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
-  const search=flow?.outreach.search||window.peopleOutreach.create((state.email||"").toLowerCase()+"|"+state.name).search;
-  if(search?.goal===goal&&search.criteria?.length){
-   const items=node("dl");
-   for(const {text,required} of search.criteria){
-    items.append(node("dt",required?"Required":"Preferred"),node("dd",text));
-   }
-   brief.append(items);
-  }
-  root.append(brief);
-  const edit=button("Edit search criteria",()=>openDirectorySearch(true));
-  edit.classList.add("people-button");
-  head.append(edit);
+ if(currentPage==="contacts"&&!thread){
+  const addContact=button("Add contact",openAddKnownContact);
+  addContact.className="people-button";
+  addContact.setAttribute("aria-haspopup","dialog");
+  head.append(addContact);
  }
+ root.append(head);
  const content=node("div","","people-page-content");
  bench.view.channel=channel;
  const backToResults=thread&&bench.view.fromResults===thread.key?returnToPeopleResults:null;
@@ -3881,6 +3958,7 @@ function render(){const visitor=state.view==="visitor";
     details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
     openConversation:openCandidateConversation,saveContact:saveCandidateContact,
     syncRecommendations:syncContactRecommendations,
+    knownContacts:()=>state.peopleWorkbench.knownContactsForSearch(),
     onRequestDraft:preset=>openFinderDraft(m,preset),
     onEditCriterion:(entry,index)=>editSearchCriterion(m,entry,index),
     isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
@@ -3927,11 +4005,12 @@ function render(){const visitor=state.view==="visitor";
  }
  if(m.outreachComposer){
   if(!visitor){
-   const {original,contact,channel}=m.outreachComposer;
+   const {original,originalAt,originalChannel,channel}=m.outreachComposer;
    const receipt=node("div","","bubble twin-reply outreach-chat-receipt");
    receipt.append(node("strong",m.text));
    if(original){
-    receipt.append(node("div",[contact,channel].filter(Boolean).join(" · "),"outreach-chat-source"));
+    const when=Number.isFinite(originalAt)&&originalAt>0?new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short"}).format(originalAt):"";
+    receipt.append(node("div",[originalChannel||channel,when].filter(Boolean).join(" · "),"outreach-chat-source"));
     receipt.append(node("blockquote",original));
    }
    if(m.outreachSent)receipt.append(node("p",m.outreachSent,"outreach-chat-sent"));
@@ -6469,7 +6548,8 @@ function searchComposerMode(text){
  if((english&&!/founder|investor|people|person|contact|candidate|leader/i.test(english[1]))
     ||/^(?:帮我|我想|我要)?找.{0,32}(?:公司|企业)(?=[\s，。,.!?]|$)/u.test(text))return "companies";
  if(activePeopleStarter==="companies")return "companies";
- if(activePeopleStarter||window.peopleFinder.isRequest(text))return "people";
+ if(activePeopleStarter||window.peopleFinder.isRequest(text)
+  ||window.peopleOutreach.isNamedContactRequest(text,()=>state.peopleWorkbench.knownContactsForSearch()))return "people";
  return "";
 }
 function refreshSearchComposer(){
@@ -6481,8 +6561,10 @@ function refreshSearchComposer(){
  if(composerTask)form.dataset.composerTask=composerTask.kind;
  else delete form.dataset.composerTask;
  const outreach=composerTask?.kind==="outreach"?composerTask.turn.outreachComposer:null;
+ const handoffReady=outreach?.handoffOpened&&input.value.trim()===outreach.text.trim();
  const submitOutreachLabel=outreach?.delivery==="sample"?"Send sample"
-  :outreach?.delivery==="email"?(outreach.emailOpened&&input.value.trim()===outreach.text.trim()?"Mark email sent":"Open email draft"):"Save draft";
+  :outreach?.delivery==="email"?(handoffReady?"Mark email sent":"Open email draft")
+  :outreach?.delivery==="whatsapp"?(handoffReady?"Mark WhatsApp sent":"Open in WhatsApp"):"Save draft";
  const action=outreach?submitOutreachLabel:composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
  const label=action||"Send";
  send.setAttribute("aria-label",label);

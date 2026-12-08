@@ -100,8 +100,6 @@
       .sort((a, b) => b.review.score - a.review.score);
   }
 
-  const lastRecommendations = new WeakMap();
-
   function sampleRow(person) {
     return {
       ...person,
@@ -119,18 +117,21 @@
     };
   }
 
-  function publishRecommendations(flow, sampleRows, syncRecommendations) {
+  function publishRecommendations(flow, knownRows, syncRecommendations) {
     if (!syncRecommendations) return;
-    const publicSearch = flow.outreach.search;
+    const publicSearch = flow.step === 4 ? flow.outreach.search : null;
     const people = publicSearch
       ? reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria)
         .map(person => window.peopleOutreach.conversationPerson(person, publicSearch.goal))
-      : sampleRows.map(person => sampleContact(person, flow));
-    const goal = publicSearch?.goal || flow.purpose;
-    const signature = JSON.stringify([goal, people]);
-    if (lastRecommendations.get(flow) === signature) return;
-    lastRecommendations.set(flow, signature);
-    syncRecommendations(people, goal);
+      : [];
+    people.push(...knownRows.map(person => resultPerson(person, flow.purpose)));
+    const criteria = typeof flow.step === 'number' && flow.step > 0 ? flow.criteria : [];
+    syncRecommendations(people, flow.purpose, criteria);
+  }
+
+  function resultPerson(person, goal) {
+    return person.knownContact ? { ...person, goal, match: window.peopleOutreach.contactMatch(person) }
+      : window.peopleOutreach.conversationPerson(person, goal);
   }
 
   function el(tag, text, className) {
@@ -198,17 +199,18 @@
     if (flow.purpose !== goal) flow.criteria = [];
     flow.purpose = goal;
     if (!flow.criteria?.length) flow.criteria = window.TwinPeopleCriteria.create(goal);
+    clearPublicSearch(flow);
     flow.detailsOpen = false;
     flow.step = 'review';
   }
 
-  function confirmCriteria(flow, criteria, next) {
+  function confirmCriteria(flow, criteria, knownContacts, next) {
     flow.criteria = criteria;
     flow.mode = 'none';
     flow.demoSource = '';
     flow.priority = '';
     const hasPublic = window.peopleOutreach.beginCriteriaSearch(flow.outreach, flow.purpose, criteria);
-    if (hasPublic) {
+    if (hasPublic || reviewCandidates(knownContacts(), criteria).length) {
       next(4);
       return;
     }
@@ -309,7 +311,7 @@
     body.append(list);
   }
 
-  function renderSearchCriteria(body, session, count, confirmed, actions, redraw) {
+  function renderSearchCriteria(body, session, count, confirmed, actions, redraw, hasKnownMatches) {
     const search = session.search;
     const criteria = window.peopleOutreach.criteriaFor(session);
     const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
@@ -330,7 +332,7 @@
     toggle.setAttribute('aria-controls', refine.id);
     const summary = el('div', '', 'people-search-summary');
     summary.append(el('strong', count + (count === 1 ? ' person' : ' people')),
-      el('small', 'Curated public profiles', 'people-quiet'));
+      el('small', hasKnownMatches ? 'Public profiles and your contacts' : 'Curated public profiles', 'people-quiet'));
     toolbar.append(summary, toggle);
     const fields = el('div', '', 'people-refine-fields');
     function criterion(label, key, initial, pairs) {
@@ -402,7 +404,7 @@
     }
     const list = el('ul', '', 'people-results-list');
     list.setAttribute('aria-label', 'People found');
-    for (const row of rows) {
+    for (const [index, row] of rows.entries()) {
       const person = personForRow(row);
       const item = el('li');
       const open = action('', () => openConversation(person), 'people-result-person');
@@ -411,14 +413,22 @@
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
-      const match = el('span', row.fit === 'Related fit' ? 'Related' : row.fit, 'people-list-fit');
-      if (row.hasAiAppCase) match.classList.add('people-exact-fit');
-      open.append(avatar, identity, match);
+      open.append(avatar, identity);
+      const match = person.match;
+      if (match?.total) {
+        const fit = el('span', `${match.supported}/${match.total} criteria`, 'people-list-fit');
+        fit.id = 'people-result-fit-' + index;
+        open.setAttribute('aria-describedby', fit.id);
+        open.append(fit);
+      }
       item.append(open);
-      if (row.profile) {
-        const platform = row.platform === 'X' ? 'X' : 'LinkedIn';
-        const link = el('a', platform === 'X' ? '𝕏' : 'in', 'people-profile-link');
-        link.href = row.profile;
+      const knownChannel = row.knownContact ? row.channels.find(channel => channel.name !== 'Email') : null;
+      const profile = row.knownContact ? knownChannel?.url : row.profile;
+      if (profile) {
+        const platform = knownChannel?.name || (row.platform === 'X' ? 'X' : 'LinkedIn');
+        const icon = { X: '𝕏', LinkedIn: 'in', WhatsApp: 'WA', Instagram: 'IG' }[platform];
+        const link = el('a', icon, 'people-profile-link');
+        link.href = profile;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.setAttribute('aria-label', 'Open ' + row.name + ' on ' + platform);
@@ -449,7 +459,8 @@
     renderListing(body, rows, flow.demoSource + ' sample profiles', person => sampleContact(person, flow), contacts);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onEditCriterion, ...contacts }) {
+  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onEditCriterion,
+    knownContacts = () => [], ...contacts }) {
     const panel = el('section', '', 'people-finder');
     const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?'];
     const captions = [
@@ -462,20 +473,22 @@
     function draw(moveFocus = false) {
       const hasDetails = flow.step === 4;
       const reviewing = flow.step === 'review';
-      const publicSearch = hasDetails && Boolean(flow.outreach.search);
+      const publicSearch = hasDetails && Boolean(flow.outreach.search?.ids?.length);
       const publicRows = publicSearch ? reviewCandidates(window.peopleOutreach.candidates(flow.outreach), flow.criteria) : [];
-      const matches = hasDetails && !publicSearch ? matchPeople(flow).map(sampleRow) : [];
+      const knownRows = hasDetails && flow.criteria.length && flow.mode !== 'sample'
+        ? reviewCandidates(knownContacts(), flow.criteria) : [];
+      const matches = hasDetails && !publicSearch && !knownRows.length ? matchPeople(flow).map(sampleRow) : [];
       const next = step => {
         flow.step = step;
         flow.detailsOpen = step === 4;
         draw(true);
       };
-      panel.hidden = hasDetails;
+      panel.className = hasDetails ? 'people-search-receipt' : 'people-finder';
       let heading;
       if (hasDetails) {
         panel.removeAttribute('aria-labelledby');
-        panel.replaceChildren();
         const detailBody = el('div', '', 'people-body');
+        let count = matches.length;
         const revise = () => {
           editCriteria(flow);
           draw(true);
@@ -489,8 +502,18 @@
         actions.append(action('Edit criteria', revise), action('New search', restart));
         if (publicSearch) {
           detailBody.classList.add('people-search-results');
-          renderSearchCriteria(detailBody, flow.outreach, publicRows.length, flow.criteria, actions, () => draw(true));
-          renderListing(detailBody, publicRows, '', row => window.peopleOutreach.conversationPerson(row, flow.outreach.search.goal), contacts);
+          const filters = flow.outreach.search.filters;
+          const knownVisible = knownRows.filter(person => !filters?.role && !filters?.exactCase
+            && (!filters?.company || person.organization === filters.company));
+          const rows = [...publicRows, ...knownVisible].sort((a, b) => (b.review?.score || 0) - (a.review?.score || 0));
+          count = reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria).length + knownRows.length;
+          renderSearchCriteria(detailBody, flow.outreach, rows.length, flow.criteria, actions, () => draw(true), knownVisible.length > 0);
+          renderListing(detailBody, rows, '', row => resultPerson(row, flow.purpose), contacts);
+        } else if (knownRows.length) {
+          count = knownRows.length;
+          renderListing(detailBody, knownRows, 'Your contacts', row => resultPerson(row, flow.purpose), contacts);
+          renderConfirmedCriteria(detailBody, flow.criteria);
+          detailBody.append(actions);
         } else if (flow.mode === 'sample') {
           renderDemoResults(detailBody, flow, matches, contacts);
           actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)));
@@ -506,7 +529,16 @@
           detailBody.append(actions);
         }
         details.replaceChildren(detailBody);
-        publishRecommendations(flow, matches, syncRecommendations);
+        const noun = flow.mode === 'sample' ? (count === 1 ? 'sample contact' : 'sample contacts')
+          : (count === 1 ? 'contact' : 'contacts');
+        const receipt = el('p', count ? `Found ${count} ${noun}.` : 'No matches found.');
+        const view = action('View results', () => {
+          flow.detailsOpen = true;
+          activateDetails();
+          document.getElementById('peopleWorkspaceTitle')?.focus({ preventScroll: true });
+        }, 'people-view-results');
+        view.setAttribute('aria-controls', 'peopleWorkspace');
+        panel.replaceChildren(receipt, view);
       } else {
         details.replaceChildren();
         const head = el('div', '', 'people-header');
@@ -523,7 +555,7 @@
             criteria: flow.criteria,
             onChange: criteria => { flow.criteria = criteria; },
             onEditCriterion,
-            onSearch: criteria => confirmCriteria(flow, criteria, next)
+            onSearch: criteria => confirmCriteria(flow, criteria, knownContacts, next)
           });
         }
         if (flow.step === 0) {
@@ -544,6 +576,7 @@
         }
         panel.replaceChildren(head, body);
       }
+      publishRecommendations(flow, knownRows, syncRecommendations);
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {

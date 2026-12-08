@@ -14,11 +14,13 @@ The demo setup works without an account. The optional email flow uses the displa
 
 ## Find people and follow up
 
-**Find people** turns a request into editable search criteria. The financing scenario uses a curated set of public profiles. Other requests can use a labeled sample network. Matches open in the right column when the search ends. Select someone to see their information. **Review message** opens the draft in the main Twin composer. **View history** opens the full conversation in **Contacts**.
+**Find people** turns a request into editable requirements and preferences. It checks curated public profiles and people you add in this tab. The result list opens automatically beside the chat. The match count shows how many criteria have evidence, and you can open the supporting details. A labeled sample network is available for practice.
 
-Incoming messages can prepare a draft in the bottom composer. Use **Not now** to defer it, then select the original message to continue. Valuation and contractual terms ask for your own reply. Explicit opt-outs stop drafting and reminders for that contact. Use **Profile** for contact channels, matching evidence, and recorded outside messages.
+**Contacts** shows **Contacted** for people with a recorded incoming or outgoing message and **Recommended** for matches to the current search. Saved contacts and drafts stay in this browser tab. **Review message** opens a draft in My Twin. **View history** opens the contact’s conversation with dates, channels, original messages and one reply box.
 
-Real LinkedIn and X messaging require access that this demo does not have. A sample send stays in the sample conversation. For email, open the draft in your mail app and mark it sent after sending. **Progress** counts recorded outreach separately from sample activity. Confirm a meeting time to receive a reminder 15 minutes before it starts while the tab is open. This build has no live inbox or background notifications.
+Use **Record outside message** under **Profile** to add an incoming or outgoing message. Twin can draft a reply for review. Use **Not now** to defer it and return to the original later. Valuation and contractual terms ask for your own reply. An explicit opt-out pauses drafting and reminders for that contact.
+
+For a saved email address or WhatsApp number, open the prefilled message in your app. After sending, mark it sent in Twin. LinkedIn, X and Instagram offer profile links and saved drafts. **Progress** counts recorded outreach. Sample conversations stay separate. Confirm a meeting to receive a reminder 15 minutes before it starts while the tab is open.
 
 ## Call Twin
 

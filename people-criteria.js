@@ -1,9 +1,6 @@
 /* Explainable checks against evidence already available to the Twin demo. */
 (() => {
-  const evidenceFields = [
-    'role', 'specialty', 'organization', 'category', 'evidence', 'summary', 'match',
-    'reason', 'description', 'sourceLabel'
-  ];
+  const evidenceFields = ['role', 'specialty', 'organization', 'category', 'evidence', 'summary', 'description'];
   const normalize = value => String(value ?? '').normalize('NFKC').trim();
   const first = (values, pattern) => values.find(value => pattern.test(value));
   const followerLimit = /\b(?:(at least|at most|more than|less than|over|under|exactly)\s+)?(\d[\d,.]*)\s*([km]?)\s+(?:tiktok )?followers\b/i;
@@ -17,14 +14,25 @@
     China: /\bchina\b|中国/i,
     Europe: /\beurope\b|欧洲/i
   };
+  const negativeEvidence = /(?:^\s*no\s+|\b(?:does|do|did|is|are|was|were|has|have|had|will|would|can|could)\s+(?:not|never)\b|\b(?:doesn['’]t|don['’]t|didn['’]t|isn['’]t|aren['’]t|wasn['’]t|hasn['’]t|haven['’]t|hadn['’]t|won['’]t|wouldn['’]t|can['’]t|cannot|couldn['’]t|no longer|never)\b|(?:未曾|没有|不再|并不|从未|不提供|不接受|不支持))/i;
+
+  function statements(value) {
+    if (typeof value !== 'string') return [];
+    return value.split(/\.(?=\s|$)|[!?。！？;；\n]+/u)
+      .map(item => item.trim()).filter(item => item && !negativeEvidence.test(item));
+  }
+
   function sourceText(record) {
-    if (typeof record === 'string') return { snippets: [record], role: [record], location: [] };
+    if (typeof record === 'string') {
+      const facts = statements(record);
+      return { snippets: facts, role: facts, location: [] };
+    }
     const location = ['location', 'city', 'region', 'country', 'headquarters', 'registeredLocation']
-      .map(key => record[key]).filter(value => typeof value === 'string' && value.trim());
+      .flatMap(key => statements(record[key]));
     return {
-      snippets: [...evidenceFields.map(key => record[key]), ...location, ...(Array.isArray(record.tags) ? record.tags : [])]
-        .filter(value => typeof value === 'string' && value.trim()),
-      role: [record.role, record.specialty].filter(value => typeof value === 'string' && value.trim()),
+      snippets: [...evidenceFields.map(key => record[key]), ...(Array.isArray(record.tags) ? record.tags : [])]
+        .flatMap(statements).concat(location),
+      role: [record.role, record.specialty].flatMap(statements),
       location
     };
   }
@@ -156,6 +164,31 @@
     return clean ? clean[0].toUpperCase() + clean.slice(1) : '';
   }
 
+  function affiliationCriterion(value) {
+    const text = sentence(normalize(value).replace(prefix, '').replace(/^(?:(?:a|an|the)\s+)?(?:current\s+)?/i, ''));
+    const match = text.match(/^(.+?)\s+at\s+(.+?)(?:\s+(?:(?:who|whose|that)\s+|with\s+(?=(?:experience|expertise|a background|a track record)\b))(.+))?$/i);
+    if (!match) return null;
+    const [, subject, organization, qualification] = match;
+    const title = /\b(?:directors?|founders?|partners?|principals?|presidents?|investors?|managers?|leads?|engineers?|researchers?|scientists?|officers?|analysts?|associates?|consultants?|developers?|designers?|specialists?|executives?|ceo|cto|cfo|coo|head of .+)$/i;
+    if (title.test(subject)) return { role: subject, organization, qualification };
+    if (!/^[\p{L}][\p{L}'’.-]*(?:\s+[\p{L}][\p{L}'’.-]*){1,4}$/u.test(subject)) return null;
+    return { name: subject, organization, qualification };
+  }
+
+  function employmentText(value) {
+    return normalize(value).replace(/\s+/g, ' ').replace(/[.!?]$/, '').toLowerCase();
+  }
+
+  function employmentRoleMatches(role, evidence, record) {
+    const title = value => employmentText(value).replace(/\b(director|founder|partner|principal|president|investor|manager|lead|engineer|researcher|scientist|officer)s$/i, '$1');
+    if (title(role) === title(record.role)) return true;
+    if (/\b(?:former(?:ly)?|previous(?:ly)?)\b|\bex-|前任/i.test(record.role)) return false;
+    const verify = verificationFor(role);
+    if (!verify?.({ ...evidence, role: statements(record.role), snippets: [] }, record)) return false;
+    if (!/^(?:managing director|head of origination)$/i.test(title(record.role))) return true;
+    return Boolean(verify({ ...evidence, role: [] }, record));
+  }
+
   function findPattern(pattern, text) {
     const expression = new RegExp(pattern.source, pattern.flags.replace('g', ''));
     return expression.exec(text)?.[0] || '';
@@ -170,6 +203,11 @@
 
   function clauses(text, { entity } = {}) {
     let pending = normalize(text).replace(prefix, '');
+    const affiliation = entity !== 'company' && affiliationCriterion(pending);
+    if (affiliation) {
+      const identity = sentence((affiliation.role || affiliation.name) + ' at ' + affiliation.organization);
+      return affiliation.qualification ? [identity, ...clauses(affiliation.qualification, { entity })] : [identity];
+    }
     const output = [];
     if (/\bpublication\b|\bpublish(?:ed|ing)?\b|发表/i.test(pending) && /\bneurips\b|\bicml\b|\bllm reasoning\b/i.test(pending)) {
       const award = pending.match(/(?:publications?|(?:who\s+)?publish(?:ed|ing)?)\b.*$/i)?.[0];
@@ -293,6 +331,18 @@
 
   function checkText(text, evidence, record) {
     if (/\b(?:exclude|avoid|must not|without|no)\s+|排除|不要|不能/i.test(text)) return '';
+    const affiliation = record.kind !== 'company' && affiliationCriterion(text);
+    if (affiliation) {
+      const subject = affiliation.name ? record.name : record.role;
+      if (employmentText(affiliation.organization) !== employmentText(record.organization) ||
+          (affiliation.name ? employmentText(affiliation.name) !== employmentText(subject)
+            : !employmentRoleMatches(affiliation.role, evidence, record))) return '';
+      const fact = subject + ' at ' + record.organization;
+      if (!affiliation.qualification) return fact;
+      const qualification = checkText(affiliation.qualification, evidence, record);
+      return qualification ? fact + ' · ' + qualification : '';
+    }
+    if (record.kind !== 'company' && record.name && employmentText(text) === employmentText(record.name)) return record.name;
     const direct = verificationFor(text);
     if (direct) return direct(evidence, record);
     const parts = clauses(text, { entity: record.kind });
