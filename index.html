@@ -1571,6 +1571,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="contact-directory.css">
 <link rel="stylesheet" href="contact-progress.css">
 <link rel="stylesheet" href="people-plan.css">
+<link rel="stylesheet" href="people-collections.css">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:18px clamp(16px,5vw,60px) 16px}
@@ -1686,7 +1687,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <div id="twinChatRail" hidden>
  <div class="twin-rail-group" role="group" aria-labelledby="twinToolsLabel">
   <p id="twinToolsLabel">Twin tools</p>
-  <button id="peopleNav" type="button" aria-controls="stream"><img src="source-icons/contacts.svg" alt="">Find people</button>
+  <button id="peopleNav" type="button" aria-controls="productPage"><img src="source-icons/contacts.svg" alt="">Find people</button>
   <button id="outreachNav" type="button" data-twin-section="progress" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14l4-5 4 3 4-6"/><circle cx="18" cy="6" r="1.5"/></svg>Progress<span id="outreachBadge" aria-hidden="true" hidden></span></button>
  </div>
  <div class="twin-rail-group" role="group" aria-labelledby="twinDirectoryLabel">
@@ -1735,6 +1736,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  <div id="peopleWorkspaceContent"></div>
  <div id="peopleContactWorkspaceContent" hidden></div>
  <div id="cashflowWorkspaceContent" hidden></div>
+ <div id="peopleCollectionWorkspaceContent" hidden></div>
 </section>
 <aside id="outreachNotice" class="outreach-notice" hidden aria-label="Outreach notification"></aside>
 </main>
@@ -1744,6 +1746,8 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="people-criteria.js"></script>
 <script src="people-plan.js"></script>
 <script src="people-finder.js"></script>
+<script src="people-collections-data.js"></script>
+<script src="people-collections.js"></script>
 <script src="contact-directory.js"></script>
 <script src="contact-progress.js"></script>
 <script src="people-workbench.js"></script>
@@ -2453,6 +2457,26 @@ function canShowPeopleWorkspace(){
  return state.view==="owner"&&currentPage==="chat"
   &&!work.classList.contains("memory-open")&&!work.classList.contains("overview-open");
 }
+let activePeopleCollection=null;
+function openPeopleCollections(){
+ if(state.view!=="owner")return;
+ setPage("find-people");
+ if(work.classList.contains("collection-pane-open"))$("peopleWorkspaceTitle").focus({preventScroll:true});
+ else $("productPage").querySelector("h1")?.focus({preventScroll:true});
+}
+function openPeopleCollection(collection){
+ activePeopleCollection=collection;
+ state.peoplePanelMode="collection";
+ window.TwinPeopleListView.mountList($("peopleCollectionWorkspaceContent"),collection);
+ syncPeopleWorkspace();
+ $("peopleWorkspaceTitle").focus({preventScroll:true});
+}
+function closePeopleCollection(restoreFocus=true){
+ const card=Array.from($("productPage").querySelectorAll("[data-collection]")).find(button=>button.dataset.collection===activePeopleCollection?.id);
+ activePeopleCollection=null;
+ syncPeopleWorkspace();
+ if(restoreFocus)(card||$("productPage").querySelector("h1"))?.focus({preventScroll:true});
+}
 const peoplePages={
  progress:{label:"Progress",channel:"progress"},
  contacts:{label:"Contacts",channel:"all"},
@@ -2485,8 +2509,11 @@ function syncTwinWorkspaceNav(){
  const nav=$("twinChatRail");
  const enabled=Boolean(state.peopleWorkbench&&state.view==="owner");
  nav.hidden=!enabled;
- const insideTwin=isPeoplePage(currentPage)||(currentPage==="chat"&&!work.classList.contains("memory-open"));
+ const findingPeople=currentPage==="find-people";
+ const insideTwin=findingPeople||isPeoplePage(currentPage)||(currentPage==="chat"&&!work.classList.contains("memory-open"));
  work.classList.toggle("twin-area",enabled&&insideTwin);
+ if(findingPeople)$("peopleNav").setAttribute("aria-current","page");
+ else $("peopleNav").removeAttribute("aria-current");
  for(const link of nav.querySelectorAll("[data-twin-section]")){
   if(link.dataset.twinSection===currentPage)link.setAttribute("aria-current","page");
   else link.removeAttribute("aria-current");
@@ -2520,6 +2547,7 @@ function openDirectorySearch(edit=false){
  if(!edit)openFinderDraft(message);
 }
 function workspaceLabel(){
+ if(state.peoplePanelMode==="collection")return "Curated list";
  if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
  if(state.peoplePanelMode==="contact")return "Contact";
  return "Search results";
@@ -2529,14 +2557,24 @@ function syncPeopleWorkspace(){
  const mode=state.peoplePanelMode||"search";
  const cashflow=mode==="cashflow";
  const contact=mode==="contact";
+ const collection=mode==="collection";
  const active=cashflow?state.cashflow?.open:contact?state.peopleContactOpen:details?.detailsOpen;
- const shown=canShowPeopleWorkspace()&&Boolean(active);
+ const showingCollection=collection&&currentPage==="find-people"&&state.view==="owner"&&Boolean(activePeopleCollection);
+ const shown=collection?showingCollection:canShowPeopleWorkspace()&&Boolean(active);
  $("peopleWorkspace").hidden=!shown;
  $("peopleWorkspaceContent").hidden=mode!=="search";
- $("backPeopleWorkspace").hidden=!contact;
+ $("backPeopleWorkspace").hidden=!contact&&!showingCollection;
+ const backLabel=collection?"Back to lists":"Back to search results";
+ $("backPeopleWorkspace").setAttribute("aria-label",backLabel);
+ $("backPeopleWorkspace").title=backLabel;
  $("peopleContactWorkspaceContent").hidden=!contact;
  $("cashflowWorkspaceContent").hidden=!cashflow;
+ $("peopleCollectionWorkspaceContent").hidden=!showingCollection;
  work.classList.toggle("people-workspace-open",shown);
+ work.classList.toggle("collection-pane-open",showingCollection);
+ for(const card of $("productPage").querySelectorAll("[data-collection]")){
+  card.setAttribute("aria-expanded",String(showingCollection&&card.dataset.collection===activePeopleCollection?.id));
+ }
  syncTwinWorkspaceNav();
  const unread=state.peopleWorkbench?.unread()||0;
  $("outreachBadge").textContent=unread;
@@ -2546,7 +2584,7 @@ function syncPeopleWorkspace(){
  $("peopleStarters").hidden=!canUseSearchComposer()||!work.classList.contains("chat-start")||Boolean(details);
  refreshSearchComposer();
  const toggle=$("togglePeopleWorkspace");
- toggle.hidden=shown||!canShowPeopleWorkspace()||!(cashflow||contact||details?.step===4);
+ toggle.hidden=shown||collection||!canShowPeopleWorkspace()||!(cashflow||contact||details?.step===4);
  const label=workspaceLabel();
  const paneName=cashflow?label:label.toLowerCase();
  const toggleLabel="Open "+paneName;
@@ -4339,7 +4377,11 @@ function node(tag,text,className){
  return el;
 }
 function setPage(page){
- if(!isPeoplePage(page)&&!["chat","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
+ if(!isPeoplePage(page)&&!["chat","find-people","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
+ if(page!=="find-people"&&page!=="menu"){
+  activePeopleCollection=null;
+  if(state.peoplePanelMode==="collection")state.peoplePanelMode="search";
+ }
  currentPage=page;
  const open=page!=="chat";
  $("mobilePages").setAttribute("aria-expanded",String(page==="menu"));
@@ -4576,6 +4618,16 @@ function renderIdentityPage(){
  const anchored=previous&&previous.scrollHeight-previous.clientHeight-previousTop<=38;
  const root=node("div","","page-content");
  $("productPage").replaceChildren(root);
+ if(currentPage==="find-people"){
+  window.TwinPeopleListView.mount(root,{
+   openList:openPeopleCollection,searchPeople:openPeopleFinder,
+   changeCategory:category=>{
+    if(activePeopleCollection&&category!=="All"&&category!==activePeopleCollection.category)closePeopleCollection(false);
+    else syncPeopleWorkspace();
+   }
+  });
+  return;
+ }
  if(isPeoplePage(currentPage)){
   renderPeoplePage(root);
   const history=root.querySelector(".workbench-thread");
@@ -4588,6 +4640,7 @@ function renderIdentityPage(){
   const previous=mobileMenuReturn.memory?"memory":mobileMenuReturn.page;
   const links=[
    ["chat","My Twin",()=>$("chatNav").click()],
+   ["find-people","Find people",openPeopleCollections],
    ...Object.entries(peoplePages).map(([page,{label}])=>[page,label,()=>openPeopleDirectory(page)]),
    ["memory","Memory",()=>openSpaceView("memory")],
    ["settings","Settings",()=>openSettings(settingsView)]
@@ -6197,9 +6250,13 @@ $("twinChatRail").addEventListener("click",event=>{
  const shortcut=event.target.closest("[data-twin-section]");
  if(shortcut)openPeopleDirectory(shortcut.dataset.twinSection);
 });
-$("peopleNav").onclick=()=>openPeopleFinder();
-$("backPeopleWorkspace").onclick=returnToPeopleResults;
+$("peopleNav").onclick=openPeopleCollections;
+$("backPeopleWorkspace").onclick=()=>{
+ if(state.peoplePanelMode==="collection")closePeopleCollection();
+ else returnToPeopleResults();
+};
 $("closePeopleWorkspace").onclick=()=>{
+ if(state.peoplePanelMode==="collection"){closePeopleCollection();return;}
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
  if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
  else if(state.peoplePanelMode==="contact")state.peopleContactOpen=false;
