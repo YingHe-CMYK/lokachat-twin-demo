@@ -142,17 +142,40 @@
 .collection-list-intro h3 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 600; }
 .collection-list-intro p { margin: 0 0 7px; color: var(--work-secondary); font-size: .85rem; line-height: 1.5; }
 .collection-source { color: var(--work-accent); font-size: .8125rem; text-underline-offset: 3px; }
-.collection-list-search { width: 100%; min-height: 41px; margin-top: 18px; border-radius: 9px; font-size: .875rem; }
+.collection-list-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.collection-list-search { flex: 1 1 140px; min-width: 0; min-height: 41px; border-radius: 9px; font-size: .875rem; }
+.collection-focus-filter {
+  flex: 1 1 125px;
+  min-width: 0;
+  min-height: 41px;
+  padding: 4px 8px;
+  border: 1px solid var(--work-line);
+  border-radius: 9px;
+  color: var(--work-ink);
+  background: var(--work-surface);
+  font: inherit;
+  font-size: .8125rem;
+}
 .collection-result-count { margin: 14px 0 5px; color: var(--work-muted); font-size: .75rem; }
 .collection-result-list { margin: 0; padding: 0; border-top: 1px solid var(--work-line); list-style: none; }
 .collection-entry { display: flex; align-items: center; gap: 10px; padding-block: 10px; border-bottom: 1px solid var(--work-line); }
 .collection-entry[hidden] { display: none; }
 .collection-entry-rank { flex: 0 0 1.4em; color: var(--work-muted); font-variant-numeric: tabular-nums; }
 .collection-entry-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
-.collection-entry-text a { align-self: flex-start; color: var(--work-ink); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.collection-entry-text :is(a,strong) { align-self: flex-start; color: var(--work-ink); font-size: .9rem; font-weight: 600; text-decoration: none; }
 .collection-entry-text a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .collection-entry-text small { color: var(--work-secondary); font-size: .78rem; overflow-wrap: anywhere; }
 .collection-entry-text .collection-entry-metric { color: var(--work-accent); }
+.collection-focus-areas { display: flex; flex-wrap: wrap; gap: 3px 5px; list-style: none; margin: 4px 0 0; padding: 0; }
+.collection-focus-areas li {
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--work-secondary);
+  background: var(--work-quiet);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
 .collection-link-arrow { color: var(--work-muted); }
 
 @container (max-width: 535px) { .collection-grid { grid-template-columns: minmax(0, 1fr); } }

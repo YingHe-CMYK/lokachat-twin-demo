@@ -124,27 +124,58 @@
     search.type = 'search';
     search.placeholder = 'Search this list';
     search.setAttribute('aria-label', search.placeholder);
+    const topics = new Map(collection.entries.flatMap(entry =>
+      (entry.focus || []).map(topic => [topic.original, topic.label])
+    ));
+    const controls = element('div', '', 'collection-list-controls');
+    controls.append(search);
+    const focusFilter = element('select', '', 'collection-focus-filter');
+    if (topics.size) {
+      focusFilter.setAttribute('aria-label', 'Investment focus');
+      focusFilter.add(new Option('All focus areas', ''));
+      for (const [original, label] of topics) focusFilter.add(new Option(label, original));
+      controls.append(focusFilter);
+    }
     const count = element('p', '', 'collection-result-count');
     count.setAttribute('role', 'status');
     const list = element('ol', '', 'collection-result-list');
     list.setAttribute('aria-label', collection.title);
-    const rows = collection.entries.map((entry, index) => {
+    const rows = collection.entries.map(entry => {
       const row = element('li', '', 'collection-entry');
       const words = element('div', '', 'collection-entry-text');
-      const link = externalLink(entry.name, entry.url);
-      words.append(link, element('small', entry.detail));
+      words.append(entry.url ? externalLink(entry.name, entry.url) : element('strong', entry.name));
+      if (entry.detail) words.append(element('small', entry.detail));
       if (entry.metric) words.append(element('small', entry.metric, 'collection-entry-metric'));
-      if (collection.ranked) row.append(element('small', String(index + 1), 'collection-entry-rank'));
+      const focus = entry.focus || [];
+      if (focus.length) {
+        const tags = element('ul', '', 'collection-focus-areas');
+        tags.setAttribute('aria-label', 'Investment focus');
+        for (const topic of focus) {
+          const tag = element('li', topic.label);
+          tag.title = topic.original;
+          tags.append(tag);
+        }
+        words.append(tags);
+      }
+      if (collection.ranked) {
+        row.value = entry.rank;
+        const rank = element('small', String(entry.rank), 'collection-entry-rank');
+        rank.setAttribute('aria-label', 'Rank ' + entry.rank);
+        row.append(rank);
+      }
       row.append(entryMark(entry), words);
       list.append(row);
-      return { row, fields: [entry.name, entry.detail, entry.metric].filter(Boolean).join(' ') };
+      const fields = [entry.name, entry.detail, entry.metric, ...focus.flatMap(topic => [topic.label, topic.original])];
+      return { row, focus, searchable: fields.filter(Boolean).join(' ').toLocaleLowerCase() };
     });
 
     function filterRows() {
       const query = search.value.trim().split(/\s+/).map(part => part.toLocaleLowerCase());
       let matches = 0;
-      for (const { row, fields } of rows) {
-        row.hidden = !query.every(word => fields.toLocaleLowerCase().includes(word));
+      const selectedFocus = focusFilter.value;
+      for (const { row, focus, searchable } of rows) {
+        const matchesTopic = !selectedFocus || focus.some(topic => topic.original === selectedFocus);
+        row.hidden = !matchesTopic || !query.every(word => searchable.includes(word));
         if (!row.hidden) matches++;
       }
       count.textContent = matches === 0 ? 'No matches in this list' : matches === rows.length
@@ -153,7 +184,8 @@
     }
 
     search.addEventListener('input', filterRows);
-    root.replaceChildren(intro, search, count, list);
+    focusFilter.addEventListener('change', filterRows);
+    root.replaceChildren(intro, controls, count, list);
     root.scrollTop = 0;
     filterRows();
   }
