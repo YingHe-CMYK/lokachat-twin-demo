@@ -1747,6 +1747,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <script src="people-plan.js"></script>
 <script src="people-finder.js"></script>
 <script src="people-collections-data.js"></script>
+<script src="investor-contacts.js"></script>
 <script src="people-collections.js"></script>
 <script src="contact-directory.js"></script>
 <script src="contact-progress.js"></script>
@@ -2458,6 +2459,7 @@ function canShowPeopleWorkspace(){
   &&!work.classList.contains("memory-open")&&!work.classList.contains("overview-open");
 }
 let activePeopleCollection=null;
+let activePeopleCollectionView=null;
 function openPeopleCollections(){
  if(state.view!=="owner")return;
  setPage("find-people");
@@ -2467,13 +2469,18 @@ function openPeopleCollections(){
 function openPeopleCollection(collection){
  activePeopleCollection=collection;
  state.peoplePanelMode="collection";
- window.TwinPeopleListView.mountList($("peopleCollectionWorkspaceContent"),collection);
+ activePeopleCollectionView=window.TwinPeopleListView.mountList($("peopleCollectionWorkspaceContent"),collection,{
+  startOutreach:startInvestorOutreach,
+  isSaved:(entry,research,target)=>Boolean(savedInvestorContact(entry,research,target)),
+  detailChanged:syncPeopleWorkspace
+ });
  syncPeopleWorkspace();
  $("peopleWorkspaceTitle").focus({preventScroll:true});
 }
 function closePeopleCollection(restoreFocus=true){
  const card=Array.from($("productPage").querySelectorAll("[data-collection]")).find(button=>button.dataset.collection===activePeopleCollection?.id);
  activePeopleCollection=null;
+ activePeopleCollectionView=null;
  syncPeopleWorkspace();
  if(restoreFocus)(card||$("productPage").querySelector("h1"))?.focus({preventScroll:true});
 }
@@ -2547,7 +2554,7 @@ function openDirectorySearch(edit=false){
  if(!edit)openFinderDraft(message);
 }
 function workspaceLabel(){
- if(state.peoplePanelMode==="collection")return "Curated list";
+ if(state.peoplePanelMode==="collection")return activePeopleCollectionView?.showingDetail()?"Investor contact":"Curated list";
  if(state.peoplePanelMode==="cashflow")return "Cash Flow Exchange";
  if(state.peoplePanelMode==="contact")return "Contact";
  return "Search results";
@@ -2564,7 +2571,7 @@ function syncPeopleWorkspace(){
  $("peopleWorkspace").hidden=!shown;
  $("peopleWorkspaceContent").hidden=mode!=="search";
  $("backPeopleWorkspace").hidden=!contact&&!showingCollection;
- const backLabel=collection?"Back to lists":"Back to search results";
+ const backLabel=collection?(activePeopleCollectionView?.showingDetail()?"Back to investor list":"Back to lists"):"Back to search results";
  $("backPeopleWorkspace").setAttribute("aria-label",backLabel);
  $("backPeopleWorkspace").title=backLabel;
  $("peopleContactWorkspaceContent").hidden=!contact;
@@ -2934,6 +2941,44 @@ function keepOutreachDraft(){
 function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
  syncPeopleWorkspace();
+}
+function investorContactKey(entry,research,target){
+ const identity=target==="team"?"team":research.person.name.toLowerCase();
+ return "seed-investor:"+entry.rank+":"+identity;
+}
+function savedInvestorContact(entry,research,target){
+ const bench=state.peopleWorkbench;
+ const key=investorContactKey(entry,research,target);
+ const saved=bench.get(key);
+ if(saved||target==="team")return saved;
+ const identity=research.person.name.toLowerCase();
+ const firm=entry.name.toLowerCase();
+ return bench.list().find(contact=>!contact.sample&&contact.name.toLowerCase()===identity&&contact.organization?.toLowerCase()===firm);
+}
+function startInvestorOutreach(entry,research,target){
+ if(state.view!=="owner"||!state.peopleWorkbench)return;
+ const direct=target==="person";
+ const person=research.person;
+ const email=(direct?research.email?.kind==="direct":research.email?.kind==="team")?research.email.address:"";
+ const linkedin=direct?person.linkedin:"";
+ const name=direct?person.name:entry.name+" team";
+ const existing=savedInvestorContact(entry,research,target);
+ const links=[...(existing?.links||[]),["Firm website",research.site],["Apply for funding",research.apply],
+  ["Official profile",person?.profile],["Investment evidence",person?.evidence],["Public email source",research.email?.source]];
+ const sources=[...new Map(links.filter(([,url])=>Boolean(url)).map(link=>[link[1],link])).values()];
+ const opening=direct
+  ? "Hi "+name.split(" ")[0]+", I came across your investment work at "+entry.name+". I’d like to see whether our project is a fit for your early-stage investing focus. Would you be open to a short introduction?"
+  : "Hi "+name+", could you point me to the right person to share an early-stage project with? I’d like to see whether our project fits your current investment focus.";
+ const contact={key:existing?.key||investorContactKey(entry,research,target),name,role:direct?person.role:"Firm inbox",
+  organization:entry.name,platform:email?"Email":linkedin?"LinkedIn":"Message",
+  goal:"Contact a seed investor at "+entry.name,purpose:"investors",draftSeed:opening,links:sources,
+  evidence:direct?person.reason:"Public firm contact. Review the recipient before sending."};
+ if(linkedin){contact.profile=linkedin;contact.channels=[{name:"LinkedIn",url:linkedin}];}
+ if(email)contact.email=email;
+ if(direct&&research.email?.kind==="team")contact.teamChannels=[{name:"Email",url:"mailto:"+research.email.address,label:"Firm inbox"}];
+ const thread=state.peopleWorkbench.ensure(contact);
+ const context=window.peopleWorkbench.getOutreachDraft(state.peopleWorkbench,thread.key);
+ openWorkbench(thread.key,Boolean(context));
 }
 function syncContactRecommendations(people,goal,criteria){
  state.peopleWorkbench.setRecommendations(people,goal,criteria);
@@ -4380,6 +4425,7 @@ function setPage(page){
  if(!isPeoplePage(page)&&!["chat","find-people","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
  if(page!=="find-people"&&page!=="menu"){
   activePeopleCollection=null;
+  activePeopleCollectionView=null;
   if(state.peoplePanelMode==="collection")state.peoplePanelMode="search";
  }
  currentPage=page;
@@ -6252,7 +6298,9 @@ $("twinChatRail").addEventListener("click",event=>{
 });
 $("peopleNav").onclick=openPeopleCollections;
 $("backPeopleWorkspace").onclick=()=>{
- if(state.peoplePanelMode==="collection")closePeopleCollection();
+ if(state.peoplePanelMode==="collection"){
+  if(!activePeopleCollectionView?.back())closePeopleCollection();
+ }
  else returnToPeopleResults();
 };
 $("closePeopleWorkspace").onclick=()=>{
@@ -6275,6 +6323,7 @@ $("togglePeopleWorkspace").onclick=()=>{
 };
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&!$("peopleWorkspace").hidden&&!$("composerAttachments").matches(":popover-open")){
+  if(state.peoplePanelMode==="collection"&&activePeopleCollectionView?.back())return;
   $("closePeopleWorkspace").click();
  }
 });
