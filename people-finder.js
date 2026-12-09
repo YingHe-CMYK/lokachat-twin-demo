@@ -311,12 +311,17 @@
     body.append(list);
   }
 
-  function renderSearchCriteria(body, session, count, confirmed, actions, redraw, hasKnownMatches) {
+  function renderSearchCriteria(body, session, rows, confirmed, actions, redraw, knownRows) {
     const search = session.search;
     const criteria = window.peopleOutreach.criteriaFor(session);
     const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
     const options = window.peopleOutreach.allCandidates(session);
     const active = Number(Boolean(filters.company)) + Number(Boolean(filters.role)) + Number(Boolean(filters.exactCase));
+    const updateFilters = key => {
+      search.refineOpen = true;
+      window.peopleOutreach.remember(session);
+      redraw(key);
+    };
     const toolbar = el('div', '', 'people-search-toolbar');
     const refine = el('section', '', 'people-search-refine');
     refine.id = 'people-search-filters';
@@ -331,21 +336,20 @@
     toggle.setAttribute('aria-expanded', String(!refine.hidden));
     toggle.setAttribute('aria-controls', refine.id);
     const summary = el('div', '', 'people-search-summary');
-    summary.append(el('strong', count + (count === 1 ? ' person' : ' people')),
-      el('small', hasKnownMatches ? 'Public profiles and your contacts' : 'Curated public profiles', 'people-quiet'));
+    summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')),
+      el('small', rows.some(person => person.knownContact) ? 'Public profiles and your contacts' : 'Curated public profiles', 'people-quiet'));
     toolbar.append(summary, toggle);
     const fields = el('div', '', 'people-refine-fields');
     function criterion(label, key, initial, pairs) {
       const select = el('select');
       select.setAttribute('aria-label', label);
+      select.dataset.peopleFilter = key;
       select.append(new Option(initial, ''));
       for (const [value, text] of new Map(pairs)) select.append(new Option(text, value));
       select.value = filters[key];
       select.addEventListener('change', () => {
         filters[key] = select.value;
-        search.refineOpen = true;
-        window.peopleOutreach.remember(session);
-        redraw();
+        updateFilters(key);
       });
       return field(label, select);
     }
@@ -355,18 +359,18 @@
       investment: 'Investment',
       financing: 'Prime financing'
     };
-    fields.append(criterion('Company', 'company', 'Any company', options.map(person => [person.organization, person.organization])),
+    const organizations = [...options, ...knownRows].map(person => person.organization).filter(Boolean);
+    fields.append(criterion('Company', 'company', 'Any company', organizations.map(name => [name, name])),
       criterion('Role', 'role', 'Any role', options.map(person => [person.roleGroup, roles[person.roleGroup]])));
     if (options.some(person => person.hasAiAppCase)) {
       const exact = el('label', '', 'people-refine-exact');
       const check = el('input');
       check.type = 'checkbox';
+      check.dataset.peopleFilter = 'exactCase';
       check.checked = filters.exactCase;
       check.addEventListener('change', () => {
         filters.exactCase = check.checked;
-        search.refineOpen = true;
-        window.peopleOutreach.remember(session);
-        redraw();
+        updateFilters('exactCase');
       });
       exact.append(check, el('span', 'Documented AI app deal only'));
       fields.append(exact);
@@ -378,6 +382,10 @@
     }
     refine.append(fields, el('p', criteria.unverified, 'people-quiet people-filter-note'));
     renderConfirmedCriteria(refine, confirmed);
+    if (active) actions.prepend(action('Clear filters', () => {
+      Object.assign(filters, { company: '', role: '', exactCase: false });
+      updateFilters('company');
+    }));
     refine.append(actions);
     body.append(toolbar, refine);
   }
@@ -426,8 +434,13 @@
       const profile = row.knownContact ? knownChannel?.url : row.profile;
       if (profile) {
         const platform = knownChannel?.name || (row.platform === 'X' ? 'X' : 'LinkedIn');
-        const icon = { X: '𝕏', LinkedIn: 'in', WhatsApp: 'WA', Instagram: 'IG' }[platform];
-        const link = el('a', icon, 'people-profile-link');
+        const link = el('a', platform === 'X' ? '𝕏' : '', 'people-profile-link');
+        if (platform !== 'X') {
+          const icon = el('img');
+          icon.src = 'source-icons/channel-' + platform.toLowerCase() + '.svg';
+          icon.alt = '';
+          link.append(icon);
+        }
         link.href = profile;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
@@ -507,7 +520,12 @@
             && (!filters?.company || person.organization === filters.company));
           const rows = [...publicRows, ...knownVisible].sort((a, b) => (b.review?.score || 0) - (a.review?.score || 0));
           count = reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria).length + knownRows.length;
-          renderSearchCriteria(detailBody, flow.outreach, rows.length, flow.criteria, actions, () => draw(true), knownVisible.length > 0);
+          renderSearchCriteria(detailBody, flow.outreach, rows, flow.criteria, actions, key => {
+            const top = details.scrollTop;
+            draw();
+            details.scrollTop = top;
+            details.querySelector(`[data-people-filter="${key}"]`)?.focus({ preventScroll: true });
+          }, knownRows);
           renderListing(detailBody, rows, '', row => resultPerson(row, flow.purpose), contacts);
         } else if (knownRows.length) {
           count = knownRows.length;

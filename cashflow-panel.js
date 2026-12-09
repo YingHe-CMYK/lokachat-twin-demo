@@ -90,11 +90,13 @@
     body.append(fit);
     if (report.criteriaChecks?.length) {
       const section = element('section', '', 'cashflow-report-section');
-      const checks = element('ul', '', 'cashflow-checks');
+      const checks = element('ul', '', 'cashflow-checks cashflow-criteria-review');
       for (const check of report.criteriaChecks) {
-        const line = element('li');
-        const status = check.state === 'supported' ? 'Supported' : 'Unverified';
-        line.append(element('strong', status + ' · '), document.createTextNode(check.text));
+        const line = element('li', '', 'cashflow-criterion-check');
+        const supported = check.state === 'supported';
+        const status = element('span', supported ? 'Supported' : 'Unverified', 'cashflow-check-state');
+        status.setAttribute('data-state', check.state);
+        line.append(element('span', check.text), status);
         if (check.evidence) line.append(element('p', check.evidence, 'cashflow-caption'));
         checks.append(line);
       }

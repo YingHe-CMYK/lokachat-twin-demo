@@ -30,8 +30,8 @@
       role: 'Head of Origination',
       organization: 'PvX Partners',
       profile: 'https://www.linkedin.com/in/jeff-cohen-29930455',
-      avatarUrl: 'https://storage.googleapis.com/pvx-prd-strapi-uploads/uploads/PvXheadshots_Jeff.png-u5b7lq.png',
-      avatarSource: 'https://pvxpartners.com/team',
+      avatarUrl: 'https://esportsta.org/wp-content/uploads/2021/08/1516851660255.jpeg',
+      avatarSource: 'https://esportsta.org/esportsnext-2021-fall/speakers/',
       roleSource: 'https://pvxpartners.com/team',
       source: 'https://pvxpartners.com/faq',
       sourceLabel: 'PvX cohort financing',
@@ -51,7 +51,7 @@
       role: 'Managing Director',
       organization: 'General Catalyst',
       profile: 'https://www.linkedin.com/in/pranavsinghvi',
-      avatarUrl: 'https://cdn.prod.website-files.com/69df4e62ff62d7b5568fc591/69df4e62ff62d7b5568fcd7b_Pranav%20Singvhi1x1.jpg',
+      avatarUrl: 'https://cdn.prod.website-files.com/69df4e62ff62d7b5568fc591/69df4e62ff62d7b5568fcd7a_Pranav%2520Singvhi4x5-p-500.jpg',
       avatarSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
       publicEmail: 'psinghvi@generalcatalyst.com',
       roleSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
@@ -106,10 +106,24 @@
     return contact?.avatarSource ? contact.avatarUrl : '';
   }
 
+  function initialDraftFor(contact, goal) {
+    if (contact.id === 'coinbase') {
+      if (/\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)) {
+        return contact.draft.replace('an institutional financing partnership', 'institutional collateral management');
+      }
+      return /\b(?:financ\w*|lend\w*|borrow\w*)\b|融资|借贷/i.test(goal) ? contact.draft : '';
+    }
+    const financing = /\b(?:fund\w*|financ\w*|repay\w*)\b|融资|出资|回款/i.test(goal);
+    const acquisition = /\b(?:acquisition|acquir\w*|growth)\b|获客|拉新/i.test(goal);
+    const describesApp = /\bAI(?:-powered)?\s+(?:subscription\s+|consumer\s+|mobile\s+)?app(?:lication)?s?\b|(?:AI|人工智能)\s*(?:订阅)?应用/i.test(goal);
+    if (financing && acquisition && describesApp) return contact.draft;
+    if (!financing || !acquisition) return '';
+    const firstName = contact.name.split(' ')[0];
+    return `Hi ${firstName}, could I ask about ${contact.organization}’s approach to funding customer acquisition? I’d like to understand what makes a campaign eligible for financing.`;
+  }
+
   function conversationPerson(contact, goal) {
-    const draftSeed = contact.id === 'coinbase' && /\b(?:collateral|margin)\b|抵押|保证金/i.test(goal)
-      ? contact.draft.replace('an institutional financing partnership', 'institutional collateral management')
-      : contact.draft;
+    const draftSeed = initialDraftFor(contact, goal);
     const email = contact.publicEmail?.trim();
     const links = [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]];
     if (contact.avatarSource && contact.avatarSource !== contact.roleSource) links.push(['Photo source', contact.avatarSource]);
@@ -241,7 +255,7 @@
       ['owner', /\b(?:agree to|commit to|negotiate|confirm|accept)\b.{0,45}\b(?:valuation|terms|price|payment|investment|equity)\b|\b(?:sign|execute)\b.{0,35}\b(?:nda|agreement|contract|term sheet)\b|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|签署.{0,10}(?:协议|合同|条款)/i],
       ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:can|could|would)\s+(?:i|we)\s+speak\s+(?:directly\s+)?(?:with|to)\s+(?:you|the founder)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|\b(?:see you (?:on|at)|confirm(?:ing|ed)? (?:the |our )?(?:call|meeting)|that time works)\b|约个时间|约时间|约个会|聊一下|什么时候方便|本人聊/i],
       ['referral', /\b(?:i|we)\s+(?:can|could|will|would be happy to|(?:'|’)ll)\s+(?:put you in touch|introduce you|connect you|refer you)\b|\b(?:let me|happy to)\s+(?:connect|introduce|refer)\s+you\b|(?:我|可以|愿意).{0,7}(?:介绍|引荐|推荐|转给|帮你联系)/i],
-      ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
+      ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:please\s+)?(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
       ['closed', /\b(?:not interested|not a fit|won(?:'|’)t be moving forward|can(?:'|’)t help)\b|暂不考虑|没有兴趣|不感兴趣|不合适/i]
     ];
     const availability = /\b(?:i(?:['’]m| am)|we(?:['’]re| are)|are you|(?:would|could|will) you be)\s+(?:available|free|open)\s+for\s+(?:(?:a|an|the)\s+)?(?:(?:brief|short|quick|introductory|intro|video)\s+)?(?:call|meeting|chat|conversation)\b/i;

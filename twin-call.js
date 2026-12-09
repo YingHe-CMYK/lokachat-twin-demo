@@ -6,8 +6,8 @@
     waiting: 'Thinking…', ready: 'Your turn', muted: 'Microphone muted', ended: 'Call ended'
   };
   const recognitionNotes = {
-    'not-allowed': 'Microphone access is off. Allow it in your browser and start listening again.',
-    'service-not-allowed': 'Speech recognition is unavailable here. You can return to My Twin to type.',
+    'not-allowed': 'Allow microphone access in your browser to listen again.',
+    'service-not-allowed': 'Speech recognition is unavailable here.',
     'audio-capture': 'A microphone could not be found. Check your audio input and try again.',
     'network': 'The browser’s speech service is unavailable. Start listening again to retry.',
     'no-speech': 'No speech was detected. Start listening to try again.',
@@ -36,7 +36,7 @@
     const dialog = el('dialog', 'twin-call');
     dialog.id = 'twinCallDialog';
     dialog.setAttribute('aria-labelledby', 'twinCallTitle');
-    dialog.setAttribute('aria-describedby', 'twinCallStatus');
+    dialog.setAttribute('aria-describedby', 'twinCallStatus twinCallNote');
     const surface = el('section', 'twin-call-surface');
     const avatar = el('div', 'twin-call-avatar');
     avatar.setAttribute('aria-hidden', 'true');
@@ -55,18 +55,25 @@
     const memoryText = el('span', '', 'Save transcript to Memory');
     memoryText.append(el('small', '', 'Saved text can inform later chats in this tab.'));
     memory.append(consent, memoryText);
-    const caption = el('p', 'twin-call-caption');
+    const caption = el('div', 'twin-call-caption');
+    const captionSpeaker = el('span', 'twin-call-caption-speaker');
+    const captionText = el('span', 'twin-call-caption-text');
+    caption.append(captionSpeaker, captionText);
     const note = el('p', 'twin-call-note');
+    note.id = 'twinCallNote';
+    note.setAttribute('aria-live', 'polite');
     const actions = el('div', 'twin-call-actions');
     const buttons = {
       decline: control('decline', 'Decline'), answer: control('answer', 'Answer'),
       mute: control('mute', 'Mute microphone'), listen: control('listen', 'Start listening'),
       end: control('end', 'End call'), close: control('close', 'Close')
     };
+    const type = el('button', 'twin-call-type', 'Type instead');
+    type.type = 'button';
     actions.append(...Object.values(buttons));
-    surface.append(avatar, title, status, timer, caption, note, memory, actions);
+    surface.append(avatar, title, status, timer, caption, note, memory, type, actions);
     dialog.append(surface);
-    return { dialog, avatar, title, status, timer, memory, consent, caption, note, buttons };
+    return { dialog, avatar, title, status, timer, memory, consent, caption, captionSpeaker, captionText, note, type, buttons };
   }
 
   function duration(milliseconds) {
@@ -75,7 +82,7 @@
   }
 
   function create(options = {}) {
-    const { dialog, avatar, title, status, timer, memory, consent, caption, note, buttons } = layout();
+    const { dialog, avatar, title, status, timer, memory, consent, caption, captionSpeaker, captionText, note, type, buttons } = layout();
     const platform = options.platform || {};
     const browser = (key, fallback) => Object.hasOwn(platform, key) ? platform[key] : window[key] || window[fallback];
     const Audio = browser('AudioContext', 'webkitAudioContext');
@@ -99,16 +106,19 @@
 
     function draw(call) {
       const { state, activity, muted } = call;
+      const focused = document.activeElement;
       dialog.dataset.state = state;
       dialog.dataset.activity = activity;
       const statusText = call.status || signalNames[activity];
       if (status.textContent !== statusText) status.textContent = statusText;
-      caption.textContent = call.caption || '';
+      const speaker = call.captionSpeaker === 'user' ? 'You' : call.name;
+      if (captionSpeaker.textContent !== speaker) captionSpeaker.textContent = speaker;
+      if (captionText.textContent !== (call.caption || '')) captionText.textContent = call.caption || '';
       caption.hidden = !call.caption;
       const explanation = state === 'ringing'
         ? ['Your browser’s speech service may process your audio online. Twin saves only text if selected.', call.note].filter(Boolean).join(' ')
         : call.note;
-      note.textContent = explanation || '';
+      if (note.textContent !== (explanation || '')) note.textContent = explanation || '';
       note.hidden = !explanation;
       memory.hidden = state !== 'ringing';
       timer.hidden = !call.answeredAt;
@@ -120,12 +130,18 @@
       buttons.mute.setAttribute('aria-pressed', String(muted));
       label(buttons.mute, muted ? 'Unmute microphone' : 'Mute microphone');
       buttons.listen.hidden = buttons.end.hidden || (state === 'connected' && !call.spoken && !call.request && (!Recognition || call.microphoneUnavailable));
-      buttons.listen.disabled = muted && !call.spoken && !call.request && !call.capture;
+      buttons.listen.disabled = muted && !call.spoken && !call.request;
+      type.hidden = state !== 'connected' || !call.offerTyping || typeof options.onType !== 'function';
       const listenLabel = call.spoken
         ? (call.spoken.kind === 'greeting' ? 'Skip greeting' : 'Skip reply')
         : call.request ? (call.request.kind === 'greeting' ? 'Skip greeting' : 'Skip reply')
           : call.capture && !call.capture.stopping ? 'Skip listening' : 'Start listening';
       label(buttons.listen, listenLabel);
+      if (dialog.open && (focused === buttons.listen || focused === buttons.mute) && focused.hidden) {
+        const next = type.hidden ? buttons.end : type;
+        next.focus({ preventScroll: true });
+        next.scrollIntoView({ block: 'nearest' });
+      }
     }
 
     function transition(call, activity, explanation = '', statusText = '') {
@@ -213,6 +229,7 @@
     function appendTurn(call, speaker, text) {
       call.turns.push({ speaker, text, atMs: Math.max(0, Date.now() - call.answeredAt) });
       call.caption = text;
+      call.captionSpeaker = speaker;
     }
 
     function releaseCapture(call, capture) {
@@ -241,6 +258,13 @@
       transition(call, call.muted ? 'muted' : 'ready', message);
     }
 
+    function voiceUnavailable(call, message, statusText, canRetry = true) {
+      if (!active(call)) return;
+      call.offerTyping = true;
+      if (!canRetry) call.microphoneUnavailable = true;
+      transition(call, 'ready', message, statusText);
+    }
+
     function startListening(call, retainedNote = '') {
       if (!active(call) || call.muted || call.spoken || call.request) return;
       if (call.capture) {
@@ -248,14 +272,13 @@
         return;
       }
       if (!Recognition || call.microphoneUnavailable) {
-        call.microphoneUnavailable = true;
-        ready(call, [retainedNote, 'Speech recognition is unavailable here. Close the call to type in My Twin.'].filter(Boolean).join(' '));
+        voiceUnavailable(call, [retainedNote, 'Speech recognition is unavailable here.'].filter(Boolean).join(' '),
+          'Microphone unavailable', false);
         return;
       }
       let recognition;
       try { recognition = new Recognition(); } catch {
-        call.microphoneUnavailable = true;
-        startListening(call, retainedNote);
+        voiceUnavailable(call, 'Speech recognition is unavailable here.', 'Microphone unavailable', false);
         return;
       }
       recognition.lang = call.language;
@@ -263,8 +286,7 @@
       recognition.interimResults = false;
       if (typeof options.canListenOffline === 'boolean' && options.canListenOffline) {
         if (!('processLocally' in recognition)) {
-          call.microphoneUnavailable = true;
-          ready(call, 'This browser doesn’t support on-device speech recognition. Close the call to type in My Twin.');
+          voiceUnavailable(call, 'This browser doesn’t support on-device speech recognition.', 'Microphone unavailable', false);
           return;
         }
         recognition.processLocally = true;
@@ -289,23 +311,26 @@
       recognition.onerror = ({ error }) => {
         if (!active(call) || call.capture !== capture || capture.stopping) return;
         stopListening(call);
-        ready(call, recognitionNotes[error] || 'Listening stopped. Try starting it again.');
+        const canRetry = !['service-not-allowed', 'language-not-supported'].includes(error);
+        voiceUnavailable(call, recognitionNotes[error] || 'Start listening to try another turn.',
+          error === 'not-allowed' ? 'Microphone access is off' : canRetry ? 'Listening paused' : 'Microphone unavailable', canRetry);
       };
       recognition.onend = () => {
         if (capture.finished) return;
         const stopped = capture.stopping;
         releaseCapture(call, capture);
-        if (!stopped && active(call)) ready(call, recognitionNotes['no-speech']);
+        if (!stopped && active(call)) voiceUnavailable(call, recognitionNotes['no-speech'], 'Listening paused');
       };
+      call.offerTyping = false;
       transition(call, 'requesting', retainedNote);
       capture.startTimer = setTimeout(() => {
         if (!active(call) || call.capture !== capture || capture.stopping) return;
         stopListening(call);
-        ready(call, 'The microphone didn’t start. Check browser permissions and try again.');
+        voiceUnavailable(call, 'Check browser permissions, then try starting the microphone again.', 'Microphone didn’t start');
       }, 15000);
       try { recognition.start(); } catch {
         releaseCapture(call, capture);
-        ready(call, 'Listening couldn’t start. Use Start listening to retry.');
+        voiceUnavailable(call, 'Start listening to try again.', 'Microphone didn’t start');
       }
     }
 
@@ -414,14 +439,15 @@
       stopRequest(call);
       stopSpeech(call);
       stopListening(call);
+      const heard = Boolean(call.answeredAt && call.turns.some(turn => turn.speaker === 'user'));
       const result = {
         name: call.name, reason, connected: Boolean(call.answeredAt), durationMs: call.elapsedMs,
         turns: call.turns.map(turn => ({ ...turn })),
-        saveToMemory: Boolean(call.answeredAt && call.saveToMemory && call.turns.some(turn => turn.speaker === 'user'))
+        saveToMemory: heard && call.saveToMemory
       };
       call.caption = '';
       const statusText = reason === 'missed' ? 'Call not answered' : reason === 'declined' ? 'Call declined' : 'Call ended';
-      transition(call, 'ended', result.saveToMemory ? 'Saving the transcript…' : '', statusText);
+      transition(call, 'ended', result.saveToMemory ? 'Saving the transcript…' : heard ? 'Transcript not saved.' : '', statusText);
       if (reason === 'missed') buttons.close.focus({ preventScroll: true });
       let completion;
       try { completion = options.onFinish?.(result); } catch (error) { completion = Promise.reject(error); }
@@ -458,7 +484,7 @@
       const call = {
         name: environmentValue(options.name, 'My Twin'),
         language: environmentValue(options.language, window.navigator.language || 'en-US'),
-        state: 'ringing', activity: 'incoming', turns: []
+        state: 'ringing', activity: 'incoming', turns: [], offerTyping: false
       };
       call.result = new Promise(resolve => { call.resolve = resolve; });
       current = call;
@@ -483,6 +509,11 @@
       buttons.close.focus({ preventScroll: true });
     };
     buttons.close.onclick = () => close();
+    type.onclick = () => {
+      if (!active(current) || type.hidden) return;
+      close('typed');
+      options.onType?.();
+    };
     buttons.mute.onclick = () => {
       const call = current;
       if (!active(call) || call.state !== 'connected') return;

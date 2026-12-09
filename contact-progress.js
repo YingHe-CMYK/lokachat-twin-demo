@@ -69,7 +69,9 @@
       const portrait = element('img');
       portrait.alt = '';
       portrait.loading = 'lazy';
+      portrait.decoding = 'async';
       portrait.referrerPolicy = 'no-referrer';
+      portrait.addEventListener('load', () => { portrait.dataset.loaded = 'true'; }, { once: true });
       portrait.addEventListener('error', () => portrait.remove(), { once: true });
       portrait.src = entry.avatarUrl;
       avatar.append(portrait);
@@ -97,7 +99,7 @@
     card.setAttribute('aria-describedby', label.id);
     const meeting = !demo && progress.stage === 'meeting' ? timeLabel(progress.meeting?.at, meetingFormat) : null;
     if (meeting) label.append(document.createTextNode(' · '), meeting);
-    const chevron = element('span', '›', 'twin-progress-chevron');
+    const chevron = element('span', '', 'twin-progress-chevron');
     chevron.setAttribute('aria-hidden', 'true');
     footer.append(label, chevron);
     card.append(footer);

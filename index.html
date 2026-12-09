@@ -715,7 +715,7 @@ body:has(.landing:not([hidden]))::before{
 .memory-more{position:relative}
 .memory-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-weight:600}
 .memory-more summary::after{content:"▾";color:var(--sub)}
-.memory-more-menu{position:absolute;z-index:400;top:calc(100% + 5px);right:0;display:grid;gap:4px;min-width:172px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #00000077}
+.memory-more-menu{position:absolute;z-index:400;top:calc(100% + 5px);right:0;display:grid;gap:4px;min-width:172px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #24342e22}
 #sea .memory-more-menu button{text-align:left}
 @media(max-width:600px){.memory-more-menu{position:static;box-shadow:none;margin-top:5px}}
 
@@ -1102,8 +1102,9 @@ body:has(.landing:not([hidden]))::before{
 button.authorization-source{width:100%;min-height:74px;text-align:left;align-items:center;gap:11px;padding:12px;background:var(--surface);color:var(--ink)}
 button.authorization-source:hover{border-color:#949494;background:var(--soft)}
 .authorization-label{display:grid;flex:1;min-width:0;gap:2px}
-.authorization-label span{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
-.authorization-status{flex:none;font-size:12px;color:var(--accent);font-weight:650}
+.authorization-label strong{font-weight:580}
+.authorization-label span{font-size:13px;color:var(--sub);font-weight:400;overflow-wrap:anywhere}
+.authorization-status{flex:none;font-size:12px;color:var(--sub);font-weight:500}
 #connectionDialog{width:min(100% - 28px,460px);max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 16px 48px #33333326}
 #connectionDialog::backdrop{background:#31313158}
 #connectionDetail{position:relative;padding:24px}
@@ -1111,7 +1112,7 @@ button.authorization-source:hover{border-color:#949494;background:var(--soft)}
 #connectionDetail h2{margin:7px 42px 14px 0;font-size:26px;line-height:1.15;letter-spacing:-.025em}
 .connection-close{position:absolute;right:12px;top:12px;width:44px;min-height:44px;border-radius:50%;background:var(--soft);font-size:20px}
 .connection-range{margin:0;border-block:1px solid var(--line);padding:12px 0}
-.connection-range dt{font-size:13px;font-weight:650}
+.connection-range dt{font-size:13px;font-weight:550}
 .connection-range dd{margin:2px 0 10px;font-size:14px;color:var(--sub)}
 .connection-range dd:last-child{margin-bottom:0}
 .connection-status:empty{display:none}
@@ -1310,7 +1311,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 .task-sources .authorization-group h2{margin:5px 0;font-size:13px}
 .task-sources button.authorization-source{min-height:56px;padding:7px 9px;gap:8px;border-radius:9px;font-size:13px}
 .task-sources .authorization-source img{width:23px;height:23px}
-.task-sources .authorization-label span{font-size:11px}
+.task-sources .authorization-label span{font-size:.75rem}
 .task-more-sources>summary{min-height:34px;align-content:center;cursor:pointer;font-size:13px}
 .task-source-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:2px 0 10px}
 .task-source-actions button{align-items:center;min-height:36px;padding:3px 10px;border-radius:8px;background:#fff;color:var(--ink);font-size:12px;border-color:var(--line)}
@@ -1405,9 +1406,9 @@ body:has(.landing:not([hidden]))::before{background:none}
 .memory-relationship-map .diagram-current,.memory-relationship-map button{
  display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px;text-align:left;overflow-wrap:anywhere;
 }
-.memory-relationship-map .diagram-current{font-weight:650;border:1px solid #dedede;border-radius:9px}
+.memory-relationship-map .diagram-current{font-weight:550;border:1px solid var(--line);border-radius:9px}
 #sea .memory-relationship-map button{min-height:34px;font-size:12px;background:#fff}
-.memory-relationship-map button small{margin:0;font-size:10px;font-weight:400;line-height:1.3}
+.memory-relationship-map button small{margin:0;font-size:12px;font-weight:400;line-height:1.3}
 .constellation-workspace .memory-map-options{margin:8px 0 0;border-bottom:1px solid var(--line)}
 .constellation-workspace .memory-map-options>summary{padding:8px 0;min-height:35px;color:var(--ink)}
 .constellation-workspace .memory-map-options .memory-map-search{margin-top:4px}
@@ -1417,12 +1418,12 @@ body:has(.landing:not([hidden]))::before{background:none}
  box-shadow:none;border:1px solid var(--line);border-radius:16px;background:var(--surface);
  white-space:normal;
 }
-.constellation-detail h2{overflow-wrap:anywhere}
+.constellation-detail h2{min-width:0;overflow-wrap:anywhere;font-weight:600}
 .constellation-detail>p{font-size:14px;line-height:1.55}
 .constellation-detail .close-memory-detail{float:inline-end;width:34px;min-height:34px;padding:0;margin:0 0 4px 6px;font-size:20px;line-height:1;background:transparent}
 .constellation-detail small{display:block;margin-bottom:5px}
 .constellation-detail details.source-original{display:block;margin:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.constellation-detail details.source-original>summary{padding:9px 0;cursor:pointer;font-size:13px;font-weight:650}
+.constellation-detail details.source-original>summary{padding:9px 0;cursor:pointer;font-size:13px;font-weight:550}
 #sea .constellation-detail details.source-original pre{
  margin:0 0 11px;max-height:none;overflow:visible;font:inherit;font-size:13px;line-height:1.55;
 }
@@ -1436,23 +1437,36 @@ body:has(.landing:not([hidden]))::before{background:none}
  .constellation-workspace.has-selection .map-point-caption{max-width:122px}
 }
 @media(max-width:600px){
- #sea:has(.constellation-workspace) #seaTabs{gap:4px;margin-bottom:10px;padding-bottom:8px}
+ #sea:has(.constellation-workspace) #seaTabs{position:relative;gap:4px;margin-bottom:10px;padding-bottom:8px}
  #sea:has(.constellation-workspace) :is(#seaTabs>button,.memory-more>summary,.memory-modes>button,.memory-advanced>summary){
   min-height:34px;padding:5px 7px;font-size:12px;white-space:nowrap;
  }
- #sea:has(.constellation-workspace) .memory-more-menu{position:absolute;right:0}
+ #sea #seaTabs .memory-more{position:static}
+ #sea #seaTabs .memory-more-menu{
+  position:absolute;inset:calc(100% + 4px) 0 auto auto;width:min(195px,100%);min-width:0;margin:0;
+  box-shadow:0 8px 24px #24342e22;
+ }
  #sea:has(.constellation-workspace) .memory-modes{gap:5px}
  #sea:has(.constellation-workspace) .memory-toolbar .memory-summary{display:none}
 }
 @media(max-width:480px){
  #sea .constellation-workspace.has-selection{grid-template-columns:minmax(0,1fr) minmax(0,48%)}
- #sea .constellation-workspace .map-camera{justify-content:center}
- #sea .constellation-workspace .map-camera button{min-width:24px;min-height:30px;padding:2px 4px}
+ #sea .constellation-workspace .map-camera{justify-content:center;gap:2px}
+ #sea .constellation-workspace .map-camera button{min-width:27px;min-height:34px;padding:2px 4px}
+ #sea .constellation-workspace.has-selection .map-camera{left:6px;right:6px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:none;padding:3px}
+ #sea .constellation-workspace.has-selection .map-camera button{min-width:0;padding-inline:1px}
  .constellation-workspace.has-selection .constellation-hint{display:none}
  .constellation-workspace.has-selection .memory-map-composer{right:10px;bottom:101px}
  .constellation-workspace.has-selection .map-point-caption{max-width:89px}
  .constellation-workspace:not(.has-selection) .show-memory-labels .memory-hit:not(:is(:hover,:focus-visible)) .map-point-caption{display:none}
  .constellation-detail>p{font-size:13px}
+ .constellation-detail .memory-detail-title{clear:both}
+}
+@media(max-width:360px){
+ #sea .constellation-workspace .map-detail.is-open{padding-inline:10px}
+ .constellation-detail .memory-detail-title{gap:5px}
+ .constellation-detail .memory-detail-title>.memory-glyph{width:18px;height:18px;flex-basis:18px}
+ #sea .constellation-detail .memory-detail-title h2{font-size:.875rem}
 }
 .memory-showcase{
  min-width:0;border:1px solid #e5e5e5;border-radius:19px;background:#fff;
@@ -1575,7 +1589,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 .people-page-header[data-conversation]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:959px){.people-page-header{margin-bottom:18px}}
 </style>
-<header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Open demo</button><button id="mobilePages" type="button" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
+<header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Open demo</button><button id="mobilePages" type="button" aria-expanded="false" aria-controls="productPage" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
  <section class="landing-hero">
   <div class="landing-copy">
@@ -1669,16 +1683,19 @@ body:has(.landing:not([hidden]))::before{background:none}
 <span class="rail-label">LokaChat</span>
 <button id="chatNav" type="button" aria-current="page"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg><span id="railName" class="rail-contact">My Twin</span></button>
 <button id="memoryNav" type="button" aria-controls="sea"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 11h.1m4 4h.1m3-6h.1"/></svg>Memory</button>
-<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav>
-<nav id="twinWorkspaceNav" aria-label="My Twin views" hidden>
- <div class="twin-workspace-tabs">
-  <button type="button" data-twin-tab="chat" aria-controls="stream">Chat</button>
-  <button type="button" data-twin-tab="progress" id="outreachNav" aria-controls="productPage">Progress<span id="outreachBadge" aria-hidden="true" hidden></span></button>
-  <button type="button" data-twin-tab="contacts" aria-controls="productPage">Contacts</button>
-  <button type="button" data-twin-tab="twins" aria-controls="productPage">Twins</button>
+<div id="twinChatRail" hidden>
+ <div class="twin-rail-group" role="group" aria-labelledby="twinToolsLabel">
+  <p id="twinToolsLabel">Twin tools</p>
+  <button id="peopleNav" type="button" aria-controls="stream"><img src="source-icons/contacts.svg" alt="">Find people</button>
+  <button id="outreachNav" type="button" data-twin-section="progress" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14l4-5 4 3 4-6"/><circle cx="18" cy="6" r="1.5"/></svg>Progress<span id="outreachBadge" aria-hidden="true" hidden></span></button>
  </div>
- <button id="peopleNav" type="button" aria-controls="stream" aria-label="Find people" title="Find people"><img src="source-icons/contacts.svg" alt=""><span>Find people</span></button>
-</nav>
+ <div class="twin-rail-group" role="group" aria-labelledby="twinDirectoryLabel">
+  <p id="twinDirectoryLabel">People directory</p>
+  <button type="button" data-twin-section="contacts" aria-controls="productPage"><img src="source-icons/channel-contacts.svg" alt="">Contacts<span id="railContactCount" aria-hidden="true" hidden></span></button>
+  <button type="button" data-twin-section="twins" aria-controls="productPage"><img src="source-icons/channel-twins.svg" alt="">Twins</button>
+ </div>
+</div>
+<button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav>
 <aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-haspopup="dialog" title="Call your Twin in this browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3.7h-3a1.7 1.7 0 0 0-1.7 1.9c.9 8 6.9 14 14.9 14.9a1.7 1.7 0 0 0 1.9-1.7v-3l-5-2-1.5 2a11.3 11.3 0 0 1-5.6-5.6l2-1.5z"/></svg><span>Call Twin</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
@@ -1892,7 +1909,7 @@ function renderAuthorizationSources(groups,task=null){
    if(previous)return;
    const available=kind==="drive"&&driveConfigured||kind==="local"&&typeof window.showDirectoryPicker==="function";
    const status=available?"Connect":kind==="native"?"Desktop only":kind==="local"?"Browser limited":"Unavailable";
-   addRow(grid,icon,name,available?scope:kind==="local"?"Paste a note in chat if this browser can’t open folders.":kind==="native"?"Requires a desktop connection.":"Account connection is unavailable in this demo.",status,()=>openConnectionDetails(source));
+   addRow(grid,icon,name,kind==="local"&&!available?"You can paste a note in chat.":scope,status,()=>openConnectionDetails(source));
  }
  if(task){
   const primary=sectionGrid("");
@@ -2465,20 +2482,25 @@ const publicTwinProfiles=[
  }
 ];
 function syncTwinWorkspaceNav(){
- const nav=$("twinWorkspaceNav");
+ const nav=$("twinChatRail");
+ const enabled=Boolean(state.peopleWorkbench&&state.view==="owner");
+ nav.hidden=!enabled;
  const insideTwin=isPeoplePage(currentPage)||(currentPage==="chat"&&!work.classList.contains("memory-open"));
- const shown=Boolean(state.peopleWorkbench&&state.view==="owner"&&insideTwin);
- nav.hidden=!shown;
- work.classList.toggle("twin-area",shown);
- for(const tab of nav.querySelectorAll("[data-twin-tab]")){
-  if(tab.dataset.twinTab===currentPage&&shown)tab.setAttribute("aria-current","page");
-  else tab.removeAttribute("aria-current");
+ work.classList.toggle("twin-area",enabled&&insideTwin);
+ for(const link of nav.querySelectorAll("[data-twin-section]")){
+  if(link.dataset.twinSection===currentPage)link.setAttribute("aria-current","page");
+  else link.removeAttribute("aria-current");
+ }
+ if(enabled){
+  const count=window.peopleWorkbench.contactChannelCounts(state.peopleWorkbench).all||0;
+  $("railContactCount").textContent=count;
+  $("railContactCount").hidden=!count;
  }
 }
 function openPeopleDirectory(page){
  if(!state.peopleWorkbench||!isPeoplePage(page))return;
  const view=state.peopleWorkbench.view;
- Object.assign(view,{query:"",editor:false,fromResults:null});
+ Object.assign(view,{editor:false,fromResults:null});
  state.peoplePageContact=null;
  if(page==="progress")$("outreachNotice").hidden=true;
  setPage(page);
@@ -2540,11 +2562,12 @@ function syncPeopleWorkspace(){
  cashflowTrigger?.setAttribute("aria-expanded",String(shown&&cashflow));
  const resultsTrigger=$("stream").querySelector(".people-view-results");
  resultsTrigger?.setAttribute("aria-expanded",String(shown&&mode==="search"));
+ work.classList.toggle("showing-search-results",shown&&mode==="search");
 }
 function syncChatNavigation(){
  const inChat=currentPage==="chat";
  const inMemory=work.classList.contains("memory-open");
- for(const [id,active] of [["chatNav",(inChat&&!inMemory)||isPeoplePage(currentPage)],["memoryNav",inChat&&inMemory]]){
+ for(const [id,active] of [["chatNav",inChat&&!inMemory],["memoryNav",inChat&&inMemory]]){
   if(active)$(id).setAttribute("aria-current","page");
   else $(id).removeAttribute("aria-current");
  }
@@ -2969,7 +2992,7 @@ function renderPeoplePage(root){
  root.classList.add("people-finder","people-page");
  root.dataset.peopleView=thread?"conversation":currentPage;
  const head=node("div","","people-page-header");
- const heading=node("h1",thread?"Conversation":label);
+ const heading=node("h1",thread?"Conversation with "+thread.name:label);
  if(thread)head.dataset.conversation="";
  heading.id="peoplePageHeading";
  heading.tabIndex=-1;
@@ -3593,12 +3616,7 @@ function renderOverview(){
   tab.setAttribute("aria-pressed",String(overviewTab===key));tabs.append(tab);
  }
  panel.append(heading,tabs);
- panel.append(button("Manage sources",openChatSources));
- if(state.sourcesDeferred&&state.profileDone&&state.view==="owner"){
-  const resume=node("div","","overview-entry resume-sources");
-  resume.append(node("strong","Sources"),node("p","Pick up where we left off. Choose something you want me to read."),button("Choose a source",openChatSources));
-  panel.append(resume);
- }
+ if(state.view==="owner")panel.append(button(state.sourcesDeferred&&state.profileDone?"Choose a source":"Manage sources",openChatSources));
  if(overviewTab==="activity"){
   const followUp=state.messages[state.sourceQuestion?.followUpIndex];
   if(followUp){
@@ -3627,9 +3645,11 @@ function renderOverview(){
   for(const [label,value] of [["Name",state.name],["Twin ID",state.number],...known.map(([key,value])=>[profileFields.find(field=>field.key===key)?.label||key,value]),...Object.entries(recognizable).filter(([,value])=>value).map(([key,value])=>[basicGroups.flatMap(([,fields])=>fields).find(([field])=>field===key)?.[1]||key,value])]){
    if(value)list.append(node("dt",label),node("dd",value));
   }
-  panel.append(list,button(state.name?"Change my name":"Use my name",()=>{
+  const actions=node("div","","tools");
+  actions.append(button(state.name?"Change my name":"Use my name",()=>{
    showTwinSphere(false);startTwinNaming();
   }),button("Open Memory",()=>{showTwinSphere(false);openSpaceView("memory");}));
+  panel.append(list,actions);
  }
 }
 function showTwinSphere(open){
@@ -4322,6 +4342,7 @@ function setPage(page){
  if(!isPeoplePage(page)&&!["chat","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
  currentPage=page;
  const open=page!=="chat";
+ $("mobilePages").setAttribute("aria-expanded",String(page==="menu"));
  if(open)liveTwinCall?.close("navigation");
  if(open&&composerTask?.kind==="outreach")finishComposerTask(true);
  if(open){stopTwinVoice();showTwinSphere(false);showDesktopMemory(false);$("sea").classList.remove("expanded");}
@@ -4434,9 +4455,9 @@ function renderSettings(root){
   const scope=addCard(content,"Read access");
   scope.append(node("p","Your Twin reads only what you select or paste. It has no ongoing access to your device or accounts."));
   const visitors=addCard(content,"Visitor preview");
-  visitors.append(node("p","Choose which replies to show in the visitor preview. It runs in this browser and does not create a public link. You can remove a reply from the preview at any time.","muted"),
-   button("Preview visitor chat",()=>openVisitorPreview()),
-   button("Back to my chat",()=>$("chatNav").click()));
+  const actions=node("div","","tools");
+  actions.append(button("Preview visitor chat",()=>openVisitorPreview()),button("Back to my chat",()=>$("chatNav").click()));
+  visitors.append(node("p","Choose which replies to show in the visitor preview. It runs in this browser and does not create a public link. You can remove a reply from the preview at any time.","muted"),actions);
   const latestAnswers=new Map(state.memory.filter(entry=>entry.answerTo).map(entry=>[entry.answerTo,entry]));
   const statements=state.memory.filter(entry=>!entry.superseded&&entry.relatedSource&&["Confirmed by you","Your correction"].includes(entry.name));
   for(const entry of [...statements,...latestAnswers.values()].filter(isActiveMemory)){
@@ -4564,11 +4585,18 @@ function renderIdentityPage(){
  if(currentPage==="menu"){
   root.append(node("h1","Workspace"));
   const navigation=node("div","","space-menu");
-  navigation.append(
-   button("My Twin",()=>$("chatNav").click()),
-   button("Memory",()=>openSpaceView("memory")),
-   button("Settings",()=>setPage("settings"))
-  );
+  const previous=mobileMenuReturn.memory?"memory":mobileMenuReturn.page;
+  const links=[
+   ["chat","My Twin",()=>$("chatNav").click()],
+   ...Object.entries(peoplePages).map(([page,{label}])=>[page,label,()=>openPeopleDirectory(page)]),
+   ["memory","Memory",()=>openSpaceView("memory")],
+   ["settings","Settings",()=>openSettings(settingsView)]
+  ];
+  for(const [page,label,activate] of links){
+   const link=button(label,activate);
+   if(page===previous)link.setAttribute("aria-current","page");
+   navigation.append(link);
+  }
   root.append(navigation);
   return;
  }
@@ -4750,8 +4778,26 @@ function renderIdentityPage(){
   }
  }
 }
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
-$("mobilePages").onclick=()=>setPage(currentPage==="menu"?"chat":"menu");
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>b.dataset.page==="settings"?openSettings(settingsView):setPage(b.dataset.page));
+let mobileMenuReturn={page:"chat",memory:false,overview:false};
+$("mobilePages").onclick=()=>{
+ if(currentPage==="menu"){
+  setPage(mobileMenuReturn.page);
+  if(mobileMenuReturn.memory){showDesktopMemory(true);renderSea();}
+  else if(mobileMenuReturn.overview)showTwinSphere(true);
+  return;
+ }
+ mobileMenuReturn={page:currentPage,memory:work.classList.contains("memory-open"),overview:work.classList.contains("overview-open")};
+ setPage("menu");
+ const heading=$("productPage").querySelector("h1");
+ if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+};
+$("productPage").addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&currentPage==="menu"){
+  $("mobilePages").click();
+  $("mobilePages").focus({preventScroll:true});
+ }
+});
 const seaViews=[["preview","Preview"],["memory","Explore"],["results","Sources & results"],["confirm","To confirm"],["history","History"],["access","Permissions"],["today","Session activity"],["record","Tested replies"]];
 let seaView="memory",seaSource=0;
 let disposeMemoryScene=null;
@@ -6050,6 +6096,12 @@ function renderSea(){
  const menu=node("div","","memory-more-menu");
  const activeExtra=seaViews.find(([key])=>key===seaView&&!primary.has(key));
  more.append(node("summary",activeExtra?"More · "+activeExtra[1]:"More"),menu);
+ more.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||!more.open)return;
+  event.stopPropagation();
+  more.open=false;
+  more.querySelector("summary").focus({preventScroll:true});
+ });
  const pendingCount=pendingImpressions().length;
  function tabFor(key,label){
   const tab=button(label,()=>{
@@ -6115,6 +6167,10 @@ function renderSea(){
  }else if(seaView==="today")renderLearningSummary(body,entries);
  else if(seaView==="record")renderDecisionLedger(body);
 }
+document.addEventListener("pointerdown",event=>{
+ const more=$("seaTabs").querySelector(".memory-more[open]");
+ if(more&&!more.contains(event.target))more.open=false;
+});
 function showDesktopMemory(open){
  if(open)showTwinSphere(false);
  state.inspectorClosed=!open;
@@ -6137,13 +6193,11 @@ $("chatNav").onclick=()=>{
  showDesktopMemory(false);
  setPage("chat");$("message").focus({preventScroll:true});
 };
-$("peopleNav").onclick=()=>openPeopleFinder();
-$("twinWorkspaceNav").addEventListener("click",event=>{
- const tab=event.target.closest("[data-twin-tab]");
- if(!tab)return;
- if(tab.dataset.twinTab==="chat")$("chatNav").click();
- else openPeopleDirectory(tab.dataset.twinTab);
+$("twinChatRail").addEventListener("click",event=>{
+ const shortcut=event.target.closest("[data-twin-section]");
+ if(shortcut)openPeopleDirectory(shortcut.dataset.twinSection);
 });
+$("peopleNav").onclick=()=>openPeopleFinder();
 $("backPeopleWorkspace").onclick=returnToPeopleResults;
 $("closePeopleWorkspace").onclick=()=>{
  const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
@@ -6730,6 +6784,7 @@ const liveTwinCall=window.TwinCall?.create({
  greet:({name,language})=>language?.startsWith("zh")?"你好，我是 "+name+"。今天想聊点什么？":"Hi, it’s "+name+". What’s on your mind?",
  reply:replyInTwinCall,
  onFinish:finishTwinCall,
+ onType:() => $("message").focus({preventScroll:true}),
  presence:status=>presence(({listening:"typing",waiting:"reading",speaking:"reply",incoming:"typing",connecting:"reading"})[status]||"idle")
 });
 voiceButton.onclick=()=>{

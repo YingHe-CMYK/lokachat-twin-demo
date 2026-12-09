@@ -9,6 +9,7 @@
   const messageTime = new Intl.DateTimeFormat('en-US', {
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
   });
+  const messageClock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
   const messageDay = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   function el(tag, text, className) {
@@ -34,6 +35,7 @@
   ];
   const contactPlatforms = ['LinkedIn', 'X', 'WhatsApp', 'Instagram', 'Email'];
   const outreachPlatforms = ['LinkedIn', 'Email', 'WhatsApp', 'X', 'Instagram'];
+  const channelIcons = { LinkedIn: 'linkedin', WhatsApp: 'whatsapp', Instagram: 'instagram', Email: 'email' };
   const nextSteps = {
     meeting: ['Confirm the meeting', 'Check the exact date, time and time zone before setting a reminder.', 'Confirm time'],
     materials: ['Reply awaiting confirmation', 'Twin drafted a reply to the request for materials.'],
@@ -490,7 +492,7 @@
   function messageTimestamp(record, className) {
     if (!dated(record)) return null;
     const at = recordTime(record);
-    const time = el('time', messageTime.format(at), className);
+    const time = el('time', messageClock.format(at), className);
     time.dateTime = new Date(at).toISOString();
     time.title = dateLabel(at);
     return time;
@@ -505,8 +507,10 @@
     image.alt = '';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    image.onload = () => { if (image.naturalWidth) avatar.replaceChildren(image); };
+    image.addEventListener('load', () => { image.dataset.loaded = 'true'; }, { once: true });
+    image.addEventListener('error', () => image.remove(), { once: true });
     image.src = photo;
+    avatar.append(image);
     return avatar;
   }
 
@@ -773,6 +777,21 @@
     return link;
   }
 
+  function contactRouteLink(url, label, channel) {
+    const link = channelLink({ url, label }, 'workbench-contact-route');
+    link.dataset.channel = channel;
+    const iconName = channelIcons[channel];
+    if (iconName) {
+      const icon = el('img');
+      icon.src = 'source-icons/channel-' + iconName + '.svg';
+      icon.alt = '';
+      icon.width = 14;
+      icon.height = 14;
+      link.prepend(icon);
+    }
+    return link;
+  }
+
   function channelsFor(thread) {
     const channels = [];
     for (const name of outreachPlatforms) {
@@ -908,9 +927,17 @@
     const first = thread.name.split(' ')[0];
     if (reply) {
       if (reply.kind === 'owner' || reply.kind === 'closed') return '';
+      const topics = reply.kind === 'materials' ? [
+        [/\btarget audience\b/i, 'the target audience'],
+        [/\b(?:acquisition|pilot|campaign) budget\b/i, 'the budget'],
+        [/\b(?:pilot|launch|campaign) timeline\b/i, 'the timeline']
+      ].filter(([pattern]) => pattern.test(reply.text)).map(([, label]) => label) : [];
+      const materials = topics.length
+        ? 'I’ll check what I can share about ' + new Intl.ListFormat('en').format(topics) + ', then follow up with an overview.'
+        : 'Happy to share an overview. Is there anything you’d like it to cover?';
       const response = {
         meeting: 'Could you confirm the date, time and time zone for our call?',
-        materials: 'Happy to share an overview. Is there anything you’d like it to cover?',
+        materials,
         referral: 'Thanks for offering to introduce us. Would you be comfortable making the introduction by email?'
       }[reply.kind] || (automatic ? 'Thanks for getting back to me.' : '');
       return response && !automatic ? 'Hi ' + first + ', ' + response : response;
@@ -1005,7 +1032,10 @@
     const text = draft.text || '';
     let handoffUrl = '';
     if (destination && text.trim()) {
-      const params = delivery === 'email' ? { subject: original || thread.records.length ? 'Following up' : 'Quick introduction', body: text.trim() } : { text: text.trim() };
+      const receivedSubject = typeof original?.subject === 'string' ? original.subject.replace(/\s+/g, ' ').trim() : '';
+      const subject = receivedSubject ? (/^re:/i.test(receivedSubject) ? receivedSubject : 'Re: ' + receivedSubject)
+        : (original || thread.records.length ? 'Following up' : 'Quick introduction');
+      const params = delivery === 'email' ? { subject, body: text.trim() } : { text: text.trim() };
       const query = new URLSearchParams(params).toString().replace(/\+/g, '%20');
       handoffUrl = route.url + '?' + query;
     }
@@ -1158,7 +1188,7 @@
     if (reply) {
       const source = el('div', '', 'workbench-reply-source');
       const heading = el('div', '', 'workbench-reply-source-heading');
-      const who = ['Replying to ' + thread.name, messageChannel(reply), dated(reply) ? messageTime.format(recordTime(reply)) : ''].filter(Boolean).join(' · ');
+      const who = [messageChannel(reply) + ' message', dated(reply) ? messageTime.format(recordTime(reply)) : ''].filter(Boolean).join(' · ');
       const original = button('View original', () => viewOriginal(reply.id));
       original.classList.add('workbench-reply-source-open');
       heading.append(el('span', who), original);
@@ -1174,12 +1204,18 @@
     section.append(input);
     const actions = el('div', '', 'people-actions workbench-message-actions');
     const save = button(review ? 'Not now' : 'Save draft', () => {
-      if (review) deferOutreachDraft(bench, thread.key, draft.replyToId);
+      if (review) {
+        if (!deferOutreachDraft(bench, thread.key, draft.replyToId)) return;
+        bench.view.focusRecord = { key: thread.key, id: draft.replyToId, action: 'review' };
+      }
       bench.view.editor = false;
       bench.save();
-      select(thread.key);
+      if (review) select(thread.key);
+      else saveFeedback.textContent = 'Draft saved in this tab';
     }, !review && !handoffAvailable && !thread.sample);
     const notice = el('small', '', 'people-quiet workbench-draft-notice');
+    const saveFeedback = el('span', '', 'workbench-save-feedback');
+    saveFeedback.setAttribute('role', 'status');
     const open = handoffAvailable ? el('a', email ? 'Open email draft' : 'Open WhatsApp', 'people-button primary') : null;
     const sent = handoffAvailable ? button(email ? 'Mark email sent' : 'Mark WhatsApp sent', recordOutgoing) : null;
     const preview = delivery === 'sample' ? button(reply ? 'Send sample reply' : 'Send sample message', recordOutgoing, true) : null;
@@ -1190,6 +1226,7 @@
       draft.approved = false;
       resetHandoff(draft);
       bench.save();
+      saveFeedback.textContent = '';
     }
 
     function recordOutgoing() {
@@ -1237,7 +1274,7 @@
         select(thread.key);
       }));
     }
-    actions.append(save);
+    actions.append(saveFeedback, save);
     if (open) {
       if (!email) { open.target = '_blank'; open.rel = 'noopener noreferrer'; }
       open.onclick = event => {
@@ -1283,22 +1320,38 @@
     note.maxLength = 4000;
     note.setAttribute('aria-label', 'Message text');
     note.placeholder = 'Paste the message here…';
+    note.oninput = () => note.setCustomValidity('');
     const add = el('button', 'Record message', 'people-button primary');
     add.type = 'submit';
+    const fields = el('div', '', 'workbench-record-fields');
+    fields.append(direction, channel);
     const actions = el('div', '', 'people-actions workbench-message-actions');
     function close() {
       bench.view.record = null;
       select(thread.key);
     }
-    actions.append(button('Cancel', close), add);
-    form.append(el('strong', title, 'workbench-draft-context'), direction, channel, note, actions);
+    actions.append(button('Cancel', () => {
+      bench.view.focusProfile = thread.key;
+      close();
+    }), add);
+    form.append(el('strong', title, 'workbench-draft-context'), fields, note, actions);
     form.onsubmit = event => {
       event.preventDefault();
       const text = note.value.trim();
-      if (!text) return;
+      if (!text) {
+        note.setCustomValidity('Enter a message to record.');
+        note.reportValidity();
+        return;
+      }
       const received = direction.value === 'received';
-      bench.log(thread, { id: crypto.randomUUID(), text, direction: direction.value, at: Date.now(),
-        channel: channel.value || thread.platform, replyToId: null, kind: received ? classify(text).kind : undefined });
+      const id = crypto.randomUUID();
+      const selected = channel.value || thread.platform;
+      bench.log(thread, { id, text, direction: direction.value, at: Date.now(),
+        channel: selected, replyToId: null, kind: received ? classify(text).kind : undefined });
+      if (historyChannel(bench.view, thread.key) && historyChannel(bench.view, thread.key) !== selected) {
+        setHistoryChannel(bench.view, thread.key, '');
+      }
+      bench.view.focusRecord = { key: thread.key, id };
       bench.view.editor = false;
       close();
     };
@@ -1372,7 +1425,7 @@
     (view.historyFilters ||= new Map()).set(key, channel);
   }
 
-  function conversationHistory(body, thread, active, onFilter, onReply, renderReplyState) {
+  function conversationHistory(body, thread, active, onFilter, onReply, renderReplyState, onLatest) {
     const header = el('div', '', 'workbench-history-header');
     header.append(el('h4', 'Messages', 'workbench-section-title'));
     if (thread.sample) header.append(el('span', 'Sample conversation', 'workbench-state'));
@@ -1385,6 +1438,15 @@
     const boundary = contactBoundary(thread);
     const channels = new Set(records.map(messageChannel));
     const timeline = el('ol', '', 'workbench-timeline');
+    const controls = el('div', '', 'workbench-history-controls');
+    const visibleRecords = active ? records.filter(record => messageChannel(record) === active) : records;
+    if (visibleRecords.length > 1) {
+      const jump = button('Latest', () => onLatest(visibleRecords.at(-1).id));
+      jump.classList.add('workbench-jump-latest');
+      if (visibleRecords.length <= 4) jump.classList.add('workbench-jump-compact');
+      jump.setAttribute('aria-label', 'Jump to latest message');
+      controls.append(jump);
+    }
     if (channels.size > 1) {
       const filter = el('select', '', 'workbench-channel-filter');
       filter.setAttribute('aria-label', 'Filter by channel');
@@ -1392,15 +1454,15 @@
       for (const channel of channels) filter.append(new Option(channel, channel));
       filter.value = active;
       filter.onchange = () => onFilter(filter.value);
-      header.append(filter);
+      controls.append(filter);
     }
+    if (controls.childElementCount) header.append(controls);
     function draw() {
       timeline.setAttribute('aria-label', (active || 'All') + ' messages with ' + thread.name);
       const entries = [];
       let day;
-      for (const record of records) {
+      for (const record of visibleRecords) {
         const channel = messageChannel(record);
-        if (active && channel !== active) continue;
         const date = dated(record) ? messageDay.format(recordTime(record)) : 'Date unknown';
         if (date !== day) {
           const divider = el('li', date, 'workbench-date-divider');
@@ -1562,21 +1624,23 @@
     routes.setAttribute('aria-label', 'Available channels');
     if (!thread.sample) {
       const linked = new Set();
+      const directEmail = channelDetails(thread, 'Email');
       for (const channel of contactPlatforms) {
         const saved = channelDetails(thread, channel);
         if (!saved) continue;
         linked.add(saved.url);
         const label = channel === 'Email' || channel === 'Instagram' ? saved.label : channel === 'X' ? 'X (Twitter)' : channel;
-        const link = channelLink({ url: saved.url, label }, 'workbench-contact-route');
-        link.dataset.channel = channel;
-        routes.append(link);
+        routes.append(contactRouteLink(saved.url, label, channel));
       }
       for (const channel of verifiedTeamChannels(thread.teamChannels)) {
         if (linked.has(channel.url)) continue;
         const email = platformLink('Email', channel.url);
         const label = email ? 'Company email · ' + email.label : 'Company · ' + channel.name;
-        const link = channelLink({ url: channel.url, label }, 'workbench-contact-route');
-        link.dataset.channel = channel.name;
+        const link = contactRouteLink(channel.url, email && directEmail ? 'Company email' : label, channel.name);
+        if (email && directEmail) {
+          link.setAttribute('aria-label', label);
+          link.title = email.label;
+        }
         routes.append(link);
       }
     }
@@ -1594,7 +1658,10 @@
       const criteria = el('ul', '', 'workbench-match-criteria');
       for (const check of checks) {
         const row = el('li');
-        row.append(el('strong', check.text), el('span', check.state === 'supported' ? 'Supported' : 'Unverified', 'people-quiet'));
+        const supported = check.state === 'supported';
+        const state = el('span', supported ? 'Supported' : 'Unverified', 'people-quiet');
+        if (supported) state.dataset.supported = '';
+        row.append(el('strong', check.text), state);
         if (typeof check.evidence === 'string' && check.evidence) row.append(el('p', check.evidence, 'people-quiet'));
         criteria.append(row);
       }
@@ -1709,9 +1776,12 @@
       else bench.view.focusHistory = key;
       select(key);
     }
-    function viewOriginal(id) {
+    function viewOriginal(id, action) {
       const original = [...room.querySelectorAll('[data-message-id]')].find(message => message.dataset.messageId === id);
-      original?.focus();
+      if (!original) return;
+      const target = action === 'review' ? original.querySelector('.workbench-reply-note button') || original : original;
+      target.focus({ preventScroll: true });
+      original.scrollIntoView({ block: 'nearest' });
     }
     function writeReply(record) {
       if (activeChannel && activeChannel !== messageChannel(record)) setHistoryChannel(bench.view, key, '');
@@ -1771,7 +1841,7 @@
       return entry;
     }
     conversationHistory(history, thread, activeChannel, filterHistory, thread.archived || isClosed ? null : writeReply,
-      thread.archived ? null : renderReplyState);
+      thread.archived ? null : renderReplyState, viewOriginal);
     body.append(room);
     if (thread.meeting) {
       const meeting = el('div', '', 'workbench-meeting');
@@ -1814,6 +1884,13 @@
     } else if (bench.view.focusHistory === key) {
       bench.view.focusHistory = null;
       queueMicrotask(() => body.querySelector('.workbench-channel-filter')?.focus({ preventScroll: true }));
+    } else if (bench.view.focusProfile === key) {
+      bench.view.focusProfile = null;
+      queueMicrotask(() => profileSummary.focus());
+    } else if (bench.view.focusRecord?.key === key) {
+      const { id, action } = bench.view.focusRecord;
+      bench.view.focusRecord = null;
+      queueMicrotask(() => viewOriginal(id, action));
     }
   }
 

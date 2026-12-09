@@ -1,5 +1,7 @@
 /* Editable search criteria stay in Twin's conversation until you confirm them. */
 (() => {
+  let nextErrorId = 0;
+
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -34,6 +36,7 @@
     );
     const rows = element('div', '', 'people-plan-rows');
     const error = element('p', '', 'people-plan-error');
+    error.id = 'people-plan-error-' + ++nextErrorId;
     error.setAttribute('role', 'alert');
     error.hidden = true;
     const actions = element('div', '', 'people-plan-actions');
@@ -54,7 +57,10 @@
 
     function change() {
       error.hidden = true;
-      for (const field of rows.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
+      for (const field of rows.querySelectorAll('[aria-invalid]')) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
       onChange?.(copy());
     }
 
@@ -107,7 +113,10 @@
         error.textContent = confirmed.length ? 'Complete or remove the empty criterion.' : 'Add at least one criterion to search.';
         error.hidden = false;
         const empty = rows.children[firstBlank]?.querySelector('button.people-plan-criterion');
-        empty?.setAttribute('aria-invalid', 'true');
+        if (empty) {
+          empty.setAttribute('aria-invalid', 'true');
+          empty.setAttribute('aria-describedby', error.id);
+        }
         (empty || (onEditCriterion ? add : submit)).focus();
         return;
       }
