@@ -1,11 +1,11 @@
 /* Phone-call controls share the workspace’s white surface and neutral ink. */
 .twin-call {
-  --twin-call-ink: var(--work-ink, #292a29);
-  --twin-call-sub: var(--work-secondary, #585b59);
-  --twin-call-line: var(--work-line, #e7e9e7);
-  --twin-call-hover: var(--work-active, #eef0ee);
-  --twin-call-quiet: var(--work-quiet, #f6f7f6);
-  --twin-call-accent: var(--work-accent, #355e54);
+  --twin-call-ink: var(--work-ink, #24282f);
+  --twin-call-sub: var(--work-secondary, #4e5560);
+  --twin-call-line: var(--work-line, #e4e7eb);
+  --twin-call-hover: var(--work-active, #eef0f3);
+  --twin-call-quiet: var(--work-quiet, #f7f8fa);
+  --twin-call-accent: var(--work-accent, #405b73);
   position: fixed;
   inset: 0;
   width: min(26rem, calc(100% - 2rem));
@@ -20,7 +20,7 @@
   border-radius: 22px;
   background: #fff;
   color: var(--twin-call-ink);
-  box-shadow: 0 20px 64px rgb(35 43 39 / .11);
+  box-shadow: 0 20px 64px rgb(37 45 57 / .11);
   font-family: var(--loka-type, system-ui, sans-serif);
 }
 
@@ -60,7 +60,7 @@
   content: '';
   position: absolute;
   inset: -8px;
-  border: 1px solid #c3cbc5;
+  border: 1px solid #c8d1dc;
   border-radius: inherit;
   pointer-events: none;
   animation: twin-ringing 1.8s ease-out infinite;
@@ -193,14 +193,14 @@
   padding: 0;
   font: 1.34rem/1 system-ui, sans-serif;
 }
-.twin-call .twin-call-control:hover :is(svg, .twin-call-icon) { background: var(--twin-call-hover); border-color: #b8c3bb; }
+.twin-call .twin-call-control:hover :is(svg, .twin-call-icon) { background: var(--twin-call-hover); border-color: #bac6d3; }
 .twin-call .twin-call-control:is([data-action="answer"], [aria-pressed="true"]) :is(svg, .twin-call-icon) {
-  border-color: #343835;
-  background: #343835;
+  border-color: #343a43;
+  background: #343a43;
   color: #fff;
 }
-.twin-call .twin-call-control:is([data-action="answer"], [aria-pressed="true"]):hover :is(svg, .twin-call-icon) { background: #272d29; }
-.twin-call .twin-call-control:is([data-action="decline"], [data-action="end"]) :is(svg, .twin-call-icon) { border-color: #c2c9c4; }
+.twin-call .twin-call-control:is([data-action="answer"], [aria-pressed="true"]):hover :is(svg, .twin-call-icon) { background: #292f37; }
+.twin-call .twin-call-control:is([data-action="decline"], [data-action="end"]) :is(svg, .twin-call-icon) { border-color: #c5cfdb; }
 .twin-call[data-activity="listening"] .twin-call-avatar { box-shadow: 0 0 0 5px var(--twin-call-quiet); }
 .twin-call[data-activity="speaking"] .twin-call-avatar { box-shadow: 0 0 0 7px var(--twin-call-hover); }
 .twin-call[data-activity="listening"] .twin-call-status { color: var(--twin-call-accent); }

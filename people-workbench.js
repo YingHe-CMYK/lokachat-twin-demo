@@ -507,6 +507,8 @@
     image.alt = '';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
+    const crop = window.peopleOutreach?.verifiedPortraitCropFor?.(thread.profile);
+    if (crop) image.style.objectViewBox = crop;
     image.addEventListener('load', () => { image.dataset.loaded = 'true'; }, { once: true });
     image.addEventListener('error', () => image.remove(), { once: true });
     image.src = photo;
@@ -517,11 +519,27 @@
   function mountDirectory(root, body, bench, select, options) {
     const view = bench.view;
     const refresh = () => select(null);
+    function showList() {
+      root.replaceChildren(body);
+      const key = view.focusListContact;
+      if (!key) return;
+      view.focusListContact = null;
+      queueMicrotask(() => {
+        const contact = Array.from(body.querySelectorAll('button[data-contact-key]'))
+          .find(button => button.dataset.contactKey === key);
+        if (!contact?.isConnected) return;
+        const group = contact.closest('details');
+        if (group) group.open = true;
+        contact.focus({ preventScroll: true });
+        contact.scrollIntoView({ block: 'nearest' });
+      });
+    }
     if (view.channel === 'progress') {
       body.classList.add('people-directory-view');
       const entries = directoryEntries(bench).filter(entry => entry.saved);
       window.TwinContactProgress.mount(body, {
         entries, goal: options.goal || bench.searchGoal(), updates: bench.updates(),
+        disclosures: view.progressDisclosures ||= {},
         onContact: key => { if (bench.get(key)) setOpen(view, select, key); },
         onUpdate: update => {
           bench.markRead(update.id);
@@ -531,7 +549,7 @@
         openContacts: options.openContacts,
         openSearch: options.openSearch
       });
-      root.replaceChildren(body);
+      showList();
       return;
     }
     const mode = view.channel === 'twins' ? 'twins' : 'contacts';
@@ -544,6 +562,7 @@
     window.TwinContactDirectory.mount(body, {
       entries, mode, tab, channel, query: view.query, publicTwins: options.publicTwins,
       goal: bench.searchGoal(), criteria: bench.searchCriteria(),
+      disclosures: view.directoryDisclosures ||= {},
       onQuery: query => { view.query = query; },
       onTab: value => { view.directoryTab = value; },
       onContact: key => {
@@ -553,7 +572,7 @@
       openTwins: options.openTwins || (() => openView('twins')),
       openSearch: options.openSearch, openEditCriteria: options.openEditCriteria
     });
-    root.replaceChildren(body);
+    showList();
   }
 
   function publicHttpsUrl(value = '') {
@@ -614,13 +633,15 @@
       const platforms = contactPlatforms.filter(name => savedOnChannel(thread, name));
       const progress = contactProgress(thread, records);
       const savedForLater = Boolean(thread.saved && !thread.archived && !contacted && !recommended && !thread.sample && !demoRecord);
+      const avatarUrl = verifiedContactPhoto(thread) || '';
       const directoryStatus = contacted ? progress.status : thread.sample ? 'Sample contact'
         : thread.draft || thread.draftStash?.length ? 'Draft saved' : savedForLater ? 'Saved' : 'Ready for outreach';
       return {
         key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
         email: channelDetails(thread, 'Email')?.label || '', profile, platform, twinUrl: sharedTwin(thread),
         channels, platforms, teamChannels: thread.sample ? [] : verifiedTeamChannels(thread.teamChannels),
-        avatarUrl: verifiedContactPhoto(thread) || '', goal: thread.goal || '',
+        avatarUrl, avatarCrop: avatarUrl ? window.peopleOutreach?.verifiedPortraitCropFor?.(thread.profile) || '' : '',
+        goal: thread.goal || '',
         knownContact: Boolean(thread.knownContact), sourceLabel: thread.knownContact ? 'Your contacts' : '',
         archived: Boolean(thread.archived), recommended, savedForLater, progress, match: thread.match || null,
         links: Array.isArray(thread.links) ? thread.links : [],
@@ -1254,12 +1275,23 @@
       syncActions();
     };
     if (!reply && available.length > 1) {
-      const choice = el('select');
+      const choice = el('select', '', 'workbench-outreach-channel');
       choice.setAttribute('aria-label', 'Outreach channel');
       if (!available.some(([id]) => id === channel)) choice.append(new Option(channel));
       for (const [id] of available) choice.append(new Option(id));
       choice.value = channel;
-      choice.onchange = () => { draft.channel = choice.value; draft.channelSelected = true; changeDraft(); select(thread.key); };
+      choice.onchange = () => {
+        draft.channel = choice.value;
+        draft.channelSelected = true;
+        changeDraft();
+        const filter = historyChannel(bench.view, thread.key);
+        if (filter && filter !== draft.channel) {
+          const hasChannel = thread.records.some(record => messageChannel(record) === draft.channel);
+          setHistoryChannel(bench.view, thread.key, hasChannel ? draft.channel : '');
+        }
+        bench.view.focusDraftChannel = thread.key;
+        select(thread.key);
+      };
       actions.append(choice);
     }
     if (!reply && thread.purposes.length > 1) {
@@ -1271,6 +1303,7 @@
         draft.purpose = purpose.value;
         draft.text = draftText(thread, draft.purpose);
         changeDraft();
+        bench.view.focusComposer = thread.key;
         select(thread.key);
       }));
     }
@@ -1441,7 +1474,7 @@
     const controls = el('div', '', 'workbench-history-controls');
     const visibleRecords = active ? records.filter(record => messageChannel(record) === active) : records;
     if (visibleRecords.length > 1) {
-      const jump = button('Latest', () => onLatest(visibleRecords.at(-1).id));
+      const jump = button('Latest', onLatest);
       jump.classList.add('workbench-jump-latest');
       if (visibleRecords.length <= 4) jump.classList.add('workbench-jump-compact');
       jump.setAttribute('aria-label', 'Jump to latest message');
@@ -1597,7 +1630,10 @@
     const navigation = el('div', '', 'workbench-navigation');
     const channel = bench.view.channel;
     const backLabel = channel ? 'Back to ' + ({ all: 'Contacts', twins: 'Twins', progress: 'Progress' }[channel] || channel) : 'All conversations';
-    navigation.append(backToResults ? button('Back to results', backToResults) : button(backLabel, () => setOpen(bench.view, select, null)));
+    navigation.append(backToResults ? button('Back to results', backToResults) : button(backLabel, () => {
+      bench.view.focusListContact = thread.key;
+      setOpen(bench.view, select, null);
+    }));
     const archive = button(thread.archived ? 'Restore contact' : 'Archive contact', () => {
       bench.setArchived(thread, !thread.archived);
       select(thread.archived ? null : thread.key);
@@ -1649,6 +1685,7 @@
     const contactState = thread.archived ? 'Archived' : thread.sample ? 'Sample contact' : status(thread);
     const stateLabel = el('span', contactState, 'workbench-contact-status');
     if (contactState === 'Reply awaiting confirmation') stateLabel.dataset.awaitingConfirmation = '';
+    if (contactState === 'Your decision needed') stateLabel.dataset.ownerDecision = '';
     identity.append(stateLabel);
     overview.append(identity);
 
@@ -1679,6 +1716,14 @@
       match.open = bench.view.evidence === key;
       match.ontoggle = () => {
         if (match.isConnected) bench.view.evidence = match.open ? key : null;
+      };
+      match.onkeydown = event => {
+        if (event.key !== 'Escape' || !match.open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        match.open = false;
+        bench.view.evidence = null;
+        summary.focus({ preventScroll: true });
       };
       match.append(summary, evidence);
       overview.append(match);
@@ -1778,10 +1823,18 @@
     }
     function viewOriginal(id, action) {
       const original = [...room.querySelectorAll('[data-message-id]')].find(message => message.dataset.messageId === id);
-      if (!original) return;
+      if (!original) return false;
       const target = action === 'review' ? original.querySelector('.workbench-reply-note button') || original : original;
       target.focus({ preventScroll: true });
       original.scrollIntoView({ block: 'nearest' });
+      return true;
+    }
+    function jumpToLatest() {
+      const channel = room.querySelector('.workbench-channel-filter')?.value;
+      const record = byDate(thread.records).findLast(entry => !channel || messageChannel(entry) === channel);
+      if (!record || viewOriginal(record.id)) return;
+      bench.view.focusRecord = { key, id: record.id };
+      select(key);
     }
     function writeReply(record) {
       if (activeChannel && activeChannel !== messageChannel(record)) setHistoryChannel(bench.view, key, '');
@@ -1841,7 +1894,7 @@
       return entry;
     }
     conversationHistory(history, thread, activeChannel, filterHistory, thread.archived || isClosed ? null : writeReply,
-      thread.archived ? null : renderReplyState, viewOriginal);
+      thread.archived ? null : renderReplyState, jumpToLatest);
     body.append(room);
     if (thread.meeting) {
       const meeting = el('div', '', 'workbench-meeting');
@@ -1866,7 +1919,10 @@
       } else if (composer.handoff) {
         const record = composer.handoff;
         const notice = el('div', '', 'workbench-handoff-notice');
-        notice.append(el('span', 'Twin paused here for your decision.'), button('Reply myself', () => writeReply(record), true));
+        notice.dataset.ownerHandoff = '';
+        const text = el('div', '', 'workbench-handoff-copy');
+        text.append(el('strong', 'Needs your reply'), el('span', 'Twin leaves commitments and sensitive details to you.'));
+        notice.append(text, button('Reply myself', () => writeReply(record), true));
         dock.append(notice);
       } else {
         dock.append(draftEditor(thread, bench, select, composer, viewOriginal));
@@ -1891,6 +1947,9 @@
       const { id, action } = bench.view.focusRecord;
       bench.view.focusRecord = null;
       queueMicrotask(() => viewOriginal(id, action));
+    } else if (bench.view.focusDraftChannel === key) {
+      bench.view.focusDraftChannel = null;
+      queueMicrotask(() => body.querySelector('.workbench-outreach-channel')?.focus({ preventScroll: true }));
     }
   }
 

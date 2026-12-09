@@ -715,7 +715,7 @@ body:has(.landing:not([hidden]))::before{
 .memory-more{position:relative}
 .memory-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-weight:600}
 .memory-more summary::after{content:"▾";color:var(--sub)}
-.memory-more-menu{position:absolute;z-index:400;top:calc(100% + 5px);right:0;display:grid;gap:4px;min-width:172px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #24342e22}
+.memory-more-menu{position:absolute;z-index:400;top:calc(100% + 5px);right:0;display:grid;gap:4px;min-width:172px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(36 40 47 / .10)}
 #sea .memory-more-menu button{text-align:left}
 @media(max-width:600px){.memory-more-menu{position:static;box-shadow:none;margin-top:5px}}
 
@@ -1200,9 +1200,28 @@ button.authorization-source:hover{border-color:#949494;background:var(--soft)}
 .authorization-plan summary{min-height:38px;align-content:center;cursor:pointer;font-size:13px;font-weight:650}
 .authorization-plan summary span{float:right;font-size:12px;font-weight:500;color:var(--sub)}
 .authorization-plan ol{padding-left:20px;margin:0 0 10px;font-size:13px;color:var(--sub)}
-/* White surfaces, neutral interface controls, one color for the Twin identity. */
-:root{--twin-brand:#292929;--paper:#fff;--nav:#fff;--surface:#fff;--soft:#f6f6f6;--mint:#f1f1f1;--ink:#232323;--sub:#595959;--muted:#606060;--line:#e3e3e3;--accent:#333;--action:#262626;--action-hover:#181818}
+/* Twin interface palette shared by onboarding and the workspace. */
+:root {
+ --twin-brand:#292929;
+ --paper:#f7f8fa;
+ --surface:#fff;
+ --nav:var(--surface);
+ --soft:#f7f8fa;
+ --mint:#eef0f3;
+ --ink:#24282f;
+ --sub:#4e5560;
+ --muted:#646d78;
+ --line:#e4e7eb;
+ --accent:#405b73;
+ --action:#343a43;
+ --action-hover:#292f37;
+ --focus:#405b73;
+ --field-edge:#cbd2da;
+ --card-radius:14px;
+ --panel-shadow:0 12px 40px -16px rgb(36 40 47 / .2);
+}
 #identity,.desktop-rail .rail-label{color:var(--twin-brand)}
+body:has(.landing:not([hidden])){background:var(--surface)}
 body:has(.landing:not([hidden]))::before{background:none}
 .landing .landing-hero,#homeOrb,
 .twin-welcome .welcome-mark,#twinPresence canvas,
@@ -1212,12 +1231,12 @@ body:has(.landing:not([hidden]))::before{background:none}
 .work .desktop-rail,.chat,.work.chat-start .chat,#productPage,#sea,#twinOverview,#setup,
 #connectionDialog,#composerAttachments:popover-open,.authorization-plan{background:#fff}
 .chat .message:not(.outgoing)>.bubble{background:#fff;border:1px solid var(--line)}
-.chat .message.outgoing .bubble{background:#fff;color:var(--ink);border:1px solid #cecece}
+.chat .message.outgoing .bubble{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .authorization-source img{filter:grayscale(1)}
 .constellation-hub{color:#454545}
-:is(button,a,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid #626262;outline-offset:2px}
+:is(button,a,input,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .chat #chatForm #message:focus-visible{outline:0}
-.chat #chatForm:focus-within,.work.chat-start .chat #chatForm:focus-within{border-color:#777;box-shadow:none}
+.chat #chatForm:focus-within,.work.chat-start .chat #chatForm:focus-within{border-color:var(--field-edge);box-shadow:0 0 0 2px rgb(64 91 115 / .065)}
 .twin-interface-correction{width:min(100%,500px);padding:12px 16px;margin-top:7px}
 .twin-interface-correction dl{margin:0 0 10px}
 .twin-interface-correction dt{font-size:12px;font-weight:650;color:var(--sub)}
@@ -1366,7 +1385,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  color:#444444;font-size:11px;font-weight:650;transform:translate(-50%,25px);
 }
 .map-point-caption{
- position:absolute;display:none;top:100%;left:50%;translate:-50% 3px;
+ position:absolute;display:none;top:100%;left:50%;translate:calc(-50% + var(--map-caption-offset,0px)) 3px;
  max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  color:#363636;background:#ffffffec;border-radius:4px;padding:1px 5px;
  font-size:11px;line-height:1.35;pointer-events:none;
@@ -1444,7 +1463,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  #sea #seaTabs .memory-more{position:static}
  #sea #seaTabs .memory-more-menu{
   position:absolute;inset:calc(100% + 4px) 0 auto auto;width:min(195px,100%);min-width:0;margin:0;
-  box-shadow:0 8px 24px #24342e22;
+  box-shadow:0 8px 24px rgb(36 40 47 / .10);
  }
  #sea:has(.constellation-workspace) .memory-modes{gap:5px}
  #sea:has(.constellation-workspace) .memory-toolbar .memory-summary{display:none}
@@ -1572,6 +1591,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="contact-progress.css">
 <link rel="stylesheet" href="people-plan.css">
 <link rel="stylesheet" href="people-collections.css">
+<link rel="stylesheet" href="workbench-refinements.css">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:18px clamp(16px,5vw,60px) 16px}
@@ -1589,6 +1609,224 @@ body:has(.landing:not([hidden]))::before{background:none}
 .people-page-content .people-directory-view{margin:0}
 .people-page-header[data-conversation]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:959px){.people-page-header{margin-bottom:18px}}
+
+/* Shared reading, input and focus treatments across the Twin routes. */
+body:has(.setup:not([hidden])) { background: var(--surface); }
+
+:where(h1, h2, h3, h4, strong) {
+  text-wrap: pretty;
+}
+
+.landing :is(.landing-copy h1, .landing-feature h2, .landing-close h2),
+.setup h1 {
+  color: var(--ink);
+  font-weight: 580;
+  letter-spacing: -.045em;
+}
+.landing .landing-primary,
+.setup .auth-primary,
+.connection-actions .connection-primary {
+  border-color: var(--action);
+  background: var(--action);
+  font-weight: 540;
+}
+.landing .landing-primary:hover,
+.setup .auth-primary:hover,
+.connection-actions .connection-primary:not(:disabled):hover {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+.landing :is(.feature-dialogue,.memory-showcase) { border-color: var(--line); }
+.landing .feature-dialogue .bubble { border-color: var(--line); }
+.landing .feature-dialogue .feature-replay summary { font-weight: 550; }
+.setup label, .setup .welcome-name { font-weight: 550; }
+.setup input { border-color: var(--field-edge); background: var(--surface); }
+.setup small, .setup .muted { color: var(--muted); }
+
+#workspace .desktop-rail {
+  --rail-ink: var(--ink);
+  --rail-muted: var(--muted);
+  --rail-hover: var(--soft);
+  --rail-active: var(--mint);
+}
+#workspace .desktop-rail :is(.rail-section,.twin-rail-group p) {
+  color: var(--muted);
+  font-weight: 500;
+}
+#workspace .chat #stream .message > .sender { margin-inline: 1px; }
+#workspace .chat #stream .message > .bubble {
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.58;
+}
+#workspace .chat #stream :is(.source-original summary,.model-compare dt,.source-task>summary) {
+  font-weight: 550;
+}
+#workspace .chat #stream .impression-heading h2 {
+  font-weight: 570;
+  letter-spacing: -.026em;
+  line-height: 1.2;
+}
+#workspace .chat #stream .first-impression-text { color: var(--ink); }
+#workspace #stream .source-original[open] pre { background: var(--soft); border-color: var(--line); }
+#workspace #stream .source-task {
+  border-color: var(--line);
+  background: var(--surface);
+}
+#workspace #stream .source-task>summary:focus-visible { outline-color: var(--focus); }
+#workspace #stream .source-task-badge {
+  background: var(--soft);
+  color: var(--sub);
+  font-weight: 500;
+}
+#workspace #stream .source-task[data-phase=done] .source-task-badge { background: var(--mint); }
+#workspace #stream .source-task-mark { background: var(--mint); color: var(--accent); }
+#workspace #stream button.authorization-source {
+  border-color: var(--line);
+  background: var(--surface);
+  font-weight: 500;
+}
+#workspace #stream button.authorization-source:hover {
+  border-color: var(--field-edge);
+  background: var(--soft);
+}
+#workspace #stream .authorization-label strong { font-weight: 550; }
+#workspace #stream .authorization-status { font-weight: 500; color: var(--muted); }
+#workspace #stream .task-source-actions .finish-authorization:not(:disabled) {
+  border-color: var(--field-edge);
+  background: var(--mint);
+  color: var(--accent);
+}
+#connectionDialog,
+#addKnownContactDialog { box-shadow: var(--panel-shadow); }
+:is(#connectionDialog,#addKnownContactDialog)::backdrop { background: rgb(36 40 47 / .22); }
+#connectionDetail h2, #addKnownContactDialog h2 { font-weight: 580; }
+#connectionDetail .connection-close { border-color: var(--line); }
+#connectionDetail .connection-notes label:hover { background: var(--soft); }
+
+#workspace .chat #chatForm {
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(36 40 47 / .045);
+}
+#workspace .chat #chatForm:focus-within {
+  border-color: var(--field-edge);
+  box-shadow: 0 0 0 2px rgb(64 91 115 / .085);
+}
+#workspace .chat #chatForm #message::placeholder { color: var(--muted); }
+#workspace .chat #chatForm #sendMessage:is(:disabled,[aria-disabled="true"]) {
+  opacity: 1;
+  background: var(--soft);
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+}
+#workspace .chat #chatForm #sendMessage:not(:disabled,[aria-disabled="true"],:hover) {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--surface);
+}
+#workspace .chat #chatForm :is(#attachSource,#composerMic):focus-visible { outline-color: var(--focus); }
+
+#workspace .settings-content :is(.page-card,.overview-entry),
+#workspace #twinOverview .overview-entry { border-color: var(--line); border-radius: var(--card-radius); }
+#workspace .overview-heading h2,
+#workspace .settings-content .page-card h2,
+#workspace #productPage .people-page-header h1,
+#workspace #orbName { font-weight: 570; }
+#workspace #sea .constellation-workspace :is(.map-camera button,.memory-scene,.memory-hit):focus-visible {
+  outline-color: var(--focus);
+}
+.constellation-detail :is(.memory-detail-title h2,.source-original summary) { font-weight: 550; }
+#workspace #sea :is(#seaTabs>button,.memory-modes>button,.memory-more>summary,.memory-advanced>summary) {
+  border-color: transparent;
+  background: var(--surface);
+  color: var(--sub);
+  font-weight: 500;
+}
+#workspace #sea :is(#seaTabs>button,.memory-modes>button)[aria-pressed="true"],
+#workspace #sea :is(.memory-more,.memory-advanced)[open]>summary {
+  border-color: var(--line);
+  background: var(--mint);
+  color: var(--ink);
+}
+#workspace #sea :is(#seaTabs>button,.memory-modes>button,.memory-more>summary,.memory-advanced>summary):hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+#workspace #sea .memory-more-menu button {
+  min-height: 39px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+}
+#workspace #sea .memory-more-menu button:is(:hover,[aria-pressed="true"]) {
+  background: var(--mint);
+  color: var(--ink);
+}
+#workspace #sea .constellation-header h2 { font-weight: 550; }
+#workspace #productPage .settings-heading { font-size: clamp(1.55rem, 2.55vw, 1.9rem); font-weight: 570; }
+#settingsSources .authorization-group h2 { font-size: 1rem; font-weight: 550; }
+#settingsSources .authorization-plan>summary { font-weight: 550; }
+#workspace #settingsSources .authorization-source {
+  background: var(--surface);
+  border-color: var(--line);
+}
+#workspace #settingsSources .authorization-source:hover {
+  background: var(--soft);
+  border-color: var(--field-edge);
+}
+#workspace #settingsSources .authorization-source[data-availability="limited"] img { opacity: .78; }
+#workspace .authorization-source[data-availability="available"] .authorization-status {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--mint);
+  color: var(--accent);
+  font-weight: 550;
+}
+
+@media (min-width: 960px) and (max-height: 760px) {
+  #workspace #sea.map-open .constellation-workspace .memory-constellation {
+    height: clamp(300px, calc(100dvh - 238px), 510px);
+  }
+}
+
+@media (max-width: 959px) {
+  #workspace:has(>#outreachNotice:not([hidden])) {
+    display: grid !important;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  #workspace:has(>#outreachNotice:not([hidden])) > :is(.chat,#sea,#productPage,#peopleWorkspace,#twinOverview) {
+    grid-area: 2 / 1;
+    min-height: 0;
+  }
+  #workspace > #outreachNotice:not([hidden]) {
+    position: relative;
+    grid-area: 1 / 1;
+    inset: auto;
+    width: auto;
+    max-height: none;
+    margin: 7px 12px 4px;
+    padding: 8px 10px;
+    border-color: var(--line);
+    box-shadow: none;
+    background: var(--soft);
+  }
+  #workspace > #outreachNotice p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  #workspace > #outreachNotice button { min-height: 34px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #workspace :is(.desktop-rail button,.people-panel-icon,button.authorization-source),
+  #workspace .chat #chatForm {
+    transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  }
+}
 </style>
 <header><strong id="identity">LokaChat</strong><div class="tools"><button id="homeLogin" type="button">Open demo</button><button id="mobilePages" type="button" aria-expanded="false" aria-controls="productPage" hidden>Menu</button><button id="seaToggle" hidden>Memory</button><button id="share" hidden>Share preview</button></div></header>
 <main id="home" class="landing">
@@ -1697,6 +1935,7 @@ body:has(.landing:not([hidden]))::before{background:none}
  </div>
 </div>
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav>
+<aside id="outreachNotice" class="outreach-notice" hidden aria-label="Outreach notification"></aside>
 <aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-haspopup="dialog" title="Call your Twin in this browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3.7h-3a1.7 1.7 0 0 0-1.7 1.9c.9 8 6.9 14 14.9 14.9a1.7 1.7 0 0 0 1.9-1.7v-3l-5-2-1.5 2a11.3 11.3 0 0 1-5.6-5.6l2-1.5z"/></svg><span>Call Twin</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
@@ -1738,7 +1977,6 @@ body:has(.landing:not([hidden]))::before{background:none}
  <div id="cashflowWorkspaceContent" hidden></div>
  <div id="peopleCollectionWorkspaceContent" hidden></div>
 </section>
-<aside id="outreachNotice" class="outreach-notice" hidden aria-label="Outreach notification"></aside>
 </main>
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
@@ -1889,8 +2127,9 @@ function renderAuthorizationSources(groups,task=null){
   section.append(grid);parent.append(section);
   return grid;
  }
- function addRow(grid,icon,title,scope,status,activate){
+ function addRow(grid,icon,title,scope,status,activate,availability){
   const row=button("",activate);row.className="authorization-source";
+  if(availability)row.dataset.availability=availability;
   if(task&&status==="Authorized")row.dataset.authorized="";
   const mark=node("img");mark.src="source-icons/"+icon+".svg";mark.alt="";
   const label=node("span","","authorization-label");
@@ -1914,7 +2153,8 @@ function renderAuthorizationSources(groups,task=null){
    if(previous)return;
    const available=kind==="drive"&&driveConfigured||kind==="local"&&typeof window.showDirectoryPicker==="function";
    const status=available?"Connect":kind==="native"?"Desktop only":kind==="local"?"Browser limited":"Unavailable";
-   addRow(grid,icon,name,kind==="local"&&!available?"You can paste a note in chat.":scope,status,()=>openConnectionDetails(source));
+   addRow(grid,icon,name,kind==="local"&&!available?"You can paste a note in chat.":scope,status,
+    ()=>openConnectionDetails(source),available?"available":"limited");
  }
  if(task){
   const primary=sectionGrid("");
@@ -2463,6 +2703,7 @@ let activePeopleCollectionView=null;
 function openPeopleCollections(){
  if(state.view!=="owner")return;
  setPage("find-people");
+ if(activePeopleCollectionView?.refresh({restoreFocus:true}))return;
  if(work.classList.contains("collection-pane-open"))$("peopleWorkspaceTitle").focus({preventScroll:true});
  else $("productPage").querySelector("h1")?.focus({preventScroll:true});
 }
@@ -3109,20 +3350,52 @@ function openWorkbench(key,review=false,fromResults=false){
  if(!bench.view.editor)$("peoplePageHeading")?.focus({preventScroll:true});
 }
 let pendingOutreachRefresh=null;
-$("productPage").addEventListener("focusout",()=>queueMicrotask(()=>{
+let outreachPointer=null;
+function flushOutreachRefresh(){
  const next=pendingOutreachRefresh;
  pendingOutreachRefresh=null;
  if(next)refreshOpenOutreachConversation(next);
-}));
+}
+// Keep controls mounted between the editor's blur and the pressed control's click.
+$("productPage").addEventListener("pointerdown",event=>{
+ if(event.isPrimary&&event.button===0)outreachPointer=event.pointerId;
+},true);
+function finishOutreachPointer(event){
+ if(event.pointerId!==outreachPointer)return;
+ outreachPointer=null;
+ if(pendingOutreachRefresh)requestAnimationFrame(flushOutreachRefresh);
+}
+document.addEventListener("pointerup",finishOutreachPointer,true);
+document.addEventListener("pointercancel",finishOutreachPointer,true);
+$("productPage").addEventListener("focusout",()=>{
+ if(outreachPointer===null&&pendingOutreachRefresh)requestAnimationFrame(flushOutreachRefresh);
+});
 function refreshOpenOutreachConversation(notice){
  const area=$("productPage");
  if(!isPeoplePage(currentPage)||state.peoplePageContact!==notice.key)return;
  if(!notice.forceRefresh&&[...area.querySelectorAll("[data-message-id]")].some(row=>row.dataset.messageId===notice.id))return;
- if(area.contains(document.activeElement)&&document.activeElement.matches("textarea,input,select")){
+ const active=document.activeElement;
+ if(outreachPointer!==null||(area.contains(active)&&active.matches("textarea,input,select"))){
   pendingOutreachRefresh=notice;
   return;
  }
+ const inConversation=area.contains(active);
+ const focusedRow=inConversation?active.closest("[data-message-id]"):null;
+ const focusedControls=inConversation?active.closest(".workbench-composer-dock,.workbench-history-controls"):null;
+ const messageId=focusedRow?.dataset.messageId;
+ const label=focusedControls||focusedRow?(active.getAttribute("aria-label")||active.textContent.trim()):"";
  renderIdentityPage();
+ if(messageId||focusedControls){
+  const row=messageId&&[...area.querySelectorAll("[data-message-id]")].find(item=>item.dataset.messageId===messageId);
+  const controls=focusedControls&&area.querySelector(focusedControls.matches(".workbench-composer-dock")
+   ?".workbench-composer-dock":".workbench-history-controls");
+  const parent=row||controls;
+  const control=active===focusedRow?row:[...(parent?.querySelectorAll("button,a,summary,select")||[])]
+   .find(item=>item.localName===active.localName&&(item.getAttribute("aria-label")||item.textContent.trim())===label);
+  (control||row||controls?.querySelector("textarea:not(:disabled)")||area.querySelector(".workbench-thread"))?.focus({preventScroll:true});
+ }else if(active.matches(".workbench-thread")){
+  area.querySelector(".workbench-thread")?.focus({preventScroll:true});
+ }
 }
 function receiveOutreachUpdate(notice,urgent){
  syncPeopleWorkspace();
@@ -4423,11 +4696,8 @@ function node(tag,text,className){
 }
 function setPage(page){
  if(!isPeoplePage(page)&&!["chat","find-people","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
- if(page!=="find-people"&&page!=="menu"){
-  activePeopleCollection=null;
-  activePeopleCollectionView=null;
-  if(state.peoplePanelMode==="collection")state.peoplePanelMode="search";
- }
+ if(page==="find-people"&&activePeopleCollection)state.peoplePanelMode="collection";
+ else if(page!=="menu"&&state.peoplePanelMode==="collection")state.peoplePanelMode="search";
  currentPage=page;
  const open=page!=="chat";
  $("mobilePages").setAttribute("aria-expanded",String(page==="menu"));
@@ -4524,7 +4794,7 @@ function renderSettingsSources(root,task=null){
  if(state.readingSources)for(const control of root.querySelectorAll("button"))control.disabled=true;
 }
 function renderSettings(root){
- const heading=node("h1","Settings");heading.tabIndex=-1;
+ const heading=node("h1","Settings","settings-heading");heading.tabIndex=-1;
  const tabs=node("nav","","settings-tabs");tabs.setAttribute("aria-label","Settings sections");
  for(const [key,label] of [["connectors","Sources"],["permissions","Permissions"],["data","Data controls"]]){
   const tab=button(label,()=>{
@@ -5033,7 +5303,8 @@ function memoryPreview(detail,entry,entries,selectRelated){
     const relation=referencesMemory(entry,item)?"Source used":item.candidate?"Twin’s impression":item.name==="Your correction"?"Your correction":"Based on this memory";
     const select=button("",()=>selectRelated?.(item));
     const caption=node("span");
-    caption.append(node("small",relation),document.createTextNode(item.name));
+    if(relation!==item.name)caption.append(node("small",relation));
+    caption.append(document.createTextNode(item.name));
     select.append(memoryGlyph(item),caption);
     const branch=node("li");branch.append(select);branches.append(branch);
    }
@@ -5193,7 +5464,7 @@ function initHomeMemoryShowcase(){
   ["A recurring habit","Memory",[.01,.86,-.72],"#cab0ca","I like to ask what someone needs before deciding how to help."],
   ["A question to ask","Memory",[-.35,1.26,.23],"#9fb5c9","Would you like a suggestion, or would it be more helpful if I just listened?"],
   ["An earlier attempt","Response",[.55,1.27,.58],"#b29cc8","I began listing edits before I checked what my friend wanted."],
-  ["What they asked for","Source",[1.54,.75,.79],"#9cbbb9","My friend wanted to know whether the draft made sense to a reader."],
+  ["What they asked for","Source",[1.54,.75,.79],"#a6b8ce","My friend wanted to know whether the draft made sense to a reader."],
   ["Before the correction","Response",[1.95,-.65,-.62],"#b6a7ca","I’d start by pointing out where the draft could be clearer."],
   ["Ask before advising","Correction",[.91,.62,.82],"#c7a2be","Before offering advice, ask whether it would be helpful."],
   ["Prototype draft","Source",[-2.04,.35,.24],"#9db3ca","The first draft included the sign-up form and a short set of instructions."],
@@ -5755,7 +6026,7 @@ function renderMemoryMap(body,entries,detail,mapOptions){
    surfaces.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.11:.028,"triangles"));
    mesh.forEach((vertices,index)=>renderer.draw(vertices,layers[index][1],memoryFilter<0||memoryFilter===index?.68:.16));
    const spine=[];for(let i=1;i<heights.length;i++)spine.push(0,heights[i-1],0,0,heights[i],0);
-   renderer.draw(spine,"#5d7978",.4);
+   renderer.draw(spine,"#627e9c",.4);
   }
   for(const {entry,xyz} of keys){
    if(constellation){
@@ -5773,9 +6044,16 @@ function renderMemoryMap(body,entries,detail,mapOptions){
   }
   function project(xyz,element){
    const [x,y,depth]=viewPoint(xyz),scale=camera.spread/(camera.distance-depth);
-   element.style.left=(50+x*scale*50)+"%";
+   const percentX=50+x*scale*50;
+   element.style.left=percentX+"%";
    element.style.top=(50-y*scale*50)+"%";
    element.style.zIndex=String(Math.round(depth*100)+300);
+   if(constellation&&element.classList.contains("memory-hit")){
+    const center=percentX*width/100;
+    const cushion=Math.min(59,width/2);
+    const shift=Math.max(cushion,Math.min(width-cushion,center))-center;
+    element.style.setProperty("--map-caption-offset",shift+"px");
+   }
   }
   if(hub){
    renderer.draw(root,"#9183d8",1,"points",33*ratio,2);
@@ -6146,7 +6424,10 @@ function confirmImpression(message){
 function impressionActions(message){
  const confirm=button("That sounds like me",()=>confirmImpression(message));
  if(!message.firstImpression)return [confirm];
- const edit=button("In my own words",()=>startComposerTask("correction",message));
+ const edit=button("In my own words",()=>{
+  startComposerTask("correction",message);
+  edit.closest(".source-review")?.scrollIntoView({block:"nearest"});
+ });
  edit.setAttribute("aria-controls","message");
  return [confirm,edit];
 }
@@ -6322,7 +6603,8 @@ $("togglePeopleWorkspace").onclick=()=>{
  $("peopleWorkspaceTitle").focus({preventScroll:true});
 };
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&!$("peopleWorkspace").hidden&&!$("composerAttachments").matches(":popover-open")){
+ if(event.key==="Escape"&&!event.defaultPrevented&&!event.target.closest?.("dialog[open]")&&!$("peopleWorkspace").hidden&&!$("composerAttachments").matches(":popover-open")){
+  event.preventDefault();
   if(state.peoplePanelMode==="collection"&&activePeopleCollectionView?.back())return;
   $("closePeopleWorkspace").click();
  }
@@ -6345,7 +6627,7 @@ $("message").addEventListener("keydown",event=>{
  if(event.key!=="Enter"||event.shiftKey||event.isComposing||event.keyCode===229)return;
  if(composerTask?.kind==="outreach")return;
  event.preventDefault();
- if(!$("sendMessage").disabled)$("chatForm").requestSubmit();
+ if(!$("sendMessage").disabled&&event.currentTarget.value.trim())$("chatForm").requestSubmit();
 });
 async function requestTwinInterface(payload,signal=AbortSignal.timeout(90000)){
  const response=await fetch(twinInterfaceEndpoint,{
@@ -6694,6 +6976,7 @@ function refreshSearchComposer(){
  const action=outreach?submitOutreachLabel:composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
  const label=action||"Send";
  send.setAttribute("aria-label",label);
+ send.setAttribute("aria-disabled",String(!input.value.trim()));
  send.title=label;
  send.querySelector(".composer-send-arrow").hidden=Boolean(action);
  const actionLabel=send.querySelector(".composer-send-find");
@@ -6706,6 +6989,9 @@ function refreshSearchComposer(){
 $("message").addEventListener("input",event=>{
  if(!event.currentTarget.value.trim())activePeopleStarter="";
  refreshSearchComposer();
+});
+$("sendMessage").addEventListener("click",event=>{
+ if(event.currentTarget.getAttribute("aria-disabled")==="true")event.preventDefault();
 });
 $("peopleStarters").addEventListener("click",event=>{
  const choice=event.target.closest("[data-people-starter]");

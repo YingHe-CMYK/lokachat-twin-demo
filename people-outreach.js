@@ -53,6 +53,7 @@
       profile: 'https://www.linkedin.com/in/pranavsinghvi',
       avatarUrl: 'https://cdn.prod.website-files.com/69df4e62ff62d7b5568fc591/69df4e62ff62d7b5568fcd7a_Pranav%2520Singvhi4x5-p-500.jpg',
       avatarSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
+      avatarCrop: 'inset(0.9% 11% 43.6% 17%)',
       publicEmail: 'psinghvi@generalcatalyst.com',
       roleSource: 'https://www.generalcatalyst.com/team/pranav-singhvi',
       source: 'https://www.generalcatalyst.com/stories/the-unbundling-of-growth-equity',
@@ -99,11 +100,35 @@
     };
   }
 
-  function verifiedPortraitFor(profile) {
+  function linkedInProfilePath(profile) {
     if (typeof profile !== 'string') return '';
-    const key = profile.replace(/\/$/, '');
-    const contact = Object.values(contacts).find(item => item.profile.replace(/\/$/, '') === key);
-    return contact?.avatarSource ? contact.avatarUrl : '';
+    try {
+      const url = new URL(profile);
+      const isLinkedIn = url.hostname === 'linkedin.com' || url.hostname.endsWith('.linkedin.com');
+      if (url.protocol !== 'https:' || !isLinkedIn || !/^\/in\/[^/]+\/?$/i.test(url.pathname)) return '';
+      return url.pathname.replace(/\/$/, '').toLowerCase();
+    } catch {
+      return '';
+    }
+  }
+
+  function findVerifiedPortrait(profile) {
+    const path = linkedInProfilePath(profile);
+    if (!path) return null;
+    const contact = Object.values(contacts).find(item => linkedInProfilePath(item.profile) === path);
+    if (contact?.avatarSource && contact.avatarUrl) return { url: contact.avatarUrl, crop: contact.avatarCrop };
+    const firm = Object.values(window.TwinInvestorContacts || {}).find(({ person }) =>
+      person?.avatarSource && person.avatar && linkedInProfilePath(person.linkedin) === path
+    );
+    return firm ? { url: firm.person.avatar, crop: firm.person.avatarCrop } : null;
+  }
+
+  function verifiedPortraitFor(profile) {
+    return findVerifiedPortrait(profile)?.url || '';
+  }
+
+  function verifiedPortraitCropFor(profile) {
+    return findVerifiedPortrait(profile)?.crop || '';
   }
 
   function initialDraftFor(contact, goal) {
@@ -316,6 +341,7 @@
   window.peopleOutreach = Object.freeze({
     verifiedRequest,
     verifiedPortraitFor,
+    verifiedPortraitCropFor,
     assessReply,
     importTimeline,
     conversationPerson,

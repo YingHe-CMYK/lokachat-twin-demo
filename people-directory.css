@@ -1,31 +1,24 @@
 /* White surfaces and readable text shared by the Twin workspace. */
-#workspace {
-  --work-ink: #292a29;
-  --work-secondary: #585b59;
-  --work-muted: #6b6f6c;
-  --work-line: #e7e9e7;
-  --work-surface: #fff;
-  --work-quiet: #f6f7f6;
-  --work-active: #eef0ee;
-  --work-accent: #355e54;
-  --ink: var(--work-ink);
-  --sub: var(--work-secondary);
-  --line: var(--work-line);
-  --soft: var(--work-quiet);
-  --mint: var(--work-active);
-  --action: #343835;
-  --action-hover: #272d29;
+:root {
+  --work-ink: var(--ink);
+  --work-secondary: var(--sub);
+  --work-muted: var(--muted);
+  --work-line: var(--line);
+  --work-surface: var(--surface);
+  --work-quiet: var(--soft);
+  --work-active: var(--mint);
+  --work-accent: var(--accent);
 }
 #workspace .desktop-rail { background: var(--work-surface); border-color: var(--work-line); }
-#workspace .desktop-rail .rail-label { color: var(--work-ink); font-weight: 620; }
+#workspace .desktop-rail .rail-label { color: var(--work-ink); font-weight: 570; }
 #workspace .desktop-rail button { color: var(--work-secondary); font-weight: 500; }
 #workspace .desktop-rail button:hover { background: var(--work-quiet); color: var(--work-ink); }
 #workspace .desktop-rail button[aria-current="page"],
 #workspace .desktop-rail #chatNav[aria-current="page"] {
   background: var(--work-active);
-  box-shadow: inset 2px 0 #87938c;
+  box-shadow: inset 2px 0 #8e9daa;
   color: var(--work-ink);
-  font-weight: 600;
+  font-weight: 570;
 }
 #workspace .desktop-rail .workspace-icon { color: var(--work-muted); }
 #twinChatRail { display: grid; gap: 12px; margin-block: 12px; }
@@ -53,20 +46,20 @@
   font-size: clamp(1.55rem, 2.55vw, 1.9rem);
   color: var(--work-ink);
   letter-spacing: -.035em;
-  font-weight: 600;
+  font-weight: 570;
 }
-#workspace #orbName { color: var(--work-ink); font-weight: 600; }
+#workspace #orbName { color: var(--work-ink); font-weight: 570; }
 #workspace .chat #stream .sender { color: var(--work-muted); font-size: .75rem; }
 #workspace .chat #stream .message > .bubble { border-color: var(--work-line); }
 #workspace .chat #stream .message.outgoing > .bubble { background: var(--work-quiet); }
 #workspace .chat #chatForm { border-color: var(--work-line); }
-#workspace .chat #chatForm:focus-within { border-color: #83938a; }
+#workspace .chat #chatForm:focus-within { border-color: var(--field-edge); }
 #workspace .overview-heading h2,
-#workspace .settings-content .page-card h2 { font-weight: 600; }
+#workspace .settings-content .page-card h2 { font-weight: 570; }
 #workspace #productPage .space-menu button[aria-current="page"] {
   background: var(--work-active);
   color: var(--work-ink);
-  font-weight: 600;
+  font-weight: 570;
 }
 #workspace :is(.settings-tabs,.overview-tabs,.memory-modes,.memory-filters) button {
   color: var(--work-secondary);
@@ -160,7 +153,7 @@
 .people-channel-form label {
   grid-column: 1 / -1;
   font-size: .8125rem;
-  font-weight: 600;
+  font-weight: 570;
 }
 
 .people-channel-form button {
@@ -172,7 +165,7 @@
   margin: 0;
   color: #303030;
   font-size: .8125rem;
-  font-weight: 620;
+  font-weight: 570;
 }
 
 .people-results-list .people-result-save {

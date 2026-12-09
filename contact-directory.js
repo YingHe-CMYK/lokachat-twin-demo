@@ -54,6 +54,7 @@
       avatar.loading = 'lazy';
       avatar.decoding = 'async';
       avatar.referrerPolicy = 'no-referrer';
+      if (contact.avatarCrop) avatar.style.objectViewBox = contact.avatarCrop;
       avatar.addEventListener('load', () => { avatar.dataset.loaded = 'true'; }, { once: true });
       avatar.addEventListener('error', () => avatar.remove(), { once: true });
       avatar.src = avatarUrl.href;
@@ -241,6 +242,7 @@
     const main = element('div', '', 'twin-directory-row-main');
     const header = element('div', '', 'twin-directory-card-header');
     const open = action('', () => onContact(contact.key), 'twin-directory-contact-open');
+    open.dataset.contactKey = contact.key;
     open.setAttribute('aria-label', 'Open ' + contact.name);
     const indicator = element('span', '', 'twin-directory-open-indicator');
     indicator.setAttribute('aria-hidden', 'true');
@@ -249,6 +251,7 @@
     const status = contact.contacted || contact.savedForLater ? contact.status : '';
     if (status) {
       const chip = element('span', status, 'twin-directory-status');
+      chip.dataset.stage = contact.progress?.stage || 'ready';
       header.append(chip);
     }
 
@@ -346,7 +349,8 @@
   }
 
   function mount(body, { entries = [], publicTwins = [], tab = 'recommended', onTab, onContact, openContacts,
-    openSearch, openEditCriteria, query = '', onQuery, channel = '', mode = 'contacts', goal = '', criteria = [] }) {
+    openSearch, openEditCriteria, query = '', onQuery, channel = '', mode = 'contacts', goal = '', criteria = [],
+    disclosures = {} }) {
     const root = element('section', '', 'twin-directory');
     body.append(root);
     if (mode === 'twins') {
@@ -362,6 +366,7 @@
       else if (contact.recommended && !contact.demo) buckets.recommended.push(contact);
       else if (contact.savedForLater) saved.push(contact);
     }
+    const onlySaved = saved.length > 0 && !buckets.contacted.length && !buckets.recommended.length;
     const labels = { contacted: 'Contacted', recommended: 'Recommended' };
     const cards = new Map();
     let activeTab = tab === 'contacted' ? tab : 'recommended';
@@ -378,7 +383,6 @@
       }, 'people-button twin-directory-tab');
       const count = element('span', String(buckets[id].length), 'twin-directory-count');
       count.setAttribute('aria-hidden', 'true');
-      control.setAttribute('aria-description', `${buckets[id].length} ${buckets[id].length === 1 ? 'contact' : 'contacts'}`);
       control.append(count);
       tabs.append(control);
       tabButtons.set(id, control);
@@ -388,12 +392,26 @@
     search.placeholder = 'Find a contact';
     search.setAttribute('aria-label', 'Find a contact');
     search.value = query;
-    search.addEventListener('input', () => {
+    function updateSearch() {
       onQuery?.(search.value);
       drawList();
+    }
+    search.addEventListener('input', updateSearch);
+    search.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !search.value) return;
+      event.preventDefault();
+      event.stopPropagation();
+      resetSearch();
     });
+    function resetSearch() {
+      search.value = '';
+      search.focus();
+      updateSearch();
+    }
+    const clear = action('', resetSearch, 'twin-directory-search-clear');
+    clear.setAttribute('aria-label', 'Clear contact search');
     const searchWrap = element('div', '', 'twin-directory-search-wrap');
-    searchWrap.append(search);
+    searchWrap.append(search, clear);
     searchWrap.hidden = !buckets.contacted.length && !buckets.recommended.length && !saved.length;
     controls.append(tabs, searchWrap);
     const context = element('div', '', 'twin-directory-context');
@@ -403,6 +421,8 @@
     if (openEditCriteria) context.append(action('Edit search criteria', openEditCriteria, 'twin-directory-edit'));
     if (criteria.length) {
       const details = element('details', '', 'twin-directory-criteria');
+      details.open = Boolean(disclosures.criteria);
+      details.ontoggle = () => { if (details.isConnected) disclosures.criteria = details.open; };
       const checklist = element('ul');
       for (const { text, required } of criteria) {
         const item = element('li');
@@ -418,8 +438,16 @@
     root.append(context, controls, searchStatus, results);
     const savedDetails = element('details', '', 'twin-directory-saved');
     const savedList = contactList('Saved for later', []);
+    const savedCount = element('span', '', 'twin-directory-saved-count');
     if (saved.length) {
-      savedDetails.append(element('summary', 'Saved for later'), savedList);
+      const savedSummary = element('summary');
+      savedSummary.append(element('span', 'Saved for later'), savedCount);
+      savedDetails.append(savedSummary, savedList);
+      savedDetails.ontoggle = () => {
+        if (!savedDetails.isConnected) return;
+        if (search.value.trim()) disclosures.filteredSaved = savedDetails.open;
+        else disclosures.saved = savedDetails.open;
+      };
       root.append(savedDetails);
     }
 
@@ -441,41 +469,69 @@
 
     function drawList() {
       context.hidden = activeTab !== 'recommended' || !goal;
-      for (const [id, control] of tabButtons) {
-        control.setAttribute('aria-pressed', String(id === activeTab));
-      }
-      const bucket = buckets[activeTab];
-      const filter = search.value.trim().toLowerCase();
-      const matchSearch = contact => [contact.name, contact.role, contact.organization, contact.email,
+      const searchTerm = search.value.normalize('NFKC').trim().toLowerCase();
+      const terms = searchTerm.split(/\s+/).filter(Boolean);
+      clear.hidden = !search.value;
+      const matchSearch = contact => {
+        const fields = [contact.name, contact.role, contact.organization, contact.email,
         ...[...visibleChannels(contact).keys()].map(platformLabel),
         ...(contact.channels || []).map(route => route.url),
         ...(contact.teamChannels || []).flatMap(route => [platformLabel(route.name), route.url, route.label])]
-        .filter(Boolean).join(' ').toLowerCase().includes(filter);
-      const visible = bucket.filter(matchSearch);
+          .filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+        return terms.every(term => fields.includes(term));
+      };
+      const filtered = Object.fromEntries(Object.entries(buckets).map(([id, contacts]) => [id, contacts.filter(matchSearch)]));
+      for (const [id, control] of tabButtons) {
+        const total = filtered[id].length;
+        control.setAttribute('aria-pressed', String(id === activeTab));
+        control.setAttribute('aria-description', `${total} ${total === 1 ? 'contact' : 'contacts'}`);
+        control.lastElementChild.textContent = String(total);
+      }
+      const visible = filtered[activeTab];
       if (activeTab === 'recommended') visible.sort((a, b) => (b.match?.supported || 0) - (a.match?.supported || 0));
       const savedMatches = saved.filter(matchSearch);
       if (saved.length) {
         savedDetails.hidden = !savedMatches.length;
+        savedDetails.open = searchTerm ? disclosures.filteredSaved ?? true : disclosures.saved ?? onlySaved;
+        savedCount.textContent = String(savedMatches.length);
         populateCards(savedList, savedMatches);
       }
+      if (!searchTerm) delete disclosures.filteredSaved;
       const countLabel = `${visible.length} ${visible.length === 1 ? 'result' : 'results'} in ${labels[activeTab]}.`;
       const savedLabel = savedMatches.length ? ` ${savedMatches.length} in Saved for later.` : '';
-      searchStatus.textContent = filter ? countLabel + savedLabel : '';
+      const otherTab = activeTab === 'contacted' ? 'recommended' : 'contacted';
+      const otherCount = filtered[otherTab].length;
+      const otherLabel = otherCount ? ` ${otherCount} in ${labels[otherTab]}.` : '';
+      searchStatus.textContent = searchTerm ? countLabel + otherLabel + savedLabel : '';
       if (visible.length) {
         results.replaceChildren(contactList(labels[activeTab] + ' contacts', visible));
         return;
       }
-      const visited = activeTab === 'contacted';
-      const empty = filter ? emptyState('No matching contacts', 'Try a different name, company, platform, or email.')
-        : visited ? emptyState('No conversations yet', 'Your contacts appear here when a message is sent or received.',
-          'View recommendations', () => {
-            const recommendedTab = tabButtons.get('recommended');
-            recommendedTab.focus();
-            recommendedTab.click();
-          })
-        : emptyState(channel ? `No ${channel} recommendations yet` : 'No recommendations yet',
-          goal ? 'Try adjusting your search criteria to find more people.' : 'Tell Twin who you’re looking for.',
-          'Find people', openSearch);
+      function openTab(id) {
+        const button = tabButtons.get(id);
+        button.focus();
+        button.click();
+      }
+      if ((searchTerm && savedMatches.length) || (!searchTerm && onlySaved && activeTab === 'recommended')) {
+        results.replaceChildren();
+        return;
+      }
+      let empty;
+      if (searchTerm && otherCount) {
+        const noun = otherCount === 1 ? 'contact matches' : 'contacts match';
+        empty = emptyState(`No matches in ${labels[activeTab]}`, `${otherCount} ${noun} in ${labels[otherTab]}.`,
+          `View ${labels[otherTab]}`, () => openTab(otherTab));
+      } else if (searchTerm) {
+        empty = emptyState('No matching contacts', 'Try a different name, company, platform, or email.', 'Clear search', resetSearch);
+      } else if (activeTab === 'contacted') {
+        empty = emptyState('No conversations yet', 'Your contacts appear here when a message is sent or received.',
+          'View recommendations', () => openTab('recommended'));
+      } else {
+        const canEdit = goal && openEditCriteria;
+        empty = emptyState(channel ? `No ${channel} recommendations yet` : 'No recommendations yet',
+          goal ? 'Adjust your criteria to refine who Twin looks for.' : 'Tell Twin who you’re looking for.',
+          canEdit ? 'Adjust criteria' : 'Find people', canEdit ? openEditCriteria : openSearch);
+      }
       results.replaceChildren(empty);
     }
 

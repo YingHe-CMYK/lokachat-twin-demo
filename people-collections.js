@@ -20,7 +20,12 @@
       const image = element('img');
       image.alt = '';
       image.loading = 'lazy';
+      image.decoding = 'async';
       image.referrerPolicy = 'no-referrer';
+      if (entry.avatarCrop) {
+        image.style.setProperty('object-view-box', entry.avatarCrop);
+        if (!image.style.getPropertyValue('object-view-box')) image.style.objectPosition = 'center 34%';
+      }
       image.addEventListener('load', () => { image.dataset.loaded = 'true'; }, { once: true });
       image.addEventListener('error', () => image.remove(), { once: true });
       image.src = entry.avatar;
@@ -70,6 +75,7 @@
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'List categories');
     const grid = element('ul', '', 'collection-grid');
+    grid.setAttribute('role', 'list');
     grid.setAttribute('aria-label', 'Curated lists');
 
     function showCards() {
@@ -90,7 +96,10 @@
         const preview = element('span', '', 'collection-mark-stack');
         preview.append(...collection.entries.slice(0, 4).map(entryMark));
         const footer = element('span', '', 'collection-card-footer');
-        footer.append(preview, element('span', 'View list ↗', 'collection-card-action'));
+        const action = element('span', 'View list', 'collection-card-action');
+        action.append(element('span', '›', 'collection-card-chevron'));
+        action.lastChild.setAttribute('aria-hidden', 'true');
+        footer.append(preview, action);
         card.append(element('span', collection.category, 'collection-category'), title,
           element('span', collection.description, 'collection-description'), footer);
         item.append(card);
@@ -132,8 +141,10 @@
     heading.id = 'collectionInvestorHeading';
     detail.setAttribute('aria-labelledby', heading.id);
     const identity = element('div', '', 'collection-investor-identity');
-    identity.append(entryMark(entry), heading);
-    detail.append(element('p', 'Rank ' + entry.rank, 'collection-investor-rank'), identity, investmentTags(entry.focus));
+    const firmName = element('div');
+    firmName.append(heading, element('p', 'Rank ' + entry.rank, 'collection-investor-rank'));
+    identity.append(entryMark(entry), firmName);
+    detail.append(identity, investmentTags(entry.focus));
 
     const firmLinks = element('div', '', 'collection-contact-links');
     if (research?.site) firmLinks.append(externalLink('Firm website', research.site));
@@ -153,13 +164,15 @@
       if (person.profile) links.append(externalLink('Role source', person.profile));
       if (person.linkedin) links.append(externalLink('LinkedIn', person.linkedin));
       if (person.evidence && person.evidence !== person.profile) links.append(externalLink('Investment evidence', person.evidence));
+      if (person.avatarSource && ![person.profile, person.evidence].includes(person.avatarSource)) {
+        links.append(externalLink('Photo source', person.avatarSource));
+      }
       if (links.childElementCount) card.append(links);
-      if (!person.linkedin) card.append(element('p', 'A public LinkedIn profile could not be verified.', 'collection-contact-note'));
       if (research.email?.kind === 'direct') {
         card.append(contactEmail(research.email));
-      } else {
-        card.append(element('p', 'No public direct email verified.', 'collection-contact-note'));
       }
+      const unverified = [!person.linkedin && 'LinkedIn', research.email?.kind !== 'direct' && 'direct email'].filter(Boolean);
+      if (unverified.length) card.append(element('p', `No verified public ${unverified.join(' or ')}.`, 'collection-contact-note'));
       card.append(outreachButton(entry, research, 'person', startOutreach, isSaved));
       detail.append(card);
     } else {
@@ -168,7 +181,7 @@
 
     if (research?.email?.kind === 'team') {
       const route = element('section', '', 'collection-investor-contact');
-      route.append(element('h4', 'Firm contact'), contactEmail(research.email),
+      route.append(element('h4', 'Firm contact'), contactEmail(research.email, false),
         outreachButton(entry, research, 'team', startOutreach, isSaved));
       detail.append(route);
     }
@@ -176,20 +189,24 @@
     return detail;
   }
 
-  function contactEmail(email) {
+  function contactEmail(email, showLabel = true) {
     const route = element('div', '', 'collection-public-email');
-    const title = email.kind === 'direct' ? 'Public work email' : 'Firm email';
     const address = element('a', email.address);
     address.href = 'mailto:' + email.address;
-    route.append(element('span', title), address, externalLink('Email source', email.source));
+    if (showLabel) route.append(element('span', 'Public work email'));
+    route.append(address, externalLink('Email source', email.source));
     return route;
   }
 
-  function outreachButton(entry, research, target, startOutreach, isSaved) {
-    const saved = isSaved(entry, research, target);
-    const label = target === 'team' ? (saved ? 'Review draft to firm' : 'Add firm & draft')
+  function outreachLabel(target, saved) {
+    return target === 'team' ? (saved ? 'Review draft to firm' : 'Add firm & draft')
       : (saved ? 'Review draft with Twin' : 'Add contact & draft with Twin');
-    const action = element('button', label, 'people-button primary collection-outreach-button');
+  }
+
+  function outreachButton(entry, research, target, startOutreach, isSaved) {
+    const label = outreachLabel(target, isSaved(entry, research, target));
+    const action = element('button', label, 'people-button collection-outreach-button');
+    action.dataset.target = target;
     action.type = 'button';
     action.addEventListener('click', () => startOutreach(entry, research, target));
     return action;
@@ -198,6 +215,9 @@
   function mountList(root, collection, { startOutreach, isSaved, detailChanged }) {
     const browse = element('div');
     let detail = null;
+    let selectedEntry;
+    let selectedResearch;
+    let outreachReturn;
     let previousItem;
     let previousScroll = 0;
     const intro = element('div', '', 'collection-list-intro');
@@ -218,35 +238,52 @@
     if (topics.size) {
       focusFilter.setAttribute('aria-label', 'Investment focus');
       focusFilter.add(new Option('All focus areas', ''));
-      for (const [original, label] of topics) focusFilter.add(new Option(label, original));
+      for (const [original, label] of [...topics].sort((a, b) => a[1].localeCompare(b[1]))) {
+        focusFilter.add(new Option(label, original));
+      }
       controls.append(focusFilter);
     }
     const count = element('p', '', 'collection-result-count');
     count.setAttribute('role', 'status');
+    const clear = element('button', 'Clear filters', 'collection-clear');
+    clear.type = 'button';
+    clear.hidden = true;
+    const summary = element('div', '', 'collection-list-summary');
+    summary.append(count, clear);
     const list = element('ol', '', 'collection-result-list');
+    list.setAttribute('role', 'list');
     list.setAttribute('aria-label', collection.title);
     const rows = collection.entries.map(entry => {
       const row = element('li', '', 'collection-entry');
       const words = element('div', '', 'collection-entry-text');
-      words.append(entry.url ? externalLink(entry.name, entry.url) : element('strong', entry.name));
+      words.append(!collection.ranked && entry.url ? externalLink(entry.name, entry.url) : element('strong', entry.name));
       if (entry.detail) words.append(element('small', entry.detail));
       if (entry.metric) words.append(element('small', entry.metric, 'collection-entry-metric'));
       const focus = entry.focus || [];
-      if (focus.length) words.append(investmentTags(focus));
+      const tags = focus.length ? investmentTags(focus) : null;
+      if (tags) words.append(tags);
       if (collection.ranked) {
         row.value = entry.rank;
         const rank = element('small', String(entry.rank), 'collection-entry-rank');
+        rank.id = `collection-entry-rank-${entry.rank}`;
         rank.setAttribute('aria-label', 'Rank ' + entry.rank);
         const open = element('button', '', 'collection-entry-open');
         open.type = 'button';
         open.setAttribute('aria-label', 'View contacts at ' + entry.name);
+        if (tags) tags.id = `collection-entry-focus-${entry.rank}`;
+        open.setAttribute('aria-describedby', tags ? `${rank.id} ${tags.id}` : rank.id);
         const chevron = element('span', '›', 'collection-entry-chevron');
         chevron.setAttribute('aria-hidden', 'true');
         open.append(rank, entryMark(entry), words, chevron);
         open.addEventListener('click', () => {
           previousItem = open;
           previousScroll = root.scrollTop;
-          detail = investorDetail(entry, window.TwinInvestorContacts?.[entry.rank], startOutreach, isSaved);
+          selectedEntry = entry;
+          selectedResearch = window.TwinInvestorContacts?.[entry.rank];
+          detail = investorDetail(selectedEntry, selectedResearch, (firm, research, target) => {
+            outreachReturn = { target, scrollTop: root.scrollTop };
+            startOutreach(firm, research, target);
+          }, isSaved);
           root.replaceChildren(detail);
           root.scrollTop = 0;
           detailChanged();
@@ -270,22 +307,47 @@
         row.hidden = !matchesTopic || !query.every(word => searchable.includes(word));
         if (!row.hidden) matches++;
       }
-      count.textContent = matches === 0 ? 'No matches in this list' : matches === rows.length
-        ? `${rows.length} ${collection.ranked ? 'investors' : 'entries'}`
-        : `${matches} of ${rows.length} entries`;
+      const unit = collection.ranked ? 'investors' : 'entries';
+      const result = matches === 0 ? 'No matches in this list' : matches === rows.length
+        ? `${rows.length} ${unit}` : `${matches} of ${rows.length} ${unit}`;
+      if (count.textContent !== result) count.textContent = result;
+      clear.hidden = !search.value && !selectedFocus;
+      list.hidden = matches === 0;
     }
 
     search.addEventListener('input', filterRows);
     focusFilter.addEventListener('change', filterRows);
-    browse.append(intro, controls, count, list);
+    clear.addEventListener('click', () => {
+      search.value = '';
+      if (topics.size) focusFilter.value = '';
+      filterRows();
+      search.focus();
+    });
+    browse.append(intro, controls, summary, list);
     root.replaceChildren(browse);
     root.scrollTop = 0;
     filterRows();
     return {
       showingDetail: () => Boolean(detail),
+      refresh: ({ restoreFocus = false } = {}) => {
+        if (!detail) return false;
+        for (const action of detail.querySelectorAll('.collection-outreach-button[data-target]')) {
+          const target = action.dataset.target;
+          const label = outreachLabel(target, isSaved(selectedEntry, selectedResearch, target));
+          if (action.textContent !== label) action.textContent = label;
+        }
+        if (!outreachReturn) return false;
+        const { target, scrollTop } = outreachReturn;
+        outreachReturn = null;
+        root.scrollTop = scrollTop;
+        const action = restoreFocus && detail.querySelector(`.collection-outreach-button[data-target="${target}"]`);
+        if (action) action.focus({ preventScroll: true });
+        return Boolean(action);
+      },
       back: () => {
         if (!detail) return false;
         detail = null;
+        outreachReturn = null;
         root.replaceChildren(browse);
         root.scrollTop = previousScroll;
         detailChanged();

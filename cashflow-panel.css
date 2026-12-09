@@ -6,15 +6,15 @@
   min-height: 34px;
   margin-top: 9px;
   padding: 4px 10px;
-  border: 1px solid var(--work-line, #e7e9e7);
+  border: 1px solid var(--work-line, #e4e7eb);
   border-radius: 8px;
   background: var(--work-surface, #fff);
-  color: var(--work-secondary, #585b59);
+  color: var(--work-secondary, #4e5560);
   font-size: 13px;
   font-weight: 550;
 }
 
-.chat #stream button[data-cashflow-details]:hover { background: var(--work-quiet, #f6f7f6); }
+.chat #stream button[data-cashflow-details]:hover { background: var(--work-quiet, #f7f8fa); }
 
 .cashflow-panel-scroll {
   overflow: auto;
@@ -24,14 +24,14 @@
 }
 
 .cashflow-panel {
-  --cashflow-ink: var(--work-ink, #292a29);
-  --cashflow-sub: var(--work-secondary, #585b59);
-  --cashflow-muted: var(--work-muted, #6b6f6c);
-  --cashflow-line: var(--work-line, #e7e9e7);
+  --cashflow-ink: var(--work-ink, #24282f);
+  --cashflow-sub: var(--work-secondary, #4e5560);
+  --cashflow-muted: var(--work-muted, #646d78);
+  --cashflow-line: var(--work-line, #e4e7eb);
   --cashflow-surface: var(--work-surface, #fff);
-  --cashflow-hover: var(--work-quiet, #f6f7f6);
-  --cashflow-active: var(--work-active, #eef0ee);
-  --cashflow-accent: var(--work-accent, #355e54);
+  --cashflow-hover: var(--work-quiet, #f7f8fa);
+  --cashflow-active: var(--work-active, #eef0f3);
+  --cashflow-accent: var(--work-accent, #405b73);
   max-width: 696px;
   padding: 22px clamp(16px, 5cqi, 32px) 28px;
   margin-inline: auto;

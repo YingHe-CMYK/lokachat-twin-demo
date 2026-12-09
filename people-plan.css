@@ -1,12 +1,12 @@
 .people-plan {
-  --plan-ink: var(--work-ink, #292a29);
-  --plan-secondary: var(--work-secondary, #585b59);
-  --plan-muted: var(--work-muted, #6b6f6c);
-  --plan-line: var(--work-line, #e7e9e7);
+  --plan-ink: var(--work-ink, #24282f);
+  --plan-secondary: var(--work-secondary, #4e5560);
+  --plan-muted: var(--work-muted, #646d78);
+  --plan-line: var(--work-line, #e4e7eb);
   --plan-surface: var(--work-surface, #fff);
-  --plan-quiet: var(--work-quiet, #f6f7f6);
-  --plan-active: var(--work-active, #eef0ee);
-  --plan-accent: var(--work-accent, #355e54);
+  --plan-quiet: var(--work-quiet, #f7f8fa);
+  --plan-active: var(--work-active, #eef0f3);
+  --plan-accent: var(--work-accent, #405b73);
   --plan-error: #7b5149;
   container-type: inline-size;
   width: 100%;
@@ -183,13 +183,13 @@
   width: fit-content;
   min-height: 30px;
   align-content: center;
-  color: var(--work-secondary, #585b59);
+  color: var(--work-secondary, #4e5560);
   font-weight: 500;
   cursor: pointer;
 }
 
 .people-confirmed-criteria summary:focus-visible {
-  outline: 2px solid var(--work-secondary, #585b59);
+  outline: 2px solid var(--work-secondary, #4e5560);
   outline-offset: 2px;
 }
 
@@ -236,7 +236,7 @@
 .people-finder:has(.people-plan) > .people-body { padding: 0 0 8px; }
 
 .people-finder:has(.people-plan) > .people-body > h3 {
-  color: var(--work-ink, #292a29);
+  color: var(--work-ink, #24282f);
   font-size: 1.17rem;
   font-weight: 600;
   letter-spacing: -.014em;

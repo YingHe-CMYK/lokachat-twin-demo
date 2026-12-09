@@ -48,6 +48,10 @@
       image.width = 14;
       image.height = 14;
       metadata.append(image);
+    } else if (/^x(?:\s|$)/i.test(label || '')) {
+      const icon = element('span', '𝕏');
+      icon.setAttribute('aria-hidden', 'true');
+      metadata.append(icon);
     }
     if (label) metadata.append(element('span', label));
     if (time) metadata.append(time);
@@ -59,6 +63,7 @@
     const record = demo ? entry.lastRecord : progress.latestRecord;
     const item = element('li');
     const card = action('', () => onContact(entry.key), 'twin-progress-card');
+    card.dataset.contactKey = entry.key;
     card.setAttribute('aria-label', 'Open ' + entry.name);
     const heading = element('span', '', 'twin-progress-card-top');
     const identity = element('span', '', 'twin-progress-card-person');
@@ -71,6 +76,7 @@
       portrait.loading = 'lazy';
       portrait.decoding = 'async';
       portrait.referrerPolicy = 'no-referrer';
+      if (entry.avatarCrop) portrait.style.objectViewBox = entry.avatarCrop;
       portrait.addEventListener('load', () => { portrait.dataset.loaded = 'true'; }, { once: true });
       portrait.addEventListener('error', () => portrait.remove(), { once: true });
       portrait.src = entry.avatarUrl;
@@ -107,9 +113,13 @@
     return item;
   }
 
-  function addGroup(root, title, entries, onContact, { collapsed = false, demo = false } = {}) {
+  function addGroup(root, title, entries, onContact, { collapsed = false, demo = false, disclosures } = {}) {
     if (!entries.length) return;
     const group = element(collapsed ? 'details' : 'section', '', 'twin-progress-group');
+    if (collapsed) {
+      group.open = Boolean(disclosures[title]);
+      group.ontoggle = () => { if (group.isConnected) disclosures[title] = group.open; };
+    }
     const heading = element(collapsed ? 'summary' : 'h4', '', 'twin-progress-group-title');
     heading.append(element('span', title), element('span', String(entries.length), 'twin-progress-group-count'));
     const list = element('ul', '', 'twin-progress-list');
@@ -119,27 +129,43 @@
     root.append(group);
   }
 
-  function addUpdates(root, updates, onUpdate) {
+  function addUpdates(root, updates, onUpdate, disclosures, contacts) {
     if (!updates.length || !onUpdate) return;
     const group = element('section', '', 'twin-progress-updates');
     const list = element('ul', '', 'twin-progress-list');
     list.setAttribute('aria-label', 'Unread updates');
-    for (const update of updates.slice(0, 3)) {
+    const more = updates.length > 3 ? element('details', '', 'twin-progress-group') : null;
+    const moreList = more && element('ul', '', 'twin-progress-list');
+    if (more) {
+      more.open = Boolean(disclosures.updates);
+      more.ontoggle = () => { if (more.isConnected) disclosures.updates = more.open; };
+      moreList.setAttribute('aria-label', 'More unread updates');
+      more.append(element('summary', `${updates.length - 3} more ${updates.length === 4 ? 'update' : 'updates'}`,
+        'twin-progress-group-title'), moreList);
+    }
+    for (const [index, update] of updates.entries()) {
       const item = element('li');
       const button = action('', () => onUpdate(update), 'twin-progress-update');
       const heading = element('span', '', 'twin-progress-update-title');
-      heading.append(element('strong', update.title || 'New update'));
+      const name = contacts.get(update.key).name;
+      const status = update.title || 'New update';
+      heading.append(element('strong', name));
       const time = timeLabel(update.at);
       if (time) heading.append(time);
-      button.append(heading, element('span', update.text, 'twin-progress-preview'));
+      const detail = element('span', status, 'twin-progress-update-detail');
+      const prefix = `${name} replied. `;
+      const additionalContext = typeof update.text === 'string' && !update.text.startsWith(prefix);
+      if (additionalContext) detail.append(element('span', update.text, 'twin-progress-preview'));
+      button.append(heading, detail);
       item.append(button);
-      list.append(item);
+      (index < 3 ? list : moreList).append(item);
     }
     group.append(element('h4', 'New updates', 'twin-progress-group-title'), list);
+    if (more) group.append(more);
     root.append(group);
   }
 
-  function mount(body, { entries = [], goal = '', updates = [], onContact, onUpdate, openSearch, openContacts }) {
+  function mount(body, { entries = [], goal = '', updates = [], onContact, onUpdate, openSearch, openContacts, disclosures = {} }) {
     const root = element('section', '', 'twin-contact-progress');
     root.setAttribute('aria-label', 'Outreach progress');
     const goalText = typeof goal === 'string' ? goal.trim() : '';
@@ -176,14 +202,14 @@
     lead.append(totalsTitle, totals);
     root.append(lead);
 
-    const entryKeys = new Set(active.map(entry => entry.key));
-    addUpdates(root, updates.filter(update => !update.simulated && !update.read && entryKeys.has(update.key)), onUpdate);
+    const contacts = new Map(active.map(entry => [entry.key, entry]));
+    addUpdates(root, updates.filter(update => !update.simulated && !update.read && contacts.has(update.key)), onUpdate, disclosures, contacts);
 
     if (!active.length) {
       const empty = element('div', '', 'twin-progress-empty');
       empty.append(element('h4', archived.length ? 'No active outreach' : 'No outreach yet'));
       empty.append(element('p', goalText ? 'Open Contacts to choose someone to reach out to.'
-        : 'Find contacts and track the messages you record here.'));
+        : 'Find someone to contact. Their messages, replies, and meeting times appear here.'));
       if (goalText ? openContacts : openSearch) {
         empty.append(action(goalText ? 'View Contacts' : 'Find people', goalText ? openContacts : openSearch, 'people-button'));
       }
@@ -192,10 +218,10 @@
 
     for (const [title, groupStages] of stages) {
       const matching = active.filter(entry => groupStages.includes(entry.progress?.stage || 'ready'));
-      addGroup(root, title, matching, onContact, { collapsed: groupStages.includes('closed') });
+      addGroup(root, title, matching, onContact, { collapsed: groupStages.includes('closed'), disclosures });
     }
-    addGroup(root, 'Archived', archived, onContact, { collapsed: true });
-    addGroup(root, 'Sample activity', demo, onContact, { collapsed: active.length > 0, demo: true });
+    addGroup(root, 'Archived', archived, onContact, { collapsed: true, disclosures });
+    addGroup(root, 'Sample activity', demo, onContact, { collapsed: active.length > 0, demo: true, disclosures });
     body.append(root);
   }
 
