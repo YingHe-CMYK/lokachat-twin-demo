@@ -1,0 +1,112 @@
+.twin-outreach-policy {
+  --policy-ink: var(--work-ink, #24282f);
+  --policy-muted: var(--work-muted, #626a76);
+  --policy-line: var(--work-line, #e4e7eb);
+  --policy-surface: var(--work-surface, #fff);
+  --policy-tint: var(--work-quiet, #f7f8fa);
+  container: outreach-policy / inline-size;
+  min-width: 0;
+  border: 1px solid var(--policy-line);
+  border-radius: 12px;
+  padding: clamp(14px, 3cqi, 20px);
+  background: var(--policy-surface);
+  color: var(--policy-ink);
+}
+
+.twin-outreach-policy-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.twin-outreach-policy .twin-outreach-policy-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.twin-outreach-policy .twin-outreach-policy-status {
+  margin: 5px 0 14px;
+  color: var(--policy-muted);
+  font-size: .825rem;
+  line-height: 1.5;
+}
+
+.twin-outreach-policy-controls {
+  display: grid;
+  gap: 14px 18px;
+}
+
+.twin-outreach-policy-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.twin-outreach-policy-field label {
+  color: var(--policy-ink);
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.twin-outreach-policy .twin-outreach-policy-field select {
+  width: 100%;
+  min-height: 42px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--policy-line);
+  border-radius: 8px;
+  background: var(--policy-surface);
+  color: var(--policy-ink);
+  font: inherit;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+
+.twin-outreach-policy .twin-outreach-policy-field p,
+.twin-outreach-policy .twin-outreach-policy-limit {
+  margin: 0;
+  color: var(--policy-muted);
+  font-size: .81rem;
+  line-height: 1.45;
+}
+
+.twin-outreach-policy .twin-outreach-policy-limit {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--policy-line);
+}
+
+.twin-outreach-policy .twin-outreach-policy-reset {
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--policy-line);
+  border-radius: 7px;
+  background: var(--policy-surface);
+  color: var(--policy-ink);
+  font-size: .81rem;
+  font-weight: 550;
+}
+
+.twin-outreach-policy .twin-outreach-policy-reset:hover {
+  background: var(--policy-tint);
+}
+
+.twin-outreach-policy :is(select, button):focus-visible {
+  outline: 2px solid var(--policy-ink);
+  outline-offset: 2px;
+}
+
+.twin-outreach-policy [hidden] { display: none; }
+
+@container outreach-policy (min-width: 600px) {
+  .twin-outreach-policy-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

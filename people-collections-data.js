@@ -25,6 +25,57 @@
     未来工作: 'Future of work'
   };
 
+  window.TwinCollectionFacts = {
+    'Mark Loranger': [
+      ['Best fit', 'App businesses with earned or forecast app-store revenue', 'https://www.getbraavo.com/terms-of-service/'],
+      ['Funding', 'Receivables advances, revenue-based financing or structured credit', 'https://www.getbraavo.com/funding/']
+    ],
+    'Jeff Cohen': [
+      ['Best fit', 'Teams scaling paid user acquisition', 'https://pvxpartners.com/faq'],
+      ['Repayment', 'Revenue share tied to new user cohorts acquired during financing', 'https://pvxpartners.com/faq']
+    ],
+    'Pranav Singhvi': [
+      ['Best fit', 'Post-PMF businesses funding sales and marketing', 'https://www.generalcatalyst.com/capital'],
+      ['Repayment', 'Value from funded customers, capped at an agreed amount', 'https://www.generalcatalyst.com/stories/the-unbundling-of-growth-equity']
+    ],
+    'Y Combinator': [
+      ['Format', 'Free online matching', 'https://www.ycombinator.com/cofounder-matching'],
+      ['How it works', 'Approved profiles can invite each other to connect', 'https://www.ycombinator.com/cofounder-matching']
+    ],
+    'Entrepreneurs First': [
+      ['Format', 'In-person founder programs', 'https://www.joinef.com/faqs/'],
+      ['Who can apply', 'Individuals can apply before finding a co-founder or idea', 'https://www.joinef.com/faqs/']
+    ],
+    'South Park Commons': [
+      ['Format', 'Member Residency or Founder Fellowship', 'https://www.southparkcommons.com/faq/'],
+      ['Best fit', 'Residency for exploration, Fellowship for founders with a clearer direction', 'https://www.southparkcommons.com/faq/']
+    ],
+    'Antler': [
+      ['Format', 'Regional, in-person founder residencies', 'https://us.antler.co/'],
+      ['Stage', 'Inception and pre-seed', 'https://us.antler.co/']
+    ],
+    'Conviction Embed': [
+      ['Format', 'Selective program for early AI founders', 'https://embed.conviction.com/'],
+      ['Matching', 'Solo founders can request matching before and during the program', 'https://embed.conviction.com/']
+    ],
+    'Bing Wu': [
+      ['Product', 'Real-time voice agents for contact centers', 'https://startup.google.com/alumni/stories/retell/'],
+      ['Use case', 'Customer-facing phone workflows', 'https://startup.google.com/alumni/stories/retell/']
+    ],
+    'Cassidy Dalva': [
+      ['Product', 'Expressive text-to-speech foundation models', 'https://www.ycombinator.com/companies/miso-labs'],
+      ['Model', 'Miso One', 'https://www.ycombinator.com/companies/miso-labs']
+    ],
+    'Beknazar Abdikamalov': [
+      ['Product', 'Voice agent infrastructure and language-level benchmarking', 'https://www.ycombinator.com/companies/speko'],
+      ['Use case', 'Business calls and speech model selection', 'https://www.ycombinator.com/companies/speko']
+    ],
+    'Kartik Sawhney': [
+      ['Product', 'Managed multilingual voice agents', 'https://www.ycombinator.com/companies/samora-ai'],
+      ['Use case', 'Inbound and outbound calls with human escalation', 'https://www.ycombinator.com/companies/samora-ai']
+    ]
+  };
+
   // Original ranks and focus areas from images 9–11 in the cited post.
   const seedInvestors = [
     [1, 'Antler', 'AI 企业自动化 交易平台'],
@@ -109,7 +160,7 @@
       },
       entries: [
         {
-          name: 'Mark Loranger',
+          name: 'Mark Loranger', contactId: 'cashflow',
           detail: 'Braavo Capital · CEO and co-founder',
           metric: 'App growth financing',
           url: 'https://www.prnewswire.com/news-releases/braavo-capital-commits-over-60mm-to-ua-cohort-financing-facilities-302915373.html',
@@ -117,7 +168,7 @@
           avatarSource: 'https://www.getbraavo.com/cc2018/'
         },
         {
-          name: 'Jeff Cohen',
+          name: 'Jeff Cohen', contactId: 'pvx',
           detail: 'PvX Partners · Head of Origination',
           metric: 'New-user cohort financing',
           url: 'https://pvxpartners.com/team',
@@ -125,7 +176,7 @@
           avatarSource: 'https://esportsta.org/esportsnext-2021-fall/speakers/'
         },
         {
-          name: 'Pranav Singhvi',
+          name: 'Pranav Singhvi', contactId: 'catalyst',
           detail: 'General Catalyst · Managing Director',
           metric: 'Customer Value Fund',
           url: 'https://www.generalcatalyst.com/team/pranav-singhvi',
@@ -191,25 +242,33 @@
           name: 'Bing Wu',
           detail: 'Retell AI · Co-founder and CEO',
           metric: 'Voice agents for contact centers',
-          url: 'https://www.ycombinator.com/companies/retell-ai'
+          url: 'https://www.ycombinator.com/companies/retell-ai',
+          avatar: 'https://bookface-images.s3.amazonaws.com/avatars/a85888a66189b5826753d54caa09e7cb39f69e04.jpg?1700603201',
+          avatarSource: 'https://www.ycombinator.com/founders/bing-wu'
         },
         {
           name: 'Cassidy Dalva',
           detail: 'Miso Labs · Co-founder and CEO',
           metric: 'Expressive speech models',
-          url: 'https://www.ycombinator.com/companies/miso-labs'
+          url: 'https://www.ycombinator.com/companies/miso-labs',
+          avatar: 'https://bookface-images.s3.amazonaws.com/avatars/cbab268681c424f56655c22856cef57ab87adee1.jpg?1730406423',
+          avatarSource: 'https://www.ycombinator.com/founders/cassidy-dalva'
         },
         {
           name: 'Beknazar Abdikamalov',
           detail: 'Speko · Founder and CEO',
           metric: 'Voice model routing and business calls',
-          url: 'https://www.ycombinator.com/companies/speko'
+          url: 'https://www.ycombinator.com/companies/speko',
+          avatar: 'https://bookface-images.s3.amazonaws.com/avatars/9a75e51d58a4fc108e1eb811218e0697d5c41ffe.jpg?1765883366',
+          avatarSource: 'https://www.ycombinator.com/founders/beknazar-abdikamalov'
         },
         {
           name: 'Kartik Sawhney',
           detail: 'Samora AI · Co-founder and CEO',
           metric: 'Multilingual voice agents',
-          url: 'https://www.ycombinator.com/companies/samora-ai'
+          url: 'https://www.ycombinator.com/companies/samora-ai',
+          avatar: 'https://bookface-images.s3.amazonaws.com/avatars/dfdd2b176795b0f6a346d1b07121a3718635ab61.jpg?1674677775',
+          avatarSource: 'https://www.ycombinator.com/founders/kartik-sawhney'
         }
       ]
     }

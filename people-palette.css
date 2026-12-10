@@ -1,0 +1,72 @@
+/* White surfaces for people work, with blue for choices and actions. */
+:root {
+  --people-network-blue: #0a66c2;
+  --people-network-deep: #004182;
+  --people-network-tint: #edf5fc;
+  --people-network-line: #e4e8ed;
+  --people-network-paper: #fff;
+}
+
+#workspace #productPage:has(.find-collections, .people-page) {
+  --work-surface: var(--people-network-paper);
+  --work-line: var(--people-network-line);
+  --work-quiet: #f7f8fa;
+  --work-active: var(--people-network-tint);
+  --work-accent: var(--people-network-deep);
+  background: var(--people-network-paper);
+}
+
+#workspace :is(#peopleWorkspaceContent, #peopleCollectionWorkspaceContent) {
+  --work-line: var(--people-network-line);
+  --work-accent: var(--people-network-deep);
+  --work-active: var(--people-network-tint);
+}
+
+#workspace #peopleWorkspace {
+  --people-border: var(--people-network-line);
+  --people-tint: #f7f8fa;
+  background: var(--people-network-paper);
+  border-color: var(--people-network-line);
+}
+
+#workspace .people-workspace-header {
+  background: var(--people-network-paper);
+}
+
+#productPage .twin-directory-action-caption,
+#workspace .people-result-assist,
+dialog.contact-outreach .contact-outreach-primary {
+  border-color: var(--people-network-blue);
+  background: var(--people-network-blue);
+  color: #fff;
+}
+
+#productPage .twin-directory-contact-open:hover .twin-directory-action-caption,
+#workspace .people-result-person:is(:hover,:focus-visible) .people-result-assist,
+dialog.contact-outreach .contact-outreach-primary:hover:not(:disabled) {
+  border-color: var(--people-network-deep);
+  background: var(--people-network-deep);
+  color: #fff;
+}
+
+#workspace #productPage .collection-card[aria-expanded="true"] {
+  background: var(--people-network-tint);
+  border-color: #b9d6ef;
+}
+
+#workspace .desktop-rail #contactsNav[aria-current="page"] {
+  background: var(--people-network-tint);
+  color: var(--people-network-deep);
+  box-shadow: inset 2px 0 var(--people-network-blue);
+}
+
+#workspace #contactsNav #railContactCount[data-unread] { color: var(--people-network-deep); font-weight: 650; }
+
+#workspace :is(.collection-card-action,.people-evidence-link):focus-visible {
+  outline-color: var(--people-network-blue);
+}
+
+.outreach-account-details { flex: 1 1 155px; min-width: 0; }
+.outreach-account-details p { margin: 1px 0 0; }
+.outreach-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+#workspace .outreach-account-actions button { min-height: 36px; font-size: .8125rem; }

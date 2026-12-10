@@ -1,0 +1,925 @@
+#workspace .loka-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 3px 12px 10px;
+  min-width: 0;
+}
+
+#workspace .loka-rail-header .rail-label { padding: 0; }
+
+#workspace .chat #chatForm:has(.loka-composer-tools) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 3px 5px;
+}
+
+#workspace .chat #chatForm:has(.loka-composer-tools) #message { grid-area: 1 / 1 / 2 / -1; }
+#workspace .chat #chatForm:has(.loka-composer-tools) #composerMic { grid-area: 2 / 2; }
+#workspace .chat #chatForm:has(.loka-composer-tools) #sendMessage { grid-area: 2 / 3; }
+
+#workspace .loka-composer-tools {
+  display: flex;
+  grid-area: 2 / 1;
+  align-self: center;
+  justify-self: start;
+  align-items: center;
+  min-width: 0;
+  gap: 3px;
+}
+
+#workspace .loka-rail-header #railApps,
+#workspace .chat #chatForm :is(#composerApps, #composerProfiles) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 37px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted, #646d78);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 550;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+#workspace .loka-rail-header #railApps { min-height: 34px; }
+#workspace :is(#composerApps, #railApps, #composerProfiles) :is(img, svg) { width: 16px; height: 16px; flex: none; }
+
+#workspace .loka-rail-header #railApps:hover,
+#workspace .chat #chatForm :is(#composerApps, #composerProfiles):hover {
+  background: var(--soft, #f7f8fa);
+  color: var(--ink, #24282f);
+}
+
+#workspace .loka-rail-header #railApps[aria-expanded="true"],
+#workspace .chat #chatForm #composerApps[aria-expanded="true"] {
+  border-color: #e1eaf4;
+  background: #edf5fc;
+  color: #285581;
+}
+
+#twinAppsPopover:popover-open {
+  position: fixed;
+  inset: var(--apps-top, 12px) auto auto var(--apps-left, 12px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(var(--apps-height, 520px), calc(100dvh - 24px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line, #e4e7eb);
+  border-radius: 15px;
+  background: var(--surface, #fff);
+  color: var(--ink, #24282f);
+  box-shadow: 0 18px 52px -16px rgb(36 40 47 / .27), 0 2px 7px rgb(36 40 47 / .06);
+}
+
+.twin-apps-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 49px;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line, #e4e7eb);
+  color: var(--muted, #646d78);
+}
+
+.twin-apps-search svg { width: 17px; height: 17px; flex: none; }
+
+#twinAppsPopover .twin-apps-search input {
+  flex: 1;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink, #24282f);
+  font-size: .925rem;
+}
+
+#twinAppsPopover .twin-apps-search input::placeholder { color: var(--muted, #646d78); }
+#twinAppsPopover .twin-apps-search:focus-within { border-bottom-color: #afc7df; }
+#twinAppsPopover .twin-apps-search input:focus-visible { outline: none; }
+
+.twin-apps-scroll {
+  min-height: 0;
+  padding: 9px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+}
+
+.twin-apps-group + .twin-apps-group { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line, #e4e7eb); }
+
+.twin-apps-group h2 {
+  margin: 1px 8px 4px;
+  color: var(--muted, #646d78);
+  font-size: .75rem;
+  font-weight: 560;
+  line-height: 1.45;
+}
+
+.twin-apps-entries { display: grid; gap: 2px; }
+
+#twinAppsPopover button.twin-app-entry {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 49px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink, #24282f);
+  text-align: start;
+}
+
+#twinAppsPopover button.twin-app-entry:hover:not(:disabled) { background: var(--soft, #f7f8fa); }
+
+#twinAppsPopover button.twin-app-entry:is([aria-current="page"], [aria-selected="true"], [data-active="true"]) {
+  border-color: #e1eaf4;
+  background: #edf5fc;
+}
+
+#twinAppsPopover button.twin-app-entry:focus-visible { outline: 2px solid var(--focus, #405b73); outline-offset: -2px; }
+#twinAppsPopover button.twin-app-entry:disabled { opacity: .64; cursor: default; }
+
+.twin-app-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid #e9edf0;
+  border-radius: 9px;
+  background: var(--surface, #fff);
+  object-fit: contain;
+}
+
+.twin-app-copy { display: grid; gap: 2px; min-width: 0; }
+.twin-app-copy strong { font-size: .875rem; font-weight: 610; line-height: 1.25; overflow-wrap: anywhere; }
+.twin-app-copy small { color: var(--muted, #646d78); font-size: .7625rem; line-height: 1.35; overflow-wrap: anywhere; }
+
+.twin-apps-recent .twin-apps-entries:has(.twin-app-entry:not(:has(small))) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#twinAppsPopover .twin-apps-recent button.twin-app-entry:not(:has(small)) {
+  grid-template-columns: 20px auto;
+  gap: 6px;
+  width: auto;
+  max-width: 100%;
+  min-height: 38px;
+  border-color: var(--line, #e4e7eb);
+}
+
+.twin-apps-recent .twin-app-entry:not(:has(small)) .twin-app-icon { width: 20px; height: 20px; padding: 1px; border: 0; }
+.twin-app-empty { padding: 15px 8px 17px; margin: 0; color: var(--muted, #646d78); font-size: .825rem; }
+
+@media (max-width: 959px) {
+  #workspace .loka-rail-header #railApps { display: none; }
+  #workspace .chat #chatForm :is(#composerApps, #composerProfiles) { min-height: 44px; }
+  #twinAppsPopover .twin-apps-search input { font-size: 1rem; }
+}
+
+.work.app-active .chat {
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+.work.app-active .chat :is(#trainingIntro, #peopleStarters) { display: none; }
+.work.app-active .chat #stream {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+.work.app-active #peopleSearchHero > :is(#appCapabilities, #chatForm, #appPromptSuggestions) {
+  flex: none;
+  width: min(clamp(760px, 76vw, 1320px), calc(100% - 2 * var(--chat-gutter, 16px)));
+  margin-inline: auto;
+}
+#appCapabilities:not([hidden]) {
+  padding-top: clamp(28px, 9vh, 100px);
+  text-align: center;
+}
+#appCapabilityTitle {
+  margin: 0 0 20px;
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  letter-spacing: -.035em;
+  line-height: 1.13;
+}
+.app-category-options, .app-skill-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-category-options {
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 24px;
+  background: #f1f3f5;
+}
+.app-skill-options { margin: clamp(24px, 6vh, 60px) 0 12px; }
+#appCapabilities button, #appPromptSuggestions button, #appActiveSkill {
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1px solid #dfe3e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #293340;
+  font-size: .875rem;
+  font-weight: 600;
+}
+#appCapabilities .app-category-options button:not([aria-pressed="true"]) {
+  border-color: transparent;
+  background: transparent;
+}
+#appCapabilities .app-category-options [aria-pressed="true"] {
+  box-shadow: 0 1px 4px #19293716;
+  color: #125a99;
+}
+#appCapabilities .app-skill-options [aria-pressed="true"] {
+  border-color: #163451;
+  background: #163451;
+  color: #fff;
+}
+#workspace.app-active .chat #chatForm:has(.loka-composer-tools) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  min-height: 144px;
+  margin-block: 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 8px 24px #172d4510;
+}
+.work.app-active .chat #chatForm #message {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 64px;
+}
+.work.app-active .chat #chatForm .loka-composer-tools {
+  grid-column: 1;
+  grid-row: 2;
+  flex-wrap: wrap;
+}
+.work.app-active .chat #chatForm #composerMic { grid-column: 2; grid-row: 2; }
+.work.app-active .chat #chatForm #sendMessage { grid-column: 3; grid-row: 2; }
+#workspace #chatForm #appActiveSkill:not([hidden]) {
+  display: inline-flex !important;
+  align-items: center;
+  padding-inline: 10px;
+  color: #145b8f;
+  background: #eef6fc;
+  text-align: left;
+}
+#appPromptSuggestions:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-block: 18px 28px;
+}
+#appPromptSuggestions button { text-align: left; max-width: 100%; }
+#appPromptSuggestions button span { margin-left: .6em; color: #145b8f; }
+#appCapabilities button:focus-visible, #appPromptSuggestions button:focus-visible, #appActiveSkill:focus-visible {
+  outline: 2px solid #226bad;
+  outline-offset: 2px;
+}
+
+#appCapabilities :is(.app-category-options, .app-skill-options) button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#workspace #chatForm #appActiveSkill:not([hidden]) { gap: 6px; }
+.app-capability-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#workspace.people-app-active .chat #trainingIntro {
+  display: block;
+  --chat-orb: clamp(62px, 9vh, 90px);
+}
+#workspace.people-app-active .chat #appCapabilities {
+  padding-top: clamp(14px, 4vh, 38px);
+}
+#workspace.people-app-active .app-skill-options {
+  gap: 8px 12px;
+  margin: clamp(22px, 4vh, 40px) 0 20px;
+}
+#workspace.people-app-active .app-skill-options button {
+  min-height: 38px;
+}
+#workspace.people-app-active .chat #chatForm:has(.loka-composer-tools) {
+  min-height: 148px;
+  padding: 16px 18px;
+  row-gap: 10px;
+}
+#workspace.people-app-active .chat #appPromptSuggestions:not([hidden]) {
+  justify-items: stretch;
+  gap: 6px;
+  margin-block: 22px 32px;
+}
+#workspace.people-app-active #appPromptSuggestions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-color: transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #44566b;
+  line-height: 1.45;
+}
+#workspace.people-app-active #appPromptSuggestions button:hover {
+  background: rgb(255 255 255 / .65);
+}
+#workspace.people-app-active #appPromptSuggestions button span {
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 550px) {
+  #workspace.people-app-active .app-skill-options {
+    margin-block: 20px 14px;
+  }
+  #workspace.people-app-active .chat #chatForm:has(.loka-composer-tools) {
+    padding: 12px;
+    row-gap: 6px;
+  }
+  #workspace.people-app-active .chat #appPromptSuggestions:not([hidden]) {
+    margin-block: 14px 22px;
+  }
+}
+.example-workspace #workspace.people-app-active .chat #stream:has(> .message:only-child) {
+  display: none;
+}
+
+#workspace #trainingIntro #orbName {
+  position: absolute;
+  display: block;
+  inset: auto auto 0 50%;
+  transform: translate(-50%, calc(100% + 10px));
+  z-index: 2;
+  max-width: 160px;
+  width: max-content;
+  padding: 3px 10px;
+  border: 1px solid #fff9;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .92);
+  box-shadow: 0 2px 9px #4558731a;
+  color: #38465a;
+  font: 560 .78rem/1.35 var(--loka-type, system-ui, sans-serif);
+}
+#workspace #trainingIntro #twinPresence { overflow: visible; }
+#workspace #trainingIntro > h1 { display: none; }
+#workspace #trainingIntro > .twin-voice { margin-top: 13px; }
+#workspace #twinVoiceButton {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+#workspace #twinVoiceButton svg { width: 17px; height: 17px; }
+#workspace #appCapabilityTitle {
+  font-size: clamp(1.5rem, 3.3vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -.028em;
+}
+#workspace :is(#appCapabilities,#appPromptSuggestions) button {
+  font-weight: 500;
+}
+#workspace #chatForm #appActiveSkill:not([hidden]) {
+  width: max-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 4px 9px;
+  font: 500 .8125rem/1.35 var(--loka-type, system-ui, sans-serif);
+  white-space: nowrap;
+}
+#workspace.app-active #chatForm #sendMessage:has(.composer-send-find:not([hidden])) {
+  width: auto;
+  min-width: 54px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font: 550 .875rem/1.25 var(--loka-type, system-ui, sans-serif);
+  white-space: nowrap;
+}
+#workspace #chatForm #sendMessage .composer-send-find:not([hidden]) {
+  font-size: inherit;
+}
+#workspace .chat > #homePeopleLists:not([hidden]) {
+  flex: none;
+  width: min(clamp(760px, 76vw, 1320px), calc(100% - 2 * var(--chat-gutter, 16px)));
+  margin: 2px auto 30px;
+}
+#homePeopleLists .collection-page-header { padding: 0 0 9px; border: 0; }
+#homePeopleLists .collection-page-header h2 { margin: 0; font-size: 1rem; font-weight: 580; }
+#homePeopleLists .collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#homePeopleLists .collection-card {
+  display: grid;
+  width: 100%;
+  min-height: 116px;
+  gap: 5px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid #e1e8ef;
+  border-radius: 12px;
+  background: #f8fbfe;
+}
+#homePeopleLists .collection-card-title { font-size: .9rem; font-weight: 560; }
+#homePeopleLists .collection-description { font-size: .79rem; line-height: 1.35; }
+#homePeopleLists .collection-card-action { color: #315e78; font-weight: 500; }
+@media (max-width: 550px) {
+  #homePeopleLists .collection-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the Twin controls outside the scrolling message history. */
+#workspace > .chat {
+  background: linear-gradient(155deg, #e7eef5 0%, #f4f6f8 49%, #f2eee8 100%);
+}
+#workspace > .chat #trainingIntro,
+#workspace:is(.product-open, .people-workspace-open, .memory-open, .overview-open) > .chat #trainingIntro {
+  --chat-orb: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  padding: 0;
+  background: linear-gradient(#e7eef5 64%, rgb(231 238 245 / .94) 83%, rgb(231 238 245 / 0));
+}
+#workspace > .chat #trainingIntro :is(#contactAvatar, #twinPresence) {
+  top: 7px;
+}
+#workspace > .chat #trainingIntro > .twin-voice {
+  display: contents;
+}
+#workspace > .chat #trainingIntro #twinVoiceStatus {
+  position: absolute;
+  top: 86px;
+  width: 100%;
+  text-align: center;
+  font-size: .72rem;
+  pointer-events: none;
+}
+#workspace #trainingIntro .twin-header-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 5px;
+}
+#workspace #trainingIntro :is(.twin-header-tools button, #twinVoiceButton) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / .85);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .72);
+  color: #34465b;
+  box-shadow: 0 3px 9px #45587316;
+}
+#workspace #trainingIntro :is(.twin-header-tools button, #twinVoiceButton):hover,
+#workspace #twinVoiceSearch[aria-pressed="true"] {
+  background: #fff;
+  color: #246ca1;
+}
+#workspace #trainingIntro :is(.twin-header-tools button, #twinVoiceButton) :is(img, svg) {
+  width: 16px;
+  height: 16px;
+}
+
+#workspace #chatForm #composerAttachments:popover-open .composer-menu-group > button {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 42px;
+  height: auto;
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: .875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#workspace #chatForm #composerAttachments:popover-open .composer-menu-group > button[hidden] {
+  display: none !important;
+}
+
+#workspace > .chat > #twinTrainingDock:not([hidden]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  width: min(clamp(760px, 76vw, 1320px), calc(100% - 2 * var(--chat-gutter, 16px)));
+  margin-inline: auto;
+  padding: 4px 0 10px;
+  pointer-events: none;
+}
+#workspace #teach {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #f1f2fc, #fff 70%);
+  color: #34465b;
+  box-shadow: 0 3px 14px #31425925;
+  font: 500 .82rem/1.3 var(--loka-type, system-ui, sans-serif);
+  pointer-events: auto;
+}
+#workspace #teach svg { width: 17px; height: 17px; flex: none; }
+#workspace #teach:hover,
+#workspace #teach[aria-pressed="true"] { background: #eaf3fb; color: #205d91; }
+#workspace #teach:disabled { opacity: .62; }
+#twinAppsPopover .twin-apps-search[hidden] { display: none; }
+
+#peopleSearchHero { display: contents; }
+#workspace.people-app-active > .chat { container-type: size; }
+#workspace.people-app-active #peopleSearchHero {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: calc(100cqh - 104px);
+  padding-bottom: 30px;
+}
+#workspace #jumpToPeopleLists:not([hidden]) {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: auto 0 22px;
+  padding: 0 13px;
+  border: 1px solid #dce5ed;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .76);
+  color: #315e78;
+  font: 500 .82rem/1.4 var(--loka-type, system-ui, sans-serif);
+}
+#workspace #jumpToPeopleLists:hover { background: #fff; }
+#workspace .chat > #homePeopleLists:not([hidden]) {
+  scroll-margin-top: 145px;
+  padding-bottom: 30px;
+}
+@media (max-width: 550px) {
+  #workspace #jumpToPeopleLists:not([hidden]) {
+    position: sticky;
+    bottom: 56px;
+    z-index: 2;
+    background: #fcfdff;
+  }
+}
+#workspace #teach {
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+#workspace.people-app-active .chat #appPromptSuggestions:not([hidden]) {
+  margin-block-start: clamp(16px, 3vh, 24px);
+}
+#workspace > .chat #trainingIntro {
+  --chat-orb: clamp(72px, 11vh, 100px);
+  min-height: calc(var(--chat-orb) + 64px);
+}
+
+#workspace > .chat #trainingIntro #twinVoiceStatus { top: calc(var(--chat-orb) + 43px); }
+#workspace.people-app-active #appCapabilityTitle { margin-bottom: 10px; }
+.app-capability-description {
+  max-width: 36rem;
+  margin: 0 auto 16px;
+  color: #4e6075;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+#workspace #appCapabilities .app-find-settings { min-height: 34px; margin-bottom: 22px; background: rgb(255 255 255 / .72); color: #315e78; }
+#workspace.people-app-active .app-skill-options { margin-block: 26px 18px; }
+#workspace > #peopleWorkspace { min-width: 0; }
+#workspace > #peopleWorkspace :is(button, h2, h3, p) { overflow-wrap: anywhere; }
+@media (max-width: 550px) {
+  #workspace > .chat #trainingIntro { --chat-orb: 72px; }
+}
+#workspace.people-app-active .app-capability-description {
+  width: min(100%, 68ch);
+  max-width: none;
+  margin: 8px auto clamp(24px, 3.8vh, 36px);
+  padding-inline: 12px;
+  color: #66717c;
+  font-size: clamp(.92rem, 1.5vw, 1.1rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.twin-activity-panel {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 18px;
+  margin: 0;
+  border: 1px solid #e2e9f1;
+  border-radius: 20px;
+  color: #27394d;
+  background: #fbfdff;
+  box-shadow: 0 12px 34px #243a5a25;
+}
+.twin-activity-panel header { display: flex; align-items: center; justify-content: space-between; }
+.twin-activity-panel h2 { font-size: 1.05rem; margin: 0; }
+.twin-activity-panel h3 { margin: 16px 0 5px; color: #65768a; font-size: .82rem; }
+.twin-activity-panel .twin-activity-topic {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 9px;
+  margin-bottom: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #eff5fa;
+  color: #283e55;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.twin-activity-panel .twin-activity-topic:hover { background: #e0eef9; }
+#workspace .chat #chatForm #composerMic:not([hidden]) {
+  display: inline-grid !important;
+  place-items: center;
+  width: 35px;
+  min-width: 35px;
+  height: 35px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3f7;
+  color: #43596d;
+}
+#workspace .chat #chatForm #composerMic[aria-pressed="true"] { background: #d4e8fb; color: #185a92; }
+
+#workspace .chat,
+#workspace:is(.people-workspace-open, .overview-open) .chat {
+  --conversation-width: clamp(760px, 76vw, 1320px);
+  --chat-gutter: clamp(12px, 2.15vw, 36px);
+}
+
+#workspace #stream,
+#workspace .chat #chatForm,
+#workspace .chat #composerContext:not([hidden]),
+#workspace .chat #twinActivity {
+  width: min(var(--conversation-width), calc(100% - 2 * var(--chat-gutter)));
+  margin-inline: auto;
+}
+
+#workspace .chat #composerContext :is(#replyContext, #exitCorrection) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.chat #stream .people-search-question > .bubble {
+  margin: 0;
+}
+
+#workspace .people-search-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #516379;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.people-search-indicator {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid #cbdbe9;
+  border-top-color: #47769d;
+  border-radius: 50%;
+  animation: people-search-spin .8s linear infinite;
+}
+
+@keyframes people-search-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .people-search-indicator { animation: none; }
+}
+
+#workspace .chat #chatForm:is([data-search-mode], [data-composer-task="people"]) #sendMessage {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+#workspace > .chat #trainingIntro,
+#workspace:is(.product-open, .people-workspace-open) > .chat #trainingIntro {
+  --chat-orb: clamp(100px, 15vh, 132px);
+  min-height: calc(var(--chat-orb) + 64px);
+}
+
+@media (max-width: 550px) {
+  #workspace > .chat #trainingIntro,
+  #workspace:is(.product-open, .people-workspace-open) > .chat #trainingIntro {
+    --chat-orb: clamp(84px, 13vh, 104px);
+  }
+}
+
+#workspace.exchange-conversation.app-active #stream:empty { display: none; }
+
+#workspace #stream .people-search-person:not([hidden]) {
+  display: inline-block !important;
+  padding: 0;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  color: #315a7c;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#workspace #stream .twin-message-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 28px;
+  opacity: 0;
+  pointer-events: none;
+}
+#workspace #stream .message:is(:hover, :focus-within, [data-show-message-actions]) > .twin-message-actions,
+#workspace #stream .message:has(.twin-message-more[open]) > .twin-message-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+#workspace #stream :is(.twin-message-actions,.twin-suggestion-actions) button:not([hidden]) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #465d73;
+  background: transparent;
+}
+#workspace #stream .twin-message-actions :is(button,summary):is(:hover,:focus-visible) {
+  background: #e1eaf3;
+}
+#workspace #stream .twin-message-more {
+  position: relative;
+}
+#workspace #stream .twin-message-more summary {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  list-style: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#workspace #stream .twin-message-more summary::-webkit-details-marker { display: none; }
+#workspace #stream .twin-message-more > button:not([hidden]) {
+  position: absolute;
+  inset: 100% auto auto 0;
+  z-index: 2;
+  padding: 6px 10px;
+  white-space: nowrap;
+  background: #fff;
+  color: #9d263e;
+  box-shadow: 0 4px 14px #263a4e26;
+}
+.twin-message-action-status,
+.twin-reply-quote {
+  color: #52677d;
+  font-size: .78rem;
+}
+.twin-reply-quote {
+  display: block;
+  max-width: 42ch;
+  border-inline-start: 2px solid #98b2cc;
+  padding-inline-start: 8px;
+  overflow-wrap: anywhere;
+}
+.twin-message-undo {
+  position: fixed;
+  z-index: 12;
+  inset: auto 18px 18px auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid #d5e1ed;
+  border-radius: 14px;
+  background: #fff;
+  color: #263f55;
+}
+#workspace #stream .twin-suggestion {
+  white-space: normal;
+}
+.twin-suggestion > p { margin: 0 0 12px; }
+.twin-suggestion-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #e8ebef;
+}
+.twin-suggestion-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #fff;
+}
+.twin-suggestion-card small { display: block; color: #536579; }
+.twin-suggestion-actions { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+#workspace #stream .twin-suggestion-actions button:not([hidden]) {
+  padding-inline: 10px;
+  border-radius: 999px;
+  border-color: #dce4ed;
+  background: #f8fbff;
+}
+#workspace #stream .twin-suggestion-actions button[aria-pressed] { color: #c72849; font-size: 1.06rem; }
+
+#workspace .chat #chatForm:has(.loka-composer-tools) .loka-composer-tools {
+  flex-wrap: wrap;
+}
+
+#workspace .chat #chatForm #composerMic:not([hidden]),
+#workspace .chat #chatForm #sendMessage:has(.composer-send-arrow:not([hidden])) {
+  display: inline-grid !important;
+  place-items: center;
+  align-self: end;
+  justify-self: end;
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+#workspace .chat #chatForm :is(#composerMic, #sendMessage) svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+#workspace .chat #chatForm #composerVoiceStatus:not([hidden]) {
+  grid-area: 3 / 1 / 4 / -1;
+  padding-inline: 3px;
+  color: #4b6076;
+  font-size: .8rem;
+  line-height: 1.4;
+}

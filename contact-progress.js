@@ -47,6 +47,7 @@
       image.alt = '';
       image.width = 14;
       image.height = 14;
+      image.addEventListener('error', () => image.remove(), { once: true });
       metadata.append(image);
     } else if (/^x(?:\s|$)/i.test(label || '')) {
       const icon = element('span', '𝕏');
@@ -58,15 +59,7 @@
     return metadata;
   }
 
-  function contactCard(entry, onContact, demo) {
-    const progress = entry.progress || {};
-    const record = demo ? entry.lastRecord : progress.latestRecord;
-    const item = element('li');
-    const card = action('', () => onContact(entry.key), 'twin-progress-card');
-    card.dataset.contactKey = entry.key;
-    card.setAttribute('aria-label', 'Open ' + entry.name);
-    const heading = element('span', '', 'twin-progress-card-top');
-    const identity = element('span', '', 'twin-progress-card-person');
+  function contactAvatar(entry, demo = false) {
     const initials = entry.name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
     const avatar = element('span', initials, 'twin-progress-avatar');
     avatar.setAttribute('aria-hidden', 'true');
@@ -82,24 +75,53 @@
       portrait.src = entry.avatarUrl;
       avatar.append(portrait);
     }
+    return avatar;
+  }
+
+  function messagePreview(author, text, className = '') {
+    const preview = element('span', '', ('twin-progress-preview ' + className).trim());
+    preview.append(element('strong', author), document.createTextNode(' ' + text));
+    return preview;
+  }
+
+  function contactCard(entry, onContact, onAction, demo) {
+    const progress = entry.progress || {};
+    const record = demo ? entry.lastRecord : progress.latestRecord;
+    const proposal = !demo && !entry.archived ? progress.draftPreview : null;
+    const draft = typeof proposal === 'string' ? { text: proposal } : proposal;
+    const offered = !demo && !entry.archived && progress.stage !== 'closed' ? progress.nextAction : null;
+    const next = typeof offered === 'string' ? { label: offered } : offered;
+    const hasAction = Boolean(next?.label && next.actionable !== false && onAction);
+    const item = element('li', '', 'twin-progress-item');
+    const card = action('', () => onContact(entry.key), 'twin-progress-card');
+    card.dataset.contactKey = entry.key;
+    card.setAttribute('aria-label', 'Open ' + entry.name);
+    const heading = element('span', '', 'twin-progress-card-top');
+    const identity = element('span', '', 'twin-progress-card-person');
     const name = element('span', '', 'twin-progress-name');
     name.append(element('strong', entry.name));
     const caption = [entry.role, entry.organization].filter(Boolean).join(' · ');
     if (caption) name.append(element('span', caption));
-    identity.append(avatar, name);
-    heading.append(identity, entryChannel(record?.channel || entry.platform, timeLabel(record?.at)));
+    identity.append(contactAvatar(entry, demo), name);
+    heading.append(identity, entryChannel(record?.channel || draft?.channel || entry.platform, timeLabel(record?.at)));
     card.append(heading);
 
     if (record?.text) {
-      const preview = element('span', '', 'twin-progress-preview');
-      const from = record.direction === 'sent' ? 'You' : entry.name.split(/\s+/)[0];
-      preview.append(element('strong', `${from} · `), document.createTextNode(record.text));
-      card.append(preview);
+      const from = (!demo && progress.recordAuthor) || (record.direction === 'sent' ? 'You' : entry.name.split(/\s+/)[0]);
+      card.append(messagePreview(from, record.text));
+    }
+    if (draft?.text && draft.text.trim() !== record?.text?.trim()) {
+      const draftLabel = draft.channel && record?.channel && draft.channel !== record.channel ? 'Draft via ' + draft.channel : 'Draft';
+      card.append(messagePreview(draftLabel, draft.text, 'twin-progress-draft'));
     }
 
-    const footer = element('span', '', 'twin-progress-card-footer');
+    const footer = element(hasAction ? 'div' : 'span', '', 'twin-progress-card-footer');
     const status = demo ? (entry.archived ? 'Archived sample' : 'Sample activity') : progress.status || 'Ready for outreach';
-    const label = element('span', status, 'twin-progress-status');
+    const inConversation = !demo && progress.inConversation;
+    const label = element('span', inConversation ? 'In conversation' : status, 'twin-progress-status');
+    if (inConversation && status !== 'Replied') {
+      label.append(document.createTextNode(' · '), element('span', status, 'twin-progress-status-detail'));
+    }
     label.id = 'twin-progress-status-' + ++nextStatusId;
     label.dataset.stage = demo ? 'demo' : progress.stage || 'ready';
     card.setAttribute('aria-describedby', label.id);
@@ -107,13 +129,29 @@
     if (meeting) label.append(document.createTextNode(' · '), meeting);
     const chevron = element('span', '', 'twin-progress-chevron');
     chevron.setAttribute('aria-hidden', 'true');
-    footer.append(label, chevron);
-    card.append(footer);
+    footer.append(label);
+    if (!hasAction) footer.append(chevron);
+    const extra = next?.detail || (!hasAction && next?.label !== status ? next?.label : '');
+    if (extra) {
+      const detail = element('span', extra, 'twin-progress-next-detail');
+      detail.id = label.id + '-next';
+      label.append(detail);
+    }
     item.append(card);
+    if (hasAction) {
+      item.classList.add('twin-progress-item-actionable');
+      footer.classList.add('twin-progress-card-footer-with-action');
+      const button = action(next.label, () => onAction(entry.key), 'twin-progress-next');
+      button.dataset.contactAction = entry.key;
+      button.setAttribute('aria-label', next.label + ' for ' + entry.name);
+      if (next.detail) button.setAttribute('aria-describedby', label.id + '-next');
+      footer.append(button);
+      item.append(footer);
+    } else card.append(footer);
     return item;
   }
 
-  function addGroup(root, title, entries, onContact, { collapsed = false, demo = false, disclosures } = {}) {
+  function addGroup(root, title, entries, onContact, { onAction, collapsed = false, demo = false, disclosures } = {}) {
     if (!entries.length) return;
     const group = element(collapsed ? 'details' : 'section', '', 'twin-progress-group');
     if (collapsed) {
@@ -124,7 +162,7 @@
     heading.append(element('span', title), element('span', String(entries.length), 'twin-progress-group-count'));
     const list = element('ul', '', 'twin-progress-list');
     list.setAttribute('aria-label', title);
-    list.append(...entries.map(entry => contactCard(entry, onContact, demo)));
+    list.append(...entries.map(entry => contactCard(entry, onContact, onAction, demo)));
     group.append(heading, list);
     root.append(group);
   }
@@ -165,7 +203,7 @@
     root.append(group);
   }
 
-  function mount(body, { entries = [], goal = '', updates = [], onContact, onUpdate, openSearch, openContacts, disclosures = {} }) {
+  function mount(body, { entries = [], goal = '', updates = [], onContact, onAction, onUpdate, openSearch, openContacts, disclosures = {} }) {
     const root = element('section', '', 'twin-contact-progress');
     root.setAttribute('aria-label', 'Outreach progress');
     const goalText = typeof goal === 'string' ? goal.trim() : '';
@@ -187,8 +225,15 @@
       lead.append(element('span', 'Current search', 'twin-progress-goal-label'),
         element('p', goalText, 'twin-progress-headline'));
     }
+    const overview = element('div', '', 'twin-progress-overview');
+    if (active.length) {
+      const people = element('div', '', 'twin-progress-people');
+      people.setAttribute('aria-hidden', 'true');
+      people.append(...active.slice(0, 4).map(entry => contactAvatar(entry)));
+      overview.append(people);
+    }
     const totals = element('dl', '', 'twin-progress-totals');
-    totals.setAttribute('aria-labelledby', 'twin-progress-totals-title');
+    totals.setAttribute('aria-label', 'Outreach totals');
     const history = [...active, ...archived];
     for (const [field, label] of [['interested', 'Moved forward'], ['replied', 'Replied'], ['contacted', 'Contacted']]) {
       const total = history.filter(entry => entry.progress?.[field]).length;
@@ -197,9 +242,8 @@
       measure.dataset.metric = field;
       totals.append(measure);
     }
-    const totalsTitle = element('span', 'All outreach', 'twin-progress-goal-label twin-progress-totals-title');
-    totalsTitle.id = 'twin-progress-totals-title';
-    lead.append(totalsTitle, totals);
+    overview.append(totals);
+    lead.append(overview);
     root.append(lead);
 
     const contacts = new Map(active.map(entry => [entry.key, entry]));
@@ -218,7 +262,7 @@
 
     for (const [title, groupStages] of stages) {
       const matching = active.filter(entry => groupStages.includes(entry.progress?.stage || 'ready'));
-      addGroup(root, title, matching, onContact, { collapsed: groupStages.includes('closed'), disclosures });
+      addGroup(root, title, matching, onContact, { onAction, collapsed: groupStages.includes('closed'), disclosures });
     }
     addGroup(root, 'Archived', archived, onContact, { collapsed: true, disclosures });
     addGroup(root, 'Sample activity', demo, onContact, { collapsed: active.length > 0, demo: true, disclosures });

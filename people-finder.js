@@ -1,6 +1,5 @@
 /* Private, session-local People Finder for the static Twin demo. */
 (() => {
-  const examplePurpose = 'I need someone who has onboarded enterprise customers to review our first-run flow.';
   const audienceTypes = [
     ['investors', 'Funders and capital providers'],
     ['projects', 'Founders and project leads'],
@@ -9,11 +8,6 @@
   ];
   const typeLabel = id => window.peopleWorkbench.purposeLabel(id);
   const targetLabel = flow => flow.targetType === 'other' ? flow.customTarget : typeLabel(flow.targetType);
-  const priorities = [
-    { id: 'direct', title: 'Reach someone directly', detail: 'Start with someone I already know.' },
-    { id: 'experience', title: 'Find the closest experience', detail: 'Take an extra introduction if the person has done this before.' },
-    { id: 'warm', title: 'Go through someone I trust', detail: 'Ask a mutual contact for context and an introduction.' }
-  ];
   const samplePeople = [
     ['Leah Park', 'Product manager', 'Product', 'Ran activation experiments and reviewed self-serve onboarding flows.', '', 'LinkedIn'],
     ['Maya Chen', 'Product lead', 'Product', 'Led onboarding for enterprise customers and tested the first-run flow with new accounts.', 'Jordan Lee', 'LinkedIn'],
@@ -117,18 +111,6 @@
     };
   }
 
-  function publishRecommendations(flow, knownRows, syncRecommendations) {
-    if (!syncRecommendations) return;
-    const publicSearch = flow.step === 4 ? flow.outreach.search : null;
-    const people = publicSearch
-      ? reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria)
-        .map(person => window.peopleOutreach.conversationPerson(person, publicSearch.goal))
-      : [];
-    people.push(...knownRows.map(person => resultPerson(person, flow.purpose)));
-    const criteria = typeof flow.step === 'number' && flow.step > 0 ? flow.criteria : [];
-    syncRecommendations(people, flow.purpose, criteria);
-  }
-
   function resultPerson(person, goal) {
     return person.knownContact ? { ...person, goal, match: window.peopleOutreach.contactMatch(person) }
       : window.peopleOutreach.conversationPerson(person, goal);
@@ -148,453 +130,510 @@
     return button;
   }
 
-  function field(label, input) {
-    const wrapper = el('label', '', 'people-field');
-    wrapper.append(el('span', label), input);
-    return wrapper;
+  const requestStart = /^(?:(?:(?:please|can you|could you|help me) )?find(?: me)?|(?:i[’']m |i am )?looking for|i (?:want|need|would like)(?: to (?:find|meet|reach|contact|(?:speak|talk) (?:to|with)))?)\s+/i;
+  const genericPerson = /^(?:people|contacts?|someone|somebody|anyone|a person|the right person)(?: (?:who works?|working))?$/i;
+
+  function queryText(value) {
+    return value.normalize('NFKC').trim().replace(/[.!?。！？]+$/u, '').trim();
   }
 
-  function authorizeSource(platform, done) {
-    const dialog = el('dialog', '', 'people-permission people-authorization');
-    dialog.setAttribute('aria-labelledby', 'people-permission-title');
-    const header = el('div', '', 'people-authorization-header');
-    const mark = el('span', platform === 'LinkedIn' ? 'in' : '𝕏', 'people-source-mark');
-    mark.setAttribute('aria-hidden', 'true');
-    const title = el('h2', 'Authorize ' + platform);
-    title.id = 'people-permission-title';
-    header.append(mark, title);
-    const scope = el('div', '', 'people-authorization-scope');
-    scope.append(el('strong', 'Find people from this source'), el('small', 'Read-only · This search'));
-    const actions = el('div', '', 'people-actions');
-    actions.append(action('Cancel', () => dialog.close()), action('Allow demo access', () => {
-      dialog.close();
-      done();
-    }, 'primary'));
-    dialog.append(header, el('p', 'This preview uses sample profiles.', 'people-quiet'), scope, actions);
-    document.body.append(dialog);
-    dialog.addEventListener('close', () => dialog.remove(), { once: true });
-    dialog.showModal();
+  function sameOrganization(value, organization) {
+    return queryText(value || '').toLowerCase() === queryText(organization).toLowerCase();
   }
 
-  function beginRequest(flow, purpose) {
-    flow.purpose = purpose;
-    flow.targetType = '';
-    flow.customTarget = '';
-    flow.demoSource = '';
-    flow.mode = 'none';
-    flow.priority = '';
-    flow.criteria = purpose ? window.TwinPeopleCriteria.create(purpose) : [];
-    clearPublicSearch(flow);
-    flow.detailsOpen = false;
-    flow.step = purpose ? 'review' : 0;
+  function chineseOrganizationContext(request, catalog) {
+    const opening = /^(?:请\s*)?(?:(?:帮我|我想要?|我需要|我要)\s*)?(?:联系|找)(?:一下|一位|一个|到)?\s*(?:在\s*)?/u;
+    if (!opening.test(request)) return null;
+    const target = request.replace(opening, '');
+    const organizations = [...new Set(catalog.map(person => person.organization).filter(Boolean))]
+      .sort((a, b) => b.length - a.length);
+    for (const organization of organizations) {
+      const aliases = organization === 'Coinbase Institutional'
+        ? [organization, 'Coinbase Prime', 'Coinbase', '币贝'] : [organization];
+      const alias = aliases.find(value => target.toLowerCase().startsWith(value.toLowerCase())
+        && !/^[a-z0-9]/i.test(target.slice(value.length)));
+      if (!alias) continue;
+      const topic = target.slice(alias.length)
+        .replace(/^(?:\s|的|负责|一位)+/u, '')
+        .replace(/(?:的(?:人|联系人|同事|员工)|团队的负责人|团队|部门|负责人)(?=[，,\s]|$)/gu, ' ')
+        .replace(/(?:[，,]\s*)?(?:我?想(?:要)?|请)?(?:聊聊?|讨论|咨询|了解)\s*/gu, ' ')
+        .trim();
+      if (/^(?:人|联系人|同事|员工|谁)$/u.test(topic)) return { organization, topic: '' };
+      return { organization, topic };
+    }
+    return null;
   }
 
-  function clearPublicSearch(flow) {
-    flow.outreach.search = null;
-    window.peopleOutreach.remember(flow.outreach);
+  function organizationContext(request) {
+    const target = request.replace(requestStart, '');
+    const suffix = target.match(/^(.+?)[.;；。]\s*((?:based in|located in|preferably|ideally|must|only|exclude|avoid)\b.+)$/i);
+    const english = (suffix?.[1] || target).match(/^(.+?)\s+(at|from)\s+(.+?)(?:\s+(?:to (?:discuss|talk about|ask about|help with)|about|regarding|who can help with)\s+(.+))?$/i);
+    const chinese = request.match(/^(?:请)?(?:帮我|我想要?|我需要|我要)?找(?:一下)?\s*(?:在\s*)?(.+?)\s*(?:的(?:人|联系人|员工)|工作的人)(?:\s*(?:聊聊?|谈谈?|请教|讨论|咨询|了解)\s*(.+))?$/u);
+    const catalog = window.peopleOutreach.catalogCandidates?.() || [];
+    const chineseContext = chineseOrganizationContext(request, catalog);
+    if (chineseContext) return chineseContext;
+    const organization = queryText(chinese?.[1] || (english && genericPerson.test(english[1]) ? english[3] : '') || '');
+    if (!organization) return null;
+    const match = catalog.find(person => sameOrganization(person.organization, organization));
+    const firm = /(?:\b(?:Inc|Ltd|Corp(?:oration)?|LLC|Capital|Ventures|Bank|University|Foundation|Institute|Systems|Institutional)\.?$|(?:公司|集团|银行|大学|基金|研究院)$)/i;
+    const properName = /^[A-Z][\p{L}\d&'’.-]*(?:\s+(?:and|of|the|[A-Z][\p{L}\d&'’.-]*))*$/u;
+    const placeOnly = /^(?:the )?(?:US|USA|UK|United States|United Kingdom|Ohio|London|Singapore|New York|San Francisco|Hong Kong|Beijing|Shanghai|Canada|Europe|Asia|China|中国|美国|英国|香港|北京|上海)$/i;
+    if (match || (!placeOnly.test(organization) && (firm.test(organization)
+      || english?.[2].toLowerCase() === 'at' && properName.test(organization)))) {
+      const topic = chinese?.[2] || english?.[4] || '';
+      const constraints = suffix?.[2] || '';
+      return {
+        organization: match?.organization || organization,
+        topic: topic && constraints ? topic + '; ' + constraints : topic,
+        constraints: topic ? '' : constraints
+      };
+    }
+    return null;
   }
 
-  function editCriteria(flow, goal = flow.purpose) {
-    if (!goal) return;
-    if (flow.purpose !== goal) flow.criteria = [];
-    flow.purpose = goal;
-    if (!flow.criteria?.length) flow.criteria = window.TwinPeopleCriteria.create(goal);
-    clearPublicSearch(flow);
-    flow.detailsOpen = false;
-    flow.step = 'review';
+  function clarifyRequest(purpose, context) {
+    if (context) return context.topic ? null : { organization: context.organization, constraints: context.constraints };
+    const request = queryText(purpose);
+    const target = request.replace(requestStart, '');
+    const lackingPurpose = genericPerson.test(target) || /^someone to talk to$/i.test(target)
+      || /^(?:帮我|我想|我需要|我想要|我要)?找(?:一下)?(?:个|一个)?(?:人|联系人|合适的人)$/.test(request);
+    return lackingPurpose ? { organization: '' } : null;
   }
 
-  function confirmCriteria(flow, criteria, knownContacts, next) {
+  function interpretedContext(request, judgment) {
+    const organization = judgment?.organization;
+    if (!organization || !judgment.purpose || request.split(organization).length !== 2) return null;
+    const [before, after] = request.split(organization);
+    const team = before.match(/^who (?:on|in) (?:the )?(.{1,80}?) (?:at|from)\s+$/i)?.[1];
+    const indirect = (team || /^who (?:at|from)\s+$/i.test(before))
+      ? after.match(/^\s+(?:can|could|should)\s+(?:help (?:me )?with|advise (?:me )?on|talk (?:to me )?about)\s+(.+)$/i)
+      : null;
+    const topic = indirect?.[1].trim();
+    if (!topic) return null;
+    const topicText = queryText(topic);
+    const purposeText = queryText(judgment.purpose);
+    if (!topicText.includes(purposeText) && !purposeText.endsWith(topicText)) return null;
+    // Keep every word after the request framing, including any hard constraints.
+    return { organization, topic, team: team?.replace(/\s+team$/i, '').trim() };
+  }
+
+  function refineRequest(flow, reply) {
+    const organization = flow.clarification?.organization;
+    const answer = queryText(reply).replace(requestStart, '');
+    if (!organization || !answer) return reply;
+    const firm = organizationContext(queryText(reply))?.organization;
+    if (firm && firm !== organization) return reply;
+    const name = organization.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const focus = answer.replace(new RegExp('(?:\\s+(?:at|from|with)\\s+)?' + name + '$', 'i'), '').trim();
+    if (!focus) return flow.purpose;
+    const constraints = flow.clarification.constraints;
+    return `Find someone at ${organization} to discuss ${focus}` + (constraints ? '; ' + constraints : '');
+  }
+
+  function clarificationQuestion(flow) {
+    const organization = flow.clarification?.organization;
+    return flow.clarification?.question || (organization
+      ? `Which team at ${organization} should I look for, or what would you like to discuss?`
+      : 'What should the person help you with?');
+  }
+
+  function runSearch(flow, criteria) {
     flow.criteria = criteria;
     flow.mode = 'none';
-    flow.demoSource = '';
-    flow.priority = '';
-    const hasPublic = window.peopleOutreach.beginCriteriaSearch(flow.outreach, flow.purpose, criteria);
-    if (hasPublic || reviewCandidates(knownContacts(), criteria).length) {
-      next(4);
+    window.peopleOutreach.beginCriteriaSearch(flow.outreach, flow.purpose, criteria);
+    if (flow.outreach.search.ids.length && criteria.some(entry => entry.id === 'organization-scope' && entry.required)) {
+      flow.outreach.search.ids = window.peopleOutreach.allCandidates(flow.outreach)
+        .filter(person => inOrganizationScope(person, criteria)).map(person => person.id);
+      window.peopleOutreach.remember(flow.outreach);
+    }
+    flow.detailsOpen = true;
+    flow.step = 4;
+    flow.reportResults = true;
+  }
+
+  function inOrganizationScope(person, criteria) {
+    const scope = criteria.find(entry => entry.id === 'organization-scope' && entry.required);
+    return !scope || sameOrganization(person.organization, scope.text);
+  }
+
+  function relatedLead(flow, known) {
+    const criteria = flow.criteria;
+    if (criteria.length < 2 || criteria.some(entry => /\b(?:exclude|avoid|must not|without|no)\s+|排除|不要|不能/i.test(entry.text))) return null;
+    const ids = window.peopleOutreach.catalogCandidates?.().map(person => person.id) || [];
+    const pool = [...window.peopleOutreach.allCandidates({ search: { ids } }), ...known];
+    const affiliations = criteria.filter(entry => entry.required && /\b(?:at|from)\s+[A-Z]/.test(entry.text));
+    return pool.filter(person => inOrganizationScope(person, criteria))
+      .map(person => ({ ...person, review: window.TwinPeopleCriteria.evaluate(criteria, person) }))
+      .filter(person => {
+        const supported = person.review.checks.filter(check => check.state === 'supported');
+        if (!affiliations.every(entry => supported.some(check => check.id === entry.id))) return false;
+        return supported.some(check => check.id !== 'organization-scope'
+          && !/^(?:Based in|(?:Company )?(?:Registered|Headquartered)|Public contact details|A LinkedIn profile or public email)/i.test(check.text));
+      })
+      .sort((a, b) => b.review.score - a.review.score)[0] || null;
+  }
+
+  function beginRequest(flow, purpose, { judgment, allowClarification = true, deferSearch = false } = {}) {
+    const interpretation = judgment?.intent === 'people' ? judgment : null;
+    Object.assign(flow, { purpose, targetType: '', customTarget: '', demoSource: '', mode: 'none', priority: '' });
+    const context = purpose && (organizationContext(queryText(purpose)) || interpretedContext(purpose, interpretation));
+    const question = interpretation?.clarification;
+    flow.clarification = purpose && allowClarification ? clarifyRequest(purpose, context) : null;
+    if (purpose && allowClarification && question) {
+      flow.clarification = { ...flow.clarification, organization: interpretation.organization, question: question.question };
+    }
+    flow.criteria = purpose ? window.TwinPeopleCriteria.create(context?.topic || purpose) : [];
+    if (context?.topic) flow.criteria.push({ id: 'organization-scope', text: context.organization, required: true });
+    if (context?.team) flow.criteria.push({ id: 'team-scope', text: context.team, required: true });
+    if (purpose && !flow.clarification) {
+      if (deferSearch) {
+        flow.step = "checking";
+        return;
+      }
+      runSearch(flow, flow.criteria);
       return;
     }
-    const hasDemo = reviewCandidates(samplePeople, criteria).length > 0;
-    next(hasDemo ? 1 : 4);
+    flow.outreach.search = null;
+    window.peopleOutreach.remember(flow.outreach);
+    flow.detailsOpen = false;
+    flow.reportResults = false;
+    flow.step = purpose ? 'clarify' : 0;
   }
 
-  function renderPurpose(body, flow, redraw, onRequestDraft) {
-    const examples = el('div', '', 'people-form');
-    if (onRequestDraft) {
-      const scenario = action('', () => onRequestDraft(window.peopleOutreach.verifiedRequest), 'people-scenario-example');
-      scenario.append(el('strong', 'Cash Flow Exchange'), el('span', 'Find a financing partner for an AI subscription app.', 'people-quiet'));
-      examples.append(scenario);
+  function resultChannel(platform) {
+    const channel = el('span', '', 'people-result-platform');
+    const icons = { LinkedIn: 'linkedin', Email: 'email', WhatsApp: 'whatsapp', Instagram: 'instagram' };
+    if (Object.hasOwn(icons, platform)) {
+      const icon = el('img');
+      icon.src = 'source-icons/channel-' + icons[platform] + '.svg';
+      icon.alt = '';
+      channel.append(icon);
     }
-    const actions = el('div', '', 'people-actions');
-    actions.append(action('Try a product example', () => {
-      beginRequest(flow, examplePurpose);
-      flow.targetType = 'other';
-      flow.customTarget = 'Product specialist';
-      onRequestDraft?.(null);
-      redraw();
-    }));
-    examples.append(actions);
-    body.append(examples);
+    channel.append(el('span', platform));
+    return channel;
   }
 
-  function renderPersonTypes(body, flow, next) {
-    const suggested = window.peopleWorkbench.purposeFor(flow.purpose);
-    const select = el('div', '', 'people-types');
-    select.setAttribute('role', 'group');
-    select.setAttribute('aria-label', 'What kind of person');
-    for (const [type, detail] of audienceTypes) {
-      const choice = action('', () => { flow.targetType = type; next(2); }, 'people-type-option');
-      choice.setAttribute('aria-label', typeLabel(type));
-      choice.append(el('strong', typeLabel(type)), el('small', detail));
-      if (type === suggested) choice.classList.add('suggested');
-      if (type === flow.targetType) choice.setAttribute('aria-current', 'true');
-      select.append(choice);
-    }
-
-    const other = el('details', '', 'people-other-type');
-    other.open = flow.targetType === 'other';
-    other.append(el('summary', 'Another type of person'));
-    const custom = el('form', '', 'people-custom');
-    const name = el('input');
-    name.placeholder = 'e.g. Product specialist';
-    name.maxLength = 55;
-    name.required = true;
-    name.value = flow.customTarget;
-    const submit = el('button', 'Use this type', 'people-button');
-    custom.append(field('Who should I look for?', name), submit);
-    custom.onsubmit = event => {
-      event.preventDefault();
-      const value = name.value.trim();
-      if (!value) return;
-      const exact = audienceTypes.find(([id]) => typeLabel(id).toLowerCase() === value.toLowerCase());
-      const type = exact?.[0] || window.peopleWorkbench.purposeFor(value);
-      flow.targetType = type;
-      flow.customTarget = type === 'other' ? value : '';
-      next(2);
-    };
-    other.append(custom);
-    body.append(select, other);
-  }
-
-  function renderSources(body, flow, next) {
-    const choices = el('div', '', 'people-sources');
-    const proceed = platform => {
-      flow.demoSource = platform;
-      flow.mode = platform ? 'sample' : 'none';
-      flow.priority ||= 'experience';
-      next(4);
-    };
-    for (const platform of ['LinkedIn', 'X']) {
-      const box = el('div', '', 'people-source people-authorization-source');
-      const mark = el('span', platform === 'LinkedIn' ? 'in' : '𝕏', 'people-source-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      const info = el('div');
-      info.append(el('strong', platform), el('small', 'Demo authorization', 'people-quiet'));
-      const authorize = action('Authorize', () => authorizeSource(platform, () => proceed(platform)));
-      authorize.setAttribute('aria-label', 'Authorize ' + platform);
-      box.append(mark, info, authorize);
-      choices.append(box);
-    }
-    const actions = el('div', '', 'people-actions');
-    actions.append(action('Skip for now', () => proceed(''), 'quiet'));
-    body.append(choices, actions);
-  }
-
-  function renderScenario(body, flow, next) {
-    const list = el('div', '', 'people-options');
-    for (const priority of priorities) {
-      const choice = action('', () => { flow.priority = priority.id; next(4); }, 'people-option');
-      if (priority.id === flow.priority) choice.setAttribute('aria-current', 'true');
-      choice.append(el('strong', priority.title), el('span', priority.detail, 'people-quiet'));
-      list.append(choice);
-    }
-    body.append(list);
-  }
-
-  function renderSearchCriteria(body, session, rows, confirmed, actions, redraw, knownRows) {
-    const search = session.search;
-    const criteria = window.peopleOutreach.criteriaFor(session);
-    const filters = search.filters ||= window.peopleOutreach.requestedFilters(search.goal);
-    const options = window.peopleOutreach.allCandidates(session);
-    const active = Number(Boolean(filters.company)) + Number(Boolean(filters.role)) + Number(Boolean(filters.exactCase));
-    const updateFilters = key => {
-      search.refineOpen = true;
-      window.peopleOutreach.remember(session);
-      redraw(key);
-    };
-    const toolbar = el('div', '', 'people-search-toolbar');
-    const refine = el('section', '', 'people-search-refine');
-    refine.id = 'people-search-filters';
-    refine.hidden = !search.refineOpen;
-    const toggle = action(active ? 'Filters ' + active : 'Filters', () => {
-      search.refineOpen = refine.hidden;
-      refine.hidden = !search.refineOpen;
-      toggle.setAttribute('aria-expanded', String(search.refineOpen));
-      window.peopleOutreach.remember(session);
-    }, 'people-filters-toggle');
-    toggle.setAttribute('aria-label', 'Refine search');
-    toggle.setAttribute('aria-expanded', String(!refine.hidden));
-    toggle.setAttribute('aria-controls', refine.id);
-    const summary = el('div', '', 'people-search-summary');
-    summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')),
-      el('small', rows.some(person => person.knownContact) ? 'Public profiles and your contacts' : 'Curated public profiles', 'people-quiet'));
-    toolbar.append(summary, toggle);
-    const fields = el('div', '', 'people-refine-fields');
-    function criterion(label, key, initial, pairs) {
-      const select = el('select');
-      select.setAttribute('aria-label', label);
-      select.dataset.peopleFilter = key;
-      select.append(new Option(initial, ''));
-      for (const [value, text] of new Map(pairs)) select.append(new Option(text, value));
-      select.value = filters[key];
-      select.addEventListener('change', () => {
-        filters[key] = select.value;
-        updateFilters(key);
-      });
-      return field(label, select);
-    }
-    const roles = {
-      'chief-executive': 'Executive',
-      origination: 'Origination',
-      investment: 'Investment',
-      financing: 'Prime financing'
-    };
-    const organizations = [...options, ...knownRows].map(person => person.organization).filter(Boolean);
-    fields.append(criterion('Company', 'company', 'Any company', organizations.map(name => [name, name])),
-      criterion('Role', 'role', 'Any role', options.map(person => [person.roleGroup, roles[person.roleGroup]])));
-    if (options.some(person => person.hasAiAppCase)) {
-      const exact = el('label', '', 'people-refine-exact');
-      const check = el('input');
-      check.type = 'checkbox';
-      check.dataset.peopleFilter = 'exactCase';
-      check.checked = filters.exactCase;
-      check.addEventListener('change', () => {
-        filters.exactCase = check.checked;
-        updateFilters('exactCase');
-      });
-      exact.append(check, el('span', 'Documented AI app deal only'));
-      fields.append(exact);
-    }
-    if (!search.criteria?.length) {
-      const conditions = el('div', '', 'people-search-conditions');
-      for (const label of [criteria.goal, ...criteria.conditions]) conditions.append(el('span', label));
-      refine.append(conditions);
-    }
-    refine.append(fields, el('p', criteria.unverified, 'people-quiet people-filter-note'));
-    renderConfirmedCriteria(refine, confirmed);
-    if (active) actions.prepend(action('Clear filters', () => {
-      Object.assign(filters, { company: '', role: '', exactCase: false });
-      updateFilters('company');
-    }));
-    refine.append(actions);
-    body.append(toolbar, refine);
-  }
-
-  function renderConfirmedCriteria(body, criteria) {
-    if (!criteria?.length) return;
-    const details = el('details', '', 'people-confirmed-criteria');
-    const list = el('ul');
-    details.append(el('summary', 'Confirmed criteria'));
-    for (const criterion of criteria) {
-      list.append(el('li', (criterion.required ? 'Required: ' : 'Preferred: ') + criterion.text));
-    }
-    details.append(list);
-    body.append(details);
-  }
-
-  function renderListing(root, rows, label, personForRow, { openConversation, saveContact, isContactSaved }) {
-    const summary = el('div', '', 'people-list-summary');
-    summary.append(el('strong', rows.length + (rows.length === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
+  function renderListing(root, rows, personForRow, { openConversation, saveContact, isContactSaved, activityFor, draftFor, showConversationAction }) {
     if (!rows.length) {
-      if (label) root.append(summary);
       root.append(el('p', 'No people match the current criteria and filters.', 'people-search-empty'));
       return;
     }
     const list = el('ul', '', 'people-results-list');
     list.setAttribute('aria-label', 'People found');
-    for (const [index, row] of rows.entries()) {
+    for (const row of rows) {
       const person = personForRow(row);
-      const item = el('li');
+      const item = el('li', '', 'people-search-result');
+      item.dataset.contactKey = person.key;
+      const main = el('div', '', 'people-result-main');
       const open = action('', () => openConversation(person), 'people-result-person');
-      open.setAttribute('aria-label', 'View ' + row.name);
       const avatar = window.peopleWorkbench.contactAvatar(person);
       const identity = el('span', '', 'people-result-identity');
       const position = [row.role, row.organization].filter(Boolean).join(' · ');
       identity.append(el('strong', row.name), el('span', position, 'people-quiet'));
       open.append(avatar, identity);
       const match = person.match;
-      if (match?.total) {
-        const fit = el('span', `${match.supported}/${match.total} criteria`, 'people-list-fit');
-        fit.id = 'people-result-fit-' + index;
-        open.setAttribute('aria-describedby', fit.id);
-        open.append(fit);
-      }
-      item.append(open);
-      const knownChannel = row.knownContact ? row.channels.find(channel => channel.name !== 'Email') : null;
+      const fit = match?.total ? (match.supported === match.total ? 'Full match' : `${match.supported}/${match.total} verified`) : '';
+      const knownChannel = row.knownContact ? row.channels.find(channel => channel.name === row.platform) || row.channels[0] : null;
+      const platform = knownChannel?.name || row.platform || person.platform;
       const profile = row.knownContact ? knownChannel?.url : row.profile;
-      if (profile) {
-        const platform = knownChannel?.name || (row.platform === 'X' ? 'X' : 'LinkedIn');
-        const link = el('a', platform === 'X' ? '𝕏' : '', 'people-profile-link');
-        if (platform !== 'X') {
-          const icon = el('img');
-          icon.src = 'source-icons/channel-' + platform.toLowerCase() + '.svg';
-          icon.alt = '';
-          link.append(icon);
-        }
-        link.href = profile;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', 'Open ' + row.name + ' on ' + platform);
-        item.append(link);
-      }
-      if (saveContact && isContactSaved) {
+      const platforms = new Set((row.knownContact ? row.channels.map(channel => channel.name) : [platform, row.publicEmail ? 'Email' : '']).filter(Boolean));
+      const meta = el('span', '', 'people-result-meta');
+      const activity = activityFor?.(person.key);
+      const hasConversation = showConversationAction && Boolean(activity);
+      const hasDraft = showConversationAction && !activity && draftFor?.(person.key);
+      open.setAttribute('aria-label', (hasConversation ? 'View conversation with ' : hasDraft ? 'View draft for ' : 'Ask Twin to contact ') + row.name);
+      if (activity) meta.append(el('span', activity, 'people-result-activity'));
+      if (hasDraft) meta.append(el('span', 'Draft saved'));
+      if (fit && !showConversationAction) meta.append(el('span', fit, 'people-list-fit'));
+      for (const name of showConversationAction ? [...platforms].slice(0, 1) : platforms) meta.append(resultChannel(name));
+      if (meta.childElementCount) identity.append(meta);
+      open.append(el('span', hasConversation ? 'View conversation' : hasDraft ? 'View draft' : showConversationAction ? 'Review' : 'Contact', 'people-result-assist'));
+      open.setAttribute('aria-description', [position, platform, activity, fit].filter(Boolean).join('. '));
+      main.append(open);
+      const rowActions = el('div', '', 'people-result-controls');
+      if (saveContact && isContactSaved && !showConversationAction) {
         const save = action('', () => {
           if (isContactSaved(person.key)) return;
           saveContact(person);
           updateSave();
         }, 'people-result-save');
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('viewBox', '0 0 16 16');
+        icon.setAttribute('class', 'people-result-save-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        const bookmark = document.createElementNS(icon.namespaceURI, 'path');
+        bookmark.setAttribute('d', 'M4 2.8h8v10.5L8 10.7l-4 2.6z');
+        icon.append(bookmark);
+        save.append(icon);
         function updateSave() {
           const saved = isContactSaved(person.key);
-          save.textContent = saved ? 'Saved' : 'Save';
+          save.title = saved ? 'Saved to contacts' : 'Save to contacts';
           save.setAttribute('aria-label', (saved ? 'Saved ' : 'Save ') + person.name + ' to contacts');
           save.setAttribute('aria-disabled', String(Boolean(saved)));
         }
         updateSave();
-        item.append(save);
+        rowActions.append(save);
       }
+      main.append(rowActions);
+      item.append(main);
+      const supported = match?.checks?.filter(check => check.state === 'supported') || [];
+      const relevant = supported.find(check => check.id !== 'organization-scope'
+        && check.evidence && check.evidence !== row.role && check.evidence !== row.organization);
+      const reason = relevant?.evidence || row.evidence || supported.find(check => check.id !== 'organization-scope')?.text;
+      if (reason) {
+        const summary = el('p', reason, 'people-result-reason');
+        summary.setAttribute('aria-label', 'Match evidence: ' + reason);
+        item.append(summary);
+      }
+      if (!showConversationAction && (row.background || row.evidence || match?.checks?.length || row.source || profile)) item.append(matchEvidence(row, match, platform, profile));
       list.append(item);
     }
-    if (label) root.append(summary);
     root.append(list);
   }
 
-  function renderDemoResults(body, flow, rows, contacts) {
-    renderListing(body, rows, flow.demoSource + ' sample profiles', person => sampleContact(person, flow), contacts);
+  function renderListSummary(root, count, label) {
+    const summary = el('div', '', 'people-list-summary');
+    summary.append(el('strong', count + (count === 1 ? ' person' : ' people')), el('span', label, 'people-quiet'));
+    root.append(summary);
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onEditCriterion,
-    knownContacts = () => [], ...contacts }) {
+  function matchEvidence(row, match, platform, profile) {
+    const disclosure = el('details', '', 'people-result-evidence');
+    disclosure.append(el('summary', 'Why this person'));
+    const background = row.background || row.evidence;
+    if (background) disclosure.append(el('p', background, 'people-quiet'));
+    if (match?.checks?.length) {
+      const checks = el('ul', '', 'people-result-checks');
+      for (const check of match.checks) {
+        const item = el('li');
+        item.append(el('span', check.text), el('small', check.state === 'supported' ? 'Supported' : 'Unverified'));
+        checks.append(item);
+      }
+      disclosure.append(checks);
+    }
+    const sources = el('div', '', 'people-result-sources');
+    for (const [label, url] of [
+      [row.sourceLabel || 'View source', row.source],
+      ['Verify role', row.roleSource === row.source ? '' : row.roleSource],
+      [(platform || 'Public') + ' profile', platform !== 'Email' && profile !== row.source && profile !== row.roleSource ? profile : '']
+    ]) {
+      if (!url) continue;
+      const link = el('a', label, 'people-evidence-link');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      sources.append(link);
+    }
+    if (sources.childElementCount) disclosure.append(sources);
+    return disclosure;
+  }
+
+  function searchCriteriaList(criteria) {
+    const list = el('ul', '', 'people-search-preview');
+    for (const check of criteria) list.append(el('li', check.text + (check.required === false ? ' (preferred)' : '')));
+    return list;
+  }
+
+  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onResults, onNewSearch, onContinueSearch, onViewContacts,
+    knownContacts = () => [], showSearchBrief = false, onConfirmContact, onDeferContact, onOfferContact, previewContact, onEditContact, selectedContactKey, ...contacts }) {
     const panel = el('section', '', 'people-finder');
-    const titles = ['What kind of person are you looking for?', 'Who should I look for?', 'Where should I look?', 'Who would you reach out to first?'];
-    const captions = [
-      'Describe who you need to reach in the message box below.',
-      'The public catalog has no match for these criteria. Try the labeled sample network.',
-      'Choose a sample network for this search.',
-      'Say I find one person you know and another who has done the exact work. What matters most for this search?'
-    ];
 
     function draw(moveFocus = false) {
       const hasDetails = flow.step === 4;
-      const reviewing = flow.step === 'review';
-      const publicSearch = hasDetails && Boolean(flow.outreach.search?.ids?.length);
-      const publicRows = publicSearch ? reviewCandidates(window.peopleOutreach.candidates(flow.outreach), flow.criteria) : [];
-      const knownRows = hasDetails && flow.criteria.length && flow.mode !== 'sample'
-        ? reviewCandidates(knownContacts(), flow.criteria) : [];
-      const matches = hasDetails && !publicSearch && !knownRows.length ? matchPeople(flow).map(sampleRow) : [];
-      const next = step => {
-        flow.step = step;
-        flow.detailsOpen = step === 4;
-        draw(true);
-      };
+      const reporting = Boolean(flow.reportResults);
+      flow.reportResults = false;
       panel.className = hasDetails ? 'people-search-receipt' : 'people-finder';
       let heading;
+      let resultCount;
+      let matches = [];
       if (hasDetails) {
         panel.removeAttribute('aria-labelledby');
-        const detailBody = el('div', '', 'people-body');
-        let count = matches.length;
-        const revise = () => {
-          editCriteria(flow);
-          draw(true);
+        const detailBody = el('div', '', 'people-body people-search-results');
+        const isSample = flow.mode === 'sample';
+        const known = isSample ? [] : knownContacts();
+        const allPublic = isSample ? [] : reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria);
+        const publicKeys = new Set(showSearchBrief ? allPublic.map(row => resultPerson(row, flow.purpose)?.key) : []);
+        const knownRows = flow.criteria.length
+          ? reviewCandidates(known.filter(person => !publicKeys.has(person.key) && inOrganizationScope(person, flow.criteria)), flow.criteria) : [];
+        const publicSearch = allPublic.length > 0;
+        const ranked = window.TwinSearchJudgment.rank([...allPublic, ...knownRows], flow.rankingPreference);
+        let sampleMatches = [];
+        if (isSample && flow.demoSource) sampleMatches = matchPeople(flow);
+        else if (isSample || !publicSearch && !knownRows.length) sampleMatches = reviewCandidates(samplePeople, flow.criteria);
+        const sampleRows = isSample ? sampleMatches.map(sampleRow) : [];
+        resultCount = isSample ? sampleRows.length : allPublic.length + knownRows.length;
+        const related = !isSample && !resultCount ? relatedLead(flow, known) : null;
+
+
+        const refine = () => {
+          if (onContinueSearch) return onContinueSearch();
+          flow.detailsOpen = false;
+          syncDetails();
+          onRequestDraft?.('');
         };
         const restart = () => {
+          if (onNewSearch) return onNewSearch();
           beginRequest(flow, '');
           draw(true);
           onRequestDraft?.('');
         };
-        const actions = el('div', '', 'people-actions people-result-actions');
-        actions.append(action('Edit criteria', revise), action('New search', restart));
-        if (publicSearch) {
-          detailBody.classList.add('people-search-results');
-          const filters = flow.outreach.search.filters;
-          const knownVisible = knownRows.filter(person => !filters?.role && !filters?.exactCase
-            && (!filters?.company || person.organization === filters.company));
-          const rows = [...publicRows, ...knownVisible].sort((a, b) => (b.review?.score || 0) - (a.review?.score || 0));
-          count = reviewCandidates(window.peopleOutreach.allCandidates(flow.outreach), flow.criteria).length + knownRows.length;
-          renderSearchCriteria(detailBody, flow.outreach, rows, flow.criteria, actions, key => {
-            const top = details.scrollTop;
-            draw();
-            details.scrollTop = top;
-            details.querySelector(`[data-people-filter="${key}"]`)?.focus({ preventScroll: true });
-          }, knownRows);
-          renderListing(detailBody, rows, '', row => resultPerson(row, flow.purpose), contacts);
-        } else if (knownRows.length) {
-          count = knownRows.length;
-          renderListing(detailBody, knownRows, 'Your contacts', row => resultPerson(row, flow.purpose), contacts);
-          renderConfirmedCriteria(detailBody, flow.criteria);
-          detailBody.append(actions);
-        } else if (flow.mode === 'sample') {
-          renderDemoResults(detailBody, flow, matches, contacts);
-          actions.append(action('Change source', () => next(2)), action('Change priority', () => next(3)));
-          const filters = el('details', '', 'people-confirmed-criteria people-result-options');
-          filters.append(el('summary', 'Search options'));
-          renderConfirmedCriteria(filters, flow.criteria);
-          filters.append(actions);
-          detailBody.append(filters);
-        } else {
-          const scope = 'The curated profiles don’t provide enough evidence for a match.';
-          detailBody.append(el('p', scope, 'people-search-empty'));
-          renderConfirmedCriteria(detailBody, flow.criteria);
-          detailBody.append(actions);
-        }
-        details.replaceChildren(detailBody);
-        const noun = flow.mode === 'sample' ? (count === 1 ? 'sample contact' : 'sample contacts')
-          : (count === 1 ? 'contact' : 'contacts');
-        const receipt = el('p', count ? `Found ${count} ${noun}.` : 'No matches found.');
-        const view = action('View results', () => {
+        const showSample = () => {
+          flow.mode = 'sample';
+          flow.demoSource = '';
           flow.detailsOpen = true;
-          activateDetails();
-          document.getElementById('peopleWorkspaceTitle')?.focus({ preventScroll: true });
-        }, 'people-view-results');
-        view.setAttribute('aria-controls', 'peopleWorkspace');
-        panel.replaceChildren(receipt, view);
+          draw(true);
+        };
+        const backToPublic = () => {
+          flow.mode = 'none';
+          draw(true);
+        };
+        const actions = el('div', '', 'people-actions people-result-actions');
+        if (publicSearch) {
+          renderListSummary(detailBody, resultCount, knownRows.length ? 'Public profiles and your contacts' : 'Curated public profiles');
+          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), contacts);
+        } else if (knownRows.length) {
+          renderListSummary(detailBody, resultCount, knownRows.every(row => row.sample) ? 'Example contacts' : 'Your contacts');
+          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), contacts);
+        } else if (isSample) {
+          renderListSummary(detailBody, resultCount, 'Sample people');
+          renderListing(detailBody, sampleRows, person => sampleContact(person, flow), contacts);
+          actions.append(action('Back to public results', backToPublic));
+        } else if (showSearchBrief) {
+          const empty = el('section', '', 'people-brief-progress');
+          empty.append(el('strong', 'No matches yet'), el('p', 'Try a different team or describe what you want to discuss.'));
+          detailBody.append(empty);
+          if (onRequestDraft) actions.append(action('Continue search', refine));
+        } else {
+          renderListSummary(detailBody, 0, 'Public profiles and your contacts');
+          detailBody.append(el('p', 'I couldn’t verify a match in the sources I can search.', 'people-search-empty'));
+          if (onRequestDraft) actions.append(action('Continue search', refine));
+          if (!related && sampleMatches.length) actions.append(action('Preview with sample people', showSample));
+        }
+        if (related) {
+          const alternative = el('section', '', 'people-related-lead');
+          alternative.append(el('h3', 'Related lead'));
+          const missing = related.review.checks.filter(check => check.state !== 'supported' && check.required !== false);
+          if (missing.length) {
+            const checks = el('ul');
+            for (const check of missing) checks.append(el('li', check.text));
+            alternative.append(el('p', 'Still to verify', 'people-quiet'), checks);
+          }
+          renderListing(alternative, [related], row => resultPerson(row, flow.purpose), contacts);
+          detailBody.append(alternative);
+        }
+        const rankingNote = window.TwinSearchJudgment.explanation(flow.rankingPreference);
+        if (!isSample && ranked.length > 1 && rankingNote) detailBody.append(el('p', rankingNote, 'people-quiet'));
+        actions.append(action('New search', restart));
+        detailBody.append(actions);
+        details.replaceChildren(detailBody);
+
+        const first = (isSample ? sampleRows : ranked)[0];
+        const resultText = !resultCount ? (related
+          ? 'I found a related lead. Some criteria still need verification.'
+          : 'I couldn’t verify a match in the available profiles.')
+          : isSample ? `I found ${resultCount} sample contacts.`
+          : `I found ${resultCount} matching ${resultCount === 1 ? "contact" : "contacts"}.`;
+        const summary = el('div', '', 'bubble twin-reply people-search-summary');
+        const receipt = el('p', resultText);
+        receipt.id = 'people-finder-title';
+        receipt.tabIndex = -1;
+        if (reporting) receipt.setAttribute('role', 'status');
+        summary.append(receipt);
+
+        const rows = isSample ? sampleRows : ranked;
+        const personFor = row => isSample ? sampleContact(row, flow) : resultPerson(row, flow.purpose);
+        const proposed = (selectedContactKey && rows.map(personFor).find(person => person?.key === selectedContactKey))
+          || (first && personFor(first));
+        const previewRows = related ? [related] : rows;
+        if (previewRows.length) {
+          const list = el('ul', '', 'people-search-preview');
+          for (const row of previewRows) {
+            const name = [row.name, row.role, row.organization].filter(Boolean).join(' · ');
+            const item = el('li');
+            const profile = action(name, () => onViewContacts?.(personFor(row)), 'people-search-person');
+            item.append(profile);
+            if (row.evidence) item.append(el('small', row.evidence, 'people-search-evidence'));
+            const pending = row.review?.checks?.filter(check => check.required !== false && check.state !== 'supported') || [];
+            if (pending.length) item.append(el('small', 'Still to verify: ' + pending.map(check => check.text).join('; '), 'people-search-pending'));
+            list.append(item);
+          }
+          summary.append(list);
+        }
+        if (flow.criteria.length) {
+          const checked = el('details', '', 'people-search-criteria');
+          checked.append(el('summary', 'Search criteria'), searchCriteriaList(flow.criteria));
+          summary.append(checked);
+        }
+        const chatActions = el('div', '', 'people-search-chat-actions');
+        chatActions.append(action('Continue search', refine), action('View contact info', () =>
+          onViewContacts?.(resultCount === 1 ? personFor(first) : related ? personFor(related) : null)));
+        panel.replaceChildren(summary, chatActions);
+        if (showSearchBrief && resultCount) {
+          const contacted = rows.filter(row => {
+            const person = personFor(row);
+            return person && contacts.activityFor?.(person.key);
+          }).length;
+          const progress = el('section', '', 'people-brief-progress');
+          progress.classList.add('people-outreach-progress');
+          const track = el('progress');
+          track.max = resultCount;
+          track.value = contacted;
+          track.setAttribute('aria-label', 'Outreach progress');
+          progress.append(el('span', 'Outreach progress'), el('strong', contacted + ' / ' + resultCount + ' contacted'), track);
+          detailBody.prepend(progress);
+        }
+        const preview = onConfirmContact && proposed && !contacts.activityFor?.(proposed.key)
+          && !contacts.draftFor?.(proposed.key) && previewContact?.(proposed);
+        if (preview) {
+          const proposedRow = Array.from(detailBody.querySelectorAll('.people-search-result'))
+            .find(row => row.dataset.contactKey === proposed.key);
+          proposedRow?.setAttribute('data-contact-proposed', '');
+          onOfferContact?.(proposed, preview);
+          const prompt = el('section', '', 'people-contact-panel');
+          const draft = el('details', '', 'people-contact-preview');
+          draft.append(el('summary', 'Preview message · ' + preview.channel),
+            el('p', 'To ' + preview.to), el('blockquote', preview.text));
+          if (onEditContact) {
+            draft.append(action('Edit message', () => onEditContact(proposed), 'people-view-results'));
+          }
+          const confirm = action('Contact ' + proposed.name, () => onConfirmContact(proposed, preview), 'people-view-results people-approve-contact');
+          prompt.append(el('h3', 'Outreach', 'people-contact-panel-title'), draft, confirm,
+            action('Not now', onDeferContact, 'people-view-results'));
+          panel.classList.add('people-contact-confirmation');
+          summary.append(el('p', 'You can review outreach options for ' + proposed.name + ' in Contacts.'));
+          detailBody.append(prompt);
+        }
+        if (!isSample) {
+          matches = ranked.map(row => resultPerson(row, flow.purpose)).filter(Boolean);
+          syncRecommendations?.(matches, flow.purpose, flow.criteria);
+        }
+      } else if (['interpreting', 'checking'].includes(flow.step)) {
+        const progress = () => {
+          const status = el('p', '', 'people-search-progress');
+          status.setAttribute('role', 'status');
+          const indicator = el('span', '', 'people-search-indicator');
+          indicator.setAttribute('aria-hidden', 'true');
+          status.append(indicator, flow.step === 'checking' ? 'Checking available profiles…' : 'Reading your request…');
+          return status;
+        };
+        details.replaceChildren(progress());
+        panel.className = 'people-search-receipt';
+        panel.replaceChildren(progress());
+        if (flow.step === 'checking' && flow.criteria.length) {
+          const plan = el('div', '', 'bubble twin-reply people-search-summary');
+          plan.append(el('p', 'Here’s what I’m checking against the available profiles:'));
+          plan.append(searchCriteriaList(flow.criteria));
+          panel.prepend(plan);
+        }
       } else {
         details.replaceChildren();
-        const head = el('div', '', 'people-header');
-        head.append(el('span', 'Find people', 'people-plugin-tag'));
-        const body = el('div', '', 'people-body');
-        heading = el('h3', reviewing ? 'Your search plan' : titles[flow.step]);
+        panel.className = 'people-search-question';
+        heading = el('p', clarificationQuestion(flow), 'bubble twin-reply');
         heading.id = 'people-finder-title';
         heading.tabIndex = -1;
         panel.setAttribute('aria-labelledby', heading.id);
-        body.append(heading);
-        if (captions[flow.step]) body.append(el('p', captions[flow.step], 'people-description'));
-        if (reviewing) {
-          window.TwinPeoplePlan.mount(body, {
-            criteria: flow.criteria,
-            onChange: criteria => { flow.criteria = criteria; },
-            onEditCriterion,
-            onSearch: criteria => confirmCriteria(flow, criteria, knownContacts, next)
-          });
-        }
-        if (flow.step === 0) {
-          renderPurpose(body, flow, () => draw(true), onRequestDraft);
-        }
-        if (flow.step === 1) renderPersonTypes(body, flow, next);
-        if (flow.step === 2) renderSources(body, flow, next);
-        if (flow.step === 3) renderScenario(body, flow, next);
-        if (reviewing || flow.step > 0) {
-          const footer = el('div', '', 'people-footer');
-          const previous = reviewing ? 0 : flow.step === 1 ? 'review' : flow.step - 1;
-          footer.append(action(reviewing ? 'Edit request' : 'Back', () => {
-            next(previous);
-            if (reviewing) onRequestDraft?.(flow.purpose);
-          }, 'quiet'));
-          if (flow.step > 1) footer.append(el('span', targetLabel(flow), 'people-quiet'));
-          body.append(footer);
-        }
-        panel.replaceChildren(head, body);
+        panel.replaceChildren(heading);
       }
-      publishRecommendations(flow, knownRows, syncRecommendations);
       if (moveFocus && hasDetails && flow.detailsOpen) activateDetails();
       else syncDetails();
       if (moveFocus) {
@@ -605,8 +644,9 @@
         } else if (heading) {
           heading.focus({ preventScroll: true });
           panel.scrollIntoView({ block: 'start', behavior: 'instant' });
-        }
+        } else panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
+      if (reporting && hasDetails) onResults?.({ resultCount, matches });
     }
     draw();
     return panel;
@@ -618,20 +658,27 @@
       return {
         step: outreach.search ? 4 : 0, purpose: outreach.search?.goal || '', criteria: outreach.search?.criteria || [],
         targetType: '', customTarget: '', demoSource: '', mode: 'none', priority: '', outreach,
-        detailsOpen: Boolean(outreach.search)
+        detailsOpen: Boolean(outreach.search?.ids?.length)
       };
     },
     mount,
-    editCriteria,
     beginRequest,
+    refineRequest,
+    finishSearch: flow => runSearch(flow, flow.criteria),
+    clarificationQuestion,
     isRequest: text => {
       const request = text.normalize('NFKC').trim();
-      if (/^(?:帮我找|我想找|我需要找|找一个|找个人)/.test(request)) {
-        return !/^(?:帮我找|我想找|我需要找)(?:一下|一个|个|到)*(?:文件|文档|资料|原因|答案)/.test(request);
+      if (/^(?:请\s*)?(?:帮我找|我想找|我需要找|我要找|找一个|找一位|找个人)/u.test(request)) {
+        return !/^(?:请\s*)?(?:帮我找|我想找|我需要找|我要找)(?:一下|一个|个|到)*(?:文件|文档|资料|原因|答案)/u.test(request);
       }
-      const ask = request.split(/\r?\n/, 1)[0].match(/^(?:(?:(?:can you|could you|please|help me) )?find (?:me )?|(?:i(?:’|'| a)m looking for|looking for|i need) (?:to find |to meet )?)(.*)$/i);
-      if (!ask) return /^who (?:can|could) (?:introduce|connect)\b/i.test(request);
-      return /^(?:(?:a|an|the) )?(?:[\w-]+ ){0,5}(?:people|person|someone|anyone|contacts?|investors?|users?|customers?|clients?|project teams?|partners?|founders?|owners?|influencers?|creators?|candidates?|operators?|advisors?|designers?|engineers?|recruiters?|managers?|developers?|directors?|officers?|specialists?|experts?|researchers?|leads?|heads?|ceos?|ctos?|cfos?|vps?|consultants?)\b/i.test(ask[1]);
+      if (/^我(?:该|应该|可以)(?:找|联系).{0,75}谁/u.test(request)
+        || /^(?:who (?:(?:on|in) .{1,80} (?:at|from)|at|from) .+ (?:could|can|should) (?:i|help|advise)|who (?:can|could|should) i (?:contact|talk to|speak to|reach))\b/i.test(request)) return true;
+      const firstLine = request.split(/\r?\n/, 1)[0];
+      const ask = firstLine.match(/^(?:(?:(?:can you|could you|please|help me) )?find (?:me )?|(?:i(?:’|'| a)m looking for|looking for|i need) (?:to find |to meet )?)(.*)$/i);
+      const spoken = firstLine.match(/^i (?:want|need|would like) to (?:meet|reach|contact|(?:speak|talk) (?:to|with)) (.+)$/i);
+      const target = spoken?.[1] || ask?.[1];
+      if (!target) return /^who (?:can|could) (?:introduce|connect)\b/i.test(request);
+      return /^(?:(?:a|an|the) )?(?:[\w-]+ ){0,5}(?:people|person|someone|anyone|contacts?|investors?|users?|customers?|clients?|project teams?|partners?|founders?|owners?|influencers?|creators?|candidates?|operators?|advisors?|designers?|engineers?|recruiters?|managers?|developers?|directors?|officers?|specialists?|experts?|researchers?|leads?|heads?|ceos?|ctos?|cfos?|vps?|consultants?)\b/i.test(target);
     }
   });
 })();

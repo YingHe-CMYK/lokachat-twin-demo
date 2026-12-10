@@ -34,43 +34,50 @@
     return mark;
   }
 
-  function externalLink(label, url, className = '') {
-    const link = element('a', label, className);
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.append(element('span', ' ↗', 'collection-link-arrow'));
-    link.lastChild.setAttribute('aria-hidden', 'true');
-    return link;
+  function renderRecent(root, searches, onResumeSearch) {
+    if (!searches.length || typeof onResumeSearch !== 'function') return;
+    const recent = element('details', '', 'collection-recent');
+    const summary = element('summary', 'Recent searches', 'collection-recent-toggle');
+    const records = element('ul', '', 'collection-recent-records');
+    for (const search of searches.slice(0, 5)) {
+      const item = element('li');
+      const button = element('button', '', 'collection-recent-search');
+      button.type = 'button';
+      button.append(element('span', search.request, 'collection-recent-query'));
+      if (Number.isInteger(search.resultCount)) {
+        const count = search.resultCount
+          ? search.resultCount + (search.resultCount === 1 ? ' person' : ' people') : 'No matches';
+        button.append(element('span', count, 'collection-recent-meta'));
+      }
+      button.addEventListener('click', () => onResumeSearch(search.id));
+      item.append(button);
+      records.append(item);
+    }
+    recent.append(summary, records);
+    root.append(recent);
   }
 
-  function mount(root, { openList, searchPeople, changeCategory }) {
+  function mount(root, { openList, changeCategory, recentSearches = [], onResumeSearch, onBack, featured = false }) {
     const collections = window.TwinPeopleCollections;
     root.classList.add('find-collections');
-
-    const heading = element('h1', 'Find people');
+    const header = element('header', '', 'collection-page-header');
+    if (onBack) {
+      const back = element('button', '', 'collection-back');
+      back.type = 'button';
+      const arrow = element('span', '←');
+      arrow.setAttribute('aria-hidden', 'true');
+      back.append(arrow, document.createTextNode('Back to Contacts'));
+      back.addEventListener('click', onBack);
+      header.append(back);
+    }
+    const heading = element(featured ? 'h2' : 'h1', 'People lists');
     heading.tabIndex = -1;
-    const form = element('form', '', 'collection-search');
-    const request = element('input');
-    request.type = 'search';
-    request.required = true;
-    request.maxLength = 360;
-    request.placeholder = 'Who are you looking for?';
-    request.setAttribute('aria-label', request.placeholder);
-    const submit = element('button', 'Search');
-    submit.type = 'submit';
-    form.append(request, submit);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const value = request.value.trim();
-      if (value) searchPeople(value);
-      else request.focus();
-    });
+    header.append(heading);
+    root.append(header);
+    if (!featured) renderRecent(root, recentSearches, onResumeSearch);
 
     const section = element('section', '', 'collection-browse');
-    const sectionHeading = element('h2', 'Explore lists');
-    sectionHeading.id = 'peopleCollectionsHeading';
-    section.setAttribute('aria-labelledby', sectionHeading.id);
+    section.setAttribute('aria-label', 'Curated people lists');
     const filters = element('div', '', 'collection-filters');
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'List categories');
@@ -82,7 +89,7 @@
       for (const filter of filters.children) {
         filter.setAttribute('aria-pressed', String(filter.textContent === activeCategory));
       }
-      const visible = activeCategory === 'All' ? collections : collections.filter(list => list.category === activeCategory);
+      const visible = featured || activeCategory === 'All' ? collections : collections.filter(list => list.category === activeCategory);
       grid.replaceChildren(...visible.map(collection => {
         const item = element('li');
         const card = element('button', '', 'collection-card');
@@ -91,10 +98,17 @@
         card.setAttribute('aria-controls', 'peopleWorkspace');
         card.setAttribute('aria-expanded', 'false');
         card.setAttribute('aria-label', 'View ' + collection.title);
-        card.addEventListener('click', () => openList(collection));
+        card.addEventListener('click', () => {
+          openList(collection);
+          if (!card.getClientRects().length) return;
+          card.scrollIntoView({ block: 'nearest' });
+        });
         const title = element('strong', collection.title, 'collection-card-title');
         const preview = element('span', '', 'collection-mark-stack');
-        preview.append(...collection.entries.slice(0, 4).map(entryMark));
+        for (const entry of collection.entries.slice(0, 4)) {
+          const person = collection.ranked ? window.TwinInvestorContacts?.[entry.rank]?.person : null;
+          preview.append(entryMark(person?.avatarSource ? person : entry));
+        }
         const footer = element('span', '', 'collection-card-footer');
         const action = element('span', 'View list', 'collection-card-action');
         action.append(element('span', '›', 'collection-card-chevron'));
@@ -107,19 +121,20 @@
       }));
     }
 
-    for (const category of categories) {
+    if (!featured) for (const category of categories) {
       if (category !== 'All' && !collections.some(list => list.category === category)) continue;
       const filter = element('button', category);
       filter.type = 'button';
       filter.addEventListener('click', () => {
         activeCategory = category;
         showCards();
-        changeCategory(category);
+        changeCategory?.(category);
       });
       filters.append(filter);
     }
-    section.append(sectionHeading, filters, grid);
-    root.append(heading, form, section);
+    if (!featured) section.append(filters);
+    section.append(grid);
+    root.append(section);
     showCards();
   }
 
@@ -146,11 +161,6 @@
     identity.append(entryMark(entry), firmName);
     detail.append(identity, investmentTags(entry.focus));
 
-    const firmLinks = element('div', '', 'collection-contact-links');
-    if (research?.site) firmLinks.append(externalLink('Firm website', research.site));
-    if (research?.apply) firmLinks.append(externalLink(research.applyLabel || 'Apply for funding', research.apply));
-    if (firmLinks.childElementCount) detail.append(firmLinks);
-
     const person = research?.person;
     if (person) {
       const card = element('section', '', 'collection-investor-contact');
@@ -160,19 +170,6 @@
       name.append(element('strong', person.name), element('p', person.role, 'collection-contact-role'));
       body.append(entryMark(person), name);
       card.append(body, element('p', person.reason, 'collection-contact-reason'));
-      const links = element('div', '', 'collection-contact-links');
-      if (person.profile) links.append(externalLink('Role source', person.profile));
-      if (person.linkedin) links.append(externalLink('LinkedIn', person.linkedin));
-      if (person.evidence && person.evidence !== person.profile) links.append(externalLink('Investment evidence', person.evidence));
-      if (person.avatarSource && ![person.profile, person.evidence].includes(person.avatarSource)) {
-        links.append(externalLink('Photo source', person.avatarSource));
-      }
-      if (links.childElementCount) card.append(links);
-      if (research.email?.kind === 'direct') {
-        card.append(contactEmail(research.email));
-      }
-      const unverified = [!person.linkedin && 'LinkedIn', research.email?.kind !== 'direct' && 'direct email'].filter(Boolean);
-      if (unverified.length) card.append(element('p', `No verified public ${unverified.join(' or ')}.`, 'collection-contact-note'));
       card.append(outreachButton(entry, research, 'person', startOutreach, isSaved));
       detail.append(card);
     } else {
@@ -181,7 +178,7 @@
 
     if (research?.email?.kind === 'team') {
       const route = element('section', '', 'collection-investor-contact');
-      route.append(element('h4', 'Firm contact'), contactEmail(research.email, false),
+      route.append(element('h4', 'Firm contact'),
         outreachButton(entry, research, 'team', startOutreach, isSaved));
       detail.append(route);
     }
@@ -189,30 +186,36 @@
     return detail;
   }
 
-  function contactEmail(email, showLabel = true) {
-    const route = element('div', '', 'collection-public-email');
-    const address = element('a', email.address);
-    address.href = 'mailto:' + email.address;
-    if (showLabel) route.append(element('span', 'Public work email'));
-    route.append(address, externalLink('Email source', email.source));
-    return route;
-  }
-
-  function outreachLabel(target, saved) {
-    return target === 'team' ? (saved ? 'Review draft to firm' : 'Add firm & draft')
-      : (saved ? 'Review draft with Twin' : 'Add contact & draft with Twin');
-  }
-
-  function outreachButton(entry, research, target, startOutreach, isSaved) {
-    const label = outreachLabel(target, isSaved(entry, research, target));
-    const action = element('button', label, 'people-button collection-outreach-button');
-    action.dataset.target = target;
+  function addButton(name, start, wasSent) {
+    const action = element('button', '', 'people-button collection-outreach-button');
     action.type = 'button';
-    action.addEventListener('click', () => startOutreach(entry, research, target));
+    const icon = element('span', '', 'collection-add-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    action.append(icon);
+    action.refreshStatus = () => {
+      const sent = wasSent();
+      icon.textContent = sent ? '✓' : '+';
+      action.title = sent ? 'Added to Contacts' : 'Add to Contacts with Twin';
+      action.setAttribute('aria-label', (sent ? 'Added ' : 'Add ') + name);
+      action.disabled = sent;
+    };
+    action.onclick = () => {
+      start();
+      action.refreshStatus();
+    };
+    action.refreshStatus();
     return action;
   }
 
-  function mountList(root, collection, { startOutreach, isSaved, detailChanged }) {
+  function outreachButton(entry, research, target, startOutreach, wasInvestorContacted) {
+    const name = target === 'person' ? research.person.name : entry.name + ' team';
+    const action = addButton(name, () => startOutreach(entry, research, target),
+      () => wasInvestorContacted(entry, research, target));
+    action.dataset.target = target;
+    return action;
+  }
+
+  function mountList(root, collection, { startOutreach, isSaved, detailChanged, catalogContact, startCatalogOutreach, wasCatalogContacted, schedule }) {
     const browse = element('div');
     let detail = null;
     let selectedEntry;
@@ -223,7 +226,8 @@
     const intro = element('div', '', 'collection-list-intro');
     const title = element('h3', collection.title);
     const description = element('p', collection.source.note || collection.description);
-    intro.append(title, description, externalLink(collection.source.label, collection.source.url, 'collection-source'));
+    intro.append(title, description);
+    if (schedule) intro.prepend(schedule(collection));
 
     const search = element('input', '', 'collection-list-search');
     search.type = 'search';
@@ -256,13 +260,28 @@
     const rows = collection.entries.map(entry => {
       const row = element('li', '', 'collection-entry');
       const words = element('div', '', 'collection-entry-text');
-      words.append(!collection.ranked && entry.url ? externalLink(entry.name, entry.url) : element('strong', entry.name));
+      const person = entry.contactId && catalogContact?.(entry);
+      words.append(element('strong', entry.name));
       if (entry.detail) words.append(element('small', entry.detail));
       if (entry.metric) words.append(element('small', entry.metric, 'collection-entry-metric'));
+      const facts = !collection.ranked && window.TwinCollectionFacts?.[entry.name];
+      if (facts?.length) {
+        const fields = element('dl', '', 'collection-entry-facts');
+        for (const [label, value] of facts) fields.append(element('dt', label), element('dd', value));
+        words.append(fields);
+      }
       const focus = entry.focus || [];
       const tags = focus.length ? investmentTags(focus) : null;
       if (tags) words.append(tags);
       if (collection.ranked) {
+        const research = window.TwinInvestorContacts?.[entry.rank];
+        const investor = research?.person;
+        if (investor) {
+          words.append(element('small', [investor.name, investor.role].filter(Boolean).join(' · ')));
+          if (investor.reason) words.append(element('small', investor.reason, 'collection-entry-evidence'));
+        } else {
+          words.append(element('small', research?.email?.kind === 'team' ? 'Firm contact available' : 'No verified contact'));
+        }
         row.value = entry.rank;
         const rank = element('small', String(entry.rank), 'collection-entry-rank');
         rank.id = `collection-entry-rank-${entry.rank}`;
@@ -274,7 +293,7 @@
         open.setAttribute('aria-describedby', tags ? `${rank.id} ${tags.id}` : rank.id);
         const chevron = element('span', '›', 'collection-entry-chevron');
         chevron.setAttribute('aria-hidden', 'true');
-        open.append(rank, entryMark(entry), words, chevron);
+        open.append(rank, entryMark(investor || entry), words, chevron);
         open.addEventListener('click', () => {
           previousItem = open;
           previousScroll = root.scrollTop;
@@ -290,11 +309,47 @@
           detail.querySelector('h3').focus({ preventScroll: true });
         });
         row.append(open);
+        if (investor || research?.email?.kind === 'team') {
+          const contact = outreachButton(entry, research, investor ? 'person' : 'team', (firm, evidence, target) => {
+            previousItem = contact;
+            outreachReturn = { scrollTop: root.scrollTop };
+            return startOutreach(firm, evidence, target);
+          }, isSaved);
+          row.append(contact);
+        }
+      } else if (person) {
+        const open = element('button', '', 'collection-entry-open');
+        open.type = 'button';
+        open.setAttribute('aria-label', 'View ' + person.name);
+        open.append(entryMark(entry), words, element('span', '›', 'collection-entry-chevron'));
+        open.addEventListener('click', () => {
+          previousItem = open;
+          previousScroll = root.scrollTop;
+          const heading = element('h3', person.name);
+          heading.tabIndex = -1;
+          const action = addButton(person.name, () => {
+            outreachReturn = { scrollTop: root.scrollTop };
+            startCatalogOutreach(person);
+          }, () => wasCatalogContacted(person));
+          detail = element('section', '', 'collection-investor-detail');
+          detail.append(heading, element('p', entry.detail, 'collection-contact-role'),
+            element('p', person.evidence, 'collection-contact-reason'), action);
+          root.replaceChildren(detail);
+          root.scrollTop = 0;
+          detailChanged();
+          heading.focus({ preventScroll: true });
+        });
+        const contact = addButton(person.name, () => {
+          previousItem = contact;
+          outreachReturn = { scrollTop: root.scrollTop };
+          startCatalogOutreach(person);
+        }, () => wasCatalogContacted(person));
+        row.append(open, contact);
       } else {
         row.append(entryMark(entry), words);
       }
       list.append(row);
-      const fields = [entry.name, entry.detail, entry.metric, ...focus.flatMap(topic => [topic.label, topic.original])];
+      const fields = [entry.name, entry.detail, entry.metric, words.textContent, ...focus.flatMap(topic => [topic.label, topic.original])];
       return { row, focus, searchable: fields.filter(Boolean).join(' ').toLocaleLowerCase() };
     });
 
@@ -330,17 +385,14 @@
     return {
       showingDetail: () => Boolean(detail),
       refresh: ({ restoreFocus = false } = {}) => {
-        if (!detail) return false;
-        for (const action of detail.querySelectorAll('.collection-outreach-button[data-target]')) {
-          const target = action.dataset.target;
-          const label = outreachLabel(target, isSaved(selectedEntry, selectedResearch, target));
-          if (action.textContent !== label) action.textContent = label;
-        }
+        const visible = detail || browse;
+        for (const action of visible.querySelectorAll('.collection-outreach-button')) action.refreshStatus();
         if (!outreachReturn) return false;
         const { target, scrollTop } = outreachReturn;
         outreachReturn = null;
         root.scrollTop = scrollTop;
-        const action = restoreFocus && detail.querySelector(`.collection-outreach-button[data-target="${target}"]`);
+        const action = restoreFocus && visible.querySelector(target
+          ? `.collection-outreach-button[data-target="${target}"]` : '.collection-outreach-button');
         if (action) action.focus({ preventScroll: true });
         return Boolean(action);
       },
@@ -349,6 +401,7 @@
         detail = null;
         outreachReturn = null;
         root.replaceChildren(browse);
+        for (const action of browse.querySelectorAll('.collection-outreach-button')) action.refreshStatus();
         root.scrollTop = previousScroll;
         detailChanged();
         previousItem?.focus({ preventScroll: true });

@@ -8,7 +8,6 @@
   --plan-active: var(--work-active, #eef0f3);
   --plan-accent: var(--work-accent, #405b73);
   --plan-error: #7b5149;
-  container-type: inline-size;
   width: 100%;
   min-width: 0;
   color: var(--plan-ink);
@@ -35,7 +34,7 @@
   padding: 13px 14px 10px;
 }
 
-.people-plan-header h4 {
+.people-plan-header :is(h3, h4) {
   margin: 0;
   font-size: .98rem;
   font-weight: 600;
@@ -57,40 +56,67 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 36px;
   align-items: center;
-  gap: 7px;
-  padding: 7px 0;
+  gap: 5px;
+  padding: 3px 0;
   border-top: 1px solid var(--plan-line);
 }
 
-.people-plan-row select {
-  min-width: 0;
-  min-height: 40px;
+.people-plan-priority-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.people-plan-priority-control::after {
+  position: absolute;
+  inset-inline-end: 9px;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  color: var(--plan-secondary);
+  content: '';
+  pointer-events: none;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.people-plan-row .people-plan-priority {
+  appearance: none;
+  inline-size: 88px;
+  min-height: 44px;
   margin: 0;
-  padding: 0 4px 0 8px;
-  border: 1px solid var(--plan-line);
-  border-radius: 8px;
-  background: var(--plan-surface);
+  padding: 0 19px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--plan-secondary);
   font: inherit;
-  font-size: .8125rem;
+  font-size: .78rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.people-plan-row .people-plan-priority:hover {
+  background: var(--plan-quiet);
+  color: var(--plan-ink);
 }
 
 .people-plan-card .people-plan-criterion {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 6px;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   width: 100%;
-  padding: 7px 3px;
+  padding: 5px 3px;
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
   font-size: .9rem;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
   border: 1px solid transparent;
   border-radius: 6px;
   background: var(--plan-surface);
@@ -102,11 +128,15 @@
   border-color: var(--plan-line);
 }
 
-.people-plan-edit-label {
+.people-plan-edit-icon {
   flex: none;
-  color: var(--plan-secondary);
-  font-size: .8rem;
-  font-weight: 500;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--plan-muted);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .people-plan-row select:focus-visible,
@@ -123,7 +153,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0;
   color: var(--plan-secondary);
   font-size: 1.15rem;
@@ -206,22 +236,6 @@
   overflow-wrap: anywhere;
 }
 
-@container (max-width: 390px) {
-  .people-plan-row {
-    grid-template-columns: minmax(0, 1fr) auto 40px;
-    row-gap: 4px;
-  }
-
-  .people-plan-row .people-plan-criterion {
-    grid-column: 1 / -1;
-    min-height: 44px;
-    font-size: .9375rem;
-  }
-
-  .people-plan-row select {
-    grid-column: 2;
-  }
-}
 .work .chat:has(#stream > .message:last-child .people-plan) {
   --chat-orb: clamp(64px, 11vh, 108px);
 }
@@ -234,12 +248,4 @@
 .people-finder:has(.people-plan) > .people-header { display: none; }
 
 .people-finder:has(.people-plan) > .people-body { padding: 0 0 8px; }
-
-.people-finder:has(.people-plan) > .people-body > h3 {
-  color: var(--work-ink, #24282f);
-  font-size: 1.17rem;
-  font-weight: 600;
-  letter-spacing: -.014em;
-  line-height: 1.35;
-}
 

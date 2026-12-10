@@ -72,10 +72,13 @@
     return link;
   }
 
-  function reportView(body, report, origin, snapshotDate, onBack) {
+  function reportView(body, report, origin, snapshotDate, onBack, onFindContact) {
     const title = heading(report.title);
     const tab = button('All projects', onBack, 'cashflow-back');
     body.append(tab, title, element('p', catalogName(origin, snapshotDate), 'cashflow-caption'));
+    if (report.projectName && onFindContact) {
+      body.append(button('Find a project contact', () => onFindContact(report.projectName), 'cashflow-button'));
+    }
     const fit = reportSection('Match evidence', report.fit);
     if (report.evidence.length) {
       const evidence = element('details', '', 'cashflow-evidence');
@@ -134,7 +137,7 @@
   }
 
   function mount(root, state, actions) {
-    const { origin, snapshotDate, profile = {}, status, report, results, error, focus, restoreFocusKey } = state;
+    const { origin, snapshotDate, profile = {}, status, report, results, error, focus, restoreFocusKey, confirmedCriteria } = state;
     root.classList.add('cashflow-panel-scroll');
     const body = element('div', '', 'cashflow-panel');
     let title;
@@ -149,7 +152,7 @@
       body.append(title, element('p', error || 'Retry to load projects from the Exchange.', 'cashflow-caption'));
       if (actions.onRetry) body.append(button('Retry', actions.onRetry, 'cashflow-button cashflow-primary'));
     } else if (report) {
-      title = reportView(body, report, origin, snapshotDate, actions.onBack);
+      title = reportView(body, report, origin, snapshotDate, actions.onBack, actions.onFindContact);
     } else {
       const hasMatches = results?.status === 'matched';
       const projects = results?.results || [];
@@ -158,15 +161,13 @@
       body.append(title, element('p', catalogName(origin, snapshotDate), 'cashflow-caption'));
       if (hasMatches) {
         body.append(element('p', 'Open a project to see the evidence and what to verify.', 'cashflow-caption'));
-      } else if (actions.onEditCriteria) {
-        body.append(element('p', 'The available catalog doesn’t give us enough evidence for a project that fits these conditions.', 'cashflow-empty-copy'));
+      } else if (confirmedCriteria) {
+        body.append(element('p', 'I couldn’t verify a fit in the available catalog.', 'cashflow-empty-copy'));
       } else if (results?.status === 'unmatched' && shown.length) {
         body.append(element('p', 'No clear match for your priorities in this catalog.', 'cashflow-empty-copy'));
       }
       const refinement = element('div', '', 'cashflow-refinement');
-      if (actions.onEditCriteria) {
-        refinement.append(button('Edit criteria', actions.onEditCriteria, 'cashflow-refine-action'));
-      } else {
+      if (!confirmedCriteria) {
         const hasBrief = Boolean(profile.brief?.trim());
         if (actions.onEditBrief) {
           const label = hasBrief ? 'Edit project priorities' : 'Set project priorities';
@@ -182,7 +183,7 @@
         const { list, focusTargets } = projectList(shown, actions.onProject, hasMatches);
         body.append(list);
         previousProject = focusTargets.get(restoreFocusKey);
-      } else if (!hasMatches && !actions.onEditCriteria) {
+      } else if (!hasMatches && !confirmedCriteria) {
         body.append(element('p', 'No projects to show for these preferences.', 'cashflow-caption'));
       }
     }

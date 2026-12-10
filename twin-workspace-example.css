@@ -1,0 +1,44 @@
+.example-workspace #workspace #sea {
+  background: #fff;
+}
+
+.example-rail,
+.example-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.example-account {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.example-account summary { cursor: pointer; }
+.example-account p { margin: 5px 0 0; }
+
+.example-rail {
+  margin: 0 7px 12px;
+}
+
+.example-menu {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.example-rail a,
+.example-menu a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.example-rail a:focus-visible,
+.example-menu a:focus-visible {
+  outline: 2px solid var(--focus, #0a66c2);
+  outline-offset: 3px;
+}

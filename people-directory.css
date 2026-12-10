@@ -8,6 +8,7 @@
   --work-quiet: var(--soft);
   --work-active: var(--mint);
   --work-accent: var(--accent);
+  --workspace-rail-width: clamp(220px, 17vw, 246px);
 }
 #workspace .desktop-rail { background: var(--work-surface); border-color: var(--work-line); }
 #workspace .desktop-rail .rail-label { color: var(--work-ink); font-weight: 570; }
@@ -71,6 +72,25 @@
 }
 @media (min-width: 960px) {
   .desktop-rail:has(#twinChatRail:not([hidden])) { min-height: 0; overflow-y: auto; }
+  #workspace .desktop-rail {
+    gap: 2px;
+    padding: 16px 10px 13px;
+  }
+  #workspace .desktop-rail .rail-label {
+    padding: 0 7px 14px;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  #workspace .desktop-rail button {
+    min-height: 36px;
+    padding: 6px 7px;
+    gap: 8px;
+    line-height: 1.35;
+  }
+  #workspace .desktop-rail :is(.workspace-icon,button>img) { width: 16px; height: 16px; }
+  #workspace #twinChatRail { margin-block: 10px; }
+  #workspace .twin-rail-group { padding-top: 9px; }
+  #workspace .twin-rail-group p { margin-inline: 7px; }
 }
 
 .people-directory-view .people-directory-empty {

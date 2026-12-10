@@ -22,17 +22,16 @@
     const copy = () => entries.map(entry => ({ ...entry }));
 
     const plan = element('div', '', 'people-plan');
-    const introduction = company
-      ? 'I’ll check the Exchange catalog against your conditions and show what supports each match.'
-      : 'I’ll check the curated profiles against your conditions and show what supports each match.';
-    plan.append(element('p', introduction, 'people-plan-intro'));
+    if (company) plan.append(element('p',
+      'I’ll check the Exchange catalog against your conditions and show what supports each match.', 'people-plan-intro'));
 
     const form = element('form', '', 'people-plan-card');
     form.setAttribute('aria-label', 'Search criteria');
     const header = element('div', '', 'people-plan-header');
+    const heading = element(company ? 'h4' : 'h3', 'Search criteria');
     header.append(
-      element('h4', 'Search criteria'),
-      element('p', 'Required conditions need evidence. Preferences help rank the results.', 'people-quiet')
+      heading,
+      element('p', 'Required conditions filter results. Preferences rank them.', 'people-quiet')
     );
     const rows = element('div', '', 'people-plan-rows');
     const error = element('p', '', 'people-plan-error');
@@ -76,11 +75,21 @@
         if (onEditCriterion) {
           field.setAttribute('aria-label', 'Edit criterion ' + number);
           field.setAttribute('aria-description', caption);
-          field.append(element('small', 'Edit', 'people-plan-edit-label'));
+          field.title = 'Edit criterion';
+          const editIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          editIcon.setAttribute('viewBox', '0 0 16 16');
+          editIcon.setAttribute('aria-hidden', 'true');
+          editIcon.setAttribute('class', 'people-plan-edit-icon');
+          const pencil = document.createElementNS(editIcon.namespaceURI, 'path');
+          pencil.setAttribute('d', 'M3 10.5 10.4 3a1.5 1.5 0 0 1 2.1 2.1L5 12.6l-2.6.7.6-2.8ZM9.4 4l2.1 2.1');
+          editIcon.append(pencil);
+          field.append(editIcon);
         }
 
         const priority = element('select', '', 'people-plan-priority');
+        const priorityControl = element('span', '', 'people-plan-priority-control');
         priority.setAttribute('aria-label', 'Priority for criterion ' + number);
+        priority.setAttribute('aria-description', caption);
         for (const [value, label] of [['required', 'Required'], ['preferred', 'Preferred']]) {
           const option = element('option', label);
           option.value = value;
@@ -91,6 +100,7 @@
           entry.required = priority.value === 'required';
           change();
         });
+        priorityControl.append(priority);
 
         const remove = button('×', 'quiet people-plan-remove', () => {
           entries.splice(index, 1);
@@ -100,7 +110,7 @@
           (remaining?.querySelector('button.people-plan-criterion, select') || (onEditCriterion ? add : submit)).focus();
         });
         remove.setAttribute('aria-label', 'Remove criterion ' + number);
-        row.append(field, priority, remove);
+        row.append(field, priorityControl, remove);
         rows.append(row);
       });
     }
@@ -123,6 +133,7 @@
       onSearch(confirmed);
     });
     drawRows();
+    return heading;
   }
 
   window.TwinPeoplePlan = { mount };

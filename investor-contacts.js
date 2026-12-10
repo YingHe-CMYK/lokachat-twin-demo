@@ -715,9 +715,8 @@ window.TwinInvestorContacts = {
       "profile": "https://angelinvest.ventures/team/nazanin-daneshvar",
       "reason": "Her Angel Invest profile identifies AI and software as her investment areas.",
       "linkedin": "https://de.linkedin.com/in/nazdnr",
-      "avatar": "https://images.prismic.io/ai-test/abrD8bbci2UF6MdY_Nazanin.png?auto=format%2Ccompress&fit=max&w=240",
-      "avatarSource": "https://angelinvest.ventures/team/nazanin-daneshvar",
-      "avatarCrop": "inset(10.9% 4% 36.2% 2%)"
+      "avatar": "https://cdn.prod.website-files.com/663151c65cd9595b9e886a25/6ace52a9694711b74740b1b4_6ace4fe13459281dad990bdc_md26-v2-20261013-nazanin-daneshvar-640.avif",
+      "avatarSource": "https://www.ewor.com/top-100-mentors/nazanin-daneshvar"
     },
     "email": {
       "address": "nd@angelinvest.ventures",

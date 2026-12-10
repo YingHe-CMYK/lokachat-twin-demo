@@ -128,6 +128,7 @@
       'What financial terms, obligations, and current availability can the project confirm?'];
     return {
       title: project.name + ' project report',
+      projectName: project.name,
       fit: matched ? 'Your criteria or Twin material overlap with the catalog on ' + topics + '.' :
         'This overview is based on the catalog. Your current material gives us too little to establish a specific fit.',
       evidence: [...snippets.values()].slice(0, 3),

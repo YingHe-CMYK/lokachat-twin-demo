@@ -200,8 +200,6 @@
   overflow-wrap: anywhere;
 }
 
-:is(.people-finder, #productPage) .twin-directory .twin-directory-edit,
-.twin-directory-criteria summary,
 .twin-directory-saved summary {
   width: fit-content;
   padding: 0;
@@ -216,14 +214,6 @@
   cursor: pointer;
 }
 
-.twin-directory .twin-directory-edit {
-  justify-self: start;
-  text-decoration: underline;
-  text-decoration-color: var(--directory-muted);
-  text-underline-offset: 3px;
-}
-
-:is(.people-finder, #productPage) .twin-directory .twin-directory-edit:hover,
 .twin-directory summary:hover {
   background: transparent;
   color: var(--directory-ink);
@@ -232,32 +222,90 @@
   text-underline-offset: 3px;
 }
 
-.twin-directory-criteria ul {
+.twin-directory-results {
   display: grid;
-  gap: 5px;
-  width: min(100%, 60ch);
-  margin: 9px 0 0;
-  padding: 8px 12px;
-  border: 1px solid var(--directory-line);
-  border-radius: 8px;
-  background: var(--directory-surface);
+  gap: 18px;
+  min-width: 0;
+}
+
+#productPage .twin-directory :is(.twin-directory-updates, .twin-directory-pending) h3 {
+  margin: 0 0 8px;
+  color: var(--directory-ink);
+  font-size: .9rem;
+  font-weight: 650;
+  letter-spacing: normal;
+}
+
+.twin-directory-update-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--directory-line);
   list-style: none;
 }
 
-.twin-directory-criteria li {
+.twin-directory-update-list > li + li { border-top: 1px solid var(--directory-line); }
+
+:is(.people-finder, #productPage) .twin-directory .twin-directory-update {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 5px 10px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--directory-ink);
+  font-size: .8125rem;
+  text-align: start;
+}
+
+:is(.people-finder, #productPage) .twin-directory .twin-directory-update:hover {
+  background: var(--directory-hover);
+}
+
+.twin-directory-update::after {
+  grid-column: 3;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 2px;
+  border: solid var(--directory-muted);
+  border-width: 1px 1px 0 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.twin-directory-update-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.twin-directory-criteria small {
+.twin-directory-update-title strong { font-weight: 650; }
+.twin-directory-update-title > span { color: var(--directory-match); }
+.twin-directory-update time { font-size: .75rem; white-space: nowrap; }
+
+.twin-directory-update-note {
+  display: -webkit-box;
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
   color: var(--directory-muted);
-  font: inherit;
   font-size: .75rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
 }
 
-.twin-directory-results { min-width: 0; }
+.twin-directory-more-updates {
+  margin-top: 3px;
+  color: var(--directory-muted);
+  font-size: .8rem;
+}
 
 .twin-directory-saved {
   border-top: 1px solid var(--directory-line);
@@ -299,13 +347,10 @@
   background: var(--directory-surface);
 }
 
-.twin-directory-row-main { min-width: 0; }
-
-.twin-directory-row-main > .twin-directory-card-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 7px;
-  margin-bottom: 13px;
+.twin-directory-contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
 }
 
 .twin-directory-card-header {
@@ -317,11 +362,16 @@
   min-width: 0;
 }
 
+.twin-directory-contact-row .twin-directory-card-header {
+  position: relative;
+  display: block;
+}
+
 :is(.people-finder, #productPage) .twin-directory-card-header .twin-directory-contact-open {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 9px;
   width: 100%;
   min-height: 46px;
   min-width: 0;
@@ -352,11 +402,50 @@
   transform: rotate(45deg);
 }
 
+.twin-directory-action-caption {
+  min-height: 33px;
+  align-content: center;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--directory-ink);
+  color: var(--directory-surface);
+  font-size: .775rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.twin-directory-contact-open:hover .twin-directory-action-caption {
+  background: var(--directory-secondary);
+}
+
+:is(.people-finder, #productPage) .twin-directory-card .twin-directory-secondary-action {
+  justify-self: start;
+  min-height: 31px;
+  padding: 3px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--directory-secondary);
+  font-size: .79rem;
+  font-weight: 500;
+}
+
+:is(.people-finder, #productPage) .twin-directory-card .twin-directory-secondary-action:hover {
+  background: var(--directory-hover);
+  color: var(--directory-ink);
+}
+
 .twin-directory-identity {
   display: flex;
   align-items: center;
   gap: 11px;
   min-width: 0;
+}
+
+.twin-directory-contact-row .twin-directory-identity {
+  display: grid;
+  align-content: start;
+  gap: 10px;
 }
 
 .twin-directory-identity-labels {
@@ -383,6 +472,12 @@
   font-weight: 550;
 }
 
+.twin-directory-contact-row .twin-directory-initials {
+  width: 54px;
+  height: 54px;
+  font-size: .875rem;
+}
+
 .twin-directory-avatar {
   position: absolute;
   inset: 0;
@@ -404,6 +499,11 @@
   line-height: 1.3;
 }
 
+.twin-directory-contact-row .twin-directory-contact-name {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
 .twin-directory-role,
 .twin-directory-status {
   display: inline-flex;
@@ -414,11 +514,7 @@
   line-height: 1.45;
 }
 
-.twin-directory-status:is([data-stage="needs-you"], [data-stage="meeting"]) {
-  color: var(--directory-match);
-}
-
-.twin-directory-status:is([data-stage="needs-you"], [data-stage="meeting"])::before {
+.twin-directory-status::before {
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -427,28 +523,28 @@
 }
 
 .twin-directory-status {
-  justify-self: start;
-  margin-inline-start: 53px;
+  position: absolute;
+  inset: 2px 0 auto auto;
+  max-width: calc(100% - 68px);
+  padding: 4px 7px;
+  border: 1px solid var(--directory-line);
+  border-radius: 7px;
+  color: var(--directory-match);
+  font-size: .74rem;
   font-weight: 500;
   overflow-wrap: anywhere;
+  pointer-events: none;
 }
 
 .twin-directory-facts {
   display: grid;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
-  gap: 10px 14px;
   margin: 0;
-  padding-top: 11px;
-  border-top: 1px solid var(--directory-line);
 }
 
 .twin-directory-field { min-width: 0; }
 
-.twin-directory-field-match,
-.twin-directory-field-email { grid-column: 1 / -1; }
-
 .twin-directory-facts dt {
-  margin-bottom: 4px;
+  margin-bottom: 1px;
   color: var(--directory-muted);
   font-size: .75rem;
   font-weight: 500;
@@ -472,7 +568,7 @@
 .twin-directory-match-track {
   display: block;
   flex: 1;
-  height: 3px;
+  height: 4px;
   border-radius: 5px;
   background: var(--directory-active);
   overflow: hidden;
@@ -488,7 +584,7 @@
 .twin-directory-platforms {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 4px;
+  gap: 2px 9px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -496,21 +592,22 @@
 
 .twin-directory-platforms li { min-width: 0; }
 
-.twin-directory-routes,
 .twin-directory-email-routes {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
+.twin-directory-routes,
 .twin-directory-team-routes {
-  display: grid;
-  justify-items: start;
-  gap: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
 }
 
 .twin-directory-team-routes > span,
-.twin-directory-email-routes > span {
+.twin-directory-email-label {
   color: var(--directory-muted);
   font-size: .75rem;
 }
@@ -519,11 +616,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 28px;
-  padding: 2px 7px 2px 5px;
-  border: 1px solid var(--directory-line);
-  border-radius: 7px;
-  background: var(--directory-surface);
+  min-height: 24px;
   color: var(--directory-secondary);
   font-size: .75rem;
   font-weight: 500;
@@ -551,15 +644,13 @@
   text-underline-offset: 3px;
 }
 
-.twin-directory-field-email a {
+.twin-directory-email-content a {
   text-decoration-color: var(--directory-muted);
 }
 
-.twin-directory-field-email a:hover {
+.twin-directory-email-content a:hover {
   text-decoration-color: currentColor;
 }
-
-.twin-directory-unavailable { color: var(--directory-muted); }
 
 .twin-directory-visually-hidden {
   position: absolute;
@@ -681,8 +772,6 @@
   align-items: baseline;
   gap: 4px 8px;
   min-width: 0;
-  padding: 6px 0 0;
-  border-top: 1px solid var(--directory-line);
 }
 
 .twin-directory-record-header {
@@ -695,26 +784,16 @@
   overflow-wrap: anywhere;
 }
 
-.twin-directory-record-header > span:first-child {
+.twin-directory-record-header > strong {
   color: var(--directory-ink);
-  font-weight: 550;
+  font-weight: 600;
 }
 
-.twin-directory-record-channel {
-  color: var(--directory-muted);
-  font-weight: 500;
+.twin-directory-record:is([data-stage="draft"], [data-stage="needs-you"], [data-stage="meeting"]) .twin-directory-record-header > strong {
+  color: var(--directory-match);
 }
 
 .twin-directory-record-header time { white-space: nowrap; }
-
-.twin-directory-record-subject {
-  overflow: hidden;
-  color: var(--directory-ink);
-  font-size: .8125rem;
-  font-weight: 550;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 #productPage .twin-directory-record p {
   display: -webkit-box;
@@ -794,10 +873,6 @@
     align-items: start;
   }
 
-  .twin-directory-edit { grid-column: 2; }
-
-  .twin-directory-criteria { grid-column: 1 / -1; }
-
   .twin-directory-contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .twin-directory-empty { padding: 32px 23px; }
@@ -817,3 +892,155 @@
 }
 
 .people-twin-form input[type="checkbox"] { width: auto; min-height: 0; }
+
+.twin-directory-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 9px;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--directory-line);
+}
+
+.twin-directory-card-footer .twin-directory-routes { min-width: 0; }
+.twin-directory-card-footer .twin-directory-history-action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.twin-directory-contact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: -9px;
+}
+
+.twin-directory-contact-actions > button { margin-inline-start: auto; }
+
+.twin-directory-email-reveal {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--directory-muted);
+  font-size: .77rem;
+}
+
+.twin-directory-email-reveal[open] { flex: 1 1 100%; }
+
+.twin-directory-email-reveal summary {
+  width: fit-content;
+  min-height: 31px;
+  padding: 5px 2px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.twin-directory-email-content {
+  padding: 3px 0 6px;
+  color: var(--directory-secondary);
+  overflow-wrap: anywhere;
+}
+
+.twin-directory-record[data-owner-reply] .twin-directory-record-header > strong {
+  color: #855021;
+}
+
+:is(.people-finder, #productPage) .twin-directory-card .twin-directory-meeting-link {
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.twin-directory-meeting-link time { white-space: normal; }
+
+#workspace #productPage:has(> [data-people-view="contacts"]) {
+  background: linear-gradient(157deg, #eaf4fa, #f4f7fa 52%, #fcf7f2);
+}
+#workspace #productPage .twin-directory-contact-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+#workspace #productPage .twin-directory-contact-row {
+  padding: 12px 14px;
+  gap: 8px;
+  border-color: #f8fcff;
+  border-radius: 16px;
+  background: rgb(255 255 255 / .58);
+}
+#workspace #productPage .twin-directory-contact-row .twin-directory-contact-open {
+  align-items: center;
+}
+#workspace #productPage .twin-directory-contact-row .twin-directory-identity {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+#workspace #productPage .twin-directory-contact-row .twin-directory-initials {
+  width: 40px;
+  height: 40px;
+}
+#workspace #productPage .twin-directory-contact-row .twin-directory-contact-name {
+  font-size: .975rem;
+  font-weight: 600;
+}
+#workspace #productPage .twin-directory-action-caption {
+  background: #e8f2f8;
+  color: #315e78;
+  font-weight: 500;
+  white-space: normal;
+}
+#workspace #productPage .twin-directory-contact-row .twin-directory-card-footer {
+  padding-block-start: 6px;
+}
+@media(max-width:639px) {
+  #workspace #productPage .twin-directory-contact-row { padding: 9px; }
+  #workspace #productPage .twin-directory-contact-row .twin-directory-contact-open { grid-template-columns: minmax(0,1fr); }
+  #workspace #productPage .twin-directory-contact-row .twin-directory-action-caption { justify-self: start; min-height: 28px; }
+  #workspace #productPage .twin-directory-contact-row .twin-directory-initials { width: 30px; height: 30px; }
+}
+
+.twin-directory-card[data-unread-reply] .twin-directory-card-header { display: flex; align-items: center; gap: 10px; }
+.twin-directory-card[data-unread-reply] .twin-directory-contact-open { flex: 1; min-width: 0; }
+.twin-directory-card .twin-unread-reply {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 2px solid #ce3b43;
+  border-radius: 50%;
+  background: #fff;
+}
+.twin-unread-reply .twin-directory-initials { width: 36px; height: 36px; margin: 0; }
+
+.twin-directory-card .twin-unread-reply {
+  box-shadow: 0 0 0 2px #fbe5e6;
+}
+
+.twin-directory-card .twin-unread-reply:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 4px #f8ccd0;
+}
+
+#workspace .twin-directory-card .twin-unread-reply {
+  position: relative;
+  border: 0;
+  padding: 4px;
+  isolation: isolate;
+  box-shadow: none;
+}
+
+.twin-directory-card .twin-unread-reply::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f76075, #dc2748 55%, #b6123d);
+}
+
+.twin-unread-reply .twin-directory-initials {
+  box-shadow: 0 0 0 2px white;
+}

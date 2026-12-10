@@ -112,6 +112,77 @@
     }
   }
 
+  function publicCatalogUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password && !url.port ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function seedInvestorEntries() {
+    return window.TwinPeopleCollections?.find(collection => collection.id === 'seed-investors')?.entries || [];
+  }
+
+  function seedInvestorPerson(entry, research, target = 'person', goal = '') {
+    const direct = target === 'person';
+    const person = research?.person;
+    if (!entry?.rank || !entry.name || !research || (!direct && target !== 'team') || (direct && !person?.name)) return null;
+    const name = direct ? person.name : entry.name + ' team';
+    const identity = direct ? name.toLowerCase() : 'team';
+    const linkedin = direct && linkedInProfilePath(person.linkedin) ? publicCatalogUrl(person.linkedin) : '';
+    const address = typeof research.email?.address === 'string' ? research.email.address.trim() : '';
+    const publicAddress = /^[^\s@<>()\[\],;:"\\/?#]+@(?:[\w-]+\.)+[a-z\d-]+$/i.test(address || '') ? address : '';
+    const email = (direct ? research.email?.kind === 'direct' : research.email?.kind === 'team') ? publicAddress : '';
+    if (!direct && !email) return null;
+    const publicMailto = publicAddress ? 'mailto:' + encodeURIComponent(publicAddress).replace('%40', '@') : '';
+    const teamChannels = direct && publicMailto && research.email?.kind === 'team'
+      ? [{ name: 'Email', url: publicMailto, label: 'Firm inbox', source: publicCatalogUrl(research.email.source) }] : [];
+    const roleSource = direct ? publicCatalogUrl(person.profile) : publicCatalogUrl(research.site);
+    const avatarSource = direct ? publicCatalogUrl(person.avatarSource) : '';
+    const avatarUrl = avatarSource ? publicCatalogUrl(person.avatar) : '';
+    const source = direct ? publicCatalogUrl(person.evidence) || roleSource : publicCatalogUrl(research.site);
+    const sourceLabel = direct ? 'Investment evidence' : 'Firm website';
+    const links = [
+      ['Firm website', publicCatalogUrl(research.site)],
+      [research.applyLabel || 'Apply for funding', publicCatalogUrl(research.apply)],
+      ['Official profile', direct ? roleSource : ''],
+      [sourceLabel, source],
+      [research.email?.kind === 'team' ? 'Firm inbox source' : 'Public email source',
+        publicAddress ? publicCatalogUrl(research.email.source) : ''],
+      ['Photo source', avatarUrl && avatarSource !== roleSource ? avatarSource : '']
+    ];
+    const evidence = direct ? person.reason || '' : 'Public firm inbox for ' + entry.name + '.';
+    const draftSeed = direct
+      ? `Hi ${name.split(' ')[0]}, I came across your investment work at ${entry.name}. I’d like to see whether our project fits your early-stage investing focus. Would you be open to a short introduction?`
+      : `Hi ${name}, could you point me to the right person to share an early-stage project with? I’d like to see whether our project fits your current investment focus.`;
+    const channels = [];
+    if (linkedin) channels.push({ name: 'LinkedIn', url: linkedin });
+    if (email) channels.push({ name: 'Email', url: publicMailto });
+    return {
+      key: 'seed-investor:' + entry.rank + ':' + identity, name, role: direct ? person.role : 'Firm inbox',
+      organization: entry.name, profile: linkedin, platform: email ? 'Email' : linkedin ? 'LinkedIn' : 'Message',
+      goal: goal || ('Contact a seed investor at ' + entry.name), purpose: 'investors', draftSeed,
+      evidence, source, sourceLabel, roleSource, avatarUrl, avatarSource, avatarCrop: avatarUrl ? person.avatarCrop : '',
+      links: [...new Map(links.filter(([, url]) => url).map(link => [link[1], link])).values()],
+      channels, teamChannels, ...(email ? { email } : {})
+    };
+  }
+
+  function publicCatalog() {
+    const ranked = seedInvestorEntries().flatMap(entry => {
+      const person = seedInvestorPerson(entry, window.TwinInvestorContacts?.[entry.rank]);
+      if (!person) return [];
+      return [{
+        ...person, id: person.key, seedInvestorRank: entry.rank, reason: person.evidence,
+        background: person.evidence, evidence: '',
+        platform: person.profile ? 'LinkedIn' : person.platform, publicEmail: person.email || ''
+      }];
+    });
+    return [...Object.entries(contacts).map(([id, contact]) => ({ id, ...contact })), ...ranked];
+  }
+
   function findVerifiedPortrait(profile) {
     const path = linkedInProfilePath(profile);
     if (!path) return null;
@@ -148,6 +219,11 @@
   }
 
   function conversationPerson(contact, goal) {
+    if (contact.seedInvestorRank) {
+      const entry = seedInvestorEntries().find(person => person.rank === contact.seedInvestorRank);
+      const person = seedInvestorPerson(entry, window.TwinInvestorContacts?.[contact.seedInvestorRank], 'person', goal);
+      return person && { ...person, match: { ...contactMatch(contact), reason: person.evidence } };
+    }
     const draftSeed = initialDraftFor(contact, goal);
     const email = contact.publicEmail?.trim();
     const links = [['Verify role', contact.roleSource], [contact.sourceLabel, contact.source]];
@@ -159,7 +235,7 @@
     return {
       key: 'linkedin:' + contact.profile.replace(/\/$/, ''), name: contact.name, role: contact.role,
       organization: contact.organization, profile: contact.profile, platform: 'LinkedIn', goal, draftSeed,
-      avatarUrl: contact.avatarUrl || '', evidence: contact.evidence, links, teamChannels,
+      avatarUrl: contact.avatarUrl || '', evidence: contact.evidence, source: contact.source, links, teamChannels,
       match: contactMatch(contact), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') ? { email } : {})
     };
   }
@@ -206,10 +282,13 @@
     const target = text.normalize('NFKC').trim().match(/^(?:(?:please |help me )?find(?: me)?|(?:i['’]m |i am )?looking for)\s+(.+)$/i)?.[1]?.toLowerCase();
     if (!target) return false;
     const startsWithName = ({ name }) => {
+      if (!name) return false;
       const plain = name.normalize('NFKC').toLowerCase();
       return target === plain || (target.startsWith(plain) && /^[\s.,?!]/u.test(target.slice(plain.length)));
     };
-    return Object.values(contacts).some(startsWithName) || privateContacts().some(startsWithName);
+    return Object.values(contacts).some(startsWithName)
+      || seedInvestorEntries().some(entry => startsWithName(window.TwinInvestorContacts?.[entry.rank]?.person || {}))
+      || privateContacts().some(startsWithName);
   }
 
   function requestedFilters(goal) {
@@ -246,8 +325,10 @@
   }
 
   function allCandidates(session) {
-    return (session.search?.ids || []).filter(id => Object.hasOwn(contacts, id))
-      .map(id => ({ id, ...contacts[id] }));
+    const ids = session.search?.ids || [];
+    if (!ids.length) return [];
+    const catalog = new Map(publicCatalog().map(row => [row.id, row]));
+    return ids.flatMap(id => catalog.has(id) ? [catalog.get(id)] : []);
   }
 
   function candidates(session) {
@@ -260,6 +341,43 @@
       (!filters.exactCase || person.hasAiAppCase));
   }
 
+  function ownerRequest(clauses) {
+    const terms = /\b(?:valuations?|term sheets?|(?:investment|deal|financing|payment|equity|contract) terms?|pre[ -]money|post[ -]money|equity stakes?|(?:(?:annual|yearly|monthly|enterprise|subscription|renewal|per-seat)\s+){0,2}(?:prices?|pricing|fees?))\b|估值|条款|合同条件|股权比例|年度报价|年[度]?价格|年费|月费|报价|价格/gi;
+    const records = /\b(?:(?:private|confidential|internal|unredacted|unpublished|non[ -]?public)\s+(?:(?:customer|client|employee|financial|company)\s+){0,2}(?:records?|logs?|data|details|exports?|lists?|financials?|financial statements?|cap tables?|payroll|bank statements?|documents?)|(?:raw|customer-level|client-level)\s+(?:customer\s+)?(?:records?|logs?|data|exports?)|(?:bank account|payment card) details|tax returns|payroll records?)\b|(?:内部|机密|保密|私人|非公开|未公开|未披露|未脱敏|原始)(?:的)?(?:客户名单|客户资料|客户数据|个人资料|记录|数据|财务报表|财务数据|股权结构|工资记录|流水)|银行账号|工资记录/gi;
+    const request = /[?？]|\b(?:what|which|how much|would you|could you|can you|please|share|confirm|tell (?:me|us)|(?:we|i) (?:need|want|would like))\b|请|能否|麻烦|需要知道|多少|是什么/i;
+    const commitment = /\b(?:agree to|commit to|negotiate|confirm|accept)\b.{0,45}\b(?:valuation|terms|price|payment|investment|equity)\b|\b(?:can|could|would) you (?:do|accept|commit to)\s+[$€£¥]\s*\d|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)/i;
+    const signature = /\b(?:sign|execute)\b.{0,35}\b(?:nda|agreement|contract|term sheet)\b|签署.{0,10}(?:协议|合同|条款)/i;
+    const specificTerms = /\b(?:what|which)\s+(?:[\w-]+\s+){0,2}terms\b.{0,50}\b(?:accept|offer|agree|consider)\b|条款.{0,12}(?:是什么|什么|多少|接受)/gi;
+    const publicInfo = /\b(?:public(?:ly available)?|published)\s+(?:official\s+)?(?:pricing (?:page|guide|sheet)|price (?:list|sheet)|terms of service)\b|\b(?:blank|sample) term sheet(?: template)?\b|公开(?:的)?(?:价目表|定价页|定价指南|服务条款)/gi;
+    const discussion = /\b(?:discuss(?:ing)?|(?:talk|chat|speak)(?:ing)? about)\b(?:\s+(?:the|our|your|these|those|current|proposed))*\s*$|(?:讨论|聊一下|聊聊|谈谈)(?:一下|你们的|贵司的)?\s*$/i;
+    const excluded = /\b(?:no need to|no need for|do not|don['’]t|not asking for|not|except|without|excluding)\b(?:[\s-]+[\p{L}]+){0,5}[\s-]*$|(?:不用|不必|不需要|无需|不要|请勿|不要求)[^,，:：]{0,18}$/iu;
+    const unresolved = /^(?:(?:(?:can|could|would) you (?:please )?|please )(?:send|share|provide|confirm)(?: (?:it|this|that|them|these|something|one thing|(?:a few|more) details))?(?: over)?(?: first| before (?:the|our) (?:call|meeting))?|(?:能否|能不能|能|可以|请|麻烦)(?:先)?(?:发|给|提供|确认)(?:我|我们)?(?:一下|一份|份|下|这些|这个)?(?:吗|么)?)[.!?。！？]?$/i;
+    const topics = [records, terms, specificTerms];
+
+    for (const [index, original] of clauses.entries()) {
+      const clause = original.trim();
+      const publicSpans = [...clause.matchAll(publicInfo)];
+      const subjects = topics.flatMap(pattern => [...clause.matchAll(pattern)]);
+      const asked = subjects.some(match => {
+        const prefix = clause.slice(0, match.index);
+        const publicTopic = publicSpans.some(span => match.index >= span.index && match.index < span.index + span[0].length);
+        return !publicTopic && !discussion.test(prefix) && !excluded.test(prefix);
+      });
+      const signed = signature.exec(clause);
+      if (signed && !excluded.test(clause.slice(0, signed.index))) return clause;
+      if ((asked && request.test(clause)) || ((!subjects.length || asked) && commitment.test(clause))) return clause;
+      if (!unresolved.test(clause)) continue;
+      const next = clauses[index + 1]?.trim() || '';
+      const fragment = next.replace(/^(?:(?:specifically[:,]?\s+)?(?:your|the|our)\s+|specifically[:,]?\s+|(?:你们的|贵司的|您的|具体是))/i, '');
+      const fragmentOnly = topics.some(pattern => [...fragment.matchAll(pattern)].some(subject =>
+        subject.index === 0 && /^(?:\s+(?:for|of|per)\s+[\p{L}\d][\p{L}\d -]{0,44})?[.!?。！？]?$/iu.test(fragment.slice(subject[0].length))));
+      if (fragmentOnly) {
+        return clause + ' ' + next;
+      }
+    }
+    return '';
+  }
+
   function assessReply(text) {
     const clauses = text.replace(/[,，]\s*(?:but\b|however\b|但是|但)/gi, '. ').match(/[^.!?。！？\n;；]+[.!?。！？]?/g) || [text];
     const stopMessages = /(?:^\s*|[,，]\s*)(?:please\s+|(?:can|could|would) you (?:please\s+)?|i want you to )?(?:stop (?:contacting|messaging|emailing|reaching out to) (?:me|us)|(?:do not|don['’]t) (?:contact|message|email) (?:me|us))\b|(?:别|不要|请勿)再?联系(?:我|我们)/i;
@@ -269,15 +387,9 @@
     if (optedOut) return { kind: 'closed', excerpt: optedOut.trim(), optOut: true };
     const allowsContact = /^(?:\s*yes[,，]\s*)?\s*(?:(?:you (?:can|may) contact (?:me|us) again|it['’]s okay to contact (?:me|us) again)(?: now)?|(?:你|您)可以再次联系(?:我|我们))[.!。！\s]*$/i;
     const resumed = clauses.some(clause => allowsContact.test(clause));
-    const dealTopic = /\b(?:valuations?|term sheets?|(?:investment|deal|financing|payment|equity) terms?|pre.money|post.money|equity stake)\b|估值|条款|股权比例/i;
-    const asksDealTerms = clauses.find(clause => {
-      const asks = /[?？]|^\s*(?:what|which|how|would you|could you|can you)\b|\b(?:please|share|confirm|tell me|tell us)\b|(?:请|能否|麻烦|需要知道|多少|是什么)/i.test(clause);
-      const specifiesTerms = /\b(?:what|which)\s+(?:[\w-]+\s+){0,2}terms\b.{0,50}\b(?:accept|offer|agree|consider)\b|条款.{0,12}(?:是什么|什么|多少|接受)/i.test(clause);
-      return asks && (dealTopic.test(clause) || specifiesTerms);
-    });
-    if (asksDealTerms) return { kind: 'owner', excerpt: asksDealTerms.trim(), ...(resumed ? { optIn: true } : {}) };
+    const sensitive = ownerRequest(clauses);
+    if (sensitive) return { kind: 'owner', excerpt: sensitive, ...(resumed ? { optIn: true } : {}) };
     const rules = [
-      ['owner', /\b(?:agree to|commit to|negotiate|confirm|accept)\b.{0,45}\b(?:valuation|terms|price|payment|investment|equity)\b|\b(?:sign|execute)\b.{0,35}\b(?:nda|agreement|contract|term sheet)\b|(?:确认|谈|确定).{0,8}(?:价格|估值|额度|条款)|签署.{0,10}(?:协议|合同|条款)/i],
       ['meeting', /\b(?:happy to|would love to|let(?:'|’)s|can we|could we|would you|available to)\s+(?:have\s+(?:a |an ))?(?:chat|meet|talk|schedule|set up|jump on)\b|\b(?:can|could|would)\s+(?:i|we)\s+speak\s+(?:directly\s+)?(?:with|to)\s+(?:you|the founder)\b|\b(?:book|schedule|set up)\b.{0,45}\b(?:a call|meeting|time)\b|\bdoes .{1,35} work\b|\b(?:see you (?:on|at)|confirm(?:ing|ed)? (?:the |our )?(?:call|meeting)|that time works)\b|约个时间|约时间|约个会|聊一下|什么时候方便|本人聊/i],
       ['referral', /\b(?:i|we)\s+(?:can|could|will|would be happy to|(?:'|’)ll)\s+(?:put you in touch|introduce you|connect you|refer you)\b|\b(?:let me|happy to)\s+(?:connect|introduce|refer)\s+you\b|(?:我|可以|愿意).{0,7}(?:介绍|引荐|推荐|转给|帮你联系)/i],
       ['materials', /\b(?:please|can you|could you|would you|feel free to)\s+(?:please\s+)?(?:share|send|forward|provide)\b|\b(?:what|do you have)\b.{0,35}\b(?:overview|deck|details|one.pager)\b|(?:请|可以|能否|麻烦).{0,10}(?:发|给|分享).{0,15}(?:资料|介绍|简报|材料|方案)/i],
@@ -329,13 +441,17 @@
   }
 
   function beginCriteriaSearch(session, goal, criteria) {
-    const ids = Object.keys(contacts).filter(id => {
-      const review = window.TwinPeopleCriteria.evaluate(criteria, contacts[id]);
+    const ids = publicCatalog().filter(contact => {
+      const review = window.TwinPeopleCriteria.evaluate(criteria, contact);
       return review.matches && review.checks.some(check => check.state === 'supported');
-    });
+    }).map(contact => contact.id);
     session.search = { goal, ids, criteria, filters: { role: '', company: '', exactCase: false } };
     remember(session);
     return ids.length > 0;
+  }
+
+  function catalogCandidates() {
+    return publicCatalog().map(({ id, name, organization, role }) => ({ id, name, organization, role }));
   }
 
   window.peopleOutreach = Object.freeze({
@@ -345,7 +461,9 @@
     assessReply,
     importTimeline,
     conversationPerson,
+    seedInvestorPerson,
     contactMatch,
+    catalogCandidates,
     candidates,
     criteriaFor,
     requestedFilters,

@@ -85,6 +85,10 @@
       evidence => first(evidence.role, /\bsmall(?:-| )business own(?:er|s)\b|\bsmall studio owner\b|中小企业主/i)],
     [/\b(?:construction\s+(?:or|and)\s+contracting|construction\s*\/\s*contracting|construction|contracting)\s+(?:firm|company|compan(?:ies)|business|businesses|industry|sector)s?\b|建筑(?:公司|承包)/i,
       'Construction or contracting company', evidence => first(evidence.snippets, /\bconstruction\b|\bconstruction contractors?\b|\bgeneral contractors?\b|\bbuilding contractors?\b|建筑公司|建筑承包/i)],
+    [/\b(?:institutional|prime) financing\b|机构融资/i, 'Institutional financing',
+      evidence => first(evidence.role, /\bprime financing\b/i) || first(evidence.snippets, /\binstitutional financing\b|financing for institutions|机构融资/i)],
+    [/\bstructured lending\b|结构化借贷/i, 'Structured lending',
+      evidence => first(evidence.snippets, /\bstructured lending\b|结构化借贷/i)],
     [/\b(?:fund(?:ing)?|financ(?:e|ing)|capital (?:for|to fund))\s+(?:the )?(?:user|customer) acquisition\b|为(?:拉新|获客)融资/i,
       'Funds customer acquisition', evidence => first(evidence.snippets, /\b(?:fund\w*|financ\w*)\b.{0,55}\b(?:user|customer|app) acquisition\b|\bcohort financing\b|获客融资/i)],
     [/\b(?:be )?repaid?\s+from\s+(?:the )?subscriptions(?:\s+that campaign brings in)?\b|\b(?:revenue-linked repayment|repayment tied to (?:subscription|new-user) revenue)\b|订阅回款|获客回款/i,
@@ -243,15 +247,20 @@
 
   function create(request, options = {}) {
     const preferred = /(?:[,;，；]\s*)?(?:\b(?:preferably|ideally|nice to have|a bonus if|bonus if|preferred)\b|最好|优先|加分项)\s*[:：]?\s*/i;
+    const requiredMarker = /^(?:(?:(?:and|but)\s+)?(?:(?:they|candidates?)\s+)?(?:must|only)\s+|(?:required|hard requirement)\s*:\s*|(?:但[是也]?)?(?:必须|务必|硬性要求|仅限|只考虑)\s*[:：]?\s*)/i;
+    const newClause = /\r?\n|[;；。！？]|[.!?](?=\s+[A-Z])|\s+(?=(?:[Aa]nd|[Bb]ut)\s+(?:(?:they|candidates?)\s+)?must\b)|[，,]\s*(?=(?:但[是也]?)?(?:必须|务必|硬性要求|仅限|只考虑))/;
     const parts = normalize(request).split(preferred);
     const conditions = new Map();
     parts.forEach((part, i) => {
-      const split = part.split(/\r?\n|[;；。！？]|[.!?](?=\s+[A-Z])/);
-      for (const fragment of split.filter(value => normalize(value))) {
+      for (const value of part.split(newClause)) {
+        const fragment = normalize(value);
+        if (!fragment) continue;
         const preserveExact = /\b(?:exclude|avoid|must not|without|no)\s+|排除|不要|不能/i.test(fragment);
-        for (const text of preserveExact ? [sentence(fragment.replace(prefix, ''))] : clauses(fragment, options)) {
+        const required = i === 0 || requiredMarker.test(fragment);
+        const content = preserveExact ? fragment : fragment.replace(requiredMarker, '');
+        for (const text of preserveExact ? [sentence(content.replace(prefix, ''))] : clauses(content, options)) {
           const key = text.toLowerCase();
-          if (text && !conditions.has(key)) conditions.set(key, { text, required: i === 0 });
+          if (text && (!conditions.has(key) || required)) conditions.set(key, { text, required });
         }
       }
     });
@@ -357,7 +366,10 @@
     const record = recordEvidence ?? {};
     const evidence = sourceText(record);
     const checks = (criteria || []).map(row => {
-      const snippet = checkText(row.text, evidence, record);
+      const role = normalize(record.role);
+      const requestedTeam = employmentText(row.text);
+      const directTeam = requestedTeam && (' ' + employmentText(role) + ' ').includes(' ' + requestedTeam + ' ');
+      const snippet = row.id === 'team-scope' ? (directTeam ? role : '') : checkText(row.text, evidence, record);
       const state = snippet ? 'supported' : 'unverified';
       return snippet ? { ...row, state, evidence: snippet } : { ...row, state };
     });

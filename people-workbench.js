@@ -40,7 +40,7 @@
     meeting: ['Confirm the meeting', 'Check the exact date, time and time zone before setting a reminder.', 'Confirm time'],
     materials: ['Reply awaiting confirmation', 'Twin drafted a reply to the request for materials.'],
     referral: ['Reply awaiting confirmation', 'Twin drafted a reply to the introduction.'],
-    owner: ['Your decision needed', 'This involves terms, a commitment or confidential information. Take a look yourself.'],
+    owner: ['Needs your reply', 'This involves terms, a commitment or confidential information. Take a look yourself.'],
     closed: ['Declined', 'The contact declined. You can reopen this conversation if the situation changes.'],
     other: ['Reply awaiting confirmation', 'Twin drafted a reply for you to review.']
   };
@@ -107,7 +107,7 @@
   }
 
   const matchFields = ['name', 'role', 'organization', 'profile', 'platform', 'goal', 'purpose', 'avatarUrl',
-    'sample', 'knownContact', 'sourceLabel', 'evidence', 'links', 'draftSeed', 'introVia', 'match', 'email', 'whatsapp', 'instagram'];
+    'sample', 'knownContact', 'sourceLabel', 'evidence', 'source', 'links', 'draftSeed', 'introVia', 'match', 'email', 'whatsapp', 'instagram'];
 
   function recommendationData(person) {
     const row = { key: person.key };
@@ -140,7 +140,7 @@
     return [...unique.values()];
   }
 
-  function currentRecommendations(people, goal, confirmedCriteria) {
+  function currentRecommendations(people, goal, confirmedCriteria, example = false) {
     const candidates = Array.isArray(people) ? people : [];
     const request = searchKey(goal);
     const legacy = candidates.find(person => !person?.sample && searchKey(person?.goal) === request
@@ -151,7 +151,8 @@
     const requiredCriteria = criteria.map(row => [searchKey(row.text), row.required]);
     const signature = JSON.stringify(requiredCriteria);
     for (const person of candidates) {
-      if (!person?.key || !person.name || person.sample || searchKey(person.goal) !== request || entries.has(person.key)) continue;
+      if (!person?.key || !person.name || Boolean(person.sample) !== example
+          || searchKey(person.goal) !== request || entries.has(person.key)) continue;
       if (!Array.isArray(person.match?.checks)) continue;
       if (JSON.stringify(criteriaSnapshot(person.match.checks).map(row => [searchKey(row.text), row.required])) !==
           signature) continue;
@@ -171,7 +172,7 @@
     return { entries: [...entries.values()], criteria };
   }
 
-  function create(owner, notify) {
+  function create(owner, notify, { example = false, onReply, onSampleSent } = {}) {
     const storageKey = 'loka-outreach-workbench:' + owner;
     let threads = [], updates = [], recommendations = [], searchGoal = '', searchCriteria = [];
     try {
@@ -220,7 +221,7 @@
     const list = () => threads.slice().sort((a, b) => (latest(b)?.at || 0) - (latest(a)?.at || 0));
     function setRecommendations(people, goal = searchGoal, confirmedCriteria) {
       const request = typeof goal === 'string' ? goal.trim() : '';
-      const { entries, criteria } = currentRecommendations(people, request, confirmedCriteria);
+      const { entries, criteria } = currentRecommendations(people, request, confirmedCriteria, example);
       if (request === searchGoal && JSON.stringify([entries, criteria]) === JSON.stringify([recommendations, searchCriteria])) return false;
       recommendations = entries;
       searchGoal = request;
@@ -268,15 +269,16 @@
       return { ok: true, key: person.key, existing: false };
     }
     function knownContactsForSearch() {
-      return list().filter(thread => thread.knownContact && !thread.archived && !thread.sample && !documentedConversation(thread).length)
+      return list().filter(thread => !thread.archived && (example && thread.sample
+        || thread.knownContact && !thread.sample && !documentedConversation(thread).length))
         .map(thread => {
           const channels = contactPlatforms.map(name => ({ name, url: channelDetails(thread, name)?.url }))
             .filter(channel => channel.url);
           const profile = channels.find(channel => channel.name === 'LinkedIn')?.url || channels.find(channel => channel.name !== 'Email')?.url || '';
           return { key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
             platform: thread.platform, profile, channels, email: channelDetails(thread, 'Email')?.label || '', sourceLabel: 'Your contacts',
-            knownContact: true };
-        }).filter(person => person.channels.length);
+            knownContact: true, ...(example && thread.sample ? { sample: true, evidence: thread.evidence } : {}) };
+        }).filter(person => person.sample || person.channels.length);
     }
     function setPurpose(thread, purpose) {
       if (thread.ignoredPurposes) thread.ignoredPurposes = thread.ignoredPurposes.filter(id => id !== purpose);
@@ -311,7 +313,7 @@
       if (Array.isArray(person.teamChannels) && !thread.sample) {
         thread.teamChannels = verifiedTeamChannels(person.teamChannels, thread.teamChannels);
       }
-      for (const field of ['evidence', 'links', 'draftSeed', 'introVia', 'match']) {
+      for (const field of ['evidence', 'source', 'links', 'draftSeed', 'introVia', 'match']) {
         if (field in person) thread[field] = person[field];
       }
       save();
@@ -324,8 +326,9 @@
       return true;
     }
     function post(thread, id, title, text, urgent = false, simulated = false) {
-      if (thread.archived || thread.sample || simulated || updates.some(update => update.id === id)) return;
-      const item = { id, key: thread.key, title, kind: title, text, at: Date.now(), read: false };
+      if (thread.archived || (!example && (thread.sample || simulated)) || updates.some(update => update.id === id)) return;
+      const item = { id, key: thread.key, title, kind: title, text, at: Date.now(), read: false,
+        ...(example ? { simulated: true } : {}) };
       updates.unshift(item);
       save();
       notify(item, urgent);
@@ -387,8 +390,9 @@
         entry.optIn = Boolean(assessed?.optIn);
       }
       thread.records.push(entry);
-      if (entry.direction === 'received') reviewReply(thread, entry);
+      const suggested = entry.direction === 'received' && reviewReply(thread, entry);
       save();
+      if (suggested) onReply?.(thread.key, entry.id);
       if (record.direction === 'received' && !quiet) {
         const boundary = contactBoundary(thread);
         if (entry.optOut ? boundary !== entry : !canReplyTo(thread, entry, boundary)) {
@@ -438,6 +442,11 @@
     }
     function markRead(id) {
       for (const update of updates) if (!id || update.id === id) update.read = true;
+      for (const thread of threads) {
+        for (const record of thread.records) {
+          if (record.direction === 'received' && (!id || record.id === id)) record.read = true;
+        }
+      }
       save();
     }
     function setArchived(thread, archived) {
@@ -447,14 +456,14 @@
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     window.addEventListener?.('focus', checkReminders);
-    return { get, ensure, log, reviewReply, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
+    return { example, get, ensure, log, reviewReply, onSampleSent, schedule, checkReminders, save, setPurpose, removePurpose, view, markRead,
       list, setRecommendations, listDirectory, openDirectoryContact, addKnownContact, knownContactsForSearch, setArchived,
       searchGoal: () => searchGoal, searchCriteria: () => searchCriteria.map(row => ({ ...row })),
       recommendations: () => recommendations.slice(),
       updates: () => updates,
       unread: () => updates.filter(update => {
         const thread = get(update.key);
-        return thread && !thread.sample && !thread.archived && !update.simulated && !update.read;
+        return thread && !thread.archived && (example || !thread.sample && !update.simulated) && !update.read;
       }).length
     };
   }
@@ -478,8 +487,23 @@
     return name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('');
   }
 
-  function verifiedContactPhoto(thread) {
-    return !thread.sample && publicHttpsUrl(window.peopleOutreach?.verifiedPortraitFor?.(thread.profile));
+  function contactPortrait(thread) {
+    const example = thread.sample && window.TwinWorkspaceExample?.portraitFor(thread.key);
+    if (example) return example;
+    const founder = window.TwinPeopleCollections?.flatMap(list => list.entries)
+      .find(entry => entry.avatarSource && thread.key === 'curated-founder:' + entry.avatarSource && thread.name === entry.name);
+    if (founder) return { url: publicHttpsUrl(founder.avatar) };
+    const profile = channelDetails(thread, 'LinkedIn')?.url || thread.profile;
+    const url = publicHttpsUrl(window.peopleOutreach?.verifiedPortraitFor?.(profile));
+    if (url) return { url, crop: window.peopleOutreach.verifiedPortraitCropFor(profile) };
+    const rank = thread.key?.match(/^seed-investor:(\d+):/)?.[1];
+    if (!rank) return null;
+    const firm = window.TwinPeopleCollections?.find(collection => collection.id === 'seed-investors')
+      ?.entries.find(entry => String(entry.rank) === rank);
+    const person = window.TwinInvestorContacts?.[rank]?.person;
+    if (firm?.name !== thread.organization || person?.name !== thread.name || !person?.avatarSource) return null;
+    const portrait = publicHttpsUrl(person.avatar);
+    return portrait ? { url: portrait, crop: person.avatarCrop } : null;
   }
 
   const messageChannel = record => platformName(record.channel) || record.channel || 'Other';
@@ -501,17 +525,16 @@
   function contactAvatar(thread) {
     const avatar = el('span', contactInitials(thread.name), 'people-result-avatar');
     avatar.setAttribute('aria-hidden', 'true');
-    const photo = verifiedContactPhoto(thread);
+    const photo = contactPortrait(thread);
     if (!photo) return avatar;
     const image = el('img', '', 'workbench-avatar-portrait');
     image.alt = '';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    const crop = window.peopleOutreach?.verifiedPortraitCropFor?.(thread.profile);
-    if (crop) image.style.objectViewBox = crop;
+    if (photo.crop) image.style.objectViewBox = photo.crop;
     image.addEventListener('load', () => { image.dataset.loaded = 'true'; }, { once: true });
     image.addEventListener('error', () => image.remove(), { once: true });
-    image.src = photo;
+    image.src = photo.url;
     avatar.append(image);
     return avatar;
   }
@@ -534,43 +557,45 @@
         contact.scrollIntoView({ block: 'nearest' });
       });
     }
-    if (view.channel === 'progress') {
-      body.classList.add('people-directory-view');
-      const entries = directoryEntries(bench).filter(entry => entry.saved);
-      window.TwinContactProgress.mount(body, {
-        entries, goal: options.goal || bench.searchGoal(), updates: bench.updates(),
-        disclosures: view.progressDisclosures ||= {},
-        onContact: key => { if (bench.get(key)) setOpen(view, select, key); },
-        onUpdate: update => {
-          bench.markRead(update.id);
-          if (bench.get(update.key)) setOpen(view, select, update.key);
-          else refresh();
-        },
-        openContacts: options.openContacts,
-        openSearch: options.openSearch
-      });
-      showList();
-      return;
-    }
     const mode = view.channel === 'twins' ? 'twins' : 'contacts';
     const channel = contactPlatforms.includes(view.channel) ? view.channel : '';
     const entries = directoryEntries(bench).filter(entry => mode === 'twins' ||
       visibleInContacts(entry) && (!channel || entry.platforms.includes(channel)));
-    const tab = view.directoryTab || (entries.some(entry => entry.contacted) ? 'contacted' : 'recommended');
+    const tracking = entries.some(entry => !entry.archived && (entry.contacted || entry.progress.stage === 'draft'));
+    const tab = view.directoryTab || (tracking ? 'contacted' : 'recommended');
     const openView = channel => { view.channel = channel; view.query = ''; refresh(); };
     body.classList.add('people-directory-view');
+    const updates = bench.updates().map(update => {
+      const reply = bench.get(update.key)?.records.find(record => record.id === update.id && record.direction === 'received');
+      return { ...update, isReply: Boolean(reply), read: update.read || reply?.read };
+    });
+    const tracked = new Set(updates.map(update => update.id));
+    const unreadReplies = entries.flatMap(contact => (bench.get(contact.key)?.records || [])
+      .filter(record => record.direction === 'received' && !record.read && !record.handled && !tracked.has(record.id))
+      .map(record => ({ id: record.id, key: contact.key, at: recordTime(record), simulated: record.simulated, isReply: true })));
     window.TwinContactDirectory.mount(body, {
-      entries, mode, tab, channel, query: view.query, publicTwins: options.publicTwins,
-      goal: bench.searchGoal(), criteria: bench.searchCriteria(),
+      entries, mode, tab, channel, contactedOnly:options.contactedOnly, openLists:options.openLists, query: view.query, publicTwins: options.publicTwins,
+      goal: bench.searchGoal(), updates, unreadReplies, example: bench.example,
+      onUpdate: update => {
+        bench.markRead(update.id);
+        if(update.isReply) view.focusRecord={key:update.key,id:update.id};
+        if (bench.openDirectoryContact(update.key)) setOpen(view, select, update.key);
+        else refresh();
+      },
       disclosures: view.directoryDisclosures ||= {},
       onQuery: query => { view.query = query; },
       onTab: value => { view.directoryTab = value; },
+      onContactAction: options.onContactAction && (key => {
+        if (bench.openDirectoryContact(key)) options.onContactAction(key);
+      }),
+      onContactSettings: options.onContactSettings,
+      contactRuleLabel: options.contactRuleLabel,
       onContact: key => {
         if (bench.openDirectoryContact(key)) setOpen(view, select, key);
       },
       openContacts: options.openContacts || (() => openView('all')),
       openTwins: options.openTwins || (() => openView('twins')),
-      openSearch: options.openSearch, openEditCriteria: options.openEditCriteria
+      openSearch: options.openSearch
     });
     showList();
   }
@@ -607,20 +632,21 @@
     return !thread.sample && thread.twinConfirmed === true ? publicHttpsUrl(thread.twinUrl) : '';
   }
 
-  function documentedConversation(thread) {
-    if (thread.sample) return [];
-    return thread.records.filter(record => !record.simulated && typeof record.text === 'string' && record.text.trim()
+  function documentedConversation(thread, example = false) {
+    if (thread.sample && !example) return [];
+    return thread.records.filter(record => (example || !record.simulated) && typeof record.text === 'string' && record.text.trim()
       && (record.direction === 'received' || (record.direction === 'sent'
         && (!record.to || searchKey(record.to) === searchKey(thread.name))))).sort((a, b) => recordTime(a) - recordTime(b));
   }
 
   function directoryEntries(bench) {
     return bench.listDirectory().map(thread => {
-      const records = documentedConversation(thread);
+      const example = bench.example && thread.sample;
+      const records = documentedConversation(thread, example);
       const contacted = records.length > 0;
-      const recommended = Boolean(thread.recommended && !thread.archived && !contacted && !thread.sample
+      const recommended = Boolean(thread.recommended && !thread.archived && !contacted && (example || !thread.sample)
         && !declined({ ...thread, records }));
-      const demoRecord = !contacted && !recommended && thread.records.filter(record => record.simulated || thread.sample)
+      const demoRecord = !example && !contacted && !recommended && thread.records.filter(record => record.simulated || thread.sample)
         .sort((a, b) => recordTime(a) - recordTime(b)).at(-1);
       const lastRecord = records.at(-1) || demoRecord || null;
       const platform = lastRecord?.channel || thread.platform || '';
@@ -631,21 +657,21 @@
         if (detail) channels.push({ name, url: detail.url });
       }
       const platforms = contactPlatforms.filter(name => savedOnChannel(thread, name));
-      const progress = contactProgress(thread, records);
+      const progress = contactProgress(thread, records, example);
       const savedForLater = Boolean(thread.saved && !thread.archived && !contacted && !recommended && !thread.sample && !demoRecord);
-      const avatarUrl = verifiedContactPhoto(thread) || '';
-      const directoryStatus = contacted ? progress.status : thread.sample ? 'Sample contact'
+      const portrait = contactPortrait(thread);
+      const directoryStatus = contacted ? progress.inConversation ? 'In conversation' : progress.status : thread.sample && !example ? 'Sample contact'
         : thread.draft || thread.draftStash?.length ? 'Draft saved' : savedForLater ? 'Saved' : 'Ready for outreach';
       return {
         key: thread.key, name: thread.name, role: thread.role || '', organization: thread.organization || '',
         email: channelDetails(thread, 'Email')?.label || '', profile, platform, twinUrl: sharedTwin(thread),
         channels, platforms, teamChannels: thread.sample ? [] : verifiedTeamChannels(thread.teamChannels),
-        avatarUrl, avatarCrop: avatarUrl ? window.peopleOutreach?.verifiedPortraitCropFor?.(thread.profile) || '' : '',
+        avatarUrl: portrait?.url || '', avatarCrop: portrait?.crop || '',
         goal: thread.goal || '',
         knownContact: Boolean(thread.knownContact), sourceLabel: thread.knownContact ? 'Your contacts' : '',
         archived: Boolean(thread.archived), recommended, savedForLater, progress, match: thread.match || null,
         links: Array.isArray(thread.links) ? thread.links : [],
-        contacted, sample: Boolean(thread.sample), demo: Boolean(demoRecord),
+        contacted, messageCount: records.length, sample: Boolean(thread.sample && !example), demo: Boolean(demoRecord),
         saved: thread.saved, lastRecord, status: directoryStatus
       };
     }).sort((a, b) => Number(b.contacted) - Number(a.contacted)
@@ -654,11 +680,13 @@
   }
 
   function visibleInContacts(entry) {
-    return !entry.archived && (entry.contacted || entry.recommended || entry.savedForLater);
+    return entry.archived || entry.contacted || entry.recommended || entry.savedForLater
+      || entry.progress.stage === 'draft' || entry.demo;
   }
 
-  function contactProgress(thread, records) {
-    const actual = { ...thread, records, meeting: thread.sample || thread.meeting?.simulated ? null : thread.meeting };
+  function contactProgress(thread, records, example = false) {
+    const actual = { ...thread, records,
+      meeting: !example && (thread.sample || thread.meeting?.simulated) ? null : thread.meeting };
     const latestRecord = latest(actual) || null;
     const replied = records.some(record => record.direction === 'received');
     const lastDecline = records.findLastIndex(record => record.direction === 'received' && record.kind === 'closed');
@@ -666,16 +694,30 @@
       record.direction === 'received' && ['meeting', 'materials', 'referral'].includes(record.kind)));
     let stage = 'ready';
     if (thread.archived) stage = 'archived';
-    else if (thread.sample) stage = 'ready';
+    else if (thread.sample && !example) stage = 'ready';
     else if (declined(actual)) stage = 'closed';
     else if (upcoming(actual)) stage = 'meeting';
     else if (pending(actual)) stage = 'needs-you';
     else if (actual.draft) stage = 'draft';
     else if (latestRecord?.direction === 'sent') stage = 'waiting';
     else if (replied) stage = 'replied';
+    const next = pending(actual);
+    const draft = activeOutreachDraft(actual, next?.id ?? null);
+    let nextAction;
+    if (next?.kind === 'owner') nextAction = 'Reply yourself';
+    else if (next?.kind === 'meeting') nextAction = 'Review meeting';
+    else if (next) nextAction = 'Review reply';
+    else if (stage === 'draft') nextAction = 'Review message';
+    else if (stage === 'ready') nextAction = 'Ask Twin';
     return {
-      stage, contacted: Boolean(latestRecord), replied, interested, latestRecord, meeting: actual.meeting || null,
-      status: thread.archived ? 'Archived' : stage === 'replied' ? 'Replied' : status(actual)
+      stage, inConversation: stage === 'waiting' || stage === 'replied',
+      contacted: Boolean(latestRecord), replied, interested, latestRecord, meeting: actual.meeting || null,
+      scheduledAt: stage === 'draft' && thread.outreachSchedule?.status === 'scheduled' ? thread.outreachSchedule.at : null,
+      nextAction, draftPreview: draft?.text ? { text: draft.text, channel: draft.channel } : null,
+      recordAuthor: (example || ['gmail', 'x'].includes(latestRecord?.provider)) && latestRecord?.direction === 'sent' ? 'Twin' : '',
+      status: thread.archived ? 'Archived'
+        : thread.outreachSchedule?.status === 'scheduled' && stage === 'draft' ? 'First message scheduled'
+          : stage === 'replied' ? 'Replied' : status(actual)
     };
   }
 
@@ -977,12 +1019,24 @@
 
   function newDraft(thread, original, automatic = false) {
     const purpose = thread.purposes.at(-1);
+    const emailPreferred = thread.platform === 'Email' && (thread.sample || channelDetails(thread, 'Email'));
     return {
       text: draftText(thread, purpose, original, automatic), purpose, replyToId: original?.id ?? null, automatic, channelSelected: false,
       to: !original && !thread.records.length && thread.introVia ? thread.introVia : thread.name,
       channel: original ? platformName(original.channel) || original.channel || 'Message'
-        : channelsFor(thread)[0]?.[0] || thread.platform || 'Message'
+        : emailPreferred ? 'Email' : channelsFor(thread)[0]?.[0] || thread.platform || 'Message'
     };
+  }
+
+  function previewFirstOutreach(bench, person) {
+    const existing = bench.get(person.key);
+    if (existing?.archived || existing?.records.length || (existing && declined(existing))) return null;
+    const purpose = person.purpose || purposeFor(person.goal);
+    const thread = {
+      ...existing, ...person, records: [], sample: true,
+      purposes: [existing?.ignoredPurposes?.includes(purpose) ? existing.purposes.at(-1) : purpose]
+    };
+    return draftDelivery(thread, newDraft(thread, null));
   }
 
   function replyForDraft(thread, draft) {
@@ -1029,13 +1083,22 @@
       .find(draft => draft && (draft.replyToId ?? null) === (replyToId ?? null));
   }
 
+  function editedMeetingReply(thread, draft, original) {
+    return original.kind === 'meeting' && original.id === thread.meeting?.replyToId
+      && draft.userEdited && draft.text?.trim()
+      && !thread.records.some(record => record.direction === 'sent' && record.replyToId === original.id
+        && Boolean(record.simulated) === Boolean(original.simulated));
+  }
+
   function activeOutreachDraft(thread, replyToId) {
     if (!thread || thread.archived || declined(thread)) return null;
     const draft = draftForReply(thread, replyToId);
     if (!draft || draft.deferred) return null;
+    if (draft.replyToId == null) return draft;
     const original = replyForDraft(thread, draft);
-    if (draft.replyToId != null && (!original || original.reviewDeferred || original.kind === 'closed'
-        || !canReplyTo(thread, original) || (draft.automatic && (original.handled || original.kind === 'owner')))) return null;
+    if (!original || original.reviewDeferred || original.kind === 'closed' || !canReplyTo(thread, original)) return null;
+    if (draft.automatic && original.kind === 'owner') return null;
+    if (draft.automatic && original.handled && !editedMeetingReply(thread, draft, original)) return null;
     return draft;
   }
 
@@ -1046,13 +1109,14 @@
     const channel = platformName(platform) || platform;
     const route = to === thread.name && !thread.sample && !original?.simulated ? channelDetails(thread, channel) : null;
     const delivery = thread.sample ? 'sample' : route && channel === 'Email' ? 'email'
-      : route && channel === 'WhatsApp' ? 'whatsapp' : 'draft';
-    const destination = (delivery === 'email' || delivery === 'whatsapp') ? route.label : '';
+      : route && channel === 'WhatsApp' ? 'whatsapp' : route && channel === 'X' ? 'x' : 'draft';
+    const destination = delivery === 'x' ? '@' + new URL(route.url).pathname.replaceAll('/', '')
+      : (delivery === 'email' || delivery === 'whatsapp') ? route.label : '';
     const profileUrl = delivery === 'draft' && route?.url.startsWith('https:') ? route.url : '';
     const availableChannels = !original && to === thread.name ? channelsFor(thread).map(([name]) => name) : [];
     const text = draft.text || '';
     let handoffUrl = '';
-    if (destination && text.trim()) {
+    if ((delivery === 'email' || delivery === 'whatsapp') && text.trim()) {
       const receivedSubject = typeof original?.subject === 'string' ? original.subject.replace(/\s+/g, ' ').trim() : '';
       const subject = receivedSubject ? (/^re:/i.test(receivedSubject) ? receivedSubject : 'Re: ' + receivedSubject)
         : (original || thread.records.length ? 'Following up' : 'Quick introduction');
@@ -1067,7 +1131,8 @@
       to, destination, delivery, availableChannels, review: Boolean(draft.automatic && original), requiresOwner: original?.kind === 'owner',
       original: original?.text || '', originalChannel: original ? messageChannel(original) : '', originalAt: original?.at || null,
       originalSender: original ? thread.name : '', handoffUrl,
-      handoffOpened: Boolean(handoffUrl && handoffUrl === draft.handoffOpened) || emailOpened, profileUrl, emailOpened, emailUrl
+      handoffOpened: Boolean(handoffUrl && handoffUrl === draft.handoffOpened) || emailOpened, profileUrl, emailOpened, emailUrl,
+      providerUncertain: Boolean(draft.providerUncertain), channelSelected: Boolean(draft.channelSelected)
     };
   }
 
@@ -1112,6 +1177,52 @@
     return draftDelivery(thread, draft);
   }
 
+  function refineFirstOutreachDraft(bench, previous, goal, text) {
+    const thread = bench.get(previous.key);
+    const draft = activeOutreachDraft(thread, null);
+    const value = typeof text === 'string' ? text.trim() : '';
+    if (!draft || !value || value.length > 1200 || thread.sample || thread.records.length || thread.goal !== goal
+        || thread.draft !== draft || draft.userEdited || draft.approved || draft.modelDraft || draft.providerUncertain
+        || draft.text !== previous.text || thread.name !== previous.to) return null;
+    const current = draftDelivery(thread, draft);
+    if (current.channel !== previous.channel || current.destination !== previous.destination) return null;
+    draft.text = value;
+    draft.modelDraft = true;
+    resetHandoff(draft);
+    bench.save();
+    return draftDelivery(thread, draft);
+  }
+
+  function replyDraftForModel(bench, key, id) {
+    const thread = bench.get(key);
+    const record = thread && pending(thread);
+    if (!record || record.id !== id || latest(thread) !== record) return null;
+    const supportedSource = bench.example
+      ? thread.sample && record.simulated
+      : !thread.sample && !record.simulated && ['gmail', 'x'].includes(record.provider);
+    if (!supportedSource || !['materials', 'referral', 'meeting', 'other'].includes(record.kind)) return null;
+    const draft = activeOutreachDraft(thread, id);
+    if (!draft?.automatic || draft === thread.draft || draft.userEdited || draft.approved || draft.modelReply
+        || draft.providerUncertain) return null;
+    const previous = byDate(thread.records).findLast(entry => entry.direction === 'sent'
+      && entry.channel === record.channel && entry.provider === record.provider
+      && entry.providerThreadId === record.providerThreadId && Boolean(entry.simulated) === Boolean(record.simulated)
+      && recordTime(entry) <= recordTime(record));
+    return { draft, fallback: draft.text, kind: record.kind, incoming: record.text, previous: previous?.text || '' };
+  }
+
+  function refineReplyDraft(bench, key, id, requested, text) {
+    const current = replyDraftForModel(bench, key, id);
+    const value = typeof text === 'string' ? text.trim() : '';
+    if (!current || !value || value.length > 600 || current.draft !== requested.draft
+        || current.kind !== requested.kind || current.incoming !== requested.incoming
+        || current.previous !== requested.previous || current.fallback !== requested.fallback) return false;
+    current.draft.text = value;
+    current.draft.modelReply = true;
+    bench.save();
+    return true;
+  }
+
   function setOutreachChannel(bench, key, replyToId, channel) {
     const thread = bench.get(key);
     const draft = activeOutreachDraft(thread, replyToId);
@@ -1127,6 +1238,7 @@
   }
 
   function openOutreachHandoff(bench, key, replyToId, requestedDelivery) {
+    if (bench.example) return '';
     const thread = bench.get(key);
     const draft = activeOutreachDraft(thread, replyToId);
     if (!draft) return '';
@@ -1147,13 +1259,72 @@
     const simulated = context.delivery === 'sample';
     const text = context.text.trim();
     if (!text || (!simulated && !context.handoffOpened)) return null;
-    bench.log(thread, { id: crypto.randomUUID(), direction: 'sent', text, channel: context.channel, to: context.to,
-      replyToId: context.replyToId, simulated, at: Date.now() });
+    const record = { id: crypto.randomUUID(), direction: 'sent', text, channel: context.channel, to: context.to,
+      replyToId: context.replyToId, simulated, at: Date.now(),
+      ...(simulated && bench.onSampleSent ? { demoContinuation: true } : {}) };
+    bench.log(thread, record);
     if (thread.draft === draft) thread.draft = null;
     else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
     bench.view.editor = false;
     bench.save();
+    if (simulated) bench.onSampleSent?.(thread, record);
     return { ...context, simulated };
+  }
+
+  function markOutreachUncertain(bench, approved) {
+    const thread = bench.get(approved.key);
+    const draft = thread && draftForReply(thread, approved.replyToId);
+    if (!draft) return;
+    draft.providerUncertain = true;
+    bench.save();
+  }
+
+  function recordProviderOutreach(bench, approved, receipt, provider, channel, subject) {
+    const thread = bench.get(approved.key);
+    if (!thread || thread.sample || !receipt?.id || !receipt?.threadId || !receipt?.from) {
+      throw new Error('The channel returned a receipt that could not be attached to this contact.');
+    }
+    bench.log(thread, {
+      id: provider + ':' + receipt.from.toLowerCase() + ':' + receipt.id, provider, providerThreadId: receipt.threadId,
+      direction: 'sent', text: approved.text, subject, channel, to: approved.to,
+      destination: approved.destination, from: receipt.from, replyToId: approved.replyToId,
+      automaticReferral: Boolean(approved.automaticReferral), at: Date.now()
+    });
+    const draft = draftForReply(thread, approved.replyToId);
+    if (draft && (draft.text === approved.text || (approved.automaticReferral && draft.automatic && !draft.userEdited))) {
+      if (thread.draft === draft) thread.draft = null;
+      else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
+    }
+    bench.view.editor = false;
+    bench.save();
+  }
+
+  function recordGmailOutreach(bench, approved, subject, receipt) {
+    if (approved.delivery !== 'email') throw new Error('The email draft no longer matches its sending channel.');
+    recordProviderOutreach(bench, approved, receipt, 'gmail', 'Email', subject);
+  }
+
+  function recordXOutreach(bench, approved, receipt) {
+    if (approved.delivery !== 'x' || receipt?.recipient?.toLowerCase() !== approved.destination.toLowerCase()) {
+      throw new Error('The message receipt does not match the selected X account.');
+    }
+    recordProviderOutreach(bench, approved, receipt, 'x', 'X');
+  }
+
+  function peekOutreach(bench, key, replyToId) {
+    const thread = bench.get(key);
+    const draft = activeOutreachDraft(thread, replyToId);
+    return draft ? draftDelivery(thread, draft) : null;
+  }
+
+  function hasConflictingOutreach(bench, key, destination, channel = 'Email') {
+    const address = destination?.toLowerCase();
+    return Boolean(address && bench.list().some(thread => {
+      if (thread.key === key || thread.sample) return false;
+      const route = channelDetails(thread, channel);
+      return channel === 'X' ? '@' + channelIdentity(channel, route).replace(/^\//, '') === address
+        : route?.label.toLowerCase() === address;
+    }));
   }
 
   function deferOutreachDraft(bench, key, replyToId) {
@@ -1169,6 +1340,12 @@
   }
 
   function composerFor(thread, bench, recent) {
+    if (thread.ownerTakeover) {
+      const original = recent && canReplyTo(thread, recent) && !recent.reviewDeferred ? recent : null;
+      const saved = draftForReply(thread, original?.id ?? null);
+      const draft = saved?.userEdited ? saved : { ...newDraft(thread, original), text: '' };
+      return { draft, mode: original ? 'handoff' : 'compose' };
+    }
     const savedReply = [thread.draft, ...(thread.draftStash || [])].find(draft => draft?.replyToId != null
       && draft.userEdited && draft.text?.trim() && activeOutreachDraft(thread, draft.replyToId));
     const selected = bench.view.editor && thread.draft || savedReply;
@@ -1177,6 +1354,8 @@
       if (selected.replyToId == null) return { draft: selected };
       if (original && canReplyTo(thread, original)) {
         if (original.kind === 'owner' && !selected.automatic) return { draft: selected, mode: 'handoff' };
+        if (selected.automatic && original.handled && activeOutreachDraft(thread, selected.replyToId) === selected
+            && editedMeetingReply(thread, selected, original)) return { draft: selected };
         if (!['owner', 'closed'].includes(original.kind) && selected.automatic && !original.handled && !selected.deferred) {
           return { draft: selected, mode: 'review' };
         }
@@ -1190,7 +1369,81 @@
     return { draft: followUp || { ...newDraft(thread, null), text: '' }, mode: 'compose' };
   }
 
-  function draftEditor(thread, bench, select, { draft, mode }, viewOriginal) {
+  function sampleVoiceNote(thread, bench, select, replyToId, canSend) {
+    const controls = el('div', '', 'contact-voice-note');
+    const status = el('small');
+    status.setAttribute('role', 'status');
+    const audio = el('audio');
+    audio.controls = true;
+    audio.hidden = true;
+    let recorder;
+    let voiceNote;
+    const send = button('Send sample voice note', () => {
+      if (!voiceNote || !controls.isConnected || !thread.ownerTakeover || canSend?.(thread.key) === false) return;
+      const original = replyToId && replyForDraft(thread, { replyToId });
+      if (declined(thread) || thread.archived || original && !canReplyTo(thread, original)) return;
+      bench.log(thread, { id: crypto.randomUUID(), direction: 'sent', simulated: true, text: 'Sample voice message',
+        voiceNote, channel: 'Voice note', to: thread.name, at: Date.now(), replyToId: original?.id ?? null });
+      select(thread.key);
+    });
+    send.hidden = true;
+    const record = button('Record voice note', async () => {
+      if (recorder?.state === 'recording') { recorder.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        status.textContent = 'Voice recording is unavailable in this browser.';
+        return;
+      }
+      record.disabled = true;
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!controls.isConnected) { stream.getTracks().forEach(track => track.stop()); return; }
+        recorder = new MediaRecorder(stream);
+        const chunks = [];
+        const stop = () => { if (recorder.state === 'recording') recorder.stop(); };
+        let limit;
+        const observer = new MutationObserver(() => { if (!controls.isConnected) stop(); });
+        recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          observer.disconnect();
+          clearTimeout(limit);
+          stream.getTracks().forEach(track => track.stop());
+          record.textContent = 'Record again';
+          const blob = new Blob(chunks, { type: recorder.mimeType });
+          if (!controls.isConnected) return;
+          if (!blob.size || blob.size > 220000) {
+            status.textContent = 'Try a shorter recording.';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            voiceNote = reader.result;
+            audio.src = voiceNote;
+            audio.hidden = false;
+            send.hidden = canSend?.(thread.key) === false;
+            status.textContent = 'Preview your voice note before sending.';
+          };
+          reader.readAsDataURL(blob);
+        };
+        voiceNote = null;
+        audio.hidden = send.hidden = true;
+        recorder.start();
+        observer.observe(document.getElementById('productPage'), { childList: true, subtree: true });
+        limit = setTimeout(stop, 10000);
+        record.textContent = 'Stop recording';
+        status.textContent = 'Recording up to 10 seconds…';
+      } catch {
+        stream?.getTracks().forEach(track => track.stop());
+        status.textContent = 'Microphone unavailable. Check your browser permissions.';
+      } finally {
+        record.disabled = false;
+      }
+    });
+    controls.append(record, status, audio, send);
+    return controls;
+  }
+
+  function draftEditor(thread, bench, select, { draft, mode }, viewOriginal, canSend, onSampleSend, options = {}) {
     const section = el('section', '', 'workbench-draft workbench-composer');
     const review = mode === 'review';
     const handoff = mode === 'handoff';
@@ -1222,8 +1475,38 @@
     input.setAttribute('aria-label', reply ? 'Write a reply' : 'Write a message');
     input.placeholder = reply ? 'Write a reply…' : 'Write a message…';
     input.value = draft.text || '';
-    section.append(input);
+    const draftPreview = el('p', input.value, 'workbench-draft-preview');
+    const edit = button(input.value ? 'Edit draft' : 'Write a follow-up', () => {
+      draftPreview.hidden = true;
+      edit.hidden = true;
+      input.hidden = false;
+      input.focus();
+    });
+    input.hidden = !thread.ownerTakeover && !bench.view.editor && bench.view.focusComposer !== thread.key;
+    draftPreview.hidden = !input.hidden || !input.value;
+    edit.hidden = !input.hidden;
+    section.append(draftPreview, input);
     const actions = el('div', '', 'people-actions workbench-message-actions');
+    actions.append(edit);
+    if (thread.ownerTakeover && options.dictateContact) {
+      const mic = button('Dictate', () => options.dictateContact({
+        allowDemo: true,
+        report: (text, active) => {
+          mic.setAttribute('aria-pressed', String(Boolean(active)));
+          saveFeedback.textContent = text;
+        },
+        applyTranscript: spoken => {
+          if (!input.isConnected) return 'Conversation changed.';
+          input.value = [input.value.trim(), spoken].filter(Boolean).join(' ').slice(0, input.maxLength);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+          return 'Dictation added. Review it before sending.';
+        }
+      }));
+      mic.setAttribute('aria-pressed', 'false');
+      actions.append(mic);
+      if (thread.sample) actions.append(sampleVoiceNote(thread, bench, select, draft.replyToId, canSend));
+    }
     const save = button(review ? 'Not now' : 'Save draft', () => {
       if (review) {
         if (!deferOutreachDraft(bench, thread.key, draft.replyToId)) return;
@@ -1239,7 +1522,8 @@
     saveFeedback.setAttribute('role', 'status');
     const open = handoffAvailable ? el('a', email ? 'Open email draft' : 'Open WhatsApp', 'people-button primary') : null;
     const sent = handoffAvailable ? button(email ? 'Mark email sent' : 'Mark WhatsApp sent', recordOutgoing) : null;
-    const preview = delivery === 'sample' ? button(reply ? 'Send sample reply' : 'Send sample message', recordOutgoing, true) : null;
+    const maySend = () => canSend?.(thread.key) !== false;
+    const preview = delivery === 'sample' && maySend() ? button(reply ? 'Send sample reply' : 'Send sample message', recordOutgoing, true) : null;
 
     function changeDraft() {
       selectDraft(thread, draft);
@@ -1251,7 +1535,9 @@
     }
 
     function recordOutgoing() {
+      if (!maySend()) return;
       if (activeOutreachDraft(thread, draft.replyToId) === draft && recordOutreachSend(bench, thread.key, draft.replyToId)) {
+        if (delivery === 'sample') onSampleSend?.(thread, Boolean(reply));
         select(thread.key);
       }
     }
@@ -1460,7 +1746,7 @@
 
   function conversationHistory(body, thread, active, onFilter, onReply, renderReplyState, onLatest) {
     const header = el('div', '', 'workbench-history-header');
-    header.append(el('h4', 'Messages', 'workbench-section-title'));
+    header.append(el('h4', 'Activity log', 'workbench-section-title'));
     if (thread.sample) header.append(el('span', 'Sample conversation', 'workbench-state'));
     body.append(header);
     if (!thread.records.length) {
@@ -1525,6 +1811,14 @@
           item.append(el('small', participants, 'workbench-email-subject'));
         }
         item.append(el('p', record.text, 'workbench-message-body'));
+        if (record.simulated && /^data:audio\/[a-z0-9.+-]+(?:;codecs=[a-z0-9.,-]+)?;base64,/i.test(record.voiceNote || '')) {
+          const audio = el('audio');
+          audio.src = record.voiceNote;
+          audio.controls = true;
+          audio.preload = 'none';
+          audio.setAttribute('aria-label', 'Sample voice message');
+          item.append(audio);
+        }
         const replyState = replyCandidate(thread, record) ? renderReplyState?.(record) : null;
         if (onReply && !replyState && replyCandidate(thread, record) && record.kind !== 'closed' && canReplyTo(thread, record, boundary)) {
           const reply = button('Reply', () => onReply(record));
@@ -1629,11 +1923,22 @@
 
     const navigation = el('div', '', 'workbench-navigation');
     const channel = bench.view.channel;
-    const backLabel = channel ? 'Back to ' + ({ all: 'Contacts', twins: 'Twins', progress: 'Progress' }[channel] || channel) : 'All conversations';
+    const backLabel = channel ? 'Back to ' + ({ all: 'Contacts', twins: 'Twins' }[channel] || channel) : 'All conversations';
     navigation.append(backToResults ? button('Back to results', backToResults) : button(backLabel, () => {
       bench.view.focusListContact = thread.key;
       setOpen(bench.view, select, null);
     }));
+    if (backToResults && options.openContacts) navigation.append(button('View contacts', options.openContacts));
+    if (!thread.archived && options.onContactSettings) {
+      const rules = button(options.contactRuleLabel?.(thread.key) || 'Outreach rules', () => {
+        options.onContactSettings(thread.key, rules, () => select(thread.key));
+      });
+      rules.dataset.conversationOutreachRules = '';
+      rules.setAttribute('aria-label', 'Outreach rules for ' + thread.name);
+      rules.setAttribute('aria-description', rules.textContent);
+      rules.setAttribute('aria-haspopup', 'dialog');
+      navigation.append(rules);
+    }
     const archive = button(thread.archived ? 'Restore contact' : 'Archive contact', () => {
       bench.setArchived(thread, !thread.archived);
       select(thread.archived ? null : thread.key);
@@ -1685,7 +1990,7 @@
     const contactState = thread.archived ? 'Archived' : thread.sample ? 'Sample contact' : status(thread);
     const stateLabel = el('span', contactState, 'workbench-contact-status');
     if (contactState === 'Reply awaiting confirmation') stateLabel.dataset.awaitingConfirmation = '';
-    if (contactState === 'Your decision needed') stateLabel.dataset.ownerDecision = '';
+    if (contactState === 'Needs your reply') stateLabel.dataset.ownerDecision = '';
     identity.append(stateLabel);
     overview.append(identity);
 
@@ -1800,7 +2105,7 @@
     room.dataset.contactKey = thread.key;
     room.tabIndex = 0;
     const history = el('section', '', 'workbench-history');
-    history.setAttribute('aria-label', 'Message thread');
+    history.setAttribute('aria-label', 'Contact activity log');
     room.append(overview, history);
     const reply = pending(thread);
     const meetingReply = pendingMeeting(thread);
@@ -1837,6 +2142,10 @@
       select(key);
     }
     function writeReply(record) {
+      if (options.onContactAction) {
+        options.onContactAction(key, { replyToId: record.id, allowDelegated: false });
+        return;
+      }
       if (activeChannel && activeChannel !== messageChannel(record)) setHistoryChannel(bench.view, key, '');
       if (record.reviewDeferred) bench.reviewReply(thread, record, { resume: true });
       if (prepareDraft(bench, key, record)) select(key);
@@ -1908,6 +2217,26 @@
     }
     if (composer || recording) {
       const dock = el('div', '', 'workbench-composer-dock');
+      if (options.inlineConversation && !recording) {
+        const modes = el('div', '', 'contact-conversation-modes');
+        for (const [name, owner] of [['Twin assists', false], ['Take over', true]]) {
+          const mode = button(name, () => {
+            if (Boolean(thread.ownerTakeover) === owner) return;
+            thread.ownerTakeover = owner;
+            bench.view.editor = false;
+            if (owner) {
+              setHistoryChannel(bench.view, key, '');
+              bench.view.focusComposer = key;
+            }
+            bench.save();
+            select(key);
+          });
+          mode.setAttribute('aria-pressed', String(Boolean(thread.ownerTakeover) === owner));
+          modes.append(mode);
+        }
+        modes.append(el('small', thread.ownerTakeover ? 'You’re writing and sending this conversation.' : 'Twin prepares replies using your outreach rules.'));
+        dock.append(modes);
+      }
       if (recording) {
         dock.append(recordForm(thread, bench, select, classify));
       } else if (composerFiltered) {
@@ -1924,14 +2253,30 @@
         text.append(el('strong', 'Needs your reply'), el('span', 'Twin leaves commitments and sensitive details to you.'));
         notice.append(text, button('Reply myself', () => writeReply(record), true));
         dock.append(notice);
+      } else if (options.onContactAction) {
+        const context = draftDelivery(thread, composer.draft);
+        if (composer.mode !== 'compose' || context.text) {
+          const notice = el('div', '', 'workbench-handoff-notice');
+          const actions = el('div', '', 'workbench-handoff-copy');
+          const title = composer.mode === 'review' ? 'Reply awaiting confirmation' : 'Draft ready';
+          actions.append(el('strong', title), el('span', context.text || 'This reply needs your judgment.'));
+          notice.append(actions, button('Review message', () => options.onContactAction(key, {
+            replyToId: context.replyToId, allowDelegated: false
+          }), true));
+          dock.append(notice);
+        }
       } else {
-        dock.append(draftEditor(thread, bench, select, composer, viewOriginal));
+        dock.append(draftEditor(thread, bench, select, composer, viewOriginal, options.canSend, options.onSampleSend, options));
       }
       if (!recording && !reply) {
         const demo = demoReplies(thread, bench, select);
         if (demo) dock.append(demo);
       }
-      body.append(dock);
+      if (dock.childElementCount) {
+        const related = [...history.querySelectorAll('[data-message-id]')]
+          .find(row => row.dataset.messageId === activeReply);
+        (options.inlineConversation ? body : related || history).append(dock);
+      }
     }
     root.replaceChildren(body);
     if (bench.view.focusComposer === key) {
@@ -1955,6 +2300,9 @@
 
   window.peopleWorkbench = Object.freeze({
     create, mount, prepareDraft, purposeFor, purposeLabel, contactAvatar, contactChannelCounts, directoryEntries,
-    getOutreachDraft, saveOutreachDraft, setOutreachChannel, openOutreachEmail, openOutreachHandoff, recordOutreachSend, deferOutreachDraft
+    getOutreachDraft, previewFirstOutreach, saveOutreachDraft, refineFirstOutreachDraft, replyDraftForModel, refineReplyDraft,
+    setOutreachChannel, openOutreachEmail, openOutreachHandoff, recordOutreachSend,
+    deferOutreachDraft, recordGmailOutreach, recordXOutreach, markOutreachUncertain, peekOutreach, hasConflictingOutreach,
+    publicHttpsUrl
   });
 })();

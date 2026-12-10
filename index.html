@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
 <script type="application/json" id="drive-connection-config">{}</script>
+<link rel="stylesheet" href="twin-outreach-policy.css?v=outreach-20261210">
+<link rel="stylesheet" href="contact-outreach.css?v=outreach-draft">
 <meta name="description" content="Build a personal AI Twin, see what it takes from what you share, and correct what it gets wrong.">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:#ededed;font:16px/1.55 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:#dbdbdb;background:#232323;border:1px solid #4b4b4b;border-radius:11px;min-height:44px;padding:7px 13px}button:focus-visible,input:focus-visible{outline:2px solid #cfcfcf;outline-offset:2px}input{background:#131313;color:#ededed;border:1px solid #454545;border-radius:10px;padding:11px;min-width:0}a{color:#d8d8d8}header #identity{min-width:0;overflow-wrap:anywhere}header .tools{flex-shrink:0;align-items:center}input[type=file]{max-width:100%}aside{min-width:0}.setup{max-width:540px;margin:9vh auto;padding:24px}.setup label{display:block;margin:12px 0}.setup input:not([type=file]){display:block;width:100%;margin-top:6px}.muted,small{color:#b4b4b4}header{padding:14px 22px;border-bottom:1px solid #333333;display:flex;justify-content:space-between;align-items:center;gap:10px}main.work{display:grid;grid-template-columns:minmax(270px,39%) 1fr;min-height:calc(100dvh - 73px);max-width:1200px;margin:auto}aside{padding:18px;border-right:1px solid #333333}canvas{display:block;width:min(100%,350px);aspect-ratio:1;margin:auto}.chat{display:flex;flex-direction:column;padding:18px;min-width:0}.stream{flex:1}#trainingIntro h1{margin:4px 0;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}#trainingIntro p{margin:5px 0 12px}.training-tools button{background:transparent;border-color:transparent;padding-left:0}.portrait{padding:17px 18px}.learning-label{display:block;color:#b2b2b2;font-size:12px;letter-spacing:.08em;margin-bottom:8px}.setup h1{letter-spacing:-.035em}@media(max-width:670px){#sea:not([hidden]){display:none}#sea.expanded:not([hidden]){display:block}}.bubble{max-width:min(90%,570px);padding:9px 13px;margin:7px 0;background:#202020;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.portrait{background:#252525;border:1px solid #696969}.portrait strong{display:block;color:#e0e0e0;margin-bottom:8px}.mine{margin-left:auto;background:#313131}.message{margin:14px 0}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{font-size:14px}.composer{display:flex;gap:8px;margin-top:18px}.composer input{flex:1}.memory{display:block;text-align:left;margin:6px 0;max-width:100%;overflow-wrap:anywhere}.setup>p{margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}[hidden]{display:none!important}@media(max-width:670px){main.work{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #333333}canvas{width:175px}.setup{margin:3vh auto}header{padding:10px 12px}}
@@ -48,7 +50,6 @@ main.work{width:100%;flex:1;min-height:0}
  .desktop-rail button{display:flex;align-items:center;gap:9px;text-align:left;overflow-wrap:anywhere;min-width:0;min-height:44px;padding:10px 9px;font-size:14px;border-radius:8px;background:transparent;border-color:transparent;color:#c9c9c9}
  .desktop-rail button[aria-current],.desktop-rail button[aria-expanded=true]{--nav-bg:#2a2a2a;background:var(--nav-bg);color:#f4f4f4}
  .chat{grid-area:chat;background:#151515}
- .work.memory-open .chat{display:none}
  #sea{grid-area:chat;min-height:0;border:0;background:#151515;padding:44px max(32px,calc((100% - 700px)/2))}
  #sea canvas{width:220px}
  #sea .inspector-title{font-size:23px;margin-bottom:20px}
@@ -91,7 +92,6 @@ button:focus-visible,input:focus-visible{outline-color:#6e6e6e}a,.portrait stron
 .page-action{background:#383838;color:#ffffff;border-color:#383838}.page-action:hover{background:#4a4a4a}
 .identity-avatar{width:60px;height:60px;display:grid;place-items:center;background:#e8e8e8;color:#545454;border-radius:18px;font-size:24px;margin-bottom:12px;object-fit:cover}
 .page-empty{color:var(--sub)}
-.product-open .chat{display:none}
 @media(min-width:960px){
  #mobilePages{display:none}
  main.work,.chat,#sea{background:var(--paper)}
@@ -517,7 +517,6 @@ body:has(.landing:not([hidden]))::before{
 }
 @media(max-width:959px){
   .work #twinOverview{grid-area:2 / 1;border-left:0}
-  .work.overview-open .chat{grid-area:2 / 1;visibility:hidden}
 }
 :root{--guide-wash:linear-gradient(160deg,#e9e9e9 0%,#e7e7e7 60%,#ececec 100%)}
 .setup.twin-welcome:not([hidden]){
@@ -677,7 +676,6 @@ body:has(.landing:not([hidden]))::before{
 #mobilePages,#seaToggle,.chat .composer #message{background:var(--nav);color:var(--ink);border-color:var(--line)}
 @media(max-width:959px){
  main.work.memory-open:not(.product-open){grid-template-rows:minmax(0,1fr)}
- .work.memory-open .chat{display:none}
  .work.memory-open #sea.expanded{grid-area:1 / 1;max-height:none;min-height:0;overflow:auto}
 }
 
@@ -834,8 +832,8 @@ body:has(.landing:not([hidden]))::before{
  .chat #chatForm,.work.chat-start .chat #chatForm,.chat #composerContext:not([hidden]),.chat #twinActivity{width:min(calc(100% - 36px),var(--conversation-width))}
  .chat .source-catalog{max-width:none}
  @media(min-width:960px){
-  main.work{grid-template-columns:210px minmax(0,1fr)}
-  main.work.overview-open{grid-template-columns:210px minmax(0,1fr) clamp(280px,25vw,360px)}
+  main.work{grid-template-columns:var(--workspace-rail-width) minmax(0,1fr)}
+  main.work.overview-open{grid-template-columns:var(--workspace-rail-width) minmax(0,1fr) clamp(280px,25vw,360px)}
   .desktop-rail{gap:3px}.desktop-rail button{min-height:40px;text-align:left}
   .desktop-rail [data-page]{padding-left:34px}
  }
@@ -1248,6 +1246,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 .twin-scenario-choices button{display:flex;justify-content:space-between;gap:8px;text-align:left;min-height:42px}
 .twin-scenario-choices small{color:var(--sub)}
 .chat #stream button,.chat #chatForm button,.chat #composerContext button{display:none!important}
+.chat #chatForm :is(#composerApps,#composerProfiles):not([hidden]){display:inline-flex!important}
 .chat #composerContext:not([hidden]) button:not([hidden]){display:inline-flex!important}
 .chat #composerContext:not([hidden]){display:flex;justify-content:space-between;gap:10px;flex:none;width:min(calc(100% - 36px),var(--conversation-width));margin:0 auto;padding:3px 0}
 .chat #composerContext button{min-height:32px;padding:4px 7px;background:#fff;border-color:transparent;font-size:13px;color:var(--sub);line-height:1.4}
@@ -1582,22 +1581,24 @@ body:has(.landing:not([hidden]))::before{background:none}
 #addKnownContactDialog .contact-add-submit{background:#262626;color:white}
 #addKnownContactDialog .contact-add-error{margin:0;font-size:13px}
 </style>
-<link rel="stylesheet" href="people-finder.css">
+<link rel="stylesheet" href="people-finder.css?v=search-process">
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
 <link rel="stylesheet" href="twin-call.css">
 <link rel="stylesheet" href="people-directory.css">
-<link rel="stylesheet" href="contact-directory.css">
-<link rel="stylesheet" href="contact-progress.css">
-<link rel="stylesheet" href="people-plan.css">
-<link rel="stylesheet" href="people-collections.css">
-<link rel="stylesheet" href="workbench-refinements.css">
+<link rel="stylesheet" href="contact-directory.css?v=story-ring">
+<link rel="stylesheet" href="people-collections.css?v=unified-cards">
+<link rel="stylesheet" href="workbench-refinements.css?v=right-contact-pane">
+<link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
+<link rel="stylesheet" href="twin-workspace-example.css">
+<link rel="stylesheet" href="twin-apps.css?v=composer-controls">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
-#productPage:has(.people-conversation-shell){overflow:hidden;padding:18px clamp(16px,5vw,60px) 16px}
+#productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
 #productPage .people-page[data-people-view=conversation]{width:min(100%,900px);height:100%;min-height:0}
 .people-conversation-shell>.people-page-content{min-height:0;height:100%}
 .people-page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.people-page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #productPage .people-page-header h1{margin:0}
 .people-page-criteria{margin:0 0 20px;padding:12px 0;border-block:1px solid var(--line)}
 .people-page-criteria summary{width:fit-content;font-size:.875rem;font-weight:650;cursor:pointer}
@@ -1648,6 +1649,10 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
   --rail-muted: var(--muted);
   --rail-hover: var(--soft);
   --rail-active: var(--mint);
+}
+@media (min-width: 960px) {
+  #workspace .chat { --conversation-width: 680px; }
+  #workspace:is(.people-workspace-open,.overview-open) .chat { --conversation-width: 620px; }
 }
 #workspace .desktop-rail :is(.rail-section,.twin-rail-group p) {
   color: var(--muted);
@@ -1919,47 +1924,37 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 </dialog>
 <section class="setup" id="setup" hidden></section>
 <main class="work" id="workspace" hidden><nav class="desktop-rail" aria-label="Workspace">
-<span class="rail-label">LokaChat</span>
+<div class="loka-rail-header"><span class="rail-label">LokaChat</span><button id="railApps" type="button" data-twin-apps popovertarget="twinAppsPopover" aria-label="Open apps" aria-controls="twinAppsPopover" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>Apps</span></button></div><div id="exampleRail" class="example-rail" hidden><span>Example workspace</span><a href="./">Exit demo</a></div>
 <button id="chatNav" type="button" aria-current="page"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg><span id="railName" class="rail-contact">My Twin</span></button>
 <button id="memoryNav" type="button" aria-controls="sea"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 11h.1m4 4h.1m3-6h.1"/></svg>Memory</button>
 <div id="twinChatRail" hidden>
- <div class="twin-rail-group" role="group" aria-labelledby="twinToolsLabel">
-  <p id="twinToolsLabel">Twin tools</p>
-  <button id="peopleNav" type="button" aria-controls="productPage"><img src="source-icons/contacts.svg" alt="">Find people</button>
-  <button id="outreachNav" type="button" data-twin-section="progress" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 14l4-5 4 3 4-6"/><circle cx="18" cy="6" r="1.5"/></svg>Progress<span id="outreachBadge" aria-hidden="true" hidden></span></button>
- </div>
- <div class="twin-rail-group" role="group" aria-labelledby="twinDirectoryLabel">
-  <p id="twinDirectoryLabel">People directory</p>
-  <button type="button" data-twin-section="contacts" aria-controls="productPage"><img src="source-icons/channel-contacts.svg" alt="">Contacts<span id="railContactCount" aria-hidden="true" hidden></span></button>
-  <button type="button" data-twin-section="twins" aria-controls="productPage"><img src="source-icons/channel-twins.svg" alt="">Twins</button>
+ <div class="twin-rail-group">
+  <button id="contactsNav" type="button" data-twin-section="contacts" aria-controls="productPage"><img src="source-icons/channel-contacts.svg" alt="">Contacts<span id="railContactCount" aria-hidden="true" hidden></span></button>
  </div>
 </div>
 <button id="settingsNav" type="button" data-page="settings" aria-controls="productPage"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg>Settings</button></nav>
 <aside id="outreachNotice" class="outreach-notice" hidden aria-label="Outreach notification"></aside>
-<aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-voice"><button id="twinVoiceButton" type="button" aria-haspopup="dialog" title="Call your Twin in this browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3.7h-3a1.7 1.7 0 0 0-1.7 1.9c.9 8 6.9 14 14.9 14.9a1.7 1.7 0 0 0 1.9-1.7v-3l-5-2-1.5 2a11.3 11.3 0 0 1-5.6-5.6l2-1.5z"/></svg><span>Call Twin</span></button><span id="twinVoiceStatus" role="status"></span></div></div><div class="tools training-tools"><button id="teach" type="button">Teach your Twin a decision rule</button></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><form class="composer" id="chatForm"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><div id="composerAttachments" popover aria-label="Add to conversation">
+<aside id="sea"><div class="inspector-title">Memory <small id="twinNumber"></small></div><div id="seaTabs" role="group" aria-label="Memory views"></div><div id="seaData"></div><section id="profilePreview" aria-label="Sources used by your Twin"></section><div id="seaLegacy" hidden><strong id="memoryHeading">What your Twin learned</strong><p class="muted" id="learning"></p><p class="muted" id="count"></p><div id="memories"></div><p id="detail" role="status"></p></div></aside><section class="chat"><div id="trainingIntro"><button id="contactAvatar" type="button" aria-label="Open Twin overview" aria-expanded="false" aria-controls="twinOverview">Open Twin overview</button><p class="muted" id="viewStatus"></p><h1>Build my Twin</h1><p class="muted">Help your Twin learn how you make decisions.</p><div class="calibration-path" id="calibrationPath"></div><div id="twinPresence" data-tone="idle"><canvas id="orb" width="380" height="380" aria-hidden="true"></canvas><canvas id="orbFace" aria-hidden="true"></canvas><span id="orbName">My Twin</span><span id="orbStatus" role="status">Ready when you are</span></div><div class="twin-header-tools" role="group" aria-label="Twin shortcuts">
+<button id="twinVoiceButton" type="button" aria-label="Call Twin" aria-haspopup="dialog" title="Call your Twin in this browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3.7h-3a1.7 1.7 0 0 0-1.7 1.9c.9 8 6.9 14 14.9 14.9a1.7 1.7 0 0 0 1.9-1.7v-3l-5-2-1.5 2a11.3 11.3 0 0 1-5.6-5.6l2-1.5z"/></svg></button><button id="twinActivityButton" type="button" popovertarget="twinActivityPopover" aria-expanded="false" aria-label="Activity" title="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6m2-3v4l3 2"/></svg></button><button id="togglePeopleWorkspace" class="people-panel-icon" type="button" aria-label="Open search results" title="Open search results" aria-expanded="false" aria-controls="peopleWorkspace" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg></button>
+</div><div class="twin-voice"><span id="twinVoiceStatus" role="status"></span></div></div><div class="stream" id="stream" role="log" aria-label="Conversation with your Twin"></div><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="moreFiles" type="file" accept=".txt,.md,.csv,.json,.eml,.mbox,.ics" aria-label="Choose a source" multiple hidden><div id="twinActivity" class="twin-activity" hidden><span id="activityLabelGroup" aria-hidden="true"><span class="motion-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="activityLabel"></span></span></div><div id="composerContext" hidden><button id="replyContext" type="button"></button><button id="exitCorrection" type="button" hidden>Cancel edit</button></div><div id="peopleSearchHero"><section id="appCapabilities" hidden aria-labelledby="appCapabilityTitle"></section><form class="composer" id="chatForm"><div class="loka-composer-tools"><button type="button" id="attachSource" aria-label="Add to conversation" title="Add to conversation" popovertarget="composerAttachments" aria-expanded="false" hidden>+</button><button id="composerApps" type="button" data-twin-apps popovertarget="twinAppsPopover" aria-label="Open apps" aria-controls="twinAppsPopover" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>Apps</span></button><button id="appActiveSkill" type="button" hidden></button><button id="composerProfiles" type="button" aria-label="Connect LinkedIn or X" aria-haspopup="dialog" hidden><img src="source-icons/channel-linkedin.svg" alt=""><span>Link profiles</span></button></div><div id="composerAttachments" popover aria-label="Add to conversation">
  <div class="composer-menu-group" role="group" aria-labelledby="composerAddLabel">
   <p id="composerAddLabel">Add</p>
   <button type="button" id="composerUpload"><img src="source-icons/documents.svg" alt=""><span>Attach a file</span></button>
   <button type="button" id="composerSources"><img src="source-icons/desktop.svg" alt=""><span>Choose a source</span></button>
  </div>
- <div class="composer-menu-group" role="group" aria-labelledby="composerPluginsLabel">
-  <p id="composerPluginsLabel">Twin tools</p>
-  <button type="button" id="composerPeople"><img src="source-icons/contacts.svg" alt=""><span>Find people</span></button>
-  <button type="button" id="composerCashflow"><img src="source-icons/cashflow-exchange.svg" alt=""><span>Cash Flow Exchange</span></button>
- </div>
-</div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="composerMic" type="button" aria-label="Dictate a draft" title="Dictate a draft" aria-describedby="twinVoiceStatus" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg></button><button id="sendMessage" type="submit" aria-label="Send" title="Send"><span class="composer-send-arrow" aria-hidden="true">↑</span><span class="composer-send-find" hidden>Find</span></button></form>
-<div class="people-starters" id="peopleStarters" role="group" aria-label="Search examples" hidden>
+</div><textarea id="message" aria-label="Message your Twin" placeholder="Write a message…" enterkeyhint="send" rows="1" required></textarea><button id="composerMic" type="button" aria-label="Dictate a draft" title="Dictate a draft" aria-describedby="composerVoiceStatus" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg></button><button id="sendMessage" type="submit" aria-label="Send" title="Send"><svg class="composer-send-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span class="composer-send-find" hidden>Find</span></button><small id="composerVoiceStatus" role="status" hidden></small></form>
+<div id="appPromptSuggestions" role="group" aria-label="Suggested prompts" hidden></div><button id="jumpToPeopleLists" type="button" aria-controls="homePeopleLists" hidden>People lists <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><section id="homePeopleLists" aria-label="Featured people lists" tabindex="-1" hidden></section><div class="people-starters" id="peopleStarters" role="group" aria-label="Search examples" hidden>
  <button type="button" data-people-starter="clients" aria-labelledby="example-clients" aria-describedby="prompt-clients" aria-pressed="false"><span id="example-clients" class="starter-label">Find clients</span><span id="prompt-clients" class="starter-prompt">Find US small business owners who need a website redesign, with public LinkedIn or email contact.</span></button>
  <button type="button" data-people-starter="companies" aria-labelledby="example-companies" aria-describedby="prompt-companies" aria-pressed="false"><span id="example-companies" class="starter-label">Find companies</span><span id="prompt-companies" class="starter-prompt">Find companies building GPU software, preferably supporting model training.</span></button>
  <button type="button" data-people-starter="influencers" aria-labelledby="example-influencers" aria-describedby="prompt-influencers" aria-pressed="false"><span id="example-influencers" class="starter-label">Find influencers</span><span id="prompt-influencers" class="starter-prompt">Find TikTok makeup creators with at least 50,000 followers who are open to brand partnerships.</span></button>
  <button type="button" data-people-starter="candidates" aria-labelledby="example-candidates" aria-describedby="prompt-candidates" aria-pressed="false"><span id="example-candidates" class="starter-label">Find candidates</span><span id="prompt-candidates" class="starter-prompt">Find AI researchers who published on LLM reasoning at NeurIPS or ICML in the past year.</span></button>
  <details class="people-extra-starters"><summary>More searches</summary>
- <button type="button" data-people-starter="investors" aria-labelledby="example-investors" aria-describedby="prompt-investors" aria-pressed="false"><span id="example-investors" class="starter-label">Find investors</span><span id="prompt-investors" class="starter-prompt">Find investors who back B2B AI and understand subscription revenue.</span></button>
+ <button type="button" data-people-starter="investors" aria-labelledby="example-investors" aria-describedby="prompt-investors" aria-pressed="false"><span id="example-investors" class="starter-label">Find investors</span><span id="prompt-investors" class="starter-prompt">Find investors who fund user acquisition for AI subscription apps, with repayment tied to subscription revenue.</span></button>
  <button type="button" data-people-starter="projects" aria-labelledby="example-projects" aria-describedby="prompt-projects" aria-pressed="false"><span id="example-projects" class="starter-label">Find project teams</span><span id="prompt-projects" class="starter-prompt">Find a project team building voice AI tools that I could work with.</span></button>
  <button type="button" data-people-starter="partners" aria-labelledby="example-partners" aria-describedby="prompt-partners" aria-pressed="false"><span id="example-partners" class="starter-label">Find partners</span><span id="prompt-partners" class="starter-prompt">Find a technical partner with ML infrastructure experience for an AI product.</span></button>
  <button type="button" data-people-starter="users" aria-labelledby="example-users" aria-describedby="prompt-users" aria-pressed="false"><span id="example-users" class="starter-label">Find users</span><span id="prompt-users" class="starter-prompt">Find users willing to try an AI tool and share feedback about their workflow.</span></button>
  </details>
-</div></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
+</div><div id="twinTrainingDock" hidden><button id="teach" type="button" aria-label="Train my Twin" title="Train my Twin" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c0 5.4 4.1 9.5 9.5 9.5-5.4 0-9.5 4.1-9.5 9.5 0-5.4-4.1-9.5-9.5-9.5 5.4 0 9.5-4.1 9.5-9.5Z"/></svg></button></div></section><section id="twinOverview" aria-label="Twin overview" hidden></section><section id="productPage" aria-label="Personal workspace" hidden></section>
 <section id="peopleWorkspace" class="people-finder people-workspace" aria-labelledby="peopleWorkspaceTitle" hidden>
  <div id="peopleWorkspaceResize" role="separator" aria-orientation="vertical" aria-label="Resize search results" aria-controls="peopleWorkspace" tabindex="0"></div>
  <div class="people-workspace-header">
@@ -1968,6 +1963,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
    <h2 id="peopleWorkspaceTitle" tabindex="-1">Search results</h2>
   </div>
   <div class="people-workspace-actions">
+   <button type="button" id="resultOutreachSettings" class="people-panel-icon" aria-label="Outreach settings" title="Outreach settings" hidden><img src="source-icons/settings.svg" alt=""></button>
    <button class="people-panel-icon" id="expandPeopleWorkspace" type="button" aria-label="Widen search results" title="Widen search results" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6H5v4m10 8h4v-4M5 6l5 5m9 7-5-5"/></svg></button>
    <button class="people-panel-icon" id="closePeopleWorkspace" type="button" aria-label="Close search results" title="Collapse search results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M13.5 5v14m3-10 2 3-2 3"/></svg></button>
   </div>
@@ -1978,29 +1974,48 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
  <div id="peopleCollectionWorkspaceContent" hidden></div>
 </section>
 </main>
+<section id="twinAppsPopover" class="twin-apps" popover aria-label="Apps">
+ <div class="twin-apps-search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+  <input type="search" aria-label="Search apps" placeholder="Search apps" autocomplete="off">
+ </div>
+ <div class="twin-apps-scroll"></div>
+</section>
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
-<script src="people-outreach.js"></script>
-<script src="people-criteria.js"></script>
-<script src="people-plan.js"></script>
-<script src="people-finder.js"></script>
-<script src="people-collections-data.js"></script>
-<script src="investor-contacts.js"></script>
-<script src="people-collections.js"></script>
-<script src="contact-directory.js"></script>
-<script src="contact-progress.js"></script>
-<script src="people-workbench.js"></script>
+<script src="people-outreach.js?v=outreach-reply"></script>
+<script src="people-criteria.js?v=team-scope"></script>
+<script src="people-search-judgment.js?v=training-answers"></script>
+<script src="people-finder.js?v=click-result"></script>
+<script src="people-collections-data.js?v=category-research"></script>
+<script src="investor-contacts.js?v=verified-portraits"></script>
+<script src="people-collections.js?v=icon-add"></script>
+<script src="contact-directory.js?v=english-unread"></script>
+<script src="people-workbench.js?v=contact-conversation"></script>
+<script src="twin-outreach-policy.js?v=sample-auto-search"></script>
+<script src="gmail-outreach.js?v=outreach-20261210"></script>
+<script src="twin-outreach-queue.js?v=auto-email-receipt"></script>
+<script src="social-connections.js?v=network-1"></script>
 <script src="cashflow-catalog.js"></script>
 <script src="cashflow-matching.js"></script>
-<script src="cashflow-panel.js"></script>
+<script src="cashflow-panel.js?v=clean-listing"></script>
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
+<script src="twin-workspace-example.js?v=recommendations"></script>
+<script src="twin-apps.js?v=quiet-home"></script>
 <script>
 const $=id=>document.getElementById(id);
-const twinInterfaceEndpoint=document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
+const exampleParams=new URLSearchParams(location.search);
+const exampleWorkspace=exampleParams.get("demo")==="workspace";
+const exampleSocialProfiles=new Set();
+
+const exampleSearch="Find someone with experience in volunteer scheduling.";
+const twinInterfaceEndpoint=exampleWorkspace?null:document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
 const state={step:0,name:"",email:"",number:"",memory:[],messages:[],pending:false,pendingThread:"visitor", correction:null,view:"owner",shared:false,teaching:false,profile:{},voiceEdits:{},profileIndex:0,profileEditing:false,profileDone:false};
 let composerTask=null;
-let activePeopleStarter="";
+let activePeopleStarter="",activeTwinApp,selectedContactConfirmation;
+let exchangeConversation=false,exchangeCategory=0;
+const currentPeopleSearch=()=>state.messages.find(message=>!message.deleted&&message.peopleSearch&&Boolean(message.exchangeConversation)===exchangeConversation);
 const setup=$("setup"), work=$("workspace");
 function form(body,fn){setup.innerHTML=body;const f=setup.querySelector("form");if(f)f.onsubmit=e=>{e.preventDefault();fn(new FormData(f))};}
 function enterSignIn(){
@@ -2047,7 +2062,7 @@ const authorizationGroups=[
   ["feishu","Feishu","Read selected documents and conversations."]
  ]]
 ];
-const driveConfig=JSON.parse($("drive-connection-config").textContent);
+const driveConfig=exampleWorkspace?{}:JSON.parse($("drive-connection-config").textContent);
 const driveConfigured=Boolean(driveConfig.clientId&&driveConfig.apiKey&&driveConfig.appId)&&/^https?:$/.test(location.protocol)&&window.isSecureContext;
 const driveDocumentTypes=["application/vnd.google-apps.document","text/plain","text/markdown"];
 let driveLibraries,connectionView=0;
@@ -2057,9 +2072,152 @@ function loadGoogleScript(url){
   script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
 }
+let googleIdentity;
+function loadGoogleIdentity(){
+ if(window.google?.accounts?.oauth2)return Promise.resolve(window.google.accounts.oauth2);
+ googleIdentity??=loadGoogleScript("https://accounts.google.com/gsi/client")
+  .then(()=>window.google.accounts.oauth2)
+  .catch(error=>{googleIdentity=null;throw error;});
+ return googleIdentity;
+}
+const gmailOutreach=window.TwinGmailOutreach.create({
+ clientId:exampleWorkspace?"":document.querySelector('meta[name="twin-gmail-client-id"]')?.content||driveConfig.outreachClientId,
+ loadIdentity:loadGoogleIdentity
+});
+const socialOutreach=window.TwinSocialConnections.create(exampleWorkspace?undefined:document.querySelector('meta[name="twin-social-api"]')?.content);
+const xSender=()=>{
+ const x=socialOutreach.account("x");
+ return x.messaging&&x.profile?.handle?"@"+x.profile.handle.replace(/^@/,""):"";
+};
+let checkingXReplies=false;
+async function syncXOutreach(){
+ const bench=state.peopleWorkbench,from=xSender();
+ if(!bench||!from||checkingXReplies||document.hidden)return;
+ checkingXReplies=true;
+ try{
+  const tracked=new Set();
+  for(const contact of bench.list()){
+   if(contact.sample||contact.archived)continue;
+   for(const sent of contact.records.slice()){
+    if(sent.provider!=="x"||sent.direction!=="sent"||sent.from.toLowerCase()!==from.toLowerCase()||
+     !sent.providerThreadId||tracked.has(sent.providerThreadId))continue;
+    tracked.add(sent.providerThreadId);
+    let replies;
+    try{replies=await socialOutreach.xReplies(sent.providerThreadId);}
+    catch(error){
+     if(error.code==="not_connected")await refreshSocialAccounts();
+     if(["not_connected","rate_limited"].includes(error.code))return;
+     continue;
+    }
+    if(xSender()!==from)return;
+    if(!Array.isArray(replies))continue;
+    const incoming=replies.filter(reply=>reply.from.toLowerCase()===sent.destination.toLowerCase()&&reply.at>=sent.at-120000)
+     .sort((a,b)=>a.at-b.at);
+    for(const reply of incoming){
+     const id="x:"+from.toLowerCase()+":"+reply.id;
+     if(contact.records.some(record=>record.id===id))continue;
+     bench.log(contact,{id,provider:"x",providerThreadId:sent.providerThreadId,direction:"received",channel:"X",
+      from:reply.from,at:reply.at,text:reply.text});
+    }
+    const latest=incoming.at(-1);
+    const meetingAt=latest&&window.peopleOutreach.assessReply(latest.text).kind==="meeting"?confirmedMeetingTime(latest.text):0;
+    if(meetingAt&&contact.meeting?.at!==meetingAt)bench.schedule(contact,meetingAt);
+   }
+  }
+ }finally{checkingXReplies=false;}
+}
+setInterval(syncXOutreach,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncXOutreach();});
+let checkingOutreachReplies=false;
+function latestGmailText(raw){
+ const lines=[];
+ for(const line of raw.split(/\r?\n/)){
+  if(/^\s*(?:On .{1,300}wrote:|在.{1,300}写道[：:]|[- ]*Original Message[- ]*|[- ]*Forwarded message[- ]*|From:\s+.*<[^>]+>)\s*$/i.test(line))break;
+  if(!/^\s*>/.test(line))lines.push(line);
+ }
+ return lines.join("\n").trim();
+}
+function oneExplicitTime(text){
+ const matches=[...text.matchAll(/\b(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?:\s*)(Z|UTC|GMT|[+-]\d{2}:\d{2})(?!\w)/gi)];
+ if(matches.length!==1)return 0;
+ const [,day,time,zone]=matches[0];
+ const at=Date.parse(day+"T"+time+(/^(?:UTC|GMT)$/i.test(zone)?"Z":zone));
+ return Number.isFinite(at)&&at>Date.now()?at:0;
+}
+function confirmedMeetingTime(text){
+ if(/\b(?:if|tentative|not|haven[’']t|can[’']t|cannot|unable|reschedul\w*|cancel\w*)\b|取消|暂定|改期|不确认/i.test(text))return 0;
+ const at=oneExplicitTime(text);
+ if(!at)return 0;
+ const clauses=text.split(/[.!?。！？\n]/).map(clause=>clause.trim()).filter(Boolean);
+ const asserted=clauses.findIndex(clause=>
+  /\b(?:confirm(?:ed|ing) (?:the |our )?(?:call|meeting)|see you (?:on|at))\b|(?:确认|就定在).{0,10}(?:会议|见面)/i.test(clause));
+ if(asserted<0)return 0;
+ const next=clauses[asserted+1]||"";
+ const timeOnly=/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}\s*(?:Z|UTC|GMT|[+-]\d{2}:\d{2})$/i;
+ return oneExplicitTime(clauses[asserted])||(timeOnly.test(next)?at:0);
+}
+async function syncGmailOutreach(){
+ const bench=state.peopleWorkbench;
+ const from=gmailOutreach.account();
+ if(!bench||!from||!gmailOutreach.canSync?.()||checkingOutreachReplies||document.hidden)return;
+ checkingOutreachReplies=true;
+ try{
+  const conversations=new Map();
+  for(const thread of bench.list()){
+   if(thread.archived||thread.sample)continue;
+   for(const record of thread.records){
+    if(record.provider!=="gmail"||record.direction!=="sent"||record.from!==from||!record.providerThreadId)continue;
+    if(!conversations.has(record.providerThreadId))conversations.set(record.providerThreadId,{thread,first:record});
+   }
+  }
+  for(const [id,{thread,first}] of conversations){
+   let replies;
+   try{replies=await gmailOutreach.readThread(id);}
+   catch(error){if(["not_connected","sync_not_connected","rate_limited"].includes(error.code))break;continue;}
+   if(gmailOutreach.account()!==from||!gmailOutreach.canSync())break;
+   const matches=replies.filter(reply=>reply.from===first.destination.toLowerCase()&&reply.at>=first.at-120000)
+    .sort((a,b)=>a.at-b.at);
+   let newest=null;
+   for(const reply of matches){
+    const recordId="gmail:"+from+":"+reply.id;
+    newest=null;
+    if(thread.records.some(record=>record.id===recordId))continue;
+    const latestText=latestGmailText(reply.text);
+    if(!latestText)continue;
+    const assessment=window.peopleOutreach.assessReply(latestText);
+    bench.log(thread,{id:recordId,provider:"gmail",providerThreadId:id,internetId:reply.internetId,
+     references:reply.references,direction:"received",channel:"Email",from:reply.from,at:reply.at,
+     text:latestText,subject:reply.subject,kind:assessment.kind});
+    newest={reply,recordId,assessment,latestText};
+   }
+   if(!newest)continue;
+   const {reply,recordId,assessment,latestText}=newest;
+   const meetingAt=assessment.kind==="meeting"?confirmedMeetingTime(latestText):0;
+   if(meetingAt&&thread.meeting?.at!==meetingAt)bench.schedule(thread,meetingAt);
+   if(assessment.kind!=="referral"||/\b(?:if|unless|not|maybe|might|consider)\b|暂不|如果|可能/i.test(latestText)
+      ||!reply.internetId||!canAutomateIntroduction(thread.key))continue;
+   if(window.peopleWorkbench.hasConflictingOutreach(bench,thread.key,reply.from))continue;
+   if(thread.records.some(record=>record.direction==="sent"&&record.automaticReferral))continue;
+   const draft=bench.reviewReply(thread,thread.records.find(record=>record.id===recordId));
+   if(!draft?.automatic||draft.userEdited||draft.providerUncertain)continue;
+   const context={key:thread.key,replyToId:recordId,delivery:"email",destination:reply.from,to:thread.name,
+    text:"Thank you for offering to introduce us. I appreciate it.",automaticReferral:true};
+   try{
+    const receipt=await gmailOutreach.send({to:reply.from,from,subject:reply.subject,text:context.text,
+     threadId:id,inReplyTo:reply.internetId,references:reply.references});
+    window.peopleWorkbench.recordGmailOutreach(bench,context,reply.subject,receipt);
+    if(currentPage==="contacts"&&!state.peoplePageContact)renderIdentityPage();
+   }catch(error){
+    if(error.code==="delivery_uncertain")window.peopleWorkbench.markOutreachUncertain(bench,context);
+   }
+  }
+ }finally{checkingOutreachReplies=false;}
+}
+setInterval(syncGmailOutreach,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncGmailOutreach();});
 function prepareDrivePicker(){
  if(!driveLibraries)driveLibraries=Promise.all([
-  window.google?.accounts?.oauth2||loadGoogleScript("https://accounts.google.com/gsi/client"),
+  loadGoogleIdentity(),
   window.gapi||loadGoogleScript("https://apis.google.com/js/api.js")
  ]).then(()=>new Promise((resolve,reject)=>gapi.load("picker",{callback:resolve,onerror:reject,timeout:8000,ontimeout:reject})))
  .catch(error=>{driveLibraries=null;throw error;});
@@ -2106,6 +2264,12 @@ function openDrivePicker(source,previous,dialog,status){
 }
 function renderAuthorizationSources(groups,task=null){
  groups.replaceChildren();
+ if(exampleWorkspace){
+  groups.append(node("h3","Example sources"),
+   node("p","This workspace uses sample project notes. View the excerpts Twin can refer to.","muted"),
+   button("Open example Memory",()=>openSpaceView("memory")));
+  return;
+ }
  const approved=authorizedFolders.reduce((total,folder)=>total+folder.notes.length,0);
  const unread=authorizedFolders.reduce((total,folder)=>total+folder.notes.filter(note=>!folder.readNames.has(note.id||note.name)).length,0);
  if(!task){
@@ -2169,6 +2333,12 @@ function renderAuthorizationSources(groups,task=null){
    sources.filter(source=>source[3]==="local"||source[3]==="drive").forEach(source=>addConnection(primary,source));
   }
   groups.append(more);
+  const outreach=node("details","","task-more-sources");
+  outreach.open=Boolean(task.outreachAccountsOpen);
+  outreach.ontoggle=()=>{if(outreach.isConnected)task.outreachAccountsOpen=outreach.open;};
+  outreach.append(node("summary","Accounts for outreach"));
+  renderSendingAccounts(outreach,render);
+  groups.append(outreach);
  }else for(const [heading,sources] of authorizationGroups){
   const grid=sectionGrid(heading);
   sources.forEach(source=>addConnection(grid,source));
@@ -2687,12 +2857,101 @@ function appendSourceTask(){
  return message;
 }
 function peopleFinderMessage(){
- let message=state.messages.find(item=>item.peopleSearch);
+ let message=currentPeopleSearch();
  if(!message){
-  message={who:"Twin",thread:"owner",peopleSearch:window.peopleFinder.create((state.email||"").toLowerCase()+"|"+state.name)};
+  message={who:"Twin",thread:"owner",exchangeConversation,peopleSearch:window.peopleFinder.create(state.peopleSearchOwner)};
   state.messages.push(message);
  }
  return message;
+}
+function peopleSearchStorageKey(){
+ return "loka-people-search-history:"+encodeURIComponent(state.peopleSearchOwner);
+}
+function loadPeopleSearchHistory(){
+ try{
+  const entries=JSON.parse(sessionStorage.getItem(peopleSearchStorageKey()));
+  return Array.isArray(entries)?entries:[];
+ }catch{return [];}
+}
+function storePeopleSearchHistory(entries){
+ state.peopleSearchHistory=entries;
+ try{sessionStorage.setItem(peopleSearchStorageKey(),JSON.stringify(entries));}catch{}
+}
+function searchHistorySnapshot(flow){
+ const {purpose,criteria,targetType,customTarget,demoSource,mode,priority}=flow;
+ return structuredClone({purpose,criteria,targetType,customTarget,demoSource,mode,priority,search:flow.outreach.search});
+}
+function recordPeopleSearch(message,{resultCount,matches=[]}){
+ const flow=message.peopleSearch;
+ const id=message.searchHistoryId??crypto.randomUUID();
+ message.searchHistoryId=id;
+ const entry={id,request:flow.purpose,resultCount,updatedAt:Date.now(),snapshot:searchHistorySnapshot(flow)};
+ storePeopleSearchHistory([entry,...state.peopleSearchHistory.filter(item=>item.id!==id)].slice(0,12));
+ if(exampleWorkspace&&message.autoDemoOutreach&&matches.length){
+  message.autoDemoOutreach=false;
+  queueMicrotask(()=>sendMatchedSampleEmails(message,id,matches));
+ }
+}
+function sendMatchedSampleEmails(search,id,people){
+ if(!exampleWorkspace||state.view!=="owner"||search.searchHistoryId!==id)return;
+ const bench=state.peopleWorkbench;
+ const service=window.peopleWorkbench;
+ let updated=false;
+ for(const person of people){
+  const rules=state.outreachPolicy.get(person.key);
+  if(rules.authority!=="auto")continue;
+  const existing=bench.get(person.key);
+  if(existing?.archived||existing?.ownerTakeover||existing?.records.length||existing?.draft)continue;
+  const contact=bench.ensure({...person,sample:true});
+  const draft=service.prepareDraft(bench,contact.key,null);
+  if(!draft||draft.to!==person.name)continue;
+  draft.channel="Email";
+  bench.view.editor=false;
+  bench.view.focusComposer=null;
+  if(!service.recordOutreachSend(bench,contact.key,draft.replyToId))continue;
+  state.messages.push({who:"Twin",thread:"owner",contactReceipt:contact.key,sentReceipt:true,exchangeConversation:search.exchangeConversation,
+   text:"Sent a sample email to "+contact.name+"."});
+  updated=true;
+ }
+ if(!updated)return;
+ (search.deferredContactSearches??=new Set()).add(id);
+ render();
+ requestAnimationFrame(()=>{$("chat-message-"+state.messages.indexOf(search))?.scrollIntoView({block:"nearest"});});
+}
+function rememberOpenPeopleSearch(){
+ const message=currentPeopleSearch();
+ if(message?.peopleSearch.step!==4||!message.searchHistoryId)return;
+ const entries=state.peopleSearchHistory;
+ const entry=entries.find(item=>item.id===message.searchHistoryId);
+ if(entry){
+  entry.snapshot=searchHistorySnapshot(message.peopleSearch);
+  storePeopleSearchHistory(entries);
+ }
+}
+function resetPeopleSearchEdits(message){
+ message.peopleInterpretation?.abort();
+ delete message.peopleInterpretation;
+ if(composerTask?.turn===message)finishComposerTask(false);
+ message.composerDrafts?.clear();
+ delete message.selectedContactKey;
+}
+function resumePeopleSearch(id){
+ const entry=state.peopleSearchHistory.find(item=>item.id===id);
+ if(!entry)return;
+ rememberOpenPeopleSearch();
+ const message=peopleFinderMessage();
+ resetPeopleSearchEdits(message);
+ const {search,...snapshot}=structuredClone(entry.snapshot);
+ Object.assign(message.peopleSearch,snapshot,{step:4,detailsOpen:true,clarification:null});
+ message.peopleSearch.outreach.search=search;
+ window.peopleOutreach.remember(message.peopleSearch.outreach);
+ message.searchHistoryId=id;
+ // Focus the restored result without adding another user message to the conversation.
+ state.messages.splice(state.messages.indexOf(message),1);
+ state.messages.push(message);
+ render();
+ openChatMessage(message);
+ $("peopleWorkspaceContent").scrollTop=0;
 }
 function canShowPeopleWorkspace(){
  return state.view==="owner"&&currentPage==="chat"
@@ -2702,17 +2961,125 @@ let activePeopleCollection=null;
 let activePeopleCollectionView=null;
 function openPeopleCollections(){
  if(state.view!=="owner")return;
- setPage("find-people");
+ setPage("people-lists");
  if(activePeopleCollectionView?.refresh({restoreFocus:true}))return;
  if(work.classList.contains("collection-pane-open"))$("peopleWorkspaceTitle").focus({preventScroll:true});
  else $("productPage").querySelector("h1")?.focus({preventScroll:true});
 }
+function startSearchFromResults(){
+ if(activePeopleCollection)closePeopleCollection(false);
+ openDirectorySearch(undefined,{prompt:true});
+}
+async function peopleScheduleRequest(data){
+ const response=await fetch("/api/twin/people-schedules",data?{
+  method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
+ }:{cache:"no-store"});
+ if(!response.ok)throw new Error("Scheduled search is temporarily unavailable.");
+ return response.json();
+}
+function scheduledPeopleControl(collection){
+ const open=button("+ Schedule a search",()=>openPeopleSchedules(collection));
+ open.className="collection-schedule-action";
+ return open;
+}
+function openPeopleSchedules(collection){
+ const dialog=node("dialog","","contact-outreach contact-preferences-dialog");
+ const title=node("h2","Scheduled people searches");
+ title.id="scheduledPeopleTitle";
+ dialog.setAttribute("aria-labelledby",title.id);
+ const summary=node("div","","collection-task-list");
+ const form=node("form","","collection-task-form");
+ const request=node("textarea");
+ request.required=true;request.maxLength=800;request.rows=3;
+ request.setAttribute("aria-label","Search request");
+ request.placeholder="For example, find seed investors who back AI subscription apps";
+ const when=node("input");when.type="datetime-local";when.required=true;
+ when.setAttribute("aria-label","First search time");
+ const repeat=node("select");
+ repeat.setAttribute("aria-label","Repeat");
+ repeat.add(new Option("Once","once"));repeat.add(new Option("Daily","daily"));
+ const note=node("p","Searches run in the background. Results appear in Twin when you return.","muted");
+ const status=node("p");status.setAttribute("role","status");
+ const actions=node("div","","contact-outreach-footer");
+ const close=button("Close",()=>dialog.hidePopover());
+ const save=node("button","Create schedule","contact-outreach-primary");save.type="submit";
+ actions.append(close,save);form.append(request,when,repeat,note,status,actions);
+ async function draw(){
+  const {jobs}=await peopleScheduleRequest();
+  if(!dialog.open)return;
+  summary.replaceChildren();
+  for(const job of jobs.filter(row=>row.collection===collection.id)){
+   const row=node("div","","collection-task-row");
+   const date=new Date(job.next);
+   const copy=node("div");
+   copy.append(node("strong",job.request),node("p",date.toLocaleString("en-US")+(job.repeat==="daily"?" · Daily":""),"muted"));
+   const remove=button("Delete",async()=>{
+    remove.disabled=true;
+    try{await peopleScheduleRequest({action:"delete",id:job.id});await draw();}
+    catch(error){status.textContent=error.message;remove.disabled=false;}
+   });
+   row.append(copy,remove);summary.append(row);
+  }
+ }
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const next=new Date(when.value).getTime(),goal=request.value.trim();
+  if(!goal||!Number.isFinite(next)||next<=Date.now()){status.textContent="Enter a search request and a future time.";return;}
+  save.disabled=true;
+  try{
+   await peopleScheduleRequest({action:"create",collection:collection.id,request:goal,next,repeat:repeat.value,
+    zone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+   form.reset();status.textContent="Search scheduled.";await draw();
+  }catch(error){status.textContent=error.message;}
+  finally{save.disabled=false;}
+ };
+ dialog.append(title,summary,form);
+ document.body.append(dialog);
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ dialog.showModal();
+ draw().catch(error=>{status.textContent=error.message;});
+}
+let scheduleSyncPending=false;
+async function syncScheduledPeople(){
+ if(scheduleSyncPending||state.step!==3||state.view!=="owner")return;
+ scheduleSyncPending=true;
+ const owner=state.peopleSearchOwner;
+ try{
+  const {runs}=await peopleScheduleRequest();
+  if(state.view!=="owner"||owner!==state.peopleSearchOwner)return;
+  const displayed=new Set(state.messages.map(message=>message.scheduledRunId));
+  for(const run of runs){
+   if(displayed.has(run.id))continue;
+   const names=run.result?.people.map(person=>person.name).join(", ");
+   state.messages.push({who:"Twin",thread:"owner",scheduledRunId:run.id,scheduledPeopleRequest:run.request,
+    scheduledResult:run.result,text:run.error||"Scheduled search complete. "+(names?"Found: "+names:"No verified matches found.")});
+  }
+  if(runs.some(run=>!displayed.has(run.id)))render();
+ }catch{}finally{scheduleSyncPending=false;}
+}
+setInterval(syncScheduledPeople,10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncScheduledPeople();});
 function openPeopleCollection(collection){
  activePeopleCollection=collection;
  state.peoplePanelMode="collection";
  activePeopleCollectionView=window.TwinPeopleListView.mountList($("peopleCollectionWorkspaceContent"),collection,{
   startOutreach:startInvestorOutreach,
-  isSaved:(entry,research,target)=>Boolean(savedInvestorContact(entry,research,target)),
+  schedule:scheduledPeopleControl,
+  catalogContact:entry=>{
+   const person=window.peopleOutreach.allCandidates({search:{ids:[entry.contactId]}})
+    .find(candidate=>candidate.id===entry.contactId&&candidate.name===entry.name);
+   if(person)return window.peopleOutreach.conversationPerson(person,"Find someone who can fund customer acquisition for an AI subscription app");
+   if(!entry.avatarSource||!entry.detail?.includes(" · "))return null;
+   const [organization,role]=entry.detail.split(" · ");
+   return {key:"curated-founder:"+entry.avatarSource,name:entry.name,organization,role,
+    platform:"Message",goal:"Discuss "+organization+"’s work in voice AI",
+    avatarUrl:entry.avatar,evidence:entry.detail,source:entry.avatarSource,
+    links:[["Founder profile",entry.avatarSource],["Company profile",entry.url]],
+    draftSeed:`Hi ${entry.name.split(" ")[0]}, I came across ${organization}’s work in voice AI and would like to learn more about your approach. Would you be open to a brief conversation?`};
+  },
+  startCatalogOutreach:openCuratedOutreach,
+  isSaved:(entry,research,target)=>curatedContactAdded(savedInvestorContact(entry,research,target)),
+  wasCatalogContacted:person=>curatedContactAdded(state.peopleWorkbench.get(person.key)),
   detailChanged:syncPeopleWorkspace
  });
  syncPeopleWorkspace();
@@ -2723,76 +3090,66 @@ function closePeopleCollection(restoreFocus=true){
  activePeopleCollection=null;
  activePeopleCollectionView=null;
  syncPeopleWorkspace();
- if(restoreFocus)(card||$("productPage").querySelector("h1"))?.focus({preventScroll:true});
-}
-const peoplePages={
- progress:{label:"Progress",channel:"progress"},
- contacts:{label:"Contacts",channel:"all"},
- twins:{label:"Twins",channel:"twins"}
-};
-function isPeoplePage(page){return Object.hasOwn(peoplePages,page);}
-const publicTwinProfiles=[
- {
-  key:"public:dara-ladjevardian",
-  name:"Dara Ladjevardian",
-  role:"Founder & CEO",
-  organization:"Delphi",
-  platform:"Delphi",
-  twinUrl:"https://www.delphi.co/dara",
-  sourceUrl:"https://www.delphi.co/about",
-  sourceLabel:"Delphi's official profile"
- },
- {
-  key:"public:jason-lemkin",
-  name:"Jason M. Lemkin",
-  role:"Founder & CEO",
-  organization:"SaaStr",
-  platform:"Delphi",
-  twinUrl:"https://www.delphi.co/saastr",
-  sourceUrl:"https://www.saastr.com/digital-jason-has-answered-questions-and-its-free-try-it/",
-  sourceLabel:"Jason's announcement"
+ if(restoreFocus){
+  const target=card||$("productPage").querySelector("h1");
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:"nearest"});
  }
-];
+}
+const peoplePages={contacts:{label:"Contacts",channel:"all"}};
+function isPeoplePage(page){return Object.hasOwn(peoplePages,page);}
 function syncTwinWorkspaceNav(){
  const nav=$("twinChatRail");
  const enabled=Boolean(state.peopleWorkbench&&state.view==="owner");
  nav.hidden=!enabled;
- const findingPeople=currentPage==="find-people";
- const insideTwin=findingPeople||isPeoplePage(currentPage)||(currentPage==="chat"&&!work.classList.contains("memory-open"));
+ const onPeopleLists=currentPage==="people-lists";
+ const insideTwin=onPeopleLists||isPeoplePage(currentPage)||(currentPage==="chat"&&!work.classList.contains("memory-open"));
  work.classList.toggle("twin-area",enabled&&insideTwin);
- if(findingPeople)$("peopleNav").setAttribute("aria-current","page");
- else $("peopleNav").removeAttribute("aria-current");
  for(const link of nav.querySelectorAll("[data-twin-section]")){
-  if(link.dataset.twinSection===currentPage)link.setAttribute("aria-current","page");
+  if(link.dataset.twinSection===currentPage||onPeopleLists&&link.dataset.twinSection==="contacts")link.setAttribute("aria-current","page");
   else link.removeAttribute("aria-current");
  }
  if(enabled){
   const count=window.peopleWorkbench.contactChannelCounts(state.peopleWorkbench).all||0;
-  $("railContactCount").textContent=count;
-  $("railContactCount").hidden=!count;
+  const unread=state.peopleWorkbench.unread();
+  const badge=$("railContactCount"),contactLink=$("contactsNav");
+  badge.textContent=unread||count;
+  badge.hidden=!(unread||count);
+  badge.toggleAttribute("data-unread",Boolean(unread));
+  if(unread)contactLink.setAttribute("aria-label","Contacts, "+unread+" unread updates");
+  else contactLink.removeAttribute("aria-label");
  }
 }
 function openPeopleDirectory(page){
  if(!state.peopleWorkbench||!isPeoplePage(page))return;
  const view=state.peopleWorkbench.view;
- Object.assign(view,{editor:false,fromResults:null});
+ Object.assign(view,{editor:false,fromResults:null,fromCollection:null});
  state.peoplePageContact=null;
- if(page==="progress")$("outreachNotice").hidden=true;
+ $("outreachNotice").hidden=true;
  setPage(page);
  $("peoplePageHeading")?.focus({preventScroll:true});
 }
-function openDirectorySearch(edit=false){
+function openDirectorySearch(preset,{prompt=false}={}){
  const message=peopleFinderMessage();
- if(edit){
-  const goal=state.peopleWorkbench.searchGoal();
-  if(!goal){openDirectorySearch();return;}
-  window.peopleFinder.editCriteria(message.peopleSearch,goal);
-  const criteria=state.peopleWorkbench.searchCriteria();
-  if(criteria.length)message.peopleSearch.criteria=criteria;
- }else window.peopleFinder.beginRequest(message.peopleSearch,"");
+ rememberOpenPeopleSearch();
+ resetPeopleSearchEdits(message);
+ delete message.searchHistoryId;
+ window.peopleFinder.beginRequest(message.peopleSearch,"");
+ if(prompt)state.messages.splice(state.messages.indexOf(message),0,{who:"Twin",thread:"owner",text:"Who would you like to find this time?"});
  render();
  openChatMessage(message);
- if(!edit)openFinderDraft(message);
+ openFinderDraft(message,preset);
+}
+function openPeopleSearchComposer(){
+ if(composerTask?.kind==="people"){
+  openChatMessage(composerTask.turn);
+  $("message").focus({preventScroll:true});
+  return;
+ }
+ const saved=state.messages.find(item=>item.peopleSearch&&Boolean(item.exchangeConversation)===exchangeConversation&&item.composerDrafts?.get("people")?.trim());
+ if(!saved){openDirectorySearch();return;}
+ openChatMessage(saved);
+ openFinderDraft(saved);
 }
 function workspaceLabel(){
  if(state.peoplePanelMode==="collection")return activePeopleCollectionView?.showingDetail()?"Investor contact":"Curated list";
@@ -2801,14 +3158,16 @@ function workspaceLabel(){
  return "Search results";
 }
 function syncPeopleWorkspace(){
- const details=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
+ const details=currentPeopleSearch()?.peopleSearch;
  const mode=state.peoplePanelMode||"search";
  const cashflow=mode==="cashflow";
  const contact=mode==="contact";
  const collection=mode==="collection";
  const active=cashflow?state.cashflow?.open:contact?state.peopleContactOpen:details?.detailsOpen;
- const showingCollection=collection&&currentPage==="find-people"&&state.view==="owner"&&Boolean(activePeopleCollection);
- const shown=collection?showingCollection:canShowPeopleWorkspace()&&Boolean(active);
+ const showingCollection=collection&&currentPage==="people-lists"&&state.view==="owner"&&Boolean(activePeopleCollection);
+ const mobileBrief=exampleWorkspace&&mode==="search"&&details?.step==="clarify"&&matchMedia("(max-width: 959px)").matches;
+ const shown=collection?showingCollection:canShowPeopleWorkspace()&&Boolean(active)&&!mobileBrief;
+ $("resultOutreachSettings").hidden=!(shown&&mode==="search");
  $("peopleWorkspace").hidden=!shown;
  $("peopleWorkspaceContent").hidden=mode!=="search";
  $("backPeopleWorkspace").hidden=!contact&&!showingCollection;
@@ -2824,11 +3183,6 @@ function syncPeopleWorkspace(){
   card.setAttribute("aria-expanded",String(showingCollection&&card.dataset.collection===activePeopleCollection?.id));
  }
  syncTwinWorkspaceNav();
- const unread=state.peopleWorkbench?.unread()||0;
- $("outreachBadge").textContent=unread;
- $("outreachBadge").hidden=!unread;
- if(unread)$("outreachNav").setAttribute("aria-label","Progress, "+unread+" unread updates");
- else $("outreachNav").removeAttribute("aria-label");
  $("peopleStarters").hidden=!canUseSearchComposer()||!work.classList.contains("chat-start")||Boolean(details);
  refreshSearchComposer();
  const toggle=$("togglePeopleWorkspace");
@@ -2865,33 +3219,77 @@ function activatePeopleWorkspace(){
  if(work.classList.contains("memory-open"))showDesktopMemory(false);
  setPage("chat");
 }
-function openPeopleFinder(request=""){
+async function finishPeopleInterpretation(message,goal,controller,allowClarification,useModel){
+ let judgment;
+ const active=()=>message.peopleInterpretation===controller&&state.messages.includes(message)&&!controller.signal.aborted;
+ try{
+  if(useModel){
+   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(17000)]);
+   judgment=await requestTwinInterface({intent:"people",message:goal},signal);
+  }
+ }catch{}
+ if(!active())return;
+ const flow=message.peopleSearch;
+ window.peopleFinder.beginRequest(flow,goal,{judgment,allowClarification,deferSearch:true});
+ if(flow.step==="checking"){
+  render();
+  $("chat-message-"+state.messages.indexOf(message))?.scrollIntoView({block:"nearest"});
+  // Give the criteria a chance to paint before scanning the local catalog.
+  await new Promise(resolve=>setTimeout(resolve,650));
+  if(!active())return;
+  window.peopleFinder.finishSearch(flow);
+  flow.detailsOpen=false;
+ }
+ delete message.peopleInterpretation;
+ render();
+ if(currentPage==="chat"&&state.view==="owner"&&state.messages.at(-1)===message&&!composerTask){
+  openChatMessage(message);
+ }
+}
+function openPeopleFinder(request="",{shownRequest=request,allowClarification=true,snapshot=null}={}){
+ selectedContactConfirmation=null;
  const message=peopleFinderMessage();
+ const flow=message.peopleSearch;
  if(request){
-  window.peopleFinder.beginRequest(message.peopleSearch,request.slice(0,360));
-  state.messages.push({who:"You",text:request,thread:"owner"});
+  rememberOpenPeopleSearch();
+  resetPeopleSearchEdits(message);
+  delete message.searchHistoryId;
+  message.autoDemoOutreach=!snapshot;
+  const goal=request.trim();
+  flow.rankingPreference=window.TwinSearchJudgment.preferenceFromMemory(state.memory);
+  if(!snapshot){
+   const controller=new AbortController();
+   message.peopleInterpretation=controller;
+   Object.assign(flow,{step:"interpreting",purpose:goal,detailsOpen:false,reportResults:false});
+   void finishPeopleInterpretation(message,goal,controller,allowClarification,Boolean(twinInterfaceEndpoint&&allowClarification&&goal.length<=800));
+  }else window.peopleFinder.beginRequest(flow,goal,{allowClarification});
+  if(snapshot&&flow.outreach.search){
+   flow.criteria=snapshot.criteria;
+   flow.outreach.search.ids=snapshot.ids;
+   flow.outreach.search.criteria=snapshot.criteria;
+  }
+  if(shownRequest)state.messages.push({who:"You",text:shownRequest,thread:"owner",exchangeConversation,activityAt:Date.now()});
   state.messages.splice(state.messages.indexOf(message),1);
   state.messages.push(message);
- }else if(message.peopleSearch.step===4)message.peopleSearch.detailsOpen=true;
+ }else if(flow.step===4)flow.detailsOpen=true;
  render();
  openChatMessage(message);
- if(!request&&message.peopleSearch.step===0)openFinderDraft(message);
+ if(!request&&flow.step===0)openFinderDraft(message);
 }
 function openFinderDraft(message,preset){
  if(preset===null){
   if(composerTask?.kind==="people"&&composerTask.turn===message)finishComposerTask(false);
   return;
  }
- startComposerTask("people",message);
+ const organization=message.peopleSearch.clarification?.organization;
+ startComposerTask("people",message,{context:organization?"Team at "+organization:""});
+ if(organization)$("message").placeholder="A team or what you’d like to discuss…";
  if(typeof preset==="string"){
   const input=$("message");
   input.value=preset;
   input.setSelectionRange(preset.length,preset.length);
   refreshSearchComposer();
  }
-}
-function editSearchCriterion(message,entry,index){
- startComposerTask("criterion",message,{key:entry.id,value:entry.text,context:"Edit criterion "+(index+1)});
 }
 function cashflowProfile(brief){
  const notes=[];
@@ -2933,28 +3331,15 @@ function showCashflowWorkspace(){
  mountCashflow();
  $("peopleWorkspaceTitle").focus({preventScroll:true});
 }
-function openCompanySearchPlan(request){
+function openCompanySearch(request){
  $("chatNav").click();
- const message={who:"Twin",thread:"owner",companySearchPlan:{request,criteria:window.TwinPeopleCriteria.create(request,{entity:"company"})}};
- state.messages.push({who:"You",thread:"owner",text:request,cashflowQuery:true},message);
- render();
- focusCompanySearchPlan(message);
-}
-function focusCompanySearchPlan(message){
- const index=state.messages.indexOf(message);
- const plan=$("chat-message-"+index)?.querySelector(".people-plan-card");
- const editor=plan?.querySelector("button");
- editor?.focus({preventScroll:true});
- editor?.scrollIntoView({block:"nearest"});
-}
-function editCompanySearchPlan(message){
- if(window.matchMedia("(max-width: 959px)").matches)state.cashflow.open=false;
- syncPeopleWorkspace();
- focusCompanySearchPlan(message);
+ const criteria=window.TwinPeopleCriteria.create(request,{entity:"company"});
+ state.messages.push({who:"You",thread:"owner",text:request,cashflowQuery:true});
+ runCashflowExchange({request,criteria});
 }
 function editCashflowBrief(){
  const flow=state.cashflow;
- if(flow?.status!=="ready"||flow.planMessage)return;
+ if(flow?.status!=="ready"||flow.confirmedCriteria)return;
  if(window.matchMedia("(max-width: 959px)").matches)flow.open=false;
  syncPeopleWorkspace();
  startComposerTask("brief",flow.message,{value:flow.brief});
@@ -2964,40 +3349,49 @@ function editCashflowBrief(){
 }
 function updateCashflowBrief(value){
  const flow=state.cashflow;
- if(flow?.status!=="ready"||flow.planMessage)return;
+ if(flow?.status!=="ready"||flow.confirmedCriteria)return;
  if(composerTask?.kind==="brief")finishComposerTask(false);
  flow.message.composerDrafts?.delete("brief");
  flow.brief=value;
+ flow.open=false;
  updateCashflowMatches();
- showCashflowWorkspace();
+ syncPeopleWorkspace();
 }
 function mountCashflow(options={}){
  const flow=state.cashflow;
  const content=$("cashflowWorkspaceContent");
  window.TwinCashflowPanel.mount(content,{...flow,...options},{
-  onEditCriteria:flow.planMessage?()=>editCompanySearchPlan(flow.planMessage):null,
-  onEditBrief:editCashflowBrief,
-  onClearBrief:()=>updateCashflowBrief(""),
+  onFindContact:name=>{
+   flow.open=false;
+   state.peoplePanelMode="search";
+   openPeopleFinder("Find the founder of "+name+" to discuss the project.");
+  },
+  onEditBrief:flow.confirmedCriteria?null:editCashflowBrief,
+  onClearBrief:flow.confirmedCriteria?null:()=>updateCashflowBrief(""),
   onProject:key=>{
    const result=flow.results?.results.find(item=>item.project.key===key);
    if(!result)return;
-   flow.reportKey=key;
-   flow.report=window.TwinCashflowMatching.buildReport(result,flow.profile);
-   if(result.criteriaChecks){
-    const required=result.criteriaChecks.filter(check=>check.required).length;
-    flow.report.fit=required?"The Exchange catalog supports the required conditions below.":"This project is relevant to one or more of your preferences.";
-    flow.report.criteriaChecks=result.criteriaChecks;
-   }
+   selectCashflowProject(flow,result);
    mountCashflow({focus:true});
    content.scrollTop=0;
   },
   onBack:()=>{
-   const restoreFocusKey=flow.reportKey;
-   flow.report=null;flow.reportKey=null;
-   mountCashflow({restoreFocusKey,focus:true});
+   const project=flow.report?.projectName;
+   flow.report=null;flow.reportKey=null;flow.open=false;
+   syncPeopleWorkspace();
+   [...$("stream").querySelectorAll(".cashflow-receipt ~ button")].find(button=>button.textContent===project)?.focus();
   },
   onRetry:()=>runCashflowExchange()
  });
+}
+function selectCashflowProject(flow,result){
+ flow.reportKey=result.project.key;
+ flow.report=window.TwinCashflowMatching.buildReport(result,flow.profile);
+ if(result.criteriaChecks){
+  const required=result.criteriaChecks.some(check=>check.required);
+  flow.report.fit=required?"The Exchange catalog supports the required conditions below.":"This project is relevant to one or more of your preferences.";
+  flow.report.criteriaChecks=result.criteriaChecks;
+ }
 }
 function reviewedCompanyMatches(catalog,profile,criteria){
  const assessed=catalog.map(project=>({project,assessment:window.TwinPeopleCriteria.evaluate(criteria,{
@@ -3020,25 +3414,37 @@ function updateCashflowMatches(){
  flow.profile=cashflowProfile(criteria?criteria.map(condition=>condition.text).join(". "):flow.brief);
  flow.results=criteria?reviewedCompanyMatches(flow.catalog,flow.profile,criteria):window.TwinCashflowMatching.rank(flow.catalog,flow.profile);
  flow.report=null;flow.reportKey=null;
- const found=flow.results.results.filter(result=>result.matched).length;
+ flow.message.projects=flow.results.results.filter(result=>result.matched);
+ const found=flow.message.projects.length;
  flow.message.text=criteria?(found?`I found ${found} ${found===1?"project":"projects"} with evidence in the catalog for your criteria.`
   :"The Exchange catalog doesn’t give me enough evidence for a match on these criteria.")
   :found?`I found ${found} ${found===1?"project":"projects"} with a connection to the context you shared.`
-  :flow.results.status==="insufficient"?"Set your project priorities to see matches, or browse the Exchange catalog."
+  :flow.results.status==="insufficient"?"I can recommend projects once you tell me what interests you."
   :"I checked the Exchange catalog and found no clear match for these priorities.";
+ if(flow.analyze){
+  const requested=flow.catalog.find(project=>flow.brief.toLowerCase().includes(project.name.toLowerCase()));
+  const result=requested
+   ?window.TwinCashflowMatching.rank([requested],flow.profile).results[0]
+   :flow.results.results.find(item=>item.matched);
+  if(result){
+   flow.message.projects=[result];
+   flow.message.text="I’ve prepared an analysis for "+result.project.name+".";
+  }else flow.message.text="Which project would you like me to analyze?";
+ }
  render();
 }
-async function runCashflowExchange(planMessage,criteria,fresh=false){
+async function runCashflowExchange({request,criteria,fresh=false,analyze=false}={}){
  if(state.view!=="owner"||state.step!==3)return;
  const flow=state.cashflow||={brief:"",profile:cashflowProfile(""),status:"idle",message:{
-  who:"Twin",thread:"owner",cashflowRun:true,text:""
+  who:"Twin",thread:"owner",cashflowRun:true,exchangeConversation,text:""
  }};
- if(fresh){flow.planMessage=null;flow.confirmedCriteria=null;flow.brief="";}
+ if(fresh){flow.confirmedCriteria=null;flow.brief="";flow.analyze=analyze;}
+ flow.message.exchangeConversation=exchangeConversation;
+ flow.message.projects=[];
  flow.message.text="I’m checking the Exchange catalog.";
- if(planMessage){
-  flow.planMessage=planMessage;
+ if(request){
   flow.confirmedCriteria=criteria;
-  flow.brief=planMessage.companySearchPlan.request;
+  flow.brief=request;
   const previous=state.messages.indexOf(flow.message);
   if(previous>=0)state.messages.splice(previous,1);
  }
@@ -3047,7 +3453,8 @@ async function runCashflowExchange(planMessage,criteria,fresh=false){
  flow.status="loading";
  flow.report=null;flow.reportKey=null;
  flow.error="";
- showCashflowWorkspace();
+ flow.open=false;
+ syncPeopleWorkspace();
  render();
  $("stream").scrollTop=$("stream").scrollHeight;
  if(alreadyLoading)return;
@@ -3064,8 +3471,444 @@ async function runCashflowExchange(planMessage,criteria,fresh=false){
  if(state.peoplePanelMode==="cashflow"&&flow.open)mountCashflow();
 }
 function openCandidateConversation(person){
- const thread=state.peopleWorkbench.ensure(person);
- showContactWorkspace(thread.key);
+ const thread=state.peopleWorkbench.ensure(exampleWorkspace?{...person,sample:true}:person);
+ if(exampleWorkspace)openWorkbench(thread.key,true,true);
+ else openContactOutreach(thread.key);
+}
+function confirmExampleContact(person,searchMessage,preview){
+ selectedContactConfirmation=null;
+ if(!exampleWorkspace||state.view!=="owner")return;
+ const bench=state.peopleWorkbench;
+ const thread=bench.ensure({...person,sample:true});
+ if(thread.records.some(record=>record.direction==="sent"))return;
+ const draft=window.peopleWorkbench.getOutreachDraft(bench,thread.key,null);
+ if(!draft)return;
+ if(draft.text!==preview?.text||draft.to!==preview.to||draft.channel!==preview.channel){
+  openWorkbench(thread.key,true,true);
+  return;
+ }
+ (searchMessage.deferredContactSearches??=new Set()).add(searchMessage.searchHistoryId);
+ bench.view.editor=false;
+ const allowed=state.outreachPolicy.get(thread.key).authority!=="draft";
+ const sent=allowed&&window.peopleWorkbench.recordOutreachSend(bench,thread.key,draft.replyToId);
+ state.messages.push({who:"Twin",thread:"owner",contactReceipt:thread.key,sentReceipt:Boolean(sent),text:sent
+  ?"I sent a sample message to "+person.name+". You can follow the conversation in Contacts."
+  :"I saved a draft for "+person.name+"."});
+ render();
+ const row=Array.from($("peopleWorkspaceContent").querySelectorAll(".people-result-person"))
+  .find(button=>button.closest("[data-contact-key]")?.dataset.contactKey===person.key);
+ if(row?.getClientRects().length&&matchMedia("(max-width: 959px)").matches){
+  row.scrollIntoView({block:"nearest"});
+  row.focus({preventScroll:true});
+  return;
+ }
+ const receipt=$("stream").lastElementChild;
+ receipt?.scrollIntoView({block:"nearest"});
+ receipt?.querySelector("[tabindex='-1']")?.focus({preventScroll:true});
+}
+function canAutomateIntroduction(key){
+ const rules=state.outreachPolicy.get(key);
+ return !state.peopleWorkbench?.get(key)?.ownerTakeover&&rules.authority==="routine"&&rules.replyRounds==="one";
+}
+function contactRuleLabel(key){
+ return window.TwinOutreachPolicy.authorityLabel(state.outreachPolicy.get(key).authority,exampleWorkspace);
+}
+function deferExampleContact(searchMessage){
+ selectedContactConfirmation=null;
+ (searchMessage.deferredContactSearches??=new Set()).add(searchMessage.searchHistoryId);
+ state.messages.push({who:"Twin",thread:"owner",text:"I’ll leave the results open for you."});
+ render();
+}
+function openContactRules(key,trigger,refreshConversation){
+ const contact=key&&state.peopleWorkbench.listDirectory().find(item=>item.key===key);
+ if(key&&!contact)return;
+ const dialog=node("dialog","","contact-outreach contact-preferences-dialog");
+ const before=document.activeElement;
+ let changed=false,pending={},reset=false;
+ const policy=state.outreachPolicy;
+ const title=node("h2",contact?"Outreach settings · "+contact.name:"Outreach settings");
+ title.id="contact-outreach-rules-title";
+ title.tabIndex=-1;
+ dialog.setAttribute("aria-labelledby",title.id);
+ const close=button("×",()=>dialog.close());
+ close.className="contact-preferences-close";
+ close.setAttribute("aria-label","Close");
+ const footer=node("div","","contact-outreach-footer");
+ const cancel=button("Cancel",()=>dialog.close());
+ const save=button("Save changes",()=>{
+  if(reset)policy.inherit(key);
+  if(Object.keys(pending).length)policy.save(pending,key);
+  changed=reset||Object.keys(pending).length>0;
+  if(changed&&key&&trigger?.isConnected){
+   trigger.textContent=contactRuleLabel(key);
+   trigger.setAttribute("aria-description",trigger.textContent);
+  }
+  if(changed)state.outreachQueue.drain();
+  dialog.close();
+ });
+ save.className="contact-outreach-primary";
+ footer.append(cancel,save);
+ dialog.append(title,close);
+ const sections=node("div","","contact-preferences-tabs");
+ const controls=["Sending","Replies and reminders"].map(label=>button(label,()=>showSection(label)));
+ sections.append(...controls);
+ dialog.append(sections);
+ const staging={
+  get:()=>({...policy.get(reset?null:key),...pending}),
+  override:()=>Object.keys(pending).length?pending:reset?null:policy.override(key),
+  save:values=>{Object.assign(pending,values);return staging.get();},
+  inherit:()=>{reset=true;pending={};return staging.get();}
+ };
+ const block=window.TwinOutreachPolicy.mount(dialog,staging,{name:contact?.name,contactKey:key,example:exampleWorkspace,deferred:true});
+ function showSection(label){
+  const first=label==="Sending";
+  for(const control of controls)control.setAttribute("aria-pressed",String(control.textContent===label));
+  for(const field of block.querySelectorAll(".twin-outreach-policy-field"))field.hidden=(field.dataset.policyField==="authority")!==first;
+ }
+ showSection("Sending");
+ dialog.append(footer);
+ document.body.append(dialog);
+ dialog.addEventListener("close",()=>{
+  dialog.remove();
+  if(changed&&refreshConversation){
+   refreshConversation();
+   $("productPage").querySelector("[data-conversation-outreach-rules]")?.focus({preventScroll:true});
+  }else before?.focus({preventScroll:true});
+ },{once:true});
+ dialog.showModal();
+ title.focus();
+}
+function openContactOutreach(key,{replyToId,followUp=false,allowDelegated=true}={}){
+ const bench=state.peopleWorkbench;
+ const thread=bench?.get(key);
+ if(!thread||state.view!=="owner")return;
+ const actions=window.peopleWorkbench;
+ const completed=thread.records.some(record=>record.direction==="sent"&&Boolean(record.simulated)===Boolean(thread.sample));
+ const noReply=completed&&!thread.draft&&thread.records.at(-1)?.direction==="sent";
+ const waiting=noReply&&!followUp&&replyToId===undefined;
+ let draft=waiting?null:actions.getOutreachDraft(bench,key,replyToId);
+ if(draft&&!draft.original&&!draft.channelSelected&&draft.delivery!=="x"&&draft.availableChannels.includes("X")&&
+  xSender()&&!(draft.delivery==="email"&&gmailOutreach.account())&&!state.outreachQueue.next(key)){
+  draft=actions.setOutreachChannel(bench,key,draft.replyToId,"X")||draft;
+ }
+ bench.view.editor=false;
+ const dialog=node("dialog","","contact-outreach");
+ dialog.setAttribute("aria-labelledby","contact-outreach-title");
+ const header=node("div","","contact-outreach-header");
+ const title=node("h2",draft?.original?"Reply to "+thread.name:"Reach out to "+thread.name);
+ title.id="contact-outreach-title";
+ title.tabIndex=-1;
+ const close=button("Close",()=>dialog.close());
+ close.className="contact-outreach-close";
+ close.setAttribute("aria-label","Close outreach");
+ header.append(title,close);
+ const body=node("div","","contact-outreach-body");
+ const status=node("p","","contact-outreach-status");
+ status.setAttribute("aria-live","polite");
+ const footer=node("div","","contact-outreach-footer");
+ const settings=node("details","","contact-outreach-settings");
+ const settingsSummary=node("summary");
+ settings.append(settingsSummary);
+ const policy=()=>state.outreachPolicy.get(key);
+ const queue=state.outreachQueue;
+ let context=draft,editor=null,sent=false,busy=false,report="";
+ const evidenceSource=actions.publicHttpsUrl(thread.source);
+ const evidence=(evidenceSource&&thread.evidence)||thread.match?.checks?.find(check=>check.state==="supported"&&check.evidence)?.evidence||thread.evidence;
+ const canDraft=twinInterfaceEndpoint&&!completed&&!followUp&&context?.replyToId===null&&context.to===thread.name
+  &&!thread.sample&&!thread.records.length&&!thread.draft?.userEdited&&!thread.draft?.modelDraft
+  &&!thread.draft?.approved&&!thread.draft?.providerUncertain&&!queue.next(key)&&thread.goal&&evidence
+  &&["review","draft"].includes(policy().authority);
+ let drafting=canDraft?new AbortController():null;
+ window.TwinOutreachPolicy.mount(settings,state.outreachPolicy,{contactKey:key,name:thread.name,example:exampleWorkspace,onChange:()=>{
+  queue.drain();drawActions();
+ }});
+ dialog.append(header,body,settings,status,footer);
+ document.body.append(dialog);
+ dialog.addEventListener("cancel",event=>{if(busy)event.preventDefault();});
+ const queueChanged=event=>{
+  if(event.detail.key!==key)return;
+  if(!event.detail.next&&!thread.draft&&thread.records.at(-1)?.provider==="gmail"){
+   sent=true;report="Sent with Gmail. You can see this message in Contacts.";
+  }
+  if(!editor)drawBody();
+  drawActions();
+ };
+ document.addEventListener("twin-outreach-queue",queueChanged);
+ dialog.addEventListener("close",()=>{
+  drafting?.abort();
+  drafting=null;
+  document.removeEventListener("twin-outreach-queue",queueChanged);
+  queue.hold?.(key,false);
+  dialog.remove();
+  syncPeopleWorkspace();
+  if(isPeoplePage(currentPage)){
+   renderIdentityPage();
+   const label="Message "+thread.name;
+   Array.from($("productPage").querySelectorAll("button")).find(control=>control.getAttribute("aria-label")===label)?.focus({preventScroll:true});
+  }
+ },{once:true});
+ function drawBody(){
+  body.replaceChildren();
+  const identity=[thread.role,thread.organization].filter(Boolean).join(" · ");
+  if(identity)body.append(node("p",identity,"contact-outreach-identity"));
+  if(!context){
+   const meeting=thread.meeting?.at>Date.now()&&!thread.meeting.simulated
+    ?new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short"}).format(thread.meeting.at):"";
+   body.append(node("p",thread.archived?"This conversation is archived.":meeting?"Your meeting is set for "+meeting+"."
+    :waiting?"The last message is already sent. I’m waiting for a reply.":"Outreach is paused for this contact."));
+   return;
+  }
+  if(context.original){
+   const original=node("div","","contact-outreach-original");
+   original.append(node("strong",thread.name+" wrote"),node("p",context.original));
+   body.append(original);
+  }
+  const route=node("div","","contact-outreach-route");
+  route.append(node("span",context.channel),node("span",context.destination||context.to));
+  body.append(route);
+  if(editor)body.append(editor);
+  else if(context.text)body.append(node("p",context.text,"contact-outreach-message"));
+  else if(context.requiresOwner)body.append(node("p","This reply needs your judgment.","contact-outreach-message"));
+  if(!context.original&&!editor&&evidenceSource&&thread.evidence){
+   const details=node("details","","contact-outreach-evidence");
+   const source=node("a","Open source");
+   source.href=evidenceSource;source.target="_blank";source.rel="noopener noreferrer";
+   details.append(node("summary","Profile evidence"),node("p",thread.evidence),source);
+   body.append(details);
+  }
+  if(!sent&&context.availableChannels.length>1&&!queue.next(key)&&!context.providerUncertain){
+   const channels=node("details","","contact-outreach-channels");
+   channels.append(node("summary","Use another channel"));
+   for(const channel of context.availableChannels.filter(name=>name!==context.channel)){
+    const select=button(channel,()=>{
+     const next=actions.setOutreachChannel(bench,key,context.replyToId,channel);
+     if(!next)return;
+     context=next;
+     report="";
+     drawBody();drawActions();
+    });
+    select.disabled=busy||Boolean(editor);
+    channels.append(select);
+   }
+   body.append(channels);
+  }
+ }
+ function drawActions(){
+  settingsSummary.textContent="Outreach rules · "+window.TwinOutreachPolicy.authorityLabel(policy().authority);
+  close.disabled=busy;
+  settings.hidden=busy||sent;
+  footer.replaceChildren();
+  const account=gmailOutreach.account();
+  const authority=policy().authority;
+  const schedule=queue.next(key);
+  const sending=busy||schedule?.status==="sending";
+  const configured=context?.delivery==="email"&&gmailOutreach.configured;
+  const addAction=(label,handler,primary=false)=>{
+   const control=button(label,handler);
+   if(primary)control.className="contact-outreach-primary";
+   control.disabled=busy;
+   footer.append(control);
+   return control;
+  };
+  status.textContent=report;
+  close.disabled=sending;
+  if(sending){if(!busy)status.textContent="Sending with Gmail…";return;}
+  if(drafting){
+   status.textContent="Drafting a message from your request and what we know about "+thread.name+".";
+   addAction("Use current draft",()=>{
+    drafting.abort();drafting=null;drawActions();
+   });
+   return;
+  }
+  if(sent){addAction("Done",()=>dialog.close(),true);return;}
+  if(!context){
+   if(waiting)addAction("Prepare a follow-up",()=>{dialog.close();openContactOutreach(key,{followUp:true,allowDelegated:false});},true);
+   else addAction("Done",()=>dialog.close(),true);
+   return;
+  }
+  if(context.providerUncertain||schedule?.status==="uncertain"){
+   status.textContent=context.delivery==="x"?"X hasn’t confirmed the send. Check the conversation before trying again."
+    :"Gmail hasn’t confirmed the send. Check Sent before starting another message.";
+   addAction("Done",()=>dialog.close(),true);
+   return;
+  }
+  if(["email","x"].includes(context.delivery)&&actions.hasConflictingOutreach(bench,key,context.destination,context.channel)){
+   status.textContent="This address is already saved on another contact. Start outreach from that contact.";
+   addAction("Done",()=>dialog.close(),true);
+   return;
+  }
+  if(editor){
+   addAction("Save edit",()=>{
+    const value=editor.value.trim();
+    if(!value){editor.focus();return;}
+    const next=actions.saveOutreachDraft(bench,key,context.replyToId,value);
+    if(!next){status.textContent="This draft is no longer available.";return;}
+    context=next;editor=null;
+    if(schedule)queue.revise(next);
+    queue.hold?.(key,false);
+    report="";drawBody();drawActions();
+   },true);
+   addAction("Cancel edit",()=>{editor=null;queue.hold?.(key,false);drawBody();drawActions();});
+   return;
+  }
+  if(schedule?.status==="scheduled"){
+   const date=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(schedule.at);
+   status.textContent="Scheduled for "+date+". You can edit or cancel before it sends.";
+  }else if(schedule?.status==="awaiting-account"){
+   status.textContent="Reconnect "+schedule.from+" to resume this scheduled message.";
+  }else if(schedule?.status==="failed"){
+   status.textContent=schedule.reason;
+  }else if(!report)status.textContent=authority==="draft"?"Draft only. I’ll keep the message here."
+   :context.delivery==="sample"?"This is a sample contact."
+   :context.delivery==="x"?(xSender()?"Review and confirm to send from "+xSender()+".":socialOutreach.account("x").configured
+    ?(socialOutreach.account("x").profile?"Allow direct messages on X to send from Twin.":"Connect your X profile first, then allow direct messages.")
+    :"X messaging is unavailable in this workspace. Your draft is saved.")
+   :context.delivery==="email"?(configured?(account?"Sending from "+account:"Connect Gmail to send from Twin.")
+    :"Gmail sending is unavailable in this workspace. Your draft is saved.")
+   :context.channel==="LinkedIn"?"The draft is saved. LinkedIn messaging access is required to send it."
+   :"The draft is saved. A sending account is needed for this channel.";
+  if(authority!=="draft"&&context.text){
+   if(context.delivery==="sample")addAction("Send sample message",submit,true);
+   else if(context.delivery==="x"){
+    if(xSender())addAction("Send on X",submit,true);
+    else if(socialOutreach.account("x").configured){
+     const purpose=socialOutreach.account("x").profile?"messaging":"profile";
+     addAction(purpose==="messaging"?"Connect X messages":"Connect X profile",()=>connectX(purpose),true);
+    }
+   }
+   else if(configured&&account&&schedule?.status!=="awaiting-account"){
+    addAction(schedule?.status==="scheduled"?"Send now":"Send with Gmail",submit,true);
+   }else if(configured&&!account)addAction("Connect Gmail",connect,true);
+  }
+  const original=thread.records.find(record=>record.id===context.replyToId);
+  const meetingAt=original?.kind==="meeting"?oneExplicitTime(original.text):0;
+  if(meetingAt&&thread.meeting?.replyToId!==original.id){
+   const time=new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short"}).format(meetingAt);
+   addAction("Remind me about "+time,()=>{
+    bench.schedule(thread,meetingAt);
+    report="Meeting reminder set for "+time+".";
+    context=null;drawBody();drawActions();
+   });
+  }
+  addAction(context.text?"Edit message":"Write your reply",()=>{
+   if(schedule&&queue.hold&&!queue.hold(key,true))return;
+   editor=node("textarea","","contact-outreach-editor");
+   editor.value=context.text;
+   editor.maxLength=4000;
+   editor.setAttribute("aria-label","Edit outreach message");
+   drawBody();drawActions();editor.focus();
+  });
+  if(schedule)addAction("Cancel scheduled send",()=>{if(queue.cancel(key)){report="Scheduled send canceled. The draft is saved.";drawBody();drawActions();}});
+  if(context.review)addAction("Not now",()=>{
+   if(actions.deferOutreachDraft(bench,key,context.replyToId))dialog.close();
+  });
+  else addAction(schedule?"Done":"Keep for later",()=>dialog.close(),footer.childElementCount===1);
+ }
+ async function connect(){
+  busy=true;report="Waiting for Gmail authorization…";drawBody();drawActions();
+  try{await gmailOutreach.connect();report="Gmail connected. Review this message before sending.";queue.drain();}
+  catch(error){report=error.message;}
+  finally{busy=false;drawBody();drawActions();}
+ }
+ async function connectX(purpose){
+  busy=true;report="Waiting for X authorization…";drawActions();
+  try{
+   await socialOutreach.authorize("x",purpose);
+   report=purpose==="messaging"?"X messages are connected. Review this message before sending."
+    :"X profile connected. Allow direct messages separately to send from Twin.";
+  }catch(error){report=error.message;}
+  finally{busy=false;drawBody();drawActions();}
+ }
+ async function submit(){
+  if(busy||drafting||sent||policy().authority==="draft"||!context?.text.trim()||context.providerUncertain)return;
+  const approved=context;
+  const current=actions.peekOutreach(bench,key,approved.replyToId);
+  if(!current||current.providerUncertain||["text","to","destination","delivery","channel"].some(field=>current[field]!==approved[field])){
+   context=current;
+   report="This draft changed. Review the current message before sending.";
+   drawBody();drawActions();
+   return;
+  }
+  if(approved.delivery==="sample"){
+   if(actions.recordOutreachSend(bench,key,approved.replyToId)){
+    sent=true;report="Sample message recorded in Contacts.";
+   }
+   drawActions();
+   return;
+  }
+  if(approved.delivery==="x"){
+   const sender=xSender();
+   if(!sender||actions.hasConflictingOutreach(bench,key,approved.destination,"X"))return;
+   busy=true;report="Sending to "+approved.destination+"…";drawBody();drawActions();
+   let receipt;
+   try{
+    receipt=await socialOutreach.xSend({recipient:approved.destination,text:approved.text,
+     requestId:crypto.randomUUID(),expectedSender:sender});
+    actions.recordXOutreach(bench,approved,receipt);
+    sent=true;report="Sent on X. You can see this message in Contacts.";
+   }catch(error){
+    if(receipt||error.code==="delivery_uncertain"){
+     actions.markOutreachUncertain(bench,approved);
+     context={...context,providerUncertain:true};
+    }
+    if(error.code==="not_connected")await refreshSocialAccounts();
+    report=error.message;
+   }finally{busy=false;drawBody();drawActions();}
+   return;
+  }
+  const from=gmailOutreach.account();
+  if(!from||approved.delivery!=="email"||queue.next(key)?.status==="awaiting-account")return;
+  if(queue.next(key)&&!queue.cancel(key))return;
+  busy=true;report="Sending to "+approved.destination+"…";drawBody();drawActions();
+  try{
+   const original=thread.records.find(record=>record.id===approved.replyToId&&record.provider==="gmail");
+   let replyHeaders;
+   if(original){
+    const replies=await gmailOutreach.readThread(original.providerThreadId);
+    const reference=replies.find(reply=>"gmail:"+from+":"+reply.id===original.id&&reply.from===approved.destination.toLowerCase());
+    if(!reference?.internetId)throw new Error("The original reply couldn’t be verified. Sync Gmail replies before sending.");
+    replyHeaders={threadId:reference.threadId,inReplyTo:reference.internetId,references:reference.references};
+   }
+   const subject=original?.subject||(approved.original?"Following up":"Quick introduction");
+   const latest=actions.peekOutreach(bench,key,approved.replyToId);
+   if(!latest||latest.destination!==approved.destination||latest.channel!==approved.channel||latest.text!==approved.text||
+    policy().authority==="draft"||actions.hasConflictingOutreach(bench,key,approved.destination)){
+    throw new Error("The contact or outreach rules changed. Review the draft again.");
+   }
+   const receipt=await gmailOutreach.send({to:approved.destination,subject,text:approved.text,from,...replyHeaders});
+   actions.recordGmailOutreach(bench,approved,subject,receipt);
+   sent=true;report="Sent with Gmail. You can see this message in Contacts.";
+  }catch(error){
+   if(error.code==="delivery_uncertain"){
+    actions.markOutreachUncertain(bench,approved);
+    context={...context,providerUncertain:true};
+   }
+   report=error.message;
+  }finally{busy=false;drawBody();drawActions();}
+ }
+ drawBody();drawActions();
+ dialog.showModal();title.focus();
+ if(drafting)refineDraft(drafting,context);
+ if(context?.delivery==="email"&&gmailOutreach.configured&&!gmailOutreach.account())loadGoogleIdentity().catch(()=>{});
+ if(allowDelegated&&!completed&&context?.delivery==="email"&&!context.original&&gmailOutreach.account()
+  &&["auto","first","routine"].includes(policy().authority))queue.queue(context);
+
+ async function refineDraft(controller,initial){
+  const {goal,name,role,organization}=thread;
+  try{
+   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(8500)]);
+   const result=await requestTwinInterface({intent:"outreach-draft",goal,name,role,organization,evidence},signal);
+   if(drafting!==controller||!dialog.open||queue.next(key)||!["review","draft"].includes(policy().authority))return;
+   const refined=actions.refineFirstOutreachDraft(bench,initial,goal,result.draft);
+   if(refined)context=refined;
+  }catch{}
+  finally{
+   if(drafting===controller){
+    drafting=null;
+    if(dialog.open){drawBody();drawActions();}
+   }
+  }
+ }
 }
 function showContactWorkspace(key,{focus=true}={}){
  state.peopleContactKey=key;
@@ -3084,7 +3927,7 @@ function renderContactWorkspace(){
   returnToPeopleResults,{
    presentation:"summary",
    isEditingInTwin:composerTask?.kind==="outreach"&&composerTask.turn.outreachComposer.key===key,
-   onEditInTwin:editOutreachInTwin,
+   onEditInTwin:context=>openContactOutreach(key,{replyToId:context.replyToId,allowDelegated:false}),
    onOpenHistory:contactKey=>openWorkbench(contactKey,false,true),
    onFeedback:(message,replyToId)=>announceOutreach(message,outreachTurn(key,replyToId))
   });
@@ -3183,43 +4026,51 @@ function saveCandidateContact(person){
  state.peopleWorkbench.ensure(person);
  syncPeopleWorkspace();
 }
-function investorContactKey(entry,research,target){
- const identity=target==="team"?"team":research.person.name.toLowerCase();
- return "seed-investor:"+entry.rank+":"+identity;
-}
 function savedInvestorContact(entry,research,target){
  const bench=state.peopleWorkbench;
- const key=investorContactKey(entry,research,target);
- const saved=bench.get(key);
+ const person=window.peopleOutreach.seedInvestorPerson(entry,research,target);
+ if(!person)return null;
+ const saved=bench.get(person.key);
  if(saved||target==="team")return saved;
- const identity=research.person.name.toLowerCase();
+ const identity=person.name.toLowerCase();
  const firm=entry.name.toLowerCase();
  return bench.list().find(contact=>!contact.sample&&contact.name.toLowerCase()===identity&&contact.organization?.toLowerCase()===firm);
 }
 function startInvestorOutreach(entry,research,target){
  if(state.view!=="owner"||!state.peopleWorkbench)return;
- const direct=target==="person";
- const person=research.person;
- const email=(direct?research.email?.kind==="direct":research.email?.kind==="team")?research.email.address:"";
- const linkedin=direct?person.linkedin:"";
- const name=direct?person.name:entry.name+" team";
+ const person=window.peopleOutreach.seedInvestorPerson(entry,research,target);
+ if(!person)return;
  const existing=savedInvestorContact(entry,research,target);
- const links=[...(existing?.links||[]),["Firm website",research.site],["Apply for funding",research.apply],
-  ["Official profile",person?.profile],["Investment evidence",person?.evidence],["Public email source",research.email?.source]];
- const sources=[...new Map(links.filter(([,url])=>Boolean(url)).map(link=>[link[1],link])).values()];
- const opening=direct
-  ? "Hi "+name.split(" ")[0]+", I came across your investment work at "+entry.name+". I’d like to see whether our project is a fit for your early-stage investing focus. Would you be open to a short introduction?"
-  : "Hi "+name+", could you point me to the right person to share an early-stage project with? I’d like to see whether our project fits your current investment focus.";
- const contact={key:existing?.key||investorContactKey(entry,research,target),name,role:direct?person.role:"Firm inbox",
-  organization:entry.name,platform:email?"Email":linkedin?"LinkedIn":"Message",
-  goal:"Contact a seed investor at "+entry.name,purpose:"investors",draftSeed:opening,links:sources,
-  evidence:direct?person.reason:"Public firm contact. Review the recipient before sending."};
- if(linkedin){contact.profile=linkedin;contact.channels=[{name:"LinkedIn",url:linkedin}];}
- if(email)contact.email=email;
- if(direct&&research.email?.kind==="team")contact.teamChannels=[{name:"Email",url:"mailto:"+research.email.address,label:"Firm inbox"}];
- const thread=state.peopleWorkbench.ensure(contact);
- const context=window.peopleWorkbench.getOutreachDraft(state.peopleWorkbench,thread.key);
- openWorkbench(thread.key,Boolean(context));
+ const links=[...new Map([...(existing?.links||[]),...person.links].map(link=>[link[1],link])).values()];
+ return openCuratedOutreach({...person,key:existing?.key||person.key,links});
+}
+function hasCuratedOutreachSent(thread){
+ return Boolean(thread?.records.some(record=>record.direction==="sent"&&Boolean(record.simulated)===Boolean(thread.sample)));
+}
+function curatedContactAdded(thread){return Boolean(thread?.curatedAdded||hasCuratedOutreachSent(thread));}
+function openCuratedOutreach(person){
+ if(state.view!=="owner")return false;
+ const bench=state.peopleWorkbench;
+ const thread=bench.ensure({...person,sample:exampleWorkspace});
+ if(thread.archived||thread.ownerTakeover)return false;
+ if(hasCuratedOutreachSent(thread)||thread.curatedAdded)return true;
+ const actions=window.peopleWorkbench;
+ const draft=actions.getOutreachDraft(bench,thread.key,null);
+ if(!draft)return false;
+ let sent=false;
+ if(exampleWorkspace){
+  thread.draft.channel="Email";
+  sent=Boolean(actions.recordOutreachSend(bench,thread.key,draft.replyToId));
+  if(!sent)return false;
+ }
+ thread.curatedAdded=true;
+ bench.save();
+ state.messages.push({who:"Twin",thread:"owner",contactReceipt:thread.key,sentReceipt:sent,text:sent
+  ?"Sent a sample email to "+person.name+" and added them to Contacts."
+  :"Added "+person.name+" to Contacts and prepared an outreach draft."});
+ render();
+ requestAnimationFrame(()=>$("stream").lastElementChild?.scrollIntoView({block:"nearest"}));
+ return true;
 }
 function syncContactRecommendations(people,goal,criteria){
  state.peopleWorkbench.setRecommendations(people,goal,criteria);
@@ -3227,17 +4078,24 @@ function syncContactRecommendations(people,goal,criteria){
 function outreachOptions(){
  return {
    goal:state.peopleWorkbench.searchGoal(),
-   openEditCriteria:()=>openDirectorySearch(true),
    openContacts:()=>openPeopleDirectory("contacts"),
-   openTwins:()=>openPeopleDirectory("twins"),
-   publicTwins:publicTwinProfiles
+   onContactAction:exampleWorkspace?key=>openWorkbench(key,true):openContactOutreach,
+   onContactSettings:openContactRules,
+   contactRuleLabel,
+   canSend:key=>state.peopleWorkbench.get(key)?.ownerTakeover||state.outreachPolicy.get(key).authority!=="draft",
+   onSampleSend:(contact,reply)=>{
+    if(!exampleWorkspace)return;
+    state.messages.push({who:"Twin",thread:"owner",contactReceipt:contact.key,text:
+     "I sent a sample "+(reply?"reply":"message")+" to "+contact.name+". You can follow the conversation in Contacts."});
+    render();
+   }
  };
 }
 function openDirectoryConversation(key=null){
  const sameContact=state.peoplePageContact===key;
  const scroll=$("productPage").scrollTop;
  state.peoplePageContact=key;
- if(!key)state.peopleWorkbench.view.fromResults=null;
+ if(!key)Object.assign(state.peopleWorkbench.view,{fromResults:null,fromCollection:null});
  if(!sameContact)state.peopleWorkbench.view.editor=false;
  renderIdentityPage();
  $("productPage").scrollTop=sameContact?scroll:0;
@@ -3304,10 +4162,21 @@ function openAddKnownContact(){
  dialog.showModal();
 }
 function returnToPeopleResults(){
- const message=state.messages.find(item=>item.peopleSearch);
+ const message=currentPeopleSearch();
  if(!message||message.peopleSearch.step!==4){openPeopleDirectory("contacts");return;}
  message.peopleSearch.detailsOpen=true;
+ render();
  openChatMessage(message);
+}
+function contactDirectoryTabs(active){
+ const tabs=node("nav","","contact-section-tabs");
+ tabs.setAttribute("aria-label","Contacts views");
+ for(const [label,action,id] of [["Contacted",()=>openPeopleDirectory("contacts"),"contacts"],["People lists",openPeopleCollections,"people-lists"]]){
+  const tab=button(label,action);
+  if(active===id)tab.setAttribute("aria-current","page");
+  tabs.append(tab);
+ }
+ return tabs;
 }
 function renderPeoplePage(root){
  const bench=state.peopleWorkbench;
@@ -3324,26 +4193,37 @@ function renderPeoplePage(root){
  root.setAttribute("aria-labelledby",heading.id);
  head.append(heading);
  if(currentPage==="contacts"&&!thread){
+  const actions=node("div","","people-page-actions");
   const addContact=button("Add contact",openAddKnownContact);
   addContact.className="people-button";
   addContact.setAttribute("aria-haspopup","dialog");
-  head.append(addContact);
+  actions.append(addContact);head.append(actions);
  }
+ if(!thread)root.append(contactDirectoryTabs("contacts"));
  root.append(head);
+ if(!thread){
+  const settings=node("section","","contact-settings-summary");
+  const copy=node("div");
+  copy.append(node("h2","Outreach settings"),node("p",contactRuleLabel()));
+  settings.append(copy,button("Edit settings",()=>openContactRules(null)));
+  root.append(settings);
+ }
  const content=node("div","","people-page-content");
  bench.view.channel=channel;
- const backToResults=thread&&bench.view.fromResults===thread.key?returnToPeopleResults:null;
+ const backToResults=thread&&bench.view.fromResults===thread.key?returnToPeopleResults
+  :thread&&bench.view.fromCollection===thread.key&&activePeopleCollection?openPeopleCollections:null;
  if(thread)root.classList.add("people-conversation-shell");
  root.append(content);
  window.peopleWorkbench.mount(content,bench,thread?.key,openDirectoryConversation,window.peopleOutreach.assessReply,
-  backToResults,{...outreachOptions(),openSearch:()=>openDirectorySearch()});
+  backToResults,{...outreachOptions(),contactedOnly:true,openLists:openPeopleCollections,...(thread?{onContactAction:null,inlineConversation:true,dictateContact:startTwinVoice}:{}),openSearch:()=>openDirectorySearch()});
 }
 function openWorkbench(key,review=false,fromResults=false){
  const bench=state.peopleWorkbench;
  const thread=bench?.get(key);
  if(!thread){openPeopleDirectory("contacts");return;}
  if(currentPage!=="contacts"||state.peoplePageContact!==key)bench.view.editor=false;
- bench.view.fromResults=fromResults?key:null;
+ bench.view.fromResults=fromResults===true?key:null;
+ bench.view.fromCollection=fromResults==="collection"?key:null;
  state.peoplePageContact=key;
  if(review&&(thread.draft||!thread.records.length))window.peopleWorkbench.prepareDraft(bench,key);
  setPage("contacts");
@@ -3397,27 +4277,67 @@ function refreshOpenOutreachConversation(notice){
   area.querySelector(".workbench-thread")?.focus({preventScroll:true});
  }
 }
-function receiveOutreachUpdate(notice,urgent){
+async function refineIncomingReply(bench,key,id){
+ if(!twinInterfaceEndpoint||state.peopleWorkbench!==bench||bench.get(key)?.ownerTakeover)return;
+ const service=window.peopleWorkbench;
+ const prompt=service.replyDraftForModel(bench,key,id);
+ if(!prompt||prompt.kind==="referral"&&canAutomateIntroduction(key))return;
+ const {kind,incoming,previous}=prompt;
+ try{
+  const result=await requestTwinInterface({intent:"outreach-reply",kind,incoming,previous},AbortSignal.timeout(8500));
+  if(state.peopleWorkbench!==bench||bench.get(key)?.ownerTakeover||!service.refineReplyDraft(bench,key,id,prompt,result.draft))return;
+  if(state.peoplePanelMode==="contact"&&state.peopleContactKey===key&&state.peopleContactOpen)renderContactWorkspace();
+  if(state.peoplePageContact===key)refreshOpenOutreachConversation({key,id,forceRefresh:true});
+ }catch{}
+}
+function receiveOutreachUpdate(notice){
  syncPeopleWorkspace();
+ if(exampleWorkspace){
+  if(notice.id.startsWith("example-followup:")){
+   const contact=state.peopleWorkbench.get(notice.key);
+   const handled=contact.records.some(record=>record.direction==="sent"&&record.replyToId===notice.id);
+   const status=notice.kind==="Needs your reply"?"This needs your reply.":handled
+    ?"I sent a sample acknowledgement under your outreach rules.":"A draft is ready for your review.";
+   state.messages.push({who:"Twin",thread:"owner",contactReceipt:notice.key,
+    text:contact.name+" sent a sample reply. "+status});
+   render();
+   if(state.peoplePageContact===notice.key)refreshOpenOutreachConversation(notice);
+  }
+  if(currentPage==="contacts"&&!state.peoplePageContact)renderIdentityPage();
+  return;
+ }
  if(state.peoplePanelMode==="contact"&&state.peopleContactKey===notice.key&&state.peopleContactOpen)renderContactWorkspace();
  const currentContact=isPeoplePage(currentPage)?state.peoplePageContact:null;
  if(currentContact===notice.key&&state.peopleWorkbench.get(currentContact)?.records.some(record=>record.id===notice.id&&record.direction==="received")){
   refreshOpenOutreachConversation(notice);
- }else if(currentPage==="progress"&&!state.peoplePageContact){
+ }else if(currentPage==="contacts"&&!state.peoplePageContact){
   renderIdentityPage();
  }
+ const urgency=notice.kind||notice.title;
+ if(urgency==="Confirm the meeting"&&state.peopleWorkbench.get(notice.key)?.meeting?.replyToId===notice.id){
+  state.peopleWorkbench.markRead(notice.id);
+  return;
+ }
+ const needsOwner=["Confirm the meeting","Meeting confirmed","Meeting soon","Needs your reply","Your decision needed"].includes(urgency);
+ const urgent=needsOwner
+  ||(!notice.silent&&state.outreachPolicy.get(notice.key).notify==="all");
  if(!urgent)return;
  if(currentContact===notice.key&&notice.kind!=="Meeting soon")return;
- if(["Meeting confirmed","Meeting soon","Your decision needed"].includes(notice.kind||notice.title)){
+ if(needsOwner){
   const message={who:"Twin",thread:"owner",text:notice.text,meetingNotice:notice};
   state.messages.push(message);
   render();
  }
- if(currentPage==="progress"&&!state.peoplePageContact)return;
+ if(currentPage==="contacts"&&!state.peoplePageContact)return;
  const banner=$("outreachNotice");
  const label=node("p",notice.text);
  label.setAttribute("role","status");
- const open=button("View conversation",()=>{state.peopleWorkbench.markRead(notice.id);banner.hidden=true;openWorkbench(notice.key);});
+ const open=button(needsOwner?"View conversation":"Review with Twin",()=>{
+  state.peopleWorkbench.markRead(notice.id);
+  banner.hidden=true;
+  if(needsOwner)openWorkbench(notice.key);
+  else openContactOutreach(notice.key,{allowDelegated:false});
+ });
  const dismiss=button("Dismiss",()=>{banner.hidden=true;});
  banner.replaceChildren(label,open,dismiss);
  banner.hidden=false;
@@ -3428,22 +4348,55 @@ function openChat(){
  setup.classList.remove("twin-welcome");setup.hidden=true;work.hidden=false;
  $("seaToggle").hidden=false;$("share").hidden=false;state.step=3;showDesktopMemory(false);$("identity").textContent="LokaChat";
  $("mobilePages").hidden=false;
- const owner=(state.email||"").toLowerCase()+"|"+state.name;
+ const owner=exampleWorkspace?"example:workspace-v1":(state.email||"").toLowerCase()+"|"+state.name;
+ state.peopleSearchOwner=owner;
+ const createdKey="loka-twin-created:"+encodeURIComponent(owner);
+ state.twinCreatedAt=Date.now();
+ try{
+  const saved=Number(localStorage.getItem(createdKey));
+  if(Number.isFinite(saved)&&saved>0&&saved<=state.twinCreatedAt)state.twinCreatedAt=saved;
+  else localStorage.setItem(createdKey,String(state.twinCreatedAt));
+ }catch{}
+ state.outreachPolicy=window.TwinOutreachPolicy.create(owner);
+ state.peopleSearchHistory=loadPeopleSearchHistory();
+ try{
+  const records=JSON.parse(localStorage.getItem(trainingStorageKey())||"[]");
+  if(Array.isArray(records))state.memory.push(...records.filter(text=>typeof text==="string").slice(-50)
+   .map(text=>({name:"Taught by you",text,source:"Shared by you",share:true,trainingSession:true})));
+ }catch{}
  state.callStorageOwner=state.email?"email:"+state.email.toLowerCase():"twin:"+state.name.toLowerCase();
  const savedCalls=window.TwinCallMemory.load(state.callStorageOwner);
  state.memory.push(...savedCalls);
  for(const entry of savedCalls)if(entry.call.archived)archivedMemory.add(memoryKey(entry));
- state.peopleWorkbench=window.peopleWorkbench.create(owner,(notice,urgent)=>queueMicrotask(()=>receiveOutreachUpdate(notice,urgent)));
- window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
+ const bench=window.peopleWorkbench.create(owner,notice=>queueMicrotask(()=>receiveOutreachUpdate(notice)),{
+  example:exampleWorkspace,
+  onSampleSent:exampleWorkspace?(thread,record)=>window.TwinWorkspaceExample.continueOutreach(bench,thread,record,key=>canAutomateIntroduction(key)?"routine":"review"):null,
+  onReply:(key,id)=>queueMicrotask(()=>refineIncomingReply(bench,key,id))
+ });
+ state.peopleWorkbench=bench;
+ state.outreachQueue=window.TwinOutreachQueue.create({bench:state.peopleWorkbench,service:window.peopleWorkbench,
+  gmail:gmailOutreach,policy:state.outreachPolicy,onSent:key=>{
+   const contact=bench.get(key);
+   if(state.peopleWorkbench!==bench||!contact)return;
+   state.messages.push({who:"Twin",thread:"owner",contactReceipt:key,sentReceipt:true,text:"Sent an email to "+contact.name+"."});
+   render();
+  },onUpdate:(key,next)=>queueMicrotask(()=>{
+   document.dispatchEvent(new CustomEvent("twin-outreach-queue",{detail:{key,next}}));
+   if(currentPage==="contacts"&&!state.peoplePageContact)renderIdentityPage();
+  })});
+ refreshSocialAccounts();
+ if(!exampleWorkspace)window.peopleOutreach.importTimeline(window.peopleOutreach.create(owner),state.peopleWorkbench);
  state.peopleWorkbench.checkReminders();
  syncChatNavigation();
  state.profileIndex=profileFields.length;state.profileDone=true;state.sourceStage=1;
+ syncScheduledPeople();
  state.sourcesDeferred=true;state.awaitingSources=false;
  $("message").placeholder="Write a message…";
  state.messages.push({who:"Twin",thread:"owner",twinWelcome:!state.startWithSource,
   text:"I’m "+state.name+", your Twin. Tell me about a choice you made and why. I’ll share what I understood, and you can put it in your own words if I’m off."});
  if(state.startWithSource)appendSourceTask();
  render();
+ if(!exampleWorkspace&&!state.startWithSource)openTwinApp("people");
 }
 async function readSourcesInChat(sources=authorizedFolders){
  const pending=sources.filter(folder=>authorizedFolders.includes(folder)&&!folder.read);
@@ -3959,19 +4912,30 @@ function openSourceGuide(showApps=false){
  title.tabIndex=-1;
  card.scrollIntoView({block:"start"});title.focus({preventScroll:true});
 }
-let overviewTab="activity";
+let overviewTab="about";
 function renderOverview(){
  const panel=$("twinOverview");
  if(panel.hidden)return;
  panel.replaceChildren();
  const heading=node("div","","overview-heading");
- heading.append(node("h2",state.name||"My Twin"),button("Close",()=>{showTwinSphere(false);$("contactAvatar").focus();}));
+ heading.append(node("h2","Twin profile"),button("Close",()=>{showTwinSphere(false);$("contactAvatar").focus();}));
+ const hero=node("div","","overview-identity");
+ const orb=node("span","","overview-orb");orb.setAttribute("aria-hidden","true");
+ hero.append(orb,node("strong",state.name||"My Twin"));
+ if(state.twinCreatedAt){
+  const date=new Date(state.twinCreatedAt);
+  const time=node("time",new Intl.DateTimeFormat(undefined,{dateStyle:"long"}).format(date));
+  time.dateTime=date.toISOString();
+  const since=node("p",exampleWorkspace?"Demo started ":"Twin created ");
+  since.append(time);hero.append(since);
+ }
  const tabs=node("div","","overview-tabs");
- for(const [key,label] of [["activity","Activity"],["about","About"]]){
+ for(const [key,label] of [["about","Profile"],["activity","Activity"]]){
   const tab=button(label,()=>{overviewTab=key;renderOverview();panel.querySelector('[aria-pressed="true"]')?.focus();});
   tab.setAttribute("aria-pressed",String(overviewTab===key));tabs.append(tab);
  }
- panel.append(heading,tabs);
+ panel.dataset.profileTab=overviewTab;
+ panel.append(heading,hero,tabs);
  if(state.view==="owner")panel.append(button(state.sourcesDeferred&&state.profileDone?"Choose a source":"Manage sources",openChatSources));
  if(overviewTab==="activity"){
   const followUp=state.messages[state.sourceQuestion?.followUpIndex];
@@ -4009,6 +4973,7 @@ function renderOverview(){
  }
 }
 function showTwinSphere(open){
+ if(open){closeTwinApp();overviewTab="about";}
  $("twinOverview").hidden=!open;
  work.classList.toggle("overview-open",open);
  $("contactAvatar").setAttribute("aria-expanded",String(open));
@@ -4029,7 +4994,7 @@ function renderReplyContext(){
  const task=composerTask;
  const context=task?.turn||correction||state.messages[state.sourceQuestion?.followUpIndex];
  const row=$("composerContext");
- row.hidden=state.view!=="owner"||!context||Boolean(state.pastingSource)||state.teaching;
+ row.hidden=state.view!=="owner"||!context||Boolean(state.pastingSource)||state.teaching||task?.kind==="people";
  $("exitCorrection").hidden=!correction&&!task;
  $("exitCorrection").textContent=task?.kind==="outreach"?"Keep for later":task?"Cancel":"Cancel edit";
  if(!row.hidden){
@@ -4039,11 +5004,11 @@ function renderReplyContext(){
  }
 }
 const composerTaskCopy={
+ messageReply:{context:"Replying to a Twin message",placeholder:"Write a reply…",submit:""},
  correction:{context:"Your correction",placeholder:"How would you put it?",submit:"Save correction"},
  answer:{context:"Teach Twin your answer",placeholder:"Answer in your own words…",submit:"Save and try"},
  name:{context:"Twin name",placeholder:"Enter a name for your Twin…",submit:"Save name",maxLength:36},
  people:{context:"Find people",placeholder:"Who would you like to find?",submit:"Find people",maxLength:360},
- criterion:{context:"Edit criterion",placeholder:"What should Twin look for?",submit:"Save criterion",maxLength:320},
  brief:{context:"Project priorities",placeholder:"What matters to you in a project?",submit:"Find projects",maxLength:360},
  outreach:{context:"Outreach draft",placeholder:"Write your message…",submit:"Save draft",maxLength:4000}
 };
@@ -4277,7 +5242,116 @@ function renderTwinInterface(interfaceData,message){
  }
  return panel;
 }
+function messageAction(label, symbol, action){
+ const control=button("",action);
+ control.setAttribute("aria-label",label);
+ control.title=label;
+ const mark=node("span",symbol);mark.setAttribute("aria-hidden","true");
+ control.append(mark);
+ return control;
+}
+function twinMessageText(message,row){
+ const copy=row.cloneNode(true);
+ for(const part of copy.querySelectorAll(".sender,.twin-message-actions,.twin-suggestion-actions,[hidden],button")){
+  if(part.matches(".people-search-person,.conversation-action[aria-controls]"))part.replaceWith(part.textContent);
+  else part.remove();
+ }
+ return copy.innerText?.trim()||copy.textContent.trim()||message.text||"";
+}
+function appendTwinMessageActions(){
+ const stream=$("stream");
+ for(const row of stream.children){
+  const message=state.messages[Number(row.id.slice("chat-message-".length))];
+  if(message?.who!=="Twin")continue;
+  const toolbar=node("div","","twin-message-actions");
+  toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Twin message actions");
+  const status=node("small","","twin-message-action-status");status.setAttribute("role","status");
+  const copy=async(feedback)=>{
+   try{await navigator.clipboard.writeText(twinMessageText(message,row));status.textContent=feedback;}
+   catch{status.textContent="Could not access the clipboard.";}
+  };
+  const more=node("details","","twin-message-more");
+  const menu=node("summary","⋯");menu.setAttribute("aria-label","More message actions");
+  more.append(menu,button("Delete message",()=>{
+   message.deleted=true;
+   if(message.cashflowRun&&state.cashflow?.message===message)state.cashflow.open=false;
+   if(composerTask?.turn===message)finishComposerTask(false);
+   render();
+   const undo=button("Undo",()=>{message.deleted=false;notice.remove();render();$("chat-message-"+state.messages.indexOf(message))?.scrollIntoView({block:"nearest"});});
+   const notice=node("div","","twin-message-undo");
+   notice.setAttribute("role","status");notice.append(node("span","Message removed"),undo);
+   document.querySelector(".twin-message-undo")?.remove();
+   document.body.append(notice);
+   undo.focus();
+   setTimeout(()=>notice.remove(),9000);
+  }));
+  toolbar.append(messageAction("Copy message","⧉",()=>void copy("Copied")),
+   messageAction("Reply to message","↩",()=>startComposerTask("messageReply",message,{context:"Replying to: "+twinMessageText(message,row).slice(0,110)})),
+   messageAction("Share message","↗",async()=>{
+    try{
+     if(navigator.share)await navigator.share({text:twinMessageText(message,row)});
+     else await copy("Copied to share");
+    }catch(error){if(error.name!=="AbortError")await copy("Copied to share");}
+   }),more,status);
+  row.addEventListener("pointerup",event=>{
+   if(event.pointerType!=="touch"||event.target.closest("button,a,summary,input,textarea"))return;
+   const wasOpen=row.hasAttribute("data-show-message-actions");
+   stream.querySelector("[data-show-message-actions]")?.removeAttribute("data-show-message-actions");
+   if(!wasOpen)row.dataset.showMessageActions="";
+  });
+  row.append(toolbar);
+ }
+}
+function renderTwinSuggestion(message){
+ const suggestion=message.suggestion;
+ const bubble=node("div","","bubble twin-reply twin-suggestion");
+ bubble.append(node("p",message.text));
+ const card=node("div","","twin-suggestion-card");
+ const icon=node("span",suggestion.icon,"twin-suggestion-icon");icon.setAttribute("aria-hidden","true");
+ const copy=node("div");
+ copy.append(node("strong",suggestion.title),node("small",suggestion.detail));
+ card.append(icon,copy);bubble.append(card);
+ const actions=node("div","","twin-suggestion-actions");
+ const like=messageAction("Like suggestion",message.liked?"♥":"♡",()=>{
+  message.liked=!message.liked;
+  like.setAttribute("aria-pressed",String(message.liked));
+  like.firstElementChild.textContent=message.liked?"♥":"♡";
+ });
+ like.setAttribute("aria-pressed",String(Boolean(message.liked)));
+ actions.append(like,button("✨ Continue with Twin",()=>{
+  if(message.suggestionContinued){
+   startComposerTask("messageReply",message);
+   return;
+  }
+  message.suggestionContinued=true;
+  add("Twin",suggestion.followUp,"owner");
+  startComposerTask("messageReply",message,{context:"Add a requirement to your search"});
+ }));
+ const wrapper=node("div","","twin-suggestion-block");
+ wrapper.append(bubble,actions);
+ return wrapper;
+}
+let proactiveSuggestionQueued=false;
+function queueTwinSuggestion(){
+ if(proactiveSuggestionQueued||state.view!=="owner"||currentPage!=="chat"||activeTwinApp||exchangeConversation)return;
+ const search=state.messages.findLast(message=>!message.deleted&&!message.exchangeConversation&&message.peopleSearch?.step===4);
+ if(!search)return;
+ proactiveSuggestionQueued=true;
+ setTimeout(()=>{
+  if(state.view!=="owner"||currentPage!=="chat"||exchangeConversation||activeTwinApp||search.deleted){
+   proactiveSuggestionQueued=false;
+   return;
+  }
+  state.messages.push({who:"Twin",thread:"owner",
+   text:"I can help you narrow this search. Picking one must-have makes it easier to decide whom to follow up with.",
+   suggestion:{searchRequest:search.peopleSearch.purpose,icon:"🎯",title:"Prioritize your matches",detail:"Choose the one criterion that matters most for your next introduction.",
+    followUp:"What’s the one thing a match must have? You can give me a role, an industry, a location, or another requirement."}});
+  render();
+  $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
+ },1600);
+}
 function render(){const visitor=state.view==="visitor";
+ recordTwinActivity();
  const learned=state.memory.filter(m=>["Confirmed by you","Your correction","Taught by you"].includes(m.name));
  $("viewStatus").textContent=visitor?"Visitor preview · "+state.name:"Private conversation";
  $("trainingIntro").querySelector("h1").textContent=state.name||"My Twin";
@@ -4286,60 +5360,120 @@ function render(){const visitor=state.view==="visitor";
  $("learning").textContent=learned.length?"Corrections "+learned.length+" · Latest: “"+learned.at(-1).text+"”":"Confirm or edit the first impression to save it.";
  $("share").hidden=true;
 
- $("teach").hidden=true;$("seaToggle").hidden=visitor;$("sea").hidden=visitor||state.inspectorClosed;
- $("share").textContent=visitor?"返回本人视角":state.shared?"打开访客视角":"Share preview";
- const firstTurn=!state.readingSources&&!composerTask&&state.messages.every(message=>message.twinWelcome);
+ $("seaToggle").hidden=visitor;$("sea").hidden=visitor||state.inspectorClosed;
+ $("share").textContent=visitor?"Back to owner view":state.shared?"Open visitor view":"Share preview";
+ work.classList.toggle("exchange-conversation",exchangeConversation);
+ const firstTurn=!exchangeConversation&&!state.readingSources&&!composerTask&&state.messages.every(message=>message.twinWelcome);
  work.classList.toggle("chat-start",firstTurn);
  $("twinVoiceButton").hidden=visitor;
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
- for(const [i,m] of state.messages.entries()){if(visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.peopleSearch){
+ for(const [i,m] of state.messages.entries()){if(m.deleted||Boolean(m.exchangeConversation)!==exchangeConversation||visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.quotedReply)el.append(node("small",m.quotedReply,"twin-reply-quote"));if(m.suggestion){el.append(renderTwinSuggestion(m));stream.append(el);continue;}if(m.peopleSearch){
   if(!visitor){
+   const activity=new Map(window.peopleWorkbench.directoryEntries(state.peopleWorkbench)
+    .filter(contact=>contact.contacted).map(contact=>[contact.key,contact.status]));
+   m.contactOffer=null;
    el.append(window.peopleFinder.mount(m.peopleSearch,{
+    showSearchBrief:exampleWorkspace,
+    onConfirmContact:exampleWorkspace&&!m.deferredContactSearches?.has(m.searchHistoryId)?(person,preview)=>confirmExampleContact(person,m,preview):null,
+    previewContact:person=>window.peopleWorkbench.previewFirstOutreach(state.peopleWorkbench,person),
+    onEditContact:openCandidateConversation,
+    onOfferContact:(person,preview)=>{m.contactOffer=person;m.contactPreview=preview;},
+    selectedContactKey:m.selectedContactKey,
+    onDeferContact:()=>deferExampleContact(m),
     details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
-    openConversation:openCandidateConversation,saveContact:saveCandidateContact,
+    openConversation:person=>{
+     if(!exampleWorkspace||activity.has(person.key)||state.peopleWorkbench.get(person.key)?.draft){
+      openCandidateConversation(person);
+      return;
+     }
+     if(state.outreachPolicy.get(person.key).authority==="auto"){
+      const preview=window.peopleWorkbench.previewFirstOutreach(state.peopleWorkbench,person);
+      if(preview){confirmExampleContact(person,m,preview);return;}
+     }
+     m.selectedContactKey=person.key;
+     selectedContactConfirmation=m;
+     m.deferredContactSearches?.delete(m.searchHistoryId);
+     render();
+     const prompt=$("peopleWorkspaceContent").querySelector(".people-contact-panel");
+     if(prompt?.getClientRects().length){
+      prompt.scrollIntoView({block:"nearest"});
+      prompt.querySelector(":scope > button")?.focus({preventScroll:true});
+     }
+    },saveContact:saveCandidateContact,
     syncRecommendations:syncContactRecommendations,
     knownContacts:()=>state.peopleWorkbench.knownContactsForSearch(),
+    onResults:result=>recordPeopleSearch(m,result),
+    onNewSearch:startSearchFromResults,
     onRequestDraft:preset=>openFinderDraft(m,preset),
-    onEditCriterion:(entry,index)=>editSearchCriterion(m,entry,index),
+    onContinueSearch:()=>openPeopleFinder(m.peopleSearch.purpose,{shownRequest:"",allowClarification:false}),
+    onViewContacts:person=>{
+     if(!person){openPeopleDirectory("contacts");return;}
+     const contact=state.peopleWorkbench.ensure(exampleWorkspace?{...person,sample:true}:person);
+     openWorkbench(contact.key,false,true);
+    },
+    activityFor:key=>activity.get(key),
+    draftFor:key=>Boolean(state.peopleWorkbench.get(key)?.draft?.text),
+    showConversationAction:exampleWorkspace,
     isContactSaved:key=>Boolean(state.peopleWorkbench.get(key))
    }));
    stream.append(el);
   }
   continue;
  }
- if(m.companySearchPlan){
-  if(!visitor){
-   window.TwinPeoplePlan.mount(el,{entity:"company",criteria:m.companySearchPlan.criteria,
-    onChange:criteria=>{m.companySearchPlan.criteria=criteria;},
-    onEditCriterion:(entry,index)=>editSearchCriterion(m,entry,index),
-    onSearch:criteria=>runCashflowExchange(m,criteria)
-   });
-   stream.append(el);
-  }
-  continue;
+ if(m.scheduledPeopleRequest){
+  const view=button("View search results",()=>openPeopleFinder(m.scheduledPeopleRequest,{allowClarification:false,snapshot:m.scheduledResult}));
+  view.className="conversation-action";
+  el.append(node("p",m.text,"bubble twin-reply"),view);
+  stream.append(el);continue;
+ }
+ if(m.contactReceipt){
+  const receipt=node("div","","bubble twin-reply");
+  const status=node("p",m.text);
+  status.setAttribute("role","status");status.tabIndex=-1;
+  const view=button(m.sentReceipt?"View sent message":"View conversation",()=>openWorkbench(m.contactReceipt,false,true));
+  view.className="conversation-action";
+  receipt.append(status);
+  el.append(receipt,view);stream.append(el);continue;
+ }
+ if(m.exampleFinderWelcome){
+  const welcome=node("div","","bubble twin-reply");
+  welcome.append(node("p",m.text));
+  el.append(welcome);stream.append(el);continue;
  }
  if(m.cashflowRun){
   if(!visitor){
    const receipt=node("div","","bubble twin-reply cashflow-receipt");
-   const open=button("Open Cash Flow Exchange",showCashflowWorkspace);
-   open.dataset.cashflowDetails="";
-   open.setAttribute("aria-controls","peopleWorkspace");
-   receipt.append(node("p",m.text),open);
-   el.append(receipt);stream.append(el);
+   receipt.append(node("p",m.text));
+   el.append(receipt);
+   for(const result of m.projects||[]){
+    const open=button(result.project.name,()=>{
+     selectCashflowProject(state.cashflow,result);
+     showCashflowWorkspace();
+    });
+    open.className="conversation-action";
+    open.setAttribute("aria-controls","peopleWorkspace");
+    el.append(open);
+   }
+   if(state.cashflow?.status==="error")el.append(conversationAction("Retry",()=>runCashflowExchange()));
+   stream.append(el);
   }
   continue;
  }
  if(m.meetingNotice){
   const notice=node("div","","bubble workbench-chat-notice");
-  notice.append(node("p",m.text),button("Open conversation",()=>{state.peopleWorkbench.markRead(m.meetingNotice.id);openWorkbench(m.meetingNotice.key);}));
-  el.append(notice);stream.append(el);continue;
+  notice.append(node("p",m.text));
+  el.append(notice,conversationAction("Open conversation",()=>{
+   state.peopleWorkbench.markRead(m.meetingNotice.id);
+   openWorkbench(m.meetingNotice.key);
+  }));stream.append(el);continue;
  }
  if(m.callReceipt){
   if(!visitor){
    const receipt=node("div","","bubble twin-reply");
    receipt.append(node("p",m.text));
-   if(state.memory.includes(m.callEntry))receipt.append(conversationAction("View in Memory",()=>openMemoryEntry(m.callEntry)));
-   el.append(receipt);stream.append(el);
+   el.append(receipt);
+   if(state.memory.includes(m.callEntry))el.append(conversationAction("View in Memory",()=>openMemoryEntry(m.callEntry)));
+   stream.append(el);
   }
   continue;
  }
@@ -4507,7 +5641,7 @@ function render(){const visitor=state.view==="visitor";
  }
  if(!visitor&&m.portrait&&m===state.messages.findLast(item=>item.portrait)){
   const grant=document.createElement("div");grant.className="tools";
-  if(!state.memory.some(item=>item.source==="金融样例"))grant.append(button("体验金融样例",()=>{
+  if(!state.memory.some(item=>item.source==="金融样例"))grant.append(button("Try finance example",()=>{
    const sample={name:"金融成交样例",text:"两次在原有仓位上追加买入，记录里没有写加仓原因。",source:"金融样例"};
    state.memory.push(sample);offerPortrait(sample);
   }));
@@ -4520,9 +5654,12 @@ function render(){const visitor=state.view==="visitor";
  }
  }stream.append(el)}
  if(!visitor){
+  appendTwinMessageActions();
+  queueTwinSuggestion();
   for(const [index,result] of state.messages.entries()){
    if(!result.testedAnswer||!result.testedEntry)continue;
    const row=$("chat-message-"+index);
+   if(!row)continue;
    const actions=node("div","","conversation-actions");
    const current=result.testedEntry===result.testedImpression.reviewEntry&&isActiveMemory(result.testedEntry);
    if(result.confirmedAnswer){
@@ -4659,7 +5796,7 @@ $("seaToggle").onclick=()=>{
 };
 function openSpaceView(view,entry=null){
  if(view==="memory"&&$("sea").hidden){
-  memoryView="global";memorySelected=entry;memoryAnchor=null;
+  memoryView=entry?"global":"library";memorySelected=entry;memoryAnchor=null;
   memoryFilter=-1;memoryOriginFilter=-1;memoryQuery="";memoryPrompt="";memoryConversationOpen=false;memoryListOnly=false;
   Object.assign(memoryCamera,{yaw:.37,pitch:.29,distance:6.3});
  }
@@ -4668,7 +5805,7 @@ function openSpaceView(view,entry=null){
  renderSea();
 }
 $("memoryNav").onclick=()=>openSpaceView("memory");
-const identityPages={presence:"My Twin",people:"熟人和邀请",review:"访客对话回看",visit:"访客体验"};
+const identityPages={presence:"My Twin",people:"People and invitations",review:"Review visitor conversations",visit:"Visitor preview"};
 const access=new Set();
 const invitations=[];
 const visitorMessages=[];
@@ -4695,13 +5832,15 @@ function node(tag,text,className){
  return el;
 }
 function setPage(page){
- if(!isPeoplePage(page)&&!["chat","find-people","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
- if(page==="find-people"&&activePeopleCollection)state.peoplePanelMode="collection";
+ if(!isPeoplePage(page)&&!["chat","people-lists","menu","space","ideas","goals","library","spaces","settings"].includes(page))return;
+ if(page==="people-lists")rememberOpenPeopleSearch();
+ if(page==="people-lists"&&activePeopleCollection)state.peoplePanelMode="collection";
  else if(page!=="menu"&&state.peoplePanelMode==="collection")state.peoplePanelMode="search";
  currentPage=page;
+ work.classList.toggle("contact-pane-open",isPeoplePage(page)||page==="people-lists");
  const open=page!=="chat";
  $("mobilePages").setAttribute("aria-expanded",String(page==="menu"));
- if(open)liveTwinCall?.close("navigation");
+ if(open){selectedContactConfirmation=null;closeTwinApp();liveTwinCall?.close("navigation");}
  if(open&&composerTask?.kind==="outreach")finishComposerTask(true);
  if(open){stopTwinVoice();showTwinSphere(false);showDesktopMemory(false);$("sea").classList.remove("expanded");}
  work.classList.toggle("product-open",open);
@@ -4710,6 +5849,7 @@ function setPage(page){
   if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
  if(open){renderIdentityPage();$("productPage").scrollTop=0;}
+ if(work.classList.contains("contact-pane-open"))applyPeopleWorkspaceWidth();
  syncChatNavigation();
 }
 function identityForm(label,buttonText,submit,type="text"){
@@ -4729,7 +5869,7 @@ function showIdentity(root){
  root.append(identityAvatar(name),node("h2",name),node("p","AI 分身 · "+(state.number||"待命名"),"muted"));
 }
 function openVisit(invite=null){visitorInvite=invite;setPage("visit");}
-let settingsView="connectors";
+let settingsView="outreach";
 function openSettings(view){
  settingsView=view;
  setPage("settings");
@@ -4774,6 +5914,7 @@ function openChatSources(){
 }
 function renderSettingsSources(root,task=null){
  renderAuthorizationSources(root,task);
+ if(exampleWorkspace)return;
  if(task){
   const actions=node("div","","task-source-actions");
   if(authorizedFolders.length){
@@ -4793,10 +5934,176 @@ function renderSettingsSources(root,task=null){
  }
  if(state.readingSources)for(const control of root.querySelectorAll("button"))control.disabled=true;
 }
+async function refreshSocialAccounts(){
+ if(!socialOutreach.enabled)return;
+ try{
+  await socialOutreach.refresh();
+  if(currentPage==="settings"&&settingsView==="outreach")renderIdentityPage();
+ }catch{}
+}
+function renderSendingAccounts(root,refresh,{profileOnly=false}={}){
+ const accounts=node("section","","outreach-accounts");
+ const sender=gmailOutreach.account();
+ const status=node("p","","muted");
+ status.setAttribute("role","status");
+ async function authorize(event,provider,purpose){
+  const control=event.currentTarget;
+  control.disabled=true;
+  status.textContent="Waiting for permission…";
+  try{
+   const connected=await socialOutreach.authorize(provider,purpose);
+   if(!profileOnly&&connected.profile&&purpose==="profile")state.peopleAuthorizedProvider=provider;
+   if(accounts.isConnected)refresh(provider,connected.profile&&purpose==="profile"?"connected":null);
+  }catch(error){status.textContent=error.message;control.disabled=false;}
+ }
+ for(const [provider,name] of [["linkedin","LinkedIn"],["x","X"]]){
+  const connection=socialOutreach.account(provider);
+  const profile=connection.profile;
+  const row=node("div","","outreach-account-row");
+  const details=node("div","","outreach-account-details");
+  const summary=profile?[profile.name,profile.handle?"@"+profile.handle.replace(/^@/,""):""].filter(Boolean).join(" · ")
+   :connection.configured?(profileOnly?"Basic profile access":"Connect your profile to give Twin more context.")
+   :profileOnly?"Unavailable in this workspace":"Developer configuration needed";
+  details.append(node("strong",name),node("p",summary,"muted"));
+  if(profile)details.append(node("p",provider==="linkedin"?"Basic profile connected. Private messaging needs separate approval."
+   :connection.messaging?"Profile and direct messages connected. You confirm each message."
+   :"Basic profile connected. Direct messages are optional.","muted"));
+  row.append(details);
+  if(connection.configured){
+   const controls=node("div","","outreach-account-actions");
+   if(profile){
+    if(!profileOnly&&provider==="x"&&!connection.messaging)controls.append(button("Connect X messages",
+     event=>authorize(event,"x","messaging")));
+    if(!profileOnly&&provider==="x"&&connection.messaging)controls.append(button("Check for X replies",async event=>{
+     const control=event.currentTarget;
+     control.disabled=true;status.textContent="Checking conversations started in Twin…";
+     try{await syncXOutreach();status.textContent="Finished checking Twin’s X conversations.";}
+     finally{control.disabled=false;}
+    }));
+    const disconnect=button("Disconnect",async()=>{
+     disconnect.disabled=true;
+     try{
+      await socialOutreach.disconnect(provider);
+      if(state.peopleAuthorizedProvider===provider)state.peopleAuthorizedProvider=null;
+      if(accounts.isConnected)refresh(provider,"disconnected");
+     }catch(error){status.textContent=error.message;disconnect.disabled=false;}
+    });
+    disconnect.setAttribute("aria-label","Disconnect "+name);
+    controls.append(disconnect);
+   }else controls.append(button("Connect "+name+" profile",event=>authorize(event,provider,"profile")));
+   row.append(controls);
+  }
+  accounts.append(row);
+  if(!profileOnly&&profile&&state.peopleAuthorizedProvider===provider)accounts.append(button("Find someone with Twin",()=>{
+   state.peopleAuthorizedProvider=null;
+   openPeopleSearchComposer();
+  }));
+ }
+ if(profileOnly){
+  accounts.append(status);
+  root.append(accounts);
+  return;
+ }
+ const mail=node("div","","outreach-account-row");
+ mail.append(node("strong","Gmail"),node("span",sender||(gmailOutreach.configured?"Not connected":"Setup needed")));
+ accounts.append(mail);
+ if(gmailOutreach.configured)accounts.append(button(sender?"Disconnect Gmail":"Connect Gmail",async event=>{
+  const control=event.currentTarget;
+  control.disabled=true;
+  if(sender){gmailOutreach.disconnect();state.outreachQueue.drain();refresh();return;}
+  status.textContent="Waiting for Gmail authorization…";
+  try{await gmailOutreach.connect();state.outreachQueue.drain();if(accounts.isConnected)refresh();}
+  catch(error){status.textContent=error.message;control.disabled=false;}
+ }));
+ if(sender&&gmailOutreach.connectSync){
+  const synced=gmailOutreach.canSync();
+  const sync=button(synced?"Check for replies":"Sync Gmail replies",async event=>{
+   const control=event.currentTarget;
+   control.disabled=true;
+   try{
+    if(!synced)await gmailOutreach.connectSync();
+    await syncGmailOutreach();
+    if(accounts.isConnected)refresh();
+   }catch(error){control.disabled=false;status.textContent=error.message;}
+  });
+  accounts.append(sync,node("p",synced?"Twin checks replies in this tab to messages it sent."
+   :"Gmail asks for mailbox read access. Twin checks only conversations it started.","muted"));
+ }
+ accounts.append(status);
+ root.append(accounts);
+}
+function updateSearchProfileButton(){
+ const control=$("composerProfiles");
+ const connected=exampleWorkspace?[...exampleSocialProfiles]
+  :[["linkedin","LinkedIn"],["x","X"]].filter(([provider])=>socialOutreach.account(provider).profile).map(([,name])=>name);
+ control.querySelector("span").textContent=connected.length?"Profiles ("+connected.length+")":"Link profiles";
+ control.setAttribute("aria-label",connected.length?"Manage connected profiles":"Connect LinkedIn or X");
+ if(connected.length)control.setAttribute("aria-description",connected.join(" and ")+(exampleWorkspace?" sample profiles connected":" connected"));
+ else control.removeAttribute("aria-description");
+}
+function openFindSocialProfiles(focusSearch){
+ const dialog=node("dialog","","contact-outreach find-social-profiles");
+ const title=node("h2","Social profiles");
+ title.id="find-social-profiles-title";
+ title.tabIndex=-1;
+ dialog.setAttribute("aria-labelledby",title.id);
+ const scope=node("p",exampleWorkspace?"Try connecting a sample profile to see how authorization works.":"Search works without linking an account. Linking shares basic profile details with Twin. Sending direct messages requires separate permission.","contact-outreach-identity");
+ scope.id="find-social-profiles-scope";
+ dialog.setAttribute("aria-describedby",scope.id);
+ const accounts=node("div");
+ const footer=node("div","","contact-outreach-footer");
+ const done=button("Back to search",()=>dialog.close());
+ done.className="contact-outreach-primary";
+ const status=node("p","","contact-outreach-status");
+ status.setAttribute("role","status");
+ footer.append(done);
+ dialog.append(title,scope,accounts,status,footer);
+ function refresh(provider,action){
+  updateSearchProfileButton();
+  accounts.replaceChildren();
+  if(exampleWorkspace){
+   accounts.className="outreach-accounts";
+   for(const name of ["LinkedIn","X"]){
+    const row=node("div","","outreach-account-row");
+    const linked=exampleSocialProfiles.has(name);
+    row.append(node("strong",name),button(linked?"Disconnect "+name:"Connect "+name+" sample profile",()=>{
+     if(linked)exampleSocialProfiles.delete(name);
+     else exampleSocialProfiles.add(name);
+     refresh();
+     status.textContent=linked?name+" sample profile disconnected.":name+" sample profile connected.";
+     done.focus({preventScroll:true});
+    }));
+    accounts.append(row);
+   }
+   done.textContent=exampleSocialProfiles.size?"Continue search":"Back to search";
+   return;
+  }
+  renderSendingAccounts(accounts,refresh,{profileOnly:true});
+  const connected=["linkedin","x"].some(provider=>socialOutreach.account(provider).profile);
+  done.textContent=connected?"Continue search":"Back to search";
+  if(action){
+   status.textContent=(provider==="linkedin"?"LinkedIn":"X")+" profile "+action+".";
+   done.focus({preventScroll:true});
+  }else status.textContent="";
+ }
+ document.body.append(dialog);
+ dialog.addEventListener("close",()=>{dialog.remove();focusSearch();},{once:true});
+ dialog.showModal();
+ refresh();
+ title.focus({preventScroll:true});
+ if(socialOutreach.enabled&&!["linkedin","x"].some(provider=>socialOutreach.account(provider).configured)){
+  status.textContent="Checking available connections…";
+  void socialOutreach.refresh().then(()=>{
+   if(dialog.open)refresh();
+  }).catch(()=>{
+   if(dialog.open)status.textContent="Account connections are unavailable right now.";
+  });
+ }
+}
 function renderSettings(root){
  const heading=node("h1","Settings","settings-heading");heading.tabIndex=-1;
  const tabs=node("nav","","settings-tabs");tabs.setAttribute("aria-label","Settings sections");
- for(const [key,label] of [["connectors","Sources"],["permissions","Permissions"],["data","Data controls"]]){
+ for(const [key,label] of [["outreach","Outreach"],["connectors","Sources"],["permissions","Permissions"],["data","Data controls"]]){
   const tab=button(label,()=>{
    settingsView=key;renderIdentityPage();
    $("productPage").querySelector('[aria-current="page"]')?.focus();
@@ -4806,7 +6113,19 @@ function renderSettings(root){
  }
  const content=node("div","","settings-content");
  root.append(heading,tabs,content);
- if(settingsView==="connectors"){
+ if(settingsView==="outreach"){
+  window.TwinOutreachPolicy.mount(content,state.outreachPolicy,{example:exampleWorkspace,onChange:()=>state.outreachQueue.drain()});
+  const accounts=addCard(content,"Sending accounts");
+  if(exampleWorkspace){
+   accounts.append(node("p","Example messages stay in this workspace. Connect an account in your own Twin to use a live channel.","muted"));
+   for(const [name,scope] of [["LinkedIn","Basic profile access. Private messages require separate platform approval."],
+    ["X","Profile access and separate direct-message consent. Review each message before sending."]]){
+    const preview=node("details","","example-account");
+    preview.append(node("summary",name+" permissions"),node("p",scope,"muted"));accounts.append(preview);
+   }
+  }
+  else renderSendingAccounts(accounts,renderIdentityPage);
+ }else if(settingsView==="connectors"){
   const sources=node("section");sources.id="settingsSources";
   content.append(sources);renderSettingsSources(sources);
  }else if(settingsView==="permissions"){
@@ -4839,6 +6158,10 @@ function renderSettings(root){
   }
  }else{
   const data=addCard(content,"Data in this browser");
+  if(exampleWorkspace){
+   data.append(node("p","Reload this page to reset the fictional notes, messages, and contacts.","muted"));
+   return;
+  }
   data.append(node("p","Reloading clears this session’s Twin chat, source selections, impressions, and corrections.","muted"),
    node("p","Saved call transcripts and outreach history can survive a reload in this tab. You can delete a transcript from Memory. Closing the tab ends the session.","muted"));
  }
@@ -4934,9 +6257,19 @@ function renderIdentityPage(){
  const anchored=previous&&previous.scrollHeight-previous.clientHeight-previousTop<=38;
  const root=node("div","","page-content");
  $("productPage").replaceChildren(root);
- if(currentPage==="find-people"){
+ if(work.classList.contains("contact-pane-open")){
+  const handle=node("div","","contact-pane-resize");
+  handle.tabIndex=0;handle.setAttribute("role","separator");
+  handle.setAttribute("aria-orientation","vertical");
+  handle.setAttribute("aria-label","Resize contacts panel");
+  installPeopleResize(handle,$("productPage"));
+  $("productPage").prepend(handle);
+ }
+ if(currentPage==="people-lists"){
+  root.append(contactDirectoryTabs("people-lists"));
   window.TwinPeopleListView.mount(root,{
-   openList:openPeopleCollection,searchPeople:openPeopleFinder,
+   openList:openPeopleCollection,
+   recentSearches:state.peopleSearchHistory,onResumeSearch:resumePeopleSearch,
    changeCategory:category=>{
     if(activePeopleCollection&&category!=="All"&&category!==activePeopleCollection.category)closePeopleCollection(false);
     else syncPeopleWorkspace();
@@ -4956,9 +6289,8 @@ function renderIdentityPage(){
   const previous=mobileMenuReturn.memory?"memory":mobileMenuReturn.page;
   const links=[
    ["chat","My Twin",()=>$("chatNav").click()],
-   ["find-people","Find people",openPeopleCollections],
-   ...Object.entries(peoplePages).map(([page,{label}])=>[page,label,()=>openPeopleDirectory(page)]),
    ["memory","Memory",()=>openSpaceView("memory")],
+   ...Object.entries(peoplePages).map(([page,{label}])=>[page,label,()=>openPeopleDirectory(page)]),
    ["settings","Settings",()=>openSettings(settingsView)]
   ];
   for(const [page,label,activate] of links){
@@ -4966,7 +6298,17 @@ function renderIdentityPage(){
    if(page===previous)link.setAttribute("aria-current","page");
    navigation.append(link);
   }
+  const apps=node("button","Apps");
+  apps.type="button";apps.dataset.twinApps="";
+  apps.setAttribute("popovertarget","twinAppsPopover");
+  apps.setAttribute("aria-label","Open apps");apps.setAttribute("aria-controls","twinAppsPopover");
+  apps.setAttribute("aria-expanded","false");navigation.append(apps);
   root.append(navigation);
+  if(exampleWorkspace){
+   const footer=node("div","","example-menu");
+   const exit=node("a","Exit demo");exit.href="./";
+   footer.append(node("span","Example workspace"),exit);root.append(footer);
+  }
   return;
  }
  if(currentPage==="settings"){renderSettings(root);return;}
@@ -5035,7 +6377,7 @@ function renderIdentityPage(){
   const actions=node("div","","presence-actions");
   for(const [title,detail,run] of [
    ["预览访客怎么看到我","看看熟人打开对话时会看到什么。",()=>openVisit()],
-   ["邀请熟人","看看邀请长什么样，对方点开后怎么聊。",()=>setPage("invite")]
+   ["Invite someone","看看邀请长什么样，对方点开后怎么聊。",()=>setPage("invite")]
   ]){
    const action=button("",run);
    const content=node("span");content.append(node("strong",title),node("small",detail));
@@ -5043,7 +6385,7 @@ function renderIdentityPage(){
   }
   root.append(actions);
  }else if(currentPage==="visibility"){
-  root.append(node("h1","访客可见范围"),node("p","你决定熟人能看到哪些资料、能和分身聊哪些话题。","muted"));
+  root.append(node("h1","Visitor visibility"),node("p","你决定熟人能看到哪些资料、能和分身聊哪些话题。","muted"));
   const info=addCard(root,"熟人能看到什么");
   for(const [key,label] of basicGroups.flatMap(([,fields])=>fields)){
    if(!basicValue(key))continue;
@@ -5060,7 +6402,7 @@ function renderIdentityPage(){
   }
   const row=node("label"),check=node("input");check.type="checkbox";check.checked=discoverable;
   check.onchange=()=>{discoverable=check.checked;};row.append(check,node("span","在熟人查找预览中显示我的名字"));card.append(row);
-  root.append(button("返回访客预览",()=>openVisit(visitorInvite)));
+  root.append(button("Back to visitor preview",()=>openVisit(visitorInvite)));
  }else if(currentPage==="people"){
   root.append(node("h1",identityPages.people),node("p","输入姓名或分身编号，找到熟人的 AI 分身。","muted"));
   const find=addCard(root,"找人");const result=node("div");result.setAttribute("role","status");
@@ -5073,9 +6415,9 @@ function renderIdentityPage(){
    copy.append(node("strong",publicName()),node("small",["AI 分身",visibleBasic("nickname"),visibleBasic("education"),visibleBasic("cohort"),visibleBasic("company"),visibleBasic("city")].filter(Boolean).join(" · ")));
    person.append(identityAvatar(publicName()),copy,node("span","发消息 →"));result.append(person);
   }),result);
-  root.append(button("邀请熟人",()=>setPage("invite")));
+  root.append(button("Invite someone",()=>setPage("invite")));
  }else if(currentPage==="invite"){
-  root.append(node("h1","邀请熟人"),node("p","填写对方邮箱，看看邀请和对方打开后的单聊。体验版不会发邮件。","muted"));
+  root.append(node("h1","Invite someone"),node("p","填写对方邮箱，看看邀请和对方打开后的单聊。体验版不会发邮件。","muted"));
   const invite=addCard(root,"邀请谁");
   const inviteStatus=node("p");inviteStatus.setAttribute("role","status");
   invite.append(identityForm("熟人的邮箱","生成邀请预览",email=>{
@@ -5090,7 +6432,7 @@ function renderIdentityPage(){
     renderIdentityPage();
    }));
   }
-  root.append(button("返回My Twin",()=>setPage("presence")));
+  root.append(button("Back to My Twin",()=>setPage("presence")));
  }else if(currentPage==="visit"){
   root.classList.add("visit-page");
   const name=publicName();
@@ -5117,7 +6459,7 @@ function renderIdentityPage(){
    }root.append(details);
   }
   root.append(chat);
-  const composer=identityForm("写给分身的消息","Send",question=>{
+  const composer=identityForm("Message the Twin","Send",question=>{
    const topic=voiceTopic(question),key={study:"education",work:"work",project:"project",experience:"experience"}[topic];
    const allowed=key&&access.has(key)&&state.profile[key];
    const prefix={study:"I studied ",work:"I work in ",project:"I am working on ",experience:"Here is what happened: "}[topic];
@@ -5127,23 +6469,23 @@ function renderIdentityPage(){
   });
   composer.className="visit-composer";
   const send=composer.querySelector("button");send.textContent="↑";send.setAttribute("aria-label","Send");
-  const footer=node("div","","visit-footer");footer.append(node("small","仅在当前 Demo 会话内体验"),button(visitorInvite?"返回邀请":"返回找人",()=>setPage(visitorInvite?"invite":"people")),button("设置访客可见范围",()=>setPage("visibility")),button("回到本人视角",()=>setPage("presence")));
+  const footer=node("div","","visit-footer");footer.append(node("small","仅在当前 Demo 会话内体验"),button(visitorInvite?"Back to invitations":"Back to people search",()=>setPage(visitorInvite?"invite":"people")),button("设置访客可见范围",()=>setPage("visibility")),button("回到本人视角",()=>setPage("presence")));
   root.append(composer,footer);
   chat.scrollTop=chat.scrollHeight;composer.querySelector("input").focus({preventScroll:true});
  }else if(currentPage==="review"){
   root.append(node("h1",identityPages.review),node("p","回看分身替你说过的话。哪里不像你，就直接改那一句。","muted"));
-  if(!visitorMessages.length)root.append(node("p","还没有访客对话。","page-empty"),button("打开访客预览",()=>openVisit()));
+  if(!visitorMessages.length)root.append(node("p","还没有访客对话。","page-empty"),button("Open visitor preview",()=>openVisit()));
   for(const message of visitorMessages){
    const card=addCard(root,message.question);card.append(node("p",message.answer));
    if(message.corrected)card.append(node("p","本人修正 · "+message.corrected,"muted"));
    if(message.allowed)card.append(button("That does not sound like me",()=>{
-    const form=identityForm("写下你自己会怎么说","保存纠正",value=>{
+    const form=identityForm("写下你自己会怎么说","Save correction",value=>{
      visitorEdits[message.topic]=value;message.corrected=value;
      state.memory.push({name:"Your correction",text:value,source:"访客对话"});render();renderIdentityPage();
     });card.append(form);form.querySelector("input").focus();
    }));
    else if(message.ownerReply)card.append(node("p","本人已回复 · "+message.ownerReply));
-   else card.append(identityForm("以本人身份回答","保存本人回复",value=>{message.ownerReply=value;renderIdentityPage();}));
+   else card.append(identityForm("以本人身份回答","Save your reply",value=>{message.ownerReply=value;renderIdentityPage();}));
   }
  }
 }
@@ -6149,7 +7491,12 @@ function renderMemoryWorkspace(body,entries){
  }
  if(memoryView==="library"){
   const overview=addCard(body,"What I remember about you");
-  overview.append(node("p","Open a memory to see where it came from, what you changed, and who can see it.","muted"));
+  overview.classList.add("memory-summary-card");
+  const recent=entries.filter(entry=>entry.text&&!entry.candidate&&isActiveMemory(entry)).at(-1);
+  if(recent){
+   overview.append(node("p",recent.text,"memory-summary-excerpt"));
+   overview.append(node("small",recent.source,"muted"));
+  }else overview.append(node("p","Your shared notes and confirmed memories will appear here.","muted"));
   overview.append(button("Explore the memory map",()=>{
    memoryView="global";renderSea();
    $("seaData .memory-modes [aria-pressed=true]")?.focus();
@@ -6431,12 +7778,102 @@ function impressionActions(message){
  edit.setAttribute("aria-controls","message");
  return [confirm,edit];
 }
+function activityKey(){return "loka-twin-activity:"+encodeURIComponent(state.peopleSearchOwner||"");}
+function savedActivity(){
+ try{return JSON.parse(localStorage.getItem(activityKey())||"[]");}catch{return [];}
+}
+function recordTwinActivity(){
+ if(!state.peopleSearchOwner||state.view!=="owner")return;
+ const records=new Map(savedActivity().map(row=>[row.id,row]));
+ let changed=false;
+ for(const message of state.messages){
+  if(message.who!=="You"||!message.text||message.activityReplay||message.thread!=="owner"||message.activityId)continue;
+  message.activityId=crypto.randomUUID();
+  message.activityAt||=Date.now();
+  records.set(message.activityId,{id:message.activityId,at:message.activityAt,text:message.text});
+  changed=true;
+ }
+ if(changed)try{localStorage.setItem(activityKey(),JSON.stringify([...records.values()].slice(-100)));}catch{}
+}
+function openTwinActivity(event){
+ event.preventDefault();
+ recordTwinActivity();
+ const trigger=$("twinActivityButton");
+ const current=$("twinActivityPopover");
+ if(current?.matches(":popover-open")){current.hidePopover();return;}
+ current?.remove();
+ const dialog=node("section","","twin-activity-panel");
+ dialog.id="twinActivityPopover";
+ dialog.setAttribute("popover","auto");
+ const title=node("h2","Activity");title.id="twinActivityTitle";
+ dialog.setAttribute("aria-labelledby",title.id);
+ const head=node("header");head.append(title,button("Close",()=>dialog.close()));
+ dialog.append(head);
+ const groups=new Map();
+ const formatter=new Intl.DateTimeFormat("en-US",{month:"long",day:"numeric",weekday:"long"});
+ for(const row of savedActivity().slice().reverse()){
+  const day=formatter.format(row.at);
+  if(!groups.has(day))groups.set(day,[]);
+  groups.get(day).push(row);
+ }
+ if(!groups.size)dialog.append(node("p","Topics you discuss with Twin will appear here.","muted"));
+ for(const [day,rows] of groups){
+  dialog.append(node("h3",day));
+  for(const row of rows){
+   const first=row.text.split(/[。！？!?\n]/,1)[0].trim();
+   const topic=first.slice(0,48)+(first.length>48?"…":"");
+   const open=button(topic||"Conversation",()=>{
+    dialog.hidePopover();
+    let message=state.messages.find(item=>item.activityId===row.id);
+    if(!message){
+     message={who:"You",thread:"owner",text:row.text,activityId:row.id,activityReplay:true};
+     state.messages.push(message);
+    }
+    closeTwinApp();
+    if(currentPage!=="chat")setPage("chat");
+    render();
+    const target=$("chat-message-"+state.messages.indexOf(message));
+    if(target){
+     target.tabIndex=-1;
+     target.focus({preventScroll:true});
+     target.scrollIntoView({block:"center"});
+    }
+   });
+   open.className="twin-activity-topic";
+   dialog.append(open);
+  }
+ }
+ document.body.append(dialog);
+ const position=()=>{
+  const anchor=trigger.getBoundingClientRect();
+  const chat=trigger.closest(".chat").getBoundingClientRect();
+  const width=Math.min(370,Math.max(0,anchor.right-Math.max(8,chat.left+8)));
+  dialog.style.width=width+"px";
+  dialog.style.left=anchor.right-width+"px";
+  dialog.style.top=anchor.bottom+8+"px";
+  dialog.style.maxHeight=Math.max(0,window.innerHeight-anchor.bottom-20)+"px";
+ };
+ const resize=new ResizeObserver(position);
+ dialog.addEventListener("toggle",event=>{
+  if(event.newState!=="closed")return;
+  resize.disconnect();
+  window.removeEventListener("resize",position);
+  if($("twinActivityPopover")===dialog)trigger.setAttribute("aria-expanded","false");
+  dialog.remove();
+ });
+ position();
+ resize.observe(trigger.closest(".chat"));
+ window.addEventListener("resize",position);
+ trigger.setAttribute("aria-expanded","true");
+ dialog.showPopover({source:trigger});
+}
 function openChatMessage(message){
  const index=state.messages.indexOf(message);
  if(index<0)return;
  if(message.peopleSearch){
   activatePeopleWorkspace();
   if(!$("peopleWorkspace").hidden){
+   $("chat-message-"+index)?.scrollIntoView({block:"nearest"});
    $("peopleWorkspaceTitle").focus({preventScroll:true});
    return;
   }
@@ -6501,6 +7938,7 @@ function renderSea(){
  tabs.replaceChildren(...seaViews.filter(([key])=>primary.has(key)).map(([key,label])=>tabFor(key,label)),more);
  menu.append(...seaViews.filter(([key])=>!primary.has(key)).map(([key,label])=>tabFor(key,label)));
  $("sea").classList.toggle("map-open",seaView==="memory"&&memoryView!=="library");
+ $("sea").dataset.memoryView=seaView==="memory"?memoryView:seaView;
  body.replaceChildren();
  $("profilePreview").hidden=seaView!=="preview";
  if(seaView==="preview"){
@@ -6565,7 +8003,10 @@ function showDesktopMemory(open){
  else requestAnimationFrame(draw);
 }
 $("chatNav").onclick=()=>{
- const search=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
+ exchangeConversation=false;
+ closeTwinApp();
+ render();
+ const search=currentPeopleSearch()?.peopleSearch;
  if(search)search.detailsOpen=false;
  if(state.cashflow)state.cashflow.open=false;
  state.peopleContactOpen=false;
@@ -6577,7 +8018,6 @@ $("twinChatRail").addEventListener("click",event=>{
  const shortcut=event.target.closest("[data-twin-section]");
  if(shortcut)openPeopleDirectory(shortcut.dataset.twinSection);
 });
-$("peopleNav").onclick=openPeopleCollections;
 $("backPeopleWorkspace").onclick=()=>{
  if(state.peoplePanelMode==="collection"){
   if(!activePeopleCollectionView?.back())closePeopleCollection();
@@ -6586,7 +8026,7 @@ $("backPeopleWorkspace").onclick=()=>{
 };
 $("closePeopleWorkspace").onclick=()=>{
  if(state.peoplePanelMode==="collection"){closePeopleCollection();return;}
- const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
+ const flow=currentPeopleSearch()?.peopleSearch;
  if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
  else if(state.peoplePanelMode==="contact")state.peopleContactOpen=false;
  else if(flow)flow.detailsOpen=false;
@@ -6596,7 +8036,7 @@ $("closePeopleWorkspace").onclick=()=>{
 $("togglePeopleWorkspace").onclick=()=>{
  if(state.peoplePanelMode==="cashflow"){showCashflowWorkspace();return;}
  if(state.peoplePanelMode==="contact"&&state.peopleContactKey){showContactWorkspace(state.peopleContactKey);return;}
- const flow=state.messages.find(message=>message.peopleSearch)?.peopleSearch;
+ const flow=currentPeopleSearch()?.peopleSearch;
  if(!flow)return;
  flow.detailsOpen=true;
  syncPeopleWorkspace();
@@ -6609,7 +8049,23 @@ document.addEventListener("keydown",event=>{
   $("closePeopleWorkspace").click();
  }
 });
-$("teach").onclick=()=>{state.teaching=true;state.correction=null;$("message").placeholder="Write a reply you’d want your Twin to give…";$("message").focus()};
+function trainingStorageKey(){return "loka-twin-training:"+encodeURIComponent(state.peopleSearchOwner||"");}
+$("teach").onclick=()=>{
+ if(composerTask||state.correction!==null||state.pastingSource||state.sourceQuestion)return;
+ if(state.teaching){
+  state.teaching=false;
+  $("message").placeholder="Write a message…";
+ }else{
+  closeTwinApp();
+  state.teaching=true;
+  const recent=state.memory.filter(entry=>entry.trainingSession).slice(-3);
+  const history=recent.length?"Preferences you saved:\n"+recent.map(entry=>"• "+entry.text).join("\n")+"\n\n":"";
+  add("Twin",history+"When two people are equally qualified, would you prefer the person who owns the work or someone you can reach through an introduction? Use + to share supporting material.","owner");
+  $("message").placeholder="Tell Twin a preference or suggest a correction…";
+ }
+ refreshSearchComposer();
+ $("message").focus();
+};
 
 function normalizeMemoryQuestion(text){
  return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
@@ -6746,13 +8202,13 @@ async function replyWithLocalModel(message){
  const send=$("sendMessage");
  send.disabled=true;presence("reading");
  const history=state.messages.slice(0,-1)
-  .filter(turn=>turn.thread==="owner"&&(turn.who==="You"||turn.modelSurface||turn.modelGenerated)&&turn.text?.trim())
+  .filter(turn=>!turn.deleted&&Boolean(turn.exchangeConversation)===exchangeConversation&&turn.thread==="owner"&&(turn.who==="You"||turn.modelSurface||turn.modelGenerated)&&turn.text?.trim())
   .slice(-6).map(turn=>{
    const role=turn.who==="You"?"user":"assistant";
    const text=turn.modelSurface?JSON.stringify({blocks:turn.modelSurface.blocks.map(({sources,...block})=>block)}):turn.text;
    return {role,text:text.slice(0,1800)};
   });
- const pending={who:"Twin",thread:"owner",text:"I’m thinking this through."};
+ const pending={who:"Twin",thread:"owner",exchangeConversation,text:"I’m thinking this through."};
  state.messages.push(pending);render();$("stream").lastElementChild?.scrollIntoView({block:"nearest"});
  try{
   const approved=state.memory.filter(entry=>isActiveMemory(entry)&&modelMemoryText(entry)?.trim())
@@ -6811,7 +8267,7 @@ $("chatForm").onsubmit=e=>{
  e.preventDefault();const input=$("message"),v=input.value.trim();if(!v||$("moreFiles").disabled||$("sendMessage").disabled||state.modelImpressionPending||state.modelScenarioPending)return;
  if(composerTask?.kind==="outreach"){submitOutreach(v);return;}
  if(composerTask){
-  const {kind,turn,key}=composerTask;
+  const {kind,turn}=composerTask;
   finishComposerTask(false);
   if(kind==="correction"){
    add("You",v,"owner");reviseVoice(turn,v);
@@ -6822,18 +8278,84 @@ $("chatForm").onsubmit=e=>{
    state.name=v;state.profile.twinName=v;turn.naming=false;
    add("You",v,"owner");add("Twin","I’ll go by "+v+" from now on.","owner");
   }else if(kind==="people"){
-   openPeopleFinder(v);
+   if(turn.peopleSearch.step==="clarify")state.messages.splice(state.messages.indexOf(turn),0,{who:"Twin",thread:"owner",text:window.peopleFinder.clarificationQuestion(turn.peopleSearch)});
+   openPeopleFinder(window.peopleFinder.refineRequest(turn.peopleSearch,v),{shownRequest:v,allowClarification:!turn.peopleSearch.clarification});
+  }else if(kind==="messageReply"){
+   if(turn.suggestion?.searchRequest){
+    openPeopleFinder(turn.suggestion.searchRequest+"; "+v,{shownRequest:v,allowClarification:false});
+    return;
+   }
+   const row=$("chat-message-"+state.messages.indexOf(turn));
+   const quoted=row?twinMessageText(turn,row):turn.text;
+   state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation,quotedReply:quoted?.slice(0,140)});
+   if(twinInterfaceEndpoint){
+    void replyWithLocalModel("Reply to this Twin message: "+(quoted||"").slice(0,1400)+"\n\nMy reply: "+v);
+   }else{
+    const next={who:"Twin",thread:"owner",exchangeConversation,text:turn.suggestion
+      ?"What would a good match look like with that in mind?"
+      :"What would you like me to do with that detail?"};
+    state.messages.push(next);
+    render();
+    $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
+   }
   }else if(kind==="brief"){
    updateCashflowBrief(v);
-  }else if(kind==="criterion"){
-   const plan=turn.companySearchPlan||turn.peopleSearch;
-   const entry=plan?.criteria.find(criterion=>criterion.id===key);
-   if(entry){
-    entry.text=v;
-    render();
-    openChatMessage(turn);
-   }
   }
+  return;
+ }
+ if(state.teaching){
+  input.value="";
+  input.placeholder="Write a message…";
+  state.teaching=false;
+  const lesson={name:"Taught by you",text:v,source:"Shared by you",share:true,trainingSession:true};
+  state.memory.push(lesson);
+  try{localStorage.setItem(trainingStorageKey(),JSON.stringify(state.memory.filter(entry=>entry.trainingSession).slice(-50).map(entry=>entry.text)));}catch{}
+  state.messages.push({who:"You",thread:"owner",text:v});
+  const preference=window.TwinSearchJudgment.preferenceFromMemory([lesson]);
+  const receipt={
+   warm:"Saved. When matches are equally strong, I’ll prioritize existing contacts or people who can introduce you.",
+   fit:"Saved. When matches are equally strong, I’ll prioritize people with public evidence that they own the work.",
+   auto:"Saved. I’ll rank people by how well they match."
+  };
+  add("Twin",receipt[preference]||"Saved to Memory. Your current ranking preference still applies.","owner");
+  return;
+ }
+ if(activeTwinApp||exchangeConversation){
+  const app=activeTwinApp,category=app?appWorkspace.category():exchangeCategory;
+  if(exchangeConversation)exchangeCategory=category;
+  input.value="";
+  activePeopleStarter="";
+  closeTwinApp();
+  if(exchangeConversation&&category!==1){
+   state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation:true});
+   runCashflowExchange({fresh:true,request:v,analyze:category===2});
+  }else openPeopleFinder(v);
+  return;
+ }
+ const searchMessage=state.messages.at(-1);
+ if(state.view==="owner"&&searchMessage?.peopleSearch?.step==="clarify"){
+  const flow=searchMessage.peopleSearch;
+  input.value="";
+  state.messages.splice(state.messages.length-1,0,{
+   who:"Twin",thread:"owner",text:window.peopleFinder.clarificationQuestion(flow)
+  });
+  openPeopleFinder(window.peopleFinder.refineRequest(flow,v),{shownRequest:v,allowClarification:false});
+  return;
+ }
+ const contactSearch=state.peoplePanelMode==="search"&&selectedContactConfirmation?.peopleSearch.detailsOpen
+  ?selectedContactConfirmation:searchMessage;
+ selectedContactConfirmation=null;
+ const offer=contactSearch?.contactOffer;
+ if(exampleWorkspace&&state.view==="owner"&&offer&&/^(?:not now|hold off|先不联系|暂不联系|暂时不联系)[.!。！]?$/iu.test(v)){
+  input.value="";
+  state.messages.push({who:"You",thread:"owner",text:v});
+  deferExampleContact(contactSearch);
+  return;
+ }
+ if(exampleWorkspace&&state.view==="owner"&&offer&&/^(?:yes[, ]+)?(?:contact (?:them|him|her)|go ahead and contact (?:them|him|her))[.!]?$|^(?:(?:可以|好)[，, ]*)?(?:请)?直接联系(?:他|她|对方)?[。！!]?$/iu.test(v)){
+  input.value="";
+  state.messages.push({who:"You",thread:"owner",text:v});
+  confirmExampleContact(offer,contactSearch,contactSearch.contactPreview);
   return;
  }
  const search=searchComposerMode(v);
@@ -6848,7 +8370,7 @@ $("chatForm").onsubmit=e=>{
  }
  if(!visitor&&state.pending&&state.correction===null&&!state.teaching){state.pending=false;add("Owner · Taking over",v,state.pendingThread);return;}
  if(search){
-  if(search==="companies")openCompanySearchPlan(v);
+  if(search==="companies")openCompanySearch(v);
   else openPeopleFinder(v);
   return;
  }
@@ -6973,7 +8495,7 @@ function refreshSearchComposer(){
  const submitOutreachLabel=outreach?.delivery==="sample"?"Send sample"
   :outreach?.delivery==="email"?(handoffReady?"Mark email sent":"Open email draft")
   :outreach?.delivery==="whatsapp"?(handoffReady?"Mark WhatsApp sent":"Open in WhatsApp"):"Save draft";
- const action=outreach?submitOutreachLabel:composerTask?composerTaskCopy[composerTask.kind].submit:mode?"Find":"";
+ const action=outreach?submitOutreachLabel:composerTask&&composerTask.kind!=="people"?composerTaskCopy[composerTask.kind].submit:"";
  const label=action||"Send";
  send.setAttribute("aria-label",label);
  send.setAttribute("aria-disabled",String(!input.value.trim()));
@@ -6982,6 +8504,14 @@ function refreshSearchComposer(){
  const actionLabel=send.querySelector(".composer-send-find");
  actionLabel.hidden=!action;actionLabel.textContent=action;
  $("composerMic").hidden=state.view!=="owner"||!state.profileDone||Boolean(outreach);
+ $("twinTrainingDock").hidden=state.step!==3||state.view!=="owner"||!state.profileDone;
+ $("teach").disabled=Boolean(composerTask||state.correction!==null||state.pastingSource||state.sourceQuestion);
+ $("teach").setAttribute("aria-pressed",String(state.teaching));
+ $("teach").setAttribute("aria-label",state.teaching?"Exit training":"Train my Twin");
+ $("teach").title=$("teach").getAttribute("aria-label");
+ $("composerApps").hidden=state.view!=="owner"||!state.profileDone||Boolean(composerTask||state.correction!==null);
+ updateSearchProfileButton();
+ $("composerProfiles").hidden=!state.profileDone||state.view!=="owner"||(activeTwinApp!=="people"&&composerTask?.kind!=="people");
  for(const choice of $("peopleStarters").querySelectorAll("button")){
   choice.setAttribute("aria-pressed",String(Boolean(mode)&&choice.dataset.peopleStarter===activePeopleStarter));
  }
@@ -7010,18 +8540,21 @@ const resizePeopleWorkspace=$("peopleWorkspaceResize");
 let peoplePanelWidth=Number(sessionStorage.getItem("loka-people-width"))||0;
 let peoplePanelWide=false;
 function peopleWidthBounds(){
- const max=Math.max(310,Math.min(800,work.clientWidth-210-360));
- const preferred=state.peoplePanelMode==="contact"?380:Math.max(370,Math.min(520,window.innerWidth*.34));
+ const railWidth=work.querySelector(".desktop-rail").offsetWidth;
+ const max=Math.max(310,Math.min(800,work.clientWidth-railWidth-360));
+ const preferred=Math.max(370,Math.min(520,window.innerWidth*.34));
  return {min:310,max,preferred:Math.min(max,preferred)};
 }
 function applyPeopleWorkspaceWidth(){
  const {min,max,preferred}=peopleWidthBounds();
  const width=Math.round(peoplePanelWide?max:Math.min(max,Math.max(min,peoplePanelWidth||preferred)));
  work.style.setProperty("--people-pane-width",width+"px");
- resizePeopleWorkspace.setAttribute("aria-valuemin",String(min));
- resizePeopleWorkspace.setAttribute("aria-valuemax",String(max));
- resizePeopleWorkspace.setAttribute("aria-valuenow",String(width));
- resizePeopleWorkspace.setAttribute("aria-valuetext",width+" pixels");
+ for(const handle of [resizePeopleWorkspace,$("productPage").querySelector(".contact-pane-resize")].filter(Boolean)){
+  handle.setAttribute("aria-valuemin",String(min));
+  handle.setAttribute("aria-valuemax",String(max));
+  handle.setAttribute("aria-valuenow",String(width));
+  handle.setAttribute("aria-valuetext",width+" pixels");
+ }
 }
 function setPeopleWorkspaceWidth(width){
  const {min,max}=peopleWidthBounds();
@@ -7040,88 +8573,102 @@ function setPeopleWorkspaceWide(wide){
  applyPeopleWorkspaceWidth();
 }
 $("expandPeopleWorkspace").onclick=()=>setPeopleWorkspaceWide(!peoplePanelWide);
-let peopleResizeGesture=null;
-resizePeopleWorkspace.addEventListener("pointerdown",event=>{
- if(event.button!==0)return;
- peopleResizeGesture={id:event.pointerId,x:event.clientX,width:$("peopleWorkspace").offsetWidth};
- resizePeopleWorkspace.setPointerCapture(event.pointerId);
- work.classList.add("people-workspace-resizing");
-});
-resizePeopleWorkspace.addEventListener("pointermove",event=>{
- if(peopleResizeGesture?.id!==event.pointerId)return;
- setPeopleWorkspaceWidth(peopleResizeGesture.width+peopleResizeGesture.x-event.clientX);
-});
-resizePeopleWorkspace.addEventListener("lostpointercapture",()=>{
- peopleResizeGesture=null;
- work.classList.remove("people-workspace-resizing");
-});
-resizePeopleWorkspace.addEventListener("dblclick",()=>setPeopleWorkspaceWidth(peopleWidthBounds().preferred));
-resizePeopleWorkspace.addEventListener("keydown",event=>{
- const {min,max}=peopleWidthBounds();
- const width=$("peopleWorkspace").offsetWidth;
- const target={ArrowLeft:width+24,ArrowRight:width-24,Home:min,End:max}[event.key];
- if(target===undefined)return;
- event.preventDefault();
- setPeopleWorkspaceWidth(target);
-});
-window.addEventListener("resize",()=>{if(!$("peopleWorkspace").hidden)applyPeopleWorkspaceWidth();});
+function installPeopleResize(handle,pane){
+ let gesture=null;
+ handle.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  gesture={id:event.pointerId,x:event.clientX,width:pane.offsetWidth};
+  handle.setPointerCapture(event.pointerId);
+  work.classList.add("people-workspace-resizing");
+ });
+ handle.addEventListener("pointermove",event=>{
+  if(gesture?.id===event.pointerId)setPeopleWorkspaceWidth(gesture.width+gesture.x-event.clientX);
+ });
+ handle.addEventListener("lostpointercapture",()=>{
+  gesture=null;work.classList.remove("people-workspace-resizing");
+ });
+ handle.addEventListener("dblclick",()=>setPeopleWorkspaceWidth(peopleWidthBounds().preferred));
+ handle.addEventListener("keydown",event=>{
+  const {min,max}=peopleWidthBounds(),width=pane.offsetWidth;
+  const target={ArrowLeft:width+24,ArrowRight:width-24,Home:min,End:max}[event.key];
+  if(target===undefined)return;
+  event.preventDefault();setPeopleWorkspaceWidth(target);
+ });
+}
+installPeopleResize(resizePeopleWorkspace,$("peopleWorkspace"));
+window.addEventListener("resize",()=>{if(!$("peopleWorkspace").hidden||work.classList.contains("contact-pane-open"))applyPeopleWorkspaceWidth();});
 
 const voiceButton=$("twinVoiceButton");
 const voiceCaption=$("twinVoiceStatus");
 const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
-let voiceRecognizer=null,voiceStartTimer=0;
+let voiceRecognizer=null,voiceStartTimer=0,clearFindVoice=null;
 function showVoiceStatus(text,active=false){
- voiceCaption.textContent=text;
+ const status=$("composerVoiceStatus");
+ status.textContent=text;
+ status.hidden=!text;
  $("composerMic").setAttribute("aria-pressed",String(active));
+
  $("composerMic").setAttribute("aria-label",active?"Stop dictation":"Dictate a draft");
 }
 function stopTwinVoice(){
  const instance=voiceRecognizer;
  voiceRecognizer=null;
  clearTimeout(voiceStartTimer);
+ clearFindVoice?.();
+ clearFindVoice=null;
  if(instance){
   instance.abort();
   if($("twinPresence").dataset.tone==="typing")presence($("message").value?"typing":"idle");
  }
  showVoiceStatus("");
 }
-async function startTwinVoice(){
- if(composerTask?.kind==="outreach")return;
+function addTwinDictation(spoken){
+ const input=$("message");
+ const draft=input.value.trim();
+ input.value=draft?draft+"\n"+spoken:spoken;
+ input.dispatchEvent(new Event("input",{bubbles:true}));
+ input.focus();
+}
+async function startTwinVoice({applyTranscript=addTwinDictation,report=showVoiceStatus,allowDemo=false}={}){
+ if(exampleWorkspace&&!allowDemo){report("Try typing in this example workspace.");return;}
+ const inFind=report!==showVoiceStatus;
+ if(!inFind&&composerTask?.kind==="outreach")return;
  if(voiceRecognizer){stopTwinVoice();return;}
  if(!SpeechRecognitionAPI){
-  showVoiceStatus("Voice input is unavailable in this browser. You can type below.");
+  report("Voice input is unavailable in this browser.");
   return;
  }
- if($("sendMessage").disabled||$("moreFiles").disabled){
-  showVoiceStatus("Wait for your Twin to finish, then try voice again.");
+ if(!inFind&&($("sendMessage").disabled||$("moreFiles").disabled)){
+  report("Wait for your Twin to finish, then try voice again.");
   return;
  }
  const recognition=new SpeechRecognitionAPI();
  recognition.lang=navigator.language||"en-US";
  recognition.interimResults=false;
  voiceRecognizer=recognition;
+ if(inFind)clearFindVoice=()=>report("");
  recognition.onstart=()=>{
   if(voiceRecognizer!==recognition)return;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus("Listening…",true);
-  presence("typing");
+  report("Listening…",true);
+  if(!inFind)presence("typing");
  };
  recognition.onerror=event=>{
   if(voiceRecognizer!==recognition)return;
   voiceRecognizer=null;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus(event.error==="not-allowed"||event.error==="service-not-allowed"
+  report(event.error==="not-allowed"||event.error==="service-not-allowed"
    ?"Allow microphone access in your browser to use voice."
    :event.error==="no-speech"?"I didn’t hear anything. Try again when you’re ready."
-   :"Voice input is unavailable right now. You can type below.");
-  presence($("message").value?"typing":"idle");
+   :"Voice input is unavailable right now.");
+  if(!inFind)presence($("message").value?"typing":"idle");
  };
  recognition.onend=()=>{
   if(voiceRecognizer!==recognition)return;
   voiceRecognizer=null;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus("No words were transcribed. Try again, or type below.");
-  presence($("message").value?"typing":"idle");
+  report("No words were transcribed. Try again or type your request.");
+  if(!inFind)presence($("message").value?"typing":"idle");
  };
  recognition.onresult=event=>{
   if(voiceRecognizer!==recognition)return;
@@ -7130,26 +8677,22 @@ async function startTwinVoice(){
   voiceRecognizer=null;
   clearTimeout(voiceStartTimer);
   recognition.stop();
-  const input=$("message");
-  const draft=input.value.trim();
-  input.value=draft?draft+"\n"+spoken:spoken;
-  input.dispatchEvent(new Event("input",{bubbles:true}));
-  input.focus();
-  showVoiceStatus("Voice added to your draft. Review it and send.");
+  const notice=applyTranscript(spoken);
+  report(notice||(inFind?"Voice added to your search draft.":"Voice added to your draft. Review it and send."));
  };
- showVoiceStatus("Starting microphone…",true);
+ report("Starting microphone…",true);
  if(typeof SpeechRecognitionAPI.available==="function"&&"processLocally" in recognition){
   const options={langs:[recognition.lang],processLocally:true};
   voiceStartTimer=setTimeout(()=>{
    stopTwinVoice();
-   showVoiceStatus("Couldn’t start voice. Try again, or type below.");
+   report("Couldn’t start voice. Try again or type your request.");
   },8000);
   try{
    const availability=await SpeechRecognitionAPI.available(options);
    if(voiceRecognizer!==recognition)return;
    if(availability==="available")recognition.processLocally=true;
    else if((availability==="downloadable"||availability==="downloading")&&typeof SpeechRecognitionAPI.install==="function"){
-    showVoiceStatus("Preparing voice on this device…",true);
+    report("Preparing voice on this device…",true);
     recognition.processLocally=await Promise.race([
      SpeechRecognitionAPI.install(options),
      new Promise(resolve=>setTimeout(()=>resolve(false),1800))
@@ -7158,17 +8701,17 @@ async function startTwinVoice(){
   }catch{recognition.processLocally=false;}
   if(voiceRecognizer!==recognition)return;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus("Starting microphone…",true);
+  report("Starting microphone…",true);
  }
  voiceStartTimer=setTimeout(()=>{
   stopTwinVoice();
-  showVoiceStatus("The microphone didn’t start. Check browser permissions or type below.");
+  report("The microphone didn’t start. Check browser permissions or type your request.");
  },15000);
  try{recognition.start();}
  catch{
   voiceRecognizer=null;
   clearTimeout(voiceStartTimer);
-  showVoiceStatus("Couldn’t start the microphone. You can type below.");
+  report("Couldn’t start the microphone.");
  }
 }
 const liveTwinCall=window.TwinCall?.create({
@@ -7180,11 +8723,14 @@ const liveTwinCall=window.TwinCall?.create({
  presence:status=>presence(({listening:"typing",waiting:"reading",speaking:"reply",incoming:"typing",connecting:"reading"})[status]||"idle")
 });
 voiceButton.onclick=()=>{
+ if(exampleWorkspace){voiceCaption.textContent="Voice calls are available in your own Twin.";return;}
  stopTwinVoice();
  if(liveTwinCall)liveTwinCall.open();
- else showVoiceStatus("The call could not start. Try reloading this page.");
+ else voiceCaption.textContent="The call could not start. Try reloading this page.";
 };
-$("composerMic").onclick=()=>startTwinVoice();
+$("composerMic").onclick=()=>startTwinVoice({allowDemo:true});
+$("twinActivityButton").onclick=openTwinActivity;
+$("resultOutreachSettings").onclick=()=>openContactRules(null,$("resultOutreachSettings"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTwinVoice();});
 
 $("composerAttachments").addEventListener("beforetoggle",event=>{
@@ -7199,20 +8745,97 @@ $("composerAttachments").addEventListener("toggle",event=>{
 });
 $("composerUpload").onclick=()=>{
  $("composerAttachments").hidePopover();
- if(!$("moreFiles").disabled)$("moreFiles").click();
+ if(!exampleWorkspace&&!$("moreFiles").disabled)$("moreFiles").click();
 };
 $("composerSources").onclick=()=>{
  $("composerAttachments").hidePopover();
  if(!$("moreFiles").disabled)openChatSources();
 };
-$("composerPeople").onclick=()=>{
- $("composerAttachments").hidePopover();
- openPeopleFinder();
+$("composerProfiles").onclick=()=>openFindSocialProfiles(()=>$("message").focus({preventScroll:true}));
+const appCapabilities = {
+ people: {
+  title:"Find people", icon:"contacts", description:"Tell Twin who you’d like to meet and what you’re working on. It can find relevant people, show why they might be a fit, and help you reach out.", runSuggestions:true, placeholder:"Describe who you want to find…",
+  groups:[
+   ["Investors","trend",[
+    ["Seed investors","sprout",["Find seed-stage investors backing AI subscription apps.","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
+    ["Find a decision-maker","target",["Find the partner at Braavo Capital who can discuss acquisition financing.","Find someone at Coinbase Institutional who works on structured lending."]]
+   ]],
+   ["Project teams","layers",[
+    ["Find founders","flag",["Find founders building voice AI tools who are looking for distribution partners.","Find AI developers with subscription revenue who are exploring growth financing."]]
+   ]],
+   ["Partners","handshake",[
+    ["Find collaborators","link",["Find a technical partner with ML infrastructure experience for an AI product.","Find a distribution partner for a subscription AI app."]]
+   ]],
+   ["Users","people",[
+    ["Find pilot users","person-check",["Find small businesses willing to test an AI workflow tool.","Find early users who can give feedback on an AI research assistant."]]
+   ]]
+  ]
+ },
+ exchange: {
+  title:"Cash Flow Exchange", placeholder:"What would you like to do on the Exchange?",
+  groups:[
+   ["Recommend projects","sparkles",[
+    ["Project matching","target",["Match me with subscription AI projects using my Twin profile.","Find recurring-revenue projects that fit my preferences."]]
+   ]],
+   ["Help me contact someone","message",[
+    ["Find a project contact","contact",["Find the founder of Gojiberry AI to discuss its outreach product.","Find someone at Sembly AI who handles partnerships."]]
+   ]],
+   ["Analyze a project","chart",[
+    ["Project analysis","report",["Analyze the public evidence for Gojiberry AI’s revenue.","Analyze what public sources say about Sembly AI’s customer retention.","Analyze the business model and available evidence for Rezora IO."]]
+   ]]
+  ]
+ }
 };
-$("composerCashflow").onclick=()=>{
- $("composerAttachments").hidePopover();
- runCashflowExchange(null,null,true);
+const appWorkspace=window.TwinApps.capabilities({
+ heading:$("appCapabilities"), suggestions:$("appPromptSuggestions"), badge:$("appActiveSkill"),
+ input:$("message"), onChange:()=>refreshSearchComposer(),
+ onRun:prompt=>{
+  closeTwinApp();
+  openPeopleFinder(prompt,{allowClarification:false});
+ }
+});
+function closeTwinApp(){
+ if(!activeTwinApp)return;
+ activeTwinApp=null;
+ work.classList.remove("app-active","people-app-active");
+ $("homePeopleLists").hidden=true;
+ $("jumpToPeopleLists").hidden=true;
+ appWorkspace.close();
+ $("message").placeholder="Write a message…";
+ refreshSearchComposer();
+}
+function openTwinApp(key){
+ if(state.step!==3||state.view!=="owner")return;
+ if(composerTask)finishComposerTask(true);
+ setPage("chat");
+ state.peoplePanelMode="search";
+ const previous=currentPeopleSearch()?.peopleSearch;
+ if(previous)previous.detailsOpen=false;
+ syncPeopleWorkspace();
+ exchangeConversation=key==="exchange";
+ exchangeCategory=0;
+ activeTwinApp=key;
+ render();
+ work.classList.add("app-active");
+ work.classList.toggle("people-app-active",key==="people");
+ appWorkspace.open(appCapabilities[key]);
+ $("homePeopleLists").hidden=key!=="people";
+ $("jumpToPeopleLists").hidden=key!=="people";
+ if(key==="people"&&!$("homePeopleLists").childElementCount){
+  window.TwinPeopleListView.mount($("homePeopleLists"),{featured:true,openList:collection=>{
+   setPage("people-lists");
+   openPeopleCollection(collection);
+  }});
+ }
+}
+$("jumpToPeopleLists").onclick=()=>{
+ const lists=$("homePeopleLists");
+ lists.focus({preventScroll:true});
+ lists.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 };
+window.TwinApps.mount($("twinAppsPopover"),[
+ {name:"Cash Flow Exchange",description:"Match projects to your Twin and open a report.",icon:"cashflow-exchange",keywords:"cash flow projects funding 现金流 交易所",open:()=>openTwinApp("exchange")}
+]);
 $("homeStart").onclick=()=>{state.startWithSource=false;enterSignIn();};
 $("homeLearn").onclick=()=>{
  const heading=$("twinLearning");
@@ -7222,7 +8845,39 @@ $("homeLearn").onclick=()=>{
 $("scopeCancel").onclick=()=>$("sourceScope").close();
 $("scopeContinue").onclick=()=>{$("sourceScope").close();state.startWithSource=true;enterSignIn();};
 $("homeEnd").onclick=$("homeStart").onclick;
-$("homeLogin").onclick=enterSignIn;
+$("homeLogin").onclick=()=>location.assign("?demo=workspace");
+
+function openExampleWorkspace(){
+ const example=window.TwinWorkspaceExample;
+ state.name="Nora";state.ownName="Nora";state.number="TW-EXAMPLE";
+ state.profile={twinName:"Nora",project:"Harborcheck"};
+ document.body.classList.add("example-workspace");
+ $("home").hidden=true;$("homeLogin").hidden=true;$("exampleRail").hidden=false;
+ $("composerUpload").hidden=true;
+ openChat();
+ $("identity").textContent="LokaChat · Demo";
+ state.sourcesDeferred=false;
+ state.memory.push(...structuredClone(example.notes));
+ state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"Who would you like to find?",exampleFinderWelcome:true});
+ const bench=state.peopleWorkbench;
+ example.seed(bench);
+ for(const thread of bench.list()){
+  const last=thread.records.at(-1);
+  if(last?.demoContinuation&&last.direction==="sent"&&!thread.archived)bench.onSampleSent(thread,last);
+ }
+ render();
+ const module=exampleParams.get("module");
+ if(module==="find")openDirectorySearch(exampleSearch);
+ else if(module==="people-app")openTwinApp("people");
+ else if(module==="exchange-app")openTwinApp("exchange");
+ else if(module==="team")openDirectorySearch("Find someone at Coinbase Institutional.");
+ else if(module==="lists")openPeopleCollections();
+ else if(module==="contacts")openPeopleDirectory("contacts");
+ else if(module==="memory")openSpaceView("memory");
+ else if(module==="settings")openSettings("outreach");
+ else openTwinApp("people");
+}
 initHomeMemoryShowcase();
-showHome();
+if(exampleWorkspace)matchMedia("(min-width: 960px)").addEventListener("change",syncPeopleWorkspace);
+if(exampleWorkspace)openExampleWorkspace();else showHome();
 </script></html>
