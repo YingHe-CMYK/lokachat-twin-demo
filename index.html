@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="twin-static-host" content="true"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
+<link rel="stylesheet" href="guide.css?v=8">
 <script type="application/json" id="drive-connection-config">{}</script>
 <link rel="stylesheet" href="twin-outreach-policy.css?v=outreach-20261210">
 <link rel="stylesheet" href="contact-outreach.css?v=outreach-draft">
@@ -1581,7 +1582,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 #addKnownContactDialog .contact-add-submit{background:#262626;color:white}
 #addKnownContactDialog .contact-add-error{margin:0;font-size:13px}
 </style>
-<link rel="stylesheet" href="people-finder.css?v=search-process">
+<link rel="stylesheet" href="people-finder.css?v=compact-chat-actions">
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
 <link rel="stylesheet" href="twin-call.css">
@@ -1591,7 +1592,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="workbench-refinements.css?v=right-contact-pane">
 <link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
 <link rel="stylesheet" href="twin-workspace-example.css">
-<link rel="stylesheet" href="twin-apps.css?v=composer-controls">
+<link rel="stylesheet" href="twin-apps.css?v=exchange-recommendation-cards">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
@@ -1924,7 +1925,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 </dialog>
 <section class="setup" id="setup" hidden></section>
 <main class="work" id="workspace" hidden><nav class="desktop-rail" aria-label="Workspace">
-<div class="loka-rail-header"><span class="rail-label">LokaChat</span><button id="railApps" type="button" data-twin-apps popovertarget="twinAppsPopover" aria-label="Open apps" aria-controls="twinAppsPopover" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>Apps</span></button></div><div id="exampleRail" class="example-rail" hidden><span>Example workspace</span><a href="./">Exit demo</a></div>
+<div class="loka-rail-header"><span class="rail-label">LokaChat</span><button id="railApps" type="button" data-twin-apps popovertarget="twinAppsPopover" aria-label="Open apps" aria-controls="twinAppsPopover" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>Apps</span></button></div><div id="exampleRail" class="example-rail" hidden><span>Example workspace</span><a href="?home=1">Exit demo</a></div>
 <button id="chatNav" type="button" aria-current="page"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg><span id="railName" class="rail-contact">My Twin</span></button>
 <button id="memoryNav" type="button" aria-controls="sea"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 11h.1m4 4h.1m3-6h.1"/></svg>Memory</button>
 <div id="twinChatRail" hidden>
@@ -1986,12 +1987,13 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="people-outreach.js?v=outreach-reply"></script>
 <script src="people-criteria.js?v=team-scope"></script>
 <script src="people-search-judgment.js?v=training-answers"></script>
-<script src="people-finder.js?v=click-result"></script>
+<script src="people-finder.js?v=search-email-confirmation"></script>
 <script src="people-collections-data.js?v=category-research"></script>
+<script src="pulse.js?v=2"></script><script src="loop.js?v=5"></script>
 <script src="investor-contacts.js?v=verified-portraits"></script>
 <script src="people-collections.js?v=icon-add"></script>
 <script src="contact-directory.js?v=english-unread"></script>
-<script src="people-workbench.js?v=contact-conversation"></script>
+<script src="people-workbench.js?v=inline-reply-draft"></script>
 <script src="twin-outreach-policy.js?v=sample-auto-search"></script>
 <script src="gmail-outreach.js?v=outreach-20261210"></script>
 <script src="twin-outreach-queue.js?v=auto-email-receipt"></script>
@@ -2006,15 +2008,20 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
-const exampleWorkspace=exampleParams.get("demo")==="workspace";
+const staticHost=Boolean(document.querySelector('meta[name="twin-static-host"]'));
+const exchangeAction=exampleParams.get("action");
+const exchangeCompany=(exampleParams.get("company")||"").toLowerCase().trim();
+const exchangeEntry=staticHost&&["research","chat"].includes(exchangeAction)&&/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(exchangeCompany);
+const exampleWorkspace=!location.search||exampleParams.get("demo")==="workspace"||exchangeEntry;
 const exampleSocialProfiles=new Set();
 
 const exampleSearch="Find someone with experience in volunteer scheduling.";
 const twinInterfaceEndpoint=exampleWorkspace?null:document.querySelector('meta[name="twin-interface-endpoint"]')?.content;
 const state={step:0,name:"",email:"",number:"",memory:[],messages:[],pending:false,pendingThread:"visitor", correction:null,view:"owner",shared:false,teaching:false,profile:{},voiceEdits:{},profileIndex:0,profileEditing:false,profileDone:false};
 let composerTask=null;
-let activePeopleStarter="",activeTwinApp,selectedContactConfirmation;
+let activePeopleStarter="",activeTwinApp;
 let exchangeConversation=false,exchangeCategory=0;
+let connectedAppConversation=null,connectedAppCategory=0;
 const currentPeopleSearch=()=>state.messages.find(message=>!message.deleted&&message.peopleSearch&&Boolean(message.exchangeConversation)===exchangeConversation);
 const setup=$("setup"), work=$("workspace");
 function form(body,fn){setup.innerHTML=body;const f=setup.querySelector("form");if(f)f.onsubmit=e=>{e.preventDefault();fn(new FormData(f))};}
@@ -2881,42 +2888,170 @@ function searchHistorySnapshot(flow){
  const {purpose,criteria,targetType,customTarget,demoSource,mode,priority}=flow;
  return structuredClone({purpose,criteria,targetType,customTarget,demoSource,mode,priority,search:flow.outreach.search});
 }
-function recordPeopleSearch(message,{resultCount,matches=[]}){
+function recordPeopleSearch(message,{resultCount}){
  const flow=message.peopleSearch;
  const id=message.searchHistoryId??crypto.randomUUID();
  message.searchHistoryId=id;
  const entry={id,request:flow.purpose,resultCount,updatedAt:Date.now(),snapshot:searchHistorySnapshot(flow)};
  storePeopleSearchHistory([entry,...state.peopleSearchHistory.filter(item=>item.id!==id)].slice(0,12));
- if(exampleWorkspace&&message.autoDemoOutreach&&matches.length){
-  message.autoDemoOutreach=false;
-  queueMicrotask(()=>sendMatchedSampleEmails(message,id,matches));
+}
+const searchEmailGraceMs=15000;
+let demoSearchEmailConnected=false;
+function searchEmailConnected(){
+ return exampleWorkspace?demoSearchEmailConnected:Boolean(gmailOutreach.account());
+}
+function renderSearchEmailPrompt(){
+ if(searchEmailConnected())return null;
+ const configured=gmailOutreach.configured;
+ const prompt=node("section","","people-email-prompt");
+ const status=node("p","");status.setAttribute("role","status");status.hidden=true;
+ const actions=node("div","","people-search-chat-actions");
+ function finish(){
+  const next=prompt.closest(".message")?.id;
+  if(!prompt.isConnected)return;
+  render();
+  if(next)$(next)?.querySelector(".people-search-outreach button")?.focus();
+ }
+ prompt.append(node("strong","Connect your email"),node("p",exampleWorkspace
+  ?"Try a simulated Gmail authorization to continue to outreach."
+  :configured
+  ?"Connect Gmail to continue to outreach."
+  :"Gmail setup is required before you can connect your email."),actions,status);
+ if(exampleWorkspace){
+  const connect=button("Connect Gmail (demo)",()=>{demoSearchEmailConnected=true;finish()});
+  actions.append(connect);
+ }
+ if(configured)actions.append(button("Connect Gmail",async event=>{
+  const control=event.currentTarget;
+  control.disabled=true;
+  status.hidden=false;
+  status.textContent="Waiting for Gmail authorization…";
+  try{
+   await gmailOutreach.connect();
+   if(!gmailOutreach.account())throw new Error("Gmail authorization is incomplete. Try connecting again.");
+   state.outreachQueue.drain();
+   finish();
+  }catch(error){
+   status.textContent=error.message;
+   control.disabled=false;
+  }
+ }));
+ return prompt;
+}
+function canOfferSearchEmail(person){
+ if(!person||state.view!=="owner")return false;
+ const contact=state.peopleWorkbench.get(person.key);
+ return !contact?.archived&&!contact?.ownerTakeover&&!contact?.records.some(record=>record.direction==="sent")
+  &&!state.messages.some(message=>message.searchEmail?.person.key===person.key&&["writing","countdown","ready","sent"].includes(message.searchEmail.phase));
+}
+function searchEmailDraft(plan){
+ const {person,goal,background,formal}=plan;
+ const firstName=person.name.split(/\s+/)[0];
+ const greeting=formal?"Hello":"Hi";
+ const normalized=goal.trim().replace(/[.!?]+$/,"");
+ const topic=normalized.match(/\b(?:to discuss|to ask about|to talk about|who handles)\s+(.+)$/i)?.[1];
+ const introduction=background?"I’m working on "+background.replace(/[.!?]+$/,"")+". ":"";
+ return greeting+" "+firstName+",\n\n"+introduction+"I came across your work"+(person.organization?" at "+person.organization:"")+". "
+  +(topic?"I’d like to discuss "+topic+". ":"My current goal is to "+normalized.replace(/^Find\b/i,"find")+". ")
+  +"Would you be open to a brief conversation?\n\n"
+  +(formal?"Best regards,":"Thanks,");
+}
+function startSearchEmail(search,person){
+ if(!search.exchangeConversation&&!searchEmailConnected())return;
+ if(!canOfferSearchEmail(person))return;
+ const bench=state.peopleWorkbench;
+ const goal=search.peopleSearch.purpose;
+ const lastRequest=state.messages.findLast(message=>message.who==="You"&&Boolean(message.exchangeConversation)===Boolean(search.exchangeConversation));
+ const formal=/\b(?:please|would you|i would like)\b/i.test(lastRequest?.text||"");
+ const background=String(state.profile.project||"").replace(/\s+/g," ").trim().slice(0,100);
+ const plan={person,goal,background,formal,phase:"writing",subject:"Quick introduction"};
+ const message={who:"Twin",thread:"owner",exchangeConversation:search.exchangeConversation,searchEmail:plan,text:"Preparing an introduction to "+person.name+"."};
+ state.messages.push(message);
+ render();
+ revealSearchEmail(message);
+ setTimeout(()=>{
+  if(message.deleted||plan.phase!=="writing"||state.peopleWorkbench!==bench)return;
+  plan.body=searchEmailDraft(plan);
+  if(!exampleWorkspace||state.outreachPolicy.get(person.key).authority==="draft"){
+   plan.phase="ready";
+  }else{
+   plan.phase="countdown";
+   plan.deadline=Date.now()+searchEmailGraceMs;
+   setTimeout(()=>finishSearchEmail(message,bench),searchEmailGraceMs);
+  }
+  render();
+  revealSearchEmail(message);
+ },650);
+}
+function revealSearchEmail(message){
+ if(currentPage==="chat"&&Boolean(message.exchangeConversation)===exchangeConversation){
+  $("chat-message-"+state.messages.indexOf(message))?.scrollIntoView({block:"nearest"});
  }
 }
-function sendMatchedSampleEmails(search,id,people){
- if(!exampleWorkspace||state.view!=="owner"||search.searchHistoryId!==id)return;
- const bench=state.peopleWorkbench;
+function finishSearchEmail(message,bench){
+ const plan=message.searchEmail;
+ if(message.deleted||plan.phase!=="countdown"||state.peopleWorkbench!==bench||state.view!=="owner")return;
+ const existing=bench.get(plan.person.key);
+ const valid=exampleWorkspace&&state.outreachPolicy.get(plan.person.key).authority!=="draft"
+  &&!existing?.archived&&!existing?.ownerTakeover&&!existing?.draft
+  &&!existing?.records.some(record=>record.direction==="sent");
  const service=window.peopleWorkbench;
- let updated=false;
- for(const person of people){
-  const rules=state.outreachPolicy.get(person.key);
-  if(rules.authority!=="auto")continue;
-  const existing=bench.get(person.key);
-  if(existing?.archived||existing?.ownerTakeover||existing?.records.length||existing?.draft)continue;
-  const contact=bench.ensure({...person,sample:true});
-  const draft=service.prepareDraft(bench,contact.key,null);
-  if(!draft||draft.to!==person.name)continue;
+ const contact=valid?bench.ensure({...plan.person,sample:true}):null;
+ const draft=contact&&service.prepareDraft(bench,contact.key,null);
+ if(draft){
   draft.channel="Email";
+  draft.text=plan.body;
+  draft.subject=plan.subject;
   bench.view.editor=false;
   bench.view.focusComposer=null;
-  if(!service.recordOutreachSend(bench,contact.key,draft.replyToId))continue;
-  state.messages.push({who:"Twin",thread:"owner",contactReceipt:contact.key,sentReceipt:true,exchangeConversation:search.exchangeConversation,
-   text:"Sent a sample email to "+contact.name+"."});
-  updated=true;
  }
- if(!updated)return;
- (search.deferredContactSearches??=new Set()).add(id);
+ const sent=draft&&service.recordOutreachSend(bench,contact.key,null);
+ plan.phase=sent?"sent":"stopped";
+ if(sent){
+  message.contactReceipt=contact.key;
+  message.text="Sent a sample email to "+contact.name+".";
+ }
  render();
- requestAnimationFrame(()=>{$("chat-message-"+state.messages.indexOf(search))?.scrollIntoView({block:"nearest"});});
+ revealSearchEmail(message);
+}
+function renderSearchEmail(message){
+ const plan=message.searchEmail;
+ const bubble=node("div","","bubble twin-reply search-email-preview");
+ bubble.append(node("p",message.text));
+ const facts=node("dl");
+ for(const [label,value] of [
+  ["Recipient",[plan.person.name,plan.person.role,plan.person.organization].filter(Boolean).join(" · ")],
+  ["Why you’re reaching out",plan.goal],
+  ["Writing approach",(plan.formal?"Polite and professional. ":"Direct and conversational. ")+(plan.background?"Mentions your project, "+plan.background+".":"Keeps the introduction focused on your request.")]
+ ])facts.append(node("dt",label),node("dd",value));
+ if(plan.person.evidence)facts.append(node("dt","Public context"),node("dd",plan.person.evidence));
+ bubble.append(facts);
+ if(plan.body){
+  bubble.append(node("p","Subject: "+plan.subject,"search-email-subject"),node("p",plan.body,"search-email-body"));
+ }
+ if(plan.phase==="countdown"){
+  const status=node("p","","search-email-countdown");
+  const tick=()=>{status.textContent="Sending sample email in "+Math.max(0,Math.ceil((plan.deadline-Date.now())/1000))+"s";};
+  tick();
+  const timer=setInterval(()=>{if(!status.isConnected){clearInterval(timer);return;}tick();},250);
+  bubble.append(status,conversationAction("Stop sending",()=>{
+   if(plan.phase!=="countdown")return;
+   plan.phase="stopped";
+   render();
+   revealSearchEmail(message);
+  }));
+ }else if(plan.phase==="stopped"){
+  bubble.append(node("p","Sending stopped. The draft is still here.","muted"));
+ }else if(plan.phase==="ready"){
+  bubble.append(node("p","Draft ready. Automatic sending is unavailable under the current outreach setup.","muted"));
+ }else if(plan.phase==="sent"){
+  bubble.append(conversationAction("View sent message",()=>openWorkbench(message.contactReceipt,false,true)));
+ }else{
+  const status=node("p","Writing your email…","people-search-progress");
+  status.setAttribute("role","status");
+  bubble.append(status);
+ }
+ return bubble;
 }
 function rememberOpenPeopleSearch(){
  const message=currentPeopleSearch();
@@ -2933,7 +3068,6 @@ function resetPeopleSearchEdits(message){
  delete message.peopleInterpretation;
  if(composerTask?.turn===message)finishComposerTask(false);
  message.composerDrafts?.clear();
- delete message.selectedContactKey;
 }
 function resumePeopleSearch(id){
  const entry=state.peopleSearchHistory.find(item=>item.id===id);
@@ -3041,6 +3175,7 @@ function openPeopleSchedules(collection){
 }
 let scheduleSyncPending=false;
 async function syncScheduledPeople(){
+ if(staticHost)return;
  if(scheduleSyncPending||state.step!==3||state.view!=="owner")return;
  scheduleSyncPending=true;
  const owner=state.peopleSearchOwner;
@@ -3064,7 +3199,7 @@ function openPeopleCollection(collection){
  state.peoplePanelMode="collection";
  activePeopleCollectionView=window.TwinPeopleListView.mountList($("peopleCollectionWorkspaceContent"),collection,{
   startOutreach:startInvestorOutreach,
-  schedule:scheduledPeopleControl,
+  schedule:staticHost?null:scheduledPeopleControl,
   catalogContact:entry=>{
    const person=window.peopleOutreach.allCandidates({search:{ids:[entry.contactId]}})
     .find(candidate=>candidate.id===entry.contactId&&candidate.name===entry.name);
@@ -3247,14 +3382,12 @@ async function finishPeopleInterpretation(message,goal,controller,allowClarifica
  }
 }
 function openPeopleFinder(request="",{shownRequest=request,allowClarification=true,snapshot=null}={}){
- selectedContactConfirmation=null;
  const message=peopleFinderMessage();
  const flow=message.peopleSearch;
  if(request){
   rememberOpenPeopleSearch();
   resetPeopleSearchEdits(message);
   delete message.searchHistoryId;
-  message.autoDemoOutreach=!snapshot;
   const goal=request.trim();
   flow.rankingPreference=window.TwinSearchJudgment.preferenceFromMemory(state.memory);
   if(!snapshot){
@@ -3357,11 +3490,81 @@ function updateCashflowBrief(value){
  updateCashflowMatches();
  syncPeopleWorkspace();
 }
+const exchangeDemoTeams=[
+ {name:"Michael Xing",organization:"Pingo",role:"Co-founder",domain:"pingo.ai",purpose:"Discuss language-learning subscriptions",source:"https://www.ycombinator.com/launches/O6R-pingo-ai-ai-companion-that-helps-you-learn-languages"},
+ {name:"Pierre-Eliott Lallemant",organization:"Gojiberry AI",role:"Co-founder and CEO",domain:"gojiberry.ai",purpose:"Discuss go-to-market workflows",source:"https://www.ycombinator.com/companies/gojiberry-ai"},
+ {name:"Aidan Richards",organization:"Rezora IO",role:"Founder and CEO",domain:"rezora.io",purpose:"Discuss voice agents for service businesses",source:"https://www.ycombinator.com/companies/rezora-io"}
+];
+function showExchangeContactDemo(request){
+ const query=request.toLowerCase();
+ const teams=exchangeDemoTeams.slice().sort((a,b)=>Number(query.includes(b.organization.toLowerCase()))-Number(query.includes(a.organization.toLowerCase())));
+ if(state.cashflow)state.cashflow.open=false;
+ state.messages.push({who:"Twin",thread:"owner",exchangeConversation:true,text:"Here are project teams you can explore and contact in this demo.",
+  exchangeTeams:teams.map(team=>({...team,key:"exchange-demo:"+team.domain,goal:request,evidence:team.purpose,links:[["Public founder source",team.source]],platform:"Email"}))});
+ render();
+ $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
+}
+function mountExchangeAnalysis(content,{project,reason,criteriaChecks}){
+ const panel=node("section","","cashflow-panel exchange-analysis");
+ const back=button("Back to conversation",()=>{$("closePeopleWorkspace").click();});
+ back.className="cashflow-back";
+ const heading=node("h3",project.name+" analysis");heading.tabIndex=-1;
+ panel.append(back,node("p","Cash Flow Exchange · Public evidence","cashflow-caption"),heading,node("p",project.summary));
+ if(reason)panel.append(node("p",reason,"cashflow-caption"));
+ if(criteriaChecks?.length){
+  const checks=node("ul");
+  for(const check of criteriaChecks)checks.append(node("li",check.text+" · "+(check.state==="supported"?"Supported":"Still to verify")));
+  panel.append(checks);
+ }
+ const pingo=project.key==="pingo.ai";
+ const source=pingo?exchangeDemoTeams[0].source:project.disclosureUrl;
+ if(pingo)panel.append(node("p","Founder-reported MRR in July 2025 was $200,000."));
+ const links=node("div","","exchange-analysis-sources");
+ for(const [label,url] of [[pingo?"Revenue disclosure · July 2025":"Public disclosure",source],["Exchange profile",project.sourceUrl||project.officialUrl]]){
+  if(!url||!/^https:\/\//i.test(url))continue;
+  const link=node("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";links.append(link);
+ }
+ panel.append(links);
+ if(exampleWorkspace)panel.append(button("Find a project contact",()=>showExchangeContactDemo("Discuss "+project.name+"’s project.")));
+ const deck=node("div","","exchange-analysis-deck");
+ const detail=node("section","","exchange-analysis-detail");detail.hidden=true;
+ const topics=[
+  ["What supports "+project.name+"’s revenue?","Reported MRR",pingo?"$200,000":"Not verified here","Trace the revenue",pingo?"The founders reported $200,000 in monthly recurring revenue in July 2025. The disclosure does not provide an independently audited breakdown.":"Review the public disclosure and verify the metric, period, and whether revenue is recurring."],
+  ["Do "+project.name+" customers renew?","Customer renewal","Not disclosed","Check customer renewals","Check renewal or churn by cohort, and separate returning subscribers from new customers."],
+  ["What does "+project.name+" keep after delivery?","Delivery margin","Not disclosed","Review delivery costs","Confirm gross margin after model usage, infrastructure, and direct delivery labor."]
+ ];
+ for(const [question,label,value,cta,body] of topics){
+  const card=node("article","","exchange-analysis-card");
+  const brand=node("strong","","exchange-analysis-brand");
+  brand.append(node("span",pingo?"●●":"◆"),document.createTextNode(project.name));
+  const metric=node("div","","exchange-analysis-metric");
+  metric.append(node("small",label),node("strong",value));
+  const open=button(cta,()=>{
+   const title=node("h4",question);title.tabIndex=-1;
+   detail.replaceChildren(title,node("p",body));
+   detail.hidden=false;
+   title.focus({preventScroll:true});
+   detail.scrollIntoView({block:"nearest"});
+  });
+  open.className="cashflow-button exchange-analysis-cta";
+  const summary=label==="Reported MRR"?"Trace the amount, date, and source of the disclosure."
+   :label==="Customer renewal"?"Separate recurring customers from new sales."
+   :"Understand the direct costs behind the service.";
+  card.append(brand,node("h4",question),metric,node("p",summary,"cashflow-caption"),open);deck.append(card);
+ }
+ panel.append(deck,detail);
+ content.replaceChildren(panel);
+ content.scrollTop=0;
+ heading.focus({preventScroll:true});
+}
 function mountCashflow(options={}){
  const flow=state.cashflow;
  const content=$("cashflowWorkspaceContent");
+ const analyzed=flow.message.exchangeConversation&&flow.reportKey&&flow.message.projects?.find(item=>item.project.key===flow.reportKey);
+ if(analyzed){mountExchangeAnalysis(content,analyzed);return;}
  window.TwinCashflowPanel.mount(content,{...flow,...options},{
   onFindContact:name=>{
+   if(exampleWorkspace&&exchangeConversation){showExchangeContactDemo("Discuss "+name+"’s project.");return;}
    flow.open=false;
    state.peoplePanelMode="search";
    openPeopleFinder("Find the founder of "+name+" to discuss the project.");
@@ -3422,7 +3625,8 @@ function updateCashflowMatches(){
   :flow.results.status==="insufficient"?"I can recommend projects once you tell me what interests you."
   :"I checked the Exchange catalog and found no clear match for these priorities.";
  if(flow.analyze){
-  const requested=flow.catalog.find(project=>flow.brief.toLowerCase().includes(project.name.toLowerCase()));
+  const requested=[...flow.catalog,...window.TwinCashflowCatalog.publicSnapshot].find(project=>
+   flow.brief.toLowerCase().includes(project.name.toLowerCase())||flow.brief.toLowerCase().includes(project.key)||project.key==="pingo.ai"&&/\bpingo\b/i.test(flow.brief));
   const result=requested
    ?window.TwinCashflowMatching.rank([requested],flow.profile).results[0]
    :flow.results.results.find(item=>item.matched);
@@ -3475,49 +3679,12 @@ function openCandidateConversation(person){
  if(exampleWorkspace)openWorkbench(thread.key,true,true);
  else openContactOutreach(thread.key);
 }
-function confirmExampleContact(person,searchMessage,preview){
- selectedContactConfirmation=null;
- if(!exampleWorkspace||state.view!=="owner")return;
- const bench=state.peopleWorkbench;
- const thread=bench.ensure({...person,sample:true});
- if(thread.records.some(record=>record.direction==="sent"))return;
- const draft=window.peopleWorkbench.getOutreachDraft(bench,thread.key,null);
- if(!draft)return;
- if(draft.text!==preview?.text||draft.to!==preview.to||draft.channel!==preview.channel){
-  openWorkbench(thread.key,true,true);
-  return;
- }
- (searchMessage.deferredContactSearches??=new Set()).add(searchMessage.searchHistoryId);
- bench.view.editor=false;
- const allowed=state.outreachPolicy.get(thread.key).authority!=="draft";
- const sent=allowed&&window.peopleWorkbench.recordOutreachSend(bench,thread.key,draft.replyToId);
- state.messages.push({who:"Twin",thread:"owner",contactReceipt:thread.key,sentReceipt:Boolean(sent),text:sent
-  ?"I sent a sample message to "+person.name+". You can follow the conversation in Contacts."
-  :"I saved a draft for "+person.name+"."});
- render();
- const row=Array.from($("peopleWorkspaceContent").querySelectorAll(".people-result-person"))
-  .find(button=>button.closest("[data-contact-key]")?.dataset.contactKey===person.key);
- if(row?.getClientRects().length&&matchMedia("(max-width: 959px)").matches){
-  row.scrollIntoView({block:"nearest"});
-  row.focus({preventScroll:true});
-  return;
- }
- const receipt=$("stream").lastElementChild;
- receipt?.scrollIntoView({block:"nearest"});
- receipt?.querySelector("[tabindex='-1']")?.focus({preventScroll:true});
-}
 function canAutomateIntroduction(key){
  const rules=state.outreachPolicy.get(key);
  return !state.peopleWorkbench?.get(key)?.ownerTakeover&&rules.authority==="routine"&&rules.replyRounds==="one";
 }
 function contactRuleLabel(key){
  return window.TwinOutreachPolicy.authorityLabel(state.outreachPolicy.get(key).authority,exampleWorkspace);
-}
-function deferExampleContact(searchMessage){
- selectedContactConfirmation=null;
- (searchMessage.deferredContactSearches??=new Set()).add(searchMessage.searchHistoryId);
- state.messages.push({who:"Twin",thread:"owner",text:"I’ll leave the results open for you."});
- render();
 }
 function openContactRules(key,trigger,refreshConversation){
  const contact=key&&state.peopleWorkbench.listDirectory().find(item=>item.key===key);
@@ -4371,7 +4538,13 @@ function openChat(){
  const bench=window.peopleWorkbench.create(owner,notice=>queueMicrotask(()=>receiveOutreachUpdate(notice)),{
   example:exampleWorkspace,
   onSampleSent:exampleWorkspace?(thread,record)=>window.TwinWorkspaceExample.continueOutreach(bench,thread,record,key=>canAutomateIntroduction(key)?"routine":"review"):null,
-  onReply:(key,id)=>queueMicrotask(()=>refineIncomingReply(bench,key,id))
+  onReply:(key,id)=>queueMicrotask(()=>{
+ refineIncomingReply(bench,key,id);
+ const contact=bench.get(key);
+ if(!exampleWorkspace||!contact||state.peopleWorkbench!==bench||!state.messages.some(x=>x.exampleFinderWelcome)||state.messages.some(x=>x.noticeId===id&&x.noticeKey===key))return;
+ state.messages.push({who:"Twin",thread:"owner",exampleFinderWelcome:true,view:"notice",noticeKey:key,noticeId:id,text:contact.name+" replied in the demo. Review the conversation before following up."});
+ if(currentPage==="chat"&&!activeTwinApp&&!connectedAppConversation&&!exchangeConversation)render();
+ })
  });
  state.peopleWorkbench=bench;
  state.outreachQueue=window.TwinOutreachQueue.create({bench:state.peopleWorkbench,service:window.peopleWorkbench,
@@ -5299,6 +5472,18 @@ function appendTwinMessageActions(){
    stream.querySelector("[data-show-message-actions]")?.removeAttribute("data-show-message-actions");
    if(!wasOpen)row.dataset.showMessageActions="";
   });
+  if(message.trainingFeedback||message.portrait||message.firstImpression||twinInterfaceFor(message)?.kind==="impression"){
+   const reactions=[["Heart","♥","heart"],["Thumbs down","👎","down"]];
+   for(const [label,symbol,value] of reactions){
+    const reaction=messageAction(label,symbol,()=>{
+     message.trainingReaction=message.trainingReaction===value?null:value;
+     for(const item of toolbar.querySelectorAll("[data-training-reaction]"))item.setAttribute("aria-pressed",String(item.dataset.trainingReaction===message.trainingReaction));
+    });
+    reaction.dataset.trainingReaction=value;
+    reaction.setAttribute("aria-pressed",String(message.trainingReaction===value));
+    toolbar.prepend(reaction);
+   }
+  }
   row.append(toolbar);
  }
 }
@@ -5319,26 +5504,51 @@ function renderTwinSuggestion(message){
  });
  like.setAttribute("aria-pressed",String(Boolean(message.liked)));
  actions.append(like,button("✨ Continue with Twin",()=>{
-  if(message.suggestionContinued){
-   startComposerTask("messageReply",message);
-   return;
+  if(!message.suggestionFollowUp||message.suggestionFollowUp.deleted){
+   message.suggestionFollowUp={who:"Twin",thread:"owner",text:suggestion.followUp,refineSuggestion:message};
+   state.messages.push(message.suggestionFollowUp);
+   render();
   }
-  message.suggestionContinued=true;
-  add("Twin",suggestion.followUp,"owner");
   startComposerTask("messageReply",message,{context:"Add a requirement to your search"});
+  $("chat-message-"+state.messages.indexOf(message.suggestionFollowUp))?.scrollIntoView({block:"nearest"});
  }));
  const wrapper=node("div","","twin-suggestion-block");
  wrapper.append(bubble,actions);
  return wrapper;
 }
+function submitSuggestionRequirement(message,requirement){
+ if(composerTask?.turn===message)finishComposerTask(false);
+ if(message.suggestionFollowUp)message.suggestionFollowUp.chosenRequirement=requirement;
+ openPeopleFinder(message.suggestion.searchRequest+"; Required: "+requirement,{shownRequest:requirement,allowClarification:false});
+}
+function renderSuggestionFollowUp(message){
+ const wrapper=node("div","","people-search-receipt");
+ wrapper.append(node("p",message.text,"bubble twin-reply"));
+ const controls=node("div","","people-search-chat-actions");
+ const original=message.refineSuggestion.suggestion.searchRequest;
+ const choices=[
+  ["Based in the US","Based in the United States",/\b(?:u\.?s\.?|united states)\b/i],
+  ["Direct decision-maker","Founder or CEO",/\b(?:founder|ceo)\b/i],
+  ["Public contact details","A LinkedIn profile or public email address",/\b(?:linkedin|public email)\b/i]
+ ];
+ for(const [label,requirement,alreadyAsked] of choices){
+  if(alreadyAsked.test(original)||message.chosenRequirement===requirement)continue;
+  controls.append(button(label,()=>submitSuggestionRequirement(message.refineSuggestion,requirement)));
+ }
+ if(message.chosenRequirement)wrapper.append(node("small","Added: "+message.chosenRequirement,"muted"));
+ controls.append(button("Type my own",()=>startComposerTask("messageReply",message.refineSuggestion,{context:"Add a requirement to your search"})));
+ wrapper.append(controls);
+ return wrapper;
+}
 let proactiveSuggestionQueued=false;
 function queueTwinSuggestion(){
- if(proactiveSuggestionQueued||state.view!=="owner"||currentPage!=="chat"||activeTwinApp||exchangeConversation)return;
+ if(state.messages.some(message=>["writing","countdown"].includes(message.searchEmail?.phase)))return;
+ if(connectedAppConversation||proactiveSuggestionQueued||state.view!=="owner"||currentPage!=="chat"||activeTwinApp||exchangeConversation)return;
  const search=state.messages.findLast(message=>!message.deleted&&!message.exchangeConversation&&message.peopleSearch?.step===4);
  if(!search)return;
  proactiveSuggestionQueued=true;
  setTimeout(()=>{
-  if(state.view!=="owner"||currentPage!=="chat"||exchangeConversation||activeTwinApp||search.deleted){
+  if(connectedAppConversation||state.view!=="owner"||currentPage!=="chat"||exchangeConversation||activeTwinApp||search.deleted||state.messages.some(message=>["writing","countdown"].includes(message.searchEmail?.phase))){
    proactiveSuggestionQueued=false;
    return;
   }
@@ -5367,39 +5577,30 @@ function render(){const visitor=state.view==="visitor";
  work.classList.toggle("chat-start",firstTurn);
  $("twinVoiceButton").hidden=visitor;
  const stream=$("stream"), previousTop=stream.scrollTop;stream.replaceChildren();
- for(const [i,m] of state.messages.entries()){if(m.deleted||Boolean(m.exchangeConversation)!==exchangeConversation||visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.quotedReply)el.append(node("small",m.quotedReply,"twin-reply-quote"));if(m.suggestion){el.append(renderTwinSuggestion(m));stream.append(el);continue;}if(m.peopleSearch){
+ for(const [i,m] of state.messages.entries()){if(m.deleted||(m.connectedApp||null)!==connectedAppConversation||Boolean(m.exchangeConversation)!==exchangeConversation||visitor&&m.thread!=="visitor")continue;const el=document.createElement("div");el.id="chat-message-"+i;const outgoing=m.who==="You"||m.who==="Visitor"||m.who.startsWith("Owner");el.className=m.intro?"message intro-message":outgoing?"message outgoing":"message";const sender=document.createElement("span");sender.className="sender";sender.textContent=m.who==="Twin"?(state.name||"My Twin"):m.who;el.append(sender);if(m.appResult){
+  const body=node("div","","bubble twin-reply app-result");
+  const link=node("a",m.appResult.label);
+  link.href=m.appResult.link;link.target="_blank";link.rel="noopener noreferrer";
+  if(m.appResult.draft){
+ body.classList.add("nextGuide");
+ body.append(node("small",m.preview?"Demo complete · Nothing sent or published":"Editable demo draft · "+prefs.tone));
+ const edit=node("textarea","");edit.rows=6;edit.value=m.text;edit.setAttribute("aria-label","Edit draft");edit.oninput=()=>{m.text=edit.value;m.preview=false;body.firstChild.textContent="Edited draft · Not sent"};
+ body.append(edit);
+ const row=node("div","","guideRow");body.append(row);
+ action(row,m.connectedApp==="reach"?"Simulate publishing":"Simulate sending",()=>{if(!m.text.trim())return;m.preview=true;render()});
+ row.append(link);
+ }else body.append(node("p",m.text),link);el.append(body);stream.append(el);continue;
+ }if(m.quotedReply)el.append(node("small",m.quotedReply,"twin-reply-quote"));if(m.trainingImpression){const impression=node("div","","bubble twin-reply");impression.append(node("strong","My impression of you"),node("p",m.text));el.append(impression);stream.append(el);continue;}if(m.refineSuggestion){el.append(renderSuggestionFollowUp(m));stream.append(el);continue;}if(m.suggestion){el.append(renderTwinSuggestion(m));stream.append(el);continue;}if(m.searchEmail){el.append(renderSearchEmail(m));stream.append(el);continue;}if(m.peopleSearch){
   if(!visitor){
    const activity=new Map(window.peopleWorkbench.directoryEntries(state.peopleWorkbench)
     .filter(contact=>contact.contacted).map(contact=>[contact.key,contact.status]));
-   m.contactOffer=null;
    el.append(window.peopleFinder.mount(m.peopleSearch,{
     showSearchBrief:exampleWorkspace,
-    onConfirmContact:exampleWorkspace&&!m.deferredContactSearches?.has(m.searchHistoryId)?(person,preview)=>confirmExampleContact(person,m,preview):null,
-    previewContact:person=>window.peopleWorkbench.previewFirstOutreach(state.peopleWorkbench,person),
-    onEditContact:openCandidateConversation,
-    onOfferContact:(person,preview)=>{m.contactOffer=person;m.contactPreview=preview;},
-    selectedContactKey:m.selectedContactKey,
-    onDeferContact:()=>deferExampleContact(m),
+    renderEmailPrompt:renderSearchEmailPrompt,
+    canOfferEmail:person=>searchEmailConnected()&&canOfferSearchEmail(person),
+    onStartEmail:person=>startSearchEmail(m,person),
     details:$("peopleWorkspaceContent"),syncDetails:syncPeopleWorkspace,activateDetails:activatePeopleWorkspace,
-    openConversation:person=>{
-     if(!exampleWorkspace||activity.has(person.key)||state.peopleWorkbench.get(person.key)?.draft){
-      openCandidateConversation(person);
-      return;
-     }
-     if(state.outreachPolicy.get(person.key).authority==="auto"){
-      const preview=window.peopleWorkbench.previewFirstOutreach(state.peopleWorkbench,person);
-      if(preview){confirmExampleContact(person,m,preview);return;}
-     }
-     m.selectedContactKey=person.key;
-     selectedContactConfirmation=m;
-     m.deferredContactSearches?.delete(m.searchHistoryId);
-     render();
-     const prompt=$("peopleWorkspaceContent").querySelector(".people-contact-panel");
-     if(prompt?.getClientRects().length){
-      prompt.scrollIntoView({block:"nearest"});
-      prompt.querySelector(":scope > button")?.focus({preventScroll:true});
-     }
-    },saveContact:saveCandidateContact,
+    openConversation:openCandidateConversation,saveContact:saveCandidateContact,
     syncRecommendations:syncContactRecommendations,
     knownContacts:()=>state.peopleWorkbench.knownContactsForSearch(),
     onResults:result=>recordPeopleSearch(m,result),
@@ -5435,25 +5636,43 @@ function render(){const visitor=state.view==="visitor";
   receipt.append(status);
   el.append(receipt,view);stream.append(el);continue;
  }
- if(m.exampleFinderWelcome){
-  const welcome=node("div","","bubble twin-reply");
-  welcome.append(node("p",m.text));
-  el.append(welcome);stream.append(el);continue;
+ if(m.exampleFinderWelcome){el.classList.add("pulseMessage");el.append(guideCard(m));stream.append(el);continue;}
+ if(m.exchangeTeams){
+  const listing=node("section","","bubble twin-reply exchange-team-list");
+  listing.append(node("p",m.text));
+  for(const person of m.exchangeTeams){
+   const row=node("article","","exchange-team-row");
+   const view=button(person.organization,()=>openWorkbench(state.peopleWorkbench.ensure({...person,sample:true}).key));
+   view.className="conversation-action";
+   const contact=button("Contact "+person.name,()=>startSearchEmail({peopleSearch:{purpose:person.goal},exchangeConversation:true},person));
+   contact.className="conversation-action";
+   contact.disabled=!canOfferSearchEmail(person);
+   row.append(view,node("strong",person.name+" · "+person.role),node("small",person.purpose),contact);
+   listing.append(row);
+  }
+  el.append(listing);stream.append(el);continue;
  }
  if(m.cashflowRun){
   if(!visitor){
    const receipt=node("div","","bubble twin-reply cashflow-receipt");
    receipt.append(node("p",m.text));
    el.append(receipt);
+   const cards=node("div","","exchange-recommendation-grid");
    for(const result of m.projects||[]){
-    const open=button(result.project.name,()=>{
+    const {project}=result;
+    const card=node("article","","exchange-recommendation-card");
+    card.append(node("small",project.category,"exchange-project-category"),node("h3",project.name),node("p",project.summary));
+    if(result.reason&&result.matched)card.append(node("small",result.reason,"exchange-match-reason"));
+    const open=button("View analysis",()=>{
      selectCashflowProject(state.cashflow,result);
      showCashflowWorkspace();
     });
     open.className="conversation-action";
+    open.setAttribute("aria-label","View analysis for "+project.name);
     open.setAttribute("aria-controls","peopleWorkspace");
-    el.append(open);
+    card.append(open);cards.append(card);
    }
+   if(cards.childElementCount)el.append(cards);
    if(state.cashflow?.status==="error")el.append(conversationAction("Retry",()=>runCashflowExchange()));
    stream.append(el);
   }
@@ -5840,7 +6059,7 @@ function setPage(page){
  work.classList.toggle("contact-pane-open",isPeoplePage(page)||page==="people-lists");
  const open=page!=="chat";
  $("mobilePages").setAttribute("aria-expanded",String(page==="menu"));
- if(open){selectedContactConfirmation=null;closeTwinApp();liveTwinCall?.close("navigation");}
+ if(open){closeTwinApp();liveTwinCall?.close("navigation");}
  if(open&&composerTask?.kind==="outreach")finishComposerTask(true);
  if(open){stopTwinVoice();showTwinSphere(false);showDesktopMemory(false);$("sea").classList.remove("expanded");}
  work.classList.toggle("product-open",open);
@@ -6306,7 +6525,7 @@ function renderIdentityPage(){
   root.append(navigation);
   if(exampleWorkspace){
    const footer=node("div","","example-menu");
-   const exit=node("a","Exit demo");exit.href="./";
+   const exit=node("a","Exit demo");exit.href="?home=1";
    footer.append(node("span","Example workspace"),exit);root.append(footer);
   }
   return;
@@ -8004,6 +8223,7 @@ function showDesktopMemory(open){
 }
 $("chatNav").onclick=()=>{
  exchangeConversation=false;
+ connectedAppConversation=null;
  closeTwinApp();
  render();
  const search=currentPeopleSearch()?.peopleSearch;
@@ -8051,6 +8271,7 @@ document.addEventListener("keydown",event=>{
 });
 function trainingStorageKey(){return "loka-twin-training:"+encodeURIComponent(state.peopleSearchOwner||"");}
 $("teach").onclick=()=>{
+ if(connectedAppConversation||exchangeConversation)$("chatNav").click();
  if(composerTask||state.correction!==null||state.pastingSource||state.sourceQuestion)return;
  if(state.teaching){
   state.teaching=false;
@@ -8060,7 +8281,14 @@ $("teach").onclick=()=>{
   state.teaching=true;
   const recent=state.memory.filter(entry=>entry.trainingSession).slice(-3);
   const history=recent.length?"Preferences you saved:\n"+recent.map(entry=>"• "+entry.text).join("\n")+"\n\n":"";
-  add("Twin",history+"When two people are equally qualified, would you prefer the person who owns the work or someone you can reach through an introduction? Use + to share supporting material.","owner");
+  const preference=window.TwinSearchJudgment.preferenceFromMemory(recent);
+  const impression=preference==="warm"?"When two people are equally qualified, you may prefer a warm introduction."
+   :preference==="fit"?"When two people are equally qualified, you may prefer the person who directly owns the work."
+   :"I’m still learning whether direct responsibility or a warm introduction matters more to you.";
+  state.messages.push({who:"Twin",thread:"owner",trainingFeedback:true,trainingImpression:true,text:impression});
+  state.messages.push({who:"Twin",thread:"owner",trainingFeedback:true,text:history+"When two people are equally qualified, would you prefer the person who owns the work or someone you can reach through an introduction? Use + to share supporting material."});
+  render();
+  $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
   $("message").placeholder="Tell Twin a preference or suggest a correction…";
  }
  refreshSearchComposer();
@@ -8282,7 +8510,7 @@ $("chatForm").onsubmit=e=>{
    openPeopleFinder(window.peopleFinder.refineRequest(turn.peopleSearch,v),{shownRequest:v,allowClarification:!turn.peopleSearch.clarification});
   }else if(kind==="messageReply"){
    if(turn.suggestion?.searchRequest){
-    openPeopleFinder(turn.suggestion.searchRequest+"; "+v,{shownRequest:v,allowClarification:false});
+    submitSuggestionRequirement(turn,v);
     return;
    }
    const row=$("chat-message-"+state.messages.indexOf(turn));
@@ -8311,13 +8539,37 @@ $("chatForm").onsubmit=e=>{
   state.memory.push(lesson);
   try{localStorage.setItem(trainingStorageKey(),JSON.stringify(state.memory.filter(entry=>entry.trainingSession).slice(-50).map(entry=>entry.text)));}catch{}
   state.messages.push({who:"You",thread:"owner",text:v});
-  const preference=window.TwinSearchJudgment.preferenceFromMemory([lesson]);
+  if(exampleWorkspace){
+ if(/brief|concise|shorter|简短/i.test(v))prefs.tone="Concise";
+ else if(/formal|正式/i.test(v))prefs.tone="Formal";
+ else if(/warm|friendly|亲切/i.test(v))prefs.tone="Warm";
+ if(/evidence first|verify first|先核实/i.test(v))prefs.decision="Evidence";
+ if(/test demand|先测需求/i.test(v))prefs.decision="Demand";
+ saveGuide();
+ }
+ const preference=window.TwinSearchJudgment.preferenceFromMemory([lesson]);
   const receipt={
    warm:"Saved. When matches are equally strong, I’ll prioritize existing contacts or people who can introduce you.",
    fit:"Saved. When matches are equally strong, I’ll prioritize people with public evidence that they own the work.",
    auto:"Saved. I’ll rank people by how well they match."
   };
-  add("Twin",receipt[preference]||"Saved to Memory. Your current ranking preference still applies.","owner");
+  state.messages.push({who:"Twin",thread:"owner",trainingFeedback:true,text:receipt[preference]||"Saved to Memory. Your current ranking preference still applies."});
+  render();
+  $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
+  return;
+ }
+ if(connectedAppConversation){
+  const app=connectedAppConversation;
+  connectedAppCategory=activeTwinApp?appWorkspace.category():connectedAppCategory;
+  input.value="";
+  closeTwinApp();
+  const {text,link,label}=runConnectedApp(app,connectedAppCategory,v);
+  state.messages.push(
+   {who:"You",thread:"owner",text:v,connectedApp:app},
+   {who:"Twin",thread:"owner",text,connectedApp:app,appResult:{link,label,draft:!!channels[app]}}
+  );
+  render();
+  $("stream").lastElementChild?.scrollIntoView({block:"nearest"});
   return;
  }
  if(activeTwinApp||exchangeConversation){
@@ -8326,7 +8578,10 @@ $("chatForm").onsubmit=e=>{
   input.value="";
   activePeopleStarter="";
   closeTwinApp();
-  if(exchangeConversation&&category!==1){
+  if(exchangeConversation&&category===1&&exampleWorkspace){
+   state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation:true});
+   showExchangeContactDemo(v);
+  }else if(exchangeConversation&&category!==1){
    state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation:true});
    runCashflowExchange({fresh:true,request:v,analyze:category===2});
   }else openPeopleFinder(v);
@@ -8340,22 +8595,6 @@ $("chatForm").onsubmit=e=>{
    who:"Twin",thread:"owner",text:window.peopleFinder.clarificationQuestion(flow)
   });
   openPeopleFinder(window.peopleFinder.refineRequest(flow,v),{shownRequest:v,allowClarification:false});
-  return;
- }
- const contactSearch=state.peoplePanelMode==="search"&&selectedContactConfirmation?.peopleSearch.detailsOpen
-  ?selectedContactConfirmation:searchMessage;
- selectedContactConfirmation=null;
- const offer=contactSearch?.contactOffer;
- if(exampleWorkspace&&state.view==="owner"&&offer&&/^(?:not now|hold off|先不联系|暂不联系|暂时不联系)[.!。！]?$/iu.test(v)){
-  input.value="";
-  state.messages.push({who:"You",thread:"owner",text:v});
-  deferExampleContact(contactSearch);
-  return;
- }
- if(exampleWorkspace&&state.view==="owner"&&offer&&/^(?:yes[, ]+)?(?:contact (?:them|him|her)|go ahead and contact (?:them|him|her))[.!]?$|^(?:(?:可以|好)[，, ]*)?(?:请)?直接联系(?:他|她|对方)?[。！!]?$/iu.test(v)){
-  input.value="";
-  state.messages.push({who:"You",thread:"owner",text:v});
-  confirmExampleContact(offer,contactSearch,contactSearch.contactPreview);
   return;
  }
  const search=searchComposerMode(v);
@@ -8752,6 +8991,31 @@ $("composerSources").onclick=()=>{
  if(!$("moreFiles").disabled)openChatSources();
 };
 $("composerProfiles").onclick=()=>openFindSocialProfiles(()=>$("message").focus({preventScroll:true}));
+const guideKey="loka.example.guide.1";
+let prefs={role:"Founder",focus:"AI subscription apps",tone:"Concise",priority:"Direct responsibility",vote:0};
+if(exampleWorkspace)try{Object.assign(prefs,JSON.parse(localStorage.getItem(guideKey)||"{}"))}catch{}
+function saveGuide(){
+ try{localStorage.setItem(guideKey,JSON.stringify(prefs))}catch{}
+ const lesson={name:"Taught by you",source:"Demo preferences",trainingSession:true,share:false,guide:true,text:[prefs.role,prefs.focus,prefs.tone,prefs.priority,prefs.background,prefs.resources,prefs.goal,prefs.response,prefs.lastAction,prefs.lastContact,prefs.decision,prefs.work].filter(Boolean).join(" · ")};
+ const old=state.memory.find(m=>m.guide);
+ if(old)Object.assign(old,lesson);else state.memory.push(lesson);
+}
+const channels={gmail:["Gmail","https://mail.google.com/","gmail"],linkedin:["LinkedIn","https://www.linkedin.com/","channel-linkedin"],xpost:["X","https://x.com/","message"]};
+function action(parent,title,fn){
+ const b=node("button",title);b.type="button";b.onclick=fn;parent.append(b);return b;
+}
+function guideCard(m){
+ const box=node("div","","bubble twin-reply nextGuide");
+ const refresh=()=>{saveGuide();const fresh=guideCard(m);box.replaceWith(fresh);fresh.scrollIntoView({block:"nearest"})};
+ if(m.step!=null){twinJourney(m,box,refresh);return box}
+ pulse(m,box,refresh);return box;
+}
+function sampleCopy(topic,channel){
+ const intro=prefs.tone==="Warm"?"Hi there! I’d love to hear your perspective.":prefs.tone==="Formal"?"Hello, I’m writing to ask for your perspective.":"Hi,";
+ const goal=prefs.role==="Founder"?"meet early investors":"meet project founders";
+ return [intro,"I’m "+({Founder:"a founder",Investor:"an investor",Fund:"on a fund team"}[prefs.role])+" looking to "+goal+" in "+topic+".",prefs.priority==="Warm introduction"?"Could you introduce me to someone you trust?":"Are you the right person for a short conversation?"].join(" ");
+}
+
 const appCapabilities = {
  people: {
   title:"Find people", icon:"contacts", description:"Tell Twin who you’d like to meet and what you’re working on. It can find relevant people, show why they might be a fit, and help you reach out.", runSuggestions:true, placeholder:"Describe who you want to find…",
@@ -8772,7 +9036,7 @@ const appCapabilities = {
   ]
  },
  exchange: {
-  title:"Cash Flow Exchange", placeholder:"What would you like to do on the Exchange?",
+  title:"Cash Flow Exchange", showTitle:true, description:"Find projects, meet their teams, and review the evidence behind their cash flow.", runSuggestions:true, placeholder:"What would you like to do on the Exchange?",
   groups:[
    ["Recommend projects","sparkles",[
     ["Project matching","target",["Match me with subscription AI projects using my Twin profile.","Find recurring-revenue projects that fit my preferences."]]
@@ -8781,15 +9045,85 @@ const appCapabilities = {
     ["Find a project contact","contact",["Find the founder of Gojiberry AI to discuss its outreach product.","Find someone at Sembly AI who handles partnerships."]]
    ]],
    ["Analyze a project","chart",[
-    ["Project analysis","report",["Analyze the public evidence for Gojiberry AI’s revenue.","Analyze what public sources say about Sembly AI’s customer retention.","Analyze the business model and available evidence for Rezora IO."]]
+    ["Project analysis","report",["Analyze Pingo’s revenue, customer renewals, and delivery costs.","Analyze the public evidence for Gojiberry AI’s revenue.","Analyze what public sources say about Sembly AI’s customer retention.","Analyze the business model and available evidence for Rezora IO."]]
    ]]
+  ]
+ },
+ orbit:{
+  title:"Orbit Distribution", showTitle:true, description:"Review your outreach, find contacts to follow up with, and see who has replied.",
+  runSuggestions:true, placeholder:"Ask about outreach in your Twin workspace…",
+  groups:[
+   ["Contact lists","people",[["Review contacts","contact",["Show my saved and recommended outreach contacts."]]]],
+   ["Outreach progress","chart",[["Check progress","report",["Summarize the outreach progress in my Twin workspace."]]]],
+   ["Follow-ups","message",[["Review replies","target",["Show contacts who need a reply or have a pending draft."]]]]
+  ]
+ },
+ world:{
+  title:"LokaWorld", showTitle:true, description:"Explore how growth and costs change a business outcome with sample economic scenarios.",
+  runSuggestions:true, placeholder:"Try a scenario with revenue, growth, or costs…",
+  groups:[
+   ["Revenue scenarios","trend",[["Model growth","chart",["Model 10% monthly growth on $20,000 in revenue."]]]],
+   ["Cost sensitivity","chart",[["Stress-test costs","target",["Stress-test $12,000 in monthly costs with a 15% increase."]]]],
+   ["Compare outcomes","layers",[["Compare a baseline and a downside","report",["Compare a baseline with $20,000 in revenue and $12,000 in costs against a 20% revenue decline."]]]]
   ]
  }
 };
+for(const [key,[name,url,icon]] of Object.entries(channels)){
+ appCapabilities[key]={title:name,showTitle:true,description:"Preview outreach in your Twin’s voice. Demo only — no account access or delivery.",runSuggestions:true,placeholder:"Describe your outreach topic…",groups:[
+ ["Introduction","message",[["Draft outreach","target",["Introduce me to people in my field."]]]],
+ ["Follow-up","chart",[["Follow up","message",["Write a short follow-up about my focus."]]]]
+ ]};
+}
+channels.reach=["Loka Reach","https://loka-reach.vercel.app/","message"];
+appCapabilities.reach={title:"Loka Reach",showTitle:true,description:"Turn your focus into a draft for X or LinkedIn. Preview only.",runSuggestions:true,placeholder:"Describe your launch…",groups:["X","LinkedIn"].map(name=>[name,"message",[["Prepare a post","target",["Create a launch post about my focus."]]]])};
+function runConnectedApp(app,category,request){
+ if(channels[app]||app==="reach"){
+ const [name,link]=channels[app]||["LokaWorld","https://lokaworld.vercel.app/#studio"];
+ const topic=/^(Introduce me to people in my field|Write a short follow-up about my focus|Create a launch post about my focus)\.$/.test(request)?prefs.focus:request;
+ let text=sampleCopy(topic,app);
+ if(category===1)text="Following up on my note about "+topic+". "+text;
+ if(app==="gmail")text="Subject: "+(category?"Following up":"Introduction")+" · "+topic+"\n\n"+text;
+ if(app==="reach")text=(category?"LinkedIn · ":"X · ")+(prefs.tone==="Warm"?"Excited to share what we’re building! ":"")+"We’re exploring "+topic+". What’s one problem you’d love to see solved? Tell us what you’ve tried and where it fell short.";
+ return {text,link,label:"Open "+name};
+ }
+ if(app==="orbit"){
+  const contacts=window.peopleWorkbench.directoryEntries(state.peopleWorkbench).filter(contact=>!contact.archived);
+  const selected=contacts.filter(contact=>[
+   contact.saved||contact.recommended,
+   contact.contacted,
+   ["draft","needs-you"].includes(contact.progress.stage)
+  ][category]);
+  const named=contacts.filter(contact=>request.toLowerCase().includes(contact.name.toLowerCase()));
+  const rows=(named.length?selected.filter(contact=>named.includes(contact)):selected).slice(0,8).map(contact=>
+   [contact.name,contact.organization,contact.status].filter(Boolean).join(" · "));
+  const scope=exampleWorkspace?"Twin demo outreach records":"Twin workspace outreach records";
+  return {text:[scope,rows.length?rows.join("\n"):"No contacts in this view."].join("\n\n"),
+   link:"https://orbit-outreach-blond.vercel.app/",label:"Open Orbit workspace"};
+ }
+ const amounts=[...request.matchAll(/\$\s*([\d,]+(?:\.\d+)?)/g)].map(match=>Number(match[1].replaceAll(",","")));
+ const rate=Number(request.match(/(\d+(?:\.\d+)?)\s*%/)?.[1])/100;
+ const [base,cost]=amounts;
+ const money=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
+ const format=value=>money.format(value);
+ const ready=Number.isFinite(base)&&Number.isFinite(rate)&&(category!==2||Number.isFinite(cost));
+ const result=ready?[
+  `Monthly revenue: ${format(base)} → ${format(base*(1+rate))}.`,
+  `Monthly costs: ${format(base)} → ${format(base*(1+rate))}.`,
+  `Monthly surplus: ${format(base-cost)} baseline → ${format(base*(1-rate)-cost)} downside. Costs stay at ${format(cost)}.`
+ ][category]:"Enter dollar amounts and a percentage, or reopen LokaWorld to try a sample prompt.";
+ return {text:"LokaWorld scenario preview · local calculation\n\n"+result,
+  link:"https://lokaworld.vercel.app/#studio",label:"Open LokaWorld Studio"};
+}
 const appWorkspace=window.TwinApps.capabilities({
  heading:$("appCapabilities"), suggestions:$("appPromptSuggestions"), badge:$("appActiveSkill"),
  input:$("message"), onChange:()=>refreshSearchComposer(),
  onRun:prompt=>{
+  if(activeTwinApp!=="people"){
+   $("message").value=prompt;
+   refreshSearchComposer();
+   $("chatForm").requestSubmit();
+   return;
+  }
   closeTwinApp();
   openPeopleFinder(prompt,{allowClarification:false});
  }
@@ -8807,12 +9141,14 @@ function closeTwinApp(){
 function openTwinApp(key){
  if(state.step!==3||state.view!=="owner")return;
  if(composerTask)finishComposerTask(true);
+ state.teaching=false;
  setPage("chat");
  state.peoplePanelMode="search";
  const previous=currentPeopleSearch()?.peopleSearch;
  if(previous)previous.detailsOpen=false;
  syncPeopleWorkspace();
  exchangeConversation=key==="exchange";
+ connectedAppConversation=key==="orbit"||key==="world"||channels[key]?key:null;
  exchangeCategory=0;
  activeTwinApp=key;
  render();
@@ -8834,7 +9170,10 @@ $("jumpToPeopleLists").onclick=()=>{
  lists.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 };
 window.TwinApps.mount($("twinAppsPopover"),[
- {name:"Cash Flow Exchange",description:"Match projects to your Twin and open a report.",icon:"cashflow-exchange",keywords:"cash flow projects funding 现金流 交易所",open:()=>openTwinApp("exchange")}
+ ...Object.entries(channels).map(([key,[name,productUrl,icon]])=>({name,productUrl,icon,description:key==="reach"?"Preview posts for X and LinkedIn.":"Draft introductions and follow-ups · Demo",keywords:name+" outreach",open:()=>openTwinApp(key)})),
+ {name:"Cash Flow Exchange",description:"Match projects to your Twin and open a report.",icon:"cashflow-exchange",productUrl:"https://loka-round-exchange.pages.dev/",keywords:"cash flow projects funding 现金流 交易所",open:()=>openTwinApp("exchange")},
+ {name:"Orbit Distribution",description:"Review outreach contacts, progress, and follow-ups.",icon:"message",productUrl:"https://orbit-outreach-blond.vercel.app/",keywords:"orbit distribution outreach 分发",open:()=>openTwinApp("orbit")},
+ {name:"LokaWorld",description:"Explore sample economic scenarios and open Studio.",icon:"computer",productUrl:"https://lokaworld.vercel.app/",keywords:"lokaword loka world studio simulation",open:()=>openTwinApp("world")}
 ]);
 $("homeStart").onclick=()=>{state.startWithSource=false;enterSignIn();};
 $("homeLearn").onclick=()=>{
@@ -8858,14 +9197,23 @@ function openExampleWorkspace(){
  $("identity").textContent="LokaChat · Demo";
  state.sourcesDeferred=false;
  state.memory.push(...structuredClone(example.notes));
- state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"Who would you like to find?",exampleFinderWelcome:true});
+ state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"Here’s what I’d do next.",exampleFinderWelcome:true,step:null,index:prefs.favorite||0});
  const bench=state.peopleWorkbench;
- example.seed(bench);
+ example.seed(bench);try{if(localStorage.getItem(guideKey))saveGuide()}catch{}
  for(const thread of bench.list()){
   const last=thread.records.at(-1);
   if(last?.demoContinuation&&last.direction==="sent"&&!thread.archived)bench.onSampleSent(thread,last);
  }
  render();
+ if(exchangeEntry){
+  openTwinApp("exchange");
+  const known=window.TwinCashflowCatalog.publicSnapshot.find(project=>project.key===exchangeCompany);
+  const name=known?.name||exchangeCompany;
+  closeTwinApp();
+  if(exchangeAction==="chat"){exchangeCategory=1;showExchangeContactDemo("Discuss "+name+"’s project.");}
+  else{exchangeCategory=2;void runCashflowExchange({fresh:true,request:"Analyze "+name,analyze:true});}
+  return;
+ }
  const module=exampleParams.get("module");
  if(module==="find")openDirectorySearch(exampleSearch);
  else if(module==="people-app")openTwinApp("people");
@@ -8875,7 +9223,7 @@ function openExampleWorkspace(){
  else if(module==="contacts")openPeopleDirectory("contacts");
  else if(module==="memory")openSpaceView("memory");
  else if(module==="settings")openSettings("outreach");
- else openTwinApp("people");
+ else if(module==="guide"||module==="journey"||!module){render();$("stream").scrollTop=0;}else openTwinApp("people");
 }
 initHomeMemoryShowcase();
 if(exampleWorkspace)matchMedia("(min-width: 960px)").addEventListener("change",syncPeopleWorkspace);

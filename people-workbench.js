@@ -1261,6 +1261,7 @@
     if (!text || (!simulated && !context.handoffOpened)) return null;
     const record = { id: crypto.randomUUID(), direction: 'sent', text, channel: context.channel, to: context.to,
       replyToId: context.replyToId, simulated, at: Date.now(),
+      ...(draft.subject && context.channel === "Email" ? { subject: draft.subject } : {}),
       ...(simulated && bench.onSampleSent ? { demoContinuation: true } : {}) };
     bench.log(thread, record);
     if (thread.draft === draft) thread.draft = null;
@@ -1448,8 +1449,10 @@
     const review = mode === 'review';
     const handoff = mode === 'handoff';
     const reply = replyForDraft(thread, draft);
+    const inlineReply = Boolean(options.inlineConversation && reply);
     const title = review ? 'Reply awaiting confirmation' : handoff ? 'Your reply' : reply ? 'Reply draft' : 'Message';
-    if (review) section.classList.add('workbench-review-composer');
+    if (review && !inlineReply) section.classList.add('workbench-review-composer');
+    if (inlineReply) section.classList.add('workbench-inline-reply');
     section.setAttribute('aria-label', title);
     const { to, channel, destination, delivery, profileUrl } = draftDelivery(thread, draft);
     const available = to === thread.name ? channelsFor(thread) : [];
@@ -1457,9 +1460,10 @@
     const handoffAvailable = email || delivery === 'whatsapp';
     const context = el('div', '', 'workbench-draft-context');
     const destinationLabel = handoffAvailable ? channel + ' · ' + destination : channel;
-    context.append(el('strong', title), el('span', handoff ? destinationLabel : 'To ' + to + ' · ' + destinationLabel));
+    context.append(el('strong', inlineReply && review ? 'Twin draft' : title),
+      el('span', inlineReply || handoff ? destinationLabel : 'To ' + to + ' · ' + destinationLabel));
     section.append(context);
-    if (reply) {
+    if (reply && !inlineReply) {
       const source = el('div', '', 'workbench-reply-source');
       const heading = el('div', '', 'workbench-reply-source-heading');
       const who = [messageChannel(reply) + ' message', dated(reply) ? messageTime.format(recordTime(reply)) : ''].filter(Boolean).join(' · ');
@@ -1482,12 +1486,13 @@
       input.hidden = false;
       input.focus();
     });
-    input.hidden = !thread.ownerTakeover && !bench.view.editor && bench.view.focusComposer !== thread.key;
+    input.hidden = !inlineReply && !thread.ownerTakeover && !bench.view.editor && bench.view.focusComposer !== thread.key;
     draftPreview.hidden = !input.hidden || !input.value;
     edit.hidden = !input.hidden;
-    section.append(draftPreview, input);
+    if (!inlineReply) section.append(draftPreview);
+    section.append(input);
     const actions = el('div', '', 'people-actions workbench-message-actions');
-    actions.append(edit);
+    if (!inlineReply) actions.append(edit);
     if (thread.ownerTakeover && options.dictateContact) {
       const mic = button('Dictate', () => options.dictateContact({
         allowDemo: true,
@@ -1593,7 +1598,8 @@
         select(thread.key);
       }));
     }
-    actions.append(saveFeedback, save);
+    actions.append(saveFeedback);
+    if (!inlineReply) actions.append(save);
     if (open) {
       if (!email) { open.target = '_blank'; open.rel = 'noopener noreferrer'; }
       open.onclick = event => {

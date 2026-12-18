@@ -1,0 +1,46 @@
+#stream .nextGuide{width:min(100%,540px);box-sizing:border-box;white-space:normal;line-height:1.55;padding:18px}
+.nextGuide .guideRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#stream .nextGuide button{font-size:12px;font-weight:500;padding:5px 11px;border:1px solid #dce6ed;border-radius:30px;background:white;color:#34536b;min-height:30px}
+#stream .nextGuide button:hover,#stream .nextGuide button[aria-pressed=true],#stream .nextGuide .guideInset+.guideRow button:first-child{background:#214562;color:white}
+.guideInset{margin-top:14px;background:#edf3f8;border-radius:14px;padding:12px 15px}
+.nextGuide small{color:#556d80;font-size:12px}
+.guideEdit:not([hidden]){display:grid;gap:10px;margin-top:14px}
+.guideEdit label{font-size:12px;color:#50647b}
+.guideEdit :is(input,select),.nextGuide textarea{display:block;width:100%;box-sizing:border-box;padding:9px;border:1px solid #cedce6;border-radius:10px;background:white;color:#23394b;font:14px/1.5 system-ui}
+#stream .nextGuide button{display:inline-flex!important;align-items:center} #stream .nextGuide .guideEdit[hidden]{display:none!important}
+body #work .chat #stream .nextGuide button, body #stream#stream .nextGuide button {display:inline-flex!important}
+.nextGuide .journeyTop,.nextGuide .loopField,.nextGuide .guideInset small{display:block;margin:6px 0;font-size:12px;color:#52687e}
+.nextGuide .guideInset{white-space:pre-line;overflow-wrap:anywhere}
+.nextGuide .loopField :is(input,select){box-sizing:border-box;width:100%;display:block;padding:7px 10px;background:white;border:1px solid #ccdce9;border-radius:10px;color:#234;font-size:14px}
+.nextGuide .guideInset button{margin:6px 6px 0 0}
+.nextGuide textarea{margin-top:10px}
+.nextGuide details{margin:8px 0;color:#4a647a;font-size:13px}
+.nextGuide summary{cursor:pointer}
+.nextGuide details input{display:block;width:100%;box-sizing:border-box;border:1px solid #d4e2ed;border-radius:10px;padding:9px;margin:8px 0;background:white;color:#234}
+.nextGuide .guideInset{margin:10px 0;font-size:14px}
+.nextGuide .guideInset a{display:inline-block;margin:6px 0 3px;color:#225577}
+.nextGuide .guideRow>button:first-child:not([aria-pressed]){background:#234968!important;color:white!important}
+#stream .pulse{width:min(100%,620px);font-size:14px;line-height:1.45}
+.pulseItem{padding:12px 14px;margin-top:10px;border-radius:16px;background:#eff5fa;white-space:pre-line;overflow-wrap:anywhere}
+.pulseItem:nth-of-type(2){background:#edf6f3}
+.pulseItem:nth-of-type(3){background:#f3f1f9}
+.pulseItem strong,.pulseItem small{display:block;margin-bottom:4px}
+.pulseItem :is(input,select){box-sizing:border-box;max-width:100%;padding:8px;border:1px solid #ccdce6;background:white;border-radius:10px;color:#22394c;margin-top:8px}
+.pulseItem input{width:100%}
+#stream .pulseMessage>.sender{display:none}
+#stream .nextGuide.pulse{background:transparent;border:0;box-shadow:none;padding:0;width:min(100%,490px);line-height:1.56}
+.softTalk,#stream .pulseItem{background:white;border-radius:18px;padding:12px 15px;margin:0 0 9px;box-shadow:0 1px 2px #25426006;color:#293039;font-size:14px}
+.softTalk{width:fit-content;max-width:100%;box-sizing:border-box}
+.softTalk:has(button){width:100%}
+#stream .nextGuide.pulse button.ideaTile{width:100%;display:flex!important;gap:10px;align-items:center;justify-content:flex-start;white-space:normal;text-align:left;background:#f4f5f6;color:#283039;border:0;padding:10px 12px;margin:7px 0 0;border-radius:14px;line-height:1.4;transition:background .2s}
+#stream .nextGuide.pulse button.ideaTile:hover{background:#e8eef4}
+.ideaTile i{background:white;border-radius:8px;font:16px/32px system-ui;text-align:center;flex:0 0 32px}
+.ideaTile span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.ideaTile strong{font-size:14px;font-weight:550}
+#stream .ideaTile small{display:block;color:#727983;font-weight:400;margin-top:2px}
+.ideaTile span:last-child{color:#929aa4;font-size:18px}
+#stream .pulse .guideRow>button:first-child:not([aria-pressed]){background:#ffffffdb!important;color:#37475a!important}
+#stream .pulse .guideRow button{border:0;background:#ffffffd9}
+#stream .pulse .guideRow button:hover{color:#173958;background:#e6edf5}
+#stream .pulseItem .guideRow button{background:#edf2f6}
+#stream .pulseItem .guideRow button[aria-pressed=true]{background:#254967;color:white}

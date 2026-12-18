@@ -1546,25 +1546,50 @@ blockquote.workbench-rail-preview {
   padding-inline-start: 1.15em;
 }
 
-.chat #stream .people-search-chat-actions {
+#workspace #stream .people-search-chat-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px 7px;
 }
 
-.chat #stream .people-search-chat-actions button:not([hidden]) {
+#workspace #stream .people-search-chat-actions button:not([hidden]) {
+  position: relative;
+  isolation: isolate;
   display: inline-flex !important;
   align-items: center;
-  min-height: 36px;
-  padding: 6px 13px;
-  border: 1px solid var(--line);
+  justify-content: center;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 0;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--accent);
+  background: transparent;
+  color: #33485b;
+  font: 500 .78rem/1.25 var(--loka-type, system-ui, sans-serif);
+  white-space: normal;
 }
 
-.chat #stream .people-search-chat-actions button:hover {
-  background: var(--soft);
+#workspace #stream .people-search-chat-actions button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / .75);
+}
+
+#workspace #stream .people-search-chat-actions button:hover::before {
+  background: #e7eef5;
+}
+
+#workspace #stream .people-search-chat-actions button:focus-visible {
+  outline: 2px solid var(--focus, #6187ab);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  #workspace #stream .people-search-chat-actions button:not([hidden]) { min-height: 44px; }
+  #workspace #stream .people-search-chat-actions button::before { inset-block: 8px; }
 }
 
 .people-search-summary .people-search-preview li + li { margin-top: 10px; }
@@ -1579,3 +1604,13 @@ blockquote.workbench-rail-preview {
 }
 
 .people-search-criteria summary { cursor: pointer; }
+
+.people-email-prompt {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #e8eff6;
+  color: #293a4e;
+}
+.people-email-prompt p { margin: 4px 0 0; font-size: .875rem; }
+.people-email-prompt .people-search-chat-actions { margin-top: 8px; }

@@ -434,8 +434,8 @@
     return list;
   }
 
-  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onResults, onNewSearch, onContinueSearch, onViewContacts,
-    knownContacts = () => [], showSearchBrief = false, onConfirmContact, onDeferContact, onOfferContact, previewContact, onEditContact, selectedContactKey, ...contacts }) {
+  function mount(flow, { details, syncDetails, activateDetails, syncRecommendations, onRequestDraft, onResults, onNewSearch, onContinueSearch, onViewContacts, canOfferEmail, onStartEmail,
+    knownContacts = () => [], showSearchBrief = false, ...contacts }) {
     const panel = el('section', '', 'people-finder');
 
     function draw(moveFocus = false) {
@@ -542,8 +542,6 @@
 
         const rows = isSample ? sampleRows : ranked;
         const personFor = row => isSample ? sampleContact(row, flow) : resultPerson(row, flow.purpose);
-        const proposed = (selectedContactKey && rows.map(personFor).find(person => person?.key === selectedContactKey))
-          || (first && personFor(first));
         const previewRows = related ? [related] : rows;
         if (previewRows.length) {
           const list = el('ul', '', 'people-search-preview');
@@ -568,6 +566,10 @@
         chatActions.append(action('Continue search', refine), action('View contact info', () =>
           onViewContacts?.(resultCount === 1 ? personFor(first) : related ? personFor(related) : null)));
         panel.replaceChildren(summary, chatActions);
+        if (previewRows.length) {
+          const emailPrompt = contacts.renderEmailPrompt?.();
+          if (emailPrompt) panel.append(emailPrompt);
+        }
         if (showSearchBrief && resultCount) {
           const contacted = rows.filter(row => {
             const person = personFor(row);
@@ -582,26 +584,17 @@
           progress.append(el('span', 'Outreach progress'), el('strong', contacted + ' / ' + resultCount + ' contacted'), track);
           detailBody.prepend(progress);
         }
-        const preview = onConfirmContact && proposed && !contacts.activityFor?.(proposed.key)
-          && !contacts.draftFor?.(proposed.key) && previewContact?.(proposed);
-        if (preview) {
-          const proposedRow = Array.from(detailBody.querySelectorAll('.people-search-result'))
-            .find(row => row.dataset.contactKey === proposed.key);
-          proposedRow?.setAttribute('data-contact-proposed', '');
-          onOfferContact?.(proposed, preview);
-          const prompt = el('section', '', 'people-contact-panel');
-          const draft = el('details', '', 'people-contact-preview');
-          draft.append(el('summary', 'Preview message · ' + preview.channel),
-            el('p', 'To ' + preview.to), el('blockquote', preview.text));
-          if (onEditContact) {
-            draft.append(action('Edit message', () => onEditContact(proposed), 'people-view-results'));
-          }
-          const confirm = action('Contact ' + proposed.name, () => onConfirmContact(proposed, preview), 'people-view-results people-approve-contact');
-          prompt.append(el('h3', 'Outreach', 'people-contact-panel-title'), draft, confirm,
-            action('Not now', onDeferContact, 'people-view-results'));
-          panel.classList.add('people-contact-confirmation');
-          summary.append(el('p', 'You can review outreach options for ' + proposed.name + ' in Contacts.'));
-          detailBody.append(prompt);
+        const contactOffers = previewRows.map(personFor).filter(person => canOfferEmail?.(person) && !flow.dismissedEmailOffers?.has(person.key));
+        if (contactOffers.length) {
+          const outreach = el('div', '', 'people-search-chat-actions people-search-outreach');
+          const question = contactOffers.length === 1 ? 'Would you like me to contact ' + contactOffers[0].name + '?' : 'Who would you like me to contact?';
+          for (const person of contactOffers) outreach.append(action('Contact ' + person.name, () => onStartEmail(person)));
+          outreach.append(action('Not now', () => {
+            flow.dismissedEmailOffers ??= new Set();
+            for (const person of contactOffers) flow.dismissedEmailOffers.add(person.key);
+            draw();
+          }));
+          panel.append(el('p', question), outreach);
         }
         if (!isSample) {
           matches = ranked.map(row => resultPerson(row, flow.purpose)).filter(Boolean);

@@ -33,7 +33,16 @@
         popover.hidePopover();
         app.open(fromComposer);
       };
-      return button;
+      const row = element('div', '', 'twin-app-row');
+      const productLink = element('a', '↗', 'twin-app-product-link');
+      productLink.href = app.productUrl;
+      productLink.target = '_blank';
+      productLink.rel = 'noopener noreferrer';
+      const label = 'Open ' + app.name + ' product page (new tab)';
+      productLink.setAttribute('aria-label', label);
+      productLink.title = label;
+      row.append(button, productLink);
+      return row;
     }
 
     function addGroup(title, rows, compact = false) {
@@ -237,7 +246,7 @@
         skills.className = 'app-skill-options';
         skills.setAttribute('role', 'group');
         skills.setAttribute('aria-label', 'Skills');
-        title.hidden = Boolean(app.runSuggestions);
+        title.hidden = !app.showTitle;
         heading.replaceChildren(title);
         if (app.description) {
           const description = document.createElement('p');

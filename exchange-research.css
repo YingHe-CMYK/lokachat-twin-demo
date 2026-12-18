@@ -1,0 +1,27 @@
+.exchange-research{box-sizing:border-box;width:min(100%,46rem);min-width:0;align-self:flex-start;padding:0 0 9px;color:var(--ink,#211f1d)}
+.exchange-research *{box-sizing:border-box}
+.xr-source{display:flex;gap:.5rem;align-items:center;color:#626874;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.035em}
+.xr-source::before{content:"";width:15px;height:2px;background:#717a8b}
+.exchange-research .xr-title{margin:9px 0 8px;font:650 clamp(21px,3vw,29px)/1.17 system-ui,sans-serif;letter-spacing:-.038em;color:#17191e;overflow-wrap:anywhere}
+.exchange-research .xr-body{max-width:69ch;margin:.55em 0;color:#343943;font:400 14px/1.55 system-ui,sans-serif;overflow-wrap:anywhere;white-space:normal}
+.xr-links,.xr-followups,.xr-choices{display:flex;flex-wrap:wrap;gap:8px}
+.xr-links{margin:12px 0 5px}
+.xr-links a{font:500 12px/1.5 system-ui,sans-serif;text-decoration:underline;text-decoration-color:#b5bac1;text-underline-offset:3px;color:#475165}
+.xr-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin-top:16px}
+.exchange-research .xr-choices button,.exchange-research .xr-followups button{position:relative;display:block;text-align:left;height:auto;min-height:42px;margin:0;border:1px solid #dedfe4;background:#fff;color:#1b1e26;border-radius:12px;box-shadow:none;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.exchange-research .xr-choices button{padding:13px 28px 13px 13px}
+.xr-choices strong,.xr-followups strong{display:block;font:630 14px/1.35 system-ui,sans-serif;letter-spacing:-.018em}
+.xr-choices small{display:block;margin-top:5px;font:400 12px/1.42 system-ui,sans-serif;color:#616773}
+.xr-arrow{position:absolute;right:11px;top:12px;color:#6c7280;font-size:14px}
+.xr-followups{margin-top:10px}
+.exchange-research .xr-followups button{border-color:transparent;background:#f2f3f6;border-radius:999px;padding:6px 27px 6px 12px}
+.xr-followups strong{font-size:12px;font-weight:550}
+.xr-followups .xr-arrow{right:10px;top:50%;transform:translateY(-50%)}
+.exchange-research button:hover,.exchange-research button:focus-visible{background:#f5f6fa;border-color:#adb5c6}
+.exchange-research :is(a,button):focus-visible{outline:2px solid #646e89;outline-offset:3px}
+@media(max-width:600px){.xr-choices{grid-template-columns:1fr;gap:5px}.exchange-research .xr-choices button{padding:9px 28px 9px 11px}.xr-choices small{margin-top:2px}.exchange-research .xr-title{font-size:22px}}
+.xr-reading{position:absolute;z-index:3;bottom:90px;align-self:center;justify-self:center;color:#475165;background:#f7f8fa;box-shadow:0 1px 7px #0001;font:500 12px/1.5 system-ui,sans-serif;padding:6px 12px;border-radius:20px;pointer-events:none}
+.xr-reading[hidden]{display:none}
+/* The Twin hides controls in conversation messages by default. Enable only this surface. */
+.chat #stream .exchange-research button:not([hidden]){display:block!important}
+#workspace.exchange-research-open .chat #chatForm #sendMessage:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}

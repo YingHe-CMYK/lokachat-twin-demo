@@ -137,6 +137,6 @@
     return { projects: savedProjects, origin: 'snapshot', sourceUrl: directoryUrl, snapshotDate };
   }
 
-  Object.defineProperty(demoProjects, 'load', { value: load });
+  Object.defineProperties(demoProjects, { load: {value: load}, publicSnapshot: {value: savedProjects} });
   window.TwinCashflowCatalog = demoProjects;
 })();

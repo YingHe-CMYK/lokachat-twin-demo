@@ -133,6 +133,36 @@
 
 .twin-apps-entries { display: grid; gap: 2px; }
 
+.twin-app-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-radius: 9px;
+}
+
+#twinAppsPopover .twin-app-product-link {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-inline: 2px 5px;
+  border-radius: 8px;
+  color: var(--muted, #646d78);
+  font-size: .9rem;
+  text-decoration: none;
+}
+
+#twinAppsPopover .twin-app-product-link:hover,
+#twinAppsPopover .twin-app-product-link:focus-visible {
+  background: #edf5fc;
+  color: #285581;
+}
+
+#twinAppsPopover .twin-app-product-link:focus-visible {
+  outline: 2px solid var(--focus, #405b73);
+  outline-offset: -2px;
+}
+
 #twinAppsPopover button.twin-app-entry {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
@@ -765,7 +795,11 @@
   }
 }
 
-#workspace.exchange-conversation.app-active #stream:empty { display: none; }
+#workspace.app-active #stream:empty { display: none; }
+#workspace.app-active .chat #trainingIntro { display: block; }
+#workspace.app-active .chat #appCapabilities { padding-top: clamp(12px, 3vh, 30px); }
+.app-result p { white-space: pre-line; }
+.app-result a { display: inline-block; margin-top: 8px; }
 
 #workspace #stream .people-search-person:not([hidden]) {
   display: inline-block !important;
@@ -922,4 +956,100 @@
   color: #4b6076;
   font-size: .8rem;
   line-height: 1.4;
+}
+
+#workspace #stream .search-email-preview {
+  white-space: normal;
+}
+
+.search-email-preview dl {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.search-email-preview dt,
+.search-email-subject {
+  color: #315576;
+  font-weight: 600;
+}
+
+.search-email-preview dd {
+  margin: 0 0 7px;
+  color: #526477;
+}
+
+.search-email-preview .search-email-body {
+  padding: 12px;
+  border-radius: 12px;
+  background: #e9f1f8;
+  white-space: pre-wrap;
+}
+
+#workspace #stream .twin-message-actions [data-training-reaction="heart"] { color: #c5294d; }
+#workspace #stream .twin-message-actions [data-training-reaction][aria-pressed="true"] {
+  background: #fbe5eb;
+  border-color: #edbdc9;
+}
+.exchange-analysis { container-type: inline-size; }
+.exchange-analysis-sources { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px 18px; }
+.exchange-analysis-deck { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.exchange-analysis-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #d7dee7;
+  border-radius: 16px;
+  background: #fff;
+}
+.exchange-analysis-card h4 { margin: 0; color: #192938; line-height: 1.35; }
+.exchange-analysis-brand { display: flex; gap: 7px; align-items: center; }
+.exchange-analysis-brand span { color: #4875aa; }
+.exchange-analysis-metric { padding: 10px; border-radius: 10px; background: #edf2f7; }
+.exchange-analysis-metric :is(small,strong) { display: block; }
+.exchange-analysis-metric small { color: #506476; }
+.exchange-analysis-card .exchange-analysis-cta { margin-top: auto; min-height: 42px; background: #273a4d; color: #fff; }
+.exchange-analysis-detail { margin-top: 16px; padding: 14px; border-radius: 12px; background: #edf3f9; }
+.exchange-team-list { display: grid; gap: 9px; white-space: normal; }
+.exchange-team-row { display: grid; justify-items: start; gap: 4px; padding: 10px; border: 1px solid #dce5ee; border-radius: 12px; background: #f6f9fc; }
+.exchange-team-row small { color: #52667a; }
+@container (max-width: 575px) {
+  .exchange-analysis-deck { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+}
+
+#workspace #stream .exchange-recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  width: min(100%, 760px);
+  margin-block-start: 8px;
+}
+.exchange-recommendation-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  justify-items: start;
+  align-content: start;
+  min-width: 0;
+  gap: 6px;
+  padding: 13px 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 15px;
+  background: rgb(255 255 255 / .76);
+  overflow-wrap: anywhere;
+}
+.exchange-recommendation-card :is(h3,p) { margin: 0; }
+.exchange-recommendation-card h3 { font-size: 1rem; }
+.exchange-recommendation-card p { font-size: .875rem; color: #3f5163; }
+.exchange-recommendation-card small { color: #53687d; font-size: .75rem; }
+#workspace #stream .exchange-recommendation-card button:not([hidden]) {
+  display: inline-flex !important;
+  margin: 3px 0 0;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf3f8;
+  color: #315576;
+  font-size: .78rem;
 }
