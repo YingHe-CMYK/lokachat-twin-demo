@@ -19,8 +19,8 @@ button.row{margin:0;padding:18px;flex-direction:column;align-items:stretch;backg
 small,p,a{color:#516982}.row small{font-size:12px}.person{display:flex;align-items:center;gap:8px;font-size:13px}.person i,.line i{background:#e1edf7;color:#234766;border-radius:50%;font-size:12px;min-width:32px;padding:7px}.person b{margin-left:auto;font-weight:400;font-size:17px}
 .idea{border-radius:18px;padding:20px;background:#ffffffcc;display:block;font-size:16px}.idea small{margin-top:16px}.line{background:#eff5fb}.foot{margin-top:32px}#view>p{max-width:600px;margin:auto}#view>section{margin-top:24px}button:disabled{opacity:.45}
 @media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:20px 16px}form{margin-bottom:25px}#topics button{padding:8px 12px;font-size:13px}button.row{min-height:154px}header b{font-size:18px}h1{margin-top:14px}}
-</style>
-<header><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#234766" stroke-width="3"><path d="M3 3v10q0 10 10 10h10M10 3v10q0 3 3 3h10M17 3v6h6"/></svg>LokaChat</b><a href="./index.html">Twin workspace ↗</a></header>
+</style><link rel="stylesheet" href="discovery.css?v=2">
+<header><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#234766" stroke-width="3"><path d="M3 3v10q0 10 10 10h10M10 3v10q0 3 3 3h10M17 3v6h6"/></svg>LokaChat</b><button onclick="matches('Saved founders',saved)">Saved</button><a href="./index.html">My Twin ↗</a></header>
 <main><div id="view" aria-live="polite"></div><small class="foot">Cash Flow Exchange demo · Simulated outreach only. No messages leave this page.</small></main>
 <script>
 const exchangeDemoTeams=[
@@ -34,45 +34,18 @@ function show(title,description,html){
  view.innerHTML='<h1>'+title+'</h1><p>'+description+'</p><section>'+html+'</section>'
 }
 
-const topics=['All','Language learning','Sales automation','Voice AI']
-const asks=['Find the founder behind Pingo’s language app','Meet the team building AI sales tools','Talk to a founder automating service calls']
-const questions=['Who can discuss financing for a language app?','Who can walk me through outbound sales automation?','Who works on AI calls for local businesses?']
-const tags=['language learning subscriptions education tutoring edtech consumer','sales marketing outbound leads b2b prospecting automation','voice calls phone agents local services businesses']
-const initials=x=>x.name.split(' ').map(w=>w[0]).join('')
-let topic=0
-function home(query=''){
- topic=0
- view.innerHTML=`<h1>Find the people behind<br><em>Cash Flow Exchange projects</em></h1>
- <form><textarea aria-label="Search founders" placeholder="Describe who you need, enter a name or paste a project link…"></textarea><button aria-label="Find people">↑</button></form>
- <nav id="topics">${topics.map((x,i)=>`<button onclick="filterBy(${i})">${x}</button>`).join('')}</nav>
- <div id="rows"></div>`
- const input=view.querySelector('textarea')
- input.value=query
- input.oninput=()=>{topic=0;results()}
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();input.form.requestSubmit()}}
- input.form.onsubmit=e=>{e.preventDefault();results();const matches=view.querySelectorAll('.row');if(matches.length===1)matches[0].click();else document.querySelector('#rows').scrollIntoView({block:'nearest'})}
- results()
-}
-function filterBy(i){topic=i;view.querySelector('textarea').value='';results()}
-function results(){
- view.querySelectorAll('#topics button').forEach((b,i)=>b.setAttribute('aria-pressed',i===topic))
- const q=view.querySelector('textarea').value.trim().toLowerCase()
- const terms=(q.split(/#company\/|company=/).pop().split(/[?&]/)[0].match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!/^(the|for|and|founders?|team|find|with|who|can|behind|https|www|com|want|need|project|contact|meet|about|talk|looking|from|please)$/.test(w))
- const ids=teams.map((x,i)=>{const words=[x.name,x.organization,x.domain,x.purpose,tags[i]].join(' ').toLowerCase();return {i,score:terms.filter(w=>words.includes(w)).length}}).filter(x=>(!topic||topic===x.i+1)&&(!q||x.score||/^(ai|all|founders?|financing|teams?)$/.test(q))).sort((a,b)=>b.score-a.score).map(x=>x.i)
- document.querySelector('#rows').innerHTML=ids.length?`<h2>${q?'Matching founders':'Quick start'}</h2><div class="grid">${ids.map(i=>`<button class="row" onclick="pick(${i})"><strong>${asks[i]}</strong><small>${teams[i].organization} · ${teams[i].role}</small><div class="person"><i>${initials(teams[i])}</i>${teams[i].name}<b>↗</b></div></button>`).join('')}</div>
- <h2>Explore by question</h2><div class="grid">${ids.map(i=>`<button class="idea" onclick="pick(${i},true)">${questions[i]}<small>${teams[i].organization}　↗</small></button>`).join('')}</div>`:'<section>No matching founder in this three-project demo.<nav><button onclick="home()">Show all projects</button></nav></section>'
-}
+</script><script src="discovery.js?v=2"></script><script>
 function pick(n,question=false){
  t=teams[n]
  draft=`Hi ${t.name.split(' ')[0]}, I came across ${t.organization} on Cash Flow Exchange. I’d like to explore whether revenue-based financing could support your work on ${t.purpose.slice(8)}. Would you be open to a 15-minute call, or could you point me to the right person?`
- product=!!n&&(question||!/(financ|funding|capital)/i.test(view.querySelector('textarea')?.value||''))
+ product=!!n&&!/financ|funding|capital/i.test(view.querySelector('form input,form textarea')?.value||'')
  if(product) draft=`Hi ${t.name.split(" ")[0]}, I found ${t.organization} on Cash Flow Exchange. I’d like to learn about ${n===1?"automating outbound sales":"using voice agents for local service calls"}. Would you have 15 minutes to share a customer example?`
- render(1)
+ scrollTo(0,0);render(1)
 }
 function render(s){
  step=s
  const person=`<div class="line"><i>${t.name.split(' ').map(w=>w[0]).join('')}</i><span><b>${t.name}</b><small>${t.role} · ${t.organization}</small></span></div>`
- const back='<button onclick="home()">Explore founders</button>'
+ const back='<button onclick="current?matches(...current):home()">Explore founders</button>'
  if(s===1)show('I’d start with '+t.name+'.',t.organization+' · Founder match',person+`${t.name} is listed as ${t.role.toLowerCase()} at ${t.organization} and can help identify the right team for your question. I’d request an introduction through the team because I don’t have a verified direct email.<details><summary>Check the evidence</summary><a href="${t.source}" target="_blank" rel="noopener">Y Combinator · founder record ↗</a><p>Funding interest and signing authority are unconfirmed.</p></details><nav><button class="primary" onclick="render(2)">Review introduction →</button>${back}</nav>`)
  if(s===2){
  show('How does this sound?','I’ve kept the ask short and left room for a referral.',person+'<label>Team introduction · editable draft<textarea></textarea></label><nav><button class="primary" onclick="render(3)">Simulate sending →</button><button onclick="render(1)">Back</button></nav>')

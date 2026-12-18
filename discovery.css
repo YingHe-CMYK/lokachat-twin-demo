@@ -1,0 +1,56 @@
+body{font-family:system-ui,sans-serif}
+header{height:64px;background:none;border:none;padding:0 20px;gap:8px}
+header b{margin-right:auto;font-weight:500}
+header button,header a{font-size:13px;padding:8px 13px}
+header a{background:#234766;color:white}
+main{padding-top:22px}
+h1{font-size:50px;line-height:1.03;letter-spacing:-.065em;font-weight:450;margin:0 auto 31px}
+form{height:122px;position:relative;margin-bottom:40px;box-shadow:0 14px 22px -10px #21344a40,0 0 0 1px #dfe7ef}
+form textarea{height:100%;min-height:0;padding:4px 1px 10px;font-size:16px}
+form button,button.icon{background:transparent;color:#415771;display:grid;place-items:center;width:32px;height:32px;padding:0;flex:none}
+form button:hover,button.icon:hover{background:#e7eff6}
+svg{flex:none}
+#topics,.rail{display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory;gap:12px}
+#topics{gap:8px}
+#topics button{flex:none;white-space:nowrap;scroll-snap-align:start;height:40px}
+h2{display:flex;align-items:center;gap:5px;font-size:18px;font-weight:500;margin:28px 0 14px}
+h2 span{text-align:left}
+.rail{margin:-2px -14px -14px 0;padding:2px 14px 14px 0;mask-image:linear-gradient(to right,black 98%,transparent)}
+.rail button.row{flex:0 0 calc(33.333% + 1px);scroll-snap-align:start;min-height:180px;padding:16px;gap:6px}
+.row strong{font-size:21px;font-weight:450}
+.person{width:100%;gap:5px}
+.person i,.line i{min-width:24px;padding:5px;font:500 11px/14px system-ui}
+.person b,.idea b{border:1px solid #dbe4ee;border-radius:50%;width:31px;height:31px;display:grid;place-items:center;background:white}
+.person span{flex:0 auto;background:#f3f7fa;border-radius:14px;padding:5px 9px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.idea{display:flex;align-items:stretch;flex-direction:column;padding:16px;gap:12px;min-height:122px;font-weight:400}
+.idea small{margin:0;display:flex;align-items:center;gap:6px}
+.idea b{margin-left:auto}
+mark{background:linear-gradient(transparent 71%,#bdd9ef 71%,#bdd9ef 94%,transparent 94%);color:inherit}
+#dots{display:none}
+#compose{position:fixed;bottom:25px;right:26px;width:54px;height:54px;justify-content:center;box-shadow:0 6px 18px #23476635}
+.matches{max-width:610px;margin:auto}
+.matches form{height:54px;margin:0;flex:1;padding:10px 14px}
+.matches input{margin:0;padding:0;border:0;min-width:0}
+.matches section{margin:12px 0;padding:18px}
+.matches h2{color:#526a82;margin-top:44px}
+.matches nav{margin:0}
+.matches .line{padding:0;background:none;margin:0 0 14px}
+.matches .line i{min-width:40px;font-size:15px;padding:13px}
+.matches .primary{margin-left:auto}
+.matches button{font-size:13px}
+.matches p{font-size:16px}
+#status{color:#395c7e;font-size:14px}
+@media(max-width:760px){
+header{padding:0 14px}header a,header button{font-size:12px;padding:7px 10px}
+h1{font-size:clamp(30px,9.8vw,40px);margin:0 auto 26px}
+main{padding-top:24px}form{margin-bottom:28px}
+#topics{margin-right:-16px}#topics button{font-size:14px;padding:10px 16px}
+.rail button.row{flex-basis:94%}
+.grid{grid-template-columns:1fr}
+#dots{display:flex;justify-content:center;gap:6px;margin:16px 0}
+#dots button{background:#bac8d5;width:6px;height:6px;padding:0}
+#dots .current{width:16px;background:#234766}
+#compose{width:46px;height:46px;right:14px;bottom:14px}
+.matches .primary{padding:9px 12px}
+}
