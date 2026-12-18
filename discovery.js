@@ -129,7 +129,7 @@ function profile(){
 async function channel(x){
  if(!channels.has(x.domain))channels.set(x.domain,(async()=>{
  try{
- const r=await fetch(exchange+'/api/twin-contact/'+encodeURIComponent(x.domain),{signal:AbortSignal.timeout(10000)})
+ const r=await fetch(exchange+'/api/twin-contact/'+encodeURIComponent(x.domain),{signal:AbortSignal.timeout(30000)})
  if(!r.ok)throw Error()
  const record=await r.json(),p=ExchangeTwinContacts.contactFor(x.domain,record)
  if(p?.email)return 'Project inbox · '+esc(p.email)+' '+link(record.contact.sourceUrl,'Source')
@@ -174,8 +174,8 @@ function draftIntro(){
 }
 async function load(){
  let live=true
- const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(7500)});if(!r.ok)throw Error();return r.json()}
- const [{projects},profiles]=await Promise.all([get(exchange+'/api/discovery').then(d=>{if(!d.projects?.length)throw Error();return d}).catch(()=>{live=false;return get('directory.json')}),get('profiles.json')])
+ const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error();return r.json()}
+ const [{projects},profiles]=await Promise.all([get(exchange+'/api/discovery').then(d=>{if(!d.projects?.length)throw Error();return d}).catch(()=>{live=false;return get('directory.json')}),get('profiles.json').catch(()=>({}))])
  for(const x of projects){
  const names=[...new Set(decode(x.founder).split(',').map(n=>n.trim()).filter(Boolean))]
  for(const name of names.length?names:[x.name+' team']){
@@ -196,5 +196,5 @@ async function load(){
  if(domain){const found=teams.filter(x=>x.domain===domain);const match=found.find(x=>x.name===person)||(!person&&found[0]);if(match)pick(match.i);else matches(domain,found)}
  else home()
 }
-view.innerHTML='<p>Loading Exchange projects…</p>'
+view.innerHTML='<p>Loading Exchange projects and founder profiles…</p>'
 load().catch(e=>{console.error(e);view.innerHTML='<button onclick="location.reload()">Retry loading projects</button>'})
