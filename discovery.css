@@ -116,3 +116,8 @@ main{padding-top:24px}form{margin-bottom:28px}
 #rows .row .person span{background:none;padding-left:3px}
 #rows .idea .person{font-size:13px}
 #rows .idea .person b{flex-shrink:0}
+#thread section small,.mine>small:first-child{margin-bottom:8px;font-weight:600;color:#365f84}
+#handoff .mine{background:#e6f1fb;border:1px solid #cbdfee}
+#handoff>button{margin:14px 0;background:#fff;color:#30557a;font-size:13px}
+.mine textarea{min-height:176px;font:inherit}
+.mine p{margin-bottom:10px}

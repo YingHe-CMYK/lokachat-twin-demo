@@ -102,32 +102,32 @@ function pick(i,ask=0){
    for(let start=24;start<count&&$('#people button:not(.founder)');start+=24)$('#people button:not(.founder)').outerHTML=batch(start)
    scrollTo(0,y)}
  }
- selected=teams[i];document.body.classList.add('detail');profile()
- if(ask)answer(['','What does the team build?','Who founded this project?','How can I reach the team?','What revenue is reported?'][ask])
+ selected=teams[i];document.body.classList.add('detail');chat()
+ if(ask)answer(['','What do you build?','Who founded this project?','How can I reach the team?','What revenue is reported?'][ask])
 }
 function shell(content){
- view.innerHTML=`<div class="profile"><div class="switch">${action('Back','left','back()')}<button aria-pressed="${!content}" onclick="profile()">Profile</button><button aria-pressed="${!!content}" onclick="chat()">Chat</button></div><div id="content"></div><form id="ask"><input aria-label="Ask Twin" placeholder="Ask Twin about ${esc(selected.name)}">${action('Voice search','mic','voice()')}<button aria-label="Send question">${icon('send')}</button></form><small id="status" role="status"></small></div>`
+ view.innerHTML=`<div class="profile"><div class="switch">${action('Back','left','back()')}<button aria-pressed="${!content}" onclick="profile()">Profile</button><button aria-pressed="${!!content}" onclick="chat()">Chat</button></div><div id="content"></div><form id="ask"><input aria-label="Message digital twin" placeholder="Message ${esc(twinName(selected))}">${action('Voice search','mic','voice()')}<button aria-label="Send question">${icon('send')}</button></form><small id="status" role="status"></small></div>`
  $('#ask').onsubmit=e=>{e.preventDefault();answer($('#ask input').value.trim())}
 }
 const project=x=>exchange+'/#company/'+encodeURIComponent(x.domain)
 function identity(x){return `<div class="identity">${photo(x)}<span><b>${esc(x.name)}</b><small>${esc(x.role)} · ${esc(x.nameOrg)}</small></span></div>`}
 function profile(){
  const x=selected;shell(false)
- const prompts=[x.founder_bio?'What is their background?':'What does the team build?', 'How can I reach the team?']
+ const prompts=[x.founder_bio?'Tell me about yourself':'What do you build?', 'How could we work together?']
  if(x.founder)prompts.push('Who founded this project?')
  if(x.mrr!=null)prompts.push('What revenue is reported?')
- if(x.founder_bio)prompts.push('What does the team build?')
+ if(x.founder_bio)prompts.push('What do you build?')
  const peers=teams.filter(y=>y.domain===x.domain&&x!==y)
  $('#content').innerHTML=`<div class="hero">${identity(x)}<p>${esc(x.founder_bio||x.description||x.category)}</p>
- <nav><button class="primary" onclick="draftIntro()">Contact team</button><button onclick="star(this)">${saved.includes(x.key)?'♥ Saved':'♡ Save'}</button><button onclick="share(this)">Share</button>${link(x.linkedin_url,'LinkedIn')}${link(x.twitter_url,'X')}</nav></div>
- <h2><span>Ask Twin about…</span>${action('Previous','left','move(-1)')+action('Next','right','move(1)')}</h2>
+ <nav><button class="primary" onclick="chat()">Chat with ${esc(twinName(x))}</button><button onclick="star(this)">${saved.includes(x.key)?'♥ Saved':'♡ Save'}</button><button onclick="share(this)">Share</button>${link(x.linkedin_url,'LinkedIn')}${link(x.twitter_url,'X')}</nav></div>
+ <h2><span>Ask me about…</span>${action('Previous','left','move(-1)')+action('Next','right','move(1)')}</h2>
  <div class="rail">${prompts.map(q=>`<button class="row" onclick="answer(this.firstChild.textContent)"><strong>${q}</strong><small>${esc(x.nameOrg)}　↗</small></button>`).join('')}</div>
- <h2>Public record</h2><section><b>${esc(x.nameOrg)}</b><p>${esc(x.description)}</p><small id="route">Checking public contact details…</small><nav>${link(project(x),'Exchange profile')} ${link(x.founder_source,'Founder source')} ${link(x.photoSource,'Photo source')}</nav></section>
+ <h2>Public record</h2><section><b>${esc(x.nameOrg)}</b><p>${esc(x.description)}</p><nav>${link(project(x),'Exchange profile')} ${link(x.founder_source,'Founder source')} ${link(x.photoSource,'Photo source')}</nav></section>
  ${peers.length?'<h2>Also on this team</h2>'+peers.map(y=>`<button class="founder" onclick="pick(${y.i})">${identity(y)}${icon('right')}</button>`).join(''):''}`
- const target=$('#route');channel(x).then(c=>target.innerHTML=c);scrollTo(0,0)
+ scrollTo(0,0)
 }
 async function channel(x){
- if(!channels.has(x.domain))channels.set(x.domain,(async()=>{
+ if(!channels.has(x.key))channels.set(x.key,(async()=>{
  try{
  const r=await fetch(exchange+'/api/twin-contact/'+encodeURIComponent(x.domain),{signal:AbortSignal.timeout(30000)})
  if(!r.ok)throw Error()
@@ -137,40 +137,74 @@ async function channel(x){
  }catch{}
  return link(x.linkedin_url,'LinkedIn')||link(x.twitter_url,'X')||link(x.url,'Check the project website')||'No public contact available.'
  })())
- return channels.get(x.domain)
+ return channels.get(x.key)
 }
 function historyFor(x){if(!messages.has(x.key))messages.set(x.key,[]);return messages.get(x.key)}
-async function answer(q){
+const handoffs=new Map()
+const twinName=x=>x.team?x.nameOrg+' team Twin':x.name.split(' ')[0]+'’s Twin'
+function stateFor(x){
+ if(!handoffs.has(x.key))handoffs.set(x.key,{stage:'talk',topic:'',intent:''})
+ return handoffs.get(x.key)
+}
+function answer(q){
  if(!q)return
- const x=selected,h=historyFor(x),item={q,a:'Looking up the Exchange record…'}
- h.push(item);chat()
- if(/reach|contact|email|联系/i.test(q))item.a=await channel(x)
- else if(/linkedin|twitter|social/i.test(q))item.a=[link(x.linkedin_url,'LinkedIn'),link(x.twitter_url,'X')].filter(Boolean).join(' · ')||'No personal social profile is listed.'
- else if(/where|location|based|地区/i.test(q))item.a=esc(x.location_label||x.country_code||'The directory does not list a location.')
- else if(/revenue|mrr|收入/i.test(q))item.a=x.mrr!=null?'Reported MRR · $'+Number(x.mrr).toLocaleString()+' '+esc(x.metric_date)+' '+link(x.metric_source,'Source'):'No monthly revenue figure is listed.'
- else if(/found|team members|创始/i.test(q))item.a=esc(decode(x.founder)||'No founder is listed.')+' '+link(x.founder_source,'Source')
- else if(/bio|background|experience|经历/i.test(q))item.a=esc(x.founder_bio||'No public biography is listed.')+' '+link(x.founder_source,'Source')
- else if(/build|product|what|项目|做什么/i.test(q))item.a=esc(x.description||x.category)+' '+link(project(x),'Exchange')
- else item.a='I can look up the product, founders, revenue or contact route. For other questions, draft a message to the team.'
- if(selected===x&&$('#thread')&&!$('#simulate'))chat()
+ const x=selected,h=historyFor(x),s=stateFor(x)
+ const no=/\b(no|not|don’t|don't|cancel|stop|never|decline|do not)\b|没有合作意向|没兴趣|不想|不要|不考虑|暂不|先不|取消|拒绝|不用|不合作/i.test(q)
+ const yes=!no&&(/\b(i[’']d (?:like|love) to (?:work|partner|collaborate|connect|meet|invest)|i[’']m interested in working together|introduce me|connect me|put me in touch|make an introduction|let[’']s (work together|partner|collaborate|talk|meet)|i (would like|want|hope|[’']?d like) to (work|partner|collaborate|connect|meet|invest|discuss|explore a partnership)|interested in (working|partnering|collaborating|a partnership)|ask my twin to introduce us)\b/i.test(q)||/我想合作|我想.{0,6}合作|想和.{0,12}合作|想跟.{0,12}合作|想.{0,8}对接|帮我.{0,6}(联系|引荐|介绍|撮合)|有合作意向|希望合作|约个时间|想投资/.test(q))
+ const topic=[[/distribution|channel|audience|分发|渠道|推广/i,'distribution'],[/integrat|api|集成|接入/i,'a product integration'],[/invest|financ|funding|投资|融资/i,'financing'],[/pilot|trial|试点|试用/i,'a pilot'],[/sales|销售/i,'sales']].find(([pattern])=>pattern.test(q))
+ if(topic&&!no&&s.stage==='talk')s.topic=topic[1]
+ let a
+ if(no&&/intro|connect|partner|contact|meet|stop|cancel|合作|联系|引荐|取消|对接|不用/i.test(q)){
+  if(s.stage!=='sent'&&s.stage!=='accepted'){s.stage='talk';s.intent='';drafts.delete(x.key)}
+  a='We can keep talking here. I won’t request an introduction.'
+ }else if(yes){
+  if(s.stage==='talk'){s.stage='ready';s.intent=q;drafts.delete(x.key)}
+  a='Your Twin can prepare a private introduction about '+esc(s.topic||'working together')+'. Only the team can confirm interest or availability.'
+ }else if(/revenue|mrr|收入|营收/i.test(q)){
+  a=x.mrr!=null?'For '+esc(x.nameOrg)+', the reported monthly recurring revenue was $'+Number(x.mrr).toLocaleString()+' '+esc(x.metric_date)+'. This is a historical figure. '+link(x.metric_source,'Source'):'I don’t have a public revenue figure for '+esc(x.nameOrg)+'.'
+ }else if(/founder|co-founder|founded|创始|谁负责/i.test(q))a=x.founder?'The listed founders are '+esc(decode(x.founder))+'. '+link(x.founder_source,'Source'):'I don’t have a confirmed founder name for this project.'
+ else if(/background|yourself|experience|经历|介绍你/i.test(q))a=x.founder_bio?esc(x.founder_bio)+' '+link(x.founder_source,'Source'):'I can share the project profile, but I don’t have a verified personal biography.'
+ else if(/reach|email|contact|联系/i.test(q))a='If you’d like to speak with '+esc(x.name)+', your Twin can check the public contact route. What would you like to discuss?'
+ else if(topic||/work together|partnership|collaborat|合作|一起做/i.test(q)){
+  a='For '+esc(x.nameOrg)+', I’d start with '+esc(s.topic||'one small pilot')+'. '+(s.topic==='distribution'?'Who can you reach, and how would you measure signups?':s.topic==='financing'?'What investment range and timeline do you have in mind?':s.topic==='a product integration'?'Which workflow would you connect first?':'Who would try it, and what result would make it worthwhile?')
+ }else if(/build|product|what do|产品|做什么|项目/i.test(q))a=esc(x.description||x.category)+' '+link(project(x),'Exchange')
+ else if(s.topic)a='For '+esc(s.topic)+' with '+esc(x.nameOrg)+', that could be a starting point. What would you like the team to confirm before you move forward?'
+ else a='I can share what’s public about '+esc(x.nameOrg)+' and explore a possible collaboration. Are you thinking about distribution, an integration or a pilot?'
+ h.push({q,a});chat()
+}
+function offer(){
+ const x=selected,s=stateFor(x)
+ if(!historyFor(x).length||s.stage!=='talk')return
+ s.stage='ready';chat()
 }
 function chat(){
- const x=selected;shell(true)
- const welcome=historyFor(x).length?'':`<div class="welcome"><b>Start a conversation</b><p>Ask Twin about ${esc(x.nameOrg)} or prepare an introduction for the team.</p><nav><button onclick="answer(this.textContent)">What do they build?</button><button onclick="answer(this.textContent)">Who founded it?</button><button onclick="answer(this.textContent)">How can I reach them?</button></nav></div>`
- $('#content').innerHTML='<div class="chatHead">'+identity(x)+'</div><small>Twin uses public records. You’re not messaging the founder.</small>'+welcome+'<div id="thread">'+historyFor(x).map(m=>`<p class="query">${esc(m.q)}</p><section>${m.a}</section>`).join('')+'</div><button class="primary" onclick="draftIntro()">Draft introduction</button>'
- scrollTo(0,document.body.scrollHeight)
+ const x=selected,h=historyFor(x),s=stateFor(x)
+ shell(true)
+ const who=esc(twinName(x))
+ const welcome=`<div class="welcome"><b>Start a conversation</b><p>Hi, I’m ${who}. Ask me about ${esc(x.nameOrg)} or tell me what you’d like to build together.</p><nav>${[x.founder_bio?'Tell me about yourself':'What do you build?','How could we work together?',x.mrr!=null?'What revenue is reported?':'Who founded the project?'].map(q=>`<button onclick="answer(this.textContent)">${q}</button>`).join('')}</nav></div>`
+ $('#content').innerHTML=`<div class="chatHead">${identity(x)}</div><small>${who} · Simulated from public data. Not operated or endorsed by the founder.</small>${h.length?'':welcome}
+ <div id="thread">${h.map(m=>`<p class="query">${esc(m.q)}</p><section><small>${who}</small>${m.a}</section>`).join('')}</div><div id="handoff"></div>`
+ const panel=$('#handoff')
+ if(h.length&&s.stage==='talk')panel.innerHTML='<button onclick="offer()">I’m interested in working together</button>'
+ if(s.stage==='ready')panel.innerHTML=`<section class="mine"><small>My Twin · Private</small><b>Introduce you to ${esc(x.name)}?</b><p>I’ll check the contact route and prepare a short note about ${esc(s.topic||'a possible partnership')}. Your chat stays private.</p><nav><button class="primary" onclick="draftIntro()">Prepare introduction</button><button onclick="dismiss()">Keep chatting</button></nav></section>`
+ if(s.stage==='draft')compose(x,s,panel)
+ if(['sent','accepted'].includes(s.stage))panel.innerHTML=`<section class="mine"><small>My Twin · Simulation only</small><details><summary>View introduction</summary>${esc(s.note)}</details>${s.stage==='sent'?'<p>Sample team reply · Could we schedule a short call next week?</p><button onclick="stateFor(selected).stage=\'accepted\';chat()">Simulate accepting</button>':'<p>Simulated follow-up · Waiting for two meeting times.</p>'}</section>`
+ scrollTo(0,h.length?document.body.scrollHeight:0)
 }
+function dismiss(){stateFor(selected).stage='talk';chat()}
 function draftIntro(){
- const x=selected;chat()
- $('#content>.primary').remove();$('.welcome')?.remove()
- $('#thread').insertAdjacentHTML('beforeend','<section><b>Introduction · '+esc(x.nameOrg)+'</b><p id="contact">Checking contact…</p><textarea aria-label="Edit introduction"></textarea><small>Demo only. No real message will be sent.</small><nav><button class="primary" id="simulate">Simulate sending</button><button onclick="chat()">Cancel</button></nav></section>')
- const route=$('#contact'),box=$('#thread textarea'),send=$('#simulate')
- channel(x).then(c=>route.innerHTML=c)
- box.value=drafts.get(x.key)??'Hello '+x.nameOrg+' team, I found your project on Cash Flow Exchange. '+(x.team?'Could you connect me with the founder?':'Could you put me in touch with '+x.name+'?')+' I’d like to explore a possible partnership. Would you be open to a short call?'
+ const s=stateFor(selected)
+ if(s.stage!=='ready')return
+ s.stage='draft';chat()
+}
+function compose(x,s,panel){
+ panel.innerHTML=`<section class="mine"><small>My Twin · Private draft for ${esc(x.name)}</small><p id="contact">Checking public route…</p><textarea aria-label="Edit introduction"></textarea><small>Demo only. Nothing will be sent.</small><nav><button class="primary" id="simulate">Simulate sending</button><button onclick="dismiss()">Keep chatting</button></nav></section>`
+ const route=$('#contact'),box=$('.mine textarea'),send=$('#simulate')
+ channel(x).then(c=>{route.innerHTML=c})
+ box.value=drafts.get(x.key)??('Hello '+x.nameOrg+' team,\n\nI found '+x.nameOrg+' on Cash Flow Exchange and would like to explore '+(s.topic||'a partnership')+'. '+(x.team?'Could you connect me with the founder?':'Could you introduce me to '+x.name+' for a short conversation?')+' I’d like to discuss '+({distribution:'audience fit and a small acquisition test',financing:'the funding timeline and investment range','a product integration':'a first shared workflow','a pilot':'a pilot and how to measure it',sales:'a potential sales partnership'}[s.topic]||'a practical first step')+'.')
  box.oninput=()=>{drafts.set(x.key,box.value);send.disabled=!box.value.trim()}
  send.disabled=!box.value.trim()
- send.onclick=()=>{if(!box.value.trim())return;drafts.delete(x.key);historyFor(x).push({q:box.value,a:'Simulated reply · Thanks for your interest. Could we set up a short call next week?'});chat();$('#thread').insertAdjacentHTML('beforeend','<button id="accept">Simulate accepting</button>');$('#accept').onclick=()=>{historyFor(x).push({q:'Please suggest two meeting times.',a:'Demo · Waiting for meeting times.'});chat()}}
- scrollTo(0,document.body.scrollHeight)
+ send.onclick=()=>{if(!box.value.trim()||s.stage!=='draft')return;s.note=box.value;s.stage='sent';drafts.delete(x.key);chat()}
 }
 async function load(){
  let live=true
