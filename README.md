@@ -3,6 +3,7 @@
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
 - [Architecture and feature inventory](ARCHITECTURE.md)
+- [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
 
 ## Run the full local demo

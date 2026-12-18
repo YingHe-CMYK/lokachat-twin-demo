@@ -2,6 +2,14 @@
 
 当前实现、数据流、代码入口与部署状态｜2026 年 12 月 10 日
 
+## 交易所找人页更新（2026 年 12 月 18 日）
+
+[公开目录](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html) 由 `match.html`、`discovery.js` 与 `discovery.css` 提供。启动时从 `https://exchange.loka.cash/api/discovery` 获取项目。请求失败时使用 `directory.json` 并标明快照日期。项目链接可带 `company` 域名与 `person` 姓名参数。
+
+创始人由交易所项目记录拆分。每个项目的每位创始人各占一条，未公开姓名时保留项目团队入口。`profiles.json` 按项目域名和公开姓名索引职位、简介、公开社交链接及 `portraits/` 缩略图。照片依据交易所链接的 YC 公司页或公司官网中明确标注的姓名匹配。头像与简介为静态资料，新增项目需要另行同步这些资料。缺失照片时使用缩写。人物资料与来源链接可在 Profile 核对。
+
+点击人物时按项目查询 `/api/twin-contact/{domain}`，使用 `exchange-contact.js` 校验渠道和域名。项目联系方式不能认定为个人邮箱。Chat 通过关键词查询项目资料，不会以本人身份回复。收藏保存在浏览器本地，草稿及模拟对话按人物隔离并只在当前页面会话保留。模拟收发不调用邮箱。
+
 ## 1　版本与系统边界
 
 这个公开仓库包含当前浏览器原型、输入框修复和可在本地运行的 Python 后台定时检索。GitHub Pages 的静态托管只运行浏览器端代码。仓库源码更新与 ChatGPT Sites 的现网发布各自管理。

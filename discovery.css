@@ -54,3 +54,65 @@ main{padding-top:24px}form{margin-bottom:28px}
 #compose{width:46px;height:46px;right:14px;bottom:14px}
 .matches .primary{padding:9px 12px}
 }
+.face{width:32px;height:32px;object-fit:cover;border-radius:9px;flex:none}
+.face+i{display:none}
+.founder{display:flex;width:100%;margin:8px 0;border-radius:18px;background:#ffffffd9;gap:14px;padding:15px}
+.founder .face,.founder i{width:46px;height:46px;border-radius:13px}
+.founder span,.identity span{overflow-wrap:anywhere;min-width:0}
+.founder b{font-weight:550;font-size:16px}
+.profile{max-width:750px;text-align:left;margin:auto;background:linear-gradient(170deg,#ffffffc9,transparent 430px);border-radius:52px;padding:46px 40px 130px;overflow-wrap:anywhere}
+.detail main{padding-top:0}
+.switch{position:absolute;top:11px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#dce7f2;border-radius:28px;padding:4px}
+.switch button{background:none;padding:7px 18px}
+.switch button[aria-pressed=true]{background:white;color:#203449;box-shadow:0 2px 5px #21344a18}
+.identity{display:flex;align-items:center;gap:22px;margin:12px 0 24px}
+.identity .face,.identity i{width:108px;height:108px;border-radius:28px;box-shadow:0 10px 18px #23476622}
+.identity i{line-height:95px;font-size:26px}
+.identity b{display:block;font-size:clamp(25px,4vw,35px);font-weight:500;letter-spacing:-.045em}
+.identity small{font-size:16px;margin-top:5px}
+.profile section{margin:12px 0;max-width:none;padding:19px}
+.profile p,.profile section{font-size:16px;line-height:1.6;white-space:pre-line}
+.profile .rail .row{flex-basis:54%;padding:18px}
+.profile .founder .identity{margin:0;flex:1;gap:12px}
+.profile .founder .identity b{font-size:16px;letter-spacing:0}
+.profile .founder .identity .face,.profile .founder .identity i{width:44px;height:44px;border-radius:12px;line-height:32px;font-size:14px}
+#ask{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:min(670px,calc(100% - 32px));max-width:none;height:62px;margin:0;padding:12px;align-items:center;z-index:3}
+#ask input{border:none;min-width:0;margin:0;padding:8px}
+#ask+#status{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:white}
+.query{margin:25px 0 12px auto;background:#d9e9f8;padding:12px 18px;border-radius:20px;width:fit-content;max-width:86%}
+.detail .foot{display:none}
+@media(max-width:760px){
+.detail header b{display:none}.detail header{justify-content:end}.detail header button{display:none}
+.switch{left:12px;transform:none}.profile{padding:20px 6px 120px;border-radius:0;background:none}
+.identity{gap:12px}.identity .face,.identity i{width:76px;height:76px;border-radius:19px;line-height:60px}
+.identity small{font-size:14px}.profile .rail .row{flex-basis:90%;min-height:158px}
+.profile nav{gap:7px}.profile nav button{padding:8px 12px}
+}
+.profile .hero nav{gap:9px}
+.hero a{padding:5px 2px}
+.hero .primary{font-weight:500}
+.hero p{max-height:15em;overflow:auto}
+.profile .founder .identity{min-width:0}
+#thread textarea{display:block;min-height:170px}
+.founder:focus-visible,.row:focus-visible{outline:2px solid #376594;outline-offset:-3px}
+#people>button:not(.founder){margin:18px auto}
+.person{overflow-wrap:anywhere}
+.rail .person span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile .rail .row{background:linear-gradient(165deg,#d6e9fa,white 80%)}
+.profile .rail .row:hover{background:linear-gradient(165deg,#c1dff8,#f9fcff 85%)}
+@media(max-width:440px){.profile .hero nav a{font-size:12px}.profile .hero nav{gap:6px}.profile .hero nav button{padding:8px 10px}.hero .identity span{min-width:0}.founder .face,.identity .face{flex-shrink:0}}
+.chatHead .identity{gap:12px;margin:0 0 8px}
+.chatHead .identity .face,.chatHead .identity i{width:45px;height:45px;border-radius:13px;line-height:32px;font-size:15px}
+.chatHead .identity b{font-size:18px;letter-spacing:-.03em}
+.chatHead .identity small{font-size:13px;margin-top:2px}
+.welcome{text-align:center;margin:62px auto 16px}
+.welcome nav{justify-content:center}
+.welcome button{font-size:13px;background:#fff}
+.welcome+#thread+button{margin:auto}
+#rows .row strong{flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+#rows .summary{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#rows .row .person{margin-top:auto;padding-top:6px}
+#rows .row{min-width:0}
+#rows .row .person span{background:none;padding-left:3px}
+#rows .idea .person{font-size:13px}
+#rows .idea .person b{flex-shrink:0}

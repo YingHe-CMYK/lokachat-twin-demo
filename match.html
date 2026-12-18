@@ -19,46 +19,7 @@ button.row{margin:0;padding:18px;flex-direction:column;align-items:stretch;backg
 small,p,a{color:#516982}.row small{font-size:12px}.person{display:flex;align-items:center;gap:8px;font-size:13px}.person i,.line i{background:#e1edf7;color:#234766;border-radius:50%;font-size:12px;min-width:32px;padding:7px}.person b{margin-left:auto;font-weight:400;font-size:17px}
 .idea{border-radius:18px;padding:20px;background:#ffffffcc;display:block;font-size:16px}.idea small{margin-top:16px}.line{background:#eff5fb}.foot{margin-top:32px}#view>p{max-width:600px;margin:auto}#view>section{margin-top:24px}button:disabled{opacity:.45}
 @media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:20px 16px}form{margin-bottom:25px}#topics button{padding:8px 12px;font-size:13px}button.row{min-height:154px}header b{font-size:18px}h1{margin-top:14px}}
-</style><link rel="stylesheet" href="discovery.css?v=2">
-<header><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#234766" stroke-width="3"><path d="M3 3v10q0 10 10 10h10M10 3v10q0 3 3 3h10M17 3v6h6"/></svg>LokaChat</b><button onclick="matches('Saved founders',saved)">Saved</button><a href="./index.html">My Twin ↗</a></header>
-<main><div id="view" aria-live="polite"></div><small class="foot">Cash Flow Exchange demo · Simulated outreach only. No messages leave this page.</small></main>
-<script>
-const exchangeDemoTeams=[
- {name:"Michael Xing",organization:"Pingo",role:"Co-founder",domain:"pingo.ai",purpose:"Discuss language-learning subscriptions",source:"https://www.ycombinator.com/launches/O6R-pingo-ai-ai-companion-that-helps-you-learn-languages"},
- {name:"Pierre-Eliott Lallemant",organization:"Gojiberry AI",role:"Co-founder and CEO",domain:"gojiberry.ai",purpose:"Discuss go-to-market workflows",source:"https://www.ycombinator.com/companies/gojiberry-ai"},
- {name:"Aidan Richards",organization:"Rezora IO",role:"Founder and CEO",domain:"rezora.io",purpose:"Discuss voice agents for service businesses",source:"https://www.ycombinator.com/companies/rezora-io"}
-];
-const teams=exchangeDemoTeams,view=document.querySelector('#view')
-let t,draft,step,product
-function show(title,description,html){
- view.innerHTML='<h1>'+title+'</h1><p>'+description+'</p><section>'+html+'</section>'
-}
-
-</script><script src="discovery.js?v=2"></script><script>
-function pick(n,question=false){
- t=teams[n]
- draft=`Hi ${t.name.split(' ')[0]}, I came across ${t.organization} on Cash Flow Exchange. I’d like to explore whether revenue-based financing could support your work on ${t.purpose.slice(8)}. Would you be open to a 15-minute call, or could you point me to the right person?`
- product=!!n&&!/financ|funding|capital/i.test(view.querySelector('form input,form textarea')?.value||'')
- if(product) draft=`Hi ${t.name.split(" ")[0]}, I found ${t.organization} on Cash Flow Exchange. I’d like to learn about ${n===1?"automating outbound sales":"using voice agents for local service calls"}. Would you have 15 minutes to share a customer example?`
- scrollTo(0,0);render(1)
-}
-function render(s){
- step=s
- const person=`<div class="line"><i>${t.name.split(' ').map(w=>w[0]).join('')}</i><span><b>${t.name}</b><small>${t.role} · ${t.organization}</small></span></div>`
- const back='<button onclick="current?matches(...current):home()">Explore founders</button>'
- if(s===1)show('I’d start with '+t.name+'.',t.organization+' · Founder match',person+`${t.name} is listed as ${t.role.toLowerCase()} at ${t.organization} and can help identify the right team for your question. I’d request an introduction through the team because I don’t have a verified direct email.<details><summary>Check the evidence</summary><a href="${t.source}" target="_blank" rel="noopener">Y Combinator · founder record ↗</a><p>Funding interest and signing authority are unconfirmed.</p></details><nav><button class="primary" onclick="render(2)">Review introduction →</button>${back}</nav>`)
- if(s===2){
- show('How does this sound?','I’ve kept the ask short and left room for a referral.',person+'<label>Team introduction · editable draft<textarea></textarea></label><nav><button class="primary" onclick="render(3)">Simulate sending →</button><button onclick="render(1)">Back</button></nav>')
- const box=view.querySelector('textarea')
- box.value=draft
- box.oninput=()=>{draft=box.value;view.querySelector('.primary').disabled=!draft.trim()}
- }
- if(s===3) product=!/financ|funding|capital/i.test(draft)
- if(s===3)show('The team replied','Simulated introduction · '+t.organization,person+'<details><summary>View your sent message</summary><p id="sent"></p></details><p>“Thanks for reaching out. We can introduce you to our '+(product?'product lead':'finance lead')+'. Could we start with a short call next week?”</p><b>I’d accept and ask for two available times.</b><nav><button class="primary" onclick="render(4)">Simulate accepting →</button>'+back+'</nav>')
- if(s===3)document.querySelector('#sent').textContent=draft
- if(s===4)show('Introduction accepted','Demo · Waiting for meeting times',person+'<b>Next up</b><p>I’ve asked for two time slots in this simulation. Before the call, '+(product?'ask for a customer example, implementation time and pricing.':'check recurring revenue, retention and the amount the team wants to raise.')+'</p><nav><button class="primary" onclick="home()">Find another founder</button><button onclick="render(3)">View reply</button></nav>')
-}
-const q=new URLSearchParams(location.search).get('company')||''
-const n=teams.findIndex(x=>x.domain===q.toLowerCase())
-if(n>=0)pick(n);else home(q)
-</script></html>
+</style><link rel="stylesheet" href="discovery.css?v=18">
+<header><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#234766" stroke-width="3"><path d="M3 3v10q0 10 10 10h10M10 3v10q0 3 3 3h10M17 3v6h6"/></svg>LokaChat</b><button onclick="favorites()">Saved</button><a href="./index.html">My Twin ↗</a></header>
+<main><div id="view" aria-live="polite"></div><small class="foot"><span id="coverage">Loading Exchange…</span> · Simulated outreach</small></main>
+<script src="exchange-contact.js"></script><script src="discovery.js?v=18"></script></html>
