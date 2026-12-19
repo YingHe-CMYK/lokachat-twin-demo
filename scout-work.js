@@ -58,14 +58,21 @@ const ScoutWork=(()=>{
   for(const v of groups.flat())refs.set(v.row.id,v)
   const shortlist=[...refs.values()].sort((a,b)=>b.hits-a.hits).slice(0,5)
   const docs=await Promise.all(shortlist.map(({id,base,desc,row})=>o.tool('work',id.slug+' · README',async()=>{
-   const response=await o.get('https://api.github.com/repos/'+id.slug+'/readme',{headers:{Accept:'application/vnd.github.raw+json'}},4100)
-   if(Number(response.headers?.get('Content-Length'))>500000)return []
-   const excerpt=passage(brief,await response.text(),desc)
+   let readme,cached
+   try{
+    const response=await o.get('https://api.github.com/repos/'+id.slug+'/readme',{headers:{Accept:'application/vnd.github.raw+json'}},4100)
+    if(Number(response.headers?.get('Content-Length'))>500000)return []
+    readme=await response.text()
+   }catch(e){
+    cached=await ScoutEvidence.lookup(o,row,e)
+    readme=cached.readme
+   }
+   const excerpt=passage(brief,readme,desc)
    if(!excerpt)return []
    const record={url:base+'#readme',title:id.slug+' · README',excerpt}
    // The same publisher is one evidence family; the log and profile only
    // establish contribution and identity, not authorship of each feature.
-   return [{...id,score:brief.features(excerpt).length,about:id.slug+' · '+excerpt,record}]
+   return [{...id,cached,score:brief.features(excerpt).length,about:id.slug+' · '+excerpt,record}]
   },[])))
   const verified=docs.flat()
   brief.ctx.workScan={projects:refs.size,checked:shortlist.length,matched:verified.length}

@@ -89,7 +89,7 @@ const ScoutGitHub=(()=>{
   },[])
   if(!repos.length)return empty
   const groups=await Promise.all(repos.map(repo=>tool('work','GitHub · '+repo.slug,async()=>{
-   const list=await read('repos/'+repo.slug+'/contributors?per_page=8')
+   const list=repo.cached?repo.cached.people.map(v=>v.contributor):await read('repos/'+repo.slug+'/contributors?per_page=8')
    return list.filter(a=>a.type==='User'&&login(a.login)&&Number.isSafeInteger(a.id)&&a.contributions>0)
     .filter((a,i)=>!openWork||a.contributions>=3&&(a.login===repo.owner||i<2&&a.contributions>=list[0].contributions*.15))
     .map(author=>({author,repo})).sort((a,b)=>Number(b.author.login===repo.owner)-Number(a.author.login===repo.owner))
@@ -101,12 +101,13 @@ const ScoutGitHub=(()=>{
    if(item&&selected.size<3&&!selected.has(item.author.id))selected.set(item.author.id,item)
   }
   const people=await Promise.all([...selected.values()].map(({repo,author})=>tool('work','GitHub · @'+author.login,async()=>{
-   const [profile,commits]=await Promise.all([read('users/'+author.login),openWork?read('repos/'+repo.slug+'/commits?author='+author.login+'&per_page=45'):null])
+   const record=repo.cached?.people.find(v=>v.contributor.id===author.id)
+   const [profile,commits]=record?[record.profile,record.changes]:await Promise.all([read('users/'+author.login),openWork?read('repos/'+repo.slug+'/commits?author='+author.login+'&per_page=45'):null])
    const x=person(repo,author,profile,brief.ctx,norm)
    if(!x||!openWork)return x
    const contribution=ScoutWork.contribution(commits,repo,author,brief)
    if(!contribution)return null
-   return {...x,contribution,github:{url:profile.html_url,login:author.login,source:contribution.url}}
+   return {...x,sourceDate:repo.cached?.asOf,contribution,github:{url:profile.html_url,login:author.login,source:contribution.url}}
   },null)))
   const unique=people.filter(Boolean).filter(p=>people.filter(t=>t&&norm(t.name)===norm(p.name)&&norm(t.org)===norm(p.org)).length===1)
   return {people:unique,records:[]}

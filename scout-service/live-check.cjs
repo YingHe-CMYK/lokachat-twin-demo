@@ -30,8 +30,8 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
      pending:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,org:x.org,kind:x.kind,role:x.occupation,supported:x.supported,missing:x.missing,proof:x.proof?.url,profile:x.url,matched:x.relevant})),
      routes:[...document.querySelectorAll('.net-person')].map(card=>[...card.querySelectorAll('.net-links a')].map(a=>a.href)),
      visible:[...document.querySelectorAll('.net-person')].map(el=>el.innerText),
-     unconfirmed:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,missing:x.missing,flags:[x.productOk,x.outcomeOk,x.roleOk,x.regionOk,x.responsibilityMissing]})),
-     results:candidates.filter(x=>x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,profile:x.url,proof:x.proof.url,title:x.proof.title,evidence:x.evidence.map(e=>e.url),workSample:x.proof.excerpt,company:x.company,corroboration:x.catalog?.corroboration,website:x.catalog?.website,developer:x.developerProof,place:x.place,links:x.social,home:x.homepage,github:x.github,matched:x.relevant}))}
+     unconfirmed:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,sourceDate:x.sourceDate,work:x.occupation,source:x.kind||x.via,missing:x.missing,flags:[x.productOk,x.outcomeOk,x.roleOk,x.regionOk,x.responsibilityMissing]})),
+     results:candidates.filter(x=>x.confirmed).map(x=>({name:x.name,sourceDate:x.sourceDate,work:x.occupation,source:x.kind||x.via,profile:x.url,proof:x.proof.url,title:x.proof.title,evidence:x.evidence.map(e=>e.url),workSample:x.proof.excerpt,company:x.company,corroboration:x.catalog?.corroboration,website:x.catalog?.website,developer:x.developerProof,place:x.place,links:x.social,home:x.homepage,github:x.github,matched:x.relevant}))}
    })
    const ref=/^\d$/.test(id)?id:'custom'+cases.indexOf(id)
    console.log(JSON.stringify([id,data.reason,data.stats.profiles,data.stats.reviewed,data.results.map(r=>[r.name,r.source,r.links?.handle]),data.ms,data.log.filter(v=>v.status==='limited'||v.status==='unavailable').map(v=>v.name)]))

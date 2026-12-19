@@ -64,16 +64,26 @@ const ScoutCreatorSearch=(()=>{
   const groups=await Promise.all(items.map(r=>o.tool('identity',r.full_name+' · README / license / history',async()=>{
    const path='repos/'+r.full_name+'/'
    const raw=async key=>(await o.get(gh+path+key,{headers:{Accept:'application/vnd.github.raw+json'}},6400)).text()
-   const text=match(r,needs,await raw('readme'))
-   if(!text)return []
-   const until=new Date(Date.parse(r.created_at)+2*86400000).toISOString()
-   const [p,license,commits]=await Promise.all([read('users/'+r.owner.login),raw('license'),read(path+'commits?'+new URLSearchParams({until,per_page:100}))])
+   let text,p,license,commits,cached
+   try{
+    text=match(r,needs,await raw('readme'))
+    if(!text)return []
+    const until=new Date(Date.parse(r.created_at)+2*86400000).toISOString()
+    ;[p,license,commits]=await Promise.all([read('users/'+r.owner.login),raw('license'),read(path+'commits?'+new URLSearchParams({until,per_page:100}))])
+   }catch(e){
+    cached=await ScoutEvidence.lookup(o,r,e)
+    text=match(r,needs,cached.readme)
+    if(!text||!cached.initial||!cached.copyright)return []
+    p=cached.owner
+    license=cached.copyright
+    commits=[cached.initial]
+   }
    const root=credited(r,p,license,commits,o.norm)
    if(!root)return []
    const proof={title:r.full_name,url:r.html_url,excerpt:r.license.spdx_id+' · '+text}
    const records=[{title:'Initial commit · '+p.login,url:root},{title:'Copyright · '+p.name,url:r.html_url+'#license'}]
    const headline='Original developer - '+r.name
-   return [{via:'creator',name:p.name,url:p.html_url,org:r.name,headline,jobs:[headline],text,about:text,github:{url:p.html_url,login:p.login,source:root},
+   return [{via:'creator',sourceDate:cached?.asOf,name:p.name,url:p.html_url,org:r.name,headline,jobs:[headline],text,about:text,github:{url:p.html_url,login:p.login,source:root},
     builder:{verified:true,proof,records}}]
   },[])))
   return groups.flat()

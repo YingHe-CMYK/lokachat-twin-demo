@@ -25,7 +25,7 @@ function peopleHome(q=''){
  <div class="trials">${demos.slice(0,3).map(([title,text,path],i)=>`<button type="button" data-try="${i}"><div>${scIcon(path)}<b>${title}</b>${icon('right')}</div><span>${esc(text)}</span></button>`).join('')}</div>
  <div class="more-cases"><button type="button" id="try-research">${t('按研究方向找通讯作者','Find corresponding authors')} ${icon('right')}</button><button type="button" id="try-work">${t('从具体需求找实现者','Find who built it')} ${icon('right')}</button>${demos.slice(3).map(([title,text],i)=>`<button type="button" data-try="${i+3}" title="${esc(text)}">${esc(title)} ${icon('right')}</button>`).join('')}</div>
  <p class="introNote">${t('交叉核对项目官网、公开报道、论文、LinkedIn 和 X 线索。请勿输入机密信息。','Sources include company sites, press, papers, LinkedIn and public X references. Leave out confidential information.')}</p></div>
- <div class="li-footer"><a href="workflow.html?v=people8">${t('找人流程与实测','Workflow and benchmark')} ↗</a><a href="scout.html?mode=web">${t('查论文、邮箱或核实邀请','Research papers, email and invitations')} ↗</a></div></div>`
+ <div class="li-footer"><a href="workflow.html?v=people8b">${t('找人流程与实测','Workflow and benchmark')} ↗</a><a href="scout.html?mode=web">${t('查论文、邮箱或核实邀请','Research papers, email and invitations')} ↗</a></div></div>`
  const field=$('#brief textarea')
  field.value=q
  $('#brief').onsubmit=e=>{e.preventDefault();runScout(field.value.trim())}
@@ -186,6 +186,7 @@ function renderPeople(d){
    <div class="net-id"><span class="net-mark">${esc(x.name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase())}</span><div><h3>${esc(x.name)}</h3><small>${esc(work(x))}</small></div><b class="order">${String(i+1).padStart(2,'0')}</b></div>
    <div class="traits">${[...new Set(matched.concat(x.pref))].map(v=>`<span>${esc(v)}</span>`).join('')}${where?`<small>${esc(where)}</small>`:''}</div>
    ${emphasis?`<p class="quote">${esc(emphasis)}</p>`:''}
+   ${x.sourceDate?`<small>${t('实时检索到此项目。GitHub 读取受限，以下项目资料和个人署名取自公开记录快照。','Live project result. GitHub is limited. Project details and author credits use public records captured on')} ${esc(x.sourceDate)}</small>`:''}
    <div class="fit-proof"><div>${link(proof.url,new URL(proof.url).hostname.replace(/^www\./,''))}<small>${label}</small></div>
    ${x.catalog?.joint?.length?x.catalog.joint.map(e=>`<p>${esc(e.excerpt)} ${link(e.url,e.title)}</p>`).join(''):`<p>${x.kind==='paper'||x.attribution?esc(proof.title)+'<br>':''}${esc(proof.excerpt)}</p>`}${!x.catalog?.joint&&x.catalog?.website&&x.catalog.website!==proof.url?link(x.catalog.website,t('查看官网的落地记录','Deployment on company site')):x.catalog?.news?link(x.catalog.news.url,t('查看相关报道','Coverage')):''}${x.deal?`<small>${esc(x.deal.date)} · ${x.deal.live?t('已复查团队页','Roster checked'):t('官网快照','Directory snapshot')} · ${t('官网列为项目合伙人，未确认领投或个人出资。','Listed partner. Lead status and personal funding unconfirmed.')}</small>`:''}${x.catalog?`<small>${x.catalog.historical?t('公司已被收购，仅核对了创办经历。','Acquired company. Founding role only.'):x.kind==='fund'?t('个人投资案例需另核。','Individual deals need verification.'):t('项目方向来自团队资料，个人贡献需另核。','Project scope, not proof of individual contribution.')}</small>`:''}</div>
    ${x.contribution?`<p class="fit-commit"><b>${t('本人提交','Personal contribution')}</b> ${link(x.contribution.url,x.contribution.excerpt)}</p>`:''}

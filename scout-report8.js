@@ -2,7 +2,7 @@
 ;(async()=>{
  const panel=document.querySelector('#field8')
  try{
-  const res=await fetch('scout-service/field8.json?v=people8')
+  const res=await fetch('scout-service/field8.json?v=people8b')
   if(!res.ok)throw Error()
   const {rows,summary:m}=await res.json()
   const fraction=(a,b)=>b?a+' / '+b:'无样本'
@@ -20,8 +20,8 @@
   }).join('')
   panel.innerHTML=`<h2>不指定网站，Twin 能找到谁？</h2>
    <p>5 道找人题和 1 道身份消歧题。先封存问题与验收条件，再在未登录的浏览器中测试。旧版把牙科预约当成日历自助预约，仅凭姓氏选定一个人，另 4 题未找到匹配者。</p>
-   <div class="metrics"><div class="metric"><b>0 / 6</b><p>线上旧版通过<br>初版盲测也为 0 / 6</p></div><div class="metric"><b>${fraction(m.full,rows.length)}</b><p>调整后同题通过<br>含个人渠道或正确追问</p></div><div class="metric"><b>${time(m.median)}</b><p>检索中位用时<br>包括空结果，排除追问</p></div></div>
-   <p class="note">同题复测只说明这些问题有改善，不能预测陌生问题的命中率。${m.limited} / ${n} 道检索遇到限流。并行检索也包括部分核对工作，未测试联系送达。</p>
+   <div class="metrics"><div class="metric"><b>0 / 6</b><p>线上旧版通过<br>初版盲测也为 0 / 6</p></div><div class="metric"><b>${fraction(m.full,rows.length)}</b><p>本地同题复测通过<br>含个人渠道或正确追问</p></div><div class="metric"><b>${time(m.median)}</b><p>检索中位用时<br>包括空结果，排除追问</p></div></div>
+   <p class="note">同题复测只说明这些问题有改善，不能预测陌生问题的命中率。${m.limited} / ${n} 道检索遇到限流。并行检索也包括部分核对工作，未测试联系送达。首轮线上复测通过 5 / 6，GitHub 匿名读取受限导致一题缺少署名证据。现仅在实时命中同一项目且读取受限时，补查 30 天内的公开记录并标注日期。</p>
    <section class="measures">
    ${metric('理解需求',m.intent,rows.length,'识别核心条件或知道应先追问。')}
    ${metric('发现候选',m.found,n,'检索到至少一个有姓名的人。仅有产品不计分。')}
