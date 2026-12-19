@@ -4,11 +4,17 @@
 
 [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh) 与 Twin 找人应用共用搜索逻辑。应用从同一标签页的会话存储移交问题，读取后删除。普通检索可能将需求和检索词发给第三方公开索引或模型，勿粘贴机密信息。此入口只准备引荐草稿。
 
+本轮增加三条从需求反查个人的路径。用户无需预选个人主页或机构。结果覆盖本次实际可用的索引，不保证覆盖全网。没有使用真实邮箱发送消息。
+
+- 研究主题。没有内置译名时，`scout-topics.js` 从中文学术需求提取至多三个主题，用跨语言词条查对应英文术语。保留全部必要主题。Crossref 查论文，OpenAlex 比较 DOI、标题、撤稿标记、作者顺序和机构。通讯邮箱另由 Europe PMC 比对，学术主页与可投递邮箱分开标记。论文署名不能证明当前任职。
+- 工程问题。`scout-fixes.js` 将可识别的故障转成跨仓库的合并记录查询。筛选修复描述，核查修改文件和个人账号。遇到来源限流、匿名账号或实现证据不足，保留待查项目。没有在设备上复现故障。
+- 融资与联系。`scout-service/capital.mjs` 只访问限定的公开目录和关联页面。`scout-capital.js` 按目标把个人职责、投资组合、公告署名与投资阶段对齐。当前补充了 Heavybit 与 Lowercarbon Capital 两个来源，没有预填人名。不把基金投资方向或一篇署名公告算作个人领投。X 资料要求公开归属依据，指定时间范围的发帖另由 `scout-posts.js` 检查账号、原帖地址、日期和内容。没有接入授权的 X 全量数据。
+
 1. `scout-intent.js` 区分要解决的问题、必备经历、偏好、排除项和期望人数。线索不能唯一确定见过的某个人时，先询问具体活动线索。可选的模型服务受预算限制，规则接管时在页面提示。
 2. `scout-linkedin.js` 按任务并行调度公开网页、产品、访谈、论文、代码、投资和社交检索。查署名、发明或具体代码时，直接进入对应的查证流程。各模块由浏览器编排，并非每个模块都独立运行语言模型。可用来源受索引覆盖、地区、限流与浏览器跨域策略影响。
 3. `scout-changes.js` 从公开合并记录查实际改动及提交人。详情限流时，最多使用 30 天内的公开记录快照，须与本次在线返回的链接、账号 ID、账号名、标题及合并日期一致。`scout-specs.js` 用产品文档补查预约时区和同步，用访谈补查创建经历。`scout-portfolio.js` 分开验证轮次和方向，同一笔投资须满足两者。机构披露的投资范围仅能说明机构方向。
 4. `scout-priority.js` 和 `scout-people-ui.js` 展示匹配理由、相对优先次序、出处及已核实的个人入口。X 公开关联不证明实时控制权、可私信性或本人合作意愿。
-5. [测试记录](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html#field11) 分列首测、同题调整与独立新题。`node scout-service/benchmark11.cjs` 校验已保存的评审和计数。安装 Playwright 与 Chrome 后可用 `SCOUT_URL`、`SCOUT_CASES`（含 q 字段的 JSON 数组路径）及 `OUTPUT`（文件前缀）运行 `node scout-service/live-check.cjs`。匹配器不会读取评测页面的数据。
+5. [测试记录](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html#field12) 分列首测、同题调整与独立新题。`node scout-service/benchmark12.cjs` 校验已保存的评审和计数。安装 Playwright 与 Chrome 后可用 `SCOUT_URL`、`SCOUT_CASES`（含 q 字段的 JSON 数组路径）及 `OUTPUT`（文件前缀）运行 `node scout-service/live-check.cjs`。匹配器不会读取评测页面的数据。
 
 ### 按作品、实现和交叉署名发现人选
 

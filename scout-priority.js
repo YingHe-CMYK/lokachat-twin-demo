@@ -79,7 +79,7 @@ const ScoutPriority=(()=>{
   const need=brief.ctx.dimensions?.length||0
   const facetCount=s=>new Set(brief.features(s)).size
   x.verifiedAction=namedAction(x,passages,s=>brief.taskOK(s)?facetCount(s):0,need)
-  x.verifiedFocus=x.engineering?x.changes.depth:Math.max(0,...passages.map(({r})=>facetCount([r.title,r.excerpt,r.near].filter(Boolean).join(' '))))
+  x.verifiedFocus=x.capital||x.fixes?x.verifiedFocus:x.engineering?x.changes.depth:Math.max(0,...passages.map(({r})=>facetCount([r.title,r.excerpt,r.near].filter(Boolean).join(' '))))
   return x
  }
  function assess(x,ctx){
@@ -96,7 +96,7 @@ const ScoutPriority=(()=>{
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
   const credit=x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
-   x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
+   x.fixes?.verified||x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
   const direct=['builder','paper','commit','action','implementation'].includes(credit)

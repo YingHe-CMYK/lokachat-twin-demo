@@ -96,10 +96,13 @@ async function search(o){
  const onePass=specific?Promise.resolve({pages:[],ms:0}):exa('people','category:people '+input,profiles).then(pages=>({pages,ms:ms()}))
  const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(input)
  const plan=specific||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:input})
- const portrait=ScoutIntent.portrait(input,plan,norm,terms)
+ let portrait=ScoutIntent.portrait(input,plan,norm,terms)
+ if(!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,input)
  const initial=scoped?ScoutChanges.brief(scoped,portrait,input,norm):portrait
  const brief=scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,input)
  const {ctx,features,taskOK,roleOK,placeOK,has,query}=brief
+ const since=typeof ScoutPosts!=='undefined'&&ScoutPosts.period(inferred.required)
+ if(since){ctx.requireX=true;ctx.since=since}
  const phases={},mark=key=>{phases[key]=ms()-Object.values(phases).reduce((a,b)=>a+b,0)}
  mark('interpret')
  const {role,org,region,name,topic,must}=ctx
@@ -110,10 +113,10 @@ async function search(o){
  const target=(ctx.practitioner?['product creators engineers founders',...ctx.dimensionKeys].join(' '):query||input).slice(0,144)
  progress(log,ctx)
  const open=!ctx.route
- const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers]=await Promise.all([
+ const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital]=await Promise.all([
   onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
   open?exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'):[],
-  open?exa('x','site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'):[],
+  open?exa('x',since?'site:x.com inurl:status '+target+' after:'+since:'site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'):[],
   b.academic&&typeof ScoutPapers==='undefined'?publications({...ctx,topic:must||topic}):null,
   !open||ctx.foundedYear||typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
   open&&typeof ScoutGitHub!=='undefined'&&(/developer|maintainer/.test(role)||typeof ScoutWork!=='undefined'&&ScoutWork.allowed(ctx))?ScoutGitHub.search(o,brief):null,
@@ -124,12 +127,13 @@ async function search(o){
   open&&typeof ScoutX!=='undefined'?ScoutX.search(o,brief):[],
   open&&typeof ScoutVentures!=='undefined'?ScoutVentures.search(o,brief):[],
   open&&typeof ScoutHistory!=='undefined'?ScoutHistory.search(o,brief):[],
-  ctx.route==='engineering'?ScoutEngineering.search(o,brief):ctx.route==='examples'?ScoutExamples.search(o,brief):ctx.route==='origin'?ScoutOrigin.search(o,brief):ctx.route==='changes'?ScoutChanges.search(o,brief):ctx.route==='book'?ScoutBook.search(o,brief):ctx.route==='creator'?ScoutCreatorSearch.search(o,brief):ctx.route==='company'?ScoutCompanies.search(o,brief):ctx.route==='builder'?ScoutBuilders.search(o,brief):ctx.route==='leader'?ScoutLeaders.search(o,brief):ctx.route==='attribution'?ScoutAttribution.search(o,brief):[],
+  ctx.route==='fixes'?ScoutFixes.search(o,brief):ctx.route==='engineering'?ScoutEngineering.search(o,brief):ctx.route==='examples'?ScoutExamples.search(o,brief):ctx.route==='origin'?ScoutOrigin.search(o,brief):ctx.route==='changes'?ScoutChanges.search(o,brief):ctx.route==='book'?ScoutBook.search(o,brief):ctx.route==='creator'?ScoutCreatorSearch.search(o,brief):ctx.route==='company'?ScoutCompanies.search(o,brief):ctx.route==='builder'?ScoutBuilders.search(o,brief):ctx.route==='leader'?ScoutLeaders.search(o,brief):ctx.route==='attribution'?ScoutAttribution.search(o,brief):[],
   open&&typeof ScoutFirmResearch!=='undefined'?ScoutFirmResearch.discover(o,brief):[],
   open&&typeof ScoutStore!=='undefined'?ScoutStore.search(o,brief):[],
   open&&typeof ScoutInterviews!=='undefined'?ScoutInterviews.search(o,brief):[],
   open&&typeof ScoutHandbook!=='undefined'?ScoutHandbook.search(o,brief):[],
   open&&typeof ScoutMakers!=='undefined'?ScoutMakers.search(o,brief):[],
+  open&&typeof ScoutCapital!=='undefined'?ScoutCapital.search(o,brief):[],
   open&&typeof ScoutWork!=='undefined'?ScoutWork.software(o,brief):[]
  ])
  if(signal.aborted)throw signal.reason
@@ -150,7 +154,7 @@ async function search(o){
   const regionOk=placeOK(x.place||x.headline)
   const personal=[occupation,x.headline,x.about].join(' ')
   const foundOnWeb=sources.some(s=>has(s.text,x.name)&&has(s.text,x.org||org))
-  const value=75*Number(!!x.handbook)+55*Number(!!(x.company?.verified||x.venture?.verified||x.interview?.verified))+(x.catalog?.quality||0)*4+45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
+  const value=44*Number(!!x.capital)+75*Number(!!x.handbook)+55*Number(!!(x.company?.verified||x.venture?.verified||x.interview?.verified))+(x.catalog?.quality||0)*4+45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
   const prev=people.get(key)
   const person={...x,org:org||x.org,occupation:current||occupation,jobs,orgOk,roleOk,regionOk,value,eligible:!!(orgOk&&roleOk&&regionOk)}
   if(prev){
@@ -166,7 +170,7 @@ async function search(o){
  }
  const base=baseline.pages.map(parse).filter(Boolean)
  base.forEach(add);focused.map(parse).forEach(add)
- makers.forEach(add);manuals.forEach(add);interviews.forEach(add);apps.forEach(add);historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
+ capital.forEach(add);makers.forEach(add);manuals.forEach(add);interviews.forEach(add);apps.forEach(add);historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
  for(const page of [...web,...social])if(domainOK(page)||ScoutSocial.mirror(page.url)||ScoutSocial.xAccount(page.url))add(ScoutSocial.seed(page))
  for(const item of (works?.list||[]).slice(0,5)){
   if(!item.name||!item.url||!item.org)continue
@@ -190,12 +194,13 @@ async function search(o){
  if(independent&&!exactRole&&!seek.some(x=>x.via!=='linkedin'))seek.push(independent)
  mark('discover')
  const check=async x=>{
-  const record=x.changes||x.interview||x.company||x.history||x.venture||x.leader||x.builder||x.attribution
+  if(x.capital)return ScoutCapital.check(x,brief,profileURL)
+  const record=x.fixes||x.changes||x.interview||x.company||x.history||x.venture||x.leader||x.builder||x.attribution
   if(record){
    const proof=record.proof
    const evidence=[proof,...(record.records||[record.record])].filter(v=>v?.url)
    const supported=!!(record.verified&&(!ctx.requireGitHub||x.github?.url||/^https:\/\/github\.com\/[\w-]+$/.test(x.url))&&proof?.url&&proof.url!==x.url&&evidence.length>=2)
-   const kind=x.changes?'changes':x.interview?'interview':x.company?'company':x.history?'history':x.venture?'venture':x.leader?'leader':x.builder?'builder':'attribution'
+   const kind=x.fixes?'fixes':x.changes?'changes':x.interview?'interview':x.company?'company':x.history?'history':x.venture?'venture':x.leader?'leader':x.builder?'builder':'attribution'
    const relevant=supported?ctx.dimensions:features(x.text)
    return {...x,evidence,proof,productOk:supported,supported,outcomeOk:supported,relevant,confirmed:supported,kind,li:profileURL(x.url),
     pref:brief.preference(x.text),missing:ctx.dimensions.filter(k=>!relevant.includes(k)),
@@ -307,6 +312,14 @@ async function search(o){
     evidence,li,relevant,pref,missing:ctx.dimensions.filter(v=>!relevant.includes(v)),all:[...all,...baseline.pages,...focused,...social]}
  }
  const checked=await pool(seek,3,check)
+ // A listed partner may work on a deal without leading it or investing personally.
+ if(ctx.investment&&typeof ScoutCapital!=='undefined'&&ScoutCapital.strict(input)){
+  for(const x of checked){
+   if(!x.supported||x.capital||x.deal&&!ScoutCapital.lead(input))continue
+   x.supported=x.confirmed=x.outcomeOk=false
+   x.missing.push(o.b.cn?'未核实本人的交易职责':'Personal investment responsibility unconfirmed')
+  }
+ }
  if(typeof ScoutSpecs!=='undefined')await ScoutSpecs.verify(o,ctx,checked)
  if(signal.aborted)throw signal.reason
  const compare=(a,b)=>{
@@ -376,8 +389,13 @@ async function search(o){
    return [data.url]
   },[]))
  }
+ if(since)await pool(shown.filter(x=>x.social&&!x.accountConflict),2,async x=>{
+  const rows=await exa('x','site:x.com/'+x.social.handle+'/status/ '+ctx.dimensionKeys.join(' ')+' after:'+since,'Find dated original posts from this account, including exact status URLs and date. Exclude reposts.')
+  const post=[...social,...rows].map(r=>ScoutPosts.recent(r,x,brief,since)).find(Boolean)
+  if(post){x.recentPost=post;x.evidence.push(post)}
+ })
  if(ctx.requireX){
-  for(const x of shown)if(!x.social||needsWebsite&&!hasRequiredSite(x)||ctx.handle&&x.social.handle.toLowerCase()!==ctx.handle.toLowerCase()){
+  for(const x of shown)if(!x.social||since&&!x.recentPost||needsWebsite&&!hasRequiredSite(x)||ctx.handle&&x.social.handle.toLowerCase()!==ctx.handle.toLowerCase()){
    x.confirmed=false;x.supported=false;x.siteMissing=!!(needsWebsite&&x.social&&!hasRequiredSite(x));x.missing.push('X')
   }
   if(ctx.distinctTeams){

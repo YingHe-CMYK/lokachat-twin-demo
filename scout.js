@@ -10,6 +10,10 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  fields:['想请教两位研究脑机接口和语音解码的学者，给我相关研究和公开渠道。','Find two researchers studying brain-computer interfaces and speech decoding. Include publications and public profiles.'],
+  correspondence:['找研究睡眠呼吸暂停与心房颤动的论文通讯作者，给出公开邮箱。','Find a corresponding author studying sleep apnea and atrial fibrillation. Include a published email.'],
+  capital:['我们做开源数据库，准备在美国融第一笔 pre-seed。想找一位关注这个领域的投资人，附上投资案例和本人的 X 账号。','Find a US pre-seed investor focused on open source databases. Show their portfolio and personal X account.'],
+  climate:['我们刚完成一套从空气中捕集二氧化碳的设备样机，准备融种子轮。本周只能安排一次介绍电话，应该先约谁？','We built a direct air capture prototype and are raising a seed round. Which investor should we meet first?'],
   keyboard:['我想请两位做过无障碍组件的开发者给团队讲弹窗的焦点管理和键盘交互。比较他们的实际代码，推荐先联系谁。','Compare two developers who built accessible dialog components with focus management and keyboard controls. Who should I invite first?'],
   interaction:['想找一个独立创作者，通过可以动手操作的互动演示讲清 CSS 布局。给我作品和他本人的 X 账号。','Find an independent creator with interactive CSS layout demonstrations and a verified personal X account.'],
   editions:['想请教一位做过电子刊软件的人。要能同时发布到网站和邮箱，让大家先试读，付费读者才能看后半篇。怎么操作？','Who built newsletter software to publish on the web and by email with a paywall preview? How do I do both?'],
@@ -43,7 +47,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth','practice','keyboard','interaction','editions','cutout'].includes(quick)){
+  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence'].includes(quick)){
    startWorkTrial(quick)
    return
   }

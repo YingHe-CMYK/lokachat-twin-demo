@@ -1,0 +1,987 @@
+{
+  "hashes": [
+    "229f9f035c5e4f817fb2963b6ccd9a878c4df28c26d09a47ba6657cfc13baa2b",
+    "82a3ab7282ad8b53ee7f2b3abc75bd5346f69191f28d58ab841b4ab5b7cb922a"
+  ],
+  "rows": [
+    {
+      "group": "blind",
+      "q": "我们最近一直卡在增长这件事上，想认识一两个真正能帮上忙的人，先聊聊。",
+      "ms": 1,
+      "reason": "clarify",
+      "n": 0,
+      "prompt": "你最想先改善哪一步？",
+      "verdict": "正确追问",
+      "review": "先询问最需要改善的增长环节，给出获客、付费和留存选项，未发起检索。",
+      "conditions": [
+        "识别增长瓶颈和用户所需帮助均未明确",
+        "先追问一个能缩小人选范围的关键问题，例如客户类型或卡在哪一步",
+        "澄清之前不擅自假设行业、渠道或人选，也不发起外联"
+      ],
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "previous": {
+        "ms": 1,
+        "reason": "clarify",
+        "n": 0,
+        "prompt": "你最想先改善哪一步？"
+      },
+      "first": {
+        "ms": 1,
+        "reason": "clarify",
+        "n": 0,
+        "prompt": "你最想先改善哪一步？"
+      },
+      "intent": {},
+      "screened": 0,
+      "checked": 0,
+      "unavailable": [],
+      "results": []
+    },
+    {
+      "group": "blind",
+      "q": "我们在做给牙科诊所用的排班软件，准备融 150 万美元种子轮，想找在北美投过类似项目、能拍板的人。",
+      "ms": 1946,
+      "reason": "offline",
+      "n": 0,
+      "verdict": "未通过",
+      "review": "已识别北美、牙科、排班和种子轮。没有查到具名决策者和对应案例，融资总额没有当成个人出资。",
+      "conditions": [
+        "候选人有种子轮投资决策权，有可核验的合伙人或直接投资记录",
+        "至少一笔能核实的北美牙科或门诊流程软件早期投资，区分机构参与与本人参与",
+        "区分本轮融资总额和个人支票金额，说明匹配依据并提供公开联系入口"
+      ],
+      "checks": [
+        false,
+        false,
+        false
+      ],
+      "previous": {
+        "ms": 2051,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": {
+        "ms": 1999,
+        "reason": "offline",
+        "n": 0
+      },
+      "intent": {
+        "role": "investor",
+        "region": "North America",
+        "dimensions": [
+          "种子轮",
+          "预约排期",
+          "牙科"
+        ],
+        "minimum": 0,
+        "requireX": false
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 1211,
+        "discover": 735,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "capital": {
+        "org": "Heavybit",
+        "count": 47
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": []
+    },
+    {
+      "group": "blind",
+      "q": "Our iOS app records interviews. When a Bluetooth headset disconnects mid-recording, we lose the rest of the audio. Who has actually fixed this kind of problem?",
+      "ms": 2963,
+      "reason": "offline",
+      "n": 0,
+      "verdict": "未通过",
+      "review": "已查到相关合并记录。文件或作者资料请求受限，未核实故障修复与提交人，不能据此推荐。",
+      "conditions": [
+        "有公开署名的 iOS 音频录制开发或维护记录",
+        "证据具体涉及蓝牙断连或音频路由变化后的继续录音，排除仅处理音频播放的人",
+        "给出可追溯的修复记录或技术文章和对应作者的公开联系渠道，标出尚未核实的细节"
+      ],
+      "checks": [
+        false,
+        false,
+        false
+      ],
+      "previous": {
+        "ms": 3,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": {
+        "ms": 3,
+        "reason": "offline",
+        "n": 0
+      },
+      "intent": {
+        "role": "developer",
+        "region": "",
+        "dimensions": [
+          "iOS",
+          "Bluetooth",
+          "recording",
+          "disconnect"
+        ],
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 2,
+        "discover": 2961,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "changes": {
+        "read": 106,
+        "matched": 26,
+        "authors": 25,
+        "checked": 6,
+        "files": 0
+      },
+      "unavailable": [
+        "stablyai/orca #55006",
+        "Rico-Rodriguez/maestro-ai #13",
+        "ajbarryiii/LocalFlow #93",
+        "PocketConservatory/react-native-audio-api #18",
+        "idvorkin/context-grabber #1167",
+        "rafaelcg/pqp #1604"
+      ],
+      "results": []
+    },
+    {
+      "group": "blind",
+      "q": "想找最近半年还在 X 上分享自己做的无障碍设计教程的人，最好讲过怎么让色盲用户看懂数据图。我想邀他一起做一期课。",
+      "ms": 11,
+      "reason": "offline",
+      "n": 0,
+      "verdict": "未通过",
+      "review": "能识别无障碍设计教程和半年时间范围。未核实近期 X 原帖和作者。",
+      "conditions": [
+        "候选人是原创无障碍设计教程作者，有可归属到本人的公开作品",
+        "有本人 X 账号及查询日前六个月内带日期的相关发帖，排除机构号和纯转发",
+        "核对色觉障碍与数据可视化的具体作品，缺失时明确标注，不把一般设计内容当作符合"
+      ],
+      "checks": [
+        false,
+        false,
+        false
+      ],
+      "previous": {
+        "ms": 6,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": {
+        "ms": 6,
+        "reason": "offline",
+        "n": 0
+      },
+      "intent": {
+        "role": "educator",
+        "region": "",
+        "dimensions": [
+          "无障碍设计",
+          "教程"
+        ],
+        "minimum": 0,
+        "since": "2026-06-19",
+        "requireX": true
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 11,
+        "discover": 0,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": []
+    },
+    {
+      "group": "blind",
+      "q": "帮我对比两位亲自操盘过英国线下快闪店的独立品牌主理人。我们预算紧，想请其中一位指导第一次试卖，谁更合适？",
+      "ms": 4179,
+      "reason": "mismatch",
+      "n": 0,
+      "verdict": "未通过",
+      "review": "没有同时查到两位英国快闪店操盘者及各自预算依据，不给出虚构排名。",
+      "conditions": [
+        "区分两个不同的品牌主理人，逐人核实本人在英国线下快闪活动中的操盘经历",
+        "按同一组维度对比小预算执行经验和首次试卖的适用性，不以品牌知名度代替证据",
+        "给出有证据支持的优先联系顺序和公开入口，不臆测费用或合作意愿，证据不足时说明缺口"
+      ],
+      "checks": [
+        false,
+        false,
+        false
+      ],
+      "previous": {
+        "ms": 1,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": {
+        "ms": 1,
+        "reason": "offline",
+        "n": 0
+      },
+      "intent": {
+        "role": "founder",
+        "region": "United Kingdom",
+        "dimensions": [
+          "线下快闪店",
+          "独立品牌"
+        ],
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 60,
+        "discover": 4118,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index",
+        "Loka Exchange"
+      ],
+      "results": []
+    },
+    {
+      "group": "capital",
+      "q": "我们在做给开发者用的开源数据库，还没有收入，准备在美国融第一笔 pre-seed。帮我找一位这个阶段就会出手、投过数据库或数据基础设施的投资人，附个人主页和能证明匹配的投资案例。",
+      "ms": 561,
+      "reason": "ok",
+      "n": 1,
+      "verdict": "部分匹配",
+      "review": "署名的项目公告和机构 pre-seed 范围可核实。另有数据库的种子轮公告，不能据此证明由本人负责或同项目为 pre-seed。",
+      "previous": {
+        "ms": 2020,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "investor",
+        "region": "United States",
+        "dimensions": [
+          "种子前轮",
+          "开源",
+          "数据库"
+        ],
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 3,
+        "discover": 554,
+        "verify": 3,
+        "rank": 0,
+        "contact": 0
+      },
+      "capital": {
+        "org": "Heavybit",
+        "count": 47
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Joseph Ruscio",
+          "work": "General Partner - Heavybit",
+          "profile": "https://www.linkedin.com/in/josephruscio",
+          "title": "Heavybit · Crunchy Data",
+          "proof": "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+          "evidence": [
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+            "https://www.heavybit.com/team/joe-ruscio",
+            "https://www.heavybit.com/portfolio/crunchy-data",
+            "https://www.heavybit.com/faq",
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-memgraph",
+            "https://www.heavybit.com/team"
+          ],
+          "links": {
+            "handle": "josephruscio",
+            "url": "https://x.com/josephruscio",
+            "source": "https://www.heavybit.com/team/joe-ruscio",
+            "method": "firm"
+          },
+          "email": false,
+          "routes": [
+            "https://www.linkedin.com/in/josephruscio",
+            "https://x.com/josephruscio"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "capital",
+      "q": "我们刚完成一套从空气中捕集二氧化碳的设备样机，准备融种子轮。人手很少，本周只能安排一次介绍电话，应该先约谁？请给一个具体的人，说明对方为什么适合这个阶段和方向，再给我一个能直接了解对方的页面。",
+      "ms": 321,
+      "reason": "ok",
+      "n": 1,
+      "verdict": "方向匹配",
+      "review": "本人分工和机构的直接空气捕集项目吻合。种子轮证据来自另一项目。可向基金提交项目，没有查到个人直联渠道。",
+      "previous": {
+        "ms": 608,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "investor",
+        "region": "",
+        "dimensions": [
+          "种子轮",
+          "直接空气碳捕集"
+        ],
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 1,
+        "discover": 320,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "capital": {
+        "org": "Lowercarbon Capital",
+        "count": 100
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Ryan Orbuch",
+          "work": "Partner - Lowercarbon Capital",
+          "profile": "https://lowercarbon.com/team/ryan-orbuch/",
+          "title": "Heirloom",
+          "proof": "https://lowercarbon.com/company/heirloom/",
+          "evidence": [
+            "https://lowercarbon.com/company/heirloom/",
+            "https://lowercarbon.com/team/ryan-orbuch/",
+            "https://lowercarbon.com/2026/01/22/europe-unplugs-from-the-pipeline/",
+            "https://lowercarbon.com/team/"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://lowercarbon.com/team/ryan-orbuch/",
+            "https://lowercarbon.com/building/"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "capital",
+      "q": "我想找一位专注开源数据库的 pre-seed 投资人，给我他本人的 X 账号和作品。",
+      "ms": 282,
+      "reason": "ok",
+      "n": 1,
+      "verdict": "方向匹配",
+      "review": "在基金的合伙人主页找到 X 和 LinkedIn，核对了开源数据库项目公告，个人交易分工待核实。",
+      "previous": {
+        "ms": 16,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "investor",
+        "region": "",
+        "dimensions": [
+          "种子前轮",
+          "开源",
+          "数据库"
+        ],
+        "minimum": 1,
+        "requireX": true
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 1,
+        "discover": 280,
+        "verify": 0,
+        "rank": 1,
+        "contact": 0
+      },
+      "capital": {
+        "org": "Heavybit",
+        "count": 47
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Joseph Ruscio",
+          "work": "General Partner - Heavybit",
+          "profile": "https://www.linkedin.com/in/josephruscio",
+          "title": "Heavybit · Crunchy Data",
+          "proof": "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+          "evidence": [
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+            "https://www.heavybit.com/team/joe-ruscio",
+            "https://www.heavybit.com/portfolio/crunchy-data",
+            "https://www.heavybit.com/faq",
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-memgraph",
+            "https://www.heavybit.com/team"
+          ],
+          "links": {
+            "handle": "josephruscio",
+            "url": "https://x.com/josephruscio",
+            "source": "https://www.heavybit.com/team/joe-ruscio",
+            "method": "firm"
+          },
+          "email": false,
+          "routes": [
+            "https://www.linkedin.com/in/josephruscio",
+            "https://x.com/josephruscio"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "capital",
+      "q": "帮我找一位亲自领投过直接空气碳捕集种子轮的投资人。",
+      "ms": 308,
+      "reason": "missing",
+      "n": 0,
+      "verdict": "保留线索",
+      "review": "只有机构层面的业务和阶段依据。个人领投属于必要条件，未列为推荐。",
+      "previous": {
+        "ms": 1,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "investor",
+        "region": "",
+        "dimensions": [
+          "种子轮",
+          "直接空气碳捕集"
+        ],
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 1,
+        "discover": 306,
+        "verify": 0,
+        "rank": 0,
+        "contact": 1
+      },
+      "capital": {
+        "org": "Lowercarbon Capital",
+        "count": 100
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": []
+    },
+    {
+      "group": "research",
+      "q": "想找两位研究意识模型的学者，请给出具体论文和个人主页。",
+      "ms": 6015,
+      "reason": "ok",
+      "n": 2,
+      "verdict": "找到作者",
+      "review": "两份论文涉及意识模型。核对了署名，不代表已比较其完整学术履历。",
+      "previous": {
+        "ms": 8752,
+        "reason": "ok",
+        "n": 2
+      },
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "意识模型"
+        ],
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 2,
+      "checked": 2,
+      "phases": {
+        "interpret": 1,
+        "discover": 3326,
+        "verify": 4,
+        "rank": 1,
+        "contact": 2683
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "T. M. Srinivasan",
+          "work": "Research author (2024) - Swami Vivekananda Yoga Anusandhana Samsthana",
+          "profile": "https://openalex.org/A5113445295",
+          "title": "Models in Consciousness Research",
+          "proof": "https://doi.org/10.4103/jacs.jacs_120_24",
+          "evidence": [
+            "https://doi.org/10.4103/jacs.jacs_120_24",
+            "https://openalex.org/W4401346493"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5113445295"
+          ]
+        },
+        {
+          "name": "Johannes Kleiner",
+          "work": "Research author (2020) - Ludwig-Maximilians-Universität München",
+          "profile": "https://orcid.org/0000-0002-2197-8898",
+          "title": "Mathematical Models of Consciousness",
+          "proof": "https://doi.org/10.3390/e22060609",
+          "evidence": [
+            "https://doi.org/10.3390/e22060609",
+            "https://openalex.org/W3030460572"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://orcid.org/0000-0002-2197-8898"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "research",
+      "q": "我们做大语言模型的可信执行环境，想请教真正发表过这两个方向交叉论文的研究者。给出论文和主页。",
+      "ms": 2148,
+      "reason": "ok",
+      "n": 5,
+      "verdict": "找到作者",
+      "review": "题名同时涉及语言模型和可信执行环境。多位候选共同署名，不能推断本人独立完成。",
+      "previous": {
+        "ms": 2387,
+        "reason": "ok",
+        "n": 5
+      },
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "大模型",
+          "可信执行环境",
+          "语言模型"
+        ],
+        "minimum": 0,
+        "requireX": false
+      },
+      "screened": 5,
+      "checked": 5,
+      "phases": {
+        "interpret": 1,
+        "discover": 960,
+        "verify": 1,
+        "rank": 0,
+        "contact": 1186
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Zhenya Ma",
+          "work": "Research author (2026) - Ant Group (China)",
+          "profile": "https://orcid.org/0009-0002-4788-7633",
+          "title": "CoTrust: Privacy-Preserving Collaboration Between Large and Small Language Models in Trusted Execution Environments",
+          "proof": "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+          "evidence": [
+            "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+            "https://openalex.org/W7166861306"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://orcid.org/0009-0002-4788-7633"
+          ]
+        },
+        {
+          "name": "Haewon Byeon",
+          "work": "Research author (2026) - Korea University of Technology and Education",
+          "profile": "https://openalex.org/A5135365483",
+          "title": "A Trusted Provenance and Trusted Execution Environment-Based Reference Architecture for Intent-Execution Binding in Large Language Model Agents",
+          "proof": "https://doi.org/10.56578/ijcmem140207",
+          "evidence": [
+            "https://doi.org/10.56578/ijcmem140207",
+            "https://openalex.org/W7167797599"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5135365483"
+          ]
+        },
+        {
+          "name": "Tingyi Wang",
+          "work": "Research author (2026) - Ant Group (China)",
+          "profile": "https://openalex.org/A5139844165",
+          "title": "CoTrust: Privacy-Preserving Collaboration Between Large and Small Language Models in Trusted Execution Environments",
+          "proof": "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+          "evidence": [
+            "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+            "https://openalex.org/W7166861306"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5139844165"
+          ]
+        },
+        {
+          "name": "Yongheng Deng",
+          "work": "Research author (2026) - Ant Group (China)",
+          "profile": "https://openalex.org/A5139821803",
+          "title": "CoTrust: Privacy-Preserving Collaboration Between Large and Small Language Models in Trusted Execution Environments",
+          "proof": "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+          "evidence": [
+            "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+            "https://openalex.org/W7166861306"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5139821803"
+          ]
+        },
+        {
+          "name": "Ziqing Qiao",
+          "work": "Research author (2026) - Ant Group (China)",
+          "profile": "https://orcid.org/0009-0008-2811-0515",
+          "title": "CoTrust: Privacy-Preserving Collaboration Between Large and Small Language Models in Trusted Execution Environments",
+          "proof": "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+          "evidence": [
+            "https://doi.org/10.18653/v1/2026.findings-acl.1078",
+            "https://openalex.org/W7166861306"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://orcid.org/0009-0008-2811-0515"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "research",
+      "q": "想请教两位研究脑机接口和语音解码的学者，给我相关研究和公开渠道。",
+      "ms": 9551,
+      "reason": "ok",
+      "n": 2,
+      "verdict": "找到作者",
+      "review": "两篇论文涉及脑机接口和语音解码。至少一位作者有另行核对的公开通讯邮箱。",
+      "previous": {
+        "ms": 503,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "脑机接口",
+          "语音解码"
+        ],
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 4,
+      "checked": 4,
+      "phases": {
+        "interpret": 789,
+        "discover": 8761,
+        "verify": 0,
+        "rank": 1,
+        "contact": 0
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Shiyu Luo",
+          "work": "Research author (2022) - Johns Hopkins University",
+          "profile": "https://orcid.org/0000-0003-1650-9250",
+          "title": "Brain-Computer Interface: Applications to Speech Decoding and Synthesis to Augment Communication",
+          "proof": "https://doi.org/10.1007/s13311-022-01190-2",
+          "evidence": [
+            "https://doi.org/10.1007/s13311-022-01190-2",
+            "https://pubmed.ncbi.nlm.nih.gov/35099768/",
+            "https://openalex.org/W4210261408"
+          ],
+          "links": null,
+          "email": true,
+          "routes": [
+            "https://orcid.org/0000-0003-1650-9250"
+          ]
+        },
+        {
+          "name": "Abhimanyu Singh",
+          "work": "Research author (2026)",
+          "profile": "https://openalex.org/A5147973967",
+          "title": "Interpretable Brain-computer Interface for Emotion-aware Thought-to-speech using Eeg Signal Decoding",
+          "proof": "https://doi.org/10.36948/ijfmr.2026.v08i04.86020",
+          "evidence": [
+            "https://doi.org/10.36948/ijfmr.2026.v08i04.86020",
+            "https://openalex.org/W7204133856"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5147973967"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "research",
+      "q": "找研究睡眠呼吸暂停与心房颤动的论文通讯作者，给出公开邮箱。",
+      "ms": 4797,
+      "reason": "ok",
+      "n": 1,
+      "verdict": "找到作者",
+      "review": "核对了论文标识、作者、署名机构及通讯邮箱。邮箱没有做投递测试。",
+      "previous": {
+        "ms": 463,
+        "reason": "offline",
+        "n": 0
+      },
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "睡眠呼吸暂停",
+          "心房颤动"
+        ],
+        "minimum": 0,
+        "requireX": false
+      },
+      "screened": 4,
+      "checked": 4,
+      "phases": {
+        "interpret": 545,
+        "discover": 4251,
+        "verify": 1,
+        "rank": 0,
+        "contact": 0
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Dominik Linz",
+          "work": "Research author (2021) - University of Copenhagen",
+          "profile": "https://orcid.org/0000-0003-4893-0824",
+          "title": "Sleep Apnea and Atrial Fibrillation",
+          "proof": "https://doi.org/10.1016/j.ccep.2020.10.003",
+          "evidence": [
+            "https://doi.org/10.1016/j.ccep.2020.10.003",
+            "https://pubmed.ncbi.nlm.nih.gov/33516410/",
+            "https://openalex.org/W3122396622"
+          ],
+          "links": null,
+          "email": true,
+          "routes": [
+            "https://orcid.org/0000-0003-4893-0824"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "research",
+      "q": "我想请教研究人类反馈和强化学习的研究员，请按相关论文比较两位。",
+      "ms": 2007,
+      "reason": "ok",
+      "n": 2,
+      "verdict": "找到作者",
+      "review": "两篇论文分别涉及策略和受到污染的反馈。署名和研究方向可比较，未证明谁更适合实际合作。",
+      "previous": {
+        "ms": 1858,
+        "reason": "ok",
+        "n": 2
+      },
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "人类反馈",
+          "强化学习"
+        ],
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 5,
+      "checked": 5,
+      "phases": {
+        "interpret": 1,
+        "discover": 1098,
+        "verify": 0,
+        "rank": 1,
+        "contact": 907
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": [
+        {
+          "name": "Thomas Kleine Buening",
+          "work": "Research author (2025) - ETH Zurich",
+          "profile": "https://openalex.org/A5026228535",
+          "title": "Strategyproof Reinforcement Learning from Human Feedback",
+          "proof": "https://doi.org/10.52202/085713-3396",
+          "evidence": [
+            "https://doi.org/10.52202/085713-3396",
+            "https://openalex.org/W4415098721"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://openalex.org/A5026228535"
+          ]
+        },
+        {
+          "name": "Alexander Bukharin",
+          "work": "Research author (2024) - Georgia Institute of Technology",
+          "profile": "https://orcid.org/0000-0003-2913-5112",
+          "title": "Robust Reinforcement Learning from Corrupted Human Feedback",
+          "proof": "https://doi.org/10.52202/079017-3942",
+          "evidence": [
+            "https://doi.org/10.52202/079017-3942",
+            "https://openalex.org/W4415795487"
+          ],
+          "links": null,
+          "email": false,
+          "routes": [
+            "https://orcid.org/0000-0003-2913-5112"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "research",
+      "q": "想请教研究量子纠缠和量子隐形传态的学者，找两位并给我论文。",
+      "ms": 1148,
+      "reason": "offline",
+      "n": 0,
+      "verdict": "未通过",
+      "review": "未能解析全部术语。保留两个研究条件，没有只用第一个方向推荐人。",
+      "previous": null,
+      "first": null,
+      "intent": {
+        "role": "researcher",
+        "region": "",
+        "dimensions": [
+          "量子纠缠和量子隐形传态",
+          "两位并给我论文"
+        ],
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 633,
+        "discover": 515,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "unavailable": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "results": []
+    }
+  ],
+  "summary": {
+    "blind": 1,
+    "repeat": 1,
+    "conditions": 3,
+    "previousResearch": 3,
+    "pairedResearch": 5,
+    "research": 5,
+    "capital": 3,
+    "previousCapital": 0,
+    "queries": 14,
+    "median": 1976.5,
+    "seen": 9,
+    "checked": 9,
+    "returned": 8,
+    "emails": 2,
+    "personal": 4,
+    "x": 2,
+    "people": 15,
+    "limited": 14
+  }
+}

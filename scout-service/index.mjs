@@ -1,3 +1,4 @@
+import {capital} from './capital.mjs'
 import {inspect} from './contribution.mjs'
 import {manual} from './manual.mjs'
 import {neurips} from './proceedings.mjs'
@@ -45,7 +46,7 @@ export default {
    Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'})
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
    const task=new URL(request.url).pathname.slice(1)
-   const reference=task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
+   const reference=task==='capital'||task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
    if((!reference&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
    const length=Number(request.headers.get('content-length'))
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
@@ -53,6 +54,10 @@ export default {
    if(!data||!reference&&!clean(data.topic))return answer({},400)
    const {success}=await env.LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'anonymous'})
    if(!success)return answer({error:'rate'},429)
+   if(task==='capital'){
+    const result=await capital(data).catch(()=>null)
+    return result?answer(result):answer({},404)
+   }
    if(task==='contribution'){
     const doc=await inspect(data).catch(()=>null)
     return doc?answer(doc):answer({},404)
