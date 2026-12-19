@@ -35,6 +35,8 @@ const base=process.env.SCOUT_URL||'http://127.0.0.1:8994/scout.html'
    await page.setViewportSize({width,height:840})
    await page.waitForTimeout(160)
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   assert(await page.evaluate(()=>document.querySelector('#fresh').offsetWidth>=document.querySelector('main').clientWidth-50))
+   await page.locator('#fresh').first().evaluate(el=>el.scrollIntoView())
    if(process.env.OUTPUT)await page.screenshot({path:process.env.OUTPUT+'workflow-'+width+'.png'})
   }
   assert.deepEqual(errors,[])
