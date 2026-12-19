@@ -22,15 +22,15 @@ function signals(q){
  const emails=emailList(q),cn=/[\u3400-\u9fff]/.test(q)
  const verify=/邀约|核[实验]|邀请|自称|同一个人|背景调查|是否.{0,8}本人|invitation|verify|is this legit|same person/i.test(q)
  const domain=Array.from(q.matchAll(/(?:^|[^a-z0-9._-])((?:[a-z0-9-]+\.)+[a-z]{2,})(?![a-z0-9._-])/gi),m=>m[1].toLowerCase().replace(/^www\./,'')).find(d=>!/(^|\.)(gmail|outlook|yahoo|qq|hotmail|icloud|protonmail|163|example)\.(com|net|org)$/.test(d)&&valid('https://'+d))||''
- const letter=!!emails.length||q.length>280||/\n.*\n|邀[请约].{0,15}(?:交流|讨论)|自称|(?:email|invitation) (?:says|from)/i.test(q)||/^\s*(?:dear |from:|subject:)|您好|external email|祝好/im.test(q)
+ const letter=!!emails.length||q.length>700||/邮件正文|发件人[：:]|邀[请约].{0,15}(?:交流|讨论)|自称|(?:email|invitation) (?:says|from)/i.test(q)||/^\s*(?:dear |from:|subject:)|您好|external email|祝好/im.test(q)
  const alias=q.match(/(?:名为|化名为|网名|alias(?: is)?|known as)\s*[“"‘']?([a-z][a-z0-9_-]{1,28})/i)?.[1]||''
  const sender=q.match(/([A-Za-z]{2,24})\s*[(（]\s*[\w.+-]+@/)?.[1]||''
- const clean=q.replace(/\S*@[a-z0-9.-]+/ig,' ').replace(/https?:\/\/\S+|(?:\+?[\d -]){7,}|\b[A-Za-z0-9_-]{30,}\b/gi,' ')
+ const clean=q.replace(/[\w.+-]+@[a-z0-9.-]+\.[a-z]+/ig,' ').replace(/https?:\/\/\S+|(?:\+?[\d -]){7,}|\b[A-Za-z0-9_-]{30,}\b/gi,' ')
  // For a pasted message, extract topic fragments, never a verbatim paragraph or signature.
  const fragment=clean.match(/(?:邀请.{0,8}?(?:交流|讨论)|研究方向为|课题是|研究课题为|想讨论|关于)\s*([^，。！？\n]{3,70}?)(?:相关研究|相关工作|的研究|的邀请|[，。！？\n]|$)/)?.[1]||
   clean.match(/(?:to discuss|research (?:on|about)|invitation (?:about|on)|invitation is about|collaborate on)\s+([^,.;!?\n]{3,80})/i)?.[1]
  const acronyms=[...clean.matchAll(/\b[A-Z][A-Z0-9]{1,9}\b(?:[ -]+[A-Z][a-z]{2,18}\b)?/g)].map(m=>m[0]).filter(w=>!/^RE:|^FWD|^EMAIL/.test(w))
- const topic=tidy(letter?(fragment?.replace(/(?:与|及|和)/g,' ')||acronyms.slice(0,6).join(' ')):clean).slice(0,180)
+ const topic=tidy(letter?(fragment?.replace(/(?:与|及|和)/g,' ')||acronyms.slice(0,6).join(' ')):clean).slice(0,400)
  const conflict=/意识模型|意识研究|\bconsciousness\b/i.test(q)&&/可信执行|\bTEEs?\b|LLM.{0,10}rout/i.test(q)
  const academic=/论文|学者|博士|研究员|研究人员|学术|导师|教授|研究者|研究团队|研究.{2,26}(?:的人|专家)|\b(research(ers?)?|authors?|papers?|professors?|scientists?|academic|university|arxiv)\b/i.test(q)
  return {cn,verify,letter,domain,alias,sender,topic,conflict,emails,academic}
@@ -45,8 +45,9 @@ function unpack(body){
   return {title,url,author,lines:s.includes('linkedin.com/in/')?s.split(/\n/).map(tidy).filter(Boolean):[],text:tidy(s.replace(/^URL: .+$/gm,'').replace(/[#*]/g,' ')).slice(0,18000)}
  }).filter(r=>r.title&&r.url))
 }
-function create(q,signal,progress,mode='linkedin'){
+function create(q,signal,progress,mode='people'){
  const b=signals(q),log=[],pending=new Map(),started=performance.now()
+ let providerLimited=false
  async function tool(lane,name,fn,fallback){
   const item={lane,name,status:'working'},t=performance.now();log.push(item);progress(log)
   try{const out=await fn();item.status=Array.isArray(out)&&!out.length?'empty':'ok';return out}
@@ -69,9 +70,10 @@ function create(q,signal,progress,mode='linkedin'){
  }
  function exa(lane,query,objective,urls){
   const name=urls?'web_fetch_exa':'web_search_exa',key=JSON.stringify(urls||query)
-  if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':'Exa · web',async()=>{
-   const args=urls?{urls:urls.filter(valid).slice(0,3),maxCharacters:13000}:{query:query.slice(0,200),objective,numResults:6}
-   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500)
+  if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':lane==='x'?'X · public index':'Exa · web',async()=>{
+   if(providerLimited)throw Error('429')
+   const args=urls?{urls:urls.filter(valid).slice(0,3),maxCharacters:13000}:{query:query.slice(0,200),objective,numResults:lane==='people'?10:6}
+   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429')providerLimited=true;throw e})
    return unpack(await r.text())
   },[]))
   return pending.get(key)
@@ -251,8 +253,8 @@ function create(q,signal,progress,mode='linkedin'){
   candidates.sort((a,b)=>rank(b)-rank(a))
   return {ctx,b,org,candidates,evidence,log,ms:Math.round(performance.now()-started)}
  }
- if(mode==='linkedin')return LinkedInScout.search({b,q,log,signal,exa,decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
+ if(mode==='people'||mode==='linkedin')return PeopleScout.search({b,q,get,tool,publications,log,signal,exa,decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
  return run()
 }
-return {create,signals,unpack,valid}
+return {create,signals,unpack,valid,norm,terms}
 })()

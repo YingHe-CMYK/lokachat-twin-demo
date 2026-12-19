@@ -254,8 +254,9 @@
           description.textContent = app.description;
           if (app.professionalSearch) {
             const link = document.createElement('a');
-            link.textContent = 'Find people on LinkedIn ↗';
-            link.href = 'scout.html';
+            const chinese = new URLSearchParams(location.search).get('lang') === 'zh' || navigator.language.startsWith('zh');
+            link.textContent = chinese ? '智能找人 ↗' : 'Find people ↗';
+            link.href = chinese ? 'scout.html?lang=zh&v=people2' : 'scout.html?v=people2';
             link.style.cssText = 'display:inline-block;margin-left:.5em;color:#245577;text-underline-offset:3px';
             link.target = '_blank';
             link.rel = 'noopener noreferrer';

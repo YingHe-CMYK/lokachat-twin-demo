@@ -1,6 +1,6 @@
 let netController
 function cancelWeb(){netController?.abort();netController=null;scoutState.online=null}
-const netNames={people:['匹配领英主页','LinkedIn profiles'],plan:['理解需求','Goal'],org:['机构核实','Organization'],work:['寻找候选','Discovery'],identity:['交叉核对','Identity'],contact:['公开渠道','Contact']}
+const netNames={people:['职业经历','Professional profiles'],x:['X 公开线索','X public traces'],plan:['理解需求','Goal'],org:['机构核实','Organization'],work:['寻找候选','Discovery'],identity:['核对个人工作','Check work'],contact:['公开渠道','Contact']}
 function researchRoot(append){
  let root=$('#net')
  if(!root&&$('#analysis')){
@@ -9,15 +9,17 @@ function researchRoot(append){
  }
  return root
 }
-async function startWeb(q,id,append,mode=directoryMode?'web':'linkedin'){
+async function startWeb(q,id,append,mode=directoryMode?'web':'people'){
  const controller=netController=new AbortController()
  const cn=localCN||OpenScout.signals(q).cn,t=(zh,en)=>cn?zh:en
- const update=log=>{
+ let portrait
+ const update=(log,ctx)=>{
+  if(ctx)portrait=ctx
   if(id!==scoutState.job||controller.signal.aborted)return
   const box=researchRoot(append)
   if(!box)return
   const lanes=[...new Set(log.map(x=>x.lane))]
-  box.innerHTML=`<div class="net-progress"><div class="net-running">${t('正在查找公开证据','Checking public sources')}</div><div class="net-lanes">${lanes.map(k=>{
+  box.innerHTML=`${portrait?overview(portrait,t):''}<div class="net-progress"><div class="net-running">${t('正在查找公开证据','Checking public sources')}</div><div class="net-lanes">${lanes.map(k=>{
    const items=log.filter(x=>x.lane===k)
    return `<span>${items.some(x=>x.status==='working')?'◌':items.some(x=>x.status==='ok')?'✓':'–'} ${netNames[k][cn?0:1]}</span>`
   }).join('')}</div><button type="button" id="stopNet">${t('停止','Stop')}</button></div>`
@@ -36,7 +38,7 @@ async function startWeb(q,id,append,mode=directoryMode?'web':'linkedin'){
  }
 }
 function renderWeb(data,append){
- if(data.mode==="linkedin")return renderLinkedIn(data)
+ if(data.mode==='people')return renderPeople(data)
  const box=researchRoot(append)
  if(!box)return
  const {b,ctx,org,candidates,evidence,log,ms}=data

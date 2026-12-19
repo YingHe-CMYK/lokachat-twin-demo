@@ -1,38 +1,80 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>领英找人流程与实测 · LokaChat</title>
+<title>智能找人 · 工作流程与匹配实测 · LokaChat</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e2edf7,#f4f7fa 68%,#f5f1ed) fixed;color:#21384e;font:15px/1.65 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:36px 24px 70px}a{color:#325d84;text-underline-offset:4px;text-decoration-color:#adc4da}nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}nav{font-size:14px}nav a{background:#234766;text-decoration:none;padding:8px 16px;border-radius:24px;color:#fff}h1{margin:48px 0 8px;line-height:1.25;font-size:clamp(27px,4vw,40px);letter-spacing:-.04em}h2{font-size:22px;line-height:1.35;margin:36px 0 12px}h3{margin:6px 0;font-size:16px}p{color:#526c82;margin:6px 0 15px}section,.metric,.step{background:#ffffffd9;border:1px solid white;border-radius:20px;padding:20px}.steps,.metrics{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.step p,.metric p,small,summary{font-size:13px;color:#58728a;margin:5px 0}.step b{font-size:13px;color:#356993}.metrics{grid-template-columns:repeat(3,1fr)}.metric b{display:block;color:#234766;font-weight:600;letter-spacing:-.025em;font-size:25px}.row{align-items:start;display:grid;grid-template-columns:1.4fr 1fr 1fr;padding:14px 0;font-size:14px;overflow-wrap:anywhere}.row+.row{border-top:1px solid #dce7f0}.row:first-child{color:#56758c;font-size:13px;padding-top:0}.row:last-child{padding-bottom:0}.row small{display:block}button{border:1px solid #ccdeed;border-radius:24px;padding:7px 13px;color:#214866;background:#ffffffbd;cursor:pointer}button[aria-pressed=true]{background:#244b6d;color:white}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}details{margin-top:20px}summary{cursor:pointer;font-size:15px}footer{margin-top:30px;font-size:13px}#results a{display:inline-block;margin-right:6px}
 @media(max-width:760px){main{padding:20px 15px 56px}.steps,.metrics{grid-template-columns:1fr 1fr}.step,.metric,section{padding:15px}.metric:last-child{grid-column:1/-1}.row{grid-template-columns:1fr 1fr;gap:7px 10px}.row>div:first-child{grid-column:1/-1}.row:first-child{display:none}.row>div:not(:first-child):before{display:block;font-size:12px;color:#70869a;content:'单次搜索'}.row>div:last-child:before{content:'Twin 核对后'}h1{margin-top:32px}}
+.measures>div{display:grid;grid-template-columns:125px 145px 1fr;gap:6px 14px;align-items:baseline;padding:14px 0}
+.measures>div+div,#checks details+details{border-top:1px solid #dce7f0}.measures span,.note,#checks p{font-size:14px;color:#526c82}.measures b{color:#225b82;font-weight:550;font-variant-numeric:tabular-nums}.note{margin:14px 4px}
+#checks details{margin:0;padding:13px 0;overflow-wrap:anywhere}#checks summary{font-weight:550;color:#284765}#checks small{display:block;font-weight:400;margin:4px 0}#checks summary span{float:right;font-weight:400;color:#597288;font-size:13px}#checks a{display:inline-block;margin:3px 8px 3px 0}#checks .source{font-size:13px;margin:10px 0 15px}#checks .source strong{display:block}
+@media(max-width:660px){.measures>div{grid-template-columns:1fr auto}.measures span{grid-column:1/-1}#checks summary span{display:block;float:none;margin-bottom:4px}}
 </style><main>
-<nav><b>LokaChat · LinkedIn</b><a href="scout.html?lang=zh">试一下找人 ↗</a></nav>
-<h1>从一句需求到可核对的领英主页</h1>
-<p>你说明想解决的问题，Twin 负责查找和比对。是否联系、发什么，由你最后决定。</p>
+<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people2">智能找人 ↗</a></nav>
+<h1>谁做过你想做的事？</h1>
+<p>你只要描述任务。比如，想找亲自做过订阅产品付费实验的人，了解他们如何把试用用户转成付费用户。</p>
 <div class="steps">
-<div class="step"><b>01　条件</b><h3>识别必须满足的条件</h3><p>提取公司、职位、地区和具体工作。区分对方要负责的事和你想聊的话题。</p></div>
-<div class="step"><b>02　并行搜索</b><h3>从两条路径找人</h3><p>分别按原话和整理后的条件查公开索引。只保留领英个人主页，按网址去重。</p></div>
-<div class="step"><b>03　核对</b><h3>核对公司和任职</h3><p>对最多两名候选人查官网、项目和报道。相似公司、前任和多人共任都需另行判断。</p></div>
-<div class="step"><b>04　联系</b><h3>看证据再决定</h3><p>展示主页和独立出处，证据不足时保留疑问。可编辑私信，再去领英发送。</p></div>
+<div class="step"><b>01　理解需求</b><h3>明确要解决的问题</h3><p>Twin 从你的描述中提取工作经历、职责和地区等条件。无需指定网站或人名。</p></div>
+<div class="step"><b>02　寻找线索</b><h3>从公开资料找人</h3><p>查找项目官网、团队介绍、公开报道，以及 LinkedIn、X 等平台被收录的公开资料。</p></div>
+<div class="step"><b>03　逐人核对</b><h3>看本人做过什么</h3><p>筛选后逐人比对任职和项目经历。公司业绩与个人贡献分开看，缺少证据的地方留待核实。</p></div>
+<div class="step"><b>04　比较人选</b><h3>优先看最相关的经历</h3><p>按任务匹配度查看人选，打开原始出处核对细节，再决定联系谁。系统不会自动发信。</p></div>
 </div>
-<h2>一次搜索能找对人，为什么还要核验？</h2>
+<h2>这轮实际找到了谁？</h2>
+<p>2026 年 12 月 20 日，用未登录的 Chrome 连续检索 10 条需求。这轮综合搜索索引、X 索引和模型遇到限流。系统改用本地规则、基金和交易所资料，以及能访问的公开接口。</p>
+<div class="metrics">
+<div class="metric"><b>6 / 10</b><p>有推荐的需求数。其余 4 题未找到充分证据。</p></div>
+<div class="metric"><b>22 → 13</b><p>按题累计复核 22 人次，推荐 13 人次。</p></div>
+<div class="metric"><b>3 / 13</b><p>有公开出处的 X 链接。未测试是否可私信。</p></div>
+</div>
+<h2>哪些改动帮到了匹配？</h2>
+<p>同样三条首页需求，首位有明确相关经历的题数由 2/3 变为 3/3。投过相似领域的机构，不能代替个人投资职责。找技术合作者时，创始团队里负责增长的人会保留在待核实区。</p>
+<section class="measures">
+<div><strong>理解意图</strong><b>18 / 18</b><span>9 条从目标推断角色，4 条需要追问，5 条已有明确角色。输入“我想做增长”时先问目标，检索请求为 0。</span></div>
+<div><strong>提取条件</strong><b>12 / 12</b><span>5 条机构、6 组方向正反例、1 组地区。每组正例保留且反例排除才通过。</span></div>
+<div><strong>召回候选</strong><b>7 / 10</b><span>真实检索至少发现一人的题数。3 道复杂多人题均未找齐 3 人，与另备的 10 位参考人选重合 0 人。参考集不穷尽。</span></div>
+<div><strong>逐人核验</strong><b>6 / 6</b><span>规则回归覆盖关停、证据不足、离任、方向不符、缺少必需的 X 和联席职位。只计预期筛选行为。</span></div>
+<div><strong>推荐排序</strong><b>2 / 2</b><span>固定候选池，验证具体作品优先于粉丝数、换任务后首位随之变化。未使用粉丝数打分。</span></div>
+<div><strong>业务题复核</strong><b>6 / 13 → 6 / 6</b><span>首页 3 题，按已展示证据复核的直接匹配人数 / 推荐人数。减少了 7 位弱匹配，直接匹配数没增加。调试时看过这些题。</span></div>
+<div><strong>公开原题</strong><b>2 / 3</b><span>抽取 PeopleSearchBench 三题。Anthropic 高管和 Midjourney 创始人首位与参考相符。Stripe CTO 未确认，计未覆盖。未衡量完整高管名单。</span></div>
+<div><strong>联系线索</strong><b>22 / 22</b><span>X 账号来源与冲突测试通过，另有 10/10 条异常 URL 被拒绝。实测的 3 个 X 链接来自 2 份团队档案和 1 份 GitHub 资料，未逐一验证账号归属。</span></div>
+<div><strong>结果与操作</strong><b>6 / 6</b><span>有推荐的 6 题均能打开依据、生成和修改首条草稿。10 题在 1280、390、320 像素宽度均无页面横向溢出。未测试送达或回复。</span></div>
+<div><strong>检索耗时</strong><b>3.92 秒</b><span>全部 10 题从提交到数据返回的中位数，含 4 次空结果。有推荐的 6 题中位数 5.90 秒，最长 11.66 秒。</span></div>
+</section>
+<p class="note">规则测试使用构造样本，基准原题按公开资料人工核对。线上数据会随索引和来源可用性改变。这些分数不能推算任意需求的准确率，也无法证明谁是全行业最佳人选。</p>
+<h2>逐题查看证据</h2>
+<p>可以打开每条需求，查看原始问题、实际推荐、证据和缺口。只读报告里的参考名单不参与产品检索。</p>
+<section id="checks">正在读取测试记录…</section>
+<p class="note"><a href="scout-service/people-check.json">下载本轮记录</a> · <a href="https://github.com/YingHe-CMYK/lokachat-twin-demo/tree/main/scout-service">测试脚本</a> · <a href="https://github.com/LessieAI/people-search-bench/blob/f1afbb928e7eb6104e8255d5a882fc1820682cb7/data/queries/deterministic.jsonl">公开题出处</a> · <a href="https://arxiv.org/abs/1907.06554">追问设计参考 Qulac</a></p>
+<details><summary>历史实测 · 早期领英公开索引版</summary>
+<p>以下十题记录了旧版核对任职信息的表现。新版已扩展检索来源，这些数据无法说明新版的速度、推荐准确率或多人匹配效果。</p>
 <p>在 5 个目标明确的案例里，两种方式都找对了人。区别出现在另外两题。直接取搜索首位会选出一位 CEO，但一家公司的目标产品已经停运，另一家有两位联席 CEO。</p>
 <div class="metrics"><div class="metric"><b>5 / 5 → 5 / 5</b><p>单一目标的首位主页命中数</p></div><div class="metric"><b>2 / 2</b><p>未把歧义或无解题当成唯一推荐</p></div><div class="metric"><b>0.81 秒 → 5.18 秒</b><p>十题中位耗时，单次索引查询与完整核验</p></div></div>
-<h2>逐题核对</h2>
+<h2>查看旧版逐题记录</h2>
 <p>点击姓名查看领英主页，点击来源查看核对依据。领英可能要求登录。</p>
 <div class="filters"><button data-group="all" aria-pressed="true">全部 10</button><button data-group="positive">明确目标 5</button><button data-group="edge">反例与歧义 2</button><button data-group="external">公开原题 3</button></div>
 <section id="results">正在加载记录…</section>
-<details open><summary>测试方法与局限</summary>
-<p>同一次 Chrome 检索中，基线取 Exa 公开人物索引对原始输入返回的首个领英个人主页。完整流程复用这次查询，同时拆解条件、另查主页和独立来源，再决定是否推荐。耗时从提交到取得数据，包含网络等待。未测试登录后的领英站内搜索。</p>
+<details><summary>旧版测试方法与局限</summary>
+<p>旧版测试在 Chrome 中进行。基线取 Exa 公开人物索引对原始输入返回的首个领英个人主页。完整流程复用这次查询，同时拆解条件、另查主页和独立来源，再决定是否推荐。耗时从提交到取得数据，包含网络等待。未测试登录后的领英站内搜索。</p>
 <p>自建 7 题在测试前确定参考资料。第一轮把两名联合创始人都列为候选，调整职责判断后重新跑完十题，表中为复测结果。这是小样本回归测试。准确率只统计 5 道有唯一参考主页的题，另两题分别检查能否拒绝推荐和识别歧义。</p>
 <p>另选 <a href="https://github.com/LessieAI/people-search-bench/blob/f1afbb928e7eb6104e8255d5a882fc1820682cb7/data/queries/deterministic.jsonl">PeopleSearchBench 的三道公开原题</a>，其中 Stripe CTO 未得到充分印证，保留为空。只展示实际输出，不计入上述准确率，也未评估团队成员是否找全。结果会随索引更新、地区和服务限流变化。</p>
 </details>
-<footer>参考 <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Sales Navigator 筛选项</a> · <a href="https://arxiv.org/abs/2603.27476">PeopleSearchBench 方法</a> · <a href="https://exa.ai/blog/people-search-benchmark">Exa 人物评测</a> · <a href="scout-service/benchmark.json">测试记录</a></footer>
+</details>
+<footer>参考 <a href="https://business.linkedin.com/sell/sales-navigator/advanced-search-filters">Sales Navigator 筛选项</a> · <a href="https://arxiv.org/abs/2603.27476">PeopleSearchBench 方法</a> · <a href="https://exa.ai/blog/people-search-benchmark">Exa 人物评测</a> · <a href="scout-service/benchmark.json">旧版测试记录</a></footer>
 </main>
 <script>
 const results=document.getElementById('results')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const link=(u,l)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(l)+'</a>'
 const time=ms=>(ms/1000).toFixed(2)+' 秒'
+const checks=document.getElementById('checks')
+fetch('scout-service/people-check.json?v=people2').then(r=>r.json()).then(({rows})=>{
+ checks.innerHTML=rows.map((d,i)=>'<details><summary><span>'+d.results.length+' 位推荐 · '+time(d.ms)+'</span>'+String(i+1).padStart(2,'0')+'　'+esc(d.title)+'</summary>'+
+ '<p>'+esc(d.query)+'</p><small>'+esc([d.role,...d.requirements].join(' · '))+'　候选 '+d.profiles+'　复核 '+d.reviewed+'</small>'+
+ d.results.map(p=>'<div class="source"><strong>'+esc(p.name)+' · '+esc(p.work)+'</strong>'+link(p.proof,'核对依据')+link(p.profile,p.source==='wiki'?'机构条目':'个人资料')+(p.links?link(p.links.url,'X @'+p.links.handle)+link(p.links.source,'账号出处'):'')+'</div>').join('')+
+ '<p>'+esc(d.review)+'</p>'+(d.criteria?'<small>'+esc(d.criteria)+'</small>':'')+
+ (d.benchmark?'<small>'+esc(d.benchmark)+' · '+d.reference.map((u,k)=>link(u,'参考 '+(k+1))).join(' ')+'</small>':'')+
+ (d.comparison?'<small>另备的参考人选　'+d.comparison.map(p=>link(p.sources[0],p.name)).join(' ')+'</small>':'')+
+ (i<3?link('scout.html?lang=zh&v=people2&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
+}).catch(()=>checks.textContent='暂时无法显示测试详情，可直接查看下方的本轮记录。')
 fetch('scout-service/benchmark.json').then(r=>r.json()).then(data=>{
  const draw=g=>{
   document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===g)))

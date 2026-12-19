@@ -10,7 +10,24 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startScout(){
  const state=scoutState
- if(!directoryMode){linkedinHome();return}
+ if(!directoryMode){
+  peopleHome()
+  if(new URLSearchParams(location.search).get('from')==='twin'){
+   let incoming
+   try{
+    incoming=JSON.parse(sessionStorage.getItem('loka.people.once'))
+    sessionStorage.removeItem('loka.people.once')
+   }catch{}
+   if(typeof incoming?.brief==='string'&&Date.now()-incoming.time<60000){
+    $('#brief textarea').value=incoming.brief
+    $('#brief').requestSubmit()
+   }
+   return
+  }
+  const trial=['seed','partner','code'].indexOf(new URLSearchParams(location.search).get('try'))
+  if(trial>=0)view.querySelector('[data-try="'+trial+'"]').click()
+  return
+ }
  state.index=Research.index(teams)
  for(const lane of Research.lanes){
   try{state.pool.push(new Worker('research-engine.js'))}catch{state.pool.push(null)}
@@ -21,7 +38,7 @@ function startScout(){
  if(example>=0)sample(example)
 }
 function scoutHome(q=''){
- if(!directoryMode)return linkedinHome(q)
+ if(!directoryMode)return peopleHome(q)
  document.body.classList.remove('detail')
  document.body.classList.add('scouting')
  view.innerHTML=`<div class="finder">

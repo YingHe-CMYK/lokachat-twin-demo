@@ -2004,7 +2004,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=public-search"></script>
+<script src="twin-apps.js?v=people2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -3270,7 +3270,7 @@ function openDirectorySearch(preset,{prompt=false}={}){
  resetPeopleSearchEdits(message);
  delete message.searchHistoryId;
  window.peopleFinder.beginRequest(message.peopleSearch,"");
- if(prompt)state.messages.splice(state.messages.indexOf(message),0,{who:"Twin",thread:"owner",text:"Who would you like to find this time?"});
+ if(prompt)state.messages.splice(state.messages.indexOf(message),0,{who:"Twin",thread:"owner",text:"What would you like to accomplish this time?"});
  render();
  openChatMessage(message);
  openFinderDraft(message,preset);
@@ -5181,7 +5181,7 @@ const composerTaskCopy={
  correction:{context:"Your correction",placeholder:"How would you put it?",submit:"Save correction"},
  answer:{context:"Teach Twin your answer",placeholder:"Answer in your own words…",submit:"Save and try"},
  name:{context:"Twin name",placeholder:"Enter a name for your Twin…",submit:"Save name",maxLength:36},
- people:{context:"Find people",placeholder:"Who would you like to find?",submit:"Find people",maxLength:360},
+ people:{context:"Find people",placeholder:"What would you like to accomplish?",submit:"Find people",maxLength:360},
  brief:{context:"Project priorities",placeholder:"What matters to you in a project?",submit:"Find projects",maxLength:360},
  outreach:{context:"Outreach draft",placeholder:"Write your message…",submit:"Save draft",maxLength:4000}
 };
@@ -8584,6 +8584,8 @@ $("chatForm").onsubmit=e=>{
   }else if(exchangeConversation&&category!==1){
    state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation:true});
    runCashflowExchange({fresh:true,request:v,analyze:category===2});
+  }else if(app==="people"){
+   searchPublicPeople(v);
   }else openPeopleFinder(v);
   return;
  }
@@ -9018,17 +9020,17 @@ function sampleCopy(topic,channel){
 
 const appCapabilities = {
  people: {
-  title:"Find people", icon:"contacts", professionalSearch:true, description:"Tell Twin who you’d like to meet, or search public LinkedIn profiles and check current roles.", runSuggestions:true, placeholder:"Describe who you want to find…",
+  title:"Find people", icon:"contacts", professionalSearch:true, description:"What would you like to accomplish? Twin searches public sources. Leave out confidential details.", runSuggestions:true, placeholder:"What would you like to accomplish?",
   groups:[
    ["Investors","trend",[
-    ["Seed investors","sprout",["Find seed-stage investors backing AI subscription apps.","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
+    ["Seed investors","sprout",["We build AI infrastructure and are raising a seed round. Who should we meet?","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
     ["Find a decision-maker","target",["Find the partner at Braavo Capital who can discuss acquisition financing.","Find someone at Coinbase Institutional who works on structured lending."]]
    ]],
    ["Project teams","layers",[
-    ["Find founders","flag",["Find founders building voice AI tools who are looking for distribution partners.","Find AI developers with subscription revenue who are exploring growth financing."]]
+    ["Find founders","flag",["Find founders building LLM API gateways and model routing products for a technical partnership.","Find AI developers with subscription revenue who are exploring growth financing."]]
    ]],
    ["Partners","handshake",[
-    ["Find collaborators","link",["Find a technical partner with ML infrastructure experience for an AI product.","Find a distribution partner for a subscription AI app."]]
+    ["Find collaborators","link",["Find developers building open source LLM gateways.","Find a distribution partner for a subscription AI app."]]
    ]],
    ["Users","people",[
     ["Find pilot users","person-check",["Find small businesses willing to test an AI workflow tool.","Find early users who can give feedback on an AI research assistant."]]
@@ -9114,6 +9116,23 @@ function runConnectedApp(app,category,request){
  return {text:"LokaWorld scenario preview · local calculation\n\n"+result,
   link:"https://lokaworld.vercel.app/#studio",label:"Open LokaWorld Studio"};
 }
+function searchPublicPeople(brief){
+ const url=new URL("scout.html",location.href);
+ url.searchParams.set("v","people2");
+ if(/[一-鿿]/.test(brief)||navigator.language.startsWith("zh")||exampleParams.get("lang")==="zh")url.searchParams.set("lang","zh");
+ try{
+  sessionStorage.setItem("loka.people.once",JSON.stringify({brief,time:Date.now()}));
+  url.searchParams.set("from","twin");
+ }catch{
+  $("message").value=brief;
+  $("message").focus();
+  $("message").setCustomValidity("Open Find people to search. Temporary storage is unavailable.");
+  $("message").reportValidity();
+  $("message").setCustomValidity("");
+  return;
+ }
+ location.assign(url);
+}
 const appWorkspace=window.TwinApps.capabilities({
  heading:$("appCapabilities"), suggestions:$("appPromptSuggestions"), badge:$("appActiveSkill"),
  input:$("message"), onChange:()=>refreshSearchComposer(),
@@ -9125,7 +9144,7 @@ const appWorkspace=window.TwinApps.capabilities({
    return;
   }
   closeTwinApp();
-  openPeopleFinder(prompt,{allowClarification:false});
+  searchPublicPeople(prompt);
  }
 });
 function closeTwinApp(){

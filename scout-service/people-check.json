@@ -1,0 +1,565 @@
+{
+  "date": "2026-12-20",
+  "zone": "Asia/Shanghai",
+  "benchmark": "https://github.com/LessieAI/people-search-bench/blob/f1afbb928e7eb6104e8255d5a882fc1820682cb7/data/queries/deterministic.jsonl",
+  "method": "一次未登录桌面 Chrome 真实检索，另查 390px、320px 页面宽度。未截取请求、未注入预期答案。早期版本的同题输出只用于三条演示的内部对照。公开题采用自定抽查标准，不是全榜单成绩。人选参考集不穷尽。公共索引和模型受限，未检出计为未覆盖。",
+  "rows": [
+    {
+      "title": "种子轮投资人",
+      "query": "我做 AI 基础设施，准备融种子轮，该先和谁聊？",
+      "role": "investor",
+      "requirements": [
+        "种子轮",
+        "AI 基础设施"
+      ],
+      "ms": 4386,
+      "profiles": 5,
+      "reviewed": 5,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "Dan Birmingham",
+          "work": "Investor - Liquid 2 Ventures",
+          "source": "fund",
+          "profile": "https://www.linkedin.com/in/danbirmingham",
+          "proof": "https://www.liquid2.vc/team",
+          "links": null,
+          "matched": [
+            "种子轮",
+            "AI 基础设施"
+          ]
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka · seed funds / ok"
+      ],
+      "review": "按基金团队页核对，只有一人的职责明确包含种子轮和 AI、基础设施。未核实个人成交案例。",
+      "criteria": "直接匹配须有本人负责种子轮及 AI 与技术基础设施投资的证据，个人职责可作为首次接洽依据。基金覆盖、仅写早期或未说明轮次均为部分匹配。无相关投资身份或方向为不符。",
+      "previous": [
+        {
+          "name": "Brian Keil",
+          "verdict": "partial",
+          "reason": "本人管理 AI 基金，只有基金组合覆盖 AI 基础设施，未见其个人种子轮职责或案例。"
+        },
+        {
+          "name": "Yotam Rosenbaum",
+          "verdict": "partial",
+          "reason": "本人主导路演前投资，AI 基础设施案例仅属基金组合，未说明亲自投资或具体为种子轮。"
+        },
+        {
+          "name": "Dan Birmingham",
+          "verdict": "direct",
+          "reason": "团队资料明确其本人负责种子阶段 AI 与技术基础设施投资，适合优先接洽，未列具体交叉领域交易。"
+        },
+        {
+          "name": "Sarah Catanzaro",
+          "verdict": "partial",
+          "reason": "个人组合有 Modal、LangChain 等相关项目，未说明她参与的轮次是否为种子轮。"
+        },
+        {
+          "name": "Janelle Teng Wade",
+          "verdict": "partial",
+          "reason": "本人主导早期 AI、数据基础设施及开发者平台投资，但早期不一定为种子轮。"
+        }
+      ]
+    },
+    {
+      "title": "网关技术合作",
+      "query": "想和做大模型 API 网关、模型路由产品的创始人聊技术合作。",
+      "role": "founder",
+      "requirements": [
+        "模型网关",
+        "大模型"
+      ],
+      "ms": 3507,
+      "profiles": 6,
+      "reviewed": 6,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "Charles Muehlberger",
+          "work": "Founder & CTO - Conifer",
+          "source": "snapshot",
+          "profile": "https://www.linkedin.com/in/charlesmuehl",
+          "proof": "https://www.ycombinator.com/companies/conifer",
+          "links": {
+            "handle": "charles_v11",
+            "url": "https://x.com/charles_v11",
+            "source": "https://www.ycombinator.com/companies/conifer",
+            "method": "catalog"
+          },
+          "matched": [
+            "模型网关",
+            "大模型"
+          ]
+        },
+        {
+          "name": "Lakshmi Narayana Chappidi",
+          "work": "Founder & CTO - RouterPlus",
+          "source": "snapshot",
+          "profile": "https://www.linkedin.com/in/lakshmi-narayana-ln",
+          "proof": "https://www.ycombinator.com/companies/routerplus",
+          "links": {
+            "handle": "XLN1999",
+            "url": "https://x.com/XLN1999",
+            "source": "https://www.ycombinator.com/companies/routerplus",
+            "method": "catalog"
+          },
+          "matched": [
+            "模型网关",
+            "大模型"
+          ]
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Exchange · snapshot / ok"
+      ],
+      "review": "两家公司的 YC 页面均列出本人为创始人兼 CTO。未验证具体代码归属。",
+      "criteria": "直接匹配须同时是大模型网关或模型路由产品的创始人，且有本人负责技术或实施的证据。产品对口但个人技术职责不明确为部分匹配。非创始人或产品无关为不符。",
+      "previous": [
+        {
+          "name": "Charles Muehlberger",
+          "verdict": "direct",
+          "reason": "Conifer 明确做大模型网关和路由，本人为创始人兼技术负责人。"
+        },
+        {
+          "name": "Michael Jeffords",
+          "verdict": "partial",
+          "reason": "Conifer 产品对口，本人为创始人兼增长负责人，未体现技术职责。"
+        },
+        {
+          "name": "Lakshmi Narayana Chappidi",
+          "verdict": "direct",
+          "reason": "RouterPlus 利用线上流量和评估数据做大模型路由，本人为创始人兼技术负责人。"
+        },
+        {
+          "name": "Yavuz Inan",
+          "verdict": "partial",
+          "reason": "Conifer 的网关与路由产品对口，只有创始人身份，未说明个人承担哪项技术工作。"
+        },
+        {
+          "name": "Alok Bishoyi",
+          "verdict": "partial",
+          "reason": "RouterPlus 的大模型路由产品对口，创始人兼 CEO 身份不足以证明本人负责技术。"
+        }
+      ]
+    },
+    {
+      "title": "开源网关开发者",
+      "query": "找做过开源大模型网关的开发者，想请教接入经验。",
+      "role": "developer",
+      "requirements": [
+        "模型网关",
+        "开源",
+        "大模型"
+      ],
+      "ms": 7422,
+      "profiles": 3,
+      "reviewed": 3,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "Visarg Desai",
+          "work": "GitHub contributor - Portkey-AI",
+          "source": "github",
+          "profile": "https://github.com/VisargD",
+          "proof": "https://github.com/Portkey-AI/gateway/commits?author=VisargD",
+          "links": null,
+          "matched": [
+            "模型网关",
+            "开源",
+            "大模型"
+          ]
+        },
+        {
+          "name": "Bruno Pérez",
+          "work": "GitHub contributor - mnfst",
+          "source": "github",
+          "profile": "https://github.com/brunobuddy",
+          "proof": "https://github.com/mnfst/llm-gateway/commits?author=brunobuddy",
+          "links": null,
+          "matched": [
+            "模型网关",
+            "开源",
+            "大模型"
+          ]
+        },
+        {
+          "name": "Narendranath Gogineni",
+          "work": "GitHub contributor - Portkey-AI",
+          "source": "github",
+          "profile": "https://github.com/narengogi",
+          "proof": "https://github.com/Portkey-AI/gateway/commits?author=narengogi",
+          "links": {
+            "url": "https://x.com/0xsegadog",
+            "handle": "0xsegadog",
+            "method": "github",
+            "source": "https://github.com/narengogi"
+          },
+          "matched": [
+            "模型网关",
+            "开源",
+            "大模型"
+          ]
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "GitHub · repositories / ok",
+        "GitHub · Portkey-AI/gateway / ok",
+        "GitHub · mnfst/llm-gateway / ok",
+        "GitHub · profile / ok"
+      ],
+      "review": "三份公开档案和仓库贡献记录相符。贡献次数不能说明接入经验的深度。",
+      "criteria": "直接匹配须有个人在公开的大模型网关项目中的贡献记录。只有相邻技术经历或项目归属为部分匹配。无相关开发经历为不符。贡献条数不能证明具体接入经验，公开仓库也不独立证明开源许可证。",
+      "previous": [
+        {
+          "name": "Visarg Desai",
+          "verdict": "direct",
+          "reason": "有署名的 Portkey-AI/gateway 公开贡献记录，该项目通过统一 API 路由大模型，未列具体接入改动。"
+        },
+        {
+          "name": "Bruno Pérez",
+          "verdict": "direct",
+          "reason": "有署名的 mnfst/llm-gateway 贡献记录，项目明确注明开源大模型网关，未列具体接入改动。"
+        },
+        {
+          "name": "Narendranath Gogineni",
+          "verdict": "direct",
+          "reason": "有署名的 Portkey-AI/gateway 公开贡献记录，项目支持多模型路由，未列具体接入改动。"
+        }
+      ]
+    },
+    {
+      "title": "Anthropic 管理层",
+      "query": "Find executives at Anthropic",
+      "role": "executive",
+      "requirements": [],
+      "ms": 11657,
+      "profiles": 1,
+      "reviewed": 1,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "Dario Amodei",
+          "work": "CEO - Anthropic",
+          "source": "wiki",
+          "profile": "https://en.wikipedia.org/wiki/Anthropic",
+          "proof": "https://www.wikidata.org/wiki/Q116758847#P169",
+          "links": null,
+          "matched": []
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Wikipedia / ok",
+        "Exchange · snapshot / ok",
+        "Wikidata / ok",
+        "GitHub / empty",
+        "Wikidata / empty"
+      ],
+      "review": "首位在机构高管参考名单中。只返回 1 位，不能当作完整团队。",
+      "benchmark": "det_0022",
+      "reference": [
+        "https://www.anthropic.com/company/leadership"
+      ]
+    },
+    {
+      "title": "Midjourney 创始人",
+      "query": "Who founded Midjourney?",
+      "role": "founder",
+      "requirements": [],
+      "ms": 4328,
+      "profiles": 1,
+      "reviewed": 1,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "David Holz",
+          "work": "Founder - Midjourney",
+          "source": "wiki",
+          "profile": "https://en.wikipedia.org/wiki/Midjourney%2C_Inc.",
+          "proof": "https://www.forbes.com/sites/robsalkowitz/2022/09/16/midjourney-founder-david-holz-on-the-impact-of-ai-on-art-imagination-and-the-creative-economy/",
+          "links": null,
+          "matched": []
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Wikipedia / ok",
+        "Exchange · snapshot / ok",
+        "GitHub / empty",
+        "Wikidata / empty"
+      ],
+      "review": "姓名符合公开采访记录。公司词条和引用报道可能同源。",
+      "benchmark": "det_0016",
+      "reference": [
+        "https://www.forbes.com/sites/robsalkowitz/2022/09/16/midjourney-founder-david-holz-on-the-impact-of-ai-on-art-imagination-and-the-creative-economy/",
+        "https://www.theverge.com/2022/8/2/23287173/ai-image-generation-art-midjourney-multiverse-interview-david-holz"
+      ]
+    },
+    {
+      "title": "Stripe 技术负责人",
+      "query": "Who is the CTO of Stripe?",
+      "role": "CTO",
+      "requirements": [],
+      "ms": 1246,
+      "profiles": 0,
+      "reviewed": 0,
+      "reason": "offline",
+      "results": [],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Exchange · snapshot / ok"
+      ],
+      "review": "公开搜索受限，未确认现任人选。过去的 CTO 记录不足以判断现任。",
+      "benchmark": "det_0018",
+      "reference": [
+        "https://www.linkedin.com/posts/davidpsingleton_congratulations-rahul-patil-on-your-new-role-activity-7234234758325526529-5Pzl",
+        "https://www.anthropic.com/news/rahul-patil-joins-anthropic"
+      ]
+    },
+    {
+      "title": "可信执行环境研究者",
+      "query": "找研究可信执行环境的研究者",
+      "role": "researcher",
+      "requirements": [
+        "可信执行环境"
+      ],
+      "ms": 8303,
+      "profiles": 5,
+      "reviewed": 5,
+      "reason": "ok",
+      "results": [
+        {
+          "name": "Luigi Coppolino",
+          "work": "Research author (2023) - Parthenope University of Naples",
+          "source": "paper",
+          "profile": "https://orcid.org/0000-0002-2079-8713",
+          "proof": "https://doi.org/10.1109/dsn-s58398.2023.00017",
+          "links": null,
+          "matched": [
+            "可信执行环境"
+          ]
+        },
+        {
+          "name": "Simon Ott",
+          "work": "Research author (2024) - Fraunhofer Institute for Applied and Integrated Security",
+          "source": "paper",
+          "profile": "https://orcid.org/0000-0002-9415-3969",
+          "proof": "https://doi.org/10.1145/3634737.3637675",
+          "links": null,
+          "matched": [
+            "可信执行环境"
+          ]
+        },
+        {
+          "name": "Giovanni Mazzeo",
+          "work": "Research author (2023) - Parthenope University of Naples",
+          "source": "paper",
+          "profile": "https://orcid.org/0000-0002-0238-5616",
+          "proof": "https://doi.org/10.1109/dsn-s58398.2023.00017",
+          "links": null,
+          "matched": [
+            "可信执行环境"
+          ]
+        },
+        {
+          "name": "Benjamin Orthen",
+          "work": "Research author (2024) - Fraunhofer Institute for Applied and Integrated Security",
+          "source": "paper",
+          "profile": "https://orcid.org/0009-0008-3836-1844",
+          "proof": "https://doi.org/10.1145/3634737.3637675",
+          "links": null,
+          "matched": [
+            "可信执行环境"
+          ]
+        },
+        {
+          "name": "Henry Förster",
+          "work": "Research author (2016)",
+          "source": "paper",
+          "profile": "https://openalex.org/A5088515558",
+          "proof": "https://doi.org/10.1007/s38314-016-0074-y",
+          "links": null,
+          "matched": [
+            "可信执行环境"
+          ]
+        }
+      ],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Crossref / ok",
+        "OpenAlex · DOI / ok"
+      ],
+      "review": "两份书目中论文标识、标题、作者及排序一致，仅证明署名。未核实当前职位。"
+    },
+    {
+      "title": "协作软件种子投资",
+      "query": "我在做面向企业团队的协作和效率软件，准备融种子轮。找至少三位亲自投过这类早期产品的基金合伙人，分别说明他们投过什么，以及适合从哪个业务问题聊起。",
+      "role": "investor + partner",
+      "requirements": [
+        "种子轮",
+        "企业软件",
+        "协作工具"
+      ],
+      "ms": 1434,
+      "profiles": 1,
+      "reviewed": 1,
+      "reason": "offline",
+      "results": [],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka · seed funds / ok"
+      ],
+      "review": "基金关注领域不足以证明本人主导投资，未找齐三位合伙人。",
+      "comparison": [
+        {
+          "name": "Josh Kopelman",
+          "sources": [
+            "https://www.firstround.com/companies/notion/",
+            "https://www.firstround.com/companies"
+          ]
+        },
+        {
+          "name": "Amy Saper",
+          "sources": [
+            "https://uncorkcapital.com/team/amy-saper"
+          ]
+        },
+        {
+          "name": "Jeff Clavier",
+          "sources": [
+            "https://uncorkcapital.com/team/jeff-clavier"
+          ]
+        },
+        {
+          "name": "Brett Berson",
+          "sources": [
+            "https://www.firstround.com/companies"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "开放权重模型部署",
+      "query": "Find at least three founders who have shipped infrastructure for serving open-weight language models in production. Compare their deployment or inference work and suggest one concrete topic for a technical partnership with each.",
+      "role": "founder",
+      "requirements": [
+        "model inference",
+        "open weights",
+        "LLM"
+      ],
+      "ms": 1825,
+      "profiles": 0,
+      "reviewed": 0,
+      "reason": "offline",
+      "results": [],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Exchange · snapshot / ok"
+      ],
+      "review": "未核实生产环境部署经历，未找到满足条件的创始人。",
+      "comparison": [
+        {
+          "name": "Lin Qiao",
+          "sources": [
+            "https://fireworks.ai/about",
+            "https://fireworks.ai/product/inference"
+          ]
+        },
+        {
+          "name": "Vipul Ved Prakash",
+          "sources": [
+            "https://www.together.ai/about-us",
+            "https://www.together.ai/customers/arcee-ai"
+          ]
+        },
+        {
+          "name": "Chaoyu Yang",
+          "sources": [
+            "https://www.bentoml.com/blog/ml-requirements",
+            "https://docs.bentoml.com/en/latest/index.html",
+            "https://origin.bentoml.com/blog/bentoml-is-joining-modular"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "播客音频自动后期",
+      "query": "我们在做面向播客团队的制作工具，想找至少三位做过播客音频自动后期产品的创业者。请比较他们在响度处理、降噪或人声剪辑上做出的产品，以及各自适合的合作方向。",
+      "role": "founder",
+      "requirements": [
+        "播客",
+        "音频处理",
+        "降噪"
+      ],
+      "ms": 1506,
+      "profiles": 0,
+      "reviewed": 0,
+      "reason": "offline",
+      "results": [],
+      "services": [
+        "Exa · web / limited",
+        "AI · criteria / limited",
+        "X · public index / limited",
+        "Loka Exchange / unavailable",
+        "Loka · public bios / ok",
+        "Exchange · snapshot / ok"
+      ],
+      "review": "没有匹配到能证明个人音频后期产品经历的材料。",
+      "comparison": [
+        {
+          "name": "Georg Holzmann",
+          "sources": [
+            "https://auphonic.com/media/blog/AuphonicNVIDIAInceptionPressReleaseJuly2022.pdf#page=1"
+          ]
+        },
+        {
+          "name": "Colin Gray",
+          "sources": [
+            "https://alitu.com/blog/alitu-turns-4-a-letter-from-colin-our-founder",
+            "https://alitu.com/the-alitu-story"
+          ]
+        },
+        {
+          "name": "Andrew Mason",
+          "sources": [
+            "https://www.descript.com/blog/author/andrew-mason",
+            "https://www.descript.com/blog/article/match-room-tone"
+          ]
+        }
+      ]
+    }
+  ]
+}
