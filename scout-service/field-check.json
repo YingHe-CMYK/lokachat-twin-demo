@@ -1,0 +1,1331 @@
+{
+  "date": "2026-12-20",
+  "sets": [
+    {
+      "title": "新题首测",
+      "rows": [
+        {
+          "q": "想聊聊语言学习产品怎么做长期留存，帮我找 Duolingo 现任 CEO，给我能确认他身份的公开资料。",
+          "role": "CEO",
+          "org": "Duolingo",
+          "focus": [],
+          "minimum": 1,
+          "ms": 5712,
+          "profiles": 0,
+          "reviewed": 0,
+          "results": [],
+          "gold": [
+            "Luis von Ahn"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://blog.duolingo.com/author/luis/",
+            "https://www.forbes.com/profile/luis-von-ahn/"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "full": false,
+          "note": "未确认现任 CEO。"
+        },
+        {
+          "q": "Who is the co-founder still serving as CEO of Shopify? I’d like to invite them to a discussion about building tools for merchants.",
+          "role": "CEO + founder",
+          "org": "Shopify",
+          "focus": [],
+          "minimum": 1,
+          "ms": 4103,
+          "profiles": 1,
+          "reviewed": 0,
+          "results": [],
+          "gold": [
+            "Tobias Lütke",
+            "Tobi Lütke",
+            "Tobias Lutke",
+            "Tobi Lutke"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://www.forbes.com/profile/tobi-lutke/",
+            "https://github.com/tobi"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "full": false,
+          "note": "未同时确认联合创始人和现任 CEO。"
+        },
+        {
+          "q": "我们想让门诊医生看完病少花点时间写病历。帮我找做过把医患对话自动整理成临床笔记的创业者，想请教真实落地的经验。",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "把医患对话自动整理成临床笔记",
+            "教真实落地",
+            "经验"
+          ],
+          "minimum": 1,
+          "ms": 3284,
+          "profiles": 0,
+          "reviewed": 0,
+          "results": [],
+          "gold": [
+            "Shiv Rao",
+            "Alex Lebrun"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://www.abridge.com/about",
+            "https://www.abridge.com/",
+            "https://www.nabla.com/about-us",
+            "https://www.nabla.com/"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "full": false,
+          "note": "产品方向没有匹配到有证据的创业者。"
+        },
+        {
+          "q": "Our remote team wants to turn recorded meetings into searchable transcripts and summaries. Find a founder who has shipped a product that does both, so we can ask what worked.",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "remote",
+            "want",
+            "turn",
+            "recorded",
+            "meeting",
+            "searchable"
+          ],
+          "minimum": 1,
+          "ms": 4659,
+          "profiles": 0,
+          "reviewed": 0,
+          "results": [],
+          "gold": [
+            "Sam Liang",
+            "Krish Ramineni"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://en.wikipedia.org/wiki/Otter.ai",
+            "https://otter.ai/press",
+            "https://otter.ai/",
+            "https://fireflies.ai/about-us",
+            "https://fireflies.ai/"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "full": false,
+          "note": "未找到同时覆盖转录、搜索和摘要的创始人。"
+        },
+        {
+          "q": "我想请教残差网络的设计，帮我找出 CVPR 2016 那篇《Deep Residual Learning for Image Recognition》的第一作者，并核对署名顺序。",
+          "role": "researcher",
+          "org": "",
+          "focus": [
+            "2016",
+            "CVPR",
+            "Deep Residual Learning for Image Recognition",
+            "第 1 作者"
+          ],
+          "minimum": 1,
+          "ms": 3610,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Kaiming He",
+              "work": "Research author #1 (2016) - Microsoft (United States)",
+              "type": "attribution",
+              "proof": "https://doi.org/10.1109/cvpr.2016.90",
+              "profile": "https://orcid.org/0000-0001-7318-9658",
+              "records": [
+                "https://doi.org/10.1109/cvpr.2016.90",
+                "https://openalex.org/W2194775991",
+                "https://api.crossref.org/works/10.1109/cvpr.2016.90"
+              ]
+            }
+          ],
+          "gold": [
+            "Kaiming He",
+            "何恺明"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html",
+            "https://doi.org/10.1109/CVPR.2016.90",
+            "https://people.csail.mit.edu/kaiming/"
+          ],
+          "restricted": [],
+          "full": true,
+          "note": "论文标题、会议、年份与第一署名相符。"
+        },
+        {
+          "q": "I want to interview the developer who originally created the open-source Python library pandas. Can you find the person and their GitHub profile?",
+          "role": "developer",
+          "org": "",
+          "focus": [
+            "open source"
+          ],
+          "minimum": 1,
+          "ms": 4476,
+          "profiles": 0,
+          "reviewed": 0,
+          "results": [],
+          "gold": [
+            "Wes McKinney",
+            "Wesley McKinney"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://pandas.pydata.org/about/",
+            "https://github.com/wesm"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index"
+          ],
+          "full": false,
+          "note": "未同时找到原作者及其 GitHub。"
+        },
+        {
+          "q": "X 上的 @patio11 是谁？想请他聊聊软件生意，帮我用他本人的网站核实一下。",
+          "role": "",
+          "org": "",
+          "focus": [],
+          "minimum": 1,
+          "ms": 2880,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Patrick McKenzie",
+              "work": "GitHub contributor · patio11/wrightverification",
+              "type": "x",
+              "proof": "https://github.com/patio11/wrightverification/commit/de2b7f97f98921af96db78f8c985f366d80764b6",
+              "profile": "https://github.com/patio11",
+              "records": [
+                "https://github.com/patio11/wrightverification/commit/de2b7f97f98921af96db78f8c985f366d80764b6",
+                "https://github.com/patio11"
+              ],
+              "x": "https://x.com/patio11",
+              "accountSource": "https://github.com/patio11"
+            }
+          ],
+          "gold": [
+            "Patrick McKenzie"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://www.kalzumeus.com/about/",
+            "https://www.kalzumeus.com/"
+          ],
+          "restricted": [
+            "Exa · web",
+            "X · public index"
+          ],
+          "full": false,
+          "note": "姓名和 X 账号相符，但只找到 GitHub 的关联记录，缺本人网站。"
+        },
+        {
+          "q": "Can you find the personal X account for James Clear, the author of Atomic Habits, and show a public source that links him to the handle?",
+          "role": "",
+          "org": "",
+          "focus": [],
+          "minimum": 1,
+          "ms": 2861,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "James Clear",
+              "work": "American author and speaker",
+              "type": "x",
+              "proof": "https://en.wikipedia.org/wiki/James_Clear",
+              "profile": "https://www.wikidata.org/wiki/Q98178306",
+              "records": [
+                "https://en.wikipedia.org/wiki/James_Clear",
+                "https://www.wikidata.org/wiki/Q98178306#P2002"
+              ],
+              "x": "https://x.com/jamesclear",
+              "accountSource": "https://www.wikidata.org/wiki/Q98178306#P2002"
+            }
+          ],
+          "gold": [
+            "James Clear"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://jamesclear.com/contact",
+            "https://jamesclear.com/atomic-habits",
+            "https://x.com/JamesClear"
+          ],
+          "restricted": [
+            "Exa · web",
+            "X · public index"
+          ],
+          "full": true,
+          "note": "公开账号字段与作者身份相符。"
+        }
+      ]
+    },
+    {
+      "title": "原有 10 道回归题",
+      "rows": [
+        {
+          "q": "我做 AI 基础设施，准备融种子轮，该先和谁聊？",
+          "role": "investor",
+          "org": "",
+          "focus": [
+            "种子轮",
+            "AI 基础设施"
+          ],
+          "minimum": 1,
+          "ms": 3264,
+          "profiles": 5,
+          "reviewed": 5,
+          "results": [
+            {
+              "name": "Dan Birmingham",
+              "work": "Investor - Liquid 2 Ventures",
+              "type": "fund",
+              "proof": "https://www.liquid2.vc/team",
+              "profile": "https://www.linkedin.com/in/danbirmingham",
+              "records": [
+                "https://www.liquid2.vc/team"
+              ]
+            }
+          ],
+          "previous": [
+            "Dan Birmingham"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index"
+          ]
+        },
+        {
+          "q": "想和做大模型 API 网关、模型路由产品的创始人聊技术合作。",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "模型网关",
+            "大模型"
+          ],
+          "minimum": 1,
+          "ms": 9223,
+          "profiles": 7,
+          "reviewed": 7,
+          "results": [
+            {
+              "name": "Charles Muehlberger",
+              "work": "Founder & CTO - Conifer",
+              "type": "snapshot",
+              "proof": "https://www.ycombinator.com/companies/conifer",
+              "profile": "https://www.linkedin.com/in/charlesmuehl",
+              "records": [
+                "https://www.ycombinator.com/companies/conifer",
+                "https://www.conifer.build/"
+              ],
+              "x": "https://x.com/charles_v11",
+              "accountSource": "https://www.ycombinator.com/companies/conifer"
+            },
+            {
+              "name": "Lakshmi Narayana Chappidi",
+              "work": "Founder & CTO - RouterPlus",
+              "type": "snapshot",
+              "proof": "https://www.ycombinator.com/companies/routerplus",
+              "profile": "https://www.linkedin.com/in/lakshmi-narayana-ln",
+              "records": [
+                "https://www.ycombinator.com/companies/routerplus",
+                "https://routerplus.com/"
+              ],
+              "x": "https://x.com/XLN1999",
+              "accountSource": "https://www.ycombinator.com/companies/routerplus"
+            }
+          ],
+          "previous": [
+            "Charles Muehlberger",
+            "Lakshmi Narayana Chappidi"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "Wikipedia · product search"
+          ]
+        },
+        {
+          "q": "找做过开源大模型网关的开发者，想请教接入经验。",
+          "role": "developer",
+          "org": "",
+          "focus": [
+            "模型网关",
+            "开源",
+            "大模型"
+          ],
+          "minimum": 1,
+          "ms": 6586,
+          "profiles": 3,
+          "reviewed": 3,
+          "results": [
+            {
+              "name": "Visarg Desai",
+              "work": "GitHub contributor - Portkey-AI",
+              "type": "github",
+              "proof": "https://github.com/Portkey-AI/gateway/commits?author=VisargD",
+              "profile": "https://github.com/VisargD",
+              "records": [
+                "https://github.com/Portkey-AI/gateway/commits?author=VisargD"
+              ]
+            },
+            {
+              "name": "Bruno Pérez",
+              "work": "GitHub contributor - mnfst",
+              "type": "github",
+              "proof": "https://github.com/mnfst/llm-gateway/commits?author=brunobuddy",
+              "profile": "https://github.com/brunobuddy",
+              "records": [
+                "https://github.com/mnfst/llm-gateway/commits?author=brunobuddy"
+              ]
+            },
+            {
+              "name": "Narendranath Gogineni",
+              "work": "GitHub contributor - Portkey-AI",
+              "type": "github",
+              "proof": "https://github.com/Portkey-AI/gateway/commits?author=narengogi",
+              "profile": "https://github.com/narengogi",
+              "records": [
+                "https://github.com/Portkey-AI/gateway/commits?author=narengogi"
+              ],
+              "x": "https://x.com/0xsegadog",
+              "accountSource": "https://github.com/narengogi"
+            }
+          ],
+          "previous": [
+            "Visarg Desai",
+            "Bruno Pérez",
+            "Narendranath Gogineni"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index"
+          ]
+        },
+        {
+          "q": "Find executives at Anthropic",
+          "role": "executive",
+          "org": "Anthropic",
+          "focus": [],
+          "minimum": 1,
+          "ms": 8054,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Dario Amodei",
+              "work": "CEO - Anthropic",
+              "type": "wiki",
+              "proof": "https://www.wikidata.org/wiki/Q116758847#P169",
+              "profile": "https://en.wikipedia.org/wiki/Anthropic",
+              "records": [
+                "https://www.wikidata.org/wiki/Q116758847#P169",
+                "https://en.wikipedia.org/wiki/Anthropic"
+              ],
+              "homepage": "https://darioamodei.com/"
+            }
+          ],
+          "previous": [
+            "Dario Amodei"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "Who founded Midjourney?",
+          "role": "founder",
+          "org": "Midjourney",
+          "focus": [],
+          "minimum": 1,
+          "ms": 8766,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "David Holz",
+              "work": "Founder - Midjourney",
+              "type": "wiki",
+              "proof": "https://www.forbes.com/sites/robsalkowitz/2022/09/16/midjourney-founder-david-holz-on-the-impact-of-ai-on-art-imagination-and-the-creative-economy/",
+              "profile": "https://en.wikipedia.org/wiki/Midjourney%2C_Inc.",
+              "records": [
+                "https://www.forbes.com/sites/robsalkowitz/2022/09/16/midjourney-founder-david-holz-on-the-impact-of-ai-on-art-imagination-and-the-creative-economy/",
+                "https://en.wikipedia.org/wiki/Midjourney%2C_Inc."
+              ]
+            }
+          ],
+          "previous": [
+            "David Holz"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "Who is the CTO of Stripe?",
+          "role": "CTO",
+          "org": "Stripe",
+          "focus": [],
+          "minimum": 1,
+          "ms": 1649,
+          "profiles": 0,
+          "reviewed": 0,
+          "results": [],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "找研究可信执行环境的研究者",
+          "role": "researcher",
+          "org": "",
+          "focus": [
+            "可信执行环境"
+          ],
+          "minimum": 1,
+          "ms": 8251,
+          "profiles": 5,
+          "reviewed": 5,
+          "results": [
+            {
+              "name": "Luigi Coppolino",
+              "work": "Research author (2023) - Parthenope University of Naples",
+              "type": "paper",
+              "proof": "https://doi.org/10.1109/dsn-s58398.2023.00017",
+              "profile": "https://orcid.org/0000-0002-2079-8713",
+              "records": [
+                "https://doi.org/10.1109/dsn-s58398.2023.00017",
+                "https://openalex.org/W4385730895"
+              ]
+            },
+            {
+              "name": "Simon Ott",
+              "work": "Research author (2024) - Fraunhofer Institute for Applied and Integrated Security",
+              "type": "paper",
+              "proof": "https://doi.org/10.1145/3634737.3637675",
+              "profile": "https://orcid.org/0000-0002-9415-3969",
+              "records": [
+                "https://doi.org/10.1145/3634737.3637675",
+                "https://openalex.org/W4400121703"
+              ]
+            },
+            {
+              "name": "Giovanni Mazzeo",
+              "work": "Research author (2023) - Parthenope University of Naples",
+              "type": "paper",
+              "proof": "https://doi.org/10.1109/dsn-s58398.2023.00017",
+              "profile": "https://orcid.org/0000-0002-0238-5616",
+              "records": [
+                "https://doi.org/10.1109/dsn-s58398.2023.00017",
+                "https://openalex.org/W4385730895"
+              ]
+            },
+            {
+              "name": "Benjamin Orthen",
+              "work": "Research author (2024) - Fraunhofer Institute for Applied and Integrated Security",
+              "type": "paper",
+              "proof": "https://doi.org/10.1145/3634737.3637675",
+              "profile": "https://orcid.org/0009-0008-3836-1844",
+              "records": [
+                "https://doi.org/10.1145/3634737.3637675",
+                "https://openalex.org/W4400121703"
+              ]
+            },
+            {
+              "name": "Henry Förster",
+              "work": "Research author (2016)",
+              "type": "paper",
+              "proof": "https://doi.org/10.1007/s38314-016-0074-y",
+              "profile": "https://openalex.org/A5088515558",
+              "records": [
+                "https://doi.org/10.1007/s38314-016-0074-y",
+                "https://openalex.org/W2603388277"
+              ]
+            }
+          ],
+          "previous": [
+            "Luigi Coppolino",
+            "Simon Ott",
+            "Giovanni Mazzeo",
+            "Benjamin Orthen",
+            "Henry Förster"
+          ],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index"
+          ]
+        },
+        {
+          "q": "我在做面向企业团队的协作和效率软件，准备融种子轮。找至少三位亲自投过这类早期产品的基金合伙人，分别说明他们投过什么，以及适合从哪个业务问题聊起。",
+          "role": "investor + partner",
+          "org": "",
+          "focus": [
+            "种子轮",
+            "企业软件",
+            "协作工具"
+          ],
+          "minimum": 3,
+          "ms": 4459,
+          "profiles": 3,
+          "reviewed": 3,
+          "results": [
+            {
+              "name": "Josh Kopelman",
+              "work": "Partner - First Round",
+              "type": "portfolio",
+              "proof": "https://www.firstround.com/companies/notion/",
+              "profile": "https://www.linkedin.com/in/jkopelman",
+              "records": [
+                "https://www.firstround.com/companies/notion/",
+                "https://www.firstround.com/team/investing/josh-kopelman/",
+                "https://www.notion.so"
+              ],
+              "x": "https://x.com/joshk",
+              "accountSource": "https://www.firstround.com/team/investing/josh-kopelman/"
+            },
+            {
+              "name": "Brett Berson",
+              "work": "Partner - First Round",
+              "type": "portfolio",
+              "proof": "https://www.firstround.com/companies/",
+              "profile": "https://www.linkedin.com/in/brett-berson-9986094",
+              "records": [
+                "https://www.firstround.com/companies/",
+                "https://www.firstround.com/team/investing/brett-berson/",
+                "https://www.glideapps.com/",
+                "https://www.laurel.ai/"
+              ]
+            },
+            {
+              "name": "Hayley Barna",
+              "work": "Partner - First Round",
+              "type": "portfolio",
+              "proof": "https://www.firstround.com/companies/",
+              "profile": "https://www.linkedin.com/in/hbarna",
+              "records": [
+                "https://www.firstround.com/companies/",
+                "https://www.firstround.com/team/investing/hayley-barna/",
+                "https://www.legl.com/"
+              ],
+              "x": "https://x.com/hayleybay",
+              "accountSource": "https://www.firstround.com/team/investing/hayley-barna/"
+            }
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index"
+          ]
+        },
+        {
+          "q": "Find at least three founders who have shipped infrastructure for serving open-weight language models in production. Compare their deployment or inference work and suggest one concrete topic for a technical partnership with each.",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "model inference",
+            "open weights",
+            "LLM"
+          ],
+          "minimum": 3,
+          "ms": 12971,
+          "profiles": 6,
+          "reviewed": 6,
+          "results": [
+            {
+              "name": "Shubham Malhotra",
+              "work": "Founder/CTO - RunAnywhere",
+              "type": "yc",
+              "proof": "https://www.ycombinator.com/companies/runanywhere",
+              "profile": "https://www.linkedin.com/in/shubham-malhotra-fg890a23a",
+              "records": [
+                "https://www.ycombinator.com/companies/runanywhere",
+                "https://www.ycombinator.com/launches/UYC-wally-by-runanywhere-the-fastest-inference-for-open-frontier-models",
+                "https://www.runanywhere.ai/"
+              ],
+              "x": "https://x.com/ShubhamMal72313",
+              "accountSource": "https://www.ycombinator.com/companies/runanywhere"
+            },
+            {
+              "name": "Aditya Rajagopal",
+              "work": "Founder - nCompass Technologies",
+              "type": "yc",
+              "proof": "https://www.ycombinator.com/companies/ncompass-technologies",
+              "profile": "https://www.linkedin.com/in/adityarajagopal",
+              "records": [
+                "https://www.ycombinator.com/companies/ncompass-technologies",
+                "https://www.ycombinator.com/launches/M0a-ncompass-technologies-reliable-llm-api-with-no-rate-limits",
+                "https://www.ncompass.tech/"
+              ],
+              "x": "https://x.com/adityaraja0",
+              "accountSource": "https://www.ycombinator.com/companies/ncompass-technologies"
+            },
+            {
+              "name": "Sanchit Monga",
+              "work": "Founder/CEO - RunAnywhere",
+              "type": "yc",
+              "proof": "https://www.ycombinator.com/companies/runanywhere",
+              "profile": "https://www.linkedin.com/in/sanchitmonga22",
+              "records": [
+                "https://www.ycombinator.com/companies/runanywhere",
+                "https://www.ycombinator.com/launches/UYC-wally-by-runanywhere-the-fastest-inference-for-open-frontier-models",
+                "https://www.runanywhere.ai/"
+              ],
+              "x": "https://x.com/sanchitmonga22",
+              "accountSource": "https://www.ycombinator.com/companies/runanywhere"
+            }
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "Wikipedia · product search"
+          ]
+        },
+        {
+          "q": "我们在做面向播客团队的制作工具，想找至少三位做过播客音频自动后期产品的创业者。请比较他们在响度处理、降噪或人声剪辑上做出的产品，以及各自适合的合作方向。",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "播客",
+            "音频处理",
+            "自动后期",
+            "降噪 或 响度处理 或 人声剪辑"
+          ],
+          "minimum": 3,
+          "ms": 9667,
+          "profiles": 5,
+          "reviewed": 5,
+          "results": [],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "Wikipedia · product search"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "职务、作品与账号回归",
+      "rows": [
+        {
+          "q": "想谈国际展览合作，帮我找纽约大都会艺术博物馆现任兼任 CEO 的馆长。",
+          "role": "Director and CEO",
+          "org": "纽约大都会艺术博物馆",
+          "focus": [],
+          "minimum": 1,
+          "ms": 9505,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Max Hollein",
+              "work": "Director and CEO - 纽约大都会艺术博物馆",
+              "type": "leader",
+              "proof": "https://en.wikipedia.org/wiki/Max_Hollein",
+              "profile": "https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art",
+              "records": [
+                "https://en.wikipedia.org/wiki/Max_Hollein",
+                "https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art",
+                "https://www.metmuseum.org/press/news/2022/max-hollein-ceo-announcement"
+              ]
+            }
+          ],
+          "gold": [
+            "Max Hollein"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://www.metmuseum.org/about-the-met/leadership"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "We’re planning a European space policy forum. Who is the current Director General of the European Space Agency?",
+          "role": "Director General",
+          "org": "European Space Agency",
+          "focus": [],
+          "minimum": 1,
+          "ms": 2485,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Josef Aschbacher",
+              "work": "Director General - European Space Agency",
+              "type": "leader",
+              "proof": "https://en.wikipedia.org/wiki/Josef_Aschbacher",
+              "profile": "https://en.wikipedia.org/wiki/European_Space_Agency",
+              "records": [
+                "https://en.wikipedia.org/wiki/Josef_Aschbacher",
+                "https://en.wikipedia.org/wiki/European_Space_Agency"
+              ],
+              "x": "https://x.com/aschbacherjosef",
+              "accountSource": "https://www.wikidata.org/wiki/Q60194452#P2002"
+            }
+          ],
+          "gold": [
+            "Josef Aschbacher"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://www.esa.int/de/about-us/who-we-are/governance/governance-q-a",
+            "https://media.esa.int/global/public/document/statement-pdf-/2026/12/imm26-dg-speech.pdf#page=1"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "想请教稀疏射电观测的图像重建，帮我找在 2016 年 CVPR 上提出 CHIRP 方法的 VLBI 成像论文第一作者。",
+          "role": "researcher",
+          "org": "",
+          "focus": [
+            "2016",
+            "CVPR",
+            "CHIRP",
+            "VLBI",
+            "第 1 作者"
+          ],
+          "minimum": 1,
+          "ms": 3100,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Katherine L. Bouman",
+              "work": "Research author #1 (2016) - MIT Computer Science and Artificial Intelligence Laboratory",
+              "type": "attribution",
+              "proof": "https://doi.org/10.1109/cvpr.2016.105",
+              "profile": "https://orcid.org/0000-0003-0077-4367",
+              "records": [
+                "https://doi.org/10.1109/cvpr.2016.105",
+                "https://openalex.org/W2189593294",
+                "https://api.crossref.org/works/10.1109/cvpr.2016.105"
+              ]
+            }
+          ],
+          "gold": [
+            "Katherine L. Bouman"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://openaccess.thecvf.com/content_cvpr_2016/papers/Bouman_Computational_Imaging_for_CVPR_2016_paper.pdf#page=1",
+            "https://users.cms.caltech.edu/~klbouman/"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "I’m working on visualizing long-term temperature changes. Which climate researcher created the original warming stripes in 2018?",
+          "role": "researcher",
+          "org": "",
+          "focus": [
+            "2018",
+            "warming stripes"
+          ],
+          "minimum": 1,
+          "ms": 6628,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Ed Hawkins",
+              "work": "Researcher · Warming stripes (2018)",
+              "type": "attribution",
+              "proof": "https://en.wikipedia.org/wiki/Warming_stripes",
+              "profile": "https://en.wikipedia.org/wiki/Ed_Hawkins_(climatologist)",
+              "records": [
+                "https://en.wikipedia.org/wiki/Warming_stripes",
+                "https://en.wikipedia.org/wiki/Ed_Hawkins_(climatologist)",
+                "https://www.wikidata.org/wiki/Q50946243"
+              ],
+              "x": "https://x.com/ed_hawkins",
+              "accountSource": "https://www.wikidata.org/wiki/Q50946243#P2002"
+            }
+          ],
+          "gold": [
+            "Ed Hawkins"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://www.reading.ac.uk/planet/climate-resources/climate-stripes",
+            "https://archive.reading.ac.uk/news-events/2020/January/pr833187.html"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "想聊直接空气捕碳技术从实验室到建厂的过程，帮我找一位 2009 年创办 Climeworks 的联合创始人。",
+          "role": "founder",
+          "org": "Climeworks",
+          "focus": [
+            "2009"
+          ],
+          "minimum": 1,
+          "ms": 5825,
+          "profiles": 2,
+          "reviewed": 2,
+          "results": [
+            {
+              "name": "Christoph Gebald",
+              "work": "Founder - Climeworks",
+              "type": "history",
+              "proof": "https://en.wikipedia.org/wiki/Climeworks",
+              "profile": "https://fr.wikipedia.org/wiki/Climeworks",
+              "records": [
+                "https://en.wikipedia.org/wiki/Climeworks",
+                "https://fr.wikipedia.org/wiki/Climeworks"
+              ]
+            }
+          ],
+          "gold": [
+            "Jan Wurzbacher",
+            "Christoph Gebald"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://climeworks.com/journey",
+            "https://climeworks.com/leadership",
+            "https://climeworks.com/news/climeworks-co-ceos-recognized-on-the-time100-climate-list"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "I want to discuss funding gaps for underrepresented founders. Who started the venture firm Backstage Capital?",
+          "role": "founder",
+          "org": "Backstage Capital",
+          "focus": [],
+          "minimum": 1,
+          "ms": 4084,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Arlan Hamilton",
+              "work": "Founder - Backstage Capital",
+              "type": "history",
+              "proof": "https://en.wikipedia.org/wiki/Arlan_Hamilton",
+              "profile": "https://en.wikipedia.org/wiki/Women_in_venture_capital",
+              "records": [
+                "https://en.wikipedia.org/wiki/Arlan_Hamilton",
+                "https://en.wikipedia.org/wiki/Women_in_venture_capital"
+              ],
+              "x": "https://x.com/arlanwashere",
+              "accountSource": "https://www.wikidata.org/wiki/Q61052024#P2002"
+            }
+          ],
+          "gold": [
+            "Arlan Hamilton"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://backstagecapital.com/crew/"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "想请教 Python 接口和命令行工具的设计，帮我找同时创建 FastAPI 和 Typer 的开发者，附上他自己公开的 X 账号与依据。",
+          "role": "developer",
+          "org": "",
+          "focus": [
+            "FastAPI",
+            "Typer"
+          ],
+          "minimum": 1,
+          "ms": 6588,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Sebastián Ramírez",
+              "work": "Developer - FastAPI / Typer",
+              "type": "builder",
+              "proof": "https://pypi.org/pypi/fastapi/0.1.0/json",
+              "profile": "https://dev.to/tiangolo",
+              "records": [
+                "https://pypi.org/pypi/fastapi/0.1.0/json",
+                "https://pypi.org/pypi/typer/0.0.1/json",
+                "https://dev.to/api/users/by_username?url=tiangolo"
+              ],
+              "x": "https://x.com/tiangolo",
+              "accountSource": "https://dev.to/api/users/by_username?url=tiangolo"
+            }
+          ],
+          "gold": [
+            "Sebastián Ramírez"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://github.com/tiangolo"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "I’d like to discuss publishing data for journalists. Find the creator of Datasette who also co-created Django, and cite a source for his personal X account.",
+          "role": "developer",
+          "org": "",
+          "focus": [
+            "Datasette",
+            "Django"
+          ],
+          "minimum": 1,
+          "ms": 6417,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Simon Willison",
+              "work": "Developer - Datasette / Django",
+              "type": "builder",
+              "proof": "https://pypi.org/pypi/datasette/0.8/json",
+              "profile": "https://en.wikipedia.org/wiki/Simon_Willison",
+              "records": [
+                "https://pypi.org/pypi/datasette/0.8/json",
+                "https://en.wikipedia.org/wiki/Django_(web_framework)",
+                "https://www.wikidata.org/wiki/Q7520062#P2002"
+              ],
+              "x": "https://x.com/simonw",
+              "accountSource": "https://www.wikidata.org/wiki/Q7520062#P2002"
+            }
+          ],
+          "gold": [
+            "Simon Willison"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://stars.github.com/profiles/simonw",
+            "https://github.com/simonw"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "跨语种与多重要求回归",
+      "rows": [
+        {
+          "q": "我们计划办一场面向跨境电商的国际贸易对话，想邀请世界贸易组织现任总干事。能帮我确认应该邀请谁，再给我一条能核实其现职的官方资料吗？",
+          "role": "Director General",
+          "org": "世界贸易组织",
+          "focus": [],
+          "minimum": 1,
+          "ms": 8255,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Ngozi Okonjo-Iweala",
+              "work": "Director General - 世界贸易组织",
+              "type": "leader",
+              "proof": "https://www.wto.org/english/thewto_e/dg_e/dg_e.htm",
+              "profile": "https://en.wikipedia.org/wiki/World_Trade_Organization",
+              "records": [
+                "https://www.wto.org/english/thewto_e/dg_e/dg_e.htm",
+                "https://en.wikipedia.org/wiki/World_Trade_Organization",
+                "https://en.wikipedia.org/wiki/Ngozi_Okonjo-Iweala"
+              ],
+              "x": "https://x.com/noiweala",
+              "accountSource": "https://www.wikidata.org/wiki/Q289350#P2002"
+            }
+          ],
+          "gold": [
+            "Ngozi Okonjo-Iweala"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://www.wto.org/english/thewto_e/dg_e/dg_e.htm"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "We’re putting together a discussion on moving enterprise software to the cloud. Who currently serves as both chairman and CEO of Microsoft? Please point me to the company’s own confirmation of both roles.",
+          "role": "Chairman and CEO",
+          "org": "Microsoft",
+          "focus": [],
+          "minimum": 1,
+          "ms": 4342,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Satya Nadella",
+              "work": "Chairman and CEO - Microsoft",
+              "type": "leader",
+              "proof": "https://news.microsoft.com/exec/satya-nadella/",
+              "profile": "https://en.wikipedia.org/wiki/Microsoft",
+              "records": [
+                "https://news.microsoft.com/exec/satya-nadella/",
+                "https://en.wikipedia.org/wiki/Microsoft",
+                "https://en.wikipedia.org/wiki/Satya_Nadella"
+              ],
+              "x": "https://x.com/satyanadella",
+              "accountSource": "https://www.wikidata.org/wiki/Q7426870#P2002",
+              "homepage": "https://news.microsoft.com/exec/satya-nadella/"
+            }
+          ],
+          "gold": [
+            "Satya Nadella"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://news.microsoft.com/source/exec/satya-nadella/"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "我在复现一篇人脸表征学习的论文，想请教训练细节。2015 年 CVPR 上那篇把人脸识别和聚类放进同一个嵌入空间的 FaceNet 论文，第一作者是谁？请给我原始署名依据。",
+          "role": "researcher",
+          "org": "",
+          "focus": [
+            "2015",
+            "CVPR",
+            "FaceNet",
+            "第 1 作者"
+          ],
+          "minimum": 1,
+          "ms": 4582,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Florian Schroff",
+              "work": "Research author #1 (2015) - Google (United States)",
+              "type": "attribution",
+              "proof": "https://doi.org/10.1109/cvpr.2015.7298682",
+              "profile": "https://orcid.org/0000-0003-0570-8967",
+              "records": [
+                "https://doi.org/10.1109/cvpr.2015.7298682",
+                "https://openalex.org/W2096733369",
+                "https://api.crossref.org/works/10.1109/cvpr.2015.7298682"
+              ]
+            }
+          ],
+          "gold": [
+            "Florian Schroff"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://openaccess.thecvf.com/content_cvpr_2015/html/Schroff_FaceNet_A_Unified_2015_CVPR_paper.html",
+            "https://openaccess.thecvf.com/content_cvpr_2015/papers/Schroff_FaceNet_A_Unified_2015_CVPR_paper.pdf"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "We’re rethinking our front-end build workflow. Who created both Vue.js and Vite? I’d like to follow that person on X. Please check their current handle against a profile they control.",
+          "role": "developer",
+          "org": "",
+          "focus": [
+            "Vue.js",
+            "Vite"
+          ],
+          "minimum": 1,
+          "ms": 11266,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "Evan You",
+              "work": "Developer - Vue.js / Vite",
+              "type": "builder",
+              "proof": "https://registry.npmjs.org/vue/latest",
+              "profile": "https://github.com/yyx990803",
+              "records": [
+                "https://registry.npmjs.org/vue/latest",
+                "https://registry.npmjs.org/vite/latest",
+                "https://www.wikidata.org/wiki/Q24589705#P170",
+                "https://www.wikidata.org/wiki/Q111590996#P170",
+                "https://api.github.com/users/yyx990803"
+              ],
+              "x": "https://x.com/evanyou",
+              "accountSource": "https://api.github.com/users/yyx990803"
+            }
+          ],
+          "gold": [
+            "Evan You"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://evanyou.me/",
+            "https://api.github.com/users/yyx990803",
+            "https://x.com/evanyou"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web"
+          ]
+        },
+        {
+          "q": "我们想给蔬菜种植基地选型，想跟三位把自动除草设备真正带到农田里的创业者聊聊。能按人列出他们创办的公司、实际产品和除草方式吗？",
+          "role": "founder",
+          "org": "",
+          "focus": [
+            "农业科技",
+            "自动除草"
+          ],
+          "minimum": 3,
+          "ms": 5050,
+          "profiles": 2,
+          "reviewed": 2,
+          "results": [],
+          "gold": [
+            "Paul Mikesell"
+          ],
+          "first": false,
+          "within": false,
+          "reference": [
+            "https://carbonrobotics.com/company",
+            "https://carbonrobotics.com/laserweeder-g2"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ]
+        },
+        {
+          "q": "Someone recommended @dhh for a conversation about running a small software company. Who is behind that X account, and what company do they co-own? Please verify the connection using a source outside X.",
+          "role": "",
+          "org": "",
+          "focus": [],
+          "minimum": 1,
+          "ms": 3380,
+          "profiles": 1,
+          "reviewed": 1,
+          "results": [
+            {
+              "name": "David Heinemeier Hansson",
+              "work": "Co-owner - 37signals",
+              "type": "x",
+              "proof": "https://en.wikipedia.org/wiki/David_Heinemeier_Hansson",
+              "profile": "https://github.com/dhh",
+              "records": [
+                "https://en.wikipedia.org/wiki/David_Heinemeier_Hansson",
+                "https://www.wikidata.org/wiki/Q719413#P2002"
+              ],
+              "x": "https://x.com/dhh",
+              "accountSource": "https://github.com/dhh"
+            }
+          ],
+          "gold": [
+            "David Heinemeier Hansson"
+          ],
+          "first": true,
+          "within": true,
+          "reference": [
+            "https://dhh.dk/",
+            "https://api.github.com/users/dhh",
+            "https://x.com/dhh"
+          ],
+          "previous": [],
+          "restricted": [
+            "Exa · web",
+            "X · public index"
+          ]
+        }
+      ]
+    }
+  ]
+}

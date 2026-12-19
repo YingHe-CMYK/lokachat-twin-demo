@@ -4,16 +4,19 @@ const ScoutIntent=(()=>{
  const lexicon=[
   ['种子轮','seed',/种子轮|种子期|种子投资|早期投资|早期基金|pre[ -]?seed|\bseed\b|early[ -]?stage|earliest[ -]stage/i],
   ['企业软件','enterprise software',/企业软件|企业服务|企业团队|\bb2b\b|enterprise|vertical saas|business software/i],
-  ['协作工具','collaboration',/协作|效率软件|collaborati(?:on|ng)|collaborative (?:tools|software|apps)|productivity|workflow|workplace/i],
-  ['AI 基础设施','AI infrastructure',/AI\s*(?:基础设施|基建)|AI and (?:technical |enterprise )?infrastructure|AI\/ML, data infrastructure|\b(?:ai|ml|llm|inference)[- ]?(?:infra|systems|platform)|infrastructure for (?:ai|ml)|developer (?:tools|platforms)|model serving/i],
+  ['协作工具','collaboration',/协作|效率软件|collaborati(?:on|ng)|collaborative (?:design|tools|software|apps)|productivity|workflow automation|document workspace/i],
+  ['AI 基础设施','AI infrastructure',/AI\s*(?:基础设施|基建)|AI and (?:technical |enterprise )?infrastructure|AI\/ML, data infrastructure|\b(?:ai|ml|llm|inference)[- ]?(?:infra|systems|platform)|infrastructure for (?:ai|ml)|model serving/i],
   ['模型网关','LLM gateway',/路由|模型网关|接口网关|(?:model|llm|ai|api|token|inference|multi-model)[ -]?(?:gateways?|rout(?:er|ing))|gateway for (?:ai|llm)|(?:route|routing).{0,20}(?:models|llms)/i],
-  ['推理部署','model inference',/推理|模型部署|inference|model serving|serving (?:open|llm)|deploy(?:ing)? (?:llm|model)/i],
-  ['开放权重','open weights',/开放权重|开源模型(?!网关)|open[- ](?:weight|source (?:ai|language|model|llm)(?!s? (?:router|gateway)))/i],
+  ['推理部署','model inference',/推理|部署.{0,8}模型|模型部署|inference|model serving|serv(?:e|ing) (?:open|llm)|deploy(?:ing)? (?:open|llm|model)/i],
+  ['开放权重','open weights',/开放权重|开源模型(?!网关)|open[- ](?:weight|models?\b|source (?:ai|language|model|llm)(?!s? (?:router|gateway)))|\b(?:llama[0-9]?|qwen[0-9]?)\b/i],
   ['开源','open source',/开源|open[ -]source/i],
-  ['大模型','LLM',/大模型|语言模型|llmgateway|\bllms?\b|large language models?|language model|gen(?:erative)?[ -]?ai\b/i],
+  ['大模型','LLM',/大模型|语言模型|llmgateway|\bllms?\b|large language models?|language model|\b(?:llama[0-9]?|qwen[0-9]?)\b|gen(?:erative)?[ -]?ai\b/i],
   ['播客','podcast',/播客|podcast/i],
-  ['音频处理','audio processing',/音频|音量|人声剪辑|audio|speech editing|noise reduction|loudness|post[ -]production|sound editing/i],
-  ['降噪','noise reduction',/降噪|noise (?:reduction|removal|suppression)|denois/i],
+  ['音频处理','audio processing',/音频|音量|人声剪辑|audio|podcast edit|speech editing|noise reduction|loudness|post[ -]production|sound editing/i],
+  ['降噪','noise reduction',/降噪|noise (?:reduction|removal|suppression)|remov(?:es?|ing) (?:background )?noise|denois/i],
+  ['响度处理','loudness',/响度|loudness|level(?:ing|ling) (?:audio|volume)|audio leveling/i],
+  ['人声剪辑','speech editing',/人声剪辑|speech editing|edit(?:s|ing)? (?:your )?(?:voice|speech|audio|podcasts?)|(?:podcast|speech|voice|audio) edit(?:or|ing)|remove (?:filler|silence)|studio sound/i],
+  ['自动后期','automatic post-production',/自动后期|自动剪辑|(?:automatic|automat(?:e|es|ed|ically|ion)|AI[- ](?:powered|assisted)?).{0,65}(?:podcast|post.production|audio|editing|speech)|(?:podcast|post.production|audio).{0,45}(?:automati|AI (?:edit|enhanc))/i],
   ['订阅产品','subscriptions',/订阅|subscription|recurring revenue|\bmrr\b/i],
   ['付费转化','paywall conversion',/试用.{0,18}付费|转付费|付费墙|付费转化|paywall|moneti[sz]ation|trial.to.paid|conversion rate/i],
   ['用户留存','retention',/留存|续费|流失率|retention|churn|renewal/i],
@@ -27,6 +30,13 @@ const ScoutIntent=(()=>{
   ['自然语言处理','NLP',/自然语言处理|\bnlp\b|natural language processing/i],
   ['机器人','robotics',/机器人|\brobotics?\b/i],
   ['量子计算','quantum computing',/量子计算|quantum comput/i],
+  ['农业科技','agriculture',/农业|农田|农场|种植基地|农业机械|农作物|agricultur|agtech|agritech|farmland|\bfarm(?:er|ing|s|ers)?\b|cropland|row crops?/i],
+  ['自动除草','automated weeding',/自动除草|除草设备|除草机|除草机器人|(?:robot|laser|automat|autonomous|mechanical|computer vision).{0,80}weed(?:er|ing|s|\b)|weed(?:er|ing|s|\b).{0,80}(?:robot|laser|automat|autonomous|mechanical|machine)/i],
+  ['仓储物流','warehousing',/仓储|仓库物流|物流仓|warehous|order fulfillment/i],
+  ['医疗影像','medical imaging',/医疗影像|医学影像|放射影像|medical imaging|radiology|diagnostic imaging/i],
+  ['光伏','solar energy',/光伏|太阳能|photovoltaic|solar (?:panels?|energy|power)/i],
+  ['碳捕集','carbon capture',/碳捕(?:集|获|捉)|直接空气捕碳|carbon (?:capture|removal)|direct air capture/i],
+  ['跨境支付','cross-border payments',/跨境支付|跨国支付|cross.border payments?|international payments/i],
   ['教育科技','edtech',/教育科技|在线教育|\bedtech\b|education technology/i],
   ['金融科技','fintech',/金融科技|fintech/i],
   ['开源出版','open source publishing',/开源出版|open source publishing|publishing platform|independent publishing/i],
@@ -40,7 +50,7 @@ const ScoutIntent=(()=>{
   ['founder',/创始人|创业者|创办人|创立者|founded|founder/i,/founder|founded|创始人|创办人/i],
   ['technical lead',/技术.{0,5}(?:负责|联合创始|合伙)|负责技术|technical (?:co-?founder|strategy|lead)|head of engineering/i,/\bcto\b|chief tech|technical|engineering|architect|技术/i],
   ['executive',/管理团队|高管|决策层|\bexecutives?\b/i,/\b(?:ceo|cto|cfo|coo|cpo|chief|president|vp|executive)\b/i],
-  ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|\binvestors?\b|\bvc\b|venture capitalists?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
+  ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|\binvestors?\b|\bvc\b|venture capitalists?|venture partners?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
   ['partner',/(?:基金|投资)合伙人|(?:general|venture|managing) partners?\b/i,/\bpartner\b|合伙人/i],
   ['researcher',/研究员|研究者|学者|教授|research (?:scientist|engineer)|researcher|professor/i,/research|scientist|professor|ph[. ]?d|研究|教授/i],
   ['growth',/增长负责人|增长专家|增长操盘手|growth (?:lead|operators?|expert)|head of growth/i,/growth|marketing|monetization|growth product|增长/i],
@@ -78,25 +88,55 @@ const ScoutIntent=(()=>{
   }
   return {inferRole,clarify,target,cn}
  }
+ // For named works prefer explicit authorship and dates over topical similarity.
+ function route(input){
+  const works=typeof ScoutBuilders!=='undefined'&&ScoutBuilders.intent(input)
+  const office=typeof ScoutLeaders!=='undefined'&&ScoutLeaders.intent(input)
+  const record=typeof ScoutAttribution!=='undefined'&&ScoutAttribution.intent(input)
+  const cn=/[\u3400-\u9fff]/.test(input)
+  if(works)return {route:'builder',role:'developer',dimensions:works.products,requireX:works.requireX}
+  if(office)return {route:'leader',...office,dimensions:[]}
+  if(record){
+   const order=record.position===-1?(cn?'末位作者':'last author'):record.position?(cn?'第 '+record.position+' 作者':'author #'+record.position):''
+   return {route:'attribution',role:'researcher',dimensions:[record.year,record.venue,...record.hints||[],record.phrase,order].filter(Boolean).map(String)}
+  }
+  return null
+ }
  function portrait(input,p,norm,terms){
   const {inferRole,target,cn}=infer(input)
   const has=(str,k)=>!!k&&(' '+norm(str)+' ').includes(' '+norm(k)+' ')||!!k&&cn&&str.toLowerCase().includes(k.toLowerCase())
+  const specific=route(input)
+  if(specific){
+   const ctx={topic:input,preferences:[],excluded:[],name:'',org:'',region:'',must:'',minimum:1,...specific}
+   const query=[ctx.org,ctx.role,...ctx.dimensions].filter(Boolean).join(' ')
+   ctx.query=query
+   ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
+   const features=s=>ctx.dimensions.filter(k=>has(s,k))
+   const roleOK=s=>ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):ctx.route==='builder'?/developer/i.test(s):/research|author/i.test(s)
+   return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
+  }
   const literal=key=>has(input,trim(p[key]))?trim(p[key]):''
-  const person=literal('name')||target.match(/(?:创始人|联系人|研究员|找|联络|CEO|CTO|investor|founder)\s*([A-Z][a-z]{1,22}(?: [A-Z][a-z'-]{1,22}){1,3})(?=\s*(?:[。?，,.！]|$))/)?.[1]||''
-  const token=target.match(/\b([A-Z][a-z]+ of [A-Z][a-zA-Z]+)(?:[?,.]|$)/)?.[1]||target.match(/(?:at|of|called|founded|for)\s+([A-Z][\w.-]*(?: (?:of )?[A-Z][\w.-]*){0,3})(?:[,?.]|$)/)?.[1]||
+  const social=typeof ScoutX!=='undefined'?ScoutX.intent(input):{}
+  const person=social.name||literal('name')||target.match(/(?:创始人|联系人|研究员|找|联络|CEO|CTO|investor|founder)\s*([A-Z][a-z]{1,22}(?: [A-Z][a-z'-]{1,22}){1,3})(?=\s*(?:[。?，,.！]|$))/)?.[1]||''
+  const entity=target.match(/\b(?:founded|started|created|co[- ]?founded|founder of) (?:the )?(?:(?:venture|investment|private equity) (?:firm|fund) |company |startup )?([A-Z][a-zA-Z0-9-]+(?: [A-Z][\w-]+){0,4})(?:[?,.]|$)/)?.[1]
+  const token=entity||target.match(/\b([A-Z][a-z]+ of [A-Z][a-zA-Z]+)(?:[?,.]|$)/)?.[1]||target.match(/(?:at|of|called|founded|for)\s+([A-Z][\w.-]*(?: (?:of )?[A-Z][\w.-]*){0,3})(?:[,?.]|$)/)?.[1]||
    target.match(/\b([A-Z][A-Za-z0-9.-]+(?: [A-Z][a-z]+)?)\s*(?:的|那位|现任|负责|兼任|\s+的)/)?.[1]||
    target.match(/(?:at|of) ([A-Z][\w-]+),/)?.[1]||''
   let org=literal('org')||token.replace(/\.$/,'')
-  if(/^(?:AI|(?:LLM |API |AI )?(?:Gateway|Router)|LLM|API|SDK|CTO|CEO|VC|X|SaaS|B2B|apps?|enterprise|linkedin|twitter|(?:the )?company|startup|team|fund|firm|none|unknown)$/i.test(org)||org===person)org=''
+  if(/^(?:AI|(?:LLM |API |AI )?(?:Gateway|Router)|LLM|API|SDK|CTO|CEO|VC|X|SaaS|B2B|apps?|enterprise|linkedin|twitter|(?:the )?company|startup|team|fund|firm|none|unknown)$/i.test(org)||org===person||social.name&&!literal('org')&&person.includes(org))org=''
   const req=org?lead(target)||target:target
   let constraints=jobs.filter(j=>j[1].test(req))
-  if(inferRole)constraints=jobs.filter(j=>j[0]===inferRole)
+  if(entity&&/\bwho (?:started|created|founded)\b/i.test(input))constraints=jobs.filter(j=>j[0]==='founder')
+  if(inferRole&&!entity)constraints=jobs.filter(j=>j[0]===inferRole)
   if(!constraints.length&&trim(p.role))constraints=jobs.filter(j=>j[1].test(p.role))
   let role=constraints.map(j=>j[0]).join(' + ')||trim(p.role)
   if(!constraints.length&&/^(?:expert|specialist|professional|someone|person|employee|entrepreneur|team|unknown)s?$/i.test(role))role=''
   const region=places.find(([r])=>r.test(req))?.[1]||trim(p.region)
-  const preferred=/(?:最好|优先|加分|preferably|prefer |ideally|bonus)/i
-  const core=(org?req:input).split(preferred)[0]
+  const preferred=/(?:最好(?=有|是|能|做|在|用)|优先(?=有|是|能|做|在|用|考虑)|加分|preferably|prefer |ideally|bonus)/i
+  // A topic the user wants to discuss is not necessarily a qualification
+  // when asking for the holder of a specific office or a named founder.
+  const namedScope=org?req.split(/[。！？?]|\.\s+(?=(?:who|which|find|what)\b)/i).find(part=>has(part,org)&&jobs.some(j=>j[1].test(part))):''
+  const core=(namedScope||(org?req:input)).split(preferred)[0]
   const negatives=[...input.matchAll(/(?:不(?:要|找|考虑|包括)|排除|除去|exclude |excluding |not |no )([^，。,.！;\n]{1,55})/ig)].map(m=>m[1])
   const excluded=lexicon.filter(v=>negatives.some(n=>v[2].test(n)))
   const demand=lexicon.filter(v=>v[2].test(core)&&!excluded.includes(v)&&!(v[1]==='AI'&&/基础设施|生成式|gateway|AI infra|语言模型|大模型|open[- ]source|网关|code.completion/i.test(core)))
@@ -107,11 +147,13 @@ const ScoutIntent=(()=>{
   const stop=new Set(terms([role,org,region,person,'founders cofounder scientist research founder manager leads top best people three current please need who entrepreneur experienced companies startup company firm software building technology technology product country business product engineer professional work early world compare one great working help related highly global relevant across from technical founder expert find public expertise strong experience successful currently investment members executives based real world contact look identify direct directly active person engineer hands best building leadership senior leading named recommend team'].join(' ')))
   const skills=terms((must||topic).replace(/[^\x00-\x7f]/g,' ')).filter(w=>w.length>2&&!stop.has(w)&&!lexicon.some(v=>demand.includes(v)&&v[2].test(w))).slice(0,6)
   const wanted=precisely?[]:demand
-  if(wanted.some(v=>v[1]==='open source')&&wanted.some(v=>v[1]==='open source publishing'))wanted.splice(wanted.findIndex(v=>v[1]==='open source'),1)
-  const facets=wanted.map(v=>({label:v[cn?0:1],en:v[1],test:s=>v[2].test(s)}))
-  if(!facets.length&&!precisely&&!person)for(const w of skills)facets.push({label:w,en:w,test:s=>terms(s).includes(w)})
-  if(!facets.length&&!org&&!person&&cn){
-   const subject=target.replace(/(?:请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
+  if(wanted.some(v=>v[1]==='open source')&&wanted.some(v=>['open source publishing','open weights'].includes(v[1])))wanted.splice(wanted.findIndex(v=>v[1]==='open source'),1)
+  const alternatives=/或(?:者)?|\bor\b/i.test(core)?wanted.filter(v=>['noise reduction','loudness','speech editing'].includes(v[1])):[]
+  const facets=wanted.filter(v=>alternatives.length<2||!alternatives.includes(v)).map(v=>({label:v[cn?0:1],en:v[1],test:s=>v[2].test(s)}))
+  if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[cn?0:1]).join(cn?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
+  if(!facets.length&&!precisely&&!person&&!social.handle)for(const w of skills)facets.push({label:w,en:w,test:s=>terms(s).includes(w)})
+  if(!facets.length&&!org&&!person&&!social.handle&&cn){
+   const subject=target.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
    for(const k of subject.match(/[\u4e00-\u9fff]{2,16}/g)?.slice(0,3)||[])facets.push({label:k,en:k,test:s=>s.includes(k)})
   }
   const coreWords=wanted.map(x=>x[1])
@@ -123,10 +165,15 @@ const ScoutIntent=(()=>{
    hasTopic('model inference')?'inference infrastructure for serving open weight language models':coreWords.join(' ')
   const focus=role==='investor'?'venture capital partner':role==='founder'&&expertise?'founders of':role.replaceAll(' + ',' ')
   const query=[person,org,focus,expertise,region,...(!expertise&&!org?[must||topic]:[])].filter(Boolean).join(' ').slice(0,175)
-  const handle=input.match(/(?:^|\s|[：，])@([a-z0-9_]{1,15})\b/i)?.[1]||''
-  const requireX=!!handle||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
+  const handle=social.handle||input.match(/(?:^|\s|[：，])@([a-z0-9_]{1,15})\b/i)?.[1]||''
+  const requireX=!!social.requireX||!!handle||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
   const technical=/技术合作|工程实现|technical partnership|engineering partner/i.test(input)
-  const ctx={technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
+  const count=input.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个)|\b(?:at least |top |find |list |recommend |show )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
+  const quantity=(count?.[1]||count?.[2]||'').toLowerCase().replace('两','二')
+  const minimum=quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1):0
+  const foundedYear=org&&constraints.some(j=>j[0]==='founder')?input.match(/((?:19|20)\d{2})\s*年.{0,7}(?:创办|创立|成立)|(?:found(?:ed|ing)|start(?:ed|ing)).{0,60}\bin ((?:19|20)\d{2})\b/i)?.slice(1).find(Boolean):''
+  if(foundedYear)facets.push({label:foundedYear,en:'year',test:s=>s.includes(foundedYear)})
+  const ctx={foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
   const roleOK=s=>constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)
@@ -135,5 +182,5 @@ const ScoutIntent=(()=>{
   const preference=s=>optional.filter(v=>v[2].test(s)).map(v=>v[cn?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query}
  }
- return {infer,portrait}
+ return {infer,portrait,route}
 })()

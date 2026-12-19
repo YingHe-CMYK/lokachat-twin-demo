@@ -36,34 +36,46 @@ async function search(o){
  const input=b.topic,ms=()=>Math.round(performance.now()-started)
  const baseData=(reason,extra={})=>({mode:'people',b,reason,ctx:{},candidates:[],stats:{profiles:0,reviewed:0,confirmed:0,baseline:[]},log,evidence:[],ms:ms(),...extra})
  if(b.verify||b.letter)return baseData('invitation')
- const inferred=ScoutIntent.infer(input)
- if(inferred.clarify||!input)return baseData('clarify',{clarify:inferred.clarify})
+ const inferred=ScoutIntent.infer(input),specific=ScoutIntent.route?.(input)
+ if(inferred.clarify&&!specific||!input)return baseData('clarify',{clarify:inferred.clarify})
  const profiles='Individual professional profiles with the requested responsibilities and specific work. Exclude job openings, unrelated industries and company accounts.'
- const onePass=exa('people','category:people '+input,profiles).then(pages=>({pages,ms:ms()}))
- const plan=await decide('plan','criteria',{topic:input})
+ // A structured byline or role query has a dedicated verifier. Never
+ // send the whole brief to a general index that cannot change its answer.
+ const onePass=specific?Promise.resolve({pages:[],ms:0}):exa('people','category:people '+input,profiles).then(pages=>({pages,ms:ms()}))
+ const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(input)
+ const plan=specific||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:input})
  const brief=ScoutIntent.portrait(input,plan,norm,terms)
  const {ctx,features,taskOK,roleOK,placeOK,has,query}=brief
  const {role,org,region,name,topic,must}=ctx
- const exactRole=!!org&&!/developer|maintainer/.test(role)&&!/几位|所有|多人|一批|多位|高管|团队成员|executives|researchers|employees|scientists|founders|members|list all/i.test(input)
+ const exactRole=!!org&&!/developer|maintainer|founder/.test(role)&&!/几位|所有|多人|一批|多位|高管|团队成员|executives|researchers|employees|scientists|founders|members|list all/i.test(input)
  const employerKey=s=>norm(s).replace(/ (?:llc|ltd|gmbh|inc|corp|limited|plc|co|com)$/,'').replace(/\s/g,'')
  const same=(a,b)=>!!a&&!!b&&employerKey(a)===employerKey(b)
  const domainOK=s=>!!s.url&&!blocked.test(host(s.url))&&!ScoutSocial.mirror(s.url)&&!/(?:email.{0,12}phone|phone.{0,12}email|email address|contact info|email finder|phone number|email and contact)/i.test(s.title)
  const target=(query||input).slice(0,144)
  progress(log,ctx)
- const [baseline,focused,web,social,works,catalog,github,wiki,authors]=await Promise.all([
-  onePass,exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles),
-  exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'),
-  exa('x','site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'),
+ const open=!ctx.route
+ const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded]=await Promise.all([
+  onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
+  open?exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'):[],
+  open?exa('x','site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'):[],
   b.academic&&typeof ScoutPapers==='undefined'?publications({...ctx,topic:must||topic}):null,
-  typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
-  typeof ScoutGitHub!=='undefined'&&/developer|maintainer/.test(role)?ScoutGitHub.search(o,brief):null,
-  typeof ScoutWiki!=='undefined'&&org?ScoutWiki.search(o,brief):[],
-  typeof ScoutPapers!=='undefined'&&(b.academic||role==='researcher')?ScoutPapers.search(o,brief):[]
+  !open||ctx.foundedYear||typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
+  open&&typeof ScoutGitHub!=='undefined'&&/developer|maintainer/.test(role)?ScoutGitHub.search(o,brief):null,
+  open&&!ctx.foundedYear&&typeof ScoutWiki!=='undefined'&&org?ScoutWiki.search(o,brief):[],
+  open&&typeof ScoutPapers!=='undefined'&&(b.academic||role==='researcher')?ScoutPapers.search(o,brief):[],
+  open&&typeof ScoutPortfolio!=='undefined'?ScoutPortfolio.search(o,brief):[],
+  open&&!ctx.foundedYear&&typeof ScoutProducts!=='undefined'?ScoutProducts.search(o,brief):[],
+  open&&typeof ScoutX!=='undefined'?ScoutX.search(o,brief):[],
+  open&&typeof ScoutVentures!=='undefined'?ScoutVentures.search(o,brief):[],
+  open&&typeof ScoutHistory!=='undefined'?ScoutHistory.search(o,brief):[],
+  ctx.route==='builder'?ScoutBuilders.search(o,brief):ctx.route==='leader'?ScoutLeaders.search(o,brief):ctx.route==='attribution'?ScoutAttribution.search(o,brief):[]
  ])
  if(signal.aborted)throw signal.reason
  const sources=[...web,...social,...(works?.pages||[])].filter(domainOK)
  const people=new Map()
  const add=x=>{
+  if(ctx.route&&!x?.[ctx.route])return
+  if(ctx.foundedYear&&!x?.history)return
   if(!x||!x.name||x.via!=='linkedin'&&x.via!=='paper'&&(!/^\p{Lu}[\p{L}.'’-]+(?: (?:de |van |von )?\p{Lu}[\p{L}.'’-]+){1,3}$/u.test(x.name)||/\b(?:Interview|Building|Making|With|Tech|Behind|How|The|Product|Marketing|About|Leadership|Profile|Meet|Founder|Lead|Person|Officer|Directory)\b/i.test(x.name))||name&&norm(name)!==norm(x.name))return
   const key=norm(x.name)+'|'+employerKey(x.org||org)
   if(!ScoutSocial.full(x.name)&&(!/^[\u4e00-\u9fff]{2,5}$/.test(x.name)||x.via!=='linkedin'))return
@@ -76,7 +88,7 @@ async function search(o){
   const regionOk=placeOK(x.place||x.headline)
   const personal=[occupation,x.headline,x.about].join(' ')
   const foundOnWeb=sources.some(s=>has(s.text,x.name)&&has(s.text,x.org||org))
-  const value=18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
+  const value=45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
   const prev=people.get(key)
   const person={...x,org:org||x.org,occupation:current||occupation,jobs,orgOk,roleOk,regionOk,value,eligible:!!(orgOk&&roleOk&&regionOk)}
   if(prev){
@@ -87,14 +99,14 @@ async function search(o){
  }
  const base=baseline.pages.map(parse).filter(Boolean)
  base.forEach(add);focused.map(parse).forEach(add)
- catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
+ historical.forEach(add);recorded.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
  for(const page of [...web,...social])if(domainOK(page)||ScoutSocial.mirror(page.url)||ScoutSocial.xAccount(page.url))add(ScoutSocial.seed(page))
  for(const item of (works?.list||[]).slice(0,5)){
   if(!item.name||!item.url||!item.org)continue
   add({via:'paper',name:item.name,org:item.org,jobs:[],headline:'Researcher · '+item.org,url:item.url,place:item.org,text:item.name+' '+item.title+' '+item.org,about:item.title})
  }
  const list=()=>[...people.values()].sort((a,b)=>b.value-a.value)
- if(!list().some(x=>x.eligible)&&sources.length){
+ if(!ctx.route&&!ctx.foundedYear&&!list().some(x=>x.eligible)&&sources.length){
   const hint=await decide('work','discover',ctx,sources.map(x=>x.text))
   if(hint.name&&sources.some(s=>has(s.text,hint.name))){
    const pages=await exa('people','category:people '+[hint.name,org||hint.org,role].filter(Boolean).join(' '),profiles)
@@ -102,28 +114,56 @@ async function search(o){
   }
  }
  const qualified=list().filter((x,i,a)=>x.eligible&&!a.slice(0,i).some(v=>v.eligible&&norm(v.name)===norm(x.name)))
- const seek=qualified.slice(0,exactRole?3:7)
+ const limit=ctx.minimum?Math.min(ctx.minimum,10):5
+ const seek=qualified.slice(0,exactRole?3:Math.max(9,limit*2))
  const alt=qualified.find(x=>x.via==='linkedin'&&taskOK(x.text)&&!seek.includes(x))
  if(alt&&!exactRole&&!seek.some(x=>x.via==='linkedin'))seek.push(alt)
  const independent=qualified.find(x=>x.via!=='linkedin'&&taskOK(x.text)&&!seek.includes(x))
  if(independent&&!exactRole&&!seek.some(x=>x.via!=='linkedin'))seek.push(independent)
  const check=async x=>{
+  const record=x.history||x.venture||x.leader||x.builder||x.attribution
+  if(record){
+   const proof=record.proof
+   const evidence=[proof,...(record.records||[record.record])].filter(v=>v?.url)
+   const supported=!!(record.verified&&proof?.url&&proof.url!==x.url&&evidence.length>=2)
+   const kind=x.history?'history':x.venture?'venture':x.leader?'leader':x.builder?'builder':'attribution'
+   const relevant=supported?ctx.dimensions:features(x.text)
+   return {...x,evidence,proof,productOk:supported,supported,outcomeOk:supported,relevant,confirmed:supported,kind,li:profileURL(x.url),
+    pref:brief.preference(x.text),missing:ctx.dimensions.filter(k=>!relevant.includes(k)),
+    score:[relevant.length,0,relevant.length,Number(supported),0,0,0],corroborated:false,social:x.xAccount,all:[]}
+  }
+  if(x.xEvidence||x.deal){
+   const proof=x.xEvidence||x.deal.proof
+   const evidence=[proof,...(x.deal?x.deal.records:[x.xRecord])]
+   const relevant=features(x.text)
+   const productOk=taskOK(x.text)
+   const sameRecord=x.url===proof.url||!proof.url
+   const strict=/亲自投过|主导投资|亲手|个人实绩|personally invested|led investments|have shipped/.test(input)
+   const outcomeOk=!strict||!!x.deal&&!/主导投资|亲手|个人实绩|led investments|have shipped/.test(input)
+   const supported=productOk&&!sameRecord&&outcomeOk
+   return {...x,evidence,proof,productOk,supported,outcomeOk,relevant,confirmed:supported,kind:x.deal?'portfolio':'x',
+    li:profileURL(x.url),pref:brief.preference(x.text),missing:ctx.dimensions.filter(k=>!relevant.includes(k)),
+    score:[relevant.length,Number(!!x.deal?.direct),relevant.length,1,brief.preference(x.text).length,Number(!!x.deal?.live),x.deal?.count||0],
+    corroborated:false,social:x.xAccount,all:[]}
+  }
   if(x.githubEvidence||x.catalog||x.wikiEvidence||x.paperEvidence){
    const c=x.catalog,personal=x.occupation+' '+(c?.kind==='fund'?c.summary:x.about||'')
    const kind=c?.kind||(x.paperEvidence?'paper':x.wikiEvidence?'wiki':'github')
-   const proof=x.paperEvidence||x.wikiEvidence||x.githubEvidence||{title:x.org,url:c.source,excerpt:c.summary}
+   const proof=x.paperEvidence||x.wikiEvidence||x.githubEvidence||{title:x.org,url:c.source,excerpt:c.summary.length>340?c.summary.slice(0,338).replace(/\s+\S*$/,'')+'…':c.summary}
    const strongRole=ctx.technical?(/\bcto\b|chief tech|head of engineering/i.test(x.occupation)?2:/technical|engineer|architect|inference/i.test(personal)?1:0):0
    const personalFocus=features(personal)
    const requiresAction=/亲自投过|主导投资|personally invested|led investments|亲手|做过.{0,15}实验|have shipped|个人实绩/i.test(input)
-   const outcomeOk=!requiresAction||!!x.githubEvidence||kind!=='fund'&&taskOK(personal)&&action.test(x.about||'')
+   const productLaunch=kind==='yc'&&!!c.launch&&/founder/i.test(x.occupation)&&taskOK(x.text)&&!(/亲手|个人实绩|personally|主导|实验/i.test(input))
+   const outcomeOk=!requiresAction||!!x.githubEvidence||productLaunch||kind!=='fund'&&taskOK(personal)&&action.test(x.about||'')
    const productOk=taskOK(x.text)&&outcomeOk
    const li=profileURL(x.url)
    const stageMissing=kind==='fund'&&/种子轮|\b(?:pre[- ]?)?seed\b/i.test(input)&&!/\b(?:pre[- ]?)?seed\b|种子轮/i.test(c.summary)
-   const responsibilityMissing=!!c&&ctx.technical&&strongRole!==2
+   const responsibilityMissing=!!c&&ctx.technical&&strongRole!==2&&!(productLaunch&&strongRole===1&&/shipped|负责交付|发布/i.test(input)&&/engineer|architect|built|develop|inference|technical/i.test(x.about))
    const supported=productOk&&!stageMissing&&!responsibilityMissing&&!!(x.paperEvidence&&x.paperRecord&&!/现任|教授|通讯作者|current\b|professor|corresponding author/i.test(input)||x.githubEvidence||x.wikiEvidence&&x.url!==proof.url||li&&c?.source&&c.source!==li)&&!(name&&org&&/现任|current\b/i.test(input))
    const evidence=[proof]
    if(x.wikiEvidence)evidence.push({title:x.org+' · Wikipedia',url:x.url})
    if(x.paperRecord)evidence.push(x.paperRecord)
+   if(c?.launch&&o.valid(c.launch))evidence.push({title:x.org+' · YC Launch',url:c.launch})
    if(c?.site&&c.site!==c.source)evidence.push({title:x.org+' · Website',url:c.site})
    return {...x,personalFocus,strongRole,stageMissing,responsibilityMissing,score:[features(x.text).length,Number(strongRole),personalFocus.length,Number(!!x.githubEvidence),brief.preference(x.text).length,0,0],
     proof,evidence,li,supported,confirmed:supported,kind,corroborated:false,productOk,outcomeOk,missing:ctx.dimensions.filter(k=>!features(x.text).includes(k)),
@@ -198,23 +238,35 @@ async function search(o){
   return b.value-a.value
  }
  const verified=checked.filter(x=>x.supported).sort(compare)
+ // For comparable matches put distinct project experience before a second
+ // person from the same team. Never upgrade anyone who failed the checks.
+ if(ctx.minimum>1&&role.includes('founder')&&!org){
+  const seen=new Set(),second=[]
+  for(const x of verified){
+   const key=employerKey(x.org)
+   if(key&&seen.has(key))second.push(x)
+   seen.add(key)
+  }
+  for(const x of second)verified.push(...verified.splice(verified.indexOf(x),1))
+ }
  const multiple=exactRole&&(verified.length>1||verified.some(x=>/\bco[ -]?ceo\b/i.test(x.occupation+' '+x.headline)))
- const candidates=checked.sort((a,b)=>Number(b.supported)-Number(a.supported)||Number(b.corroborated)-Number(a.corroborated)||compare(a,b))
- for(const x of candidates)x.confirmed=!multiple&&x.supported&&(ctx.requireX||verified.indexOf(x)<5)
+ const candidates=[...verified,...checked.filter(x=>!x.supported).sort((a,b)=>Number(b.corroborated)-Number(a.corroborated)||compare(a,b))]
+ for(const x of candidates)x.confirmed=!multiple&&x.supported&&(ctx.requireX||verified.indexOf(x)<limit)
  let shown=candidates.filter(x=>x.confirmed)
- await pool(shown.filter(x=>!x.kind||x.kind==='wiki'||x.kind==='paper'&&ctx.requireX),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
+ if(typeof ScoutX!=='undefined'&&ScoutX.resolve)await ScoutX.resolve(o,shown)
+ await pool(shown.filter(x=>!x.social&&(!x.kind||x.kind==='wiki'||ctx.requireX&&x.kind!=='builder')),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
  if(signal.aborted)throw signal.reason
  if(ctx.requireX){
   for(const x of shown)if(!x.social||ctx.handle&&x.social.handle.toLowerCase()!==ctx.handle.toLowerCase()){
    x.confirmed=false;x.supported=false;x.missing.push('X')
   }
   shown=shown.filter(x=>x.confirmed)
-  shown.slice(5).forEach(x=>x.confirmed=false)
-  shown=shown.slice(0,5)
+  shown.slice(limit).forEach(x=>x.confirmed=false)
+  shown=shown.slice(0,limit)
  }
  for(const x of candidates){delete x.all;delete x.text}
  const offline=log.some(v=>['limited','unavailable'].includes(v.status)&&['people','work','identity'].includes(v.lane))
- const reason=multiple?'multiple':shown.length?'ok':offline&&!checked.some(x=>x.corroborated)?'offline':checked.some(x=>x.conflict)?'conflict':!checked.length||checked.every(x=>!x.productOk)?'mismatch':'missing'
+ const reason=multiple?'multiple':shown.length?'ok':offline&&!checked.length?'offline':checked.some(x=>x.conflict)?'conflict':!checked.length||checked.every(x=>!x.productOk)?'mismatch':'missing'
  const stats={profiles:new Set(list().map(x=>norm(x.name))).size,reviewed:checked.length,confirmed:shown.length,baseline:base.slice(0,3).map(x=>({name:x.name,url:x.url})),baselineMs:baseline.ms,shortlist:seek.map(x=>x.name),
   social:shown.filter(x=>x.social).length,web:sources.length,posts:social.filter(v=>ScoutSocial.xAccount(v.url)||ScoutSocial.mirror(v.url)).length}
  return baseData(reason,{ctx,candidates,stats})

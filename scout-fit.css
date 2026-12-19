@@ -67,3 +67,10 @@
 @media(max-width:420px){#net .fit-card .net-links button{margin-left:0}.social .net-layout .fit-card{padding:14px}}
 #net .fit-card .first-question{font-size:13px;line-height:1.7;margin:15px 0 9px;color:#314b65;text-align:left;overflow-wrap:anywhere}
 #net .first-question b{color:#436b8d;font-weight:550;margin-right:10px}
+
+.fit-shortage{color:#435b73;font-size:14px;line-height:1.6;margin:-6px 0 20px}
+.more-cases{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:20px auto}
+.more-cases button{background:#ffffffab;display:flex;align-items:center;gap:5px;color:#345675;font-size:13px;border:1px solid #dae5ee;border-radius:30px;padding:7px 12px;line-height:1.4;transition:background .18s}
+.more-cases button:is(:hover,:focus-visible){background:#dcebf6}
+.more-cases svg{width:13px;height:13px}
+@media(max-width:520px){.more-cases{justify-content:flex-start;gap:8px}.more-cases button{font-size:12px}}

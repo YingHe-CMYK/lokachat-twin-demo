@@ -120,7 +120,7 @@ const ScoutWiki=(()=>{
     const headline=titles.join(' & ')+' · '+label(page.title)
     const wikiEvidence={title:'Wikidata · '+page.title,url:'https://www.wikidata.org/wiki/'+page.id+'#'+jobs[0].property,
      excerpt:label(page.title)+' · '+jobs.map(j=>j.title+' ('+j.property+')').join(', ')+' · '+name+' ('+id+')'}
-    result.push({name,via:'wiki',org:label(page.title),headline,jobs:titles.map(t=>t+' - '+label(page.title)),
+    result.push({name,via:'wiki',personId:id,org:label(page.title),headline,jobs:titles.map(t=>t+' - '+label(page.title)),
      text:name+' · '+headline,place:'',url:article(page.title),wikiEvidence})
    }
    return result

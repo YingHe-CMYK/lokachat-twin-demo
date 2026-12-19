@@ -2,8 +2,8 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people3) · [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people3)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people3)
+- [Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people4) · [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people4)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people4)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
@@ -46,12 +46,18 @@ In the [People app](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=works
 - `scout-linkedin.js` coordinates parallel retrieval, role checks, source comparison, abstention and ranking. This is one search pipeline with several specialist search and verification functions. It does not run an autonomous LLM per source.
 - `scout-catalog.js` uses fund records and the Exchange, including a labeled local fallback. `scout-github.js` checks public contributors. `scout-papers.js` reconciles Crossref and OpenAlex. `scout-wiki.js` matches organization entries to structured claims or cited titles. Some sources share an upstream record.
 - `scout-social.js` checks publicly linked accounts. Presence of a link does not establish identity, activity or DM permissions. Neither follower count nor public prominence is a ranking feature.
+- Search by outcome or [try the investment example](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&try=deals&v=people4). No seed homepage or person is required. Portfolio matching uses public [First Round](https://www.firstround.com/companies/) company records from a dated snapshot and checks team membership. An association is insufficient evidence of personal investment leadership. The product and venture modules also check a third-party YC directory and public company records. Team releases alone cannot establish personal contributions.
+- The attribution, history, leader and builder modules compare publication bylines, dated positions, releases and public author profiles. The X module accepts either a handle or a person's public profile and checks links from publicly accessible records. Several records may derive from the same underlying source. The search cannot access private posts or establish that an account accepts DMs.
+- [32 field queries](scout-service/field-check.json) separate 8 previously unseen questions (3 top-name matches, 2 full tasks) from 10 repeated prompts and 14 development cases. The static report includes empty results and unavailable services. It does not measure global accuracy. The search page never loads the answer keys.
 - See [measured cases](scout-service/people-check.json) and [methods](workflow.html). Three public prompts come from [PeopleSearchBench](https://github.com/LessieAI/people-search-bench/blob/f1afbb928e7eb6104e8255d5a882fc1820682cb7/data/queries/deterministic.jsonl). The scoring here is a small internal check. Test references are not loaded by the search page. Empty or rate-limited responses count as uncovered.
 
 For offline tests use Node 22 or newer. Browser tests additionally require Playwright and Google Chrome, the local server above or a deployed SCOUT_URL, and access to the public network.
 
 ```sh
 node scout-service/precision.cjs
+node scout-service/fit-check.cjs
+node scout-service/field-metrics.cjs
+for suite in x products attribution builders leaders ventures; do node "scout-service/$suite-check.cjs"; done
 node scout-service/social-check.cjs
 node scout-service/catalog-check.cjs
 node scout-service/github-check.cjs
@@ -59,6 +65,7 @@ node scout-service/papers-check.cjs
 node scout-service/metrics.cjs
 node scout-service/entry-check.cjs
 node scout-service/live-check.cjs --benchmark
+node scout-service/live-check.cjs --field
 ```
 
 The last test reads only query text from the recorded run. Optionally set OUTPUT to a local filename prefix to capture screenshots and the fresh response summaries. Do not commit raw runs. The benchmark snapshot was collected with degraded index and inference services. The remaining providers had partial coverage. Counts and latencies may change.

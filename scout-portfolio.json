@@ -1,0 +1,2249 @@
+{
+ "date": "2026-12-19",
+ "org": "First Round",
+ "partners": {
+  "Bill Trenchard": {
+   "url": "https://www.firstround.com/team/investing/bill-trenchard/",
+   "li": "https://www.linkedin.com/in/billtrenchard",
+   "x": "https://x.com/btrenchard"
+  },
+  "Brett Berson": {
+   "url": "https://www.firstround.com/team/investing/brett-berson/",
+   "li": "https://www.linkedin.com/in/brett-berson-9986094",
+   "x": ""
+  },
+  "Hayley Barna": {
+   "url": "https://www.firstround.com/team/investing/hayley-barna/",
+   "li": "https://www.linkedin.com/in/hbarna",
+   "x": "https://x.com/hayleybay"
+  },
+  "Josh Kopelman": {
+   "url": "https://www.firstround.com/team/investing/josh-kopelman/",
+   "li": "https://www.linkedin.com/in/jkopelman",
+   "x": "https://x.com/joshk"
+  },
+  "Liz Wessel": {
+   "url": "https://www.firstround.com/team/investing/liz-wessel/",
+   "li": "https://www.linkedin.com/in/elizabethwessel/",
+   "x": "https://x.com/lizwessel"
+  },
+  "Todd Jackson": {
+   "url": "https://www.firstround.com/team/investing/todd-jackson/",
+   "li": "https://www.linkedin.com/in/toddj0/",
+   "x": ""
+  }
+ },
+ "deals": [
+  {
+   "company": "&AI",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.tryandai.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "&Open",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://andopen.co/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "64x",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.64-x.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Actively",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [
+    "sales"
+   ],
+   "site": "https://www.actively.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Airbase",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.airbase.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Aisera",
+   "stage": "Series A",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [
+    "customer support"
+   ],
+   "site": "https://aisera.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "All Purpose",
+   "stage": "Pre-seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://allpurpose.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Alma",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://helloalma.com/",
+   "url": "https://www.firstround.com/companies/alma/"
+  },
+  {
+   "company": "Alt",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Consumer",
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.alt.xyz/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Amari",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://amari.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Andrenam",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Hardware",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.andrenam.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Anomalo",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.anomalo.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ansible Health",
+   "stage": "Series A",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Aranya",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://aranya.tech/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Arbor",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://www.joinarbor.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Arketa",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://arketa.co",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Arlyn AI",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://arlynaccess.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Artemis",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [
+    "security"
+   ],
+   "site": "https://artemissecurity.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ascend",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.useascend.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Assort Health",
+   "stage": "Series A",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Healthcare",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.assorthealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Assured",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI",
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.withassured.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Augury",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Axial",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Beakon",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.beakon.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Binti",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Blaxel",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://blaxel.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Board",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Hardware",
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://board.fun/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Boulder",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://boulder.care/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Brellium",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://brellium.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Bright",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.thinkbright.mx/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Cache",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://usecache.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Candid",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.joincandidhealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Castle",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://castle.io/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Clay",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://clay.run/",
+   "url": "https://www.firstround.com/companies/clay/"
+  },
+  {
+   "company": "Clearbit",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://clearbit.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Clover Health",
+   "stage": "Series A",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.cloverhealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Cocoon",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.meetcocoon.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Collate",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "AI",
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://collate.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Conduit Commerce",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.conduitcommerce.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Corner Health",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.cornerhealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Crossbeam",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.crossbeam.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Crossmint",
+   "stage": "Series A",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.crossmint.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Crunched",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.usecrunched.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "David AI",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://withdavid.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Daydream",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.withdaydream.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Didero",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.didero.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Discourse",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [
+    "open source"
+   ],
+   "site": "https://www.discourse.org",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Diversio",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://diversio.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Dyna",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.dyna.co/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Eigen Therapeutics",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.eigentx.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Eisen",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.witheisen.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ellis",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "AI",
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.ellis.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Endurance Energy",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Hardware"
+   ],
+   "topics": [],
+   "site": "https://www.enduranceenergy.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Etleap",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://etleap.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "EvolutionIQ",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI",
+    "Enterprise",
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://evolutioniq.com/",
+   "url": "https://www.firstround.com/companies/evolutioniq/"
+  },
+  {
+   "company": "Fal",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI",
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://fal.ai/",
+   "url": "https://www.firstround.com/companies/fal/"
+  },
+  {
+   "company": "Flai",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.useflai.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Flatiron Health",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://flatiron.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "FleetWorks",
+   "stage": "Series A",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.fleetworks.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Flex",
+   "stage": "Series A",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [
+    "payments"
+   ],
+   "site": "https://www.withflex.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Flexport",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.flexport.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Future Lovers",
+   "stage": "Pre-seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://futurelovers.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Gauntlet",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://gauntlet.xyz",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Genera",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.withgenera.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Glide",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [
+    "spreadsheet apps"
+   ],
+   "site": "https://www.glideapps.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Goose",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.goose.pet/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Gregor Diagnostics",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Gritt Robotics",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://gritt.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Grokker",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://grokker.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Guide",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://guide.co/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Gumloop",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://www.gumloop.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Gumroad",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://gumroad.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Healia Health",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.healiahealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Healthleap",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.healthleap.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Highlight",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.letshighlight.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "HouseRx",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.houserx.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Instrumental",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Iru",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.iru.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "JetInsight",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.jetinsight.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "K2 Space",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "Hardware"
+   ],
+   "topics": [],
+   "site": "https://www.k2space.com/",
+   "url": "https://www.firstround.com/companies/k2space/"
+  },
+  {
+   "company": "Kiavi",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.kiavi.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "KiwiCo",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://www.kiwico.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Koala",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare",
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://www.koala.health/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Koodos",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://koodos.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Labelbox",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "AI",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://labelbox.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Last Energy",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.lastenergy.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Laurel",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [
+    "automated timekeeping",
+    "legal"
+   ],
+   "site": "https://www.laurel.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Legion",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://legion.co/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Legl",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [
+    "workflow automation",
+    "payments",
+    "legal"
+   ],
+   "site": "https://www.legl.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Looker",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.looker.com",
+   "url": "https://www.firstround.com/companies/looker/"
+  },
+  {
+   "company": "Loyal",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://loyal.com/",
+   "url": "https://www.firstround.com/companies/loyal/"
+  },
+  {
+   "company": "M7 Health",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.m7health.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Mach9",
+   "stage": "Series A",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://mach9.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Manifest",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.manifestcyber.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Manifest Law",
+   "stage": "Series A",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [
+    "legal"
+   ],
+   "site": "https://manifestlaw.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Maven",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://maven.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Merlin",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise",
+    "Hardware"
+   ],
+   "topics": [],
+   "site": "https://www.merlinlabs.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Mirror",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Hardware",
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://www.mirror.co",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Montra",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://montra.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "nGram",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.ngram.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Noon",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://noon.design/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Notion",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise",
+    "AI",
+    "Consumer"
+   ],
+   "topics": [
+    "document workspace"
+   ],
+   "site": "https://www.notion.so",
+   "url": "https://www.firstround.com/companies/notion/"
+  },
+  {
+   "company": "Nova Credit",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.novacredit.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Numerai",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://numer.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "ODIN",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.useodin.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Omnea",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.omnea.co/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Omni",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.exploreomni.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ossium Health",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.ossiumhealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ourself",
+   "stage": "Series A",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Consumer",
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.ourself.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ownwell",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.ownwell.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Parallel",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson",
+    "Josh Kopelman"
+   ],
+   "category": [
+    "AI",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://parallel.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Perpay",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://perpay.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Persona",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://withpersona.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Petual",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://petual.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Phonic",
+   "stage": "Series A",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://phonic.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Pine Park Health",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.pineparkhealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Pinwheel",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.pinwheelapi.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Ploy",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://ploy.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Pomelo",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.pomelocare.com/",
+   "url": "https://www.firstround.com/companies/pomelo/"
+  },
+  {
+   "company": "Proception",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.proception.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Promise",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.promise-pay.com/",
+   "url": "https://www.firstround.com/companies/promise/"
+  },
+  {
+   "company": "Quartermaster",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Rarebird",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://rarebird.coffee/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Reducto",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [
+    "LLM"
+   ],
+   "site": "https://reducto.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Remora",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://remoracarbon.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "RenoFi",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://www.renofi.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Rillet",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.rillet.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Rupa Health",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.rupahealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "SafetyKit",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.safetykit.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Scotch",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "Enterprise",
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://scotchpos.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Seneca",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://seneca.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Serval",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.serval.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Sift",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Siteline",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "Fintech"
+   ],
+   "topics": [],
+   "site": "https://siteline.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "SiteRx",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.siterx.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Smartling",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.smartling.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Snackpass",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Consumer",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.snackpass.co",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Solidroad",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.solidroad.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Spark Thermionics",
+   "stage": "Pre-Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware"
+   ],
+   "topics": [],
+   "site": "https://www.sparkthermionics.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Spline",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [
+    "collaborative design"
+   ],
+   "site": "https://spline.design/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Sprig",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://sprig.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Spur",
+   "stage": "Seed",
+   "partners": [
+    "Liz Wessel"
+   ],
+   "category": [
+    "AI",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.spurtest.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Stedi",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://www.stedi.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Steno",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [
+    "legal"
+   ],
+   "site": "https://steno.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Studs",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://studs.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Suki",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.suki.ai",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Superhuman",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "AI",
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://superhuman.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Tesorio",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Fintech",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.tesorio.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "TetraScience",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "The Black Tux",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://theblacktux.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Theseus",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://theseus.us/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Thirty Madison",
+   "stage": "Seed",
+   "partners": [
+    "Hayley Barna"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://thirtymadison.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Together AI",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "AI",
+    "DevTools & Infra"
+   ],
+   "topics": [],
+   "site": "https://www.together.ai/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Town",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://town.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Unblocked",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Enterprise",
+    "DevTools & Infra"
+   ],
+   "topics": [
+    "developer tools"
+   ],
+   "site": "https://getunblocked.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Upstart",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Fintech",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.upstart.com/",
+   "url": "https://www.firstround.com/companies/upstart/"
+  },
+  {
+   "company": "Verkada",
+   "stage": "Seed",
+   "partners": [
+    "Bill Trenchard"
+   ],
+   "category": [
+    "Hardware",
+    "Enterprise"
+   ],
+   "topics": [],
+   "site": "https://www.verkada.com/",
+   "url": "https://www.firstround.com/companies/verkada/"
+  },
+  {
+   "company": "Verto Education",
+   "stage": "Seed",
+   "partners": [
+    "Brett Berson"
+   ],
+   "category": [
+    "Consumer",
+    "Enterprise"
+   ],
+   "topics": [
+    "education"
+   ],
+   "site": "https://vertoeducation.org/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Vitable Health",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://vitablehealth.com/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Vital",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Healthcare"
+   ],
+   "topics": [],
+   "site": "https://vital.io/",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Wonderschool",
+   "stage": "Seed",
+   "partners": [
+    "Josh Kopelman"
+   ],
+   "category": [
+    "Enterprise",
+    "Consumer"
+   ],
+   "topics": [],
+   "site": "https://www.wonderschool.com",
+   "url": "https://www.firstround.com/companies/"
+  },
+  {
+   "company": "Woodrow",
+   "stage": "Seed",
+   "partners": [
+    "Todd Jackson"
+   ],
+   "category": [
+    "Enterprise",
+    "AI"
+   ],
+   "topics": [],
+   "site": "https://www.woodrow.ai/",
+   "url": "https://www.firstround.com/companies/"
+  }
+ ]
+}
