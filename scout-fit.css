@@ -98,3 +98,12 @@
 #net .fit-card .fit-commit,#net .fit-card .fit-commit a,#net .net-id small{overflow-wrap:anywhere;word-break:normal}
 #net .fit-card .fit-commit{font-size:13px;line-height:1.65;margin:10px 0;color:#345675}
 #net .fit-card .fit-commit b{font-weight:500;margin-right:6px}
+
+.social .case-drawer{max-width:810px;margin:0 auto 22px;text-align:center}
+.social .case-drawer summary{cursor:pointer;font-size:13px;color:#53687c;list-style:none;padding:7px}
+.social .case-drawer summary::-webkit-details-marker{display:none}
+.social .case-drawer summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 0 3px 9px}
+.social .case-drawer[open] summary:after{transform:rotate(225deg);vertical-align:-2px}
+.social .case-drawer summary:hover{color:#183854}
+.social .visible-tests{margin-bottom:6px}
+.social .case-drawer .more-cases{margin:10px 0}

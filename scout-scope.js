@@ -32,6 +32,22 @@ const ScoutScope=(()=>{
    else if(detected)add(detected,detected,new RegExp('\\b'+detected+'\\b','i'))
   }
   if(local||build)for(const [zh,en,match,test] of fields)if(match.test(input))add(cn?zh:en,en,test)
+  if(/盲人|视障|blind people|visually impaired/i.test(input)){
+   add(cn?'视障用户':'Blind users','visual impairment',/盲人|视障|视力障碍|\bblind\b|low vision|visually impaired/i)
+   if(/志愿|volunteer/i.test(input))add(cn?'志愿者':'Volunteers','volunteers',/志愿|volunteer/i)
+   if(/视频|video/i.test(input))add(cn?'实时视频':'Live video','live video',/视频(?:通话|连线)|(?:live |real.time )?video (?:calls?|chat|connection|link|conferencing)|live video/i)
+  }
+  if(/超市|零售商|supermarkets?|grocery stores?/i.test(input)&&/卖进|销售|sold|sell|distribution/i.test(input)){
+   if(/室内|indoor/i.test(input))add(cn?'室内种植':'Indoor growing','indoor farming',/室内|indoor|controlled.environment/i)
+   if(/垂直农|vertical farm/i.test(input))add(cn?'垂直农业':'Vertical farming','vertical farming',/垂直农|vertical(?:ly)? (?:farm|grow|agriculture)/i)
+   if(/草莓|strawberr/i.test(input))add(cn?'草莓':'Strawberries','strawberries',/草莓|strawberr/i)
+   add(cn?'零售上架记录':'Retail distribution','retail distribution',/卖进|已上架|进驻.{0,15}超市|\b(?:sold|launched|distributed|stocked|available|carried|selling|supplied)\b[^.]{0,90}\b(?:grocers?|grocery|stores?|retailers?|supermarkets?)/i)
+  }
+  if(/mobile money|移动支付/.test(input)&&/cash|存取款/.test(input)){
+   add('Mobile money','mobile money',/mobile (?:money|payments?|banking)|移动支付/i)
+   add('Cash deposits and withdrawals','cash deposits and withdrawals',/(?=.*(?:deposit|cash.in|存款))(?=.*(?:withdraw|cash.out|取款))/i)
+   add('Agent network','agent network',/agents?|retail outlets?|代理网点/i)
+  }
   if(event)add(cn?'组织或主办':'Organized the activity','organizer',/组织者|主办|策划|召集人|籌辦|主辦|organis(?:ed|er)|organiz(?:ed|er)|hosted|project lead|\bled\b|coordinator/i)
   // For "turn A into B" both sides matter. Don't let an unrelated open-source
   // product pass on the strength of its license. Keep novel phrases as typed.
@@ -45,7 +61,30 @@ const ScoutScope=(()=>{
   }
   return {rows,event,build}
  }
+ function comparison(input){
+  const match=input.match(/\bone (?:who|that) (.{4,120}?),? (?:and |vs\.? )(?:another |one )(?:who|that) (.{4,120}?)(?:[.?!]|$)/i)||
+   input.match(/(?:一位|一个)(.{3,65}?)[、，,；]\s*另一(?:位|个)(.{3,65}?)(?:[。！？]|$)/)
+  return match?.slice(1)
+ }
+ function pair(parts,rows){
+  const groups=parts.map(part=>{
+   const words=part.toLowerCase().match(/[a-z]{3,}|[\u3400-\u9fff]{2,}/g)||[]
+   const stop=/^(?:who|built|made|helped|founded|for|and|the|with|that|from|tools?|services?|products?)$/
+   const aliases={meals:/\b(?:meals?|food)\b/,surplus:/\b(?:surplus|leftover|excess|unsold)\b/,weigh:/\b(?:weigh(?:ing|s|ed)?|scales?)\b/,selling:/\b(?:sell\w*|sold|selling|resale|purchase|buy\w*)\b/}
+   const keys=words.filter(k=>!stop.test(k))
+   return rows.filter(x=>{
+    const text=[x.occupation,x.about,...x.evidence.flatMap(e=>[e.title,e.excerpt,e.near])].join(' ').toLowerCase()
+    return keys.length&&keys.every(k=>aliases[k]?aliases[k].test(text):/[a-z]/.test(k)?new RegExp('\\b'+k.replace(/s$/,'')+'s?\\b').test(text):text.includes(k))
+   })
+  })
+  for(const a of groups[0])for(const b of groups[1]){
+   if(a!==b&&a.name!==b.name&&a.org&&b.org&&a.org.toLowerCase()!==b.org.toLowerCase())return [a,b]
+  }
+  return []
+ }
  function adapt(brief,input){
+  const parts=comparison(input)
+  if(parts)brief={...brief,ctx:{...brief.ctx,compareParts:parts,minimum:2}}
   const c=brief.ctx
   if(c.route||c.name||c.org||c.investment||c.role==='researcher')return brief
   const {rows,event,build}=rules(input)
@@ -59,5 +98,5 @@ const ScoutScope=(()=>{
   ctx.query=query
   return {...brief,ctx,query,roleOK,features,taskOK:s=>brief.taskOK(s)&&rows.every(r=>r.test(s)),scopeOK:s=>rows.every(r=>r.test(s))}
  }
- return {adapt,rules}
+ return {adapt,rules,comparison,pair}
 })()

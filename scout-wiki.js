@@ -46,11 +46,15 @@ const ScoutWiki=(()=>{
   const start=c.qualifiers?.P580?.[0]?.datavalue?.value?.time
   return !start||start.slice(1,11)<=new Date().toISOString().slice(0,10)
  }
+ function employment(claims,id){
+  return (claims?.P108||[]).some(c=>current(c)&&c.mainsnak?.datavalue?.value?.id===id)
+ }
  async function search({get,norm,tool},brief){
   const {org,role,name:target}=brief.ctx
   if(!org||org.length>90||/[|#@<>{}\[\]\n]/.test(org))return []
-  const founder=!role||/founder|创始/i.test(role)
-  const chief=!role||/^(?:CEO|executive|chief executive officer)$/i.test(role)
+  const staff=!!brief.ctx.staff
+  const founder=staff||!role||/founder|创始/i.test(role)
+  const chief=staff||!role||/^(?:CEO|executive|chief executive officer)$/i.test(role)
   if(!founder&&!chief)return []
   const deadline=Date.now()+15500
   async function read(domain,params){
@@ -81,7 +85,7 @@ const ScoutWiki=(()=>{
   },[])
   if(pages.length!==1)return []
   const page=pages[0]
-  const cited=founder?citedFounders(page,norm,target):[]
+  const cited=founder&&!staff?citedFounders(page,norm,target):[]
   if(cited.length&&!chief&&cited.length===page.founders.trim().split(/\n|,\s+| and /).length)return cited
   return tool('work','Wikidata',async()=>{
    async function entities(ids,props){
@@ -116,9 +120,17 @@ const ScoutWiki=(()=>{
         row.startsWith(key+' ')&&/^(?:chairman and |president and )?(?:ceo|chief executive officer)\b/.test(row.slice(key.length+1))
       })))
     if(!jobs.length||result.some(x=>norm(x.name)===key))continue
+    if(staff){
+     // Founding credit alone is historical. Only count a corroborated
+     // executive office or an open employer claim pointing to this entity.
+     const activeJob=jobs.filter(j=>j.property==='P169')
+     if(employment(human.claims,page.id))activeJob.push({property:'P108',title:'Employee'})
+     if(!activeJob.length)continue
+     jobs.splice(0,jobs.length,...activeJob)
+    }
     const titles=[...new Set(jobs.map(j=>j.title))]
     const headline=titles.join(' & ')+' · '+label(page.title)
-    const wikiEvidence={title:'Wikidata · '+page.title,url:'https://www.wikidata.org/wiki/'+page.id+'#'+jobs[0].property,
+    const wikiEvidence={title:'Wikidata · '+page.title,url:'https://www.wikidata.org/wiki/'+(jobs[0].property==='P108'?id:page.id)+'#'+jobs[0].property,
      excerpt:label(page.title)+' · '+jobs.map(j=>j.title+' ('+j.property+')').join(', ')+' · '+name+' ('+id+')'}
     result.push({name,via:'wiki',personId:id,org:label(page.title),headline,jobs:titles.map(t=>t+' - '+label(page.title)),
      text:name+' · '+headline,place:'',url:article(page.title),wikiEvidence})
@@ -126,5 +138,5 @@ const ScoutWiki=(()=>{
    return result
   },cited)
  }
- return {search}
+ return {search,employment}
 })()

@@ -1,5 +1,18 @@
 # LokaChat Twin 功能与架构文档
 
+## 从业务需求到可查证的人选（第 14 轮）
+
+[打开找人页](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people14) · [流程与逐题记录](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people14#field14)
+
+入口从一个实际问题开始。用户不需要提交网站、机构和研究者清单。系统根据输入选择检索任务。任务共享候选人证据，由规则校验和排序。网页索引和模型均有额度限制，公开接口检索在可用时继续。这里的并行任务大多使用代码和数据接口，并非每个来源运行一个独立大模型。
+
+1. **拆解条件。** `scout-intent.js` 和 `scout-scope.js` 区分岗位、真实经历、时间、所需渠道与偏好。模糊的场地合作先问用途和分工。两种不同职能必须分别找到证据。机构名和平台名均可留空。
+2. **按工作反查。** `scout-linkedin.js` 调度多个来源。`scout-guests.js` 检索不同节目的嘉宾和创始经历。`scout-encyclopedia.js` 依据功能找产品并核对创办人条目。`scout-experiments.js` 查 OpenAlex 摘要和 Crossref 署名。`scout-cli.js` 查文档和两类提交，`scout-discussions.js` 针对可核查的实现查改动及公开提问入口。
+3. **匹配和反证。** 先验证必要条件，核对同名、作品署名、跨资料一致性与否定语句，再按个人贡献和相关性排序。创办记录不能单独证明现职。同平台多条记录可能来自相同原始材料。
+4. **联系方式。** 对指定的公开邮箱、个人 X 或其他渠道单独核验。保留账号出处。项目 Issues 仅用于公开讨论，访谈、作者档案和产品页均不能证明可以私信。没有访问私人收件箱，也没有发送邀约。
+
+`node scout-service/benchmark14.cjs` 重算脱敏记录的统计。`node scout-service/report14-check.cjs` 校验展示。独立问题首次实测、已见问题回归和公开题抽查分别报告。页面展示的历史数据不参与线上检索。测试题不足以估计全网召回率，当前未接入完整 X 动态搜索。
+
 ## 从作品反查个人与联系方式（2026 年 12 月 20 日 · 第 13 轮）
 
 [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people13) 只需输入当前问题。默认入口不要求预选平台、机构、作者或主页。[流程与逐题记录](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people13#field13) 区分盲测、看题后的修正和已知专题。报告数据独立于线上检索，快捷入口每次重新发起查询。

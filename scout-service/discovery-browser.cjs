@@ -15,6 +15,7 @@ const assert=require('node:assert/strict')
    await page.goto(url.href,{waitUntil:'domcontentloaded'})
    if(kind==='work'){
     assert.equal(await page.locator('#brief input:not([type=hidden]),#brief select').count(),0)
+    await page.locator('.case-drawer summary').click()
     await page.locator('#try-work').click()
    }
    await page.waitForSelector('.net-done',{timeout:82000})

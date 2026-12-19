@@ -95,12 +95,12 @@ const ScoutPriority=(()=>{
   const action=x.verifiedAction??namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
-  const credit=x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
+  const credit=x.guests?.verified?'guests':x.discussions?.verified?'discussions':x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
    x.fixes?.verified||x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
-  const direct=['maintenance','guides','answers','builder','paper','commit','action','implementation'].includes(credit)
-  const project=credit==='interview'||credit==='founder'||credit==='deal'
+  const direct=['discussions','maintenance','guides','answers','builder','paper','commit','action','implementation'].includes(credit)
+  const project=credit==='guests'||credit==='interview'||credit==='founder'||credit==='deal'
   const personTask=ctx.route==='leader'||ctx.handle||ctx.name&&!groups.length
   const track=direct?3:credit==='deal'||credit==='interview'?2:personTask||project?1:0
   const concrete=passages.filter(({text,r})=>text&&(!groups.length||hits(text+' '+r.title)>=expected||r===x.proof&&(direct||credit==='deal')))
@@ -112,7 +112,7 @@ const ScoutPriority=(()=>{
    link(x.github?.url)||['commit','repository'].includes(credit)&&link(x.url)?'GitHub':'',link(x.homepage?.url)?'web':''].filter(Boolean)
   // Lexicographic order. User preferences cannot compensate for a weaker
   // task match. Contact availability is used only after team diversification.
-  const key=[coverage,work,track,focus,x.paperCount||x.maintenance?.count||x.answers?.count||x.changes?.depth||0,x.answers?.exact||x.guides?.exact||0,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length,Math.min(3,x.changes?.count||0)]
+  const key=[coverage,work,track,focus,x.paperCount||x.guests?.count||x.maintenance?.count||x.answers?.count||x.changes?.depth||0,x.answers?.exact||x.guides?.exact||0,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length,Math.min(3,x.changes?.count||0)]
   return {key,action,credit,sources,publishers,pref,routes,historical}
  }
  function rank(confirmedArray,ctx={}){
@@ -147,6 +147,8 @@ const ScoutPriority=(()=>{
   const work=short(action||x.deal?.company||x.company?.original||x.company?.product||x.paperEvidence?.title||
    x.attribution?.proof?.title||x.contribution?.excerpt||x.githubEvidence?.title||x.builder?.proof?.excerpt||x.catalog?.summary||x.proof?.excerpt||x.proof?.title||x.org)
   const [contribution,caveat]=({
+   discussions:[x.cli?t('核对了项目文档和本人的两条提交记录','Checked project documentation and two authored commits'):t('核对了本人提交的实现文件','Checked the implementation in an authored commit'),t('公开提问由项目团队处理','Public questions go to the project team')],
+   guests:[t('不同节目均提到本人及其创办的公司','Distinct shows credit the same founder and company'),t('职务以访谈时为准','Role at time of interview')],
    interview:[t('访谈记录了具体做法','Actions documented in an interview'),t('业绩为访谈自述，现职待确认','Self-reported outcomes. Current role unconfirmed.')],
    action:[t('原文写明本人做过这项工作','Named in the work description')],
    builder:[t('项目有本人署名','Credited on the project')],
@@ -180,7 +182,7 @@ const ScoutPriority=(()=>{
    t('有更直接的实际成果','has more direct work evidence'),
    t('个人分工更明确','has clearer individual credit'),
    t('同一份材料覆盖了更多条件','has more criteria documented in one record'),
-   a.paperCount?t('有更多相关署名论文','has more matching publications'):a.answers?t('有更多获采纳的回答','has more matching accepted answers'):t('功能实现能在代码里直接核对','has a closer match in the code itself'),
+   a.guests?t('有更多不同节目佐证','is credited by more distinct shows'):a.paperCount?t('有更多相关署名论文','has more matching publications'):a.answers?t('有更多获采纳的回答','has more matching accepted answers'):t('功能实现能在代码里直接核对','has a closer match in the code itself'),
    t('标题与需求更吻合','has a closer title match'),
    t('有更多不同来源佐证','has more distinct sources'),
    t('另有公开记录佐证','has additional corroboration'),

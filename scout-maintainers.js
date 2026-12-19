@@ -38,8 +38,9 @@ const ScoutMaintainers=(()=>{
  function verify(r,items,doc,c){
   if(!eligible(r,c)||doc?.url!==r.html_url+'/blob/'+r.default_branch+'/README.md'||!Array.isArray(doc.snippets))return
   const facts=doc.snippets.filter(v=>typeof v==='string'&&v.length<=350&&!/https?:|@/.test(v))
-  const note=facts.find(s=>c.speech?/overlap(?:ping)?[- ](?:aware speaker|speech|speakers?|voices?)|simultaneous[- ]speaker/i.test(s):s.toLowerCase().includes(c.feature))
-  if(!note)return
+  const negatives=/\b(?:not|cannot|unable|without|unsupported|never|no)\b/i
+  const note=facts.sort((a,b)=>Number(negatives.test(a))-Number(negatives.test(b))).find(s=>c.speech?/overlap(?:ping)?[- ](?:aware speaker|speech|speakers?|voices?)|simultaneous[- ]speaker/i.test(s):s.toLowerCase().includes(c.feature))
+  if(!note||negatives.test(note)&&!c.speech)return
   const statements=new Map()
   for(const a of items){
    const row=commit(a,r,c)
@@ -54,7 +55,7 @@ const ScoutMaintainers=(()=>{
   const issues=r.html_url+'/issues'
   records.push({url:issues,title:org+' · Issues'})
   return {name:person,url,org,via:'github',place:'',jobs:[headline],headline,about:note,text:note+' '+changes.map(d=>d.title).join(' '),verifiedFocus:c.dimensions.length,
-   github:{url,login,source:changes[0].url},maintenance:{verified:true,proof,records,issues,license:r.license.spdx_id,count:changes.length}}
+   github:{url,login,source:changes[0].url},maintenance:{verified:true,limitation:negatives.test(note),proof,records,issues,license:r.license.spdx_id,count:changes.length}}
  }
  function description(r,c,raw){
   if(typeof raw!=='string'||raw.length>180000)return
@@ -79,8 +80,8 @@ const ScoutMaintainers=(()=>{
   const [changes,docs]=await Promise.all([
    o.tool('identity','GitHub · contributors',()=>search('commits',{q:query,per_page:100}),[]),
    Promise.all(selected.map(r=>o.tool('work',r.full_name+' · README',async()=>{
-    const url='https://api.github.com/repos/'+r.full_name+'/contents/README.md?ref='+r.default_branch
-    const response=await o.get(url,{headers:{Accept:'application/vnd.github.raw+json'}},9000)
+    const url='https://raw.githubusercontent.com/'+r.full_name+'/'+r.default_branch+'/README.md'
+    const response=await o.get(url,{redirect:'error'},9000)
     if(response.redirected||Number(response.headers.get('content-length'))>180000)return null
     const text=await response.text()
     if(/^\s*[{[]/.test(text))return null

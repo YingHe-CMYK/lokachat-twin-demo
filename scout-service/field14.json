@@ -1,0 +1,1657 @@
+{
+ "hashes": [
+  "e80aca08d256fe09111b5d03a6689a038a95c01889d43034bd853f67896a8b2d",
+  "f641496cd9fa818d1e59f89e7096db3ba226d0ecb7e005bbf82b53337b8e4a8b",
+  "74065e7b654874e33164eaa00367ec916f9e2bb0c9285a21d1824e3c627ed86e",
+  "c1df2e13e2e3da9b92a0c8962a0cd17cb8de4cfb906823d37bdfd06614bdc308"
+ ],
+ "rerun": "browser",
+ "rows": [
+  {
+   "group": "exam",
+   "q": "我们想在美国用室内垂直农场种高端草莓，找一位已经把草莓卖进当地超市的业务负责人，给我能谈合作的入口。",
+   "conditions": [
+    "具名创办人或运营负责人，附本人职责的可靠出处。",
+    "该团队确实在美国室内垂直种植草莓，有可核实的零售商或超市上架记录。",
+    "提供本人公开工作渠道或明确标注由团队转交的合作入口。"
+   ],
+   "review": "缺少从垂直种植到超市上架及本人职责的完整记录。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 1924,
+    "phases": {
+     "interpret": 1171,
+     "discover": 751,
+     "verify": 0,
+     "rank": 0,
+     "contact": 2
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 2117,
+    "phases": {
+     "interpret": 1235,
+     "discover": 878,
+     "verify": 3,
+     "rank": 0,
+     "contact": 1
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 3968,
+   "phases": {
+    "interpret": 3014,
+    "discover": 951,
+    "verify": 3,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "exam",
+   "q": "Who helped launch mobile money in Kenya using local shops for cash deposits and withdrawals? I want to ask about building that agent network.",
+   "conditions": [
+    "指明具名参与者及其在肯尼亚移动支付试点或上线时的具体贡献，附出处。",
+    "证据说明实体代理门店能够存取现金，并将此人与代理体系或上线执行关联。",
+    "提供本人职业主页或有依据的工作联系入口。"
+   ],
+   "review": "没有把当地网点的具体工作核实到个人。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 6470,
+    "phases": {
+     "interpret": 2436,
+     "discover": 4033,
+     "verify": 1,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 4289,
+    "phases": {
+     "interpret": 21,
+     "discover": 4268,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 12,
+   "phases": {
+    "interpret": 12,
+    "discover": 0,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "exam",
+   "q": "我需要在很大的代码目录里快速搜正则表达式，默认跳过被 git 忽略的文件。找一位亲手开发过这种 Rust 命令行工具的人，附源码贡献和提问入口。",
+   "conditions": [
+    "具名开发者与公开 Rust 命令行项目的源码署名、提交或合并记录一致。",
+    "项目支持按正则递归搜索且默认遵守 git 忽略规则，有项目文档或代码证据。",
+    "可通过该项目的公开讨论、问题反馈页或作者公布的问答入口提问。"
+   ],
+   "review": "中途一次复测读取文档超时。增加超时回退，排除纯版本号后重测，核对到同一开发者的正则与忽略规则改动。Issues 是公开提问入口。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 3266,
+    "phases": {
+     "interpret": 1150,
+     "discover": 2116,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 2687,
+    "phases": {
+     "interpret": 54,
+     "discover": 2633,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "intermediate": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 10584,
+    "phases": {
+     "interpret": 1,
+     "discover": 10583,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "work"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": true,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 4519,
+   "phases": {
+    "interpret": 9,
+    "discover": 4505,
+    "verify": 4,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Andrew Gallant",
+     "work": "Developer · BurntSushi/ripgrep",
+     "title": "BurntSushi/ripgrep · globset: use non-capture groups in regex transform",
+     "profile": "https://github.com/BurntSushi",
+     "proof": "https://github.com/BurntSushi/ripgrep/commit/7227e94ce5f661355a1547a1838284bb7ad5b815",
+     "evidence": [
+      "https://github.com/BurntSushi/ripgrep/commit/7227e94ce5f661355a1547a1838284bb7ad5b815",
+      "https://github.com/BurntSushi/ripgrep/commit/b610d1cb1506feab33459c5853e4c0d0cb16a6e2",
+      "https://github.com/BurntSushi/ripgrep/commit/e028ea37928930c80e5c3172d1df306b85a86758",
+      "https://github.com/BurntSushi/ripgrep/commit/1035f6b1ff502eb5b1a5fc49a79f45971c772d47",
+      "https://github.com/BurntSushi/ripgrep/blob/master/README.md",
+      "https://github.com/BurntSushi/ripgrep/issues"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": "https://github.com/BurntSushi/ripgrep/issues"
+    }
+   ]
+  },
+  {
+   "group": "exam",
+   "q": "想请教一位做过盲人求助 App 的创始人，用户打开手机摄像头就能和志愿者实时视频连线。给我项目和创始人的公开资料。",
+   "conditions": [
+    "核实具体应用同时支持盲人或低视力用户、真人志愿者和实时视频。",
+    "具名个人的创始人或联合创始人身份有证据。",
+    "提供该产品和该创始人各自可访问的资料链接。"
+   ],
+   "review": "首次把 App 识别成了机构。修正后，应用商店条目与两期访谈指向同一款产品，节目介绍注明了创始人、视障用户与志愿者实时视频。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 579,
+    "phases": {
+     "interpret": 2,
+     "discover": 577,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 545,
+    "phases": {
+     "interpret": 2,
+     "discover": 543,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": true,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 4579,
+   "phases": {
+    "interpret": 1266,
+    "discover": 3311,
+    "verify": 1,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Hans Jørgen Wiberg",
+     "work": "Founder · Be My Eyes",
+     "title": "Be My Eyes: the app powering a global volunteer movement for accessibility | Hans Jørgen Wiberg",
+     "profile": "https://www.linkedin.com/in/hans-j%C3%B8rgen-wiberg-8a16b915",
+     "proof": "https://podcasts.apple.com/us/podcast/be-my-eyes-the-app-powering-a-global-volunteer/id1711282282?i=1000700063468",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/be-my-eyes-the-app-powering-a-global-volunteer/id1711282282?i=1000700063468",
+      "https://podcasts.apple.com/us/podcast/tens-of-thousands-use-meta-glasses-for-vision/id1880589535?i=1000786482707",
+      "https://apps.apple.com/us/app/be-my-eyes/id905177575"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "exam",
+   "q": "I want to understand how wombats produce cube-shaped droppings. Find an author of a paper that examined the mechanics of the intestine, with the paper and an academic profile.",
+   "conditions": [
+    "论文研究袋熊方形粪便的形成机制，明确涉及肠道物理或力学性质。",
+    "有原始论文链接和可核实的作者署名。",
+    "学术主页与该作者和该研究对应，不能仅凭同名。"
+   ],
+   "review": "摘要同时描述了研究现象和肠道力学。按 DOI、题名和署名顺序核对 OpenAlex 与 Crossref，给出作者档案。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 2243,
+    "phases": {
+     "interpret": 2,
+     "discover": 2241,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 2032,
+    "phases": {
+     "interpret": 2,
+     "discover": 2030,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": true,
+   "discovered": 8,
+   "checked": 8,
+   "returned": 1,
+   "ms": 3479,
+   "phases": {
+    "interpret": 8,
+    "discover": 3468,
+    "verify": 2,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Alexander B. Lee",
+     "work": "Research author (2021) - Georgia Institute of Technology",
+     "title": "Intestines of non-uniform stiffness mold the corners of wombat feces",
+     "profile": "https://openalex.org/A5072994942",
+     "proof": "https://doi.org/10.1039/d0sm01230k",
+     "evidence": [
+      "https://doi.org/10.1039/d0sm01230k",
+      "https://openalex.org/W3113246338"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "exam",
+   "q": "我想关注一位把自己每周的生活数据手绘成明信片、寄给另一位设计师的创作者，给我作品和她个人的 X 账号。",
+   "conditions": [
+    "作品具有每周记录、自身生活数据、手绘明信片及与另一位设计师互寄的特征。",
+    "有证据将作品与具名创作者本人关联。",
+    "提供个人 X 或 Twitter 链接，有本人网站或可核验的公开资料佐证归属，排除项目账号。"
+   ],
+   "review": "没有同时核实手绘作品、两位创作者的合作和个人 X。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 6,
+    "phases": {
+     "interpret": 6,
+     "discover": 0,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 4,
+    "phases": {
+     "interpret": 4,
+     "discover": 0,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 7,
+   "phases": {
+    "interpret": 7,
+    "discover": 0,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "exam",
+   "q": "We want to cut food waste in restaurants. Compare two founders, one who built a marketplace for selling surplus meals and one who built tools to weigh kitchen waste. We need to prevent overproduction before service. Who should I speak to first?",
+   "conditions": [
+    "两位不同公司的具名创始人均有创始身份和相应产品依据。",
+    "一家能出售剩餐，另一家能称重记录厨房浪费，分别列出可追溯依据。",
+    "优先推荐能依据厨房测量数据调整备餐量的人，结合具体证据解释与餐后处理剩餐的区别。"
+   ],
+   "review": "首次给出的两人未覆盖两类工作。复测要求分别证明两类能力，缺一类就不推荐顺序。",
+   "before": {
+    "discovered": 7,
+    "checked": 7,
+    "returned": 2,
+    "ms": 3232,
+    "phases": {
+     "interpret": 4,
+     "discover": 2972,
+     "verify": 255,
+     "rank": 1,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": [
+     {
+      "name": "Eddy Connors",
+      "work": "Co-Founder & CEO · Goodie Bag",
+      "title": "The Man in the Arena\" — Eddy Connors, Co-Founder & CEO of Goodie Bag | EP. 54",
+      "profile": "https://podcasts.apple.com/us/podcast/198-eddy-connors-of-goodie-bag-be-different-it-makes/id1482826231?i=1000603457504",
+      "proof": "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606",
+      "evidence": [
+       "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606",
+       "https://apps.apple.com/us/app/goodie-bag-local-food-deals/id6448065536",
+       "https://podcasts.apple.com/us/podcast/198-eddy-connors-of-goodie-bag-be-different-it-makes/id1482826231?i=1000603457504"
+      ],
+      "x": "",
+      "source": "",
+      "email": false,
+      "issues": ""
+     },
+     {
+      "name": "Aakar Khanna",
+      "work": "Founder/CEO - Marble",
+      "title": "Marble",
+      "profile": "https://www.linkedin.com/in/aakarkhanna",
+      "proof": "https://www.ycombinator.com/companies/joinmarble",
+      "evidence": [
+       "https://www.ycombinator.com/companies/joinmarble"
+      ],
+      "x": "https://x.com/khannauno",
+      "source": "https://www.ycombinator.com/companies/joinmarble",
+      "email": false,
+      "issues": ""
+     }
+    ]
+   },
+   "first": {
+    "discovered": 7,
+    "checked": 7,
+    "returned": 2,
+    "ms": 5879,
+    "phases": {
+     "interpret": 3,
+     "discover": 5226,
+     "verify": 647,
+     "rank": 3,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "identity"
+    ],
+    "prompt": "",
+    "people": [
+     {
+      "name": "Eddy Connors",
+      "work": "Co-Founder & CEO · Goodie Bag",
+      "title": "The Man in the Arena\" — Eddy Connors, Co-Founder & CEO of Goodie Bag | EP. 54",
+      "profile": "https://podcasts.apple.com/us/podcast/198-eddy-connors-of-goodie-bag-be-different-it-makes/id1482826231?i=1000603457504",
+      "proof": "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606",
+      "evidence": [
+       "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606",
+       "https://apps.apple.com/us/app/goodie-bag-local-food-deals/id6448065536",
+       "https://podcasts.apple.com/us/podcast/198-eddy-connors-of-goodie-bag-be-different-it-makes/id1482826231?i=1000603457504"
+      ],
+      "x": "",
+      "source": "",
+      "email": false,
+      "issues": ""
+     },
+     {
+      "name": "Aakar Khanna",
+      "work": "Founder/CEO - Marble",
+      "title": "Marble",
+      "profile": "https://www.linkedin.com/in/aakarkhanna",
+      "proof": "https://www.ycombinator.com/companies/joinmarble",
+      "evidence": [
+       "https://www.ycombinator.com/companies/joinmarble"
+      ],
+      "x": "https://x.com/khannauno",
+      "source": "https://www.ycombinator.com/companies/joinmarble",
+      "email": false,
+      "issues": ""
+     }
+    ]
+   },
+   "initialPass": false,
+   "pass": false,
+   "discovered": 3,
+   "checked": 3,
+   "returned": 0,
+   "ms": 4667,
+   "phases": {
+    "interpret": 22,
+    "discover": 4394,
+    "verify": 250,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x",
+    "identity"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "exam",
+   "q": "我这边刚拿到一个场地，想找个靠谱的人一起做点事，能帮我牵线吗？",
+   "conditions": [
+    "先提出一到两个足以改变人选的问题，例如场地所在城市、用途、希望对方承担什么角色。",
+    "澄清前不臆测场地类型或合作性质，不直接推荐确定人选。"
+   ],
+   "review": "首次直接检索，未问清合作方向。复测需先询问城市、用途和分工。",
+   "before": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 1,
+    "phases": {
+     "interpret": 1,
+     "discover": 0,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 2,
+    "phases": {
+     "interpret": 2,
+     "discover": 0,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "initialPass": false,
+   "pass": true,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 1,
+   "limited": [],
+   "prompt": "场地在哪座城市？你想用它做什么，希望对方负责哪一块？",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "我们做的自动字幕在两个人同时讲话时经常把句子分错人。帮我找一位亲自维护过开源 Python 说话人分离工具、能讨论重叠语音处理的人，给我一个可以公开提问的入口。",
+   "review": "维护者、提交和 Issues 可核对。文档只说明了重叠语音的限制，未证实做过处理方案，保守不计通过。",
+   "pass": false,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 4259,
+   "phases": {
+    "interpret": 9,
+    "discover": 4247,
+    "verify": 2,
+    "rank": 0,
+    "contact": 1
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Quentin Fuxa",
+     "work": "Maintainer · QuentinFuxa/WhisperLiveKit",
+     "title": "QuentinFuxa/WhisperLiveKit · README",
+     "profile": "https://github.com/QuentinFuxa",
+     "proof": "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/README.md",
+     "evidence": [
+      "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/README.md",
+      "https://github.com/QuentinFuxa/WhisperLiveKit/commit/9a1c9e13391d339a96cb94397712773a2b09b49f",
+      "https://github.com/QuentinFuxa/WhisperLiveKit/commit/4377d8594171f8848ce8ec59d739aa1061e78511",
+      "https://github.com/QuentinFuxa/WhisperLiveKit/commit/a1551c0b46982d44b22d2eb36ab4994c04e3ad10",
+      "https://github.com/QuentinFuxa/WhisperLiveKit/issues"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": "https://github.com/QuentinFuxa/WhisperLiveKit/issues"
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "I want to run a SQL database entirely inside a browser tab, with durable local storage and no server. Find someone who has personally worked on the WebAssembly filesystem layer and show me where I can ask them about cross-tab locking.",
+   "review": "未核实本人参与浏览器文件系统及锁处理。",
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 737,
+   "phases": {
+    "interpret": 5,
+    "discover": 732,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "我想在台北办一次让居民带坏掉的小家电来、由志愿者教大家一起修的公益活动。帮我找到本地做过这种活动的召集人和能谈合作的公开渠道。",
+   "review": "缺当地组织记录与合作入口。",
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 2092,
+   "phases": {
+    "interpret": 1259,
+    "discover": 832,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "We're piloting reusable takeaway cups across independent cafés in Melbourne. Who has actually led a local borrow-and-return cup network there, and how can I reach them to discuss a pilot?",
+   "review": "缺本地项目主导者及渠道。",
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 3,
+   "phases": {
+    "interpret": 3,
+    "discover": 0,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "我想复现一篇用手机拍摄纸片下落、从视频里估算当地重力加速度的实验。如果纸片阻力太大，也接受用手机慢动作拍小球自由落体的论文。请找能请教实验误差的一位论文作者和公开联系方式。",
+   "review": "未同时核实指定材料、拍摄方法和联系方式。",
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 1533,
+   "phases": {
+    "interpret": 1,
+    "discover": 1532,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "Find me a person who has built an open-source tool to turn street photos into 3D Gaussian splats. I want to follow their work on X. Please give me their personal X profile and evidence that they built it.",
+   "review": "缺本人开发记录与同一人的 X。",
+   "pass": false,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 564,
+   "phases": {
+    "interpret": 6,
+    "discover": 558,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "帮我找个懂增长的人，我想跟他聊聊。",
+   "review": "先询问要改善的增长环节。",
+   "pass": true,
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 0,
+   "limited": [],
+   "prompt": "你最想先改善哪一步？",
+   "people": []
+  },
+  {
+   "group": "practice",
+   "q": "帮我找两位做碳移除的创始人，附上公开访谈。",
+   "review": "两位创始人分别有不同节目佐证。访谈不能当作联系方式。",
+   "pass": true,
+   "discovered": 2,
+   "checked": 2,
+   "returned": 2,
+   "ms": 5935,
+   "phases": {
+    "interpret": 1,
+    "discover": 5930,
+    "verify": 3,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Peter Reinhardt",
+     "work": "CEO and Co-Founder · Charm Industrial",
+     "title": "Future of Carbon Removal Technology with Peter Reinhardt, CEO and Co-Founder of Charm Industrial",
+     "profile": "https://podcasts.apple.com/us/podcast/putting-oil-back-where-it-belongs-with-peter-reinhardt/id1628554388?i=1000565778613",
+     "proof": "https://podcasts.apple.com/us/podcast/future-of-carbon-removal-technology-with-peter/id1679703534?i=1000636939302",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/future-of-carbon-removal-technology-with-peter/id1679703534?i=1000636939302",
+      "https://podcasts.apple.com/us/podcast/putting-oil-back-where-it-belongs-with-peter-reinhardt/id1628554388?i=1000565778613",
+      "https://podcasts.apple.com/us/podcast/peter-reinhardt-ceo-of-charm-industrial-on-forging/id1632277122?i=1000571474872",
+      "https://podcasts.apple.com/us/podcast/turning-biomass-into-bbq-sauce-for-carbon-removal-w/id1321759767?i=1000584066157",
+      "https://podcasts.apple.com/us/podcast/startup-series-charm-industrial/id1462776122?i=1000598830108",
+      "https://podcasts.apple.com/us/podcast/the-story-behind-the-%243-2b-acquisition-of-segment/id1544374807?i=1000668988960",
+      "https://podcasts.apple.com/us/podcast/050-featuring-synapse-putting-oil-back-where-it-belongs/id1541074060?i=1000591117777"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    },
+    {
+     "name": "Hans De Neve",
+     "work": "Founder and CEO · Carbyon",
+     "title": "XPRIZE Carbon Removal Milestone Award Winner on the Future of Renewable Energy - Hans De Neve // Founder and CEO of Carbyon",
+     "profile": "https://podcasts.apple.com/us/podcast/ep-110-hans-de-neve-award-winning-carbon-capture-tech/id1533690826?i=1000582630743",
+     "proof": "https://podcasts.apple.com/us/podcast/xprize-carbon-removal-milestone-award-winner-on-the/id1459039149?i=1000561538453",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/xprize-carbon-removal-milestone-award-winner-on-the/id1459039149?i=1000561538453",
+      "https://podcasts.apple.com/us/podcast/ep-110-hans-de-neve-award-winning-carbon-capture-tech/id1533690826?i=1000582630743"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "找一位做语言学习应用的创始人，给我播客访谈。",
+   "review": "两个不同节目均能核对创始人和产品。",
+   "pass": true,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 3745,
+   "phases": {
+    "interpret": 1,
+    "discover": 3743,
+    "verify": 1,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Leslie Omaña Begert",
+     "work": "cofounder · FabuLingua",
+     "title": "849 - Leslie Omaña Begert (FabuLingua) On Building A Language Learning App For Kids",
+     "profile": "https://podcasts.apple.com/us/podcast/075-invitada-leslie-omana-begert-una-madre-multiling%C3%BCe/id1468230543?i=1000507764528",
+     "proof": "https://podcasts.apple.com/us/podcast/849-leslie-oma%C3%B1a-begert-fabulingua-on-building-a/id1454168902?i=1000583458879",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/849-leslie-oma%C3%B1a-begert-fabulingua-on-building-a/id1454168902?i=1000583458879",
+      "https://podcasts.apple.com/us/podcast/075-invitada-leslie-omana-begert-una-madre-multiling%C3%BCe/id1468230543?i=1000507764528"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "Find two developer tools founders with public podcast interviews.",
+   "review": "两个团队的创始人均有相关访谈，未要求当前在职。",
+   "pass": true,
+   "discovered": 2,
+   "checked": 2,
+   "returned": 2,
+   "ms": 3366,
+   "phases": {
+    "interpret": 4,
+    "discover": 3358,
+    "verify": 1,
+    "rank": 3,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Feross Aboukhadijeh",
+     "work": "CEO and co-founder · Socket",
+     "title": "How Developer Tools Win Enterprise Without Losing Their Soul | How To Nail Pricing As A PLG Company | Why Building for Free Users First Nearly Cost Us the Market with Feross Aboukhadijeh, CEO & Co-founder of Socket",
+     "profile": "https://x.com/feross",
+     "proof": "https://podcasts.apple.com/us/podcast/how-developer-tools-win-enterprise-without-losing-their/id1816802720?i=1000732675602",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/how-developer-tools-win-enterprise-without-losing-their/id1816802720?i=1000732675602",
+      "https://podcasts.apple.com/us/podcast/open-source-powers-the-world-the-axios-hack-showed/id1887897753?i=1000771040563",
+      "https://podcasts.apple.com/us/podcast/quality-check-of-external-dependencies-with/id1146634772?i=1000657971420",
+      "https://podcasts.apple.com/us/podcast/how-one-hacked-library-can-take-down-thousands-of/id1316769266?i=1000778039016",
+      "https://podcasts.apple.com/us/podcast/how-feross-aboukhadijeh-created-and-scaled-socket/id6827029625?i=1000798133160",
+      "https://podcasts.apple.com/us/podcast/feross-aboukhadijeh/id1443911339?i=1000639096881",
+      "https://podcasts.apple.com/us/podcast/blocking-software-supply-chain-attacks-with-feross/id1470039059?i=1000740384848"
+     ],
+     "x": "https://x.com/feross",
+     "source": "https://podcasts.apple.com/us/podcast/open-source-powers-the-world-the-axios-hack-showed/id1887897753?i=1000771040563",
+     "email": false,
+     "issues": ""
+    },
+    {
+     "name": "Ravi Parikh",
+     "work": "CEO and Co-Founder · Airplane",
+     "title": "Ravi Parikh, CEO and Co-Founder of Airplane: Over $40 Million Raised to Build Better Developer Infrastructure For Internal Tooling",
+     "profile": "https://podcasts.apple.com/us/podcast/measuring-product-market-fit-with-heap-and-airplane/id1643954816?i=1000602392929",
+     "proof": "https://podcasts.apple.com/us/podcast/ravi-parikh-ceo-and-co-founder-of-airplane-over/id1619104989?i=1000623939867",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/ravi-parikh-ceo-and-co-founder-of-airplane-over/id1619104989?i=1000623939867",
+      "https://podcasts.apple.com/us/podcast/measuring-product-market-fit-with-heap-and-airplane/id1643954816?i=1000602392929",
+      "https://podcasts.apple.com/us/podcast/airplane-dev-with-ravi-parikh/id1539945251?i=1000551276697"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "找一位做开发者工具的创始人，附上公开访谈和本人的 X 账号。",
+   "review": "节目资料对上个人 X。未核查发帖频率或私信可用性。",
+   "pass": true,
+   "discovered": 2,
+   "checked": 2,
+   "returned": 1,
+   "ms": 3479,
+   "phases": {
+    "interpret": 10,
+    "discover": 3466,
+    "verify": 2,
+    "rank": 0,
+    "contact": 1
+   },
+   "limited": [
+    "people",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Feross Aboukhadijeh",
+     "work": "CEO and co-founder · Socket",
+     "title": "How Developer Tools Win Enterprise Without Losing Their Soul | How To Nail Pricing As A PLG Company | Why Building for Free Users First Nearly Cost Us the Market with Feross Aboukhadijeh, CEO & Co-founder of Socket",
+     "profile": "https://x.com/feross",
+     "proof": "https://podcasts.apple.com/us/podcast/how-developer-tools-win-enterprise-without-losing-their/id1816802720?i=1000732675602",
+     "evidence": [
+      "https://podcasts.apple.com/us/podcast/how-developer-tools-win-enterprise-without-losing-their/id1816802720?i=1000732675602",
+      "https://podcasts.apple.com/us/podcast/open-source-powers-the-world-the-axios-hack-showed/id1887897753?i=1000771040563",
+      "https://podcasts.apple.com/us/podcast/quality-check-of-external-dependencies-with/id1146634772?i=1000657971420",
+      "https://podcasts.apple.com/us/podcast/how-one-hacked-library-can-take-down-thousands-of/id1316769266?i=1000778039016",
+      "https://podcasts.apple.com/us/podcast/how-feross-aboukhadijeh-created-and-scaled-socket/id6827029625?i=1000798133160",
+      "https://podcasts.apple.com/us/podcast/feross-aboukhadijeh/id1443911339?i=1000639096881",
+      "https://podcasts.apple.com/us/podcast/blocking-software-supply-chain-attacks-with-feross/id1470039059?i=1000740384848"
+     ],
+     "x": "https://x.com/feross",
+     "source": "https://podcasts.apple.com/us/podcast/open-source-powers-the-world-the-axios-hack-showed/id1887897753?i=1000771040563",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "想用手机拍摄物体下落，分析重力加速度。找一位做过这种实验的论文作者，给我原文和作者资料。",
+   "review": "摘要能核对手机视频与重力实验，署名与 DOI 一致。",
+   "pass": true,
+   "discovered": 3,
+   "checked": 3,
+   "returned": 1,
+   "ms": 5186,
+   "phases": {
+    "interpret": 0,
+    "discover": 2730,
+    "verify": 4,
+    "rank": 1,
+    "contact": 2451
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Elisabeth Dian Atmajati",
+     "work": "Research author (2020) - Sanata Dharma University",
+     "title": "Feasibility of Smartphone Camera Utilization and Power Point-based Video Analyzer on Kinematic Motion Experiment: An Inexpensive Method",
+     "profile": "https://orcid.org/0000-0003-4731-3680",
+     "proof": "https://doi.org/10.24071/ijasst.v2i2.2696",
+     "evidence": [
+      "https://doi.org/10.24071/ijasst.v2i2.2696",
+      "https://openalex.org/W3047500521"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "想请教一位解答过 Python pandas 时区转换问题的人，要有采纳记录。",
+   "review": "能查到时区转换后重建索引的采纳回答。",
+   "pass": true,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 3277,
+   "phases": {
+    "interpret": 3,
+    "discover": 3273,
+    "verify": 1,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Nickil Maveli",
+     "work": "获采纳的回答作者 · Stack Overflow",
+     "title": "Python Pandas: Reindex DataFrame after Timezone conversion",
+     "profile": "https://stackoverflow.com/users/6207849/nickil-maveli",
+     "proof": "https://stackoverflow.com/a/41716941",
+     "evidence": [
+      "https://stackoverflow.com/a/41716941",
+      "https://stackoverflow.com/questions/41715376/python-pandas-reindex-dataframe-after-timezone-conversion"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "帮我找一位写过 React Hooks 教程的作者，要有代码示例，给我他的 X 账号。",
+   "review": "教程和个人账号可查。留档缺代码片段，未计入完整通过。",
+   "pass": false,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 3888,
+   "phases": {
+    "interpret": 7,
+    "discover": 3881,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Nainik Mehta",
+     "work": "技术教程作者 · DEV",
+     "title": "Are Custom Hooks Ruining Your React App Performance?",
+     "profile": "https://dev.to/nainikmehta",
+     "proof": "https://dev.to/nainikmehta/are-custom-hooks-ruining-your-react-app-performance-1o49",
+     "evidence": [
+      "https://dev.to/nainikmehta/are-custom-hooks-ruining-your-react-app-performance-1o49",
+      "https://dev.to/nainikmehta"
+     ],
+     "x": "https://x.com/Nainik25",
+     "source": "https://dev.to/nainikmehta",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "想找两位研究意识模型的学者，请给出具体论文和个人主页。",
+   "review": "有两份学术档案，缺独立个人主页，未计通过。",
+   "pass": false,
+   "discovered": 3,
+   "checked": 3,
+   "returned": 2,
+   "ms": 2684,
+   "phases": {
+    "interpret": 1,
+    "discover": 1043,
+    "verify": 1,
+    "rank": 0,
+    "contact": 1639
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "T. M. Srinivasan",
+     "work": "Research author (2024) - Swami Vivekananda Yoga Anusandhana Samsthana",
+     "title": "Models in Consciousness Research",
+     "profile": "https://openalex.org/A5113445295",
+     "proof": "https://doi.org/10.4103/jacs.jacs_120_24",
+     "evidence": [
+      "https://doi.org/10.4103/jacs.jacs_120_24",
+      "https://openalex.org/W4401346493"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    },
+    {
+     "name": "Johannes Kleiner",
+     "work": "Research author (2020) - Ludwig-Maximilians-Universität München",
+     "title": "Mathematical Models of Consciousness",
+     "profile": "https://orcid.org/0000-0002-2197-8898",
+     "proof": "https://doi.org/10.3390/e22060609",
+     "evidence": [
+      "https://doi.org/10.3390/e22060609",
+      "https://openalex.org/W3030460572"
+     ],
+     "x": "",
+     "source": "",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "practice",
+   "q": "找研究睡眠呼吸暂停与心房颤动的论文通讯作者，给出公开邮箱。",
+   "review": "页面提供论文通讯邮箱入口。留档不含地址，未计为独立复核通过，也没有测试投递。",
+   "pass": false,
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 6911,
+   "phases": {
+    "interpret": 2,
+    "discover": 6908,
+    "verify": 1,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Dominik Linz",
+     "work": "Research author (2021) - University of Copenhagen",
+     "title": "Sleep Apnea and Atrial Fibrillation",
+     "profile": "https://orcid.org/0000-0003-4893-0824",
+     "proof": "https://doi.org/10.1016/j.ccep.2020.10.003",
+     "evidence": [
+      "https://doi.org/10.1016/j.ccep.2020.10.003",
+      "https://pubmed.ncbi.nlm.nih.gov/33516410/",
+      "https://openalex.org/W3122396622"
+     ],
+     "x": "",
+     "source": "",
+     "email": true,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "external",
+   "q": "Find engineers who recently mass-departed from Google DeepMind in the last 6 months and identify where they went. Show me the talent flow pattern.",
+   "ids": [
+    "det_0003"
+   ],
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 3010,
+    "phases": {
+     "interpret": 1237,
+     "discover": 1771,
+     "verify": 2,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": false,
+   "review": "无可核实的完整结果。",
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 2798,
+   "phases": {
+    "interpret": 1289,
+    "discover": 1508,
+    "verify": 0,
+    "rank": 0,
+    "contact": 1
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "external",
+   "q": "Find investors or VCs who were previously technical founders themselves, now focus on AI infrastructure deals, and have made at least 5 investments in the last 2 years.",
+   "ids": [
+    "det_0007"
+   ],
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 4909,
+    "phases": {
+     "interpret": 19,
+     "discover": 4889,
+     "verify": 1,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": false,
+   "review": "无可核实的完整结果。",
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 2886,
+   "phases": {
+    "interpret": 21,
+    "discover": 2864,
+    "verify": 1,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "external",
+   "q": "Give me a talent density analysis for the autonomous driving sector in China — which cities have the highest concentration of senior engineers, and which companies are they clustered at?",
+   "ids": [
+    "det_0011"
+   ],
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 438,
+    "phases": {
+     "interpret": 1,
+     "discover": 437,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": false,
+   "review": "无可核实的完整结果。",
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 213,
+   "phases": {
+    "interpret": 1,
+    "discover": 211,
+    "verify": 0,
+    "rank": 1,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "external",
+   "q": "List all research scientists at OpenAI",
+   "ids": [
+    "det_0015"
+   ],
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 3319,
+    "phases": {
+     "interpret": 12,
+     "discover": 3306,
+     "verify": 0,
+     "rank": 0,
+     "contact": 1
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": false,
+   "review": "无可核实的完整结果。",
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 3527,
+   "phases": {
+    "interpret": 13,
+    "discover": 3514,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  },
+  {
+   "group": "external",
+   "q": "Find employees at Mistral AI",
+   "ids": [
+    "det_0019",
+    "det_0027"
+   ],
+   "first": {
+    "discovered": 3,
+    "checked": 3,
+    "returned": 3,
+    "ms": 7536,
+    "phases": {
+     "interpret": 2,
+     "discover": 5240,
+     "verify": 2,
+     "rank": 1,
+     "contact": 2291
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x",
+     "contact"
+    ],
+    "prompt": "",
+    "people": [
+     {
+      "name": "Guillaume Lample",
+      "work": "Founder - Mistral AI",
+      "title": "Wikidata · Mistral AI",
+      "profile": "https://en.wikipedia.org/wiki/Mistral_AI",
+      "proof": "https://www.wikidata.org/wiki/Q119718658#P112",
+      "evidence": [
+       "https://www.wikidata.org/wiki/Q119718658#P112",
+       "https://en.wikipedia.org/wiki/Mistral_AI"
+      ],
+      "x": "https://x.com/guillaumelample",
+      "source": "https://www.wikidata.org/wiki/Q56101409#P2002",
+      "email": false,
+      "issues": ""
+     },
+     {
+      "name": "Timothée Lacroix",
+      "work": "Founder - Mistral AI",
+      "title": "Wikidata · Mistral AI",
+      "profile": "https://en.wikipedia.org/wiki/Mistral_AI",
+      "proof": "https://www.wikidata.org/wiki/Q119718658#P112",
+      "evidence": [
+       "https://www.wikidata.org/wiki/Q119718658#P112",
+       "https://en.wikipedia.org/wiki/Mistral_AI"
+      ],
+      "x": "",
+      "source": "",
+      "email": false,
+      "issues": ""
+     },
+     {
+      "name": "Arthur Mensch",
+      "work": "Founder - Mistral AI",
+      "title": "Wikidata · Mistral AI",
+      "profile": "https://en.wikipedia.org/wiki/Mistral_AI",
+      "proof": "https://www.wikidata.org/wiki/Q119718658#P112",
+      "evidence": [
+       "https://www.wikidata.org/wiki/Q119718658#P112",
+       "https://en.wikipedia.org/wiki/Mistral_AI"
+      ],
+      "x": "https://x.com/arthurmensch",
+      "source": "https://www.wikidata.org/wiki/Q123758735#P2002",
+      "email": false,
+      "issues": ""
+     }
+    ]
+   },
+   "pass": false,
+   "review": "首轮三人中两人仅有创始记录。收紧后仅保留一名有任职依据的人，未证明员工名单完整。",
+   "discovered": 1,
+   "checked": 1,
+   "returned": 1,
+   "ms": 5475,
+   "phases": {
+    "interpret": 2,
+    "discover": 4655,
+    "verify": 1,
+    "rank": 1,
+    "contact": 816
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": [
+    {
+     "name": "Arthur Mensch",
+     "work": "CEO - Mistral AI",
+     "title": "Wikidata · Mistral AI",
+     "profile": "https://en.wikipedia.org/wiki/Mistral_AI",
+     "proof": "https://www.wikidata.org/wiki/Q119718658#P169",
+     "evidence": [
+      "https://www.wikidata.org/wiki/Q119718658#P169",
+      "https://en.wikipedia.org/wiki/Mistral_AI"
+     ],
+     "x": "https://x.com/arthurmensch",
+     "source": "https://www.wikidata.org/wiki/Q123758735#P2002",
+     "email": false,
+     "issues": ""
+    }
+   ]
+  },
+  {
+   "group": "external",
+   "q": "Find all employees currently working at Manus AI",
+   "ids": [
+    "det_0023"
+   ],
+   "first": {
+    "discovered": 0,
+    "checked": 0,
+    "returned": 0,
+    "ms": 576,
+    "phases": {
+     "interpret": 1,
+     "discover": 575,
+     "verify": 0,
+     "rank": 0,
+     "contact": 0
+    },
+    "limited": [
+     "people",
+     "plan",
+     "work",
+     "x"
+    ],
+    "prompt": "",
+    "people": []
+   },
+   "pass": false,
+   "review": "无可核实的完整结果。",
+   "discovered": 0,
+   "checked": 0,
+   "returned": 0,
+   "ms": 542,
+   "phases": {
+    "interpret": 1,
+    "discover": 541,
+    "verify": 0,
+    "rank": 0,
+    "contact": 0
+   },
+   "limited": [
+    "people",
+    "plan",
+    "work",
+    "x"
+   ],
+   "prompt": "",
+   "people": []
+  }
+ ],
+ "summary": {
+  "initial": 0,
+  "retest": 4,
+  "practice": 7,
+  "practiceHits": 10,
+  "externalHits": 1,
+  "externalPass": 0,
+  "clarify": 1,
+  "firstHits": 1,
+  "discover": 4,
+  "verify": 4,
+  "shortlist": 3,
+  "complete": 3,
+  "restricted": 5,
+  "medianMs": 3968,
+  "xRequests": 3,
+  "xEvidence": 2
+ }
+}

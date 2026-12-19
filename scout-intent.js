@@ -85,6 +85,7 @@ const ScoutIntent=(()=>{
   ['意识模型','models of consciousness',/意识模型|models? of consciousness/i,/\b(?:models?|theor\w+)\b.{0,80}\bconsciousness\b|\bconsciousness\b.{0,80}\b(?:models?|theor\w+)\b/i]
  ]
  const jobs=[
+  ['operations',/业务负责人|运营负责人|渠道负责人|(?:operations|distribution) lead|helped launch .{1,65}(?:local shops|agent network)/i,/founder|head of|manager|director|operations|commercial|sales|chief executive|\bCEO\b|业务负责人|运营负责人|创始人/i],
   ['CEO',/\bceo\b|首席执行官|chief executive/i,/\bceo\b|chief executive/i],
   ['CTO',/\bcto\b|首席技术官|chief techn(?:ical|ology)/i,/\bcto\b|chief techn(?:ical|ology)/i],
   ['COO',/\bcoo\b|首席运营官|chief operating/i,/\bcoo\b|chief operating/i],
@@ -190,10 +191,19 @@ const ScoutIntent=(()=>{
     clarify.identity=true
    }
   }
+  if(!clarify&&/场地|铺面|空地|\b(?:venue|empty space)\b/i.test(input)&&
+   /做点事|靠谱的人|干点什么|一起做点|谁合适|找个人|someone to (?:partner|work) with|do something/i.test(input)&&
+   !/运营|策划|主办|装修|租赁|快闪|策展|展览|工作坊|开店|市集|演出|餐厅|workshop|organizer|retail|restaurant|operator/i.test(input)){
+   clarify=question(t('场地在哪座城市？你想用它做什么，希望对方负责哪一块？','Which city is the space in? What do you want to do there, and what would a partner take on?'),[])
+  }
   return {inferRole,clarify,target,cn,workIntent,required}
  }
  // For named works prefer explicit authorship and dates over topical similarity.
  function route(input){
+  for(const agent of [typeof ScoutCli!=='undefined'&&ScoutCli,typeof ScoutDiscussions!=='undefined'&&ScoutDiscussions,typeof ScoutExperiments!=='undefined'&&ScoutExperiments]){
+   const request=agent&&agent.intent(input)
+   if(request)return request
+  }
   const maintainer=typeof ScoutMaintainers!=='undefined'&&ScoutMaintainers.intent(input)
   if(maintainer)return maintainer
   const guide=typeof ScoutGuides!=='undefined'&&ScoutGuides.intent(input)
@@ -234,7 +244,7 @@ const ScoutIntent=(()=>{
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
    const features=s=>ctx.dimensions.filter(k=>has(s,k))
-   const roleOK=s=>ctx.route==='maintenance'?/^Maintainer · /.test(s):ctx.route==='guides'?/ · DEV$/.test(s):ctx.route==='answers'?/Stack Overflow/.test(s):['engineering','fixes'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
+   const roleOK=s=>ctx.route==='maintenance'?/^Maintainer · /.test(s):ctx.route==='guides'?/ · DEV$/.test(s):ctx.route==='answers'?/Stack Overflow/.test(s):['engineering','fixes','discussions','cli'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
    return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
   }
   const literal=key=>has(required,trim(p[key]))?trim(p[key]):''

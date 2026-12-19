@@ -360,5 +360,5 @@ const ScoutX=(()=>{
    }
   }
  }
- return {search,intent,resolve,confirmSites}
+ return {search,intent,resolve,confirmSites,github}
 })()

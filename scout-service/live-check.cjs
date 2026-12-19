@@ -21,6 +21,7 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
   assert.equal(await page.evaluate(()=>scoutState.online.log.length),0)
   await page.locator('.net-heading button').click()
   for(const id of cases.length?cases:['0','1','2']){
+   if(/^[3-8]$/.test(id)&&!await page.locator('.case-drawer[open]').count())await page.locator('.case-drawer summary').click()
    if(/^\d$/.test(id))await page.locator('[data-try="'+id+'"]').click()
    else await submit(id)
    await page.waitForSelector('.net-done',{timeout:85000})

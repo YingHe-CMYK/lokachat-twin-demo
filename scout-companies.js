@@ -7,7 +7,7 @@ const ScoutCompanies=(()=>{
   .replace(/,?\s+(?:incorporated|inc|corporation|corp|llc|ltd|limited|gmbh|plc|pty ltd)\.?$/,'')
   .replace(/[^\p{L}\d]/gu,'')
  const founder=/创始人|创办人|创办者|创办了|创立了|谁创立|谁创办|谁成立|谁创建|谁建立|哪位创立|哪位创办|\b(?:co[- ]?)?found(?:ers?|ed)\b/i
- const skip=/^(?:CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
+ const skip=/^(?:App|Apps|Platform|Website|CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
  function intent(input){
   const text=tidy(input).replace(/https?:\/\/\S+|\S*@\S+/ig,' ').replace(/[’‘]/g,"'").replace(/[“”"「」]/g,'')
    .replace(/[,，]\s*(?=(?:Inc|Ltd|Corp|LLC|GmbH|PLC)\b)/g,' ')

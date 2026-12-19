@@ -10,6 +10,10 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  interview:['找一位做开发者工具的创始人，附上公开访谈和本人的 X 账号。','Find one founder building developer tools. Include public podcast interviews and X.'],
+  founders:['帮我找两位做碳移除的创始人，附上公开访谈。','Find two carbon removal founders with public podcast interviews.'],
+  methods:['想用手机拍摄物体下落，分析重力加速度。找一位做过这种实验的论文作者，给我原文和作者资料。','Who published an experiment on falling motion and gravitational acceleration using smartphone video? Show the paper and author profile.'],
+  storage:['我想在浏览器里跑 SQL 数据库，找亲自参与过 WebAssembly 文件系统和本地存储实现的人，想请教跨标签页加锁。','Find a developer who worked on a browser SQL database using a WebAssembly filesystem with durable local storage. Where can I ask about cross-tab locking?'],
   overlap:['我们做的自动字幕在两个人同时讲话时经常把句子分错人。帮我找一位亲自维护过开源 Python 说话人分离工具、能讨论重叠语音处理的人，给我一个可以公开提问的入口。','Find a maintainer of an open source Python speaker diarization tool who can discuss overlapping speech. Where can I ask a public question?'],
   reconnect:['谁修复过 Android 上 WebSocket 重连的问题？','Who fixed WebSocket reconnect on Android?'],
   guide:['帮我找一位写过 React Hooks 教程的作者，要有代码示例，给我他的 X 账号。','Find a person who wrote a React Hooks tutorial with code examples. Include their X profile.'],
@@ -51,7 +55,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap'].includes(quick)){
+  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap','founders','methods','storage','interview'].includes(quick)){
    startWorkTrial(quick)
    return
   }
