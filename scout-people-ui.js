@@ -6,14 +6,14 @@ function linkedinHome(q=''){
  $('header a:last-child').textContent=t('我的分身 ↗','My Twin ↗')
  $('.foot').hidden=true
  const demos=[
-  [t('从产品找创始人','Start with a product'),t('想找奥地利做播客自动调音和降噪软件的创始人。','Who founded an Austrian company for automatic podcast audio leveling and noise reduction?'),'M4 10v4 M8 6v12 M12 3v18 M16 7v10 M20 10v4'],
+  [t('从产品找创始人','Start with a product'),t('想找做播客音频自动化后期处理的奥地利公司创始人。','Who founded an Austrian company for automatic podcast audio leveling and noise reduction?'),'M4 10v4 M8 6v12 M12 3v18 M16 7v10 M20 10v4'],
   [t('从职位找负责人','Look up a role'),t('找开源模型平台 Hugging Face 的 CEO 兼联合创始人。','Find the CEO and co-founder of an open-source model hub called Hugging Face.'),'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M17 11l2 2 4-5'],
-  [t('找团队决策人','Map a team'),t('帮我找 Anthropic 的现任管理团队成员。','Find executives at Anthropic.'),'M3 21h18 M5 21V4h10v17 M15 9h5v12 M8 8h4 M8 12h4 M8 16h4']
+  [t('找团队决策人','Map a team'),t('找出 Anthropic 现任的几位高管。','Find executives at Anthropic.'),'M3 21h18 M5 21V4h10v17 M15 9h5v12 M8 8h4 M8 12h4 M8 16h4']
  ]
  view.innerHTML=`<div class="finder"><div class="li-label"><b>in</b> LinkedIn <span>·</span> ${t('公开资料检索','Public profiles')}</div>
  <h1>${t('你想在领英上找到谁？','Who do you want to meet?')}</h1>
  <p>${t('说说你需要解决的问题。Twin 会找出合适的人，核对任职信息，再给你领英主页。','Describe the problem. Twin finds relevant LinkedIn profiles and checks their work against independent sources.')}</p>
- <form id="brief"><textarea rows="3" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('找人需求','Your brief')}" placeholder="${t('比如，想找做播客自动降噪的奥地利创业者…','I’m looking for someone who…')}"></textarea>
+ <form id="brief"><textarea rows="3" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('找人需求','Your brief')}" placeholder="${t('比如，想找做播客音频后期处理的奥地利创业者…','I’m looking for someone who…')}"></textarea>
  <div><small>${scIcon('M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v12H4z M12 15v3')}${t('用公开线索检索，不自动发信','Public search · No messages sent')}</small><button class="primary">${t('找人','Find people')} ${icon('send')}</button></div></form>
  <div id="analysis" aria-live="polite"><h2>${t('试试这些需求','Try a search')}</h2>
  <div class="trials">${demos.map(([title,text,path],i)=>`<button type="button" data-try="${i}"><div>${scIcon(path)}<b>${title}</b>${icon('right')}</div><span>${esc(text)}</span></button>`).join('')}</div>

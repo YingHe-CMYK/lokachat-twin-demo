@@ -35,12 +35,12 @@ async function search(o){
  const objective='Public LinkedIn individual member profile URLs only. Match the current workplace, role, relevant work and geographical scope. Exclude company pages and articles.'
  const input=b.topic
  const ms=()=>Math.round(performance.now()-started)
- const onePass=input?exa('people','category:people '+input,objective).then(pages=>({pages,ms:ms()})):Promise.resolve({pages:[],ms:0})
+ const onePass=input?exa('people','category:people '+input,objective).then(pages=>({pages,ms:ms()})).catch(()=>({pages:[],ms:ms()})):Promise.resolve({pages:[],ms:0})
  const p=input?await decide('plan','criteria',{topic:input}):{}
  const clean=x=>!x||/^(?:yes|no|none|unknown|[{}])$/i.test(x)?'':tidy(x).slice(0,105)
  const org=match(input,p.org)&&!/\b(company|startup|business|firm|team)$/i.test(p.org)?clean(p.org):''
  const name=match(input,p.name)?clean(p.name):''
- const role=clean(p.role),region=clean(p.region),must=clean(p.must)
+ const role=clean(p.role)||(/创始人|创业者|创办人|创立者/.test(input)?'founder':/管理团队|高管|决策层/.test(input)?'executive':''),region=clean(p.region),must=clean(p.must)
  const topic=clean(p.topic)||input
  const ctx={topic,role,org,name,region,must}
  const query=[...new Set([name,org,role,region,must,topic].filter(Boolean))].join(' ').slice(0,164)
@@ -68,7 +68,7 @@ async function search(o){
   return {...x,jobs,score,eligible,orgOk,roleOk,regionOk,productOk:!!productOk,nameOk}
  }
  const [baseline,focused,publicWork,authority]=await Promise.all([
-   onePass,query?exa('people','site:linkedin.com/in/ '+query,objective):[],
+   onePass,query?exa('people',(!org&&b.cn?'category:people ':'site:linkedin.com/in/ ')+query,objective):[],
    query?exa('work',[org,role,must||topic,region,'official leadership team founder bio'].filter(Boolean).join(' '),'Find public first-party team and project pages identifying the professional by name, current job and work. Exclude directories and contact brokers.'):[],
    b.verify&&b.domain?organization(ctx):null
  ])
@@ -96,23 +96,41 @@ async function search(o){
   const employer=org||x.org
   const extra=await exa('identity','"'+x.name+'" '+employer+' '+role+' '+(must||'')+' official bio current team', 'Look for an organization or independent professional publication that explicitly confirms this exact name, organization, role and work. Avoid social media and scraped data brokers.')
   const records=[...sources,...extra.filter(domainOK)]
-  const confirmed=records.filter(s=>exact(s.text,x.name)&&(!employer||matchOrg(s.text,employer))).map(s=>{
-   const text=norm(s.text),i=text.indexOf(norm(x.name)),near=text.slice(Math.max(0,i-130),i+norm(x.name).length+170)
+  const evaluate=items=>items.filter(s=>exact(s.text,x.name)&&(!employer||matchOrg(s.text,employer))).flatMap(s=>{
+   // The first mention may only be the byline. Check each occurrence of the
+   // complete name in its own context, including biographies below the article.
+   const text=' '+norm(s.text)+' ',key=' '+norm(x.name)+' ',spans=[]
+   for(let i=text.indexOf(key);i!==-1&&spans.length<15;i=text.indexOf(key,i+key.length-1)){
+    spans.push(text.slice(Math.max(0,i-130),i+key.length+170))
+   }
+   return spans.map(near=>{
    const direct=!!employer&&norm(host(s.url).split('.')[0])===norm(employer).replace(/ /g,'')
    const titleOK=checks.length?checks.every(r=>r.test(near)):!role||hits(near,role)>0
    const specific=targetWords.length?hits(s.text,targetWords.join(' '))>0:!!org||!signalTerms.length||hits(s.text,must)>=Math.min(signalTerms.length,2)
    const stale=/\b(former|ex|previously|no longer|retired|stepped down|resigned|has left)\b.{0,42}(?:ceo|cto|chief|president)|\b(?:shut down|ceased operations|company closed|discontinued operations|closed its doors)\b/i.test(near)
-   return {title:s.title,url:s.url,stale,direct,titleOK,specific,weight:5*Number(direct)+4*Number(titleOK)+Number(specific)}
+   return {title:s.title,url:s.url,excerpt:near,stale,direct,titleOK,specific,weight:5*Number(direct)+4*Number(titleOK)+Number(specific)}
+   })
   }).sort((a,b)=>b.weight-a.weight)
+  let confirmed=evaluate(records)
+  if(!org&&employer&&role&&!confirmed.some(c=>c.titleOK&&c.specific&&!c.stale)){
+   const targeted=await exa('identity','"'+x.name+'" "'+role+'" '+employer, 'Find first-party evidence naming this person and the specified role together. Include interviews and company announcements.')
+   confirmed=confirmed.concat(evaluate(targeted.filter(domainOK)))
+  }
   const proof=confirmed.find(x=>x.titleOK&&x.specific&&!x.stale)
   const conflict=confirmed.some(x=>x.stale&&x.direct)||(!proof&&confirmed.some(x=>x.stale))
   return {...x,proof:proof||confirmed[0],supported:!!proof&&!conflict,conflict}
  }
- const [judgment,...checked]=await Promise.all([top.length?decide('identity','vet',{...ctx,topic:[input,query].join(' ').slice(0,176)},top.map(x=>[x.name,x.jobs.join(' | '),x.place,x.headline,x.text].join(' · '))):{},...seek.map(ask)])
+ const review=records=>decide('identity','vet',{...ctx,topic:[input,query].join(' ').slice(0,176)},records)
+ const checkedPromise=Promise.all(seek.map(ask))
+ // With no employer, let the specialist see independent evidence of the product,
+ // not just titles. With an explicit employer, the checks can run in parallel.
+ const verdict=!top.length?{}:org?review(top.map(x=>[x.name,x.jobs.join(' | '),x.place,x.headline,x.text].join(' · '))):
+  checkedPromise.then(rows=>rows.length?review(rows.map(x=>[x.name,x.jobs.join(' | '),x.place,x.headline,x.proof?.excerpt,x.text].filter(Boolean).join(' · '))):{})
+ const [judgment,checked]=await Promise.all([verdict,checkedPromise])
  if(signal.aborted)throw signal.reason
- const winner=top[Number(judgment.index)]
+ const winner=(org?top:checked)[Number(judgment.index)]
  const verified=checked.filter(x=>x.supported)
- const group=/\b(executives|researchers|employees|scientists|founders|members|list all)\b|所有|几位|多位/i.test(input)
+ const group=/\b(executives|researchers|employees|scientists|founders|members|list all)\b|所有|几位|多位|团队成员|管理团队|高管们/i.test(input)
  const multiple=!group&&!!org&&(verified.length>1||verified.some(x=>/\bco[ -]?ceo\b/i.test(x.jobs.join(' ')+x.headline)))
  const chosen=verified.find(x=>winner?.url===x.url&&norm(judgment.status)==='match')
  const candidates=checked.map(x=>({...x,confirmed:(x===chosen||group&&x.supported&&!!chosen)&&!multiple&&!!input&&!!query&&(!!role||!!org||!!must||!!name)}))
@@ -120,7 +138,7 @@ async function search(o){
  const info=log.filter(x=>x.name==='Exa · web')
  const stats={profiles:people.length,reviewed:checked.length,confirmed:candidates.filter(x=>x.confirmed).length,baseline:base.slice(0,3).map(x=>({name:x.name,url:x.url})),baselineMs:baseline.ms}
  const reason=b.verify||b.letter?'invitation':multiple?'multiple':checked.some(x=>x.conflict)?'conflict':!people.length&&info.some(x=>['limited','unavailable'].includes(x.status))?'offline':!candidates.length?'mismatch':!chosen?'missing':'ok'
- return {mode:'linkedin',ctx,b,org:authority,stats,candidates,reason,log,ms:ms(),evidence:sources.slice(0,3)}
+ return {mode:'linkedin',ctx,b,judgment,org:authority,stats,candidates,reason,log,ms:ms(),evidence:sources.slice(0,3)}
 }
 return {search,profileURL,parse}
 })()
