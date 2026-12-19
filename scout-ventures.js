@@ -15,6 +15,9 @@ const ScoutVentures=(()=>{
   // Send topic words only, not messages, social handles or contact details.
   const topic=(ctx.dimensions||[]).join(' ')+' '+ctx.query
   const dimensions=keys(ctx)
+  if(dimensions.includes('surplus food'))return ['"surplus food" app','"unsold food" discount app']
+  if(dimensions.includes('web analytics'))return ['"web analytics" "cookies"','"web analytics" "privacy" founders']
+  if(dimensions.includes('electronic signatures'))return ['"electronic signature" "open source"','"document signing" "self-hosted"']
   const identify=dimensions.find(d=>/^[a-z]+ recognition$/.test(d))
   if(identify&&dimensions.includes('mobile app')){
    const subject=identify.split(' ')[0]

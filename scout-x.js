@@ -41,6 +41,11 @@ const ScoutX=(()=>{
     if(validName(m[1]))targets.push(m[1])
    }
   }
+  if(social&&!targets.length){
+   for(const m of clean.matchAll(/[\u3400-\u9fff]{2,}[（(]\s*(\p{Lu}[\p{L}'’-]+(?: (?:de |van |von )?\p{Lu}[\p{L}'’-]+){1,3})\s*[）)]/gu)){
+    if(validName(m[1]))targets.push(m[1])
+   }
+  }
   const authors=social?writers(raw):[]
   if(!targets.length)targets.push(...authors)
   const distinct=single(targets)

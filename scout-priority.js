@@ -85,14 +85,14 @@ const ScoutPriority=(()=>{
   const action=namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
-  const credit=x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
+  const credit=x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
    x.githubEvidence?'commit':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
   const direct=['builder','paper','commit','action'].includes(credit)
-  const project=credit==='founder'||credit==='deal'
+  const project=credit==='interview'||credit==='founder'||credit==='deal'
   const personTask=ctx.route==='leader'||ctx.handle||ctx.name&&!groups.length
-  const track=direct?3:credit==='deal'?2:personTask||project?1:0
+  const track=direct?3:credit==='deal'||credit==='interview'?2:personTask||project?1:0
   const concrete=passages.filter(({text,r})=>text&&(!groups.length||hits(text+' '+r.title)>=expected||r===x.proof&&(direct||credit==='deal')))
   const publishers=new Set(concrete.map(p=>p.publisher))
   const work=direct||credit==='deal'?3:project||concrete.length&&credit!=='fund'?2:sources.length?1:0
@@ -137,6 +137,7 @@ const ScoutPriority=(()=>{
   const work=short(action||x.deal?.company||x.company?.original||x.company?.product||x.paperEvidence?.title||
    x.attribution?.proof?.title||x.githubEvidence?.title||x.builder?.proof?.excerpt||x.catalog?.summary||x.proof?.excerpt||x.proof?.title||x.org)
   const [contribution,caveat]=({
+   interview:[t('访谈记录了具体做法','Actions documented in an interview'),t('业绩为访谈自述，现职待确认','Self-reported outcomes. Current role unconfirmed.')],
    action:[t('原文写明本人做过这项工作','Named in the work description')],
    builder:[t('项目有本人署名','Credited on the project')],
    commit:[t('有本人代码贡献记录','Code contributions on record')],

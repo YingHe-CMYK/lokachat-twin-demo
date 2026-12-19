@@ -78,6 +78,57 @@ const ScoutWork=(()=>{
   brief.ctx.workScan={projects:refs.size,checked:shortlist.length,matched:verified.length}
   return verified.slice(0,2)
  }
+ // A product match is useful even if the founding role is not proved.
+ // A repo owner's login or commit rank is never a shortcut to that role.
+ function softwareQuery(c){
+  const d=c.dimensionKeys||[]
+  if(c.role!=='founder'||!c.business||c.org||c.name||c.handle||c.region||c.foundedYear||c.route||c.excluded?.length||d.length<2)return ''
+  if(d.includes('self hosted')&&d.includes('electronic signatures'))return '"document signing" self-hosted in:name,description,readme'
+  if(d.includes('web analytics')&&d.includes('cookieless'))return 'topic:web-analytics cookieless'
+  if(!d.includes('open source')&&!d.includes('self hosted'))return ''
+  const words=d.filter(t=>/^[a-z][a-z -]+$/i.test(t)&&!['open source','self hosted','AI','PDF files'].includes(t))
+  return words.length?words.slice(0,2).map(t=>'"'+t+'"').join(' ')+' in:name,description,readme':''
+ }
+ function softwareLead(brief,r,readme=''){
+  if(!r||r.archived||r.fork||r.private||!r.description||r.description.length>460||!r.language||
+    !/^[\w-]+\/[\w.-]+$/.test(r.full_name)||r.html_url!=='https://github.com/'+r.full_name||
+    /^(?:awesome|best|resources|list|tutorials?|examples?|learn|course|interview)[_-]/i.test(r.name)||invalid.test(r.description))return
+  const title=cleanup(r.description)
+  const raw=readme.slice(0,14000).split(/^#{1,6} +(?!features|installation|deployment|self.host|getting started)(?:other|alternatives|comparisons?|roadmap|planned|credits|sponsors|links|related|references)/im)[0]
+  const lines=raw.split('\n').map(cleanup).filter(x=>x.length>=15&&x.length<=225&&!invalid.test(x)&&
+    !/\b(?:coming soon|not yet|requested|planned|might|possibly|unlike|compared to|not supported|does not support|competitors?|inspired by)\b|\[ \]|[?]/i.test(x))
+  const facts=[title]
+  for(const line of lines){
+   if(facts.join(' ').length+line.length>580)continue
+   if(brief.features(facts.join(' ')+' '+line).length>brief.features(facts.join(' ')).length)facts.push(line)
+  }
+  const excerpt=facts.join(' … '),covered=brief.features(excerpt)
+  if(covered.length<2||covered.length<Math.ceil(brief.ctx.dimensions.length/2))return
+  const missing=brief.ctx.dimensions.filter(t=>!covered.includes(t))
+  missing.push(/[\u3400-\u9fff]/.test(brief.ctx.topic)?'创办人或原作者及本人渠道':'Creator identity and personal contact')
+  return {name:r.full_name,url:r.html_url+'#readme',excerpt,covered,missing}
+ }
+ async function software(o,brief){
+  const query=softwareQuery(brief.ctx)
+  if(!query)return []
+  const rows=await o.tool('work','GitHub · '+query,async()=>{
+   const p=new URLSearchParams({q:query+' archived:false fork:false',per_page:10})
+   const d=await (await o.get('https://api.github.com/search/repositories?'+p,{},5400)).json()
+   return (d.items||[]).filter(r=>r?.description&&!invalid.test(r.description)&&r.language&&!r.private&&!r.fork&&!r.archived&&
+    /^[\w-]+\/[\w.-]+$/.test(r.full_name)&&r.html_url==='https://github.com/'+r.full_name)
+  },[])
+  const ranked=rows.sort((a,b)=>brief.features(b.description).length-brief.features(a.description).length)
+  const leads=await Promise.all(ranked.slice(0,3).map(async r=>{
+   const md=await o.tool('work',r.full_name+' · README',async()=>{
+    const res=await o.get('https://api.github.com/repos/'+r.full_name+'/readme',{headers:{Accept:'application/vnd.github.raw+json'}},4200)
+    if(Number(res.headers?.get('Content-Length'))>500000)return ''
+    return res.text()
+   },'')
+   return softwareLead(brief,r,md)
+  }))
+  brief.ctx.softwareLeads=leads.filter(Boolean).sort((a,b)=>b.covered.length-a.covered.length).slice(0,2)
+  return []
+ }
  function contribution(rows,repo,author,brief){
   if(!Array.isArray(rows))return
   const terms=new Set(brief.ctx.dimensionKeys.flatMap(k=>k.toLowerCase().match(/[a-z]{4,24}/g)||[]).filter(k=>!/^(?:product|service|source|open|users|data|automatic|based|free|self)$/.test(k)).map(w=>w.replace(/s$/,'')))
@@ -94,5 +145,5 @@ const ScoutWork=(()=>{
   }
   return candidates.sort((a,b)=>b.score-a.score)[0]
  }
- return {allowed,queries,passage,repositories,contribution}
+ return {allowed,queries,passage,repositories,contribution,software,softwareQuery,softwareLead}
 })()

@@ -18,8 +18,10 @@ const ScoutIntent=(()=>{
   ['人声剪辑','speech editing',/人声剪辑|speech editing|edit(?:s|ing)? (?:your )?(?:voice|speech|audio|podcasts?)|(?:podcast|speech|voice|audio) edit(?:or|ing)|remove (?:filler|silence)|studio sound/i],
   ['自动后期','automatic post-production',/自动后期|自动剪辑|(?:automatic|automat(?:e|es|ed|ically|ion)|AI[- ](?:powered|assisted)?).{0,65}(?:podcast|post.production|audio|editing|speech)|(?:podcast|post.production|audio).{0,45}(?:automati|AI (?:edit|enhanc))/i],
   ['订阅产品','subscriptions',/订阅|subscription|recurring revenue|\bmrr\b/i],
-  ['付费转化','paywall conversion',/试用.{0,18}付费|转付费|付费墙|付费转化|paywall|moneti[sz]ation|trial.to.paid|conversion rate/i],
-  ['用户留存','retention',/留存|续费|流失率|retention|churn|renewal/i],
+  ['付费转化','paywall conversion',/试用.{0,18}付费|转付费|付费墙|付费转化|付费的人却很少|paywall|moneti[sz]ation|trial.to.paid|conversion rate/i],
+  ['搜索引擎优化','SEO',/\bSEO\b|搜索引擎优化|自然搜索流量|organic search|search engine optimi[zs]ation/i],
+  ['内容营销','content marketing',/内容(?:营销|增长|获客)|(?:靠|通过|做)内容.{0,8}(?:SEO|增长|获客)|content (?:marketing|growth|strategy|distribution)/i],
+  ['用户留存','retention',/留存|续费|流失率|用户流失|客户流失|retention|churn|renewal/i],
   ['获客','user acquisition',/获客|投流|投放|user acquisition|paid acquisition|performance marketing/i],
   ['开发集成','SDK',/\bsdk[s]?\b|开发套件/i],
   ['代码补全','code completion',/代码补全|code[- ]completion|autocomplete/i],
@@ -71,14 +73,14 @@ const ScoutIntent=(()=>{
   ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|\binvestors?\b|\bvc\b|venture capitalists?|venture partners?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
   ['partner',/(?:基金|投资)合伙人|(?:general|venture|managing) partners?\b/i,/\bpartner\b|合伙人/i],
   ['researcher',/研究员|研究者|学者|教授|论文作者|通讯作者|通信作者|corresponding authors?|research (?:scientist|engineer)|researcher|professor/i,/research|scientist|professor|ph[. ]?d|研究|教授/i],
-  ['growth',/增长负责人|增长专家|增长操盘手|growth (?:lead|operators?|expert)|head of growth/i,/growth|marketing|monetization|growth product|增长/i],
+  ['growth',/增长负责人|增长专家|增长操盘手|增长的?操盘手|growth (?:lead|operators?|expert)|head of growth/i,/growth|marketing|monetization|retention|\bseo\b|customer success|growth product|增长/i],
   ['maintainer',/维护者|维护人|\bmaintainers?\b/i,/maintain(?:er|ing|s)|维护者/i],
   ['developer',/开发者(?!工具)|程序员|工程师|\b(?:developers?|engineers?)\b(?! tools)/i,/developer|engineer|programmer|maintainer|contributor|开发者|工程师/i],
   ['product',/head of product|产品负责人/i,/head of product|chief product|vp (?:of )?product|product lead|产品负责人/i]
  ]
  const places=[
   [/芝加哥|\bChicago\b/i,'Chicago'],[/多伦多|\bToronto\b/i,'Toronto'],[/柏林|\bBerlin\b/i,'Berlin'],
-  [/奥地利|austri(?:a|an)\b/i,'Austria'],[/美国|united states|\busa?\b/i,'United States'],[/英国|united kingdom|\buk\b/i,'United Kingdom'],
+  [/奥地利|austri(?:a|an)\b/i,'Austria'],[/美国|united states|\busa\b/i,'United States'],[/\bU\.?S\b\.?/,'United States'],[/英国|united kingdom|\buk\b/i,'United Kingdom'],
   [/湾区|bay area|san francisco/i,'San Francisco'],[/纽约|new york/i,'New York'],[/新加坡|singapore/i,'Singapore'],
   [/德国|germany|german\b/i,'Germany'],[/伦敦|london/i,'London'],[/加拿大|canada/i,'Canada'],[/巴黎|paris\b/i,'Paris']
  ]
@@ -92,7 +94,7 @@ const ScoutIntent=(()=>{
   const explicit=jobs.some(j=>j[1].test(target))
   const fundraising=/融资|筹资|筹款|融(?:一轮|天使|种子|[ABC]轮)|募资|rais(?:e|ing) (?:a |our |my )?(?:pre.seed|seed|capital|funding|series)|fundrais/i.test(input)
   const paying=/付费墙|转付费|付费转化|试用.{0,18}付费|转化率|paywall|trial.to.paid|conversion rate/i.test(input)
-  const leads=/获客成本|投放成本|用户留存|user acquisition|churn rate|retention rate/i.test(input)
+  const leads=/获客成本|投放成本|用户留存|用户流失|客户流失|内容营销|自然搜索流量|SEO.{0,10}增长|user acquisition|churn rate|retention rate|\bchurn\b|improv(?:e|ing) retention|\bSEO (?:growth|specialist|strategist)/i.test(input)
   const implementation=/接入|调试|排障|排查|超时|集成|对接|debug|integrat(?:ing|ion)|timeouts?/i.test(input)
   const engineering=/网关|路由|推理部署|开源|开发套件|API|\bSDK\b|open.source|inference|gateway/i.test(input)
   const partner=/技术合作|联合开发|technical partnership/i.test(input)
@@ -107,6 +109,8 @@ const ScoutIntent=(()=>{
    else if(/^(?:想|我|给|帮|请|帮我|能否|一下|认识|找|联系|推荐|需要|最|高手|牛人|厉害|好|几个|合适|的|人|专家|大牛|位|合作|做|个|谁|聊聊|很|靠谱|牛|AI|方向|[？?。！,\s，])+$/i.test(input)||/^(?:find |help me find |i need )?(?:the )?(?:best |top |great |good )?(?:person|someone|people|experts?|contacts?|talent)[.?! ]*$/i.test(input))
     clarify=question(t('你希望这个人帮你解决什么问题？','What would you like this person to help with?'),[t('为 AI 产品找种子轮投资人','Find seed investors for AI products'),t('找做过大模型网关的创始人','Find founders building LLM gateways'),t('请教订阅产品的付费转化','Improve subscription paywall conversion')])
   }
+  if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&/播客|podcasts?/i.test(input)&&/想.*聊聊|找人聊|认识一些|find someone to talk to|talk to someone/i.test(input)&&!/(?:剪辑|音频|录制|降噪|嘉宾|主持人|营销|投放|增长|后期|audio|marketing|advertising|host|guest)/i.test(input))
+   clarify=question(t('你希望通过播客达成什么？','What would you like a podcast to help with?'),[t('找合适的主持人谈合作','Partner with a host'),t('找懂这行的嘉宾','Interview an industry expert'),t('请教做过播客营销的增长负责人','Learn from a podcast marketer')])
   if(!inferRole&&!explicit&&!clarify&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
    /^(?:想|帮我|我想|我需要|请|我)?(?:认识|请教|找|推荐|联系).{1,28}(?:领域|方向|相关|行业|这块|方面|的|做).{0,10}(?:人|专家|高手|大牛|朋友|同行|团队|牛人)[？。！? ]*$|^(?:i want to |help me )?(?:meet|find|talk to|connect with) (?:someone|people|an? expert) (?:in|working in|who knows|for) .{2,60}$/i.test(target))
    clarify=question(t('你最想和对方聊什么？','What would you like to discuss?'),[t('了解产品，找创始人','The product, with a founder'),t('请教技术实现，找开发者','Implementation, with a developer'),t('聊融资，找投资人','Funding, with an investor')])
@@ -118,8 +122,9 @@ const ScoutIntent=(()=>{
    const partial=surname||/(?:笔记|记录|只记得|只知道|全名|名字不全).{0,32}[“"「][A-Z][a-z-]+(?=[，、\s,」”"])|(?:only|just) (?:know|have|remember) (?:a |the |their |his |her )?first name/i.test(input)
    const vagueIdentity=/(?:只(?:写|记|留|知道|记得)了?|只有|仅有|就一个|only (?:have|wrote|know|remember|the name|says?)).{0,24}\b[A-Z][a-z'-]{1,30} [A-Z][a-z'-]{1,30}(?![a-z])/i.test(input)&&/(?:嘉宾|活动|名片|上次|会场|见面|同事|speaker|met |event|guest|panelist|conference)/i.test(input)
    const sameName=/(?:哪一?位|哪一个|同名|which one|which .{2,26} (?:is it|should i contact))/.test(input)&&/\b[A-Z][a-z-]{1,25} [A-Z][a-z-]{1,25}\b/.test(input)
-   if((remembered&&/应该找谁|哪位|哪一个|who should|which founder|which person/i.test(input))||partial||sameName||vagueIdentity||/同名.{0,30}(?:不确定|分不清|无法确认|不知道|哪位|是谁)|不确定.{0,28}(?:哪一?位|同名)|(?:several|two|multiple) (?:people|profiles|users).{0,24}(?:same name|named|called)/i.test(input)){
-    clarify=question(surname?t('仅凭姓氏还不能确定是哪一位。还记得对方的名字、具体职责，或介绍人提过的一件事吗？','A surname alone may refer to more than one person. Do you remember a first name, responsibility, or specific contribution?'):vagueIdentity?t('这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？','Which event, talk topic or affiliation would identify this guest? A name alone may be ambiguous.'):partial?t('同名的人可能有好几位。还记得对方做的项目、所在团队，或你们聊过的一个细节吗？','Do you remember a project, team, or something you discussed? A first name alone could match several people.'):remembered?t('还记得他们做的产品或当时聊的业务吗？同名公司可能有不同的创始人。','What product or industry did you discuss? Companies with the same name may have different founders.'):t('同名的人可能不止一位。你记得对方的机构、职务或代表作吗？','Which organization, role or work do you associate with this name?'),[])
+   const sharedBackground=/co[- ]?founder|联合创始人/i.test(input)&&/my notes|which (?:person|one|founder)|who should|哪位|哪一个|只记得/i.test(input)&&/studied|school|graduated|学过|学的|专业|毕业/i.test(input)
+   if(sharedBackground||(remembered&&/应该找谁|哪位|哪一个|who should|which founder|which person/i.test(input))||partial||sameName||vagueIdentity||/同名.{0,30}(?:不确定|分不清|无法确认|不知道|哪位|是谁)|不确定.{0,28}(?:哪一?位|同名)|(?:several|two|multiple) (?:people|profiles|users).{0,24}(?:same name|named|called)/i.test(input)){
+    clarify=question(sharedBackground?t('多位联合创始人可能有相同的学习经历。还记得名字、具体职责或参与的项目吗？','More than one cofounder may share that background. Do you recall a first name, responsibility or specific project?'):surname?t('仅凭姓氏还不能确定是哪一位。还记得对方的名字、具体职责，或介绍人提过的一件事吗？','A surname alone may refer to more than one person. Do you remember a first name, responsibility, or specific contribution?'):vagueIdentity?t('这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？','Which event, talk topic or affiliation would identify this guest? A name alone may be ambiguous.'):partial?t('同名的人可能有好几位。还记得对方做的项目、所在团队，或你们聊过的一个细节吗？','Do you remember a project, team, or something you discussed? A first name alone could match several people.'):remembered?t('还记得他们做的产品或当时聊的业务吗？同名公司可能有不同的创始人。','What product or industry did you discuss? Companies with the same name may have different founders.'):t('同名的人可能不止一位。你记得对方的机构、职务或代表作吗？','Which organization, role or work do you associate with this name?'),[])
     clarify.identity=true
    }
   }
@@ -137,7 +142,7 @@ const ScoutIntent=(()=>{
   const office=typeof ScoutLeaders!=='undefined'&&ScoutLeaders.intent(input)
   const record=typeof ScoutAttribution!=='undefined'&&ScoutAttribution.intent(input)
   const cn=/[\u3400-\u9fff]/.test(input)
-  if(works)return {route:'builder',role:'developer',dimensions:works.products,requireX:works.requireX,requireGitHub:!!works.requireGitHub}
+  if(works)return {route:'builder',role:'developer',name:works.name||'',dimensions:works.products,requireX:works.requireX,requireGitHub:!!works.requireGitHub}
   if(office)return {route:'leader',...office,dimensions:[]}
   if(record){
    const order=record.position===-1?(cn?'末位作者':'last author'):record.position?(cn?'第 '+record.position+' 作者':'author #'+record.position):''
@@ -197,10 +202,15 @@ const ScoutIntent=(()=>{
    if(actor>=0)demand.splice(actor,1)
   }
   // A specific specialty implies the broader clinical sector.
-  if(applyProduct&&demand.some(v=>v[1]==='dental'||v[0]==='牙科')){
+  if(applyProduct&&demand.some(v=>v[1]==='dental'||v[0]==='牙科'||v[1]==='outpatient clinics')){
    const broad=demand.findIndex(v=>v[1]==='healthcare')
    if(broad>=0)demand.splice(broad,1)
   }
+  if(applyProduct&&demand.some(v=>v[1]==='dental care')){
+   const redundant=demand.findIndex(v=>v[1]==='outpatient clinics')
+   if(redundant>=0)demand.splice(redundant,1)
+  }
+  if(role==='growth'&&/\bSaaS\b/i.test(core))demand.push(['SaaS','SaaS',/\bSaaS\b/i])
   const optional=allTopics.filter(v=>v[2].test(input)&&!demand.includes(v)&&!excluded.includes(v)&&v[1]!=='AI')
   const must=trim(p.must)
   const topic=trim(p.topic)||input
@@ -234,10 +244,10 @@ const ScoutIntent=(()=>{
   const focus=role==='investor'?'venture capital partner':role==='founder'&&expertise?'founders of':role.replaceAll(' + ',' ')
   const query=[person,org,focus,expertise,region,...(!expertise&&!org?[must||topic]:[])].filter(Boolean).join(' ').slice(0,175)
   const handle=social.handle||input.match(/(?:^|\s|[：，])@([a-z0-9_]{1,15})\b/i)?.[1]||''
-  const requireX=!!social.requireX||!!handle||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
+  const requireX=!!social.requireX||!!handle||role==='growth'&&/(?:附上|要有|给出|以及|和|提供).{0,15}(?:推特|\bX\b)|\b(?:include|with|and|their|personal) (?:their |a |personal )?(?:Twitter|X)\b/i.test(input)||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
   const technical=/技术合作|工程实现|technical partnership|engineering partner/i.test(input)
-  const count=input.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个)|\b(?:at least |top |find |list |recommend |show )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
-  const quantity=(count?.[1]||count?.[2]||'').toLowerCase().replace('两','二')
+  const count=input.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=不同|创始人|开发者|人选|团队|项目|人\b))|\b(?:at least |top |find (?:me )?|list |recommend (?:me )?|show (?:me )?|suggest |introduce me to |give me |meet |compare |identify |speak (?:to|with) |talk (?:to|with) )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
+  const quantity=(count?.[1]||count?.[2]||input.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:different |distinct |qualified |technical )?(?:co-?)?(?:founders?|practitioners?|researchers?|people|experts?|developers?|engineers?|teams?|entrepreneurs?|investors?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
   const minimum=quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1):/\b(?:find|show me|recommend|suggest|identify) (?:me )?an? (?:[a-z-]+ ){0,2}(?:founder|co-founder|developer|engineer|investor)\b/i.test(input)?1:0
   const foundedYear=org&&constraints.some(j=>j[0]==='founder')?input.match(/((?:19|20)\d{2})\s*年.{0,7}(?:创办|创立|成立)|(?:found(?:ed|ing)|start(?:ed|ing)).{0,60}\bin ((?:19|20)\d{2})\b/i)?.slice(1).find(Boolean):''
   if(foundedYear)facets.push({label:foundedYear,en:'year',test:s=>s.includes(foundedYear)})

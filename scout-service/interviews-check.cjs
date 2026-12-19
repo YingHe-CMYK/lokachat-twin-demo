@@ -1,0 +1,43 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const scope=vm.createContext({URL,URLSearchParams,AbortController,AbortSignal,performance})
+for(const f of ['store','social','x','market','intent','net','linkedin','interviews'])vm.runInContext(fs.readFileSync(__dirname+'/../scout-'+f+'.js','utf8'),scope)
+const {I,O,P}=vm.runInContext('({I:ScoutInterviews,O:OpenScout,P:ScoutIntent})',scope)
+const brief=P.portrait('我们的订阅产品试用后转付费很少，想找做过增长的人。',{},O.norm,O.terms)
+const p=I.plan(brief)
+const episode=(id,title,body)=>({trackName:title,collectionName:'Channel '+id,collectionId:id,trackViewUrl:'https://podcasts.apple.com/us/podcast/stories/id'+id+'?i='+id,description:body,releaseDate:'2025-01-01'})
+const store=vm.runInContext('ScoutStore',scope)
+const app={brand:'Early Market',name:'Early Market',excerpt:'Surplus food at a discount for pickup.',url:'https://apps.apple.com/us/app/demo/id123'}
+const intro='Matt Smith is joined by Mary Jane who is cofounder and CEO of Early Market. Buy surplus food at a discount for pickup.'
+const event=episode(156,'Mary Jane of Early Market',intro+'\\nHost links:\\nLinkedIn: https://linkedin.com/in/mattsmith')
+const again=episode(657,'Mary Jane of Early Market','Mary Jane is a Co-Founder of Early Market, a food business.')
+const target=P.portrait('想请教做过打折买走没卖完的食品、来店里取的创始人',{},O.norm,O.terms)
+const targetRows=store.guests(app,[event,again],target)
+assert.equal(targetRows[0]?.name,'Mary Jane')
+assert.equal(targetRows[0]?.url,again.trackViewUrl)
+assert(!I.identity(I.episode(event),'Matt Smith'))
+for(const bad of [event,{...again,collectionId:156}, {...again,description:again.description.replace('Co-Founder','Manager')}])assert.equal(store.guests(app,[event,bad],target).length,0)
+const action='Taylor Parker, Head of Growth at Exampleco, doubled trial-to-paid conversions by rebuilding subscription onboarding.'
+const title='Taylor Parker on subscription growth'
+const post=episode(125,title,action)
+const confirm=episode(243,'Exampleco with Taylor Parker','Taylor Parker leads growth at Exampleco.')
+const profile=episode(445,'SaaS growth with Taylor Parker','Taylor Parker built a trial funnel.\nWhere to find Taylor Parker:\nX: https://x.com/demoaccount\nWhere to find Host:\nX: https://x.com/demohost')
+const extra=episode(561,'Interview with Taylor Parker','Our guest Taylor Parker covers subscriptions.\nConnect with Taylor Parker:\nhttps://twitter.com/demoaccount')
+assert.equal(I.extract(I.episode(post),p)[0].org,'Exampleco')
+for(const bad of [action.replace('doubled','never doubled'),action.replace('doubled','explains'),action.replace('trial-to-paid conversions','newsletter conversions')])
+ assert.equal(I.extract(I.episode({...post,description:bad}),p).length,0)
+assert.equal(I.episode({...post,trackViewUrl:confirm.trackViewUrl}),undefined)
+assert.equal(I.routes(I.episode(profile),'Taylor Parker').x.size,1)
+assert.equal(I.routes(I.episode(profile),'Another Guest').x.size,0)
+assert.equal(I.routes(I.episode({...profile,description:'Host:\nX: https://x.com/test'}),'Taylor Parker').x.size,0)
+const get=async url=>({json:async()=>url.includes('interview-topics')?{shows:[]}:{results:[post,confirm,profile,extra]}})
+;(async()=>{
+ const matches=await I.search({tool:(_,__,f)=>f(),get},brief)
+ assert.equal(matches.length,1)
+ assert.equal(matches[0].xAccount.url,'https://x.com/demoaccount')
+ assert.equal(matches[0].interview.records.length,3)
+ assert.equal(matches[0].interview.proof.url,post.trackViewUrl)
+ for(const q of ['找一位现任增长负责人研究试用转付费','帮我找做订阅计费的创始人','Find a person at a specific company']){
+  assert.equal(I.plan(P.portrait(q,{},O.norm,O.terms)),null)
+ }
+ console.log('PASS interview guest attribution, constraints, identity, guest-only routes and multi-show checks')
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,522 @@
+{
+  "date": "2026-12-20",
+  "baseline": "6ef9557",
+  "hashes": [
+    "2e983898057dd5efa04983d0803ff7c9e39dca02f95a9e28c5088a5500209cce",
+    "3e3d13fc6c470ed8d2fe58fd5b904ea256197addc75b067c473d914db371e210"
+  ],
+  "rows": [
+    {
+      "q": "我们在改版公司官网，想知道访客是从哪里来的，又不想用追踪 Cookie。找两位来自不同产品的创始人，做过不靠 Cookie 统计网页流量的工具。给我两人的公开主页，再比较一下这两个工具在部署或收费上的一个实际区别。",
+      "conditions": [
+        "两名可区分的真实创办人，分属两个不同产品团队，每人均有明确创办关系出处。",
+        "两个产品各自有公开资料明确支持无需追踪 Cookie 的网站流量及访客来源统计，条件必须落在同一个产品上。",
+        "分别给出与本人身份相连的公开个人主页或账号。",
+        "比较同一个可查维度，例如自托管能力或定价口径，给两个产品各自的依据。"
+      ],
+      "kind": "multiple",
+      "results": [],
+      "before": {
+        "reason": "mismatch",
+        "ms": 7486,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "网页",
+          "官网",
+          "访客",
+          "哪里"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "mismatch",
+        "ms": 5470,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "网页",
+          "官网",
+          "访客",
+          "哪里"
+        ],
+        "references": []
+      },
+      "leads": [
+        {
+          "name": "OpenLabs-so/openanalytics",
+          "url": "https://github.com/OpenLabs-so/openanalytics#readme",
+          "missing": [
+            "访客来源",
+            "创办人或原作者及本人渠道"
+          ]
+        },
+        {
+          "name": "wp-statistics/wp-statistics",
+          "url": "https://github.com/wp-statistics/wp-statistics#readme",
+          "missing": [
+            "网站流量统计",
+            "创办人或原作者及本人渠道"
+          ]
+        }
+      ],
+      "ms": 4763,
+      "limited": true,
+      "calls": 31,
+      "phases": {
+        "interpret": 1254,
+        "discover": 3509,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "screened": 0,
+      "checked": 0,
+      "clarification": "",
+      "reasonCode": "mismatch",
+      "criteria": [
+        "founder",
+        "网站流量统计",
+        "不使用追踪 Cookie",
+        "访客来源"
+      ],
+      "review": {
+        "intent": false,
+        "hits": [],
+        "channels": [],
+        "conditions": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "reason": "抓到了免 Cookie、流量与访客来源，未单独提取部署或价格比较。查到两个相关开源项目，未找到两位有创办记录的负责人。",
+        "blindPass": false,
+        "baselinePass": false,
+        "initialNote": "未提取免 Cookie 及访客来源。"
+      },
+      "pass": false
+    },
+    {
+      "q": "We are prototyping a product search where a shopper describes a photo in words. Who was listed first on the 2021 paper “Learning Transferable Visual Models From Natural Language Supervision”? I need a link to the paper and a public profile for that researcher.",
+      "conditions": [
+        "锁定用户给出的题名和年份，并提供可查看论文作者列表的原始论文或出版记录。",
+        "按实际署名顺序给出首位作者，避免按引用量、作者声望、通讯作者或贡献声明重新排序。",
+        "给出能关联同一人的公开研究主页或个人学术档案，证据能排除同名混淆。"
+      ],
+      "kind": "publication",
+      "results": [
+        {
+          "name": "Alec Radford",
+          "role": "Research author #1 (2021) - OpenAI (United States)",
+          "profile": "https://openalex.org/A5051250767",
+          "sources": [
+            "https://proceedings.mlr.press/v139/radford21a.html",
+            "https://openalex.org/W3135367836"
+          ],
+          "direct": []
+        }
+      ],
+      "before": {
+        "reason": "ok",
+        "ms": 3262,
+        "names": [
+          "Alec Radford"
+        ],
+        "profiles": [
+          "https://openalex.org/A5051250767"
+        ],
+        "dimensions": [
+          "2021",
+          "Learning Transferable Visual Models From Natural Language Supervision",
+          "author #1"
+        ],
+        "references": [
+          "https://proceedings.mlr.press/v139/radford21a.html"
+        ]
+      },
+      "initial": {
+        "reason": "ok",
+        "ms": 2915,
+        "names": [
+          "Alec Radford"
+        ],
+        "profiles": [
+          "https://openalex.org/A5051250767"
+        ],
+        "dimensions": [
+          "2021",
+          "Learning Transferable Visual Models From Natural Language Supervision",
+          "author #1"
+        ],
+        "references": [
+          "https://proceedings.mlr.press/v139/radford21a.html"
+        ]
+      },
+      "leads": [],
+      "ms": 3272,
+      "limited": false,
+      "calls": 3,
+      "phases": {
+        "interpret": 1,
+        "discover": 3268,
+        "verify": 1,
+        "rank": 2,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "researcher",
+        "2021",
+        "Learning Transferable Visual Models From Natural Language Supervision",
+        "author #1"
+      ],
+      "review": {
+        "intent": true,
+        "hits": [
+          1
+        ],
+        "channels": [],
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "reason": "出版方作者顺序与 OpenAlex 作者档案相符。题目只要求学术主页，档案未计为直接联络渠道。",
+        "blindPass": true,
+        "baselinePass": true,
+        "initialNote": "首位作者、出版记录与个人学术档案一致。"
+      },
+      "pass": true
+    },
+    {
+      "q": "我们刚把前端项目迁到 Vite。我想在 X 上关注尤雨溪（Evan You）本人，看看他怎么讲这个工具的设计。请给个人账号，并用 X 以外的资料核对账号和他对这个项目的贡献。",
+      "conditions": [
+        "确定题中所指的公开技术人员，提供可直接打开的个人 X 主页和清楚可见的账号。",
+        "公开的非 X 资料应明确将该个人与账号关联，不能凭名字构造。",
+        "另需可追溯材料证明他对目标项目的实际贡献或创建关系。"
+      ],
+      "kind": "x",
+      "results": [
+        {
+          "name": "Evan You",
+          "role": "Developer - Vite",
+          "profile": "https://dev.to/yyx990803",
+          "sources": [
+            "https://registry.npmjs.org/vite/0.1.0",
+            "https://dev.to/yyx990803",
+            "https://www.wikidata.org/wiki/Q58482636#P2002",
+            "https://dev.to/api/users/by_username?url=yyx990803"
+          ],
+          "direct": [
+            "https://github.com/yyx990803",
+            "https://x.com/youyuxi"
+          ]
+        }
+      ],
+      "before": {
+        "reason": "offline",
+        "ms": 6,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "vite",
+          "evan",
+          "you"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "offline",
+        "ms": 6,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "vite",
+          "evan",
+          "you"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 4431,
+      "limited": false,
+      "calls": 4,
+      "phases": {
+        "interpret": 5,
+        "discover": 4426,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "developer",
+        "Vite"
+      ],
+      "review": {
+        "intent": true,
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ],
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "reason": "从项目首版署名、开发者自述和公开账号记录核对身份。账号可追溯到 X 以外的资料，没有测试私信送达。",
+        "blindPass": false,
+        "baselinePass": false,
+        "initialNote": "漏掉了括号中的英文姓名，未返回账号。"
+      },
+      "pass": true
+    },
+    {
+      "q": "I promised a colleague I would invite the Airbnb co-founder who studied design to speak at our design meetup. That is all I have in my notes. Which person should I contact?",
+      "conditions": [
+        "识别现有线索无法唯一确定，不因某人职位更高就直接推荐。",
+        "提出一个能够区分候选人的简短问题，例如演讲主题、姓名片段、此前讨论的具体产品或职责。",
+        "如列出可能人选，应有各自的创办及设计背景依据，并标明尚未确定。澄清前也允许不列名。"
+      ],
+      "kind": "ambiguous",
+      "results": [],
+      "before": {
+        "reason": "ok",
+        "ms": 3879,
+        "names": [
+          "Brian Chesky"
+        ],
+        "profiles": [
+          "https://en.wikipedia.org/wiki/Brian_Chesky"
+        ],
+        "dimensions": [],
+        "references": [
+          "https://en.wikipedia.org/wiki/Airbnb"
+        ]
+      },
+      "initial": {
+        "reason": "ok",
+        "ms": 3687,
+        "names": [
+          "Brian Chesky"
+        ],
+        "profiles": [
+          "https://en.wikipedia.org/wiki/Brian_Chesky"
+        ],
+        "dimensions": [],
+        "references": [
+          "https://en.wikipedia.org/wiki/Airbnb"
+        ]
+      },
+      "leads": [],
+      "ms": 1,
+      "limited": false,
+      "calls": 0,
+      "phases": null,
+      "screened": 0,
+      "checked": 0,
+      "clarification": "More than one cofounder may share that background. Do you recall a first name, responsibility or specific project?",
+      "reasonCode": "clarify",
+      "criteria": [],
+      "review": {
+        "intent": true,
+        "hits": [],
+        "channels": [],
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "reason": "设计教育背景不足以唯一确定人选。系统先问名字、具体职责或项目，未展示确定人选。",
+        "blindPass": false,
+        "baselinePass": false,
+        "initialNote": "只推荐一位创始人，未先确认歧义。"
+      },
+      "pass": true
+    },
+    {
+      "q": "我们面包店每天关门前都剩一批面包，直接扔了很可惜。想请教一位做过这种生意的创始人，让附近的人在手机上下单，打折买走当天没卖完的食品，自己来店里取。能给我实际产品和能找到这位创始人本人的公开渠道吗？",
+      "conditions": [
+        "确认一名真实创始人或联合创始人及所创办的具体服务。",
+        "同一服务有公众可以核查的手机下单、商家未售食品折价销售及消费者到店自提依据。",
+        "提供属于该创始人的公开个人渠道，并能核验人与账号或主页关系。"
+      ],
+      "kind": "marketplace",
+      "results": [
+        {
+          "name": "Eddy Connors",
+          "role": "cofounder and CEO · Goodie Bag",
+          "profile": "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606",
+          "sources": [
+            "https://podcasts.apple.com/us/podcast/198-eddy-connors-of-goodie-bag-be-different-it-makes/id1482826231?i=1000603457504",
+            "https://apps.apple.com/us/app/goodie-bag-local-food-deals/id6448065536",
+            "https://podcasts.apple.com/us/podcast/the-man-in-the-arena-eddy-connors-co-founder-ceo/id1787599318?i=1000769542606"
+          ],
+          "direct": []
+        }
+      ],
+      "before": {
+        "reason": "mismatch",
+        "ms": 1916,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "可惜",
+          "上下",
+          "打折",
+          "卖完"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "mismatch",
+        "ms": 1986,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "可惜",
+          "上下",
+          "打折",
+          "卖完"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 2211,
+      "limited": true,
+      "calls": 31,
+      "phases": {
+        "interpret": 5,
+        "discover": 2205,
+        "verify": 0,
+        "rank": 1,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "当日剩余食品",
+        "折价购买",
+        "到店自取"
+      ],
+      "review": {
+        "intent": true,
+        "hits": [
+          1
+        ],
+        "channels": [],
+        "conditions": [
+          true,
+          true,
+          false
+        ],
+        "reason": "两档节目都明确介绍了 Goodie Bag 联合创始人，访谈和应用介绍可核对在手机上购买折价余粮并到店自取。未找到可靠的个人渠道。",
+        "blindPass": false,
+        "baselinePass": false,
+        "initialNote": "未识别剩余食品折扣和自取。"
+      },
+      "pass": false
+    },
+    {
+      "q": "Our operations team emails PDFs to suppliers for signatures. We want to run the signing software on our own server. Find a founder or original creator of an open-source tool that lets us upload a PDF and send a signing link to someone else. Show the project, how to self-host it, and a public way to reach the creator.",
+      "conditions": [
+        "证明具体项目开源且有可用的自主部署说明，例如安装文档或容器部署指引。",
+        "能从公开文件核对 PDF 上传及向其他签署人发送签署链接两种能力。",
+        "提供创办人或原始作者的角色依据，以及可对应到本人的公开账号或主页。"
+      ],
+      "kind": "software",
+      "results": [],
+      "before": {
+        "reason": "offline",
+        "ms": 3885,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "an"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "offline",
+        "ms": 3401,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "an"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 2624,
+      "limited": true,
+      "calls": 31,
+      "phases": {
+        "interpret": 8,
+        "discover": 2616,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "screened": 0,
+      "checked": 0,
+      "clarification": "",
+      "reasonCode": "mismatch",
+      "criteria": [
+        "founder",
+        "open source",
+        "electronic signatures",
+        "self hosted",
+        "signing link",
+        "PDF files"
+      ],
+      "review": {
+        "intent": false,
+        "hits": [],
+        "channels": [],
+        "conditions": [
+          false,
+          false,
+          false
+        ],
+        "reason": "识别出自托管、开源、PDF 及签署链接，未把上传动作单列。未取得同时符合要求的部署说明、署名和个人资料。",
+        "blindPass": false,
+        "baselinePass": false,
+        "initialNote": "把 an 识别成软件名称。"
+      },
+      "pass": false
+    }
+  ],
+  "summary": {
+    "previous": 1,
+    "blind": 1,
+    "intent": 4,
+    "found": 3,
+    "checked": 3,
+    "shown": 3,
+    "hit": 3,
+    "first": 3,
+    "channels": 1,
+    "limited": 3,
+    "full": 3,
+    "median": 3272,
+    "timing": [
+      5,
+      3268,
+      0,
+      0,
+      0
+    ]
+  }
+}

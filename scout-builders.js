@@ -34,6 +34,11 @@ const ScoutBuilders=(()=>{
   if(/论文|专利|小说|书籍|电影|专辑|\b(?:paper|novel|book|film|patent|article|album|study)\b/i.test(text))return null
   const pair=pairIntent(text)
   if(pair)return pair
+  const project=text.match(/(?:迁到|迁移到|用上|改用|接入|升级到|migrated to|switched to)\s*([a-z][a-z0-9._-]{1,45})/i)?.[1]?.replace(/\.+$/,'')
+  if(project&&/前端|npm|javascript|front[- ]?end/i.test(text)&&/贡献|开发|作者|contribut|author|created/i.test(text)){
+   const who=typeof ScoutX!=='undefined'&&ScoutX.intent(text)
+   if(who?.name&&who.requireX)return {products:[project],name:who.name,requireX:true,ecosystem:'npm'}
+  }
   if(!/原作者|作者|创(?:建|作|始)者|发起人|开发者|谁.{0,10}(?:写|开发|创建|设计|发起)|(?:开发|编写|创建|设计)(?:了|过)?.{1,70}的(?:人|工程师)|\b(?:creators?|authors?|created|designed|invented|developed|wrote|authored|built|started|launched)\b/i.test(text))return null
   const requireGitHub=/\bgithub\b/i.test(text)
   const tech=requireGitHub||/开源|软件|库|项目|编程语言|框架|程序|包名|[a-z]包|\b(?:open[- ]source|repo(?:sitory)?|npm|pypi|package|language|library|framework|software|module|plugin|python|javascript)\b|\.js\b/i.test(text)
@@ -43,7 +48,7 @@ const ScoutBuilders=(()=>{
   const en=text.match(/(?:\b(?:creators?|authors?|designers?) (?:of|behind)|\b(?:created|designed|invented|developed|built|wrote|authored|started|launched)|(?:创建|编写|开发|写|设计)(?:了|出|过)?)\s*(?:the )?(?:(?:open[- ]source|(?:python|npm|pypi|javascript|node\.js)(?=\s+(?:package|library|module|framework|project))|GitHub|package|library|module|software|project|framework|repo(?:sitory)?|called|named)\s+|(?:开源|项目|框架|软件包?|库)\s*)*([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)/i)
   const suffix=text.match(/\b([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)\s+(?:(?:was|is|the|original|originally|first|initial)\s+)*(?:creator|author|created by|written by)\b/i)
   const product=(slug?.startsWith('@')?slug:slug?.split('/')[1]||projectTitle(text)||cn?.[1]||en?.[1]||suffix?.[1]||'').replace(/\.+$/,'')
-  if(!product||/^(?:the|this|both|that|and|their|who|of|original|like|want|need|find|provide|see|know|identify|creator|author|developer|gitHub|npm|pypi|project|library|team|app|tool|website|software|open[- ]source|startup|company|api|ai|products?|services?|developers?)$/i.test(product))return null
+  if(!product||/^(?:an|a|some|any|the|this|both|that|and|their|who|of|original|like|want|need|find|provide|see|know|identify|creator|author|developer|gitHub|npm|pypi|project|library|team|app|tool|website|software|open[- ]source|startup|company|api|ai|products?|services?|developers?)$/i.test(product))return null
   const ecosystem=slug?.startsWith('@')||/\bnpm\b|\bjavascript\b|\btypescript\b|\.js\b|前端/i.test(text)?'npm':/\bpypi\b|\bpython\s+(?:library|package|module|framework)|python\s*(?:库|包|框架)/i.test(text)?'pypi':''
   return {products:[product],requireX:/\b(?:X|Twitter)\b|推特/i.test(text),requireGitHub,ecosystem,repo:slug&&!slug.startsWith('@')?slug:''}
  }
@@ -136,9 +141,10 @@ const ScoutBuilders=(()=>{
   const handle=account(user.twitter_username)
   if(!handle)return null
   const bio=clean(user.summary)
-  const listed=products.every(p=>(' '+norm(bio)+' ').includes(' '+norm(p)+' '))
+  const credit=bio.match(/(?:^|[.!?]\s+|\b(?:I am|I'm|I'm the|I)\s+)(?:co[- ]?)?(?:creator(?:\s*\/\s*project lead)? of|created|author of)\s+(.{1,170})/i)?.[1]?.split(/[.!?;](?:\s|$)|\b(?:fan of|likes?|using|contributor to|inspired by)\b/i)[0]
+  const listed=credit&&products.every(p=>(' '+norm(credit)+' ').includes(' '+norm(p)+' '))
   return {source,profile:'https://dev.to/'+owner,method:'dev',handle,
-   description:listed&&/\b(?:creator of|created|author of)\b/i.test(bio)?bio.split(/\s+/).slice(0,18).join(' '):''}
+   description:listed?bio.split(/\s+/).slice(0,18).join(' '):''}
  }
  // Read the small release manifest, not the entire npm packument. Treat
  // package author credits as leads until actual creation is corroborated.
@@ -215,7 +221,7 @@ const ScoutBuilders=(()=>{
    if(!r||r.name!==slug||r.version!==ver)return null
    const name=clean(typeof r.author==='string'?r.author.split(/[<(]/)[0]:r.author?.name)
    const repo=String(r.repository?.url||r.repository||'').match(/^(?:(?:git\+)?(?:https?|git):\/\/github\.com\/|github:)([a-z\d-]{1,39}\/[a-z\d][\w.-]{0,80})$/i)?.[1]?.replace(/\.git$/,'')
-   return {names:person(name)?[name]:[],owners:repo?[repo.split('/')[0]]:[],repo,title:product+' · npm '+ver,url:base+'/'+ver}
+   return {publisher:gitId(r._npmUser?.name),names:person(name)?[name]:[],owners:repo?[repo.split('/')[0]]:[],repo,title:product+' · npm '+ver,url:base+'/'+ver}
   }
   return {first:describe(first),latest:describe(data['dist-tags']?.latest)}
  }
@@ -337,6 +343,27 @@ const ScoutBuilders=(()=>{
   const repos=r=>r?.repo?[r.repo]:(r?.owners||[]).map(owner=>owner+'/'+product)
   const matching=[py,js].filter(pair=>pair&&(!spec.repo||[...repos(pair.latest),...repos(pair.first)].some(r=>r.toLowerCase()===spec.repo.toLowerCase())))
   const early=matching.map(p=>p.first).filter(r=>r?.names.length)
+  // A publisher login is a lookup hint only. Require an early version's full
+  // credit, a matching first-party bio describing the work, and a separate
+  // identity record linking this same developer and account.
+  const first=js?.first
+  if(spec.requireX&&!spec.repo&&!spec.requireGitHub&&first?.publisher&&first.names.length===1&&
+     (!ctx.name||norm(ctx.name)===norm(first.names[0]))&&(!wiki||wiki.names.some(n=>norm(n)===norm(first.names[0])))){
+   const name=first.names[0],login=first.publisher
+   const [profile,identity]=await Promise.all([
+    tool('x','DEV · '+login,()=>linkedProfile(login,name,[product],read,norm),null),
+    tool('identity','Wikidata · developer accounts',()=>academicProfile(name,[product],[login],read,norm),null)
+   ])
+   if(profile?.description&&identity?.handle&&identity.handle===profile.handle){
+    const proof={title:first.title,url:first.url,excerpt:name+' · '+first.title+' · '+profile.description}
+    const records=[{title:name+' · DEV',url:profile.profile},{title:name+' · Wikidata P2002',url:identity.source}]
+    const xAccount={handle:profile.handle,url:'https://x.com/'+profile.handle,source:profile.source,method:'dev'}
+    return [{name,org:product,headline:'Developer · '+product,jobs:['Developer - '+product],text:'Developer '+proof.excerpt,about:proof.excerpt,
+     via:'builder',place:'',url:profile.profile,xAccount,github:{login,url:'https://github.com/'+login,source:profile.source},
+     builder:{verified:true,proof,records}}]
+   }
+   if(profile?.handle&&identity?.handle&&identity.handle!==profile.handle)return []
+  }
   if(wiki&&!spec.ecosystem&&!spec.repo&&!spec.requireX){
    const linked=await run('Wikidata · original developer and GitHub',()=>archivedIdentity(product,wiki,early,read,norm,ctx),[])
    if(linked===null)return []

@@ -16,6 +16,9 @@ const ScoutFirmResearch=(()=>{
  const stop=/^(?:[a-z]|the|this|that|who|with|for|and|or|from|are|was|have|has|had|how|his|her|their|your|our|please|can|find|works?|products?|companies|company|founded|building|built|startup|tools?|software|founders?|platforms?|help|people|what|need|look|person|source|real|contact|email|linkedin|twitter|support|new|industry|based|original|business|team|experience|personal|someone|current|field|deployment|der|die|das|und|ein|einen|eine|einer|mit|ich|für|von|hat|wer|den|gründer(?:in|innen)?|firma|unternehmen|suche|finde|zum|einem|eines|oder|wie|aus|mir|deren|ihre|auf|sich|bei|bitte)$/i
  const terms=v=>unique((String(v||'').replace(/\S*(?:@|:\/\/|www\.)\S*/gi,' ').toLowerCase().match(/[a-zäöüß][a-zäöüß\d-]{1,28}/gi)||[]).filter(w=>!stop.test(w)))
  function plans(ctx){
+  if(ctx.dimensionKeys?.includes('surplus food'))return [['en','"surplus food" app'],['en','"unsold food" discount app']]
+  if(ctx.dimensionKeys?.includes('web analytics'))return [['en','"web analytics" "cookies"'],['en','"web analytics" "privacy" founded']]
+  if(ctx.dimensionKeys?.includes('electronic signatures'))return [['en','"electronic signature" "open source"'],['en','"document signing" "self-hosted"']]
   const german=/德国|德语|\b(?:germany|german|gründer\w*|gegründet|unternehmen|suche|deutschland|hersteller|entwicklung|entwickelt|gründen|hergestellt)\b/i.test(ctx.topic+' '+ctx.region+' '+(ctx.dimensionKeys||[]).join(' '))
   const groups=(ctx.dimensionKeys?.length?ctx.dimensionKeys:ctx.dimensions||[]).map(terms).filter(t=>t.length)
   const hints=(ctx.searchHints||[]).map(h=>terms(h.words?.[0])).flat()

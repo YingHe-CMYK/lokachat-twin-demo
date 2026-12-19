@@ -26,6 +26,15 @@ const ScoutStore=(()=>{
     break
    }
   }
+  if(!hits.length){
+   // A feature list may span several paragraphs. Quote only complete
+   // sentences from this listing. Do not join different products or plans.
+   const facts=parts.filter(x=>x.length<320&&!reject.test(x)&&brief.features(x).length)
+   for(const first of facts){
+    const second=facts.find(x=>x!==first&&brief.features(first+' … '+x).length===brief.ctx.dimensions.length)
+    if(second&&brief.taskOK(first+' … '+second))hits.push(first+' … '+second)
+   }
+  }
   return hits.sort((a,b)=>a.length-b.length)[0]||''
  }
  function listing(row,brief){
@@ -34,6 +43,16 @@ const ScoutStore=(()=>{
   if(!link.pathname.endsWith('/id'+row.trackId)||reject.test(row.description?.slice(0,400)))return
   const host=domain(row.sellerUrl),seller=strip(row.sellerName),brand=strip(row.artistName),name=clean(row.trackName)
   if(!host||!brand||!seller||!name||!/^[-. '&\p{L}\d]{3,55}$/u.test(brand))return
+  // Marketing titles can be shorter than a registered seller's legal
+  // name. A suffix is safe to drop only with an exact first-party domain.
+  const short=name.split(/:| - | – | — /)[0].trim()
+  const root=host.replace(/^(?:app|about|www)\./,'')
+  const shortened=id(short).length>=5&&id(brand)===id(seller)&&id(root.split('.')[0])===id(short)&&
+   id(brand).startsWith(id(short))&&/^(?:food|app|software|technologies|tech|labs|solutions|digital)(?:co)?$/.test(id(brand).slice(id(short).length))
+  if(shortened){
+   const sample=excerpt(row.description,brief)
+   if(sample)return {host:root,brand:short,name,excerpt:sample,url:link.origin+link.pathname}
+  }
   const starter=id(brand)
   if(!starter||starter.length<3||!id(name).startsWith(starter)||id(seller)!==starter||id(host.split('.')[0])!==starter)return
   const sample=excerpt(row.description,brief)
@@ -49,6 +68,37 @@ const ScoutStore=(()=>{
    const proof={title:app.name+' · App Store',excerpt:app.excerpt,url:app.url}
    return [{...x,store:app,text:x.text+' '+app.excerpt,company:{...x.company,proof,product:app.name,records:[x.company.proof,...x.company.records]}}]
   })
+ }
+ // A seller name can suggest a search, never a founder. Two programmes
+ // must explicitly credit the same person, and one must describe the task.
+ function guests(app,rows,brief){
+  const credits=[]
+  for(const row of rows){
+   const r=ScoutInterviews.episode(row)
+   if(!r||!r.title||!r.intro||!r.guest)continue
+   for(const name of ScoutInterviews.names(r)){
+    const who=ScoutInterviews.identity(r,name)
+    if(!who||id(who.org)!==id(app.brand)||!/\b(?:co[- ]?)?founder\b/i.test(who.title)||/former|not |advisor|assistant/i.test(who.title))continue
+    if(!r.title.includes(name)||!r.title.toLowerCase().includes(app.brand.toLowerCase()))continue
+    credits.push({r,name,who})
+   }
+  }
+  for(const {name,who,r} of credits){
+   const quote=r.intro.split(/(?<=[.!?])\s+/).slice(0,2).join(' ').slice(0,460)
+   if(!quote.includes(name)||!brief.taskOK(quote)||brief.features(quote).length!==brief.ctx.dimensions.length)continue
+   const second=credits.find(c=>c.name===name&&c.r.id!==r.id&&c.r.guest!==r.guest&&c.r.intro.slice(0,90)!==quote.slice(0,90))
+   if(!second)continue
+   const channels=[r,second.r].map(e=>ScoutInterviews.routes(e,name))
+   const unique=k=>{const values=new Set(channels.flatMap(v=>[...v[k]]));return values.size===1?[...values][0]:''}
+   const li=unique('li'),handle=unique('x')
+   const xAccount=handle&&id(handle)!==id(app.brand)?{handle,url:'https://x.com/'+handle,method:'guest',source:channels[0].x.has(handle)?r.url:second.r.url}:null
+   const job=who.title+' · '+app.brand
+   const proof={title:r.title,url:r.url,excerpt:quote}
+   const records=[{title:app.name+' · App Store',url:app.url,excerpt:app.excerpt},{title:second.r.title,url:second.r.url}]
+   return [{name,org:app.brand,url:li||xAccount?.url||second.r.url,via:'interview',store:app,headline:job,jobs:[job],text:quote,about:quote,
+    interview:{verified:true,proof,records,year:r.year,role:who.title},xAccount}]
+  }
+  return []
  }
  async function search(o,brief){
   const c=brief.ctx
@@ -67,8 +117,15 @@ const ScoutStore=(()=>{
   },[])
   if(!records.length||o.signal?.aborted)return []
   c.storeRecords=records.map(p=>({name:p.name,url:p.url,excerpt:p.excerpt}))
-  const founders=await ScoutCompanies.search(o,brief,records.map(p=>p.brand))
-  return join(records,founders,brief)
+  const [founders,...discussions]=await Promise.all([
+   ScoutCompanies.search(o,brief,records.map(p=>p.brand)),
+   ...(typeof ScoutInterviews==='undefined'?[]:records.slice(0,2).map(p=>o.tool('identity','Founder interviews · '+p.brand,async()=>{
+    const params=new URLSearchParams({entity:'podcastEpisode',country:'us',term:p.brand+' founder',limit:40})
+    const rows=await (await o.get('https://itunes.apple.com/search?'+params,{},5300)).json()
+    return guests(p,rows.results||[],brief)
+   },[])))
+  ])
+  return [...join(records,founders,brief),...discussions.flat()]
  }
- return {search,listing,excerpt,join}
+ return {search,listing,excerpt,join,guests}
 })()

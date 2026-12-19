@@ -9,8 +9,9 @@ const trials=[
 ]
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
+ const growth=localCN?'我们的订阅产品试用人数很多，付费的人却很少，想请教真正做过订阅增长的人。':'Our subscription product gets many trials but few users convert. Find someone who has improved trial-to-paid conversion.'
  const researcher=localCN?'我在做研究，想找研究视网膜血管和视神经内皮干细胞的论文通讯作者和公开邮箱。':'Find corresponding authors researching retinal vasculature and optic nerve endothelial stem cells. Include published email addresses.'
- $('#brief textarea').value=kind==='research'?researcher:localCN?'新人总问后台怎么操作，每次界面一改，我们就要重新截图、写步骤。我想和做过这类产品的人聊聊，有谁真的实现了边操作网页、边自动生成带截图的分步指南？给我一个能核实的例子和对方的公开主页。':'I have to redo our user tutorials after every UI update. Who has implemented a tool that automatically generates step-by-step guides with screenshots as I use a website? Show their work and their public profile.'
+ $('#brief textarea').value=kind==='growth'?growth:kind==='research'?researcher:localCN?'新人总问后台怎么操作，每次界面一改，我们就要重新截图、写步骤。我想和做过这类产品的人聊聊，有谁真的实现了边操作网页、边自动生成带截图的分步指南？给我一个能核实的例子和对方的公开主页。':'I have to redo our user tutorials after every UI update. Who has implemented a tool that automatically generates step-by-step guides with screenshots as I use a website? Show their work and their public profile.'
  $('#brief').requestSubmit()
 }
 function startScout(){
@@ -30,7 +31,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research'].includes(quick)){
+  if(['work','research','growth'].includes(quick)){
    startWorkTrial(quick)
    return
   }
