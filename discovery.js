@@ -73,10 +73,25 @@ function results(){
 }
 function list(ids){
  listing=ids
- return ids.length?`<div class="matches"><h2>${new Set(ids.map(x=>x.domain)).size.toLocaleString()} projects · ${ids.filter(x=>!x.team).length.toLocaleString()} founder listings</h2><div id="people">${batch(0)}</div></div>`:'<section>No matches. Try a company name, founder or domain.<nav><button onclick="home()">Browse all</button></nav></section>'
+ const projects=new Set(ids.map(x=>x.domain)).size,people=ids.filter(x=>!x.team).length
+ const title=current?.[0]==='Saved founders'?'Saved':search||current?'Search results':'People & teams'
+ return ids.length?`<div class="directory"><div class="dir-title"><h2>${title}</h2><small>${projects.toLocaleString()} project${projects===1?'':'s'} · ${people.toLocaleString()} founder${people===1?'':'s'}</small></div><div id="people">${batch(0)}</div></div>`:`<section>${title==='Saved'?'Save a founder to come back to them here.':'No matches. Try another company, founder or domain.'}<nav><button onclick="home()">Browse all</button></nav></section>`
+}
+const bookmark='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z"/></svg>'
+function saveRow(i,b){
+ const x=teams[i],on=!saved.includes(x.key)
+ saved=on?[...saved,x.key]:saved.filter(k=>k!==x.key)
+ localStorage.setItem('exchange-saved-v2',JSON.stringify(saved))
+ if(current?.[0]==='Saved founders')return favorites()
+ b.setAttribute('aria-pressed',on);b.title=on?'Remove from saved':'Save'
 }
 function batch(start){
- return listing.slice(start,start+24).map(x=>`<button class="founder" onclick="pick(${x.i})">${photo(x)}<span><b>${esc(x.name)}</b><small>${esc(x.role)} · ${esc(x.nameOrg)}</small></span>${icon('right')}</button>`).join('')+(listing.length>start+24?`<button onclick="this.outerHTML=batch(${start+24})">Show more</button>`:'')
+ return listing.slice(start,start+24).map(x=>`<article class="listing">
+ <button class="founder" onclick="pick(${x.i})">
+ <div class="who">${photo(x)}<span><b>${esc(x.name)}</b><small>${x.team?'Founder not listed':esc(x.role)+' at <strong>'+esc(x.nameOrg)+'</strong>'}</small></span></div>
+ <div class="about">${esc(decode(x.description||x.founder_bio||x.category))}</div>
+ <div class="meta"><small>${esc(x.category)}</small><div class="talk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4Z"/></svg>Chat with Twin</div></div></button>
+ <button class="saveRow" aria-pressed="${saved.includes(x.key)}" aria-label="Save ${esc(x.name)}" title="${saved.includes(x.key)?'Remove from saved':'Save'}" onclick="saveRow(${x.i},this)">${bookmark}</button></article>`).join('')+(listing.length>start+24?`<button class="morePeople" onclick="this.outerHTML=batch(${start+24})">Show more</button>`:'')
 }
 function matches(title,ids){
  document.body.classList.remove('detail')
@@ -99,7 +114,7 @@ function pick(i,ask=0){
  if(!document.body.classList.contains('detail')){
   const old=current,y=scrollY,q=search,f=topic,rot=rotation,off=offset,pos=$('.rail')?.scrollLeft,count=document.querySelectorAll('#people .founder').length
   returnTo=()=>{if(old?.[0]==='Saved founders')favorites();else if(old)matches(...old);else{home(q);topic=f;rotation=rot;offset=off;results();if(pos&&$(".rail"))$(".rail").scrollLeft=pos}
-   for(let start=24;start<count&&$('#people button:not(.founder)');start+=24)$('#people button:not(.founder)').outerHTML=batch(start)
+   for(let start=24;start<count&&$('#people .morePeople');start+=24)$('#people .morePeople').outerHTML=batch(start)
    scrollTo(0,y)}
  }
  selected=teams[i];document.body.classList.add('detail');chat()
@@ -232,3 +247,12 @@ async function load(){
 }
 view.innerHTML='<p>Loading Exchange projects and founder profiles…</p>'
 load().catch(e=>{console.error(e);view.innerHTML='<button onclick="location.reload()">Retry loading projects</button>'})
+
+// Keep the floating search shortcut clear of directory actions on narrow screens.
+function syncShortcut(){
+ const shortcut=$('#compose'),directory=$('.directory')
+ if(shortcut)shortcut.style.display=innerWidth<1260&&directory&&directory.getBoundingClientRect().top<innerHeight?'none':''
+}
+addEventListener('scroll',syncShortcut,{passive:true})
+addEventListener('resize',syncShortcut)
+new MutationObserver(syncShortcut).observe(view,{childList:true,subtree:true})
