@@ -8,6 +8,15 @@ const ScoutX=(()=>{
   !/\b(?:AI|LLM|API|SDK|VC|CEO|CTO|Software|Developer|Research|Researcher|Engineering|Engineer|Account|Profile)\b/.test(s)
  const account=s=>typeof s==='string'&&/^[a-z\d_]{1,15}$/i.test(s)&&ScoutSocial.xAccount('https://x.com/'+s)&&!/^(?:team_|support|careers)|(?:support|careers)$/i.test(s)?s.toLowerCase():''
  const orgKey=(s,norm)=>norm(s).replace(/(?: (?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co))+$/,'').replace(/ /g,'')
+ // A referenced work can precede a pronoun ("follow her on X"). Only
+ // treat explicit authorship as a name cue, not a name in a quoted title.
+ function writers(s){
+  const text=s.replace(/“[^”]*”|"[^"]*"|《[^》]*》|「[^」]*」/g,' ')
+  const people=[]
+  for(const m of text.matchAll(/(?:^|[\s，,:：\u3400-\u9fff])(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=['’]s\s+(?:(?:new|latest|recent|famous|classic|original|popular|published)\s+){0,2}(?:essay|article|post|newsletter|book|blog|writing|column|paper)s?\b|\s+(?:wrote|authored|published)\b|\s*(?:写的|撰写的|的)(?:那篇|那本|这篇|一本|一篇|最新)?(?:文章|随笔|专栏|博客|书|论文|著作))/gu))people.push(m[1])
+  for(const m of text.matchAll(/(?:\b(?:essay|article|book|post|newsletter|paper|blog|column)\s+(?:written\s+)?by\s+|(?:作者|作家|撰稿人)\s*)(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=$|[.,，。?!\u3400-\u9fff]|\s+(?:and|on|who|from|about)\b)/gu))people.push(m[1])
+  return single(people.map(v=>v.replace(/^(?:Author|Writer|Professor|Dr|Read|Essayist) /,'')).filter(validName))
+ }
  function intent(input){
   const raw=tidy(input)
   const record=raw.match(/(?:^|[^\w.+-])@([a-z\d_]{1,15})(?![a-z\d_])/i)?.[1]||
@@ -19,10 +28,25 @@ const ScoutX=(()=>{
   // name immediately preceding "on X" can include initials and particles.
   const targets=[...clean.matchAll(/(?:^|[\s,，:：\u3400-\u9fff(“"])(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=['’]s\s+(?:personal |public |official )?(?:X|Twitter)\b|\s+(?:on|via)\s+(?:X|Twitter)\b|\s*(?:的|在)\s*(?:X|推特|Twitter))/gu)]
    .map(m=>m[1]).filter(validName)
+  // A professional lookup may ask for city or role ahead of the account.
+  if(social&&!targets.length&&/(?:\b(?:city|role|location|work|occupation|job|based|verify|employer)\b|职务|职位|职业|城市|工作|所在地|核实|核验)/i.test(raw)){
+   for(const m of clean.matchAll(/(?:^|[\s,，:：\u3400-\u9fff(“"])(\p{Lu}[\p{Ll}][\p{L}'’-]*(?: (?:(?:de|van|von) )?\p{Lu}(?:\.|[\p{Ll}][\p{L}'’-]*)){1,3})(?=\s*(?:['’]s\b|[,，?？.。\u3400-\u9fff])|\s+(?:list|work|live|use|currently|based|and|is|do|share|say|have)\b)/gu)){
+    const n=m[1].replace(/['’]s$/,'')
+    if(validName(n)&&!/\b(?:Role|Job|City|Name|Location|Account|Profile|Source|San|New|Current|Check|Find|Official|Public|Twitter|Real)\b/.test(n))targets.push(n)
+   }
+  }
+  if(social&&!targets.length){
+   const narrative=clean.replace(/“[^”]*”|"[^"]*"|《[^》]*》|「[^」]*」/g,' ')
+   for(const m of narrative.matchAll(/(?:\b(?:follow|following|contact|reach|look up|read about|interviewed|heard from|came across|listened to)\s+|(?:想关注|联系一下|想联系|想找|请核查|听过|采访了)\s*)(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=$|[。！？,，?!.;；]|\s+(?:and|via|online|on|but|who|from)\b)/gu)){
+    if(validName(m[1]))targets.push(m[1])
+   }
+  }
+  const authors=social?writers(raw):[]
+  if(!targets.length)targets.push(...authors)
   const distinct=single(targets)
   const person=distinct.length===1?distinct[0]:distinct.length?'':clean.match(/(?:^|[\u3400-\u9fff：:，,]\s*|(?:for|of|is|called|at|to|on)\s+)(\p{Lu}[\p{L}.'’-]+(?: (?:de |van |von )?\p{Lu}[\p{L}.'’-]+){1,3})(?=\s*(?:$|[\u3400-\u9fff?？,，。！!:：@.]|['’]s\b|\bon\b|\bat\b|\bfrom\b|\bX\b|\bTwitter\b))/u)?.[1]?.replace(/['’]s$/,'').replace(/ Twitter$/,'').replace(/\.$/,'')
   const name=person&&validName(person)&&(social||raw===person)?person:''
-  return {name,handle,requireX:!!handle||!!name&&social,coOwner:ownershipQuery(raw)}
+  return {name,handle,requireX:!!handle||!!name&&social,coOwner:ownershipQuery(raw),writer:!!name&&authors.includes(name)}
  }
  const ownershipQuery=s=>/\bco[ -]?own(?:s|er|ers|ership|ed)?\b|共同拥有|共同所有|共同持有/i.test(s||'')
  // The employment field alone cannot establish ownership. Require an
@@ -60,12 +84,23 @@ const ScoutX=(()=>{
   return {via:'x',name,org,headline,place,url:profile,jobs:org?[headline+' - '+org]:[],
    about,text:[name,org,headline,about].join(' '),xEvidence:evidence,xRecord:record,xAccount}
  }
+ // Compare the full URL (including the path), not just a shared hosting domain.
+ function site(value){
+  try{
+   const u=new URL(value)
+   if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.port||u.search||u.hash||
+    !/^[a-z\d.-]+\.[a-z]{2,}$/i.test(u.hostname)||/(^|\.)(?:github\.com|dev\.to|twitter\.com|x\.com|linkedin\.com)$/.test(u.hostname))return ''
+   u.protocol='https:'
+   return u.href
+  }catch{return ''}
+ }
+ const siteKey=s=>s.replace(/^https:\/\/www\./,'https://').replace(/\/$/,'')
  async function wiki(ctx,read,norm){
   const {name,handle,org,coOwner}=ctx
   const request=params=>read('https://www.wikidata.org/w/api.php?'+new URLSearchParams({...params,origin:'*',format:'json'}))
   const entities=async(ids,props)=>Object.values((await request({action:'wbgetentities',ids:ids.join('|'),props,languages:'en',sitefilter:'enwiki'})).entities||{})
   let ids
-  if(handle){
+  if(handle&&!name){
    const input=await request({action:'query',list:'search',srnamespace:'0',srlimit:'5',srprop:'',srsearch:'haswbstatement:P2002='+handle})
    ids=(input.query?.search||[]).map(item=>item.title)
   }else{
@@ -74,10 +109,14 @@ const ScoutX=(()=>{
   }
   ids=single(ids.filter(idOK))
   if(!ids.length)return []
-  const matches=(await entities(ids,'labels|descriptions|sitelinks|claims')).flatMap(v=>{
+  const matches=(await entities(ids,'labels|aliases|descriptions|sitelinks|claims')).flatMap(v=>{
    const person=v.labels?.en?.value||''
    if(!validName(person)||name&&norm(person)!==norm(name)||!active(v,'P31').some(q=>q.id==='Q5')||active(v,'P570').length)return []
-   const linked=explicit(active(v,'P2002'),org,norm)
+   const handles=active(v,'P2002')
+   const linked=explicit(handles,org,norm)
+   // An asserted username cannot override conflicting current statements,
+   // even if a different professional directory reports the supplied name.
+   if(name&&handles.length&&(!linked||handle&&linked!==handle.toLowerCase()))ctx.conflict=true
    if(!linked||handle&&linked!==handle.toLowerCase())return []
    return [{v,person,linked,title:v.sitelinks?.enwiki?.title,orgIds:active(v,'P108').map(c=>c.id).filter(idOK)}]
   })
@@ -88,23 +127,42 @@ const ScoutX=(()=>{
   const hits=matches.filter(m=>!org||m.orgIds.some(i=>orgs.includes(i)))
   if(hits.length!==1)return []
   const {v,person,linked,title}=hits[0]
+  if(!idOK(v.id)||!ids.includes(v.id)||ctx.writer&&!title)return []
   if(!title){
-   // A Wikidata account is a lookup key only. Require the same full name and
-   // an explicit self-linked Twitter field on a separate public profile.
+   // DEV must explicitly bind X. A pseudonymous byline additionally needs
+   // a matching alias, a separate GitHub identity and the exact same site.
    if(org||coOwner)return []
    const user=await read('https://dev.to/api/users/by_username?'+new URLSearchParams({url:linked}))
-   if(!user||norm(user.name)!==norm(person)||!/^[-a-z0-9_]{1,50}$/i.test(user.username)||
-    user.username.toLowerCase()!==linked||explicit([user.twitter_username,ScoutSocial.xAccount(user.website_url)],'',norm)!==linked||
-    account(user.twitter_username)!==linked)return []
+   if(!user||!/^[-a-z0-9_]{1,50}$/i.test(user.username)||user.username.toLowerCase()!==linked||
+     explicit([user.twitter_username,ScoutSocial.xAccount(user.website_url)],'',norm)!==linked||
+     account(user.twitter_username)!==linked)return []
+   const gh=String(user.github_username||'').toLowerCase()
+   const githubIds=single(active(v,'P2037').map(h=>String(h).toLowerCase()))
+   const sameGithub=/^[a-z0-9][a-z0-9-]{0,38}$/.test(gh)&&githubIds.length===1&&githubIds[0]===gh
+   const home=site(user.website_url),sites=single(active(v,'P856').map(site).filter(Boolean).map(siteKey))
+   const sameSite=home&&sites.length===1&&sites[0]===siteKey(home)
+   if(gh&&githubIds.length&&!sameGithub||home&&sites.length&&!sameSite)return []
+   const alias=norm(user.name)!==norm(person)
+   if(alias&&(!sameSite||!sameGithub||account(user.name)!==linked||
+    !v.aliases?.en?.some(a=>account(a.value)===linked)))return []
    const headline=safeText(v.descriptions?.en?.value),about=safeText(user.summary).slice(0,400)
    if(!headline||!about)return []
-   const profile='https://dev.to/'+user.username
-   const record={title:person+' · DEV · @'+linked,url:profile,excerpt:person+' · @'+linked}
-   const proof={title:person+' · Wikidata P2002',url:'https://www.wikidata.org/wiki/'+v.id+'#P2002',excerpt:person+' · '+headline+' · @'+linked}
-   const item=result(person,'',headline,'',profile,linked,'dev',proof,record,about)
+   const profile='https://dev.to/'+user.username,entity='https://www.wikidata.org/wiki/'+v.id
+   const place=alias?'':safeText(user.location).slice(0,90)
+   const links=['@'+linked,sameGithub&&'GitHub @'+gh,sameSite&&new URL(home).hostname].filter(Boolean).join(' · ')
+   const record={title:user.name+' · DEV · @'+linked,url:profile,excerpt:[user.name,links,place].filter(Boolean).join(' · ')}
+   const proof={title:person+' · Wikidata P2002',url:entity+'#P2002',excerpt:person+' · '+headline+' · '+links}
+   const item=result(person,'',headline,place,profile,linked,'dev',proof,record,about)
    item.personId=v.id
-   if(/^https:\/\/[a-z\d.-]+\.[a-z]{2,}(?:\/|$)/i.test(user.website_url)&&!ScoutSocial.xAccount(user.website_url))
-    item.homepage={url:user.website_url,source:profile}
+   item.developerProof=profile
+   item.publicNameOnly=alias
+   item.xRecords=[]
+   if(sameGithub){
+    item.github={url:'https://github.com/'+gh,login:gh,source:entity+'#P2037'}
+    item.xRecords.push({title:person+' · GitHub @'+gh,url:entity+'#P2037'})
+   }
+   if(home)item.homepage={url:home,source:profile}
+   if(sameSite)item.xRecords.push({title:person+' · '+new URL(home).hostname,url:entity+'#P856'})
    return [item]
   }
   const params=new URLSearchParams({action:'query',titles:title,prop:'extracts|pageprops',exintro:'1',explaintext:'1',exsentences:'5',format:'json',formatversion:'2',origin:'*'})
@@ -112,6 +170,7 @@ const ScoutX=(()=>{
   if(!page||page.pageprops?.wikibase_item!==v.id||page.pageprops.disambiguation!==undefined)return []
   const bio=safeText(page.extract).slice(0,900)
   if(!bio||norm(page.title.replace(/ \([^)]*\)$/,''))!==norm(person)&&!norm(bio).includes(norm(person)))return []
+  if(ctx.writer&&!/\b(?:author|writer|essayist|journalist|novelist|columnist|blogger|writes|wrote|authored|essays?)\b/i.test((v.descriptions?.en?.value||'')+' '+bio))return []
   // A historical employer in an article cannot establish a current role.
   if(org&&!bio.split(/(?<=[.!?])\s/).some(line=>(' '+norm(line)+' ').includes(' '+norm(org)+' ')&&
    /\b(?:is|serves|leads|works)\b/i.test(line)&&!/\b(?:was|previously|left|former|retired|resigned|formerly|until|ex|past|before|joined|prior|stepped down)\b/i.test(line)))return []
@@ -153,7 +212,7 @@ const ScoutX=(()=>{
   if(!h||handle&&h!==handle.toLowerCase())return []
   if(ctx.coOwner){
    // Used only to corroborate a separately established company relationship.
-   return affiliation?[{name:user.name,org:affiliation,url:user.html_url,xAccount:{handle:h,method:'github',source:user.html_url,url:'https://x.com/'+h}}]:[]
+   return affiliation?[{name:user.name,org:affiliation,url:user.html_url,developerProof:user.html_url,xAccount:{handle:h,method:'github',source:user.html_url,url:'https://x.com/'+h}}]:[]
   }
   const repos=await read(root+'/repos?type=owner&sort=pushed&per_page=30')
   const repo=repos.find(r=>r.owner?.id===user.id&&r.owner?.login===user.login&&r.fork===false&&!r.archived&&!r.private&&!r.disabled&&
@@ -168,16 +227,18 @@ const ScoutX=(()=>{
   const record={title:user.name+' · GitHub',url:user.html_url,excerpt:user.name+' · @'+h}
   const item=result(user.name,affiliation,work,safeText(user.location).slice(0,90),user.html_url,h,'github',evidence,record,
    [safeText(user.bio),work,safeText(repo.description).slice(0,200)].join(' '))
+  item.developerProof=user.html_url
   item.website=user.blog
   item.github={url:user.html_url,login:user.login,source:user.html_url}
   return [item]
  }
  async function search({get,norm,tool,signal,b},brief){
   const {name='',handle='',org=''}=brief.ctx
+  const writer=brief.ctx.writer||brief.ctx.requireX&&writers(b?.topic||brief.ctx.topic||'').some(n=>norm(n)===norm(name))
   const coOwner=brief.ctx.coOwner||ownershipQuery(b?.topic||brief.ctx.topic)
   if(!name&&!handle||name&&!validName(name)||handle&&!account(handle))return []
   const deadline=Date.now()+16000
-  async function read(url){
+  async function fetchRecord(url){
    const gh=url.startsWith('https://api.github.com/')
    if(gh&&Date.now()<githubPausedUntil)throw Error('429')
    for(let attempt=0;attempt<2;attempt++){
@@ -198,10 +259,17 @@ const ScoutX=(()=>{
     }
    }
   }
+  const cache=new Map()
+  const read=url=>{
+   if(!cache.has(url))cache.set(url,fetchRecord(url))
+   return cache.get(url)
+  }
+  const lookup={name,handle,org,coOwner,writer}
   const [wd,gh]=await Promise.all([
-   tool('x','Wikidata · P2002',()=>wiki({name,handle,org,coOwner},read,norm),[]),
+   tool('x','Wikidata · P2002',()=>wiki(lookup,read,norm),[]),
    tool('x','GitHub · X',()=>github({name,handle,org,coOwner},read,norm),[])
   ])
+  if(lookup.conflict)return []
   // A public account may expose only a pseudonym. Keep that as an
   // unconfirmed lead and never turn it into a person's name or a draft.
   if(!wd.length&&!gh.length&&!coOwner&&!name&&!org&&handle){
@@ -216,14 +284,19 @@ const ScoutX=(()=>{
    },[])
    if(notes.length)brief.ctx.publicNote=notes[0]
   }
-  if(coOwner&&!wd.length)return []
+  if((coOwner||writer)&&!wd.length)return []
   if(wd.length&&gh.length){
    if(wd[0].xAccount.handle!==gh[0].xAccount.handle||norm(wd[0].name)!==norm(gh[0].name))return []
    if(coOwner){
     if(orgKey(wd[0].org,norm)!==orgKey(gh[0].org,norm))return []
-    return [{...wd[0],url:gh[0].url,xAccount:gh[0].xAccount}]
+    return [{...wd[0],url:gh[0].url,xAccount:gh[0].xAccount,developerProof:gh[0].developerProof}]
    }
-   return brief.features?.(gh[0].text).length>brief.features?.(wd[0].text).length?gh:wd
+   const a=wd[0],g=gh[0]
+   if(a.github&&a.github.login.toLowerCase()!==g.github.login.toLowerCase())return []
+   const chosen=brief.features?.(g.text).length>brief.features?.(a.text).length?g:a
+   const place=a.place&&g.place&&norm(a.place).split(' ')[0]!==norm(g.place).split(' ')[0]?'':g.place||a.place
+   return [{...chosen,place,github:g.github,website:g.website,personId:a.personId,homepage:a.homepage,
+    developerProof:g.developerProof,xRecords:[...(a.xRecords||[]),...(chosen===a?[g.xEvidence,g.xRecord]:[a.xEvidence,a.xRecord])]}]
   }
   return wd.length?wd:gh
  }

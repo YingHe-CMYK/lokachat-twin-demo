@@ -3,6 +3,31 @@
 // record for every shortlisted project, and reapply the complete brief to its text.
 const ScoutMarket=(()=>{
  const concepts=[
+  ['自动审查','automated review',/自动.{0,5}(?:审核|审查|审阅)(?:合同|协议)|automat\w*.{0,14}contract review/i,'automate automated automation ai reviewer review',/\b(?:automati(?:c|on)|automat(?:e[sd]?|ing)|ai[- ](?:powered |based |assisted )?).{0,55}(?:review|redlin|analy[sz])|(?:review\w*|redlin\w*).{0,44}(?:with ai|automatically|ai[- ]powered)/i],
+  ['操作截图','screenshots',/截[图屏]|screenshots?|screen grabs?/i,'screenshots screenshot screen captures',/\bscreen[ -]?(?:shots?|grabs?|captures?)\b/i],
+  ['分步指南','step-by-step guides',/分步(?:操作|指南|文档)|操作手册|操作步骤|写步骤|step.by.step (?:guides?|tutorials?|instructions?)|how.to guides?/i,'guides tutorials documentation walkthrough instructions',/step.by.step (?:guides?|tutorials?|instructions?|documentation)|(?:how.to|process|user|visual) (?:guides?|documentation)|walkthroughs?|document(?:s|ing)? (?:a |the )?(?:workflow|process)/i],
+  ['自动记录操作','workflow capture',/边操作|记录.{0,9}(?:点击|操作步骤|网页操作)|自动生成.{0,12}(?:指南|步骤|教程)|(?:record|capture|track).{0,50}(?:clicks|actions|workflows?)|automatic.{0,30}(?:guides|documentation)/i,'capture workflow record actions clicks automatically',/(?:automat\w*|captur\w*|record\w*|track\w*).{0,64}(?:steps?|clicks?|actions?|workflows?|screenshots?|process(?:es)?|guides?)|(?:clicks|actions|workflows?).{0,48}(?:automat\w*|captur\w*|record\w*)/i],
+  ['按需印刷','print on demand',/按需印[刷制]|按单印|印制.{0,15}(?:服装|衣服)|print.on.demand|(?:print|printing).{0,90}(?:after|when|on demand|per order).{0,22}(?:order|purchase)|custom.{0,30}shirt.{0,100}print/i,'print printing printed demand merchandise',/print(?:ing)?.on.demand|\bPOD (?:company|service|platform)\b|(?:print|printing|printed).{0,70}(?:made.to.order|as (?:they are|it is) ordered|when .{0,10}order|as needed|per order)/i],
+  ['定制服装','custom apparel',/定制.{0,9}(?:衣服|服装|T恤|T恤衫)|custom.{0,30}(?:apparel|cloth(?:es|ing)|t[- ]?shirts?|shirts?)/i,'shirts apparel clothing garments',/\b(?:t[ -]?)?shirts?\b|clothing|apparel|garments?/i],
+  ['单件履约','single-item fulfillment',/(?:一件|单件).{0,8}(?:代发|发货|起印)|single (?:t[ -]?)?(?:shirt|item|order|piece)|no minimum (?:order|quantit)/i,'single minimum quantity orders',/no (?:order )?minimum|no.{0,15}minimum (?:order|quantit)|as (?:few|little) as one|(?:single|one)(?:[ -]off| (?:t[ -]?)?(?:items?|shirts?|pieces?|copies|garments?))|one at a time/i],
+  ['代发货','order fulfillment',/一件代发|代发货|履约服务|(?:print|manufacture|pack).{0,12}ship|order fulfil[l]?ment|drop[ -]?ship/i,'shipping fulfilment fulfillment dropshipping',/fulfill?ment|drop[ -]?ship|ships? (?:directly |orders |products )?to|shipping|print.{0,20}\bship/i],
+  ['无需囤货','no inventory',/不囤货|无需库存|零库存|(?:no|without|avoid).{0,25}(?:stock|inventory)/i,'inventory stock warehousing',/(?:without|no|do not|don.t|instead of|eliminat\w*).{0,48}(?:stock|inventory|warehous)|inventory.free|print(?:ing)?.on.demand/i],
+  ['拍照识别','camera scanning',/拍题|拍照.{0,9}(?:解题|算式|识别|转文字|扫描)|拍完.{0,8}算式|(?:snap|take) (?:a )?(?:picture|photo) of|(?:scan|camera).{0,36}(?:equation|math|problem)/i,'camera scan photo recognition',/camera|(?:scans?|photograph\w*|capture|optical character recognition|pictures? of|photos? of).{0,42}(?:math|equation|expression|problem|formula|handwrit)/i],
+  ['数学解题','math problems',/拍题|数学辅导|算式|解方程|数学题|math(?:ematics)? (?:tutor|homework|problem|equation)|solve.{0,10}equation/i,'math mathematics equations algebra',/math(?:s|ematics|ematical)?\b|equations?|algebra|calculus/i],
+  ['分步解答','step-by-step solutions',/一步步.{0,10}(?:计算|怎么算|解答)|解题步骤|分步解[答析]|step.by.step (?:explanation|solution)|show (?:each|every|the) step/i,'steps solutions explanation',/step.by.step|individual steps|(?:explains?|shows?|provides?).{0,24}(?:each|intermediate|solving|solution) steps?/i],
+  ['视障用户','visual impairment',/视障|盲人|低视力|\bblind (?:users?|people|persons?)|visually impaired|low vision/i,'blind visual impairment sighted visually',/\bblind\b|visually impaired|visual impairments?|low vision/i],
+  ['志愿者协助','volunteers',/志愿者|volunteers?\b/i,'volunteer volunteers sighted',/\bvolunteers?\b/i],
+  ['实时视频','live video',/实时视频|视频通话|实时连线|视频连线|\blive (?:help|video)|video call/i,'video call live calls',/video (?:call|chat|feed|connection|stream|link)|live (?:video|stream.{0,70}(?:camera|view|video))|camera.{0,45}(?:volunteer|live)/i],
+  ['循环容器','reusable packaging',/退杯|归还.{0,8}(?:杯|餐盒)|循环杯|可重复使用.{0,6}杯|押金.{0,7}(?:杯|餐盒)|reusable (?:coffee |takeaway )?(?:cups?|packaging|containers?)/i,'cups reuse reusable returnable container packaging',/\b(?:reusable|returnable|deposit).{0,50}\b(?:cups?|packaging|containers?)\b|\bcups?\b.{0,40}(?:return|deposit|reus)|Mehrweg(?:becher|system|geschirr)/i],
+  ['押金返还','deposit returns',/押金|return.{0,35}deposit|deposit (?:return|scheme)/i,'deposit deposits refundable refund',/\bdeposits?\b|Pfand/i],
+  ['跨店归还','cross-store returns',/跨店|另一家.{0,12}(?:退杯|归还|退还)|return.{0,35}(?:different|any|another) (?:store|shop|outlet|partner|location)/i,'return returns locations partner participating stores outlets',/(?:return|drop.{0,5}off).{0,80}(?:any (?:of |other )?|another |different |all |participating ).{0,30}(?:locations?|stores?|shops?|partners?|cafés?|outlets?)|(?:allen|jedem|anderen|sämtlichen).{0,52}(?:partner|stelle|betrieb).{0,60}(?:zurück|abgeben)/i],
+  ['明细行','line items',/发票明细|逐行提取|明细行|每一行|line[- ]items?|each (?:individual )?row/i,'line items lines rows itemized',/line[- ]items?|itemi[sz]ed|individual (?:line|row)s|row.by.row/i],
+  ['提取数据','data extraction',/提取(?:数据|表格|信息|明细)|识别票据|解析文档|extract(?:s|ing|ion)? .{0,32}(?:pdf|invoices?|line items?|data)|(?:pdf|invoices?).{0,100}(?:pulls? out|extract|pars(?:e|ing))/i,'extraction extract ocr parser capture',/\bextract(?:ing|s|ion|ed)?\b|\bparse(?:s|d|r)?\b|parsing|data capture|\bOCR\b|digitiz(?:ing|e[sd]?) (?:[a-z-]+ ){0,3}(?:invoices|receipts|documents)|convert.{0,45}structured data/i],
+  ['PDF 文档','PDF files',/\bPDFs?\b/i,'pdf pdfs documents',/\bPDFs?\b/i],
+  ['网页报错','bug reporting',/网页出错|报错工具|复现.{0,7}(?:故障|错误|bug)|bug report|report(?:ing)? (?:a )?bugs?/i,'bugs reporting debug debugging',/\bbugs?\b|debug(?:ging)?|errors?|issue report/i],
+  ['控制台记录','console logs',/控制台报|控制台日志|console (?:log|error)/i,'console logs',/console (?:logs?|messages?|errors?)|browser logs?/i],
+  ['网络请求','network requests',/网络请求|network (?:requests?|logs?)/i,'network requests logs',/network (?:requests?|traffic|activity|logs?)|\bHAR files?\b/i],
+  ['录屏','screen recording',/录屏|屏幕录像|屏幕录制|screen record/i,'screen recording replay capture video',/screen(?: |-)record|record(?:s|ing)? (?:your |the )?screen|session replay|capture (?:a )?video|video recordings?/i],
   ['跨语言配音','video dubbing',/配音|译制视频|外语翻配|跨语种配音|\bdubbing\b|dub (?:a |my )?videos?|video translation/i,'dubbing dub translation translate video videos languages localization',/\bdubb?(?:ing|ed|s)?\b|(?:translat\w*|localiz\w*).{0,40}(?:audio|video|speech)|(?:audio|video|speech).{0,36}(?:translation|localization)/i],
   ['保留原声','voice preservation',/原声|原来的.{0,10}(?:说话|声音)|保留.{0,18}(?:音色|声音|语气)|原(?:来|本|始).{0,16}(?:音色|声音|语气)|(?:语气|声音|音色).{0,6}保留|clon(?:e|ing) (?:the )?voice|voice cloning|original voice/i,'voice voices clone cloning tone emotion speaker original',/(?:original|same|clone[ds]?|preserv\w*|retain\w*|replicat\w*).{0,60}(?:voice|tone|speaker|emotion)|voice.{0,16}clon\w*/i],
   ['跨国雇用','global employment',/跨(?:国|境)(?:招|用|雇)|全球(?:人才|雇用|招聘|雇佣|用工)|海外(?:用工|雇佣|招聘)|国际雇佣|(?:international|global|cross.border) (?:payroll|employment|hiring|workforce|teams?)|employer of record|hir(?:e|ing).*?(?:globally|worldwide|internationally)/i,'employment global international remote worldwide countries hire hiring employees EOR',/employer of record|\bEOR\b|(?:global|international|worldwide|across borders|countries).{0,105}(?:emplo[yw]|hir(?:e|ing)|workforce|onboard|HR platform|contractors?|global team)|(?:employ\w*|hir(?:e|ing)|workforce|onboard\w*|HR platform|contractors?|manage (?:their |your )?teams?).{0,100}(?:globally|worldwide|international|global|countries|across borders|anywhere in the world)/i],
@@ -24,7 +49,7 @@ const ScoutMarket=(()=>{
   ['摘要','summaries',/摘要|会议纪要|自动总结|summar(?:y|ies|iz|is)|recaps?\b/i,'summary summaries summarize summarizes recap',/summar(?:y|ies|iz|is)|recaps?\b|key takeaways|meeting minutes/i],
   ['内容检索','searchable records',/可搜|可检索|搜索录音|检索会议|searchable|search (?:across|through|past|recordings|transcripts)/i,'search searchable retrieve ask',/search(?:able|ing)?|retriev(?:e|al)|ask questions (?:of|about|across)/i],
   ['客户支持','customer support',/(?<!语音|电话)客服|客户支持|customer (?:support|service)|support tickets?|help ?desk/i,'support service tickets helpdesk',/customer (?:support|service)|support (?:operations|teams?|tickets?|agents?|reps?)|help ?desk|contact cent(?:er|re)|customer (?:questions|queries|requests)/i],
-  ['电话语音','voice calls',/智能外呼|漏接电话|电话.{0,5}接不过来|接听电话|电话客服|电话接待|语音助手|语音代理|语音客服|语音机器人|来电|miss(?:ed|ing) (?:customer )?(?:phone )?calls|voice (?:agents?|assistant|ai|bots?)|phone calls?|answer(?:ing)? calls/i,'voice calls phone receptionist telephone',/\bvoice[- ](?:based |enabled |powered )?(?:ai|agent|assistant|bot|interface)|\b(?:ai|automated|intelligent) (?:phone|call|receptionist|voice)|(?:answer|handle|take|pick up|make|automate|place)(?:s|ing|d)? .{0,32}(?:phones?|calls?)|phone (?:agent|automation|assistant)|conversational (?:phone|speech)/i],
+  ['电话语音','voice calls',/智能外呼|漏接.{0,5}电话|语音接待|电话预约|电话.{0,5}接不过来|接听电话|电话客服|电话接待|语音助手|语音代理|语音客服|语音机器人|来电|miss(?:ed|ing) (?:customer )?(?:phone )?calls|voice (?:agents?|assistant|ai|bots?)|phone calls?|answer(?:ing)? calls/i,'voice calls phone receptionist telephone',/\bvoice[- ](?:based |enabled |powered )?(?:ai|agent|assistant|bot|interface)|\b(?:ai|automated|intelligent) (?:phone|call|receptionist|voice)|(?:answer|handle|take|pick up|make|automate|place)(?:s|ing|d)? .{0,32}(?:phones?|calls?)|phone (?:agent|automation|assistant)|conversational (?:phone|speech)/i],
   ['预约排期','appointment scheduling',/预约|排班|排期|appointments?|booking|scheduling/i,'appointment appointments scheduling schedule booking',/\b(?:appointments?|booking|scheduling|bookings|rescheduling)\b|schedule (?:calls?|visits?|meetings?)/i],
   ['招聘','recruiting',/招聘|招人|筛简历|人才筛选|recruit(?:ers?|ing|ment)|candidate screening/i,'hire hiring recruiting talent recruiter',/hir(?:ing|e) (?:talent|teams?|engineer|candidates?|staff)|recruit(?:er|ing|ment)|candidate (?:sourcing|screening)|talent acquisition/i],
   ['简历筛选','resume screening',/筛选?简历|简历筛选|resume (?:screening|review)|screen(?:ing)? (?:resumes|candidates)/i,'resumes resume screening candidates',/resume.{0,70}(?:screen|review|rank)|(?:screen|review|rank).{0,70}(?:resumes?|candidates?)|candidate screening/i],
@@ -84,11 +109,11 @@ const ScoutMarket=(()=>{
  const label=code=>code==='002'?'Africa':en.of(code)
  const matchRegion=code=>code==='002'?/\bAfrica\b|非洲/i:new RegExp('\\b'+label(code)+'\\b|'+zh.of(code),'i')
  function markets(input){
-  if(!/市场|落地|交付|部署|服务|客户|当地|配送|支付|收款|商户|产品|market|deliver|payment|launch|deployed|businesses|customers|serving/i.test(input))return []
+  if(!/市场|门店|开店|退杯|归还|跨店|网点|落地|交付|部署|服务|客户|当地|配送|支付|收款|商户|产品|market|deliver|payment|launch|deployed|businesses|customers|serving/i.test(input))return []
   const codes=countries.filter(code=>matchRegion(code).test(input))
   const group=!codes.length&&/\bAfrica\b|非洲/i.test(input)
   return (group?['002']:codes).map(code=>{
-   const names=code==='002'?['Africa',...african.map(label)]:[label(code)]
+   const names=code==='002'?['Africa',...african.map(label)]:code==='DE'?['Germany','Deutschland','deutschlandweit']:[label(code)]
    const geo=new RegExp('\\b(?:'+names.join('|')+')(?:n|an|ian|ns|ans)?\\b','i')
    return [code==='002'?'非洲':zh.of(code),label(code),matchRegion(code),names.join(' '),text=>geo.test(text)&&!/(?:based|headquartered|offices?) in .{0,10}$/i.test(text.slice(0,text.search(geo)))]
   })
@@ -107,6 +132,10 @@ const ScoutMarket=(()=>{
   for(const label of ctx.dimensionKeys||[]){
    const concept=concepts.find(v=>v[1]===label)
    add(label,words([label,concept?.[3],aliases[label],label==='Africa'?african.map(code=>en.of(code)).join(' '):''].join(' ')))
+  }
+  for(const hint of ctx.searchHints||[]){
+   const key=ctx.derived&&ctx.dimensions.includes(hint.label)?ctx.dimensionKeys[ctx.dimensions.indexOf(hint.label)]:'extra-'+hint.label
+   add(key,[...(groups.get(key)||[]),...hint.words])
   }
   const prompt=genericTerms([ctx.must,ctx.topic].join(' ')).filter(w=>Object.hasOwn(terms,w))
   for(const word of prompt)if(![...groups.values()].some(v=>v.has(word)))add(word,[word])
@@ -137,48 +166,85 @@ const ScoutMarket=(()=>{
   const {ctx}=brief
   if(!relevantRole(ctx.role)||ctx.org||ctx.name||!ctx.dimensions?.length)return []
   const load=async()=>{
-   if(!index)index=await (await o.get('scout-projects.json?v=projects2',{},13500)).json()
+   if(!index)index=typeof ScoutDiscovery!=='undefined'?await ScoutDiscovery.corpus(o):await (await o.get('scout-projects.json?v=projects2',{},13500)).json()
    if(!Array.isArray(index?.items)||!index?.terms)throw Error('invalid postings')
    return shortlist(index,ctx)
   }
-  const projects=await o.tool('work','YC-OSS · product index',load,[])
-  if(!projects.length)return []
+  const postsTask=typeof ScoutLaunches==='undefined'?Promise.resolve([]):ScoutLaunches.search(o,brief)
+  const ranked=await o.tool('work','YC-OSS · product index',load,[])
+  if(!index){await postsTask;return []}
   ctx.indexSize=index.items.length
   ctx.asOf=index.asOf
-  ctx.shortlistSize=projects.length
   ctx.rechecked=0
-  let pageBudget=3
-  const hints=[...new Set([...ctx.dimensionKeys].sort((a,b)=>Number(b==='field deployment')-Number(a==='field deployment')).flatMap(label=>words([label,concepts.find(v=>v[1]===label)?.[3]].join(' '))))].filter(w=>/^[a-z]{3,25}$/.test(w)).slice(0,30)
-  const people=[],distinct=new Set()
-  const start=Date.now()
-  for(let i=0;i<projects.length;i+=3){
-   if(o.signal?.aborted||Date.now()-start>=12000)break
-   const batch=await Promise.all(projects.slice(i,i+3).map(([id,batch,slug,host])=>o.tool('work','YC · '+slug,async()=>{
-    if(!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))throw Error('invalid key')
-    const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
-    const project=await (await o.get(url,{},Math.min(6500,Math.max(800,13500-(Date.now()-start))))).json()
-    if(project.id!==id||project.slug!==slug||new URL(project.website).hostname.toLowerCase().replace(/^www\./,'')!==host)return []
-    ctx.rechecked++
-    let accepted=match(project,brief,o)
-    const facts=[project.long_description,project.one_liner].join(' ')
-    // Enrich only close, incomplete records, not every URL on a results page.
-    if(!accepted.length&&ctx.business&&o.api&&pageBudget>0&&hints.length&&brief.features(facts).length>=Math.max(1,ctx.dimensions.length-1)){
-     pageBudget--
-     const official=await o.tool('identity',host,async()=>{
-      const res=await o.get(o.api+'/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,hints})},8900)
-      if(!res.ok)return null
-      const data=await res.json()
-      if(data.id!==id||!['https://'+host+'/','https://www.'+host+'/'].includes(data.url)||!Array.isArray(data.excerpts)||!data.excerpts.every(t=>typeof t==='string'&&t.length<350))return null
-      return data
-     },null)
-     if(official)accepted=match({...project,official},brief,o)
-    }
-    for(const x of accepted)x.catalog.indexMatch=true
-    return accepted
-   },[])))
-   for(const p of batch.flat()){people.push(p);distinct.add(p.org)}
-   if(distinct.size>=Math.max(ctx.minimum||0,3))break
+  const start=Date.now(),people=[],distinct=new Set(),leads=[]
+  const read=([id,batch,slug,host],position)=>o.tool('work','YC · '+slug,async()=>{
+   if(!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))throw Error('invalid key')
+   const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
+   const project=await (await o.get(url,{},Math.min(6500,Math.max(800,13500-(Date.now()-start))))).json()
+   if(project.id!==id||project.slug!==slug||new URL(project.website).hostname.toLowerCase().replace(/^www\./,'')!==host)return null
+   ctx.rechecked++
+   const accepted=match(project,brief,o)
+   const facts=[project.one_liner,project.long_description].filter(Boolean).join(' · ')
+   const matched=brief.features(facts)
+   return {position,project,host,matched,accepted,facts}
+  },null)
+  // Fetch first records while the launch search is still running. Choose which
+  // domains to investigate by actual coverage, never by network response order.
+  const [posts,first]=await Promise.all([postsTask,Promise.all(ranked.slice(0,3).map(read))])
+  const extra=posts.length?ScoutLaunches.merge(index,ranked.slice(3),posts):ranked.slice(3)
+  const pending=extra.filter(row=>!ranked.slice(0,3).some(v=>v[0]===row[0]))
+  ctx.postsRead=posts.length
+  ctx.shortlistSize=Math.min(3,ranked.length)+pending.length
+  const remember=row=>{
+   if(!row)return
+   for(const x of row.accepted){
+    x.catalog.indexMatch=true
+    x.catalog.corroboration=posts.find(p=>p.host===row.host)
+    people.push(x);distinct.add(x.org)
+   }
+   if(!row.accepted.length&&ctx.business&&row.matched.length>=Math.max(1,Math.ceil(ctx.dimensions.length/2)))leads.push(row)
   }
+  first.forEach(remember)
+  const wanted=Math.max(ctx.minimum||0,3)
+  for(let i=0;i<pending.length&&distinct.size<wanted;i+=3){
+   if(o.signal?.aborted||Date.now()-start>=10500)break
+   const batch=await Promise.all(pending.slice(i,i+3).map((r,j)=>read(r,3+i+j)))
+   batch.forEach(remember)
+  }
+  if(distinct.size>=wanted||!leads.length||o.signal?.aborted)return people
+  leads.sort((a,b)=>b.matched.length-a.matched.length||a.position-b.position)
+  const investigate=async row=>{
+   if(!o.api)return
+   const {host,project,matched}=row
+   const id=project.id
+   const labels=ctx.dimensionKeys.map((k,i)=>({k,known:matched.includes(ctx.dimensions[i])}))
+    .sort((a,b)=>Number(a.known)-Number(b.known))
+   const focus=labels.flatMap(({k})=>words([k,concepts.find(v=>v[1]===k)?.[3]].join(' ')))
+   const hints=[...new Set([...focus,...(ctx.searchHints||[]).flatMap(h=>h.words)])].filter(w=>/^[a-z]{3,25}$/.test(w)).slice(0,30)
+   if(!hints.length)return
+   const official=await o.tool('identity',host,async()=>{
+    const res=await o.get(o.api+'/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,hints})},8900)
+    if(!res.ok)return null
+    const data=await res.json()
+    if(data.id!==id||!['https://'+host+'/','https://www.'+host+'/'].includes(data.url)||!Array.isArray(data.excerpts)||!data.excerpts.every(t=>typeof t==='string'&&t.length<350))return null
+    return data
+   },null)
+   if(official)row.accepted=match({...project,official},brief,o)
+  }
+  const top=leads.slice(0,3)
+  await Promise.all(top.map(investigate))
+  for(const row of top)if(row.accepted.length)remember(row)
+  // Useful product records are not people. Keep gaps explicit and never add a
+  // contact button or a name when the full set of constraints isn't met.
+  ctx.projectLeads=leads.flatMap(({project,facts,accepted})=>{
+   if(accepted.length||!project.name||/inactive|closed/i.test(project.status||''))return []
+   const lines=facts.split(/(?<=[.!?])\s+| · /).filter(t=>t.length>10&&t.length<380&&!/\b(?:not|no longer|planning|aim to|previously|competitors?|plans? to|we hope)\b|https?:|@/i.test(t))
+   const best=lines.sort((a,b)=>brief.features(b).length-brief.features(a).length)[0]
+   if(!best)return []
+   const covered=brief.features(best),missing=ctx.dimensions.filter(k=>!covered.includes(k))
+   if(covered.length<Math.max(2,Math.ceil(ctx.dimensions.length/2))||!missing.length)return []
+   return [{name:project.name.slice(0,90),url:'https://www.ycombinator.com/companies/'+project.slug,excerpt:best,covered,missing}]
+  }).slice(0,2)
   return people
  }
  // Surface the actual passage. Isolated mentions in a founder bio or a distant
@@ -198,16 +264,17 @@ const ScoutMarket=(()=>{
   }
   if(!windows.length){
    for(let i=0;i<clean.length;i+=110){
-    const segment=clean.slice(i,i+328)
+    const segment=clean.slice(i,i+328).replace(i?/^\S*\s/:/^ +/,'').replace(i+328<clean.length?/\s\S*$/:/ +$/,'')
     if(taskOK(segment))windows.push((i?'…':'')+segment+(i+328<clean.length?'…':''))
    }
   }
   const negative=/\b(?:we (?:do not|don't|never|no longer)|instead of|not (?:yet )?able to|doesn['’]t|not supported|unlike other|discontinued|looking for (?:a |an )?(?:partner|solution))\b/i
-  const ranked=windows.filter(v=>!negative.test(v)).map(v=>{
+  const ranked=windows.filter(v=>!negative.test(v)&&!/(?:\b(?:the team|meet our team|founder bio)\b.{0,135}(?:grew up|previously worked|joined|graduated)|\b(?:in the past|before we began|previously worked|our competitors|are on your own|we plan to)\b)/i.test(v)).map(v=>{
    const points=Number(/(?:our |we |automate|capture|analyse|analyze|built|we're|helps?|makes?|designed|instantly|allows?|platform|tool|software|users?|customers?|businesses|product|service|agents? )/i.test(v))*2+
     Number(brief.features(v).length>=2)*2+Number(clean.startsWith(v))*2-Number(/(?:challenge|struggle|slow|problem|in the past|manually|historically|competitors?)/i.test(v))*2
-   return {v,points}
-  }).sort((a,b)=>b.points-a.points||a.v.length-b.v.length)
+   const substance=Number(v.length>=72&&v.length<=285)+Number(/\d|teams? (?:can|use)|customers? (?:use|include)|helps? .{3,60} (?:to |with )/.test(v))
+   return {v,points:points+substance}
+  }).sort((a,b)=>b.points-a.points||Math.abs(a.v.length-155)-Math.abs(b.v.length-155))
   return ranked[0]||null
  }
  return {identify,needs,search,shortlist,relevantRole,genericTerms,passage}

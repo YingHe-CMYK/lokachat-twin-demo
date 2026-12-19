@@ -150,7 +150,7 @@ async function main(){
   assert.deepEqual([...builders.intent(q).products],['Solar Ledger'])
  }
  assert.equal(builders.intent('I would like the creator’s GitHub profile.'),null)
- const archive=({missing=false,ambiguous=false,wrong=false,prose=false,maintainer=false}={})=>async url=>{
+ const archive=({missing=false,ambiguous=false,wrong=false,prose=false,maintainer=false,property='P170'}={})=>async url=>{
   const {hostname,searchParams}=new URL(url)
   const name='Robin Sample',fact=value=>[{mainsnak:{datavalue:{value}}}]
   if(hostname==='en.wikipedia.org'){
@@ -162,7 +162,7 @@ async function main(){
    if(searchParams.has('search'))return {json:()=>({search:[{label:name,id:'Q22'}]})}
    const claims={P31:fact({id:'Q5'}),P2037:fact('sample-developer')}
    if(ambiguous)claims.P2037.push(...fact('different-person'))
-   return {json:()=>({entities:{Q11:{id:'Q11',claims:missing?{}:{P170:fact({id:wrong?'Q23':'Q22'})}},Q22:{id:'Q22',labels:{en:{value:name}},claims}}})}
+   return {json:()=>({entities:{Q11:{id:'Q11',claims:missing?{}:{[property]:fact({id:wrong?'Q23':'Q22'})}},Q22:{id:'Q22',labels:{en:{value:name}},claims}}})}
   }
   if(hostname==='api.github.com')throw Error('GitHub quota unavailable')
   return {json:()=>({})}
@@ -174,6 +174,34 @@ async function main(){
   assert.equal(hit.builder.records.length,2)
  }
  for(const options of [{missing:true},{wrong:true},{ambiguous:true},{maintainer:true}])assert.equal((await query(spaced,archive(options))).length,0)
+ // A CLI's canonical acronym, not the unrelated lower-case package or
+ // similarly named language, carries the original author's byline.
+ const cli='想请教最早创建 foox 的开发者关于命令行工具的设计，给出个人 GitHub 主页。'
+ const toolArchive=({credit='original_author',foreign=false,duplicate=false,...options}={})=>async url=>{
+  const {hostname,searchParams}=new URL(url)
+  if(hostname!=='en.wikipedia.org')return archive(options)(url)
+  const titles=searchParams.get('titles').split('|')
+  const row=(title,content,item)=>({title,pageprops:{wikibase_item:item},revisions:[{slots:{main:{content}}}]})
+  const hatnote='{{Hatnote|Not to be confused with [[FOOX]], a command-line tool with a similar name.}}\n'
+  const pages=[row('Foox (programming language)',hatnote+'{{Infobox programming language\n|designer = Gina Smith\n}}','Q50'),
+   row('Foox (software)',hatnote+'{{Infobox software\n|author = Pat Smith\n}}\nDesktop application.<ref>Command line documentation</ref>\n==See also==\nFOOX command-line tool','Q51')]
+  const line=credit==='prose'?'FOOX was written by Robin Sample.':'| '+credit+' = [[Robin Sample]]<!-- attribution --><ref>source</ref>'
+  const content='{{Infobox software\n'+line+'\n}}\nFOOX is a '+(foreign?'desktop':'command-line')+' tool.'
+  if(titles.includes('FOOX'))pages.push(row('FOOX',content,'Q11'))
+  if(duplicate)pages.push(row('Foox (command)',content.replace('Robin Sample','Jane Doe'),'Q12'))
+  return {json:()=>({query:{pages}})}
+ }
+ for(const options of [{},{credit:'prose'},{property:'P178'}]){
+  const [hit]=await query(cli,toolArchive(options))
+  assert.equal(hit.name,'Robin Sample')
+  assert.equal(hit.github.url,'https://github.com/sample-developer')
+  assert.equal(hit.builder.proof.url,'https://en.wikipedia.org/wiki/FOOX')
+  assert(hit.builder.records.some(r=>r.url.endsWith('Q11#'+(options.property||'P170'))))
+  assert(hit.builder.records.some(r=>r.url.endsWith('Q22#P2037')))
+ }
+ for(const opts of [{credit:'maintainer'},{wrong:true},{ambiguous:true},{missing:true},{foreign:true},{duplicate:true}]){
+  assert.equal((await query(cli,toolArchive(opts))).length,0)
+ }
  console.log('Single and joint authorship, disputed ownership, GitHub identity and no-guessed-X checks passed.')
  for(const topic of process.argv.slice(2)){
   const specs=builders.intent(topic)

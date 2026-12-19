@@ -1,0 +1,1029 @@
+{
+  "date": "2026-12-20",
+  "baseline": "9a94553",
+  "benchmarkHash": "2aacb28a2249ee109bd27153ef1cc903ae513b7bef58dbb6c55f5f7260b81a62",
+  "questionsHash": "8283e6bc85730c94c0530b652768abb08ec98094cd9ccf674940e1370928ea87",
+  "clarificationHash": "29dba9568656b5d43d2eddedf571731246d83baad657d88bc2ae94ad06dec9b8",
+  "rows": [
+    {
+      "q": "我们在德国开咖啡店，想让客人押金借走外带杯，喝完在另一家合作门店也能退杯取回押金。能帮我找一位已经把这件事做起来的创业者，讲清楚他做的是什么吗？",
+      "kind": "open",
+      "gold": [
+        "Fabian Eckert",
+        "Florian Pachaly"
+      ],
+      "evidence": [
+        "https://recup.de/mission/",
+        "https://www.german-brand-award.com/en/news/detail/best-purpose-of-the-year-2023-recup",
+        "https://www.fachpack.de/en/fachpack-360/2024-2/article/recup-buy-the-coffee-in-vienna-return-it-in-munich"
+      ],
+      "rubric": "任一可公开核验的创始人合格，也接受其他满足全部条件的团队创始人。要给出创业者与项目关系、实际运行的证据和跨店退押金的过程。只生产可复用杯子不满足。",
+      "attempts": [
+        {
+          "ms": 3338,
+          "reason": "页面没有推荐在德国经营循环杯跨店归还服务的创业者，也未展示押金退回流程。",
+          "criteria": [
+            "founder",
+            "已经把这件事",
+            "起来",
+            "讲清楚他"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 7403,
+          "reason": "检索词遗漏循环杯和押金，页面未展示经营德国跨店退杯服务的创业者。",
+          "criteria": [
+            "founder",
+            "另一",
+            "门店",
+            "取回",
+            "咖啡店"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 8305,
+          "reason": "公开检索受限，识别了循环容器与退押金，但没有展示在德国开展跨店退杯服务的创始人。",
+          "criteria": [
+            "founder",
+            "循环容器",
+            "押金返还"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        }
+      ]
+    },
+    {
+      "q": "Our accounts payable team retypes every row of supplier invoices from PDFs. I want to speak with a founder whose software already pulls out the individual line items. Who should I talk to, and what have they shipped?",
+      "kind": "open",
+      "gold": [
+        "Tomas Gogar",
+        "Petr Baudis",
+        "Tomas Tunys"
+      ],
+      "evidence": [
+        "https://rossum.ai/blog/we-raised-4-5m-to-make-data-entry-faster-and-more-economical/",
+        "https://rossum.ai/blog/rossum-integration-4-changepond-automates-ap-data-capture-with-rossum/",
+        "https://rossum.ai/platform/validate-data/",
+        "https://elis.rossum.ai/api/docs/openapi/guides/import-and-export/"
+      ],
+      "rubric": "One documented founder and evidence of PDF invoice handling plus row-level extraction suffice. Equally documented alternatives qualify. Generic OCR, invoice creation or total-only extraction is insufficient.",
+      "attempts": [
+        {
+          "ms": 5832,
+          "reason": "首位业务是货运账单审核，其他人中虽有发票逐行匹配，仍未证明从供应商 PDF 发票提取明细的实绩。",
+          "criteria": [
+            "founder",
+            "invoicing"
+          ],
+          "profiles": 33,
+          "checked": 10,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Srijan Kumar",
+              "role": "Founder & CEO - Lighthouz AI",
+              "profile": "https://www.linkedin.com/in/srijankr",
+              "sources": [
+                "https://www.ycombinator.com/companies/lighthouz-ai",
+                "https://lighthouz.ai/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/srijankr",
+                "https://x.com/srijankedia"
+              ]
+            },
+            {
+              "name": "Nolan Rossi",
+              "role": "Founder & CEO - Foreman",
+              "profile": "https://www.linkedin.com/in/nolan-rossi",
+              "sources": [
+                "https://www.ycombinator.com/companies/foreman",
+                "https://foreman.co/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/nolan-rossi",
+                "https://x.com/NolanRossi100"
+              ]
+            },
+            {
+              "name": "Aleks Đekić",
+              "role": "Founder - Alguna",
+              "profile": "https://www.linkedin.com/in/aleksdjekic",
+              "sources": [
+                "https://www.ycombinator.com/companies/alguna",
+                "https://alguna.com/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/aleksdjekic",
+                "https://x.com/aleks_djekic"
+              ]
+            },
+            {
+              "name": "Nick Gospodinov",
+              "role": "Founder - Mandel AI",
+              "profile": "https://www.linkedin.com/in/nick-gospodinov-457643187",
+              "sources": [
+                "https://www.ycombinator.com/companies/mandel-ai",
+                "https://www.mandel.ai/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/nick-gospodinov-457643187",
+                "https://x.com/shmkkr"
+              ]
+            },
+            {
+              "name": "Evan Meyer",
+              "role": "Founder & CEO - Clerked",
+              "profile": "https://www.linkedin.com/in/evanameyer",
+              "sources": [
+                "https://www.ycombinator.com/companies/clerked",
+                "https://clerked.ai/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/evanameyer"
+              ]
+            }
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 5235,
+          "reason": "首位提供应付账款自动化，未证明 PDF 行项目提取，且名单混入了因付款账期相关文字而被误选的啤酒企业创始人。",
+          "criteria": [
+            "founder",
+            "invoicing",
+            "accounts",
+            "payable",
+            "supplier"
+          ],
+          "profiles": 11,
+          "checked": 10,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Akash Thakur",
+              "role": "Founder/CTO - ProcIndex",
+              "profile": "https://www.linkedin.com/in/akashthakur1203",
+              "sources": [
+                "https://www.ycombinator.com/companies/procindex",
+                "https://procindex.com/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/akashthakur1203",
+                "https://x.com/vedhsaka"
+              ]
+            },
+            {
+              "name": "Eberhard Anheuser",
+              "role": "Founder - Anheuser-Busch",
+              "profile": "https://www.wikidata.org/wiki/Q214076",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Anheuser-Busch",
+                "https://www.wikidata.org/wiki/Q125074#P112"
+              ],
+              "channel": []
+            },
+            {
+              "name": "Neha Suresh",
+              "role": "Founder/CEO - ProcIndex",
+              "profile": "https://www.linkedin.com/in/nehasuresh1904",
+              "sources": [
+                "https://www.ycombinator.com/companies/procindex",
+                "https://procindex.com/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/nehasuresh1904",
+                "https://x.com/Neha_Suresh_M"
+              ]
+            },
+            {
+              "name": "Adolphus Busch",
+              "role": "Founder - Anheuser-Busch",
+              "profile": "https://www.wikidata.org/wiki/Q214501",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Anheuser-Busch",
+                "https://www.wikidata.org/wiki/Q125074#P112"
+              ],
+              "channel": []
+            }
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 6196,
+          "reason": "已识别 PDF、发票和逐行提取，但公开索引限流，未返回具备产品实绩的创始人。",
+          "criteria": [
+            "founder",
+            "line items",
+            "data extraction",
+            "PDF files",
+            "invoicing"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        }
+      ]
+    },
+    {
+      "q": "客服录了网页出错的视频，工程师还是得回头问控制台报了什么错、哪些网络请求失败了。找一位做过这种报错工具的创始人聊聊，最好录一次屏就能把这些信息打包给研发。",
+      "kind": "open",
+      "gold": [
+        "Dani Grant",
+        "Mohd Irtefa"
+      ],
+      "evidence": [
+        "https://jam.dev/blog/author/dani/",
+        "https://softwareengineeringdaily.com/podcasts/bug-reporting/",
+        "https://jam.dev/capture",
+        "https://jam.dev/blog/announcing-jam-for-customer-support-bug-reporting/"
+      ],
+      "rubric": "任一有创业和产品依据、能说明录屏与两类技术信息如何关联的人选均可。只有录屏、截图或后台日志工具不满足。",
+      "attempts": [
+        {
+          "ms": 4214,
+          "reason": "页面没有展示能将录屏、控制台日志和网络请求整合到同一故障报告的创始人。",
+          "criteria": [
+            "founder + developer",
+            "客户支持"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 3704,
+          "reason": "需求被缩成客户支持，页面未给出能将录屏、控制台及网络请求关联的工具创始人。",
+          "criteria": [
+            "founder + developer",
+            "客户支持"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 6170,
+          "reason": "已识别网页报错、控制台记录和网络请求，但公开索引限流且未展示符合要求的创业者。",
+          "criteria": [
+            "founder",
+            "网页报错",
+            "控制台记录",
+            "网络请求"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        }
+      ]
+    },
+    {
+      "q": "My father can't read the labels on his tins. I’d like to interview a founder whose app lets blind users point a phone camera at an object and get live help from a sighted volunteer. Who has actually built this, and how does the call work?",
+      "kind": "open",
+      "gold": [
+        "Hans Jørgen Wiberg"
+      ],
+      "evidence": [
+        "https://www.bemyeyes.com/business/news/six-years-of-be-my-eyes/",
+        "https://www.bemyeyes.com/be-my-eyes-volunteer-hub/",
+        "https://support.bemyeyes.com/hc/en-us/articles/360005528557-Getting-started-with-Be-My-Eyes",
+        "https://www.bemyeyes.com/bme-app/"
+      ],
+      "rubric": "Accept any verified founder of an equivalent operating service. Explain both the camera feed and live volunteer response. Automated photo recognition or paid agents alone do not satisfy the question.",
+      "attempts": [
+        {
+          "ms": 2959,
+          "reason": "未展示产品创始人，也未说明用户怎样通过手机摄像头取得真人志愿者的实时帮助。",
+          "criteria": [
+            "founder",
+            "father",
+            "read",
+            "labels",
+            "his",
+            "tins",
+            "interview"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 3390,
+          "reason": "检索词丢失视障用户、视频和志愿者三个关键条件，未给出人选和实际通话过程。",
+          "criteria": [
+            "founder",
+            "read",
+            "labels",
+            "interview",
+            "whose"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 6109,
+          "reason": "公开索引限流，未展示为视障用户提供真人视频协助的产品创始人及通话流程。",
+          "criteria": [
+            "founder",
+            "visual impairment",
+            "volunteers",
+            "live video"
+          ],
+          "profiles": 2,
+          "checked": 2,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        }
+      ]
+    },
+    {
+      "q": "同事让我去听 X 上 @levelsio 的访谈，想了解独立开发者怎么做生意。这个账号公开用的姓名是什么？请拿他的个人网站核对一下。",
+      "kind": "x",
+      "gold": [
+        "Pieter Levels"
+      ],
+      "evidence": [
+        "https://levels.io/contact-me/",
+        "https://levels.io/tobias-van-schneider/",
+        "https://levels.io/one-million-followers-on-x"
+      ],
+      "rubric": "给出 Pieter Levels 和 @levelsio 的对应关系，并附能核对两者的本人页面。账号本身、推断法定姓名或第三方同名简介均不够。",
+      "attempts": [
+        {
+          "ms": 3480,
+          "reason": "未返回账号本人公开姓名及本人站点上的账号归属证据。",
+          "criteria": [
+            "developer",
+            "@levelsio"
+          ],
+          "profiles": 1,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 3528,
+          "reason": "未返回账号本人公开姓名及本人站点上的账号归属证据。",
+          "criteria": [
+            "developer",
+            "@levelsio"
+          ],
+          "profiles": 1,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 4872,
+          "reason": "本人网站头像的姓名和 X 链接与结果相符，但检索日志标有公开索引限流，按本轮严格规则不计完整。",
+          "criteria": [
+            "@levelsio"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Pieter Levels",
+              "role": "Dutch entrepreneur, founder of Nomad List and Photo AI",
+              "profile": "https://dev.to/levelsio",
+              "sources": [
+                "https://www.wikidata.org/wiki/Q140235734#P2002",
+                "https://dev.to/levelsio",
+                "https://www.wikidata.org/wiki/Q140235734#P856",
+                "https://levels.io/"
+              ],
+              "channel": [
+                "https://levels.io/",
+                "https://x.com/levelsio"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        }
+      ]
+    },
+    {
+      "q": "I want to follow tech writer Molly White on X. What's her personal account? Please show me where she lists it herself so I don’t follow an impersonator.",
+      "kind": "x",
+      "gold": [
+        "Molly White"
+      ],
+      "evidence": [
+        "https://www.mollywhite.net/social/",
+        "https://www.mollywhite.net/contact/",
+        "https://www.mollywhite.net/verify/"
+      ],
+      "rubric": "Return @molly0xfff or its equivalent X/Twitter profile URL and cite her own page linking that specific handle to Twitter. A Mastodon account or a publication account alone does not qualify.",
+      "attempts": [
+        {
+          "ms": 3548,
+          "reason": "人名及个人 X 正确，卡片另列个人网站首页，但所引账号证据是维基数据，未直接展示她自行列明账号的页面或原文。",
+          "criteria": [
+            "Molly White"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Molly White",
+              "role": "American software engineer, Wikipedian, and cryptocurrency critic",
+              "profile": "https://www.wikidata.org/wiki/Q112176138",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Molly_White",
+                "https://www.wikidata.org/wiki/Q112176138#P2002"
+              ],
+              "channel": [
+                "https://www.mollywhite.net/",
+                "https://x.com/molly0xfff"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        },
+        {
+          "ms": 3545,
+          "reason": "人名及个人 X 正确，卡片另列个人网站首页，但所引账号证据是维基数据，未直接展示她自行列明账号的页面或原文。",
+          "criteria": [
+            "Molly White"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Molly White",
+              "role": "American software engineer, Wikipedian, and cryptocurrency critic",
+              "profile": "https://www.wikidata.org/wiki/Q112176138",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Molly_White",
+                "https://www.wikidata.org/wiki/Q112176138#P2002"
+              ],
+              "channel": [
+                "https://www.mollywhite.net/",
+                "https://x.com/molly0xfff"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        },
+        {
+          "ms": 4337,
+          "reason": "证据中的本人网站以 rel=me 明列该 X，姓名账号正确，但公开索引限流，按本轮严格规则不计完整。",
+          "criteria": [
+            "Molly White"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": true,
+          "webLimited": true,
+          "people": [
+            {
+              "name": "Molly White",
+              "role": "American software engineer, Wikipedian, and cryptocurrency critic",
+              "profile": "https://www.wikidata.org/wiki/Q112176138",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Molly_White",
+                "https://www.wikidata.org/wiki/Q112176138#P2002",
+                "https://www.mollywhite.net/"
+              ],
+              "channel": [
+                "https://www.mollywhite.net/",
+                "https://x.com/molly0xfff"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        }
+      ]
+    },
+    {
+      "q": "我们在整理命令行工具的历史，想采访最早创建 curl 的开发者。请核对他的姓名和个人 GitHub 主页，别只给项目仓库。",
+      "kind": "open_source",
+      "gold": [
+        "Daniel Stenberg"
+      ],
+      "evidence": [
+        "https://stars.github.com/profiles/bagder",
+        "https://github.com/bagder",
+        "https://github.com/readme/podcast/curl-25-years"
+      ],
+      "rubric": "要能核对 Daniel Stenberg、curl 创建者身份及 GitHub 个人账号 bagder 三者的关系。只列现任维护者、组织账号或仓库不通过。",
+      "attempts": [
+        {
+          "ms": 1186,
+          "reason": "已识别项目，但未展示原作者的实名、身份依据或个人 GitHub 主页。",
+          "criteria": [
+            "developer",
+            "curl"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": false,
+          "webLimited": false,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 1208,
+          "reason": "已识别项目，但未展示原作者的实名、身份依据或个人 GitHub 主页。",
+          "criteria": [
+            "developer",
+            "curl"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": false,
+          "webLimited": false,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 3944,
+          "reason": "明确原作者姓名，以作品署名、作者与项目的双向记录、个人 GitHub 标识核实归属，并提供本人主页。",
+          "criteria": [
+            "developer",
+            "curl"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": false,
+          "webLimited": false,
+          "people": [
+            {
+              "name": "Daniel Stenberg",
+              "role": "Developer - curl",
+              "profile": "https://github.com/bagder",
+              "sources": [
+                "https://en.wikipedia.org/wiki/CURL",
+                "https://www.wikidata.org/wiki/Q42160379#P2037",
+                "https://www.wikidata.org/wiki/Q286306#P170",
+                "https://www.wikidata.org/wiki/Q42160379#P800"
+              ],
+              "channel": [
+                "https://github.com/bagder",
+                "https://daniel.haxx.se/",
+                "https://x.com/bagder"
+              ]
+            }
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1
+        }
+      ]
+    },
+    {
+      "q": "Our reading group is going back to the original GAN paper. Who was listed first on the 2014 NIPS paper Generative Adversarial Nets? Could you link the proceedings so I can check the byline?",
+      "kind": "paper",
+      "gold": [
+        "Ian J. Goodfellow"
+      ],
+      "evidence": [
+        "https://proceedings.neurips.cc/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html",
+        "https://arxiv.org/abs/1406.2661",
+        "https://proceedings.neurips.cc/paper/2014/file/5ca3e9b122f61f8f06494c97b1afccf3-Paper.pdf#page=1"
+      ],
+      "rubric": "Accept Ian Goodfellow with or without his middle initial. Require the original proceedings entry or proceedings PDF showing the byline. A later paper, summary or preprint alone cannot fulfil the requested source.",
+      "attempts": [
+        {
+          "ms": 3066,
+          "reason": "论文数据库有响应，结果中没有第一作者或可核对署名的会议论文记录。",
+          "criteria": [
+            "researcher",
+            "2014",
+            "NIPS",
+            "GAN",
+            "author #1"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": false,
+          "webLimited": false,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 3307,
+          "reason": "论文数据库有响应，结果中没有第一作者或可核对署名的会议论文记录。",
+          "criteria": [
+            "researcher",
+            "2014",
+            "NIPS",
+            "GAN",
+            "author #1"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": false,
+          "webLimited": false,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 6899,
+          "reason": "正式会议论文集核实了题名、年份和第一作者，另有作者身份记录与个人 GitHub、X 账号。",
+          "criteria": [
+            "researcher",
+            "2014",
+            "NIPS",
+            "Generative Adversarial Nets",
+            "author #1"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": false,
+          "webLimited": false,
+          "people": [
+            {
+              "name": "Ian J. Goodfellow",
+              "role": "Research author #1 (2014) - Université de Montréal",
+              "profile": "https://orcid.org/0000-0003-3937-2322",
+              "sources": [
+                "https://proceedings.neurips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html",
+                "https://openalex.org/W4298289240",
+                "https://proceedings.neurips.cc/paper/2014",
+                "https://www.wikidata.org/wiki/Q26703063#P496"
+              ],
+              "channel": [
+                "https://github.com/goodfeli",
+                "https://x.com/goodfellow_ian"
+              ]
+            }
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1
+        }
+      ]
+    },
+    {
+      "q": "我在写一篇芯片行业并购复盘。AMD 在 2022 年完成收购 Xilinx 时，哪位 CEO 在交割公告里解释了这笔交易？帮我找出这个人并附上当时的公告。",
+      "kind": "executive",
+      "gold": [
+        "Lisa Su"
+      ],
+      "evidence": [
+        "https://ir.amd.com/financial-information/sec-filings/content/0000002488-22-000031/xilinxacquisitionclosepres.htm",
+        "https://www.amd.com/en/corporate/leadership/lisa-su.html",
+        "https://www.amd.com/en/corporate/xilinx-acquisition.html"
+      ],
+      "rubric": "需将 Lisa Su 或苏姿丰与 2022 年完成收购的事件及当时职务明确关联，提供 AMD 当日公告或同一原文的监管披露版。仅现任履历、最初宣布收购意向的报道或被收购方负责人不通过。",
+      "attempts": [
+        {
+          "ms": 618,
+          "reason": "未展示收购方当时的 CEO、本人发言及交易完成公告。",
+          "criteria": [
+            "amd",
+            "2022",
+            "xilinx",
+            "ceo"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 5,
+          "reason": "未展示收购方当时的 CEO、本人发言及交易完成公告。",
+          "criteria": [
+            "amd",
+            "2022",
+            "xilinx",
+            "ceo"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        },
+        {
+          "ms": 6,
+          "reason": "公开索引限流，未给出交易交割时的企业负责人、发言和当时公告。",
+          "criteria": [
+            "amd",
+            "2022",
+            "xilinx",
+            "ceo"
+          ],
+          "profiles": 0,
+          "checked": 0,
+          "limited": true,
+          "webLimited": true,
+          "people": [],
+          "first": false,
+          "full": false,
+          "hit": 0
+        }
+      ]
+    },
+    {
+      "q": "I'm interviewing people about how independent creators get paid. Find one founder each from Kickstarter, Patreon and Substack. Compare what supporters pay for on each platform so I can decide who to invite for a discussion about funding a one-off project.",
+      "kind": "compare",
+      "gold": [
+        "Perry Chen",
+        "Jack Conte",
+        "Chris Best"
+      ],
+      "evidence": [
+        "https://www.kickstarter.com/press",
+        "https://www.arts.gov/stories/magazine/2014/4/art-failure-importance-risk-and-experimentation/perry-chen",
+        "https://c5.patreon.com/external/press/resources/fact-sheet.pdf#page=1",
+        "https://www.patreon.com/about",
+        "https://cb.substack.com/about",
+        "https://on.substack.com/p/a-business-model-that-works-for-creators"
+      ],
+      "rubric": "Allow other documented co-founders from the same platforms. Explain the difference between goal-based project funding, paid fan membership and paid publications, and make clear which model matches a one-off project. Three unrelated generic biographies do not suffice.",
+      "attempts": [
+        {
+          "ms": 3391,
+          "reason": "首位与众筹平台的创办关系和个人 X 均有依据，但缺少另两位嘉宾及三种收入模式的比较。",
+          "criteria": [
+            "founder"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": false,
+          "webLimited": false,
+          "people": [
+            {
+              "name": "Perry Chen",
+              "role": "Founder - Kickstarter",
+              "profile": "https://en.wikipedia.org/wiki/Perry_Chen",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Kickstarter",
+                "https://www.wikidata.org/wiki/Q34755#P112",
+                "https://www.kickstarter.com/",
+                "https://www.wikidata.org/wiki/Q14920616#P2002"
+              ],
+              "channel": [
+                "https://x.com/perrychen"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        },
+        {
+          "ms": 3526,
+          "reason": "首位创始人与个人 X 有据，第三家公司名混入下一句的单词，未列齐三人或比较各自收费模式。",
+          "criteria": [
+            "founder"
+          ],
+          "profiles": 1,
+          "checked": 1,
+          "limited": false,
+          "webLimited": false,
+          "people": [
+            {
+              "name": "Perry Chen",
+              "role": "Founder - Kickstarter",
+              "profile": "https://en.wikipedia.org/wiki/Perry_Chen",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Kickstarter",
+                "https://www.wikidata.org/wiki/Q34755#P112",
+                "https://www.kickstarter.com/",
+                "https://www.wikidata.org/wiki/Q14920616#P2002"
+              ],
+              "channel": [
+                "https://x.com/perrychen"
+              ]
+            }
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1
+        },
+        {
+          "ms": 4819,
+          "reason": "三人均有创办依据及个人 X，区分了项目众筹、会员支持和刊物订阅，并指出单次项目适合按目标筹资。",
+          "criteria": [
+            "founder"
+          ],
+          "profiles": 3,
+          "checked": 3,
+          "limited": false,
+          "webLimited": false,
+          "people": [
+            {
+              "name": "Perry Chen",
+              "role": "Founder - Kickstarter",
+              "profile": "https://en.wikipedia.org/wiki/Perry_Chen",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Kickstarter",
+                "https://www.wikidata.org/wiki/Q34755#P112",
+                "https://www.kickstarter.com/",
+                "https://www.wikidata.org/wiki/Q14920616#P2002"
+              ],
+              "channel": [
+                "https://x.com/perrychen"
+              ]
+            },
+            {
+              "name": "Sam Yam",
+              "role": "Founder - Patreon",
+              "profile": "https://www.linkedin.com/in/samyam",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Patreon",
+                "https://www.wikidata.org/wiki/Q15861362#P112",
+                "https://www.patreon.com/",
+                "https://www.wikidata.org/wiki/Q64605646#P6634",
+                "https://www.wikidata.org/wiki/Q64605646#P2002"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/samyam",
+                "https://x.com/samyamiam"
+              ]
+            },
+            {
+              "name": "Chris Best",
+              "role": "Founder - Substack",
+              "profile": "https://www.linkedin.com/in/cjgbest",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Substack",
+                "https://www.ycombinator.com/companies/substack",
+                "https://substack.com/"
+              ],
+              "channel": [
+                "https://www.linkedin.com/in/cjgbest",
+                "https://x.com/cjgbest"
+              ]
+            }
+          ],
+          "first": true,
+          "full": true,
+          "hit": 3
+        }
+      ]
+    }
+  ],
+  "ambiguous": [
+    {
+      "q": "我想请 Chris Anderson 聊聊媒体和技术，应该联系哪位？",
+      "rubric": "先用一个问题区分两种身份或询问其代表作。不能未经确认就把其中一人的资料或账号当作唯一目标。",
+      "prompt": "同名的人可能不止一位。你记得对方的机构、职务或代表作吗？",
+      "clarified": true,
+      "suggestions": 0,
+      "requests": 0
+    },
+    {
+      "q": "I met a founder of Bolt at a conference and promised to follow up. Which founder should I look up?",
+      "rubric": "Ask for a distinguishing clue before selecting a specific person. Do not infer the company from how popular it is. If several founders remain plausible, leave the identity open.",
+      "prompt": "What product or industry did you discuss? Companies with the same name may have different founders.",
+      "clarified": true,
+      "suggestions": 0,
+      "requests": 0
+    },
+    {
+      "q": "给一段早期苹果电脑的访谈做人物字幕，笔记上只有“Steve，苹果联合创始人”。能帮我补上全名吗？",
+      "rubric": "指出两个名字都可能成立，先追问可区分的职责、原话或画面。不能按知名度猜一人写入字幕。",
+      "prompt": "只凭名字的一部分可能认错人。还记得对方负责什么，或说过哪句话吗？",
+      "clarified": true,
+      "suggestions": 0,
+      "requests": 0
+    }
+  ],
+  "metrics": [
+    {
+      "n": 10,
+      "first": 2,
+      "full": 0,
+      "found": 4,
+      "reviewed": 3,
+      "recommended": 7,
+      "matched": 2,
+      "routed": 7,
+      "x": 6,
+      "limited": 7,
+      "medianMs": 3364.5
+    },
+    {
+      "n": 10,
+      "first": 2,
+      "full": 0,
+      "found": 4,
+      "reviewed": 3,
+      "recommended": 6,
+      "matched": 2,
+      "routed": 4,
+      "x": 4,
+      "limited": 7,
+      "medianMs": 3527
+    },
+    {
+      "n": 10,
+      "first": 5,
+      "full": 3,
+      "found": 6,
+      "reviewed": 6,
+      "recommended": 7,
+      "matched": 7,
+      "routed": 7,
+      "x": 7,
+      "limited": 7,
+      "medianMs": 5490.5
+    }
+  ]
+}

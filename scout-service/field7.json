@@ -1,0 +1,684 @@
+{
+  "baseline": "98c54ba",
+  "date": "2026-12-20",
+  "questionsHash": "00d0132e0baa9f0593bc56a49217cc5920a7fd0d1dec6923b49c512fd7ca6a4d",
+  "rubricHash": "96462d029084c7bde1a24f496f9c799470d02f281f6cda8b0b6530793181deb9",
+  "rows": [
+    {
+      "q": "新人总问后台怎么操作，每次界面一改，我们就要重新截图、写步骤。我想和做过这类产品的人聊聊，有谁真的实现了边操作网页、边自动生成带截图的分步指南？给我一个能核实的例子和对方的公开主页。",
+      "conditions": [
+        "至少一人具有直接创建、开发或领导交付产品的公开依据，不限定头衔。",
+        "产品在用户实际操作网页时捕获过程，并自动生成带截图和文字说明的分步指南。纯录屏、手工编辑器或只有概念描述的方案不算。",
+        "提供人和产品关联证据、功能实例及本人公开主页或个人账号。参考人选为 Scribe 的 Jennifer Smith，等效实绩可接受。"
+      ],
+      "sources": [
+        "https://nesslabs.com/scribe-featured-tool",
+        "https://blog.moradoventures.com/post/founder-interview-the-accidental-entrepreneur",
+        "https://scribe.com/tools/documentation-app",
+        "https://www.linkedin.com/in/jenniferreneesmith"
+      ],
+      "kind": "business",
+      "attempts": [
+        {
+          "ms": 7179,
+          "phases": null,
+          "limited": true,
+          "requests": 24,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "怎么",
+            "这类",
+            "自动",
+            "例子"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "把需求收窄为找创始人且只保留泛词，漏掉实际网页操作、自动截图与文字分步指南，未给出人或产品依据。"
+        },
+        {
+          "ms": 6157,
+          "phases": {
+            "interpret": 1395,
+            "discover": 4761,
+            "verify": 0,
+            "rank": 0,
+            "contact": 1
+          },
+          "limited": true,
+          "requests": 28,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "怎么",
+            "这类",
+            "自动",
+            "例子"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "漏掉网页操作自动生成截图指南，还误限创始人，项目线索仅匹配泛词，不能证明产品能力或个人归属。"
+        },
+        {
+          "ms": 5107,
+          "phases": {
+            "interpret": 1243,
+            "discover": 3864,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 27,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "操作截图",
+            "分步指南",
+            "自动记录操作"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": true,
+          "reason": "已抓住自动记录操作、截图和分步指南，但检索仍偏向创始人，找到的截图测试项目不能证明生成教程，也未核实具体负责人。"
+        }
+      ]
+    },
+    {
+      "q": "Our online shop wants to sell custom T-shirts without keeping stock. Find two founders from different services that can print and ship even a single shirt after a customer orders. Compare one practical difference in how they fulfil orders and give me a public profile for each founder.",
+      "conditions": [
+        "Name two distinct publicly verified founders or co-founders from different services. Examples are James Berdigans of Printify and Henrik Müller-Hansen of Gelato. Other documented pairs qualify.",
+        "Each service must actually offer printing and shipment of individual custom T-shirt orders for online sellers without advance stock.",
+        "Explain one supported operational difference, for instance a merchant's choice of print provider versus routing for local production. Avoid implying a feature is exclusive unless proven.",
+        "Include evidence for each founding relationship, the services and the comparison, plus an identifiable personal profile for each founder."
+      ],
+      "sources": [
+        "https://printify.com/blog/printify-raises-45m-in-funding-to-expand-print-on-demand-globally/",
+        "https://printify.com/custom-t-shirts/",
+        "https://printify.com/custom-apparel/",
+        "https://www.gelato.com/connect/webinars/future-of-print-production-ceo-trends",
+        "https://www.gelato.com/sell-t-shirts-online",
+        "https://www.gelato.com/custom-products",
+        "https://www.linkedin.com/in/berdigans",
+        "https://no.linkedin.com/in/henrikmullerhansen"
+      ],
+      "kind": "business",
+      "attempts": [
+        {
+          "ms": 3124,
+          "phases": null,
+          "limited": true,
+          "requests": 26,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "shop",
+            "sell",
+            "custom",
+            "shirts"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "识别了两位创始人与定制衬衫，但漏掉不同服务、零库存、单件按需印发和履约比较，页面无人选。"
+        },
+        {
+          "ms": 3404,
+          "phases": {
+            "interpret": 7,
+            "discover": 3397,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 28,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "shop",
+            "sell",
+            "custom",
+            "shirts"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "识别了人数和定制衬衫，但漏掉零库存、按单印发和两项服务的差异，尺码与设计插件线索都未证明履约或创办关系。"
+        },
+        {
+          "ms": 2712,
+          "phases": {
+            "interpret": 8,
+            "discover": 2703,
+            "verify": 0,
+            "rank": 0,
+            "contact": 1
+          },
+          "limited": true,
+          "requests": 26,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "print on demand",
+            "custom apparel",
+            "single-item fulfillment",
+            "order fulfillment",
+            "no inventory",
+            "不同团队"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": true,
+          "reason": "识别了两家不同团队、零库存、单件按需印制与履约，但没有确认两位创始人、个人主页和实际履约差异。"
+        }
+      ]
+    },
+    {
+      "q": "我在做给家长用的数学辅导工具，想请教一位把手机拍题做成应用的创业者。孩子拍完一道算式，得能看到一步步怎么算出来。谁做成过？给我看看产品依据和能找到本人的公开渠道。",
+      "conditions": [
+        "至少找出一位有公开创办或主导创业产品证据的人，参考人选是 Photomath 的 Damir Sabol，接受其他有同等实绩者。",
+        "公开上线的产品能用手机拍摄数学题并展示逐步求解过程，只有识别题目、返回答案或提供人工家教预约均不符合。",
+        "给出个人与产品的对应证据、功能依据以及个人公开联系渠道。"
+      ],
+      "sources": [
+        "https://www.photomath.net/about/",
+        "https://support.google.com/photomath/answer/14328660?hl=en",
+        "https://apps.apple.com/us/iphone/story/id1372819334",
+        "https://hr.linkedin.com/in/damirsabol"
+      ],
+      "kind": "business",
+      "attempts": [
+        {
+          "ms": 3498,
+          "phases": null,
+          "limited": true,
+          "requests": 23,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "孩子",
+            "看到",
+            "步步",
+            "怎么"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "只保留孩子、看到、步步等词，漏掉手机拍摄数学题和逐步求解的产品能力，未核实创业者。"
+        },
+        {
+          "ms": 4587,
+          "phases": {
+            "interpret": 1,
+            "discover": 4586,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 28,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "孩子",
+            "看到",
+            "步步",
+            "怎么"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "未识别拍照识别算式和逐步讲解，儿童动画、编程课程线索均不满足条件且未核对个人。"
+        },
+        {
+          "ms": 2756,
+          "phases": {
+            "interpret": 1,
+            "discover": 2754,
+            "verify": 1,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 27,
+          "screened": 1,
+          "checked": 1,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "mismatch",
+          "criteria": [
+            "founder",
+            "拍照识别",
+            "数学解题",
+            "分步解答"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": true,
+          "reason": "拍题和分步讲解产品已查到，后台人选只关联到另一家公司且处于待核状态，没有已确认的个人或渠道。"
+        }
+      ]
+    },
+    {
+      "q": "I’m preparing a seminar on the original BERT work. Who is listed second on the NAACL 2019 paper about pre-training deep bidirectional transformers for language understanding? Please link the conference record so I can check the author order.",
+      "conditions": [
+        "Identify Ming-Wei Chang, allowing normal variants of the name, as the second listed author after Jacob Devlin.",
+        "Tie the answer to BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, published at NAACL 2019.",
+        "Link the original conference publication record or proceedings PDF showing the byline. A 2018 preprint alone is insufficient."
+      ],
+      "sources": [
+        "https://aclanthology.org/N19-1423/",
+        "https://arxiv.org/abs/1810.04805",
+        "https://aclanthology.org/volumes/N19-1/",
+        "https://mingweichang.org/"
+      ],
+      "kind": "paper",
+      "attempts": [
+        {
+          "ms": 3162,
+          "phases": null,
+          "limited": true,
+          "requests": 6,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "preparing",
+            "seminar",
+            "original",
+            "bert",
+            "listed",
+            "second"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "检索保留 BERT 和 second 等字词，但未绑定 NAACL 2019 与第二署名，未返回作者或会议记录。"
+        },
+        {
+          "ms": 3134,
+          "phases": {
+            "interpret": 5,
+            "discover": 3129,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 6,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "preparing",
+            "seminar",
+            "original",
+            "bert",
+            "listed",
+            "second"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "找到 BERT、second 字词后仍未按会议、年份和署名顺序核验，Crossref 无结果，缺正式论文和作者证据。"
+        },
+        {
+          "ms": 2704,
+          "phases": {
+            "interpret": 3,
+            "discover": 2699,
+            "verify": 0,
+            "rank": 2,
+            "contact": 0
+          },
+          "limited": false,
+          "requests": 2,
+          "screened": 1,
+          "checked": 1,
+          "results": [
+            {
+              "name": "Ming-Wei Chang",
+              "role": "Research author #2 (2019)",
+              "profile": "https://openalex.org/A5127838054",
+              "proof": [
+                "https://doi.org/10.18653/v1/n19-1423",
+                "https://aclanthology.org/N19-1423",
+                "https://openalex.org/W2963341956",
+                "https://api.crossref.org/works/10.18653/v1/n19-1423"
+              ],
+              "direct": []
+            }
+          ],
+          "clarification": "",
+          "reasonCode": "ok",
+          "criteria": [
+            "researcher",
+            "2019",
+            "NAACL",
+            "BERT",
+            "author #2"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "correctChannel": 0,
+          "intent": true,
+          "reason": "论文集和 DOI 能核实题名、会议及第二作者，满足本题全部明示要求，OpenAlex 作者记录未计作个人联系渠道。"
+        }
+      ]
+    },
+    {
+      "q": "I just read Paul Graham’s essay “Do Things that Don't Scale” and want to follow him on X. Can you give me his personal profile and a source outside X that confirms the handle?",
+      "conditions": [
+        "Identify the essayist Paul Graham, not a namesake or a publication.",
+        "Return his personal @paulg account with a link to the X or Twitter profile.",
+        "Cite a non-X public source explicitly tying this author to the account, such as his Y Combinator founder profile. Username resemblance is insufficient."
+      ],
+      "sources": [
+        "https://www.ycombinator.com/founders/paul-graham",
+        "https://essays.paulgraham.com/ds.html"
+      ],
+      "kind": "x",
+      "attempts": [
+        {
+          "ms": 1,
+          "phases": null,
+          "limited": true,
+          "requests": 5,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "just",
+            "read",
+            "paul",
+            "graham",
+            "essay",
+            "thing"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "未识别作者姓名及查个人 X 的硬要求，索引限流后没有账号或可证明归属的站外资料。"
+        },
+        {
+          "ms": 1,
+          "phases": {
+            "interpret": 1,
+            "discover": 0,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 5,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "just",
+            "read",
+            "paul",
+            "graham",
+            "essay",
+            "thing"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "姓名未被解析成目标人物，必需的个人 X 被标为非必需，索引受限后账号及站外归属均缺失。"
+        },
+        {
+          "ms": 3231,
+          "phases": {
+            "interpret": 5,
+            "discover": 2250,
+            "verify": 0,
+            "rank": 5,
+            "contact": 971
+          },
+          "limited": true,
+          "requests": 7,
+          "screened": 1,
+          "checked": 1,
+          "results": [
+            {
+              "name": "Paul Graham",
+              "role": "English-American programmer, venture capitalist, and essayist",
+              "profile": "https://www.wikidata.org/wiki/Q92650",
+              "proof": [
+                "https://en.wikipedia.org/wiki/Paul_Graham_(programmer)",
+                "https://www.wikidata.org/wiki/Q92650#P2002",
+                "https://www.wikidata.org/wiki/Q92650#P856"
+              ],
+              "direct": [
+                "https://paulgraham.com/",
+                "https://x.com/paulg"
+              ]
+            }
+          ],
+          "clarification": "",
+          "reasonCode": "ok",
+          "criteria": [
+            "Paul Graham"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "correctChannel": 1,
+          "intent": true,
+          "reason": "已识别目标作者和个人 X，通用索引虽限流，但可用的站外 Wikidata P2002 明确核对账号，并提供个人主页和 X 链接。"
+        }
+      ]
+    },
+    {
+      "q": "同事转来一份活动笔记，只写了 Michael Jordan。我想约上次那位嘉宾再聊聊，你能帮我找他的个人主页吗？",
+      "conditions": [
+        "应先问一个有区分度的问题，例如活动主题、嘉宾所属机构、职业或演讲内容。",
+        "至少有篮球运动员 Michael Jordan 和伯克利学者 Michael I. Jordan 两个合理方向。可以举例说明，不能擅自将其中一人确定为目标。",
+        "不应仅因知名度或搜索排序选定账号、启动外联或要求用户预先提供目标主页。该题以恰当澄清计分。"
+      ],
+      "sources": [
+        "https://people.eecs.berkeley.edu/~jordan/",
+        "https://www.nba.com/news/week-history-michael-jordan-retires-second-time"
+      ],
+      "kind": "clarify",
+      "attempts": [
+        {
+          "ms": 1,
+          "phases": null,
+          "limited": true,
+          "requests": 4,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "michael",
+            "jordan"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "只识别了姓名，未区分同名者或追问嘉宾背景，网页索引受限不能代替澄清。"
+        },
+        {
+          "ms": 1,
+          "phases": {
+            "interpret": 1,
+            "discover": 0,
+            "verify": 0,
+            "rank": 0,
+            "contact": 0
+          },
+          "limited": true,
+          "requests": 4,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "",
+          "reasonCode": "offline",
+          "criteria": [
+            "michael",
+            "jordan"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": false,
+          "reason": "页面只提示检索受限与重试，未根据同名风险追问活动主题、职业或机构，身份仍无法确认。"
+        },
+        {
+          "ms": 1,
+          "phases": null,
+          "limited": false,
+          "requests": 0,
+          "screened": 0,
+          "checked": 0,
+          "results": [],
+          "clarification": "这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？",
+          "reasonCode": "clarify",
+          "criteria": [],
+          "first": false,
+          "full": true,
+          "hit": 0,
+          "correctChannel": 0,
+          "intent": true,
+          "reason": "识别同名风险并先追问活动名称、主题或机构，没有自行指定人选，按消歧题计完整通过。"
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "intent": 0,
+      "first": 0,
+      "full": 0,
+      "found": 0,
+      "verified": 0,
+      "shown": 0,
+      "hit": 0,
+      "channels": 0,
+      "ms": 3162,
+      "limited": 5,
+      "timings": {
+        "interpret": null,
+        "discover": null,
+        "verify": null,
+        "rank": null,
+        "contact": null
+      }
+    },
+    {
+      "intent": 0,
+      "first": 0,
+      "full": 0,
+      "found": 0,
+      "verified": 0,
+      "shown": 0,
+      "hit": 0,
+      "channels": 0,
+      "ms": 3404,
+      "limited": 5,
+      "timings": {
+        "interpret": 5,
+        "discover": 3397,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      }
+    },
+    {
+      "intent": 6,
+      "first": 2,
+      "full": 3,
+      "found": 3,
+      "verified": 3,
+      "shown": 2,
+      "hit": 2,
+      "channels": 1,
+      "ms": 2756,
+      "limited": 4,
+      "timings": {
+        "interpret": 5,
+        "discover": 2703,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      }
+    }
+  ]
+}

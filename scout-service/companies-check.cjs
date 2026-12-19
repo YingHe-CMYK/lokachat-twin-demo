@@ -16,6 +16,8 @@ assert.equal(C.intent(event).companies[0],'AmberQuill')
 assert.equal(C.intent('请找 AmberQuill 的创始人').minimum,1)
 assert.equal(C.intent('请找“AmberQuill”的创始人').companies[0],'AmberQuill')
 assert.equal(C.intent('Who founded eBeryl?').companies[0],'eBeryl')
+assert.deepEqual([...C.intent('Find one founder each from AmberQuill, PrismWorks, and Lake Sky. Compare the products.').companies],['AmberQuill','PrismWorks','Lake Sky'])
+assert.deepEqual([...C.intent('Who founded AmberQuill, Inc., PrismWorks and Lake Sky?').companies],['AmberQuill Inc','PrismWorks','Lake Sky'])
 for(const q of ['Find a founder who built a mobile app in Asia','Who is the CEO of Lake Sky?', '找做播客后期工具的技术创始人','Find founders who build AI platforms for remote teams','Find the current CEO and founder of Lake Sky'])assert.equal(C.intent(q),null)
 const claim=value=>({mainsnak:{datavalue:{value}}})
 const id=q=>claim({id:q})
@@ -56,6 +58,21 @@ const check=topic=>C.search(o,{ctx:{topic}})
  assert.equal(result[2].xAccount.handle,'kaifixture')
  assert.equal(result[1].url,'https://www.linkedin.com/in/sample-south')
  assert(!calls.some(url=>url.includes('podcast')||url.includes('compare')))
+ const box=pages[0].revisions[0].slots.main
+ box.content=raw[0].replace('Infobox company','Infobox website').replace('| founder =','| founder = \n| creator =')+'\nAmberQuill initially sold software to photography studios.'
+ const origin=await check(english+' What was their original product?')
+ assert.equal(origin[0].company.original,'AmberQuill initially sold software to photography studios.')
+ assert.equal(origin[1].company.original,'')
+ assert(origin.every(p=>p.company.originalRequested))
+ const oldClaims=items.Q11.claims.P112
+ items.Q11.claims.P112=[]
+ assert.equal((await check(english)).length,2)
+ items.Q11.claims.P112=oldClaims
+ box.content+='\nA crowdfunding site where backers fund creative projects. Its model is all-or-nothing.'
+ const compare=await check(english+' What do supporters pay for? We have a one-off project.')
+ assert.match(compare[0].company.product,/reaching its goal.+one-off/)
+ assert(!compare[1].company.product.includes('one-off'))
+ box.content=raw[0]
  const women=await check(chinese)
  assert.deepEqual(Array.from(women,p=>p.name),['Kelly North','Taylor South'])
  assert(women.every(p=>p.company.records.some(r=>r.url.endsWith('#P21'))))

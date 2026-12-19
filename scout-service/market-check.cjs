@@ -7,6 +7,10 @@ const {ScoutMarket:M,ScoutIntent:I,ScoutX:X,OpenScout:O,ScoutProducts:P}=vm.runI
 const {authorLinks}=vm.runInContext('PeopleScout',scope)
 const {norm,terms,valid}=O,brief=q=>I.portrait(q,{},norm,terms)
 const fixtures=[
+ ['帮我找一位做拍照解题、带分步解析的数学辅导产品的创业者','A camera app for math problems with step-by-step explanations.','An app that scans math problems and returns the final answer.'],
+ ['找一个做自动生成带截图的分步指南的创始人','We capture every click and create step-by-step guides with screenshots.','We make screenshot testing easy for developers.'],
+ ['Find founders who automate contract review for lawyers.','AI contract review tools for lawyers.','Lawyers review contracts in our offices.'],
+ ['找做语音接待、能给牙医接听预约电话的创始人','An AI receptionist for dental appointment booking.','A scheduling calendar for dentists.'],
  ['找做跨语言配音而且保留原声音色的创始人','Dubbing for videos while preserving the original voice.','Video translation with captions only.'],
  ['找一位做跨国雇佣和薪资管理的创始人','Hire employees worldwide and run payroll in 60 countries.','We hire employees worldwide.'],
  ['Find an app founder helping neighbors share surplus food','The app helps neighbours give away leftover food.','A marketplace to sell surplus food from restaurants.'],

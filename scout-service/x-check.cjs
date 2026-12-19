@@ -36,6 +36,18 @@ async function fixtures(){
  assert.equal(ScoutX.intent('帮我找 Robin Sample 的推特账号').name,'Robin Sample')
  assert.equal(ScoutX.intent('I want to follow the robotics educator Robin C. Sample on X. Is this their personal handle?').name,'Robin C. Sample')
  assert.equal(ScoutX.intent('Where can I follow engineer Ana María Silva on Twitter?').name,'Ana María Silva')
+ assert.equal(ScoutX.intent("Can you check developer Robin Sample's current role, city and X?").name,'Robin Sample')
+ assert.equal(ScoutX.intent("What city and role does Robin Sample list on X?").name,'Robin Sample')
+ assert.equal(ScoutX.intent("核实开发者 Robin Sample 的城市、职务与 X 账号").name,'Robin Sample')
+ const author=ScoutX.intent("I just read Robin Sample’s essay “Morning Tide” and would like to follow her on X. What source verifies the handle?")
+ assert.equal(author.writer,true)
+ assert.equal(author.requireX,true)
+ assert.equal(author.name,'Robin Sample')
+ assert.equal(ScoutX.intent('I read an article by Robin Sample. Can you verify her Twitter account?').name,'Robin Sample')
+ assert.equal(ScoutX.intent('我读了 Robin Sample 写的文章，想关注她的 X。').name,'Robin Sample')
+ assert.equal(ScoutX.intent('I came across Robin Sample. How can I follow her on X?').name,'Robin Sample')
+ assert.equal(ScoutX.intent('I enjoyed Robin Sample’s essay and Alex Example’s column. Can I follow them on X?').name,'')
+ assert.equal(ScoutX.intent('I saw “Robin Sample’s essay” and want to follow the editor on X.').name,'')
  const name='Robin Sample',handle='sample_dev',id='Q132456',repo='sample-dev/tools',sha='a'.repeat(40)
  const profile={id:20,type:'User',login:'sample-dev',html_url:'https://github.com/sample-dev',name,company:'Example',twitter_username:handle}
  const fact=value=>({mainsnak:{datavalue:{value}}})
@@ -56,6 +68,15 @@ async function fixtures(){
   }
  }
  const one=async(props,ctx={name})=>(await search(ctx,mock(props))).results
+ assert.equal((await one({description:'is a programmer and essayist.'},author))[0].xAccount.handle,handle)
+ assert.equal((await one({description:'is a photographer.',gh:true},author)).length,0)
+ assert.equal((await one({account:'other',gh:true},{name,handle})).length,0)
+ const conflict=await search({name},u=>{
+  const r=mock({gh:true})(u)
+  if(r.entities)r.entities[id].claims.P2002.push(fact('another'))
+  return r
+ })
+ assert.equal(conflict.results.length,0)
  assert.equal((await one({}))[0].xAccount.handle,handle)
  assert.equal((await one({},{handle}))[0].name,name)
  for(const props of [{ended:true},{wrongEntity:true},{disambiguate:true},{gh:true,account:'different'},{gh:true,wrongEntity:true,wrongAuthor:true}]){
@@ -71,6 +92,30 @@ async function fixtures(){
   return r
  })).results
  assert.equal((await dev({}))[0].homepage.url,'https://robin.example.org/')
+ const full=(await dev({location:'London'}))[0]
+ assert.equal(full.place,'London')
+ assert.equal(full.developerProof,'https://dev.to/'+handle)
+ assert.equal((await one({}))[0].developerProof,undefined)
+ assert.equal((await one({gh:true,wrongEntity:true}))[0].developerProof,profile.html_url)
+ const alias=async(fields={},aliasLabel=handle)=>(await search({handle},u=>{
+  if(u.hostname==='dev.to')return {name:handle,username:handle,twitter_username:handle,github_username:'sample-dev',location:'Old city',summary:'Writer of public articles.',website_url:'http://robin.example.org',...fields}
+  const r=mock()(u)
+  if(r.entities){
+   const p=r.entities[id]
+   p.sitelinks={};p.aliases={en:[{value:aliasLabel}]}
+   p.claims.P2037=[fact('sample-dev')];p.claims.P856=[fact('https://www.robin.example.org/')]
+  }
+  return r
+ })).results
+ const a=(await alias())[0]
+ assert.equal(a.name,name)
+ assert.equal(a.publicNameOnly,true)
+ assert.equal(a.github.login,'sample-dev')
+ assert.equal(a.place,'')
+ assert.equal(a.xRecords.length,2)
+ assert.equal(a.developerProof,'https://dev.to/'+handle)
+ for(const change of [{github_username:'other'},{github_username:null},{website_url:null},{website_url:'https://robin.example.org/other'},{website_url:'https://robin.example.org@other.org/'},{twitter_username:'other'},{name:'Unknown Person'}])assert.equal((await alias(change)).length,0)
+ assert.equal((await alias({},'unrelated')).length,0)
  for(const change of [{twitter_username:null},{name:'Another Person'},{twitter_username:'other'},{username:'different'},{website_url:'https://x.com/different'}])
   assert.equal((await dev(change)).length,0)
  for(const [x,expected] of [[handle,true],['unrelated',false]]){
@@ -92,7 +137,7 @@ async function main(){
   const ctx=ScoutX.intent(input)
   assert(ctx.name||ctx.handle,'Use a full name or an @handle')
   const {results,log}=await search(ctx,live)
-  console.log(JSON.stringify({input,log,results:results.map(p=>({name:p.name,role:p.headline,org:p.org,handle:p.xAccount.handle,source:p.xAccount.source,work:p.xEvidence.url}))}))
+  console.log(JSON.stringify({input,log,results:results.map(p=>({name:p.name,role:p.headline,org:p.org,handle:p.xAccount.handle,source:p.xAccount.source,work:p.xEvidence.url,place:p.place,developerProof:p.developerProof,homepage:p.homepage?.url,publicNameOnly:p.publicNameOnly}))}))
   if(!results.length)process.exitCode=1
  }
 }

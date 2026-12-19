@@ -10,6 +10,8 @@ const ScoutCompanies=(()=>{
  const skip=/^(?:CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
  function intent(input){
   const text=tidy(input).replace(/https?:\/\/\S+|\S*@\S+/ig,' ').replace(/[’‘]/g,"'").replace(/[“”"「」]/g,'')
+   .replace(/[,，]\s*(?=(?:Inc|Ltd|Corp|LLC|GmbH|PLC)\b)/g,' ')
+   .replace(/\b(Inc|Ltd|Corp)\./g,'$1')
   if(!founder.test(text))return null
   // Current leadership, named people, and technical authorship have stricter
   // checks in their own providers. A founding record alone cannot satisfy them.
@@ -17,14 +19,14 @@ const ScoutCompanies=(()=>{
   const pieces=[]
   // Parse names, not arbitrary capital letters in a narrative. Keep a company
   // list together even when the leading or trailing role is on only one item.
-  const pattern=/(?:[A-Z]|[a-z](?=[A-Z])|\d+(?=[A-Za-z]))[a-zA-Z\d&.+-]{1,40}(?:\s+(?:(?:the|of|for|in|by|to)\s+)?[A-Z][a-zA-Z\d&.+-]{1,35}){0,4}/g
+  const pattern=/(?:[A-Z]|[a-z](?=[A-Z])|\d+(?=[A-Za-z]))(?:[a-zA-Z\d&+-]|\.(?=[a-zA-Z\d])){1,40}(?:\s+(?:(?:the|of|for|in|by|to)\s+)?[A-Z](?:[a-zA-Z\d&+-]|\.(?=[a-zA-Z\d])){1,35}){0,4}/g
   for(const m of text.matchAll(pattern)){
    const raw=m[0].replace(/^(?:(?:Find|Invite|List|Compare|At|From|For|Who|The|Please|Contact|Meet|Interview)\s+)+/,'').replace(/\.+$/,'')
    if(!raw||skip.test(raw)||/[a-zA-Z\d_-]/.test(text[m.index-1]||'')||raw.length>75)continue
    const start=m.index+m[0].indexOf(raw),end=start+raw.length
    pieces.push({raw,start,end})
   }
-  const join=s=>/^\s*(?:[,，、/;&]|和|及|与|以及|还有|and|or|,\s*and)\s*$/i.test(s)
+  const join=s=>/^\s*(?:[,，、/;&]|和|及|与|以及|还有|and|or|[,，、]\s*(?:and|以及|和|与))\s*$/i.test(s)
   const groups=[]
   for(const p of pieces){
    const last=groups.at(-1)
@@ -54,7 +56,10 @@ const ScoutCompanies=(()=>{
   const acquisition=/收购|兼并|被并购|\b(?:acquired|acquisition|bought out)\b/i.test(topic)
   const date=topic.match(/\b(?:18|19|20)\d{2}\b/)?.[0]||''
   const event=transfer?'transfer':acquisition?'acquisition':''
-  return {gender:female?'Q6581072':male?'Q6581097':'',event,date,
+  const original=/最初|最开始|最早|起初|起家|初创时|原始(?:产品|业务)|创业初期|一开始|第一(?:个|款|代)产品|\b(?:original(?:ly)?|initial(?:ly)?|first|earliest|at launch|started (?:out )?as)\b/i.test(topic)
+  const payment=/付费|付款|赞助|筹款|众筹|营收模式|如何收费|怎么收费|\b(?:pay(?:s|ing|ments?)?|moneti[zs]\w*|funding|supporters|backers|revenue model|business model)\b/i.test(topic)
+  const oneOff=/一次性|单个项目|单次|\b(?:one[- ](?:off|time)|single) (?:campaign|project|fundraiser|event)\b/i.test(topic)
+  return {gender:female?'Q6581072':male?'Q6581097':'',event,date,original,payment,oneOff,
    unsupported:female&&male||!event&&!!date||/上市|融资|离职|\bIPO\b|\bwent public\b|stepped down/i.test(topic)}
  }
  const article=s=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(s.replace(/ /g,'_'))
@@ -135,12 +140,45 @@ const ScoutCompanies=(()=>{
   ].find(([re])=>re.test(product))
   return angle?[org+' '+angle[1],org+' · '+angle[2]]:['围绕「'+clip(product,80)+'」，'+org+' 最早解决了哪个具体问题？','For '+org+', what was the first customer problem you solved around “'+clip(product,80)+'”?']
  }
- function make(name,org,product,url,proof,records,extra,event){
+ // Extract a whole sentence. An ordinary description of today's business
+ // cannot be promoted to evidence of what the founders sold at launch.
+ const sentences=s=>s.replace(/\b(Inc|Corp|Ltd|Co)\.(?=\s+[a-z])/g,'$1')
+  .split(/(?<=[.?!])\s+(?=[A-Z\d])/).map(tidy).filter(s=>s&&!/[{}|]/.test(s))
+ function originStory(raw,org){
+  const signal=/\b(?:first (?:product|offering|service|version|model|prototype|app|website|business)|(?:initially|originally|first) (?:launched|built|made|focused|sold|developed|offered|provided|marketed|designed|created|sold|operated|distributed|speciali[sz]ed|targeted|started|served|functioned)|(?:started|began|launched|originated|founded|established|created) (?:out )?as (?:an? |the )?|(?:founded|established|created) to (?:help|make|offer|enable|sell|provide|build|develop|connect|allow))\b/i
+  const product=/\b(?:app|platform|site|website|business|project|tool|software|company|marketplace|store|product|service|developed|offered|built|sold|provided|delivered|manufactur\w+|distributed|speciali[sz]ed|launched|focused|to help|to enable|to connect)\b/i
+  const brand=org.replace(/\s+(?:Inc|Ltd|Corp|LLC|GmbH|PLC)$/i,'')
+  for(const block of raw.split('\n')){
+   if(!signal.test(plain(block))||/^\s*(?:[|*={#]|<ref)/i.test(block))continue
+   const text=plain(block)
+   for(const s of sentences(text)){
+    if(s.length<36||s.length>520||!signal.test(s)||!product.test(s))continue
+    const lead=s.slice(0,s.search(signal))
+    if(!phrase(lead,brand)&&!(/^(?:It|Its|The company|The business|The startup|Their|Our|We)\b/i.test(s)&&phrase(text,brand)))continue
+    if(/\b(?:acquired|subsidiary|competitor|rival|rumou?red|reportedly|planned to|intended to)\b/i.test(s))continue
+    return s
+   }
+  }
+  return ''
+ }
+ function make(name,org,product,url,proof,records,extra,event,original=''){
   const headline='Founder - '+org
-  const description=event?clip(product.split(' · ')[0],85)+' · '+event.excerpt:clip(product,245)
+  const description=event?clip(product.split(' · ')[0],85)+' · '+event.excerpt:original||product
   const excerpt=name+' · '+headline+' · '+description
   return {name,org,via:'company',occupation:headline,headline,jobs:[headline],place:'',text:excerpt,about:description,url,...extra,
-   company:{proof:{...proof,excerpt},records,verified:true,question:question(org,product,event)}}
+   company:{proof:{...proof,excerpt},records,verified:true,product,original,question:question(org,original||product,event)}}
+ }
+ function paymentModel(text,filter){
+  if(!filter.payment)return ''
+  const fund=/\bcrowd[- ]?funding\b/i.test(text)&&/\b(?:projects?|creativ\w+)\b/i.test(text)
+  const goal=/\ball[- ]or[- ]nothing\b|\b(?:goal|target|pledges?)\b.{0,85}(?:not (?:met|reached|collected|charged)|no money|only if|must|unless)|\b(?:only if|unless|must)\b.{0,90}(?:goal|target)/i.test(text)
+  const project=fund&&(/\b(?:backers?|pledges?)\b.{0,60}\b(?:fund|projects?)\b|\b(?:back|fund)\b.{0,50}\bprojects?\b/i.test(text))
+  if(project)return 'Backers pledge to a specific project.'+(goal?' Funding depends on reaching its goal.':'')+(filter.oneOff?' Best fit for a one-off project with a fixed target.':'')
+  if(/\b(?:newsletters?|writers?|publications?|publishers?|journalists?)\b/i.test(text)&&/\b(?:paid (?:newsletters?|subscri\w+)|subscription[- ]based (?:publishing|newsletters?|content)|paid by subscribers)\b/i.test(text)&&/\b(?:paid|payments?|paying)\b/i.test(text))
+   return 'Readers pay for subscriptions to a publication, such as a newsletter.'
+  if(/\b(?:artists?|creators?|musicians?)\b/i.test(text)&&/\b(?:paid memberships?|membership (?:service|platform)|monthly (?:fee|payment|membership|subscription)|subscription (?:service|platform))\b/i.test(text))
+   return 'Fans pay for ongoing creator memberships.'+(/\b(?:rewards|benefits|perks)\b/i.test(text)?' Members can receive rewards or perks.':'')
+  return ''
  }
  function pageInfo(p,companies){
   const id=p.pageprops?.wikibase_item
@@ -149,22 +187,37 @@ const ScoutCompanies=(()=>{
   const raw=(p.revisions?.[0]?.slots?.main?.content||'').replace(/<!--[\s\S]*?-->/g,'')
   const intro=raw.split(/^==/m)[0].replace(refs,' ')
   if(!/\{\{\s*infobox[ _]+(?:company|software|business|organization|website)\b/i.test(intro))return
-  const field=intro.match(/^\s*\|\s*founders?\s*=\s*([\s\S]*?)(?=\n\s*(?:\|\s*[\w -]+?\s*=|}}))/im)?.[1]||''
+  // Website boxes often record the people under creator. This supplies
+  // identity candidates only. A P112 statement must still confirm founding.
+  const field=[...intro.matchAll(/^[ \t]*\|[ \t]*(founders?|creators?)[ \t]*=[ \t]*([\s\S]*?)(?=\n\s*(?:\|\s*[\w -]+?\s*=|}}))/gim)]
+   .filter(m=>tidy(m[2])&&(/^founder/i.test(m[1])||/\{\{\s*infobox[ _]+website\b/i.test(intro)))
+   .sort((a,b)=>Number(/^founder/i.test(b[1]))-Number(/^founder/i.test(a[1])))[0]?.[2]||''
   const found=tidy(field.replace(/\[\[(?:[^\[\]|]*\|)?([^\[\]|]+)\]\]/g,'$1').replace(/<br\s*\/?>/gi,' '))
-  const start=intro.indexOf("'''")
+  const start=intro.search(/^\s*'''/m)
   const body=start<0?'':plain(intro.slice(start))
   const narrative=body.match(/(?:^|[.!?]\s+)([^.]{1,110}?) (?:is|was) (?:co[- ]?)?founded (?:in \d{4} )?by ([^.]{3,200})/i)
   const names=found||(narrative&&(key(narrative[1])===key(org)||narrative[1]==='It'&&key(body.slice(0,org.length))===key(org))?narrative[2]:'')
   if(!names)return
   return {raw,id,org,title:p.title,names,body}
  }
- async function wiki(companies,filter,read){
+ async function wiki(companies,filter,read,documentation){
   const query=(host,opts)=>read('https://'+host+'/w/api.php?'+new URLSearchParams({...opts,format:'json',formatversion:2,origin:'*'}))
-  const titles=companies.flatMap(x=>[x,x+' (company)']).join('|')
-  const pages=(await query('en.wikipedia.org',{action:'query',titles,redirects:1,prop:'pageprops|revisions',rvprop:'content',rvslots:'main',...(filter.event?{}:{rvsection:0})})).query?.pages||[]
-  const selected=pages.map(p=>pageInfo(p,companies)).filter(Boolean)
+  const titles=[...new Set(companies.flatMap(x=>{
+   const base=x.replace(/\s+(?:Inc|Corp|Ltd|LLC|GmbH|PLC)$/i,'')
+   const spelled=base.replace(/\b[A-Z]{3,}\b/g,w=>w[0]+w.slice(1).toLowerCase())
+   return [x,base,base+' (company)',base+' Inc.',base+', Inc.',base+' (software)',spelled,spelled+', Inc.']
+  }))].join('|')
+  const pages=(await query('en.wikipedia.org',{action:'query',titles,redirects:1,prop:'pageprops|revisions',rvprop:'content',rvslots:'main',...(filter.event||filter.original||filter.payment?{}:{rvsection:0})})).query?.pages||[]
+  const hits=pages.map(p=>pageInfo(p,companies)).filter(Boolean)
+  const selected=hits.filter(p=>!hits.some(other=>other.id!==p.id&&key(other.org)===key(p.org)))
   if(!selected.length)return []
-  const entities=async ids=>(await query('www.wikidata.org',{action:'wbgetentities',ids:ids.join('|'),props:'claims|labels|descriptions|sitelinks',languages:'en',sitefilter:'enwiki'})).entities||{}
+  for(const p of selected){
+   const business=filter.payment?plain(p.raw.split(/^==\s*(?:Controversies|Criticism|References|External links)\b/im)[0].slice(0,38000)):''
+   p.model=paymentModel(business,filter)||paymentModel(p.body,filter)
+   p.original=filter.original?originStory(p.raw,p.org):''
+   documentation.set(key(p.org),p)
+  }
+  const entities=async ids=>(await query('www.wikidata.org',{action:'wbgetentities',ids:ids.join('|'),props:'claims|labels|aliases|descriptions|sitelinks',languages:'en',sitefilter:'enwiki'})).entities||{}
   const orgs=await entities(selected.map(v=>v.id))
   const founders=p=>values(orgs[p.id],'P112').filter(idOk)
   const ids=[...new Set(selected.flatMap(founders))].slice(0,45)
@@ -174,12 +227,14 @@ const ScoutCompanies=(()=>{
    const org=p.org,entity=orgs[p.id]
    const names=founders(p).map(id=>human[id]?.labels?.en?.value).filter(Boolean)
    const summary=tidy(entity?.descriptions?.en?.value)
-   const intro=p.body.split(/(?<=[.?!])\s+(?=[A-Z])/).slice(0,2).filter(t=>!/\b(?:co[- ]?)?founded\b/i.test(t)&&!/[{}|]/.test(t)).join(' ')
-   const product=[summary,intro].filter(Boolean).join(' · ')
+   const intro=sentences(p.body).slice(0,3).find(t=>t.length>24&&!/\b(?:co[- ]?)?founded\b/i.test(t))
+   const product=p.model||intro||summary
+   const original=p.original
    if(!product)return []
    return founders(p).flatMap(id=>{
     const person=human[id],name=person?.labels?.en?.value
-    if(!name||!ScoutSocial.full(name)||!values(person,'P31').includes('Q5')||!phrase(p.names,name))return []
+    const labels=[name,...(person?.aliases?.en||[]).map(v=>v.value)]
+    if(!name||!ScoutSocial.full(name)||!values(person,'P31').includes('Q5')||!labels.some(v=>v&&ScoutSocial.full(v)&&phrase(p.names,v)))return []
     if(filter.gender){
      const genders=values(person,'P21')
      if(genders.length!==1||genders[0]!==filter.gender)return []
@@ -197,16 +252,19 @@ const ScoutCompanies=(()=>{
     const orgSites=values(entity,'P856').map(valid).filter(Boolean)
     const primary=orgSites.find(url=>new URL(url).pathname==='/')||orgSites[0]
     if(primary)records.push({url:primary,title:org+' · Organization website'})
-    const sites=values(person,'P856').map(valid).filter(url=>url&&!orgSites.includes(url))
+    const sites=values(person,'P856').map(valid).filter(url=>url&&!orgSites.some(orgURL=>new URL(orgURL).hostname.replace(/^www\./,'')===new URL(url).hostname.replace(/^www\./,'')))
     const homepage=sites.length===1?{url:sites[0],source:wd(id)+'#P856'}:undefined
     if(linkedin)records.push({url:wd(id)+'#P6634',title:name+' · LinkedIn'})
     if(xAccount)records.push({url:xAccount.source,title:name+' · X @'+xAccount.handle})
     const proof={title:p.title+' · Wikipedia',url:article(p.title)}
-    return [make(name,org,product,linkedin||homepage?.url||profile,proof,records,{personId:id,xAccount,homepage},event)]
+    const git=values(person,'P2037')
+    const github=git.length===1&&/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(git[0])&&key(git[0])!==key(org)&&!values(entity,'P2037').includes(git[0])?'https://github.com/'+git[0]:''
+    if(github)records.push({url:wd(id)+'#P2037',title:name+' · GitHub @'+git[0]})
+    return [make(name,org,product,linkedin||homepage?.url||github||profile,proof,records,{personId:id,xAccount,homepage},event,original)]
    })
   })
  }
- async function directory(companies,read,tool){
+ async function directory(companies,read,tool,filter){
   const index=await read('scout-projects.json?v=projects2')
   const lists=companies.map(org=>{
    const found=(index.items||[]).filter(row=>key(row[2])===key(org))
@@ -219,17 +277,21 @@ const ScoutCompanies=(()=>{
    const website=valid(entry.website)
    if(entry.id!==id||entry.slug!==slug||entry.url!==source||key(entry.name)!==key(org)||!website||
     new URL(website).hostname.replace(/^www\./,'')!==domain.replace(/^www\./,''))return []
-   const product=tidy(entry.long_description||entry.one_liner)
+   const about=tidy(entry.long_description||entry.one_liner)
+   const product=paymentModel(about,filter)||about
    if(!product)return []
    return (entry.founders||[]).flatMap(f=>{
     const name=tidy(f.full_name)
-    const linkedin=linked(f.linkedin_url)
-    const xAccount=account(f.x_url,source,'catalog',org,ScoutSocial.xAccount(entry.x_url))
+    // Some public directory rows still store an HTTP link. Upgrade the
+    // scheme before validating the exact platform host and profile path.
+    const secure=v=>String(v||'').replace(/^http:\/\//i,'https://')
+    const linkedin=linked(secure(f.linkedin_url))
+    const xAccount=account(secure(f.x_url),source,'catalog',org,ScoutSocial.xAccount(secure(entry.x_url)))
     if(!ScoutSocial.full(name)||f.is_active!==true||!linkedin&&!xAccount||/advisor|investor|former|retired/i.test(f.title))return []
     const records=[{url:website,title:entry.name+' · Product'}]
     const url=linkedin||xAccount.url
     const row=make(name,entry.name,product,url,{title:entry.name+' · Y Combinator',url:source},records,{xAccount})
-    row.about=tidy(f.founder_bio).slice(0,360)||row.about
+    row.about=product
     row.place=tidy(entry.all_locations)
     return [row]
    })
@@ -237,7 +299,7 @@ const ScoutCompanies=(()=>{
   return rows.flat()
  }
  async function search(o,brief){
-  const topic=brief.ctx.topic,request=intent(topic)
+  const topic=o.b?.topic||brief.ctx.topic,request=intent(topic)
   if(!request)return []
   const filter=constraints(topic)
   if(filter.unsupported)return []
@@ -250,17 +312,30 @@ const ScoutCompanies=(()=>{
    return data
   }
   const {companies}=request
+  const documentation=new Map()
   const batches=await Promise.all([
-   o.tool('work','Wikipedia + Wikidata · founders',()=>wiki(companies,filter,read),[]),
-   filter.gender||filter.event?[]:o.tool('work','YC · named companies',()=>directory(companies,read,o.tool),[])
+   o.tool('work','Wikipedia + Wikidata · founders',()=>wiki(companies,filter,read,documentation),[]),
+   filter.gender||filter.event?[]:o.tool('work','YC · named companies',()=>directory(companies,read,o.tool,filter),[])
   ])
+  // A directory can establish authorship even when Wikidata lacks P112.
+  // Attach business facts only on an exact company AND person match, and
+  // attribute those facts to their own source, not to the directory.
+  for(const row of batches[1]){
+   const doc=documentation.get(key(row.org))
+   if(!doc||!phrase(doc.names,row.name)||!doc.model&&!doc.original)continue
+   const proof={url:article(doc.title),title:doc.title+' · Wikipedia'}
+   const records=[row.company.proof,...row.company.records]
+   const update=make(row.name,row.org,doc.model||row.company.product,row.url,proof,records,{xAccount:row.xAccount},null,doc.original)
+   Object.assign(row,{text:update.text,about:update.about,company:update.company})
+  }
   const people=batches.flat()
   const score=x=>8*Number(!!x.xAccount)+6*Number(!!linked(x.url))+3*Number(!!x.homepage)+Number(!!x.personId)
   const chosen=[]
   for(const org of companies){
    const matches=people.filter(x=>key(x.org)===key(org)&&!chosen.some(y=>key(y.name)===key(x.name)))
    if(!matches.length)continue
-   const winner=matches.sort((a,b)=>score(b)-score(a))[0]
+   const winner=matches.sort((a,b)=>Number(!!b.company.original)-Number(!!a.company.original)||score(b)-score(a))[0]
+   winner.company.originalRequested=filter.original
    if(matches.some(p=>key(p.name)===key(winner.name)&&p.xAccount&&winner.xAccount&&key(p.xAccount.handle)!==key(winner.xAccount.handle)))continue
    chosen.push(winner)
   }

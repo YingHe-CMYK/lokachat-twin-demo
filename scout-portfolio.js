@@ -13,7 +13,7 @@ const ScoutPortfolio=(()=>{
   const {ctx,taskOK,roleOK}=brief
   if(!/investor|partner/.test(ctx.role)||!ctx.dimensions.length||ctx.region||!roleOK('Partner'))return []
   if(/领投|主导投资|个人出资|天使投资人|lead investor|personally funded|angel investor|led (?:the )?(?:round|investment)/i.test(b.topic))return []
-  const data=await tool('work','First Round · portfolio',async()=> (await get('scout-portfolio.json?v=people5')).json(),null)
+  const data=await tool('work','First Round · portfolio',async()=> (await get('scout-portfolio.json?v=people6')).json(),null)
   if(!data||ctx.org&&norm(ctx.org)!==norm(data.org))return []
   const deals=new Map()
   for(const d of data.deals){

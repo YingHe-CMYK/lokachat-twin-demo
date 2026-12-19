@@ -41,6 +41,50 @@ const ScoutProducts=(()=>{
   }
   return chosen
  }
+ // A joint match needs two distinct attributable passages naming the same
+ // concrete product or workflow. A common company, industry or theme is not
+ // enough. Check the original text and every normal task gate again below.
+ function* joined(project,brief,o,docs){
+  const {ctx,taskOK,features}=brief
+  if(!ctx.business||ctx.name||ctx.org||ctx.handle||ctx.dimensions.length<2||typeof ScoutMarket==='undefined')return
+  const company=o.norm(project.name),brand=new Set(company.split(' '))
+  const unsupported=/\b(?:no|not|never|without|unable|instead of|unlike|cannot|can['’]t|\w+n['’]t|unsupported|discontinued|previously|former(?:ly)?|pivot\w*|shut down|in the past|historically|used to (?:build|sell|make|offer)|another|other|separate\w*|different|secondary|second (?:product|platform|service)|as opposed to|alongside|whereas|in contrast|rather than|while|and (?:also |our |their )|competitor\w*|partner\w*|alternatives?|compared (?:to|with)|for example|case study|looking (?:for|to)|coming (?:soon|to)|soon|upcoming|roadmap|waitlist|will|would|could|might|may|planning|planned|plans?|hope\w*|intend\w*|expect\w*|aim\w*|future|vision is|want to|working (?:to|on)|designing|developing|prototyp\w*|testing|explor\w*|potential|challenge\w*|struggl\w*|opportunit\w*|headquarter\w*|based in|offices? in)\b|[?？]|(?:没有|尚未|不支持|计划|希望|将来|即将|其他公司|竞争对手|合作伙伴|已停止|曾经)/
+  const generic=/^(?:the|and|with|from|for|that|this|now|are|has|our|its|your|their|who|can|new|all|build\w*|built|help\w*|us(?:e|ed|es|ing|ers?)|offer\w*|work\w*|allow\w*|provide\w*|make\w*|making|teams?|products?|services?|projects?|compan\w*|solution\w*|startup\w*|customers?|business\w*|industry|first|world|best|fast\w*|leading|powered|data|software|technology|tools?|systems?|platforms?|apps?|artificial|intelligence|automated|large|models?|online|across|every|today|support\w*|people|enterprise|global|simple|seamless\w*)$/
+  const anchors=text=>{
+   const words=o.norm(text).split(' ').map(w=>w.length>=3&&!brand.has(w)&&!generic.test(w)?w.replace(/s$/,''):'')
+   return new Set(words.slice(1).flatMap((w,i)=>w&&words[i]&&w.length+words[i].length>=9?[words[i]+' '+w]:[]))
+  }
+  const parts=[]
+  for(const doc of docs){
+   if(!doc.url||!doc.joinable||unsupported.test(doc.text.toLowerCase()))continue
+   const raw=doc.lines||[doc.text]
+   for(const excerpt of raw.flatMap(s=>s.split(/(?<=[.?!;])\s+| · /)).slice(0,35)){
+    if(excerpt.length<20||excerpt.length>275||taskOK(excerpt))continue
+    const line=o.norm(excerpt),owned=line===company||line.startsWith(company+' ')||/^(?:we|our)\b/.test(line)
+    // A title on the company listing may be a noun phrase. Every second
+    // record must identify the product's owner, not merely mention it.
+    if(!owned&&(!doc.current||!/^(?:the|an?|automatic|automated|ai)\b/.test(line)))continue
+    if(/^(?:we (?:saw|heard|know|noticed|interviewed|surveyed|observed|believe|think|recommend|advise|invested in)|our (?:client|customer|portfolio|peer|supplier|vendor)s?)\b/.test(line))continue
+    if(/\b(?:according to|also sells?|separately|unrelated|other tools?|other services?|integrates? with|integration with|announc\w* a second|for example)\b/.test(line))continue
+    const hits=features(excerpt)
+    if(!hits.length)continue
+    const keys=anchors(excerpt)
+    if(!keys.size)continue
+    const ref={title:doc.title,url:doc.url,excerpt}
+    parts.push({doc,ref,keys,hits})
+   }
+  }
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+   const a=parts[i],b=parts[j],pair=[a,b]
+   if(a.ref.url===b.ref.url||!pair.some(p=>p.doc.current||p.doc.website))continue
+   if(!a.hits.some(h=>!b.hits.includes(h))||!b.hits.some(h=>!a.hits.includes(h)))continue
+   if(![...a.keys].some(k=>b.keys.has(k)))continue
+   const text=a.ref.excerpt+' … '+b.ref.excerpt
+   if(text.length>325||!taskOK(text))continue
+   yield {text,joint:pair.map(p=>p.ref),launch:a.doc.launch||b.doc.launch,
+    website:a.doc.website||b.doc.website,news:a.doc.news||b.doc.news}
+  }
+ }
  function evidence(project,brief,o){
   const {ctx,taskOK,features}=brief
   const topic=(ctx.dimensions||[]).join(' ')
@@ -53,8 +97,13 @@ const ScoutProducts=(()=>{
   const release=(project.launches||[]).filter(p=>/^https:\/\/www\.ycombinator\.com\/launches\/[\w-]+$/.test(p.url))
    .filter(p=>(' '+o.norm([p.title,p.tagline,p.body].join(' '))+' ').includes(' '+company+' ')||
     String(p.body||'').toLowerCase().includes('://'+domain+'/'))
-   .slice(0,10).map(p=>({text:clean([p.title,p.tagline,p.body].join(' ')).slice(0,9000),launch:p.url}))
-  const current={text:clean([project.one_liner,project.long_description].join(' · '))}
+   .slice(0,10).map(p=>{
+    const title=clean(p.title)
+    return {text:clean([p.title,p.tagline,p.body].join(' ')).slice(0,9000),launch:p.url,url:p.url,title,
+     lines:[title,clean(p.tagline),clean(p.body).slice(0,9000)],joinable:(' '+o.norm(title)+' ').includes(' '+company+' ')}
+   })
+  const current={text:clean([project.one_liner,project.long_description].join(' · ')),current:true,
+   url:project.url,title:clean(project.name)+' · YC',joinable:true}
   const docs=ctx.technical||/shipped|上线|已发布/i.test(ctx.topic)?[...release,current]:[current,...release]
   // A news headline can corroborate a deployment or market. A founder bio,
   // headquarters location or weak industry tag cannot substitute for that proof.
@@ -64,22 +113,23 @@ const ScoutProducts=(()=>{
     if(!url||company.length<3||!(' '+o.norm(title)+' ').includes(' '+company+' '))return []
     return [{url,title}]
    })
-   const snippets=(project.official?.excerpts||[]).map(clean)
-   const lines=current.text.split(/(?<=[.!?]) | · /).filter(v=>v.length>10)
-   const useful=lines.sort((a,b)=>features(b).length-features(a).length).slice(0,3)
-   for(const news of headline){
-    if(features(news.title).length)for(const line of useful)docs.push({text:line+' … '+news.title,news})
-   }
-   for(const snippet of snippets){
-    docs.push({text:snippet,website:project.official.url})
-    const deployment=snippet.match(/\b(?:[A-Z][\w’'-]* ){0,5}(?:are |is )?(?:[Nn]ow )?(?:[Aa]vailable|[Rr]olled [Oo]ut|[Dd]eployed|[Ll]aunched|[Ii]nstalled|[Uu]sed) (?:at|across|in|by) [A-Z][\w'’.-]*(?: (?:in |of |and )?[A-Z][\w'’.-]*){0,5}/)?.[0]?.replace(/ (?:A|The|We|And)$/,'')
-    for(const line of useful){
-     if(deployment)docs.push({text:line+' … '+deployment,website:project.official.url})
-     docs.push({text:line+' … '+snippet,website:project.official.url})
+   const official=project.official
+   if(official&&Number.isSafeInteger(project.id)&&official.id===project.id&&Array.isArray(official.excerpts)&&
+    ['https://'+domain+'/','https://www.'+domain+'/'].includes(official.url)){
+    for(const v of official.excerpts){
+     if(typeof v!=='string'||v.length>=350)continue
+     // Do not splice a menu of unrelated site links onto the product claim.
+     const snippet=clean(v).replace(/^.{0,228}\b(?:LinkedIn|YouTube|Facebook|Instagram)(?: (?:Instagram|Facebook|LinkedIn|Twitter|TikTok|YouTube|Pinterest)){2,6}\s+/i,'')
+     docs.push({text:snippet,title:domain,url:official.url,website:official.url,joinable:true})
     }
    }
+   for(const news of headline)docs.push({text:news.title,...news,news,joinable:true})
   }
-  for(const doc of docs){
+  function* candidates(){
+   yield* docs.filter(d=>!d.news)
+   yield* joined(project,brief,o,docs)
+  }
+  for(const doc of candidates()){
    const text=doc.text
    if(!text||!taskOK(text))continue
    if(!ctx.business&&/真正带到|已部署|已交付|实际落地|deployed (?:at|on|in)|field-tested/i.test(ctx.topic)&&!/(?:deployed|already (?:in use|using)|customers? (?:use|include)|installed|operating in|working on farms|in production|operational|in the field|have (?:sold|served|shipped)|acres)/i.test(text))continue
@@ -91,8 +141,8 @@ const ScoutProducts=(()=>{
    if(open&&deployment&&!openModels.some(m=>action.test(text.slice(Math.max(0,m.index-145),m.index+m[0].length+145))))continue
    if(ctx.business&&typeof ScoutMarket!=='undefined'){
     const evidence=ScoutMarket.passage(brief,text)
-    if(!evidence)continue
-    return {text,summary:evidence.v,quality:evidence.points+Number(!!doc.website),launch:doc.launch,news:doc.news,website:doc.website}
+    if(!evidence||doc.joint&&evidence.v!==text)continue
+    return {text,joint:doc.joint,summary:evidence.v,quality:evidence.points+Number(!!doc.website),launch:doc.launch,news:doc.news,website:doc.website}
    }
    const chunks=text.split(/(?<=[.?!])\s+| · /).filter(v=>v.length>12)
    const important=chunks.map((v,i)=>({v,i,hits:features(v).length+Number(open&&/open[- ](?:models?|source (?:models?|llms?)|weights?)/i.test(v))*3+Number(deployment&&action.test(v))*2})).filter(a=>a.hits)
@@ -125,7 +175,7 @@ const ScoutProducts=(()=>{
    const handle=ScoutSocial.xAccount(founder.x_url)
    const social=handle&&handle.toLowerCase()!==ScoutSocial.xAccount(project.x_url).toLowerCase()?
     {handle,url:'https://x.com/'+handle,source,method:'catalog'}:null
-   const catalog={kind:'yc',historical,news:doc.news,website:doc.website,quality:doc.quality,summary:doc.summary,launch:doc.launch,source,site:valid(project.website),social}
+   const catalog={kind:'yc',historical,joint:doc.joint,news:doc.news,website:doc.website,quality:doc.quality,summary:doc.summary,launch:doc.launch,source,site:valid(project.website),social}
    return [{name,org,via:'catalog',catalog,url,occupation,headline:occupation,jobs:[occupation],place:location,
     text:[occupation,doc.text,bio].join(' '),about:bio}]
   })

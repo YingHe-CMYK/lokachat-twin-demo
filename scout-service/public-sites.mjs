@@ -1,3 +1,4 @@
+import {personRoute,checkPublicProfile} from './identity.mjs'
 // Resolve numeric project identifiers against the build-time public directory.
 // The caller never supplies a URL. No cookies, query strings, credentials,
 // search briefs or third-party redirects are forwarded to a company.
@@ -99,4 +100,38 @@ export async function projectPage(id,hints){
   if(!selected.some(p=>Math.abs(p.i-row.i)<280))selected.push(row)
  }
  return {id,url:page.url,excerpts:selected.map(row=>row.sample)}
+}
+
+export async function profilePage(id){
+ if(typeof id!=='string'||!/^Q[1-9]\d{0,10}$/.test(id))return null
+ const api='https://www.wikidata.org/w/api.php?action=wbgetentities&props=claims%7Clabels&languages=en&format=json&ids='+id
+ const data=await read(api,'application/json')
+ if(!data.ok)return null
+ const person=personRoute((await data.json()).entities?.[id])
+ if(!person||!safe(person.host))return null
+ const domain=person.host
+ if(!await permitted(domain))return null
+ async function profile(path){
+  const url='https://'+domain+path
+  const r=await read(url,'text/html')
+  if(!r.ok||!r.headers.get('content-type')?.includes('text/html')||/noindex|nosnippet/i.test(r.headers.get('x-robots-tag')||'')){
+   await r.body?.cancel()
+   return ''
+  }
+  const reader=r.body.getReader(),decoder=new TextDecoder()
+  let text='',length=0
+  try{
+   while(length<1000000){
+    const {value,done}=await reader.read()
+    if(done)break
+    text+=decoder.decode(value,{stream:true})
+    length+=value.length
+   }
+  }finally{await reader.cancel().catch(()=>{})}
+  if(/<meta [^>]*(?:nosnippet|noindex)/i.test(text))return ''
+  return text
+ }
+ const root=await profile('/')
+ if(checkPublicProfile(root,person))return {id,...person,url:'https://'+domain+'/'}
+ return null
 }

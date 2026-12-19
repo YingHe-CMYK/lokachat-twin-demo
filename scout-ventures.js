@@ -24,6 +24,10 @@ const ScoutVentures=(()=>{
   const tokens=(ctx.query||'').replace(/\S*(?:@|:\/\/)\S*/g,'').match(/[a-z][a-z0-9-]{1,25}/ig)||[]
   const terms=[...new Set(tokens.filter(v=>!omit.test(v)))].slice(0,4)
   if(!terms.length)return []
+  if(ctx.business&&keys(ctx).length>=2){
+   const primary=keys(ctx).map(k=>k.split(' ').at(-1)).filter(Boolean)
+   return [primary.join(' ')+' app',terms.join(' ')+' company']
+  }
   const subject=terms.join(' ')
   return [subject+' founded',subject+' company founders']
  }
@@ -119,6 +123,16 @@ const ScoutVentures=(()=>{
   if(audio&&!/(?:audio|podcast|recording|music|speech).{0,45}(?:tool|platform|software|workstation|editor|editing|post.production|studio)|(?:software|platform|studio|create|edit|record).{0,34}(?:audio|podcasts?|multi.track)/i.test(body))return
   if(audio&&(!podcast(text)||!/transcri|edit(?:ing|or)|enhanc|noise|loudness|mastering/i.test(text)))return
   if(!audio&&!taskOK(text))return
+  if(ctx.business&&!field(ctx)){
+   // Require evidence of an offering. An article mentioning the problem in
+   // a supplier, legal dispute, or acquisition is not product evidence.
+   const offering=/\b(?:app|software|platform|tool|service|mobile application|product|users?|designed to|enables?|lets?|helps?|allows?|offers?|provides?|manufactures?|developed|launched|created)\b/i
+   const connected=lines.some((line,i)=>{
+    const passage=lines.slice(i,i+3).join(' ')
+    return passage.length<=710&&offering.test(passage)&&taskOK(passage)
+   })
+   if(!connected)return
+  }
   // Using a piece of equipment on a farm does not make a producer its developer.
   if(/设备|自动化硬件|机器人|equipment|robotics/i.test(ctx.topic)&&!lines.some(line=>
     /develop(?:ed|s|ing)|manufactur|design(?:s|ed)|built|produces?|makes?|sells?/i.test(line)&&

@@ -45,9 +45,12 @@ function unpack(body){
   return {title,url,author,lines:s.includes('linkedin.com/in/')?s.split(/\n/).map(tidy).filter(Boolean):[],text:tidy(s.replace(/^URL: .+$/gm,'').replace(/[#*]/g,' ')).slice(0,18000)}
  }).filter(r=>r.title&&r.url))
 }
+// A shared provider limit applies across briefs in this tab. Mark skipped
+// branches as limited so a fallback never looks like a complete web scan.
+const cooldown=new Map()
 function create(q,signal,progress,mode='people'){
  const b=signals(q),log=[],pending=new Map(),started=performance.now()
- let providerLimited=false
+ let providerLimited=Date.now()<(cooldown.get('web')||0)
  async function tool(lane,name,fn,fallback){
   const item={lane,name,status:'working'},t=performance.now();log.push(item);progress(log)
   try{const out=await fn();item.status=Array.isArray(out)&&!out.length?'empty':'ok';return out}
@@ -61,7 +64,8 @@ function create(q,signal,progress,mode='people'){
  }
  async function decide(lane,task,context,records=[]){
   return tool(lane,'AI · '+task,async()=>{
-   const r=await get(api+'/'+task,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:context.topic,cn:b.cn,org:context.org,role:context.role,name:context.name,records:records.map(x=>x.slice(0,490)).slice(0,5)})},14500)
+   if(Date.now()<(cooldown.get(task)||0))throw Error('429')
+   const r=await get(api+'/'+task,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:context.topic,cn:b.cn,org:context.org,role:context.role,name:context.name,records:records.map(x=>x.slice(0,490)).slice(0,5)})},14500).catch(e=>{if(e.message==='429')cooldown.set(task,Date.now()+60000);throw e})
    const {decision}=await r.json()
    if(!decision)throw Error()
    for(const k in decision)if(/^(?:n\/a|null|none|unknown|not specified|undefined)$/i.test(decision[k]))decision[k]=''
@@ -73,7 +77,7 @@ function create(q,signal,progress,mode='people'){
   if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':lane==='x'?'X · public index':'Exa · web',async()=>{
    if(providerLimited)throw Error('429')
    const args=urls?{urls:urls.filter(valid).slice(0,3),maxCharacters:13000}:{query:query.slice(0,200),objective,numResults:lane==='people'?10:6}
-   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429')providerLimited=true;throw e})
+   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429'){providerLimited=true;cooldown.set('web',Date.now()+60000)}throw e})
    return unpack(await r.text())
   },[]))
   return pending.get(key)

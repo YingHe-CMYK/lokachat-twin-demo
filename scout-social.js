@@ -6,7 +6,7 @@ const ScoutSocial=(()=>{
    const u=new URL(url)
    if(u.protocol!=='https:'||u.port||u.username||u.password||! /^(?:www\.|mobile\.)?(?:x|twitter)\.com$/i.test(u.hostname))return ''
    const m=u.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/?$/)
-   return !m||/^(?:home|i|search|share|status|about|intent|explore|login|settings|help|messages|hashtag|notifications|compose|privacy|tos|jobs|download|safety|signup|followers)$/i.test(m[1])?'':m[1]
+   return !m||/^(?:home|i|search|share|status|about|intent|explore|login|settings|help|messages|hashtag|notifications|compose|privacy|tos|jobs|download|safety|signup|followers|following|topics|lists|articles|bookmarks|communities|connect_people|logout|trending|premium|account|notifications)$/i.test(m[1])?'':m[1]
   }catch{return ''}
  }
  const mirror=url=>/^https:\/\/(?:[^/]+\.)?(?:nitter|xitter|twstalker|sotwe|twicopy|twiiit|xcancel|threadreader|twidoom|teapawt)\./i.test(url)
@@ -81,7 +81,8 @@ const ScoutSocial=(()=>{
    ids=(result.items||[]).filter(r=>r.type==='User').map(r=>login(r.html_url)).filter(Boolean)
   }
   const users=await Promise.all(ids.slice(0,2).map(id=>read(base+'users/'+id)))
-  const matches=users.filter(r=>r.type==='User'&&login(r.html_url)&&norm(r.name)===name&&
+  const matches=users.filter((r,i)=>r?.type==='User'&&login(r.html_url)?.toLowerCase()===ids[i].toLowerCase()&&
+   (!r.login||String(r.login).toLowerCase()===ids[i].toLowerCase())&&norm(r.name)===name&&
    (organization(r.company,norm)===org||current(r.bio,org,norm)&&/\b(?:founder|CEO|CTO|at|of|building|partner|engineer|lead|creator|researcher)\b|@/i.test(r.bio)))
   if(matches.length>1)return [bad]
   if(!matches.length)return []
@@ -95,8 +96,11 @@ const ScoutSocial=(()=>{
   const result=await api({action:'wbsearchentities',search:x.name,language:'en',type:'item',limit:'4'})
   const ids=(result.search||[]).filter(v=>/^Q\d+$/.test(v.id)&&norm(v.label)===name).map(v=>v.id)
   if(!ids.length)return []
-  const values=(item,key)=>(item.claims?.[key]||[]).filter(c=>c.rank!=='deprecated'&&!c.qualifiers?.P582).map(c=>c.mainsnak?.datavalue?.value).filter(Boolean)
-  const people=(await entities(ids,'labels|descriptions|claims')).filter(v=>norm(v.labels?.en?.value)===name&&values(v,'P31').some(c=>c.id==='Q5'))
+  const values=(item,key)=>(item.claims?.[key]||[]).filter(c=>{
+   const start=c.qualifiers?.P580?.[0]?.datavalue?.value?.time
+   return c.rank!=='deprecated'&&!c.qualifiers?.P582&&(!start||start.slice(1,11)<=new Date().toISOString().slice(0,10))
+  }).map(c=>c.mainsnak?.datavalue?.value).filter(Boolean)
+  const people=(await entities(ids,'labels|descriptions|claims')).filter(v=>norm(v.labels?.en?.value)===name&&values(v,'P31').some(c=>c.id==='Q5')&&!values(v,'P570').length)
   if(!people.some(v=>values(v,'P2002').length))return []
   const employers=v=>values(v,'P108').map(c=>c.id).filter(id=>/^Q\d+$/.test(id))
   const qids=[...new Set(people.flatMap(employers))].slice(0,12)
@@ -125,7 +129,11 @@ const ScoutSocial=(()=>{
    tool('contact','GitHub',()=>github(x,o,read,org,all),[]),
    tool('contact','Wikidata',()=>wikidata(x,o,read,org),[])
   ])
-  return combine([...cached,...references(x,pages,norm),...gh,...wd])
+  const social=combine([...cached,...references(x,pages,norm),...gh,...wd])
+  // Preserve the checked developer profile independently of vote ordering.
+  const author=social&&gh.find(g=>g?.method==='github'&&g.handle===social.handle)
+  if(author)x.developerProof=author.source
+  return social
  }
  return {xAccount,mirror,attached,seed,enrich,full}
 })()

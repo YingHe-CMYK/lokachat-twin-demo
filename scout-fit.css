@@ -17,7 +17,7 @@
 .social .li-stats{margin-top:16px}
 .social .net-person{border-radius:20px;scroll-margin-top:14px}
 .social .net-id div{min-width:0}
-.social .net-id .order{margin-left:auto;font-size:19px;color:#8ba0b5;font-weight:400;letter-spacing:-.04em}
+.social .net-id .order{margin-left:auto;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;font-size:19px;color:#8ba0b5;font-weight:400;letter-spacing:-.04em}
 .social .fit-card .traits{margin:16px 0 10px}
 .fit-card .traits small{font-size:12px;margin-left:4px}
 #net .fit-card .quote{color:#324b62;line-height:1.55;font-size:14px}
@@ -84,3 +84,13 @@
 #net .fit-compare p,#net .market-scope{font-size:12px;line-height:1.6;color:#546f89;margin:10px 0}
 #net .fit-card{scroll-margin-top:16px}
 @media(max-width:620px){#net .compare-grid.heading{display:none}#net .compare-grid{grid-template-columns:minmax(0,1fr);gap:5px;padding:12px 0}}
+#net .compare-grid .fit-byline{margin-top:5px;color:#456482}
+#net .fit-breakdown{display:grid;gap:6px;margin:10px 0 14px;padding:12px;border-radius:13px;background:#edf4fa;color:#23476b;font-size:13px;line-height:1.5}
+#net .fit-breakdown div{display:grid;grid-template-columns:minmax(5.4em,auto) 1fr;gap:10px}
+#net .fit-breakdown span,#net .project-trail small{color:#526d85}
+#net .project-trail{padding:18px 20px;background:#ffffffb8;border-radius:18px;overflow-wrap:anywhere}
+#net .project-trail h3{font-size:15px;font-weight:600;margin:0;color:#304861}
+#net .project-trail article{border-top:1px solid #dfe9f2;margin-top:14px;padding-top:14px}
+#net .project-trail a{color:#245d8d;font-weight:600;font-size:15px}
+#net .project-trail p{font-size:14px;line-height:1.6;color:#304861;margin:7px 0}
+#net .project-trail small{font-size:13px}

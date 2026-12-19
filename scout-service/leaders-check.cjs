@@ -20,7 +20,7 @@ async function run(text,organization=office,q=query,profileURL='',pages=[]){
    entry('城市',"'''城市'''", 'Q8')
   ]}})}
   assert(['en.wikipedia.org'].includes(u.hostname))
-  return {json:async()=>({query:{pages:[n===org?entry(org,organization,'Q7'):entry(person,text,'Q11')]}})}
+  return {json:async()=>({query:{pages:[n===org?entry(org,organization,'Q7'):text==null?{ns:0,title:person,missing:true}:entry(person,text,'Q11')]}})}
  }
  return L.search({b:{topic:q},get,exa:async()=>pages,tool:(_l,_n,f)=>f(),norm:N.norm},{ctx:r})
 }
@@ -114,6 +114,9 @@ async function run(text,organization=office,q=query,profileURL='',pages=[]){
  const bioPage={title:person+' | Leadership',url:profileURL,text:person+' is the chief financial officer of '+org+'.'}
  const withSource=async page=>(await run(financeBio,financeOrg,financeQ+' Include an official biography.','',[page]))[0].leader
  assert.equal((await withSource(bioPage)).proof.url,profileURL)
+ assert.equal((await run(null,financeOrg,financeQ,'',[bioPage]))[0].leader.proof.url,profileURL)
+ assert.equal((await run(null,financeOrg,financeQ,'',[{...bioPage,url:lookalike}])).length,0)
+ assert.equal((await run(null,financeOrg,financeQ,'',[{...bioPage,text:bioPage.text.replace(' is ',' was ')}])).length,0)
  for(const bad of [{...bioPage,url:lookalike},{...bioPage,text:bioPage.text.replace(' is ',' was ')},
   {...bioPage,text:bioPage.text.replace(org,'Another Firm')},{...bioPage,url:profileURL.replace('/exec/','/blog/')}])assert.equal((await withSource(bad)).verified,false)
  const two='President and CEO'
@@ -140,6 +143,9 @@ async function run(text,organization=office,q=query,profileURL='',pages=[]){
  const bothBio=leader.replaceAll(/co-founder and/gi,'President and')
  const bothSource={...bioPage,text:person+' is the president and chief executive officer of '+org+'.'}
  const correct=await run(bothBio,bothOffice,presidentQuestion,'',[bothSource])
+ const wrapped=bothOffice.replace(' (President & CEO)',' <br /> ([[President (corporate title)|president]] and [[Chief executive officer|CEO]])')
+ assert.equal((await run(bothBio,wrapped,presidentQuestion,'',[bothSource]))[0].leader.verified,true)
+ assert.equal((await run(bothBio,wrapped.replace('<br />','<br />Second Person '),presidentQuestion,'',[bothSource])).length,0)
  assert.equal(correct[0].leader.proof.url,profileURL)
  assert.equal(correct[0].leader.verified,true)
  assert.equal((await run(bothBio,bothOffice,presidentQuestion,'',[bioPage]))[0].leader.verified,false)

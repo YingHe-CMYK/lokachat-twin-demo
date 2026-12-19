@@ -1,5 +1,6 @@
+import {neurips} from './proceedings.mjs'
 // Public demo. Only compact public search terms or indexed snippets, never an invitation.
-import {projectPage} from './public-sites.mjs'
+import {projectPage,profilePage} from './public-sites.mjs'
 import {DurableObject} from 'cloudflare:workers'
 const MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const fields = {
@@ -42,13 +43,22 @@ export default {
    Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'})
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
    const task=new URL(request.url).pathname.slice(1)
-   if((task!=='project'&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
+   const reference=task==='profile'||task==='project'||task==='proceedings'
+   if((!reference&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
    const length=Number(request.headers.get('content-length'))
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
    const data=await request.json().catch(()=>null)
-   if(!data||task!=='project'&&!clean(data.topic))return answer({},400)
+   if(!data||!reference&&!clean(data.topic))return answer({},400)
    const {success}=await env.LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'anonymous'})
    if(!success)return answer({error:'rate'},429)
+   if(task==='profile'){
+    const result=await profilePage(data.id).catch(()=>null)
+    return result?answer(result):answer({},404)
+   }
+   if(task==='proceedings'){
+    const page=await neurips(data).catch(()=>null)
+    return page?answer(page):answer({},404)
+   }
    if(task==='project'){
     const page=await projectPage(data.id,data.hints).catch(()=>null)
     return page?answer(page):answer({},404)

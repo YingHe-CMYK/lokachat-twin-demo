@@ -46,6 +46,26 @@ async function run(input,{item=cr,work=oa,claim=text,profile=person,html}={}){
   '2020 年 TEST 上 FocalMesh 论文的二作是谁？','Who was listed last on the 2020 TEST paper FocalMesh?']){
   assert.equal((await run(question,{item,work}))[0]?.name,'Jo Voss',question)
  }
+ const paraphrase='I’m preparing a seminar on the original FocalMesh work. Who is listed second on the WAASE 2020 paper about mapping sparse patches for precise surface estimation?'
+ const actualTitle='FocalMesh: Mapping sparse patches for accurate surface estimation'
+ const publisher='https://journal.example.org/volume17/44'
+ const record={...item,title:[actualTitle],resource:{primary:{URL:publisher}},
+  'container-title':['Proceedings of the 2020 Conference of the West American Chapter of the Association for Scientific Engineering: Volume 1']}
+ const byline={...work,title:actualTitle}
+ const find=(q,publication=record,index=byline)=>run(q,{item:publication,work:index})
+ for(const q of [paraphrase,paraphrase.replace('listed second on','credited 2nd in'),paraphrase.replace('listed second on','appears second on')]){
+  const [r]=await find(q)
+  assert.equal(r?.name,'Jo Voss',q)
+  assert.equal(r.attribution.proof.url,'https://doi.org/10.1234/fixture')
+  assert.match(r.attribution.proof.excerpt,/1\. Aly Morris · 2\. Jo Voss/)
+  assert.equal(r.attribution.records[0].url,publisher)
+ }
+ assert.equal((await find(paraphrase.replace('WAASE','WAAXE'))).length,0)
+ assert.equal((await find(paraphrase.replace('mapping sparse patches for precise surface estimation','forecasting future trends in network security'))).length,0)
+ assert.equal((await find(paraphrase,record,{...byline,authorships:[{author:{display_name:'Alex Lopez'}},work.authorships[1]]})).length,0)
+ assert.equal((await find(paraphrase,record,{...byline,authorships:[...work.authorships,work.authorships[1]]})).length,0)
+ const [safe]=await find(paraphrase,{...record,resource:{primary:{URL:'javascript:invalid'}}})
+ assert.equal(safe.attribution.records.some(r=>r.url.startsWith('javascript:')),false)
  assert.equal(provider.intent('Who is the first author of fastGraph at TestConf 2020?').venue,'TestConf')
  assert.deepEqual(provider.intent('Who is the second author of fastGraph at TestConf 2020?').hints,['fastGraph'])
  assert.equal(provider.intent('Who is the corresponding author of FocalMesh at TEST in 2020?'),null)

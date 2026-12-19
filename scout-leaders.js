@@ -129,6 +129,9 @@ const ScoutLeaders=(()=>{
   const raw=source.match(pattern)?.[1]||''
   return raw.replace(/\[\[([^\]]+)\]\]/g,(_,pair)=>pair.split('|').at(-1))
    .replace(/\{\{\s*(?:indented plainlist|plainlist|ubl|ubli|ublist|unbulleted list|flatlist|hlist|bulleted list)\b/ig,'')
+   // Some rosters present a person's office on a second visual line.
+   // Join only a parenthetical label, never two separate names.
+   .replace(/<br\s*\/?>\s*(?=\()/ig,' ')
    .replace(/[{}]/g,'').split(/[|\n*]|<br\s*\/?>/i).map(clean).filter(Boolean)
  }
  function peopleInOffice(page,role,norm){
@@ -410,10 +413,23 @@ const ScoutLeaders=(()=>{
    tool('work','Wikipedia · current office',()=>en(name,needOfficial),null),
    needOfficial&&!website(page)?officialSite(page.pageprops?.wikibase_item):''
   ])
+  const host=website(page)||domain(site)
+  // A named officer need not have a separate encyclopedia article. In that
+  // case require a first-party biography with the name, employer AND role.
+  // Do not override an existing contradictory article or a founder condition.
+  if(!profile&&host&&officeKey(role)&&!founder.test(role)&&o.exa&&end>Date.now()){
+   const pages=await o.exa('work','site:'+host+' "'+name+'" '+role+' '+page.title,
+    'Current corporate leadership biography. Include the statement naming the person, employer and current job. Exclude news releases.')
+   const [primary]=officialBio(pages,host,page.title,name,role,norm)
+   if(!primary)return []
+   const headline=role+' - '+org,proof={...primary,excerpt:name+' · '+headline}
+   const records=[{url:wiki(page.title),title:page.title+' · Wikipedia'}]
+   return [{name,org,via:'leader',headline,jobs:[headline],place:'',url:records[0].url,
+    about:headline,text:proof.excerpt,leader:{proof,records,verified:true}}]
+  }
   if(!profile||norm(profile.title.replace(/ \([^)]+\)$/,''))!==norm(name))return []
   const office=officeKey(role)?companyTenure(page,profile,role,norm):tenure(profile,page.title,role,norm)
   if(!office)return []
-  const host=website(page)||domain(site)
   const raw=profile.revisions[0].slots.main.content
   let refs=references(raw,host,name,role,norm)
   if(needOfficial&&!refs.length&&host){

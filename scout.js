@@ -24,7 +24,7 @@ function startScout(){
    }
    return
   }
-  const trial=['seed','partner','code','deals','creator','byline','scenario'].indexOf(new URLSearchParams(location.search).get('try'))
+  const trial=['seed','partner','code','deals','creator','byline','scenario','compare','identity'].indexOf(new URLSearchParams(location.search).get('try'))
   if(trial>=0)view.querySelector('[data-try="'+trial+'"]').click()
   return
  }

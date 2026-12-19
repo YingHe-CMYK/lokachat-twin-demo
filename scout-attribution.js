@@ -37,10 +37,11 @@ const ScoutAttribution=(()=>{
  function paperRequest(s,year,quote){
   if(/共同(?:第一作者|一作)|通讯作者|通信作者|corresponding author|co[- ]first author|joint first author/i.test(s))return null
   const ord=s.match(/第\s*([一二三四五六七八九十]|\d{1,2})\s*(?:位|名|个)?\s*(?:署名的?|列名的?)?\s*作者|(?:\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)|(\d+)(?:st|nd|rd|th))[- ](?:listed[- ]|named[- ])?author\b|([一二三四五六七八九十])作(?!品|者)/i)
-  if(!ord&&!/一作|末位作者|最后一位作者|论文.{0,8}作者|(?:paper|publication).{0,12}author|(?:listed|credited) (?:first|last) (?:on|in)/i.test(s))return null
-  const order=ord?.[1]||ord?.[2]?.toLowerCase()||ord?.[3]||ord?.[4]
-  const last=/末位作者|最后一位作者|last[- ](?:listed[- ])?author|(?:listed|credited) last/i.test(s)
-  const position=last?-1:!ord?1:Number(order)||'一二三四五六七八九十'.indexOf(order)+1||
+  const byline=s.match(/\b(?:listed|credited|named|appears?|comes?|ranks?)\s+(?:as\s+)?(?:the\s+)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|\d{1,2}(?:st|nd|rd|th))\s+(?:on|in|for|among|as)\b/i)
+  if(!ord&&!byline&&!/一作|末位作者|最后一位作者|论文.{0,8}作者|(?:paper|publication).{0,12}author|(?:listed|credited) (?:first|last) (?:on|in)/i.test(s))return null
+  const order=ord?.[1]||ord?.[2]?.toLowerCase()||ord?.[3]||ord?.[4]||byline?.[1].toLowerCase().replace(/(\d)(?:st|nd|rd|th)$/,'$1')
+  const last=order==='last'||/末位作者|最后一位作者|last[- ](?:listed[- ])?author|(?:listed|credited) last/i.test(s)
+  const position=last?-1:!order?1:Number(order)||'一二三四五六七八九十'.indexOf(order)+1||
     ['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'].indexOf(order)+1
   const named=s.match(/(?:\b(?:19|20)\d{2}\s*年?\s*|\b(?:at|in)\s+(?:the\s+)?|在\s*)([A-Z][A-Za-z0-9-]{1,20})(?=\s*(?:上|会议|大会|(?:19|20)\d{2}\b|\bconference\b))/)?.[1]||
     s.match(/\b([A-Z][A-Za-z0-9-]{1,20})\s+(?:(?:in|of)\s+)?(?:19|20)\d{2}\b/)?.[1]||
@@ -52,14 +53,25 @@ const ScoutAttribution=(()=>{
    (/[A-Z].*[A-Z]/.test(v)||/[a-z][A-Z]|[a-zA-Z]\d+[a-zA-Z]/.test(v)))
   const method=namedMethod(s,venue)
   const hints=unique([...tokens.filter(t=>!method.split(' ').includes(t)),method,quote].filter(Boolean)).slice(0,6)
-  if(!hints.length||!position)return null
-  return {kind:'paper',year,venue,hints,method,position}
+  // A paraphrased topic is for retrieval, not an exact-title requirement.
+  // Never drop the user's named method, quoted title, year or venue.
+  const subject=tidy(s.match(/\b(?:paper|article|study|publication|work)\s+(?:about|on|concerning|describing|covering)\s+([^?.!;，。？]{8,150})/i)?.[1])
+   .split(/,\s+|\s+(?:at|from|in)\s+(?:the\s+)?(?:[A-Z]{2,}|\d{4})\b/)[0].trim()
+  const terms=unique(subject.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g)||[]).filter(w=>!/^(?:the|and|for|via|that|with|using|their|from|its|how|original|our|new|method|model|which|based|this|paper|who|what|authors?)$/.test(w))
+  const topic=terms.length>=3?terms.slice(0,12):[]
+  if(!hints.length&&!topic.length||!position)return null
+  return {kind:'paper',year,venue,hints,method,position,topic}
  }
  function intent(input){
   const s=tidy(input)
   const year=Number(s.match(/\b(?:19|20)\d{2}\b/)?.[0])||0
   const quote=s.match(/["“《「]([^"”》」]{2,100})["”》」]/)?.[1]
-  const paper=paperRequest(s,year,quote)
+  const plainTitle=s.match(/\b(?:paper|article|publication)\s+((?:[A-Z][a-zA-Z-]+(?:\s+(?:on|of|in|and|for))?\s+){1,10}[A-Z][a-zA-Z-]+)(?=[?.!,]|$)/)?.[1]
+  const paper=paperRequest(s,year,quote||plainTitle)
+  if(paper&&plainTitle&&!quote){
+   paper.hints=[plainTitle]
+   paper.method=''
+  }
   if(paper)return paper
   if(/\b(?:authors?|author order|listed (?:first|last)|credited (?:first|last))\b|作者|一作|二作/i.test(s))return null
   const created=s.match(/\b(?:created|coined|introduced|invented|devised|originated|first proposed|developed)\s+(?:the\s+)?(?:original\s+)?(.+?)(?:\s+(?:in|around|during|back in)\s+(?:19|20)\d{2}|[?.!]|$)/i)
@@ -84,16 +96,42 @@ const ScoutAttribution=(()=>{
    /\bour (?:new |novel )?(?:method|approach|algorithm|model|framework)|\bwe (?:introduce|propose|present|develop|call)|\bproposed (?:method|framework|algorithm)/i.test(s)&&
    !/\b(?:compared (?:to|with)|unlike|outperforms?|based on|instead of|build(?:s)? on|baseline)\b/i.test(s))
  }
+ function relevantTitle(s,request,norm){
+  if(!request.topic?.length)return true
+  const variants=v=>norm(v).replace(/\b(pre|post|multi|bi|semi|self) /g,'$1').split(' ').map(w=>w.length>4?w.replace(/s$/,''):w)
+  const wanted=unique(request.topic.flatMap(variants)),present=new Set(variants(s))
+  return wanted.filter(w=>present.has(w)).length>=Math.max(3,Math.ceil(wanted.length*.75))
+ }
+ function ordered(names,work,i,norm){
+  if(!names[i]||names.length!==work.authorships?.length||names.filter(n=>norm(n)===norm(names[i])).length!==1)return false
+  return names.every((n,j)=>{
+   const entry=work.authorships[j]
+   const listed=tidy(entry.raw_author_name||entry.author?.display_name)
+   const raw=norm(listed.replace(/^([^,]+),\s*([^,]+)$/,'$2 $1'))
+   const exact=norm(n)
+   if(!exact||!raw)return false
+   if(exact===raw)return true
+   // Allow omitted middle initials outside the requested author only.
+   const compact=s=>s.replace(/ [a-z] /g,' ').replace(/ /g,'')
+   return j!==i&&compact(exact)===compact(raw)
+  })
+ }
+ function orderExcerpt(names,i){
+  const left=Math.max(0,i-3)
+  return names.slice(left,i+4).map((n,j)=>(left+j+1)+'. '+n).join(' · ')
+ }
  function publication(item,work,intent,brief,o){
   const {norm}=o,{hints,method,year,position,venue}=intent
   const title=tidy(item.title?.[0]),venueName=tidy(item['container-title']?.[0])
   if(!title||!doi(item.DOI)||doi(item.DOI)!==doi(work.doi)||norm(title)!==norm(tidy(work.title))||
     !/^https:\/\/openalex\.org\/W[1-9]\d+$/.test(work.id)||work.is_retracted!==false)return
   if(year&&(item.published?.['date-parts']?.[0]?.[0]!==year||work.publication_year!==year))return
-  if(venue&&!contains(venueName,venue,norm))return
+  if(!venueOK(venueName,venue,norm)||!relevantTitle(title,intent,norm))return
   const abstract=abstractText(work),scope=title+' '+abstract
   if(!hints.every(t=>contains(scope,t,norm))||!methodEvidence(method,title,abstract,norm))return
   const i=position===-1?item.author?.length-1:position-1
+  const names=(item.author||[]).map(a=>a.given&&a.family?tidy(a.given+' '+a.family):'')
+  if(!ordered(names,work,i,norm))return
   const author=item.author?.[i],entry=work.authorships?.[i],profile=entry?.author
   if(!author?.family||!author.given||!profile||position===-1&&item.author.length!==work.authorships.length)return
   if(i===0&&(author.sequence&&author.sequence!=='first'||entry.author_position&&entry.author_position!=='first'))return
@@ -107,9 +145,22 @@ const ScoutAttribution=(()=>{
   if(!url)return
   const org=tidy(entry.institutions?.[0]?.display_name),when=work.publication_year
   const role=o.b?.cn?'论文第 '+(i+1)+' 位署名作者':'Research author #'+(i+1)
-  const excerpt=[name,role,venueName||when,hints.join(' · ')].join(' · ')
-  const proof={title,url:'https://doi.org/'+doi(item.DOI),excerpt}
-  const records=[{title:'OpenAlex · '+title,url:work.id},{title:'Crossref · DOI',url:'https://api.crossref.org/works/'+doi(item.DOI)}]
+  const byline=orderExcerpt(names,i)
+  const excerpt=[role,byline,venueName||when].join(' · ')
+  const original=String(item.DOI).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'')
+  const proof={title,url:'https://doi.org/'+original,excerpt}
+  const records=[{title:'OpenAlex · '+title,url:work.id,excerpt:byline},{title:'Crossref · DOI',url:'https://api.crossref.org/works/'+original,excerpt:byline}]
+  // Use the DOI depositor's own canonical target. Never manufacture a URL
+  // from an event acronym or an identifier, or request arbitrary hosts.
+  const raw=item.resource?.primary?.URL
+  if(raw)try{
+   const u=new URL(raw)
+   if(/^https?:$/.test(u.protocol)&&!u.username&&!u.password&&!u.port&&/^[a-z\d.-]+\.[a-z]{2,}$/i.test(u.hostname)&&
+    !/(?:^|\.)(?:doi\.org|local|internal)$/i.test(u.hostname)&&u.pathname.length>1){
+    u.protocol='https:'
+    records.unshift({title:venueName||title,url:u.href,excerpt:byline})
+   }
+  }catch{}
   return candidate(name,org,url,'Research author #'+(i+1)+' ('+when+')',scope,proof,records)
  }
  function candidate(name,org,url,role,scope,proof,records){
@@ -123,13 +174,21 @@ const ScoutAttribution=(()=>{
  const eventName=(label,norm)=>norm(label).replace(/^(?:proceedings (?:of )?(?:the )?)?(?:\d+(?:st|nd|rd|th)? )?(?:annual )?/,'').trim()
  function venueOK(label,venue,norm){
   if(!venue||contains(label,venue,norm))return true
+  if(/^(?:NeurIPS|NIPS)$/i.test(venue)&&/^(?:advances in )?neural information processing systems(?: [0-9]+)?$/i.test(label))return true
   const initials=eventName(label,norm).split(' ').filter(t=>!/^(?:the|of|on|and|in|for|at|to|a|an)$/.test(t)).map(t=>t[0]).join('')
-  return initials.length>=3&&initials===norm(venue)
+  if(initials.length>=3&&initials===norm(venue))return true
+  const prefix=eventName(String(label||'').split(/[,:–—]/)[0],norm).replace(/^(?:\d+ |annual |conference of |meeting of |proceedings of |the )+/,'')
+  const words=prefix.split(' ').filter(v=>!/^(?:the|of|on|and|in|for|at|to|a|an|\d+(?:st|nd|rd|th)?)$/.test(v))
+  return venue.length>=4&&[words,words.filter(v=>v!=='chapter')].some(parts=>parts.map(v=>v[0]).join('')===norm(venue))
  }
+ const neurips=/^https:\/\/proceedings\.neurips\.cc\/paper_files\/paper\/(\d{4})\/hash\/([a-f0-9]{32})-Abstract(-Conference|-Datasets_and_Benchmarks|-Journal_Track)?\.html$/
+ const titleKey=(v,norm)=>norm(v).replace(/\bnets\b/g,'networks')
+ const titleMatch=(s,h,norm)=>contains(s,h,norm)||titleKey(s,norm)===titleKey(h,norm)
  function proceedingsPage(location){
   if(location?.version!=='publishedVersion')return ''
   // Restrict browser requests to public proceedings pages, never arbitrary
   // URLs returned by an index. Some records point at a paper PDF instead.
+  if(neurips.test(location.landing_page_url))return location.landing_page_url
   const m=String(location.landing_page_url||location.pdf_url||'').match(/^https?:\/\/proceedings\.mlr\.press\/(v\d+)\/([a-z\d_-]+)(?:\.html|\/\2\.pdf)$/i)
   return m?'https://proceedings.mlr.press/'+m[1]+'/'+m[2]+'.html':''
  }
@@ -147,54 +206,65 @@ const ScoutAttribution=(()=>{
  async function formal(o,brief,request,work,read){
   const {norm}=o,{year,venue,hints,position,method}=request
   if(!methodEvidence(method,tidy(work.title),abstractText(work),norm)||work.is_retracted!==false||!/^https:\/\/openalex\.org\/W[1-9]\d+$/.test(work.id)||!work.authorships?.length)return
-  if(!hints.every(h=>contains(work.title,h,norm)))return
+  if(!hints.every(h=>titleMatch(work.title,h,norm))||!relevantTitle(work.title,request,norm))return
   const urls=unique((work.locations||[]).filter(l=>!l.source?.display_name||venueOK(l.source.display_name,venue,norm)).map(proceedingsPage).filter(Boolean))
   if(urls.length!==1)return
-  const url=urls[0],page=await read('PMLR · proceedings byline',url,null,true)
-  if(!page||typeof page!=='string')return
-  const fields=citationValues(page),title=fields.title?.[0],when=Number(fields.publication_date?.[0]?.slice(0,4))
-  const conference=fields.conference_title?.[0]||fields.inbook_title?.[0]
-  if(!title||norm(title)!==norm(work.title)||!conference||!venueOK(conference,venue,norm)||!when||year&&when!==year)return
+  const url=urls[0],source=url.match(neurips)
+  let page=source&&o.api?await o.tool('work','NeurIPS · proceedings byline',async()=>{
+   const res=await o.get(o.api+'/proceedings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:Number(source[1]),id:source[2],suffix:source[3]||''})},8200)
+   const data=await res.json()
+   return data.url===url?data.citation:''
+  },''):await read('Proceedings · byline',url,null,true)
+  let archive
+  if(!page&&source&&!source[3]){
+   archive=await o.tool('work','NeurIPS · annual index',async()=>{
+    const file=await (await o.get('scout-service/proceedings.json?v=1',{},5500)).json()
+    const row=file.byYear?.[source[1]]?.[source[2]]
+    if(!row||!Array.isArray(row[1]))return null
+    return {title:[row[0]],author:row[1],journal_title:['Advances in Neural Information Processing Systems'],publication_date:[source[1]]}
+   },null)
+  }
+  if(!archive&&(!page||typeof page!=='string'))return
+  const fields=archive||citationValues(page),title=fields.title?.[0],when=Number(fields.publication_date?.[0]?.slice(0,4))
+  const conference=fields.conference_title?.[0]||fields.inbook_title?.[0]||(source&&fields.journal_title?.[0])
+  if(source&&(Number(source[1])!==when||!venueOK(conference||'','NIPS',norm)||!hints.every(h=>titleMatch(title||'',h,norm))))return
+  if(!title||titleKey(title,norm)!==titleKey(work.title,norm)||!conference||!venueOK(conference,venue,norm)||!when||year&&when!==year)return
   const indexed=work.locations.find(l=>proceedingsPage(l)===url)?.source?.display_name
-  if(indexed&&eventName(indexed,norm)!==eventName(conference,norm)&&!/^[A-Z0-9]{2,12}$/.test(indexed))return
+  if(indexed&&!source&&eventName(indexed,norm)!==eventName(conference,norm)&&!/^[A-Z0-9]{2,12}$/.test(indexed))return
   if(fields.abstract_html_url?.[0]&&fields.abstract_html_url[0].replace(/^http:/,'https:')!==url)return
-  const names=fields.author||[],i=position===-1?names.length-1:position-1
-  if(!names[i]||names.length!==work.authorships.length||!names.every((n,j)=>{
-   const entry=work.authorships[j]
-   const listed=tidy(entry.raw_author_name||entry.author?.display_name)
-   const raw=norm(listed.replace(/^([^,]+),\s*([^,]+)$/,'$2 $1'))
-   const exact=norm(n)
-   if(exact===raw||exact===norm(entry.author?.display_name))return true
-   // Non-target bylines can omit a middle initial or hyphenate given
-   // names. Never relax the identity check for the requested author.
-   return j!==i&&exact.replace(/ /g,'')===raw.replace(/ [a-z] /g,' ').replace(/ /g,'')
-  }))return
+  const names=(fields.author||[]).map(n=>n.replace(/^([^,]+),\s*([^,]+)$/,'$2 $1')),i=position===-1?names.length-1:position-1
+  if(!ordered(names,work,i,norm))return
   const name=names[i],entry=work.authorships[i],profile=entry.author
   if(!ScoutSocial.full(name)||norm(name)!==norm(tidy(profile?.display_name).replace(/^([^,]+),\s*([^,]+)$/,'$2 $1'))||brief.ctx.name&&norm(brief.ctx.name)!==norm(name))return
   const profileURL=/^https:\/\/orcid\.org\/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(profile.orcid)?profile.orcid:
    /^https:\/\/openalex\.org\/A[1-9]\d+$/.test(profile.id)?profile.id:''
   if(!profileURL)return
   const role=o.b?.cn?'正式论文集第 '+(i+1)+' 位署名作者':'Proceedings author #'+(i+1)
-  const proof={title,url,excerpt:[name,role,conference,when].join(' · ')}
-  const records=[{title:'OpenAlex · '+title,url:work.id,excerpt:names.slice(0,10).join(', ')}]
+  const proof={title,url,excerpt:[role,orderExcerpt(names,i),conference,when].join(' · ')}
+  const records=[{title:'OpenAlex · '+title,url:work.id,excerpt:orderExcerpt(names,i)}]
+  if(archive)records.push({title:'NeurIPS · '+when+(o.b?.cn?' 年论文集目录快照':' annual index snapshot'),url:'https://proceedings.neurips.cc/paper/'+when})
   return candidate(name,tidy(entry.institutions?.[0]?.display_name),profileURL,'Research author #'+(i+1)+' ('+when+')',title+' '+conference,proof,records)
  }
  async function papers(o,brief,request,read){
   const {hints,venue,year}=request
-  const cr={'query.bibliographic':[venue,...hints].filter(Boolean).join(' '),rows:8,select:'DOI,title,container-title,author,published'}
-  const oa={search:hints.join(' '),per_page:6,select:'id,doi,title,publication_year,is_retracted,abstract_inverted_index,authorships,locations'}
+  const query=unique([...hints,...(request.topic||[])]).join(' ')
+  const cr={'query.bibliographic':[venue,query].filter(Boolean).join(' '),rows:request.topic.length?5:8}
+  // The full deposited record includes the publisher URL for topic lookups.
+  // Preserve the compact byline query for exact titles and method searches.
+  if(!request.topic.length)cr.select='DOI,title,container-title,author,published'
+  const oa={search:query,per_page:6,select:'id,doi,title,publication_year,is_retracted,abstract_inverted_index,authorships,locations'}
   if(year){cr.filter='from-pub-date:'+year+',until-pub-date:'+year;oa.filter='publication_year:'+(year-1)+'|'+year}
   const [items,works]=await Promise.all([
    read('Crossref · byline','https://api.crossref.org/works',cr).then(r=>r.message?.items||[]),
    read('OpenAlex · abstract','https://api.openalex.org/works',oa).then(r=>r.results||[])
   ])
-  const published=works.filter(w=>w.locations?.some(proceedingsPage)&&hints.every(h=>contains(w.title,h,o.norm)))
+  const published=works.filter(w=>w.locations?.some(proceedingsPage)&&relevantTitle(w.title,request,o.norm)&&hints.every(h=>titleMatch(w.title,h,o.norm)))
   if(published.length&&published.length<=3){
    const formalRows=(await Promise.all(published.map(w=>formal(o,brief,request,w,read)))).filter(Boolean)
    if(formalRows.length)return new Set(formalRows.map(r=>r.url)).size===1?formalRows.slice(0,1):[]
    if(published.some(w=>hints.some(h=>o.norm(h)===o.norm(w.title))))return []
   }
-  const rows=items.filter(it=>doi(it.DOI)&&(!venue||contains(it['container-title']?.[0],venue,o.norm)))
+  const rows=items.filter(it=>doi(it.DOI)&&venueOK(it['container-title']?.[0]||'',venue,o.norm)&&relevantTitle(it.title?.[0],request,o.norm))
   const byDOI=new Map(works.map(w=>[doi(w.doi),w]))
   if(rows.length&&!rows.some(r=>byDOI.has(doi(r.DOI)))){
    const id=doi(rows[0].DOI)

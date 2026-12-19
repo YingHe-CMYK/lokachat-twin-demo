@@ -75,18 +75,29 @@ const ScoutBuilders=(()=>{
   }
   return {latest}
  }
- async function encyclopedia(products,read){
-  const titles=products.flatMap(p=>[p,p+' (software)',p+' (web framework)',p+' (programming language)',p+' (Python library)',p+' (JavaScript library)'])
+ async function encyclopedia(products,read,topic=''){
+  // Wiki titles only normalize the first character. Short CLI names can be
+  // acronyms or redirects, and frequently collide with unrelated libraries.
+  const cli=/命令行|终端工具|\b(?:cli|command[- ]line|terminal tool)\b/i.test(topic)
+  const titles=unique(products.flatMap(p=>[p,/^[a-z][a-z\d-]{1,18}$/i.test(p)&&p.toUpperCase(),
+   p+' (software)',p+' (command)',p+' (program)',p+' (Unix)',p+' (web framework)',p+' (programming language)',p+' (Python library)',p+' (JavaScript library)']))
   const data=await read(api+new URLSearchParams({action:'query',titles:titles.join('|'),redirects:'1',prop:'pageprops|revisions',rvslots:'main',rvsection:'0',rvprop:'content',format:'json',formatversion:'2',origin:'*'}))
   return products.map(p=>{
    const pages=(data.query?.pages||[]).flatMap(page=>{
     if(key(page.title?.replace(/ \([^)]*\)$/,''))!==key(p))return []
-    const intro=page.revisions?.[0]?.slots?.main?.content||''
-    if(!/\{\{\s*Infobox[ _]+(?:software|programming language)/i.test(intro))return []
-    const line=intro.match(/^\s*\|\s*(?:original_author|author|designer)\s*=\s*([^\n]+)/im)?.[1]||''
-    const authors=line.replace(/<ref\b.*/i,'').replace(/\[\[([^\]]+)\]\]/g,(_,s)=>s.split('|').pop()).split(/,|;|<br\s*\/?>| and /).map(clean).filter(person)
-    if(!authors.length&&p.includes(' ')){
-     const summary=intro.replace(/<ref\b[^>]*\/\s*>|<ref\b[^>]*>[\s\S]*?<\/ref>/gi,'').replace(/\[\[([^\]]+)\]\]/g,(_,s)=>s.split('|').at(-1)).replace(/'{2,}/g,'')
+    const content=page.revisions?.[0]?.slots?.main?.content||''
+    const box=/\{\{\s*Infobox[ _]+(software|programming language)\b/i.exec(content)
+    if(!box)return []
+    // A "not to be confused with..." hatnote can describe the *other*
+    // project in exactly the requested terms. Only use the subject's own
+    // infobox and introduction, excluding citations and subsequent sections.
+    const intro=content.slice(box.index).split(/^==[^=]/m,1)[0]
+    const context=intro.replace(/<ref\b[^>]*\/\s*>|<ref\b[^>]*>[\s\S]*?<\/ref>/gi,'')
+    if(cli&&(!/^software$/i.test(box[1])||!/command[- ]line|\bCLI\b|terminal emulator|\bUnix command\b/i.test(context)))return []
+    const line=intro.match(/^[ \t]*\|[ \t]*(?:original[ _]author|author|designer)[ \t]*=[ \t]*([^\n]*)/im)?.[1]||''
+    const authors=line.replace(/<ref\b.*/i,'').replace(/<!--.*?-->/g,'').replace(/\[\[([^\]]+)\]\]/g,(_,s)=>s.split('|').pop()).split(/,|;|<br\s*\/?>| and /).map(clean).filter(person)
+    if(!authors.length){
+     const summary=context.replace(/\[\[([^\]]+)\]\]/g,(_,s)=>s.split('|').at(-1)).replace(/'{2,}/g,'')
      for(const line of summary.split(/\n|(?<=[.!?])\s+/)){
       const m=clean(line).match(/^(.{2,82}?) (?:was |is )?(?:originally |initially |first )?(?:started|created|developed|launched|written) (?:in (?:[A-Za-z]+ )?\d{4} )?by ([\p{Lu}][\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]+){1,3})(?=,|\.?$| (?:in|on|as|who|when|to) )/u)
       if(m&&key(m[1])===key(p)&&person(m[2]))authors.push(m[2].replace(/\.$/,''))
@@ -275,8 +286,8 @@ const ScoutBuilders=(()=>{
   }
   return rows.length===1?rows:[]
  }
- // Projects with spaces often publish under a compact package name and
- // move to an organization. Verify the individual, never the current owner.
+ // Software can predate registries or move to an organization. Verify
+ // the individual behind the explicit historical byline, never the owner.
  async function archivedIdentity(product,wiki,early,read,norm,ctx){
   if(wiki?.names.length!==1)return []
   const name=wiki.names[0]
@@ -298,13 +309,17 @@ const ScoutBuilders=(()=>{
   const credited=creators.length?creators:programmers
   if(credited.length&&(credited.length!==1||credited[0].id!==v.id))return null
   const work=project&&current(v,'P800').some(x=>x.id===project)
+  // A developer link is corroboration for a separately credited author;
+  // it cannot establish original authorship on its own.
+  const developer=project&&current(entities[project],'P178').some(x=>x.id===v.id)
   const archive=early.find(r=>r.names.length===1&&norm(r.names[0])===norm(name)&&r.owners.some(owner=>owner.toLowerCase()===login.toLowerCase()))
-  if(!credited.length&&!work&&!archive)return []
+  if(!credited.length&&!work&&!developer&&!archive)return []
   const headline='Original author · '+product
   const proof={title:wiki.title,url:wiki.url,excerpt:name+' · '+headline}
   const records=[{title:name+' · GitHub @'+login,url:source}]
   if(archive)records.push({title:archive.title,url:archive.url})
   if(credited.length)records.push({title:product+' · Wikidata',url:'https://www.wikidata.org/wiki/'+project+(creators.length?'#P170':'#P943')})
+  else if(developer)records.push({title:product+' · Developer',url:'https://www.wikidata.org/wiki/'+project+'#P178'})
   if(work)records.push({title:name+' · Wikidata',url:'https://www.wikidata.org/wiki/'+v.id+'#P800'})
   return [{name,org:product,headline,jobs:['Developer - '+product],text:'Developer '+proof.excerpt,about:proof.excerpt,
    via:'builder',place:'',url,personId:v.id,github:{url,source,login},xAccount:null,builder:{verified:true,proof,records}}]
@@ -315,14 +330,14 @@ const ScoutBuilders=(()=>{
   const distribution=product.replace(/ /g,'')
   const run=(label,fn,fallback=null)=>tool('work',label,fn,fallback)
   const [wiki,py,js]=await Promise.all([
-   product.startsWith('@')?null:run('Wikipedia · '+product,async()=>(await encyclopedia([product],read))[0]),
+   product.startsWith('@')?null:run('Wikipedia · '+product,async()=>(await encyclopedia([product],read,ctx.topic))[0]),
    spec.ecosystem==='npm'||!/^[a-z\d][a-z\d._-]*$/i.test(distribution)?null:run('PyPI · '+distribution,()=>registry(distribution,read,product.includes(' '))),
    spec.ecosystem==='pypi'||product.includes(' ')?null:run('npm · '+product,()=>npmHistory(product,read))
   ])
   const repos=r=>r?.repo?[r.repo]:(r?.owners||[]).map(owner=>owner+'/'+product)
   const matching=[py,js].filter(pair=>pair&&(!spec.repo||[...repos(pair.latest),...repos(pair.first)].some(r=>r.toLowerCase()===spec.repo.toLowerCase())))
   const early=matching.map(p=>p.first).filter(r=>r?.names.length)
-  if(product.includes(' ')&&wiki&&!spec.repo&&!spec.requireX){
+  if(wiki&&!spec.ecosystem&&!spec.repo&&!spec.requireX){
    const linked=await run('Wikidata · original developer and GitHub',()=>archivedIdentity(product,wiki,early,read,norm,ctx),[])
    if(linked===null)return []
    if(linked.length)return linked
