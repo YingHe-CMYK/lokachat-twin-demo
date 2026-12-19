@@ -21,7 +21,9 @@ async function search(change={},items=[cr],input='找研究可信执行环境的
   assert.equal(result.candidates[0].kind,'paper')
   assert.equal(result.candidates[0].evidence.length,2)
  }
- assert(sent.length<=4)
+ assert(sent.filter(u=>/api\.(?:crossref|openalex)\.org/.test(u)).length<=4)
+ const extra=sent.filter(u=>!/api\.(?:crossref|openalex)\.org/.test(u))
+ assert(extra.length<=2&&extra.every(u=>/^https:\/\/(?:pub\.orcid\.org|www\.wikidata\.org)\//.test(u)))
  return {out,q:sent.length&&new URL(sent[0]).searchParams.get('query.title'),ctx:ctx.ctx}
 }
 ;(async()=>{

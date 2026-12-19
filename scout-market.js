@@ -3,6 +3,12 @@
 // record for every shortlisted project, and reapply the complete brief to its text.
 const ScoutMarket=(()=>{
  const concepts=[
+  ['自助预约链接','booking link',/预约链接|链接.{0,30}(?:预约|时间|时段|自己选|安排)|(?:booking|scheduling|calendar|appointment|meeting) (?:page|link)|(?:share|send).{0,23}link.{0,42}(?:schedule|meeting|book)/i,'meeting meetings scheduling link links booking calendar',/(?:shar\w*|sen[dt]\w*|personal\w*|creat\w*|users?|book\w*|scheduling|calendar|meeting).{0,58}\b(?:links?|booking pages?|scheduling pages?)\b|\b(?:links?|booking pages?)\b.{0,60}\b(?:schedule|book|choose|select|pick|planning)\w*/i],
+  ['日历可用时段','calendar availability',/日历.{0,12}(?:空档|空闲|可用|有空|空当|时段)|(?:根据|查看|选择|自己选).{0,6}(?:空闲时间|有空的时间|空档)|calendar availability|(?:free|available|open) (?:time )?slots|(?:check|show|see|sync).{0,20}availability/i,'calendar calendars availability times slots available meeting',/\b(?:calendars?|schedul\w*|meetings?|appointments?)\b.{0,128}\b(?:availability|openings?|available (?:time|appointments?|dates?|slots?|hours?|to (?:meet|book))|open (?:time )?slots?|free (?:time|slots?)|time slots?)\b|\b(?:availability|available (?:time|appointments?|dates?|slots?|hours?)|(?:open|free) (?:time|slots?)|time slots?)\b.{0,128}\b(?:meetings?|calendars?|schedul\w*|book\w*)\b/i],
+  ['听音识曲','music recognition',/识曲|识别(?:音乐|歌曲|歌名)|听歌识别|歌名.{0,30}(?:听|知道|识别)|歌曲识别|识别.{0,10}(?:哪一?首|什么歌)|(?:identif\w*|recogni[sz]\w*).{0,30}(?:song|music)|(?:song|music) (?:identification|recognition)/i,'music audio songs recognition identify listening fingerprinting',/\b(?:identif\w*|recogn[izs]\w*|detect\w*)\b.{0,64}\b(?:songs?|music(?:al)?|tracks?|recorded audio)\b|\b(?:music|song|audio) (?:discovery and )?(?:identif\w*|recogni[sz]\w*|fingerprint\w*)/i],
+  ['移动应用','mobile app',/手机.{0,40}(?:听|录音|拍摄|识别|软件|应用程序)|(?:移动|手机)应用|(?:mobile|smartphone|iphone|android) app\b/i,'phone mobile smartphone android ios mobile app',/\b(?:smartphones?|mobile|android|ios|iphone|cellphones?|phone (?:app|users?|microphone))\b/i],
+  ['航班延误','flight delay',/航班.{0,10}(?:延误|晚点|取消)|误机|(?:airline|flights?|plane).{0,25}(?:delay|cancell)|(?:delay|cancell)\w*.{0,20}(?:flights?|plane)/i,'flight flights airline airlines delays delayed passengers',/\b(?:flights?|airlines?|air passengers?|air travel|airplanes?)\b.{0,75}\b(?:delays?|delayed|cancell?ations?|cancell?ed|disruptions?)\b|\b(?:delays?|delayed|cancell?ed|cancell?ations?|disrupted|late)\b.{0,45}\b(?:flights?|airline|air travel|air passengers?)\b/i],
+  ['协助索赔','compensation claims',/代.{0,5}索赔|赔偿申请|协助理赔|索赔|申请赔偿|claim.{0,20}compensation|(?:compensation|reimbursement).{0,50}claims?|compensat\w*.{0,60}(?:flight|airline)/i,'compensation claim claims recover reimburse refunds',/\b(?:helps?|assists?|claims?|obtains?|recovers?|secur\w*|collect\w*|pursu\w*|enforc\w*|get|demand|receive|win|fight\w*|process\w*|handl\w*)\b.{0,105}\b(?:compensation|reimbursement|refunds?)\b|\b(?:compensation|reimbursement)\b.{0,40}\b(?:claim\w*|recovery|service|on behalf)\b/i],
   ['自动审查','automated review',/自动.{0,5}(?:审核|审查|审阅)(?:合同|协议)|automat\w*.{0,14}contract review/i,'automate automated automation ai reviewer review',/\b(?:automati(?:c|on)|automat(?:e[sd]?|ing)|ai[- ](?:powered |based |assisted )?).{0,55}(?:review|redlin|analy[sz])|(?:review\w*|redlin\w*).{0,44}(?:with ai|automatically|ai[- ]powered)/i],
   ['操作截图','screenshots',/截[图屏]|screenshots?|screen grabs?/i,'screenshots screenshot screen captures',/\bscreen[ -]?(?:shots?|grabs?|captures?)\b/i],
   ['分步指南','step-by-step guides',/分步(?:操作|指南|文档)|操作手册|操作步骤|写步骤|step.by.step (?:guides?|tutorials?|instructions?)|how.to guides?/i,'guides tutorials documentation walkthrough instructions',/step.by.step (?:guides?|tutorials?|instructions?|documentation)|(?:how.to|process|user|visual) (?:guides?|documentation)|walkthroughs?|document(?:s|ing)? (?:a |the )?(?:workflow|process)/i],
@@ -252,6 +258,14 @@ const ScoutMarket=(()=>{
  function passage(brief,text){
   const {ctx,taskOK}=brief
   if(!ctx.business)return
+  // Split out industry comparisons before making sliding windows. Otherwise
+  // a title can borrow an audience or a feature from an unrelated product.
+  const other=/\b(?:most|other|typical|traditional|existing|competing|many|some) (?:[\w-]+ ){0,5}(?:tools|services|apps|platforms|companies|vendors|products|providers|solutions|assistants|systems)\b|\b(?:competitors?|rivals?) (?:can|already|offer|support|use|provide)\b/i
+  const sentences=text.split(/(?<=[.?!])\s+| · /)
+  if(sentences.some(line=>other.test(line))){
+   const matches=sentences.flatMap(line=>other.test(line)?[]:[passage(brief,line)]).filter(Boolean)
+   return matches.sort((a,b)=>b.points-a.points)[0]||null
+  }
   const clean=text.replace(/[\\<>*_]/g,' ').replace(/\s+/g,' ').trim()
   if(!taskOK(clean))return null
   const candidates=clean.split(/(?<=[.?!])\s+| · /).filter(s=>s.length>10)

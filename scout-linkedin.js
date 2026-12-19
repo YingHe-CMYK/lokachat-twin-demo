@@ -108,13 +108,13 @@ async function search(o){
  const target=(ctx.practitioner?['product creators engineers founders',...ctx.dimensionKeys].join(' '):query||input).slice(0,144)
  progress(log,ctx)
  const open=!ctx.route
- const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms]=await Promise.all([
+ const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps]=await Promise.all([
   onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
   open?exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'):[],
   open?exa('x','site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'):[],
   b.academic&&typeof ScoutPapers==='undefined'?publications({...ctx,topic:must||topic}):null,
   !open||ctx.foundedYear||typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
-  open&&typeof ScoutGitHub!=='undefined'&&/developer|maintainer/.test(role)?ScoutGitHub.search(o,brief):null,
+  open&&typeof ScoutGitHub!=='undefined'&&(/developer|maintainer/.test(role)||typeof ScoutWork!=='undefined'&&ScoutWork.allowed(ctx))?ScoutGitHub.search(o,brief):null,
   open&&!ctx.foundedYear&&typeof ScoutWiki!=='undefined'&&org?ScoutWiki.search(o,brief):[],
   open&&typeof ScoutPapers!=='undefined'&&(b.academic||role==='researcher')?ScoutPapers.search(o,brief):[],
   open&&typeof ScoutPortfolio!=='undefined'?ScoutPortfolio.search(o,brief):[],
@@ -122,14 +122,15 @@ async function search(o){
   open&&typeof ScoutX!=='undefined'?ScoutX.search(o,brief):[],
   open&&typeof ScoutVentures!=='undefined'?ScoutVentures.search(o,brief):[],
   open&&typeof ScoutHistory!=='undefined'?ScoutHistory.search(o,brief):[],
-  ctx.route==='company'?ScoutCompanies.search(o,brief):ctx.route==='builder'?ScoutBuilders.search(o,brief):ctx.route==='leader'?ScoutLeaders.search(o,brief):ctx.route==='attribution'?ScoutAttribution.search(o,brief):[],
-  open&&typeof ScoutFirmResearch!=='undefined'?ScoutFirmResearch.discover(o,brief):[]
+  ctx.route==='book'?ScoutBook.search(o,brief):ctx.route==='creator'?ScoutCreatorSearch.search(o,brief):ctx.route==='company'?ScoutCompanies.search(o,brief):ctx.route==='builder'?ScoutBuilders.search(o,brief):ctx.route==='leader'?ScoutLeaders.search(o,brief):ctx.route==='attribution'?ScoutAttribution.search(o,brief):[],
+  open&&typeof ScoutFirmResearch!=='undefined'?ScoutFirmResearch.discover(o,brief):[],
+  open&&typeof ScoutStore!=='undefined'?ScoutStore.search(o,brief):[]
  ])
  if(signal.aborted)throw signal.reason
  const sources=[...web,...social,...(works?.pages||[])].filter(domainOK)
  const people=new Map()
  const add=x=>{
-  if(ctx.route&&!x?.[ctx.route])return
+  if(ctx.route&&!x?.[ctx.route]&&!(ctx.route==='creator'&&x?.builder))return
   if(ctx.foundedYear&&!x?.history)return
   if(!x||!x.name||x.via!=='linkedin'&&x.via!=='paper'&&(!/^\p{Lu}[\p{L}.'’-]+(?: (?:de |van |von )?\p{Lu}[\p{L}.'’-]+){1,3}$/u.test(x.name)||/\b(?:Interview|Building|Making|With|Tech|Behind|How|The|Product|Marketing|About|Leadership|Profile|Meet|Founder|Lead|Person|Officer|Directory)\b/i.test(x.name))||name&&norm(name)!==norm(x.name))return
   const key=norm(x.name)+'|'+employerKey(x.org||org)
@@ -158,7 +159,7 @@ async function search(o){
  }
  const base=baseline.pages.map(parse).filter(Boolean)
  base.forEach(add);focused.map(parse).forEach(add)
- historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
+ apps.forEach(add);historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
  for(const page of [...web,...social])if(domainOK(page)||ScoutSocial.mirror(page.url)||ScoutSocial.xAccount(page.url))add(ScoutSocial.seed(page))
  for(const item of (works?.list||[]).slice(0,5)){
   if(!item.name||!item.url||!item.org)continue
@@ -209,7 +210,7 @@ async function search(o){
   if(x.githubEvidence||x.catalog||x.wikiEvidence||x.paperEvidence){
    const c=x.catalog,personal=x.occupation+' '+(c?.kind==='fund'?c.summary:x.about||'')
    const kind=c?.kind||(x.paperEvidence?'paper':x.wikiEvidence?'wiki':'github')
-   const proof=x.paperEvidence||x.wikiEvidence||x.githubEvidence||c?.joint?.[0]||{title:x.org+(c.website?' · Website':c.launch?' · YC Launch':''),url:c.website||c.launch||c.source,excerpt:c.summary.length>340?c.summary.slice(0,338).replace(/\s+\S*$/,'')+'…':c.summary}
+   const proof=x.workRecord||x.paperEvidence||x.wikiEvidence||x.githubEvidence||c?.joint?.[0]||{title:x.org+(c.website?' · Website':c.launch?' · YC Launch':''),url:c.website||c.launch||c.source,excerpt:c.summary.length>340?c.summary.slice(0,338).replace(/\s+\S*$/,'')+'…':c.summary}
    const strongRole=ctx.technical?(/\bcto\b|chief tech|head of engineering/i.test(x.occupation)?2:/technical|engineer|architect|inference/i.test(personal)?1:0):0
    const personalFocus=features(personal)
    const requiresAction=/亲自投过|主导投资|personally invested|led investments|亲手|做过.{0,15}实验|have shipped|个人实绩/i.test(input)
@@ -219,8 +220,11 @@ async function search(o){
    const li=profileURL(x.url)
    const stageMissing=kind==='fund'&&/种子轮|\b(?:pre[- ]?)?seed\b/i.test(input)&&!/\b(?:pre[- ]?)?seed\b|种子轮/i.test(c.summary)
    const responsibilityMissing=!!c&&ctx.technical&&strongRole!==2&&!(productLaunch&&strongRole===1&&/shipped|负责交付|发布/i.test(input)&&/engineer|architect|built|develop|inference|technical/i.test(x.about))
-   const supported=productOk&&!stageMissing&&!responsibilityMissing&&!!(x.paperEvidence&&x.paperRecord&&!/现任|教授|通讯作者|current\b|professor|corresponding author/i.test(input)||x.githubEvidence||x.wikiEvidence&&x.url!==proof.url||li&&c?.source&&c.source!==li)&&!(name&&org&&/现任|current\b/i.test(input))
+   const supported=productOk&&!stageMissing&&!responsibilityMissing&&!!(x.paperEvidence&&x.paperRecord&&!/现任|教授|current\b|professor/i.test(input)&&(!/通讯作者|通信作者|corresponding author/i.test(input)||x.paperContact)||x.githubEvidence||x.wikiEvidence&&x.url!==proof.url||li&&c?.source&&c.source!==li)&&!(name&&org&&/现任|current\b/i.test(input))
    const evidence=[proof]
+   if(x.paperContact)evidence.push({title:x.name+' · PubMed',url:x.paperContact.source})
+   if(x.contribution)evidence.push(x.contribution)
+   if(x.workRecord&&x.githubEvidence)evidence.push(x.githubEvidence)
    if(c?.source&&proof.url!==c.source&&c.kind==='yc'&&o.valid(c.source))evidence.push({title:x.org+' · YC',url:c.source})
    for(const e of c?.joint||[])if(o.valid(e.url)&&!evidence.some(v=>v.url===e.url))evidence.push(e)
    if(x.wikiEvidence)evidence.push({title:x.org+' · Wikipedia',url:x.url})
@@ -342,7 +346,7 @@ async function search(o){
  let shown=candidates.filter(x=>x.confirmed)
  await Promise.all([
   typeof ScoutX!=='undefined'&&ScoutX.resolve?ScoutX.resolve(o,shown):null,
-  pool(shown.filter(x=>x.attribution&&!x.personId&&/^https:\/\/orcid\.org\//.test(x.url)),2,async x=>{await authorLinks(o,x);await authorIdentity(o,x)})
+  pool(shown.filter(x=>(x.attribution||x.paperEvidence&&!x.paperContact)&&!x.personId&&/^https:\/\/orcid\.org\//.test(x.url)),2,async x=>{await authorLinks(o,x);await authorIdentity(o,x)})
  ])
  await pool(shown.filter(x=>!x.social&&!x.accountConflict&&(!x.kind||x.kind==='wiki'||ctx.requireX&&x.kind!=='builder')),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
  if(signal.aborted)throw signal.reason

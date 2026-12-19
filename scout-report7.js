@@ -2,7 +2,7 @@
 ;(async()=>{
  const panel=document.querySelector('#field7')
  try{
-  const response=await fetch('scout-service/field7.json?v=people7')
+  const response=await fetch('scout-service/field7.json?v=people8')
   if(!response.ok)throw Error()
   const {rows,summary}=await response.json()
   const last=summary.at(-1),tasks=rows.filter(r=>r.kind!=='clarify'),d=tasks.length
@@ -22,7 +22,7 @@
     <p>${r.conditions.map(esc).join(' ')}</p><p>${refs(r.sources,'验收参考')}</p>${audit}${a.clarification?`<p>系统追问　${esc(a.clarification)}</p>`:''}${records}${breakdown}</details>`
   }).join('')
   const group=kind=>rows.filter(r=>r.kind===kind),passed=kind=>group(kind).filter(r=>r.attempts.at(-1).full).length
-  panel.innerHTML=`<h2>只给目标，能不能找对人？</h2>
+  panel.innerHTML=`<h2>上一轮 · 从业务目标找人</h2>
    <p>6 个新问题中，5 个需要找人，1 个应该先追问。先封存问题和判定标准，再用未登录的 Chrome 分别测试。修正后重复做了这组题，不能用复测分数推断其他需求的成功率。</p>
    <div class="metrics">${metrics}</div>
    <h3>同题复测的各环节</h3><section class="measures">
@@ -32,7 +32,7 @@
     ${line('第一位合适',ratio(last.first,d),'第一位符合预先确定的任务标准。空结果按未通过计。')}
     ${line('人选准确性',ratio(last.hit,last.shown),'只计算实际推荐的人。样本很少，请结合漏检一起看。')}
     ${line('个人渠道',ratio(last.channels,last.hit),'核对到本人公开渠道的人数。论文署名和公司主页不算联系方式。')}
-    ${line('业务场景',ratio(passed('business'),group('business').length),'操作指南、按单印制和拍照解题仍缺直接证明个人职责的证据。')}
+    ${line('业务场景',ratio(passed('business'),group('business').length),'操作指南、按单印制和拍照解题在该轮缺少直接证明个人职责的证据。')}
     ${line('同名消歧',ratio(passed('clarify'),group('clarify').length),'不发起外部查询，先追问能区分嘉宾身份的线索。')}
    </section>
    <p class="note">复测中 ${last.limited} / ${d} 道检索题遇到限流。中位耗时包括空结果，不含消歧题。阶段用时按浏览器实际执行顺序统计，部分交叉核对在并行检索阶段完成。未测试私信送达，也没有发信。</p>

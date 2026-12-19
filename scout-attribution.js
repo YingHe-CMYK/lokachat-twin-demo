@@ -203,7 +203,7 @@ const ScoutAttribution=(()=>{
   }
   return fields
  }
- async function formal(o,brief,request,work,read){
+ async function formal(o,brief,request,work,read,archives){
   const {norm}=o,{year,venue,hints,position,method}=request
   if(!methodEvidence(method,tidy(work.title),abstractText(work),norm)||work.is_retracted!==false||!/^https:\/\/openalex\.org\/W[1-9]\d+$/.test(work.id)||!work.authorships?.length)return
   if(!hints.every(h=>titleMatch(work.title,h,norm))||!relevantTitle(work.title,request,norm))return
@@ -216,11 +216,17 @@ const ScoutAttribution=(()=>{
    return data.url===url?data.citation:''
   },''):await read('Proceedings · byline',url,null,true)
   let archive
-  if(!page&&source&&!source[3]){
+  if(!page&&source&&Number(source[1])<=2024){
    archive=await o.tool('work','NeurIPS · annual index',async()=>{
-    const file=await (await o.get('scout-service/proceedings.json?v=1',{},5500)).json()
-    const row=file.byYear?.[source[1]]?.[source[2]]
-    if(!row||!Array.isArray(row[1]))return null
+    const modern=Number(source[1])>=2019
+    const path=modern?'scout-service/proceedings-modern.json?v=1':'scout-service/proceedings.json?v=1'
+    // Concurrent papers share a download, never a byline. Track suffixes
+    // are part of the record key and must not fall back to the bare ID.
+    if(!archives.has(path))archives.set(path,o.get(path,{},modern?10000:5500).then(r=>r.json()))
+    const file=await archives.get(path)
+    const row=file.byYear?.[source[1]]?.[source[2]+(source[3]||'')]
+    if(!Array.isArray(row)||typeof row[0]!=='string'||!Array.isArray(row[1])||
+     !row[1].length||!row[1].every(n=>typeof n==='string'&&n.trim()))return null
     return {title:[row[0]],author:row[1],journal_title:['Advances in Neural Information Processing Systems'],publication_date:[source[1]]}
    },null)
   }
@@ -260,7 +266,8 @@ const ScoutAttribution=(()=>{
   ])
   const published=works.filter(w=>w.locations?.some(proceedingsPage)&&relevantTitle(w.title,request,o.norm)&&hints.every(h=>titleMatch(w.title,h,o.norm)))
   if(published.length&&published.length<=3){
-   const formalRows=(await Promise.all(published.map(w=>formal(o,brief,request,w,read)))).filter(Boolean)
+   const archives=new Map()
+   const formalRows=(await Promise.all(published.map(w=>formal(o,brief,request,w,read,archives)))).filter(Boolean)
    if(formalRows.length)return new Set(formalRows.map(r=>r.url)).size===1?formalRows.slice(0,1):[]
    if(published.some(w=>hints.some(h=>o.norm(h)===o.norm(w.title))))return []
   }

@@ -12,7 +12,7 @@
 @media(max-width:540px){.metrics{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}.metric b{font-size:18px}.metric p{margin:0}.step{padding:12px}.step h3{font-size:15px}}
 .casebook{margin-top:14px;overflow-wrap:anywhere}.casebook details{padding:12px 0}.casebook details+details{border-top:1px solid #dce7f0}.casebook summary{cursor:pointer;font-weight:520}.casebook summary b{float:right;color:#285576;font-size:13px;padding:1px 0 6px 12px}.casebook small{display:block;color:#6c7c8b;margin:4px 0 0}.casebook p,.tested,.attempts{font-size:14px}.tested{background:#f0f5f9;border-radius:15px;padding:16px;margin-bottom:8px}.tested a{display:inline-block;margin-right:10px}.attempts{display:flex;flex-wrap:wrap;gap:10px 16px;color:#47617a}.attempts b{display:inline-block;color:#1e4667;margin-left:3px}#scenarioCases section{width:100%;box-sizing:border-box}#scenarioCases{min-width:0}
 </style><main>
-<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people7">智能找人 ↗</a></nav>
+<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people8">智能找人 ↗</a></nav>
 <h1>谁做过你想做的事？</h1>
 <p>你只要描述任务。比如，想找亲自做过订阅产品付费实验的人，了解他们如何把试用用户转成付费用户。</p>
 <div class="steps">
@@ -21,7 +21,9 @@
 <div class="step"><b>03　逐人核对</b><h3>看本人做过什么</h3><p>筛选后逐人比对任职和项目经历。公司业绩与个人贡献分开看，缺少证据的地方留待核实。</p></div>
 <div class="step"><b>04　比较人选</b><h3>优先看最相关的经历</h3><p>按任务匹配度查看人选，打开原始出处核对细节，再决定联系谁。系统不会自动发信。</p></div>
 </div>
-<div class="trials"><a href="scout.html?lang=zh&amp;try=compare&amp;v=people7">比较三家创始人的经验 ↗</a><a href="scout.html?lang=zh&amp;try=identity&amp;v=people7">核对本人主页与账号 ↗</a><a href="scout.html?lang=zh&amp;try=scenario&amp;v=people7">从餐厅漏接电话找产品创始人 ↗</a><a href="scout.html?lang=zh&amp;try=deals&amp;v=people7">按投资经历找人 ↗</a><a href="scout.html?lang=zh&amp;try=creator&amp;v=people7">用两件作品找作者和 X ↗</a><a href="scout.html?lang=zh&amp;try=byline&amp;v=people7">按论文署名找人 ↗</a></div>
+<div class="trials"><a href="scout.html?lang=zh&amp;try=research&amp;v=people8">按研究方向找通讯作者 ↗</a><a href="scout.html?lang=zh&amp;try=work&amp;v=people8">从截图和分步指南找实际开发者 ↗</a><a href="scout.html?lang=zh&amp;try=compare&amp;v=people8">比较三家创始人的经验 ↗</a><a href="scout.html?lang=zh&amp;try=identity&amp;v=people8">核对本人主页与账号 ↗</a><a href="scout.html?lang=zh&amp;try=scenario&amp;v=people8">从餐厅漏接电话找产品创始人 ↗</a><a href="scout.html?lang=zh&amp;try=deals&amp;v=people8">按投资经历找人 ↗</a><a href="scout.html?lang=zh&amp;try=creator&amp;v=people8">用两件作品找作者和 X ↗</a><a href="scout.html?lang=zh&amp;try=byline&amp;v=people8">按论文署名找人 ↗</a></div>
+<div id="field8">正在读取本轮实测…</div>
+<p class="note">另外测试的需求里，按单印制 T 恤的两家供应商创始人没有找全。拍照解题应用查到了开发商和创办人，未核实个人联系渠道。按研究方向找通讯作者时，邮箱只来自公开论文，两份数据库可能引用同一篇原文。以上均不计入六题分数。</p>
 <div id="field7">正在读取实测记录…</div>
 <h2>上一轮 · 10 道找人题和 3 道消歧题</h2>
 <p class="note">2026 年 12 月 20 日 · 测试按需求计分。首位相符只核对第一位人选。完整通过还需要证据满足题意、人数足够、每个人都有公开个人渠道。公司网站、人物介绍和论文署名不能单独算作联系方式。</p>
@@ -106,7 +108,7 @@ const time=ms=>(ms/1000).toFixed(2)+' 秒'
 const fresh=document.getElementById('fresh')
 const refs=(urls,name)=>urls.map((url,i)=>link(url,name+' '+(i+1))).join(' ')
 const report=document.getElementById('scenarioCases')
-fetch('scout-service/scenario-check.json?v=people7').then(r=>r.json()).then(({sets,date})=>{
+fetch('scout-service/scenario-check.json?v=people8').then(r=>r.json()).then(({sets,date})=>{
  const count=(rows,fn)=>rows.filter(fn).length
  const total=(rows,fn)=>rows.reduce((s,r)=>s+fn(r),0)
  const ratio=(a,b)=>a+' / '+b
@@ -151,7 +153,7 @@ fetch('scout-service/scenario-check.json?v=people7').then(r=>r.json()).then(({se
     (index!==2?'<p>首次测试　'+status(r.attempts[0])+' · '+esc(r.attempts[0].reason)+'</p>':index?'<p>此前四次　'+r.attempts.map(v=>status(v)+'（'+v.people.length+' 人）').join(' → ')+'</p>':'')+'</details>').join('')+'</section>'
  }).join('')
 }).catch(()=>report.textContent='记录暂时无法读取。请使用下方下载链接。')
-fetch('scout-service/field-check.json?v=people7').then(r=>r.json()).then(({sets})=>{
+fetch('scout-service/field-check.json?v=people8').then(r=>r.json()).then(({sets})=>{
  fresh.innerHTML=sets.map(s=>'<h3>'+esc(s.title)+'</h3><section>'+s.rows.map((r,i)=>{
   const result=r.full?'完全满足':r.full===false&&r.first?'部分满足':r.first?'首位相符':r.results.length?r.results.length+' 人':'无推荐'
   return '<details><summary><b>'+result+'</b>'+(i+1)+'. '+esc(r.q)+'</summary>'+
@@ -167,14 +169,14 @@ fetch('scout-service/field-check.json?v=people7').then(r=>r.json()).then(({sets}
  }).join('')+'</section>').join('')
 }).catch(()=>fresh.textContent='测试记录加载失败，请刷新重试。')
 const checks=document.getElementById('checks')
-fetch('scout-service/people-check.json?v=people7').then(r=>r.json()).then(({rows})=>{
+fetch('scout-service/people-check.json?v=people8').then(r=>r.json()).then(({rows})=>{
  checks.innerHTML=rows.map((d,i)=>'<details><summary><span>'+d.results.length+' 位推荐 · '+time(d.ms)+'</span>'+String(i+1).padStart(2,'0')+'　'+esc(d.title)+'</summary>'+
  '<p>'+esc(d.query)+'</p><small>'+esc([d.role,...d.requirements].join(' · '))+'　候选 '+d.profiles+'　复核 '+d.reviewed+'</small>'+
  d.results.map(p=>'<div class="source"><strong>'+esc(p.name)+' · '+esc(p.work)+'</strong>'+link(p.proof,'核对依据')+link(p.profile,p.source==='wiki'?'机构条目':'个人资料')+(p.links?link(p.links.url,'X @'+p.links.handle)+link(p.links.source,'账号出处'):'')+'</div>').join('')+
  '<p>'+esc(d.review)+'</p>'+(d.criteria?'<small>'+esc(d.criteria)+'</small>':'')+
  (d.benchmark?'<small>'+esc(d.benchmark)+' · '+d.reference.map((u,k)=>link(u,'参考 '+(k+1))).join(' ')+'</small>':'')+
  (d.comparison?'<small>另备的参考人选　'+d.comparison.map(p=>link(p.sources[0],p.name)).join(' ')+'</small>':'')+
- (i<3?link('scout.html?lang=zh&v=people7&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
+ (i<3?link('scout.html?lang=zh&v=people8&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
 }).catch(()=>checks.textContent='暂时无法显示测试详情，可直接查看下方的本轮记录。')
 fetch('scout-service/benchmark.json').then(r=>r.json()).then(data=>{
  const draw=g=>{
@@ -186,4 +188,4 @@ fetch('scout-service/benchmark.json').then(r=>r.json()).then(data=>{
  document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>draw(b.dataset.group))
  draw('all')
 }).catch(()=>results.textContent='暂时无法加载记录，请刷新后重试。')
-</script><script src="scout-report7.js?v=people7"></script><script src="scout-report.js?v=people7"></script></html>
+</script><script src="scout-report8.js?v=people8"></script><script src="scout-report7.js?v=people8"></script><script src="scout-report.js?v=people8"></script></html>

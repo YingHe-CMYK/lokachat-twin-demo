@@ -60,6 +60,18 @@
     }
     return out
   }
+  // Reuse the independent author/affiliation check for a paper discovered by
+  // Crossref. Only the public DOI leaves this tab in this follow-up request.
+  window.paperCorrespondents=async function(work,load) {
+    const id=doi(work.doi)
+    if(!/^10\.\d{4,9}\/[a-z0-9._;()/-]+$/i.test(id)||work.is_retracted!==false)return []
+    const params=new URLSearchParams({query:'DOI:"'+id+'"',format:'json',resultType:'core',pageSize:2})
+    const data=await (await load('https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+params,{},10500)).json()
+    const rows=(data.resultList?.result||[]).filter(row=>doi(row.doi)===id)
+    if(rows.length!==1)return []
+    const candidate=prepare(rows[0],norm(work.title).split(' ').filter(Boolean).slice(0,10))
+    return candidate?join(candidate,work):[]
+  }
   window.findCorrespondents=async function(topic,signal) {
     const raw=String(topic||'').trim()
     if (!raw || raw.length>120 || /[@:\n\r/]/.test(raw)) return []

@@ -42,6 +42,24 @@ const ScoutIntent=(()=>{
   ['开源出版','open source publishing',/开源出版|open source publishing|publishing platform|independent publishing/i],
   ['开发者工具','developer tools',/开发者工具|developer tool|devtools/i]
  ]
+ // Bilingual academic terms when the inference provider is unavailable.
+ // Match against bibliographic text, never an investigator or institution.
+ const research=[
+  ['性别分类','gender classification',/性别分类|gender classification/i],
+  ['人脸识别','face recognition',/人脸识别|面部识别|fac(?:e|ial) recognition/i],
+  ['交叉性偏差','intersectional bias',/交叉性偏差|交叉偏见|交叉性偏见|intersectional (?:bias|disparit)/i,/\bintersectional\w*\b.{0,40}\b(?:bias\w*|disparit\w*|fairness|inequalit\w*)/i],
+  ['视觉识别','visual recognition',/视觉识别|visual recognition/i],
+  ['计算机视觉','computer vision',/计算机视觉|computer vision/i],
+  ['图像重建','image reconstruction',/图像重建|image reconstruction/i],
+  ['视网膜血管','retinal vasculature',/视网膜血管|retinal (?:vasculature|vessels?)/i,/\bretinal?\b.{0,60}\b(?:vascular|blood vessels?|vasculature)\b|\b(?:vascular|vasculature|blood vessels?)\b.{0,60}\bretinal?\b/i],
+  ['视神经','optic nerve',/视神经|optic nerve/i],
+  ['内皮干细胞','endothelial stem cells',/内皮干细胞|endothelial stem cells?/i],
+  ['机器学习','machine learning',/机器学习|machine learning/i],
+  ['人类反馈','human feedback',/人类反馈|人工反馈|human feedback/i],
+  ['强化学习','reinforcement learning',/强化学习|reinforcement learning/i],
+  ['语言模型','language models',/语言模型|language models?/i],
+  ['意识模型','models of consciousness',/意识模型|models? of consciousness/i,/\b(?:models?|theor\w+)\b.{0,80}\bconsciousness\b|\bconsciousness\b.{0,80}\b(?:models?|theor\w+)\b/i]
+ ]
  const jobs=[
   ['CEO',/\bceo\b|首席执行官|chief executive/i,/\bceo\b|chief executive/i],
   ['CTO',/\bcto\b|首席技术官|chief techn(?:ical|ology)/i,/\bcto\b|chief techn(?:ical|ology)/i],
@@ -52,7 +70,7 @@ const ScoutIntent=(()=>{
   ['executive',/管理团队|高管|决策层|\bexecutives?\b/i,/\b(?:ceo|cto|cfo|coo|cpo|chief|president|vp|executive)\b/i],
   ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|\binvestors?\b|\bvc\b|venture capitalists?|venture partners?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
   ['partner',/(?:基金|投资)合伙人|(?:general|venture|managing) partners?\b/i,/\bpartner\b|合伙人/i],
-  ['researcher',/研究员|研究者|学者|教授|research (?:scientist|engineer)|researcher|professor/i,/research|scientist|professor|ph[. ]?d|研究|教授/i],
+  ['researcher',/研究员|研究者|学者|教授|论文作者|通讯作者|通信作者|corresponding authors?|research (?:scientist|engineer)|researcher|professor/i,/research|scientist|professor|ph[. ]?d|研究|教授/i],
   ['growth',/增长负责人|增长专家|增长操盘手|growth (?:lead|operators?|expert)|head of growth/i,/growth|marketing|monetization|growth product|增长/i],
   ['maintainer',/维护者|维护人|\bmaintainers?\b/i,/maintain(?:er|ing|s)|维护者/i],
   ['developer',/开发者(?!工具)|程序员|工程师|\b(?:developers?|engineers?)\b(?! tools)/i,/developer|engineer|programmer|maintainer|contributor|开发者|工程师/i],
@@ -96,11 +114,12 @@ const ScoutIntent=(()=>{
   // perfectly plausible founder is not enough to identify the intended one.
   if(!/\s·\s+\S/.test(input)&&!/@\w|https?:/i.test(input)){
    const remembered=/见过|见过面|会上遇到|只记得|当时认识|(?:i|we) (?:met|spoke with|talked to)\b/i.test(input)
-   const partial=/(?:笔记|记录|只记得|只知道|全名|名字不全).{0,32}[“"「][A-Z][a-z-]+(?=[，、\s,」”"])|(?:only|just) (?:know|have|remember) (?:a |the |their |his |her )?first name/i.test(input)
+   const surname=/(?:姓(?:氏)?(?:是|为|叫|写的)?\s*[A-Z][a-z'-]+|只(?:写了|知道|记得|有|留下).{0,6}(?:姓氏|姓|名字首字母)|(?:only|just) (?:know|have|remember|got|wrote down) (?:a |the |their |his |her )?(?:family name|surname|last name))/i.test(input)
+   const partial=surname||/(?:笔记|记录|只记得|只知道|全名|名字不全).{0,32}[“"「][A-Z][a-z-]+(?=[，、\s,」”"])|(?:only|just) (?:know|have|remember) (?:a |the |their |his |her )?first name/i.test(input)
    const vagueIdentity=/(?:只(?:写|记|留|知道|记得)了?|只有|仅有|就一个|only (?:have|wrote|know|remember|the name|says?)).{0,24}\b[A-Z][a-z'-]{1,30} [A-Z][a-z'-]{1,30}(?![a-z])/i.test(input)&&/(?:嘉宾|活动|名片|上次|会场|见面|同事|speaker|met |event|guest|panelist|conference)/i.test(input)
    const sameName=/(?:哪一?位|哪一个|同名|which one|which .{2,26} (?:is it|should i contact))/.test(input)&&/\b[A-Z][a-z-]{1,25} [A-Z][a-z-]{1,25}\b/.test(input)
    if((remembered&&/应该找谁|哪位|哪一个|who should|which founder|which person/i.test(input))||partial||sameName||vagueIdentity||/同名.{0,30}(?:不确定|分不清|无法确认|不知道|哪位|是谁)|不确定.{0,28}(?:哪一?位|同名)|(?:several|two|multiple) (?:people|profiles|users).{0,24}(?:same name|named|called)/i.test(input)){
-    clarify=question(vagueIdentity?t('这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？','Which event, talk topic or affiliation would identify this guest? A name alone may be ambiguous.'):partial?t('同名的人可能有好几位。还记得对方做的项目、所在团队，或你们聊过的一个细节吗？','Do you remember a project, team, or something you discussed? A first name alone could match several people.'):remembered?t('还记得他们做的产品或当时聊的业务吗？同名公司可能有不同的创始人。','What product or industry did you discuss? Companies with the same name may have different founders.'):t('同名的人可能不止一位。你记得对方的机构、职务或代表作吗？','Which organization, role or work do you associate with this name?'),[])
+    clarify=question(surname?t('仅凭姓氏还不能确定是哪一位。还记得对方的名字、具体职责，或介绍人提过的一件事吗？','A surname alone may refer to more than one person. Do you remember a first name, responsibility, or specific contribution?'):vagueIdentity?t('这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？','Which event, talk topic or affiliation would identify this guest? A name alone may be ambiguous.'):partial?t('同名的人可能有好几位。还记得对方做的项目、所在团队，或你们聊过的一个细节吗？','Do you remember a project, team, or something you discussed? A first name alone could match several people.'):remembered?t('还记得他们做的产品或当时聊的业务吗？同名公司可能有不同的创始人。','What product or industry did you discuss? Companies with the same name may have different founders.'):t('同名的人可能不止一位。你记得对方的机构、职务或代表作吗？','Which organization, role or work do you associate with this name?'),[])
     clarify.identity=true
    }
   }
@@ -108,6 +127,10 @@ const ScoutIntent=(()=>{
  }
  // For named works prefer explicit authorship and dates over topical similarity.
  function route(input){
+  const book=typeof ScoutBook!=='undefined'&&ScoutBook.intent(input)
+  if(book)return book
+  const creator=typeof ScoutCreatorSearch!=='undefined'&&ScoutCreatorSearch.intent(input)
+  if(creator)return creator
   const grouped=typeof ScoutCompanies!=='undefined'&&ScoutCompanies.intent(input)
   if(grouped&&!grouped.companies.some(name=>/^(?:(?:AI|API|LLM|ML|SaaS|IoT|B2B|B2C|SDK|RAG|NLP|VR|AR|XR)\s*){2,}$/i.test(name)))return {route:'company',role:'founder',dimensions:[],...grouped}
   const works=typeof ScoutBuilders!=='undefined'&&ScoutBuilders.intent(input)
@@ -132,7 +155,7 @@ const ScoutIntent=(()=>{
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
    const features=s=>ctx.dimensions.filter(k=>has(s,k))
-   const roleOK=s=>ctx.route==='company'?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):ctx.route==='builder'?/developer/i.test(s):/research|author/i.test(s)
+   const roleOK=s=>['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator'].includes(ctx.route)?/developer|creator/i.test(s):/research|author/i.test(s)
    return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
   }
   const literal=key=>has(input,trim(p[key]))?trim(p[key]):''
@@ -162,9 +185,13 @@ const ScoutIntent=(()=>{
   const core=(namedScope||(org?req:input)).split(preferred)[0]
   const negatives=[...input.matchAll(/(?:不(?:要|找|考虑|包括)|排除|除去|exclude |excluding |not |no )([^，。,.！;\n]{1,55})/ig)].map(m=>m[1])
   const applyProduct=typeof ScoutMarket!=='undefined'&&ScoutMarket.relevantRole(role)&&!org&&!person
-  const allTopics=applyProduct?[...lexicon,...ScoutMarket.identify(input).map(([zh,en,cue,_,test])=>[zh,en,cue,test])]:lexicon
+  const allTopics=applyProduct?[...lexicon,...ScoutMarket.identify(input).map(([zh,en,cue,_,test])=>[zh,en,cue,test])]:role==='researcher'&&cn?[...lexicon,...research]:lexicon
   const excluded=allTopics.filter(v=>negatives.some(n=>v[2].test(n)))
   const demand=allTopics.filter(v=>v[2].test(core)&&!excluded.includes(v)&&!(v[1]==='AI'&&/基础设施|生成式|gateway|AI infra|语言模型|大模型|open[- ]source|网关|code.completion/i.test(core)))
+  if(role==='researcher'&&demand.some(v=>v[1]==='gender classification')&&/商业性别分类系统|人脸性别分类/.test(core)){
+   const broad=demand.findIndex(v=>v[1]==='face recognition')
+   if(broad>=0)demand.splice(broad,1)
+  }
   if(applyProduct&&demand.length>1&&/控制台|报错|录屏|console logs?|network requests?|bug report/i.test(input)){
    const actor=demand.findIndex(v=>v[1]==='customer support')
    if(actor>=0)demand.splice(actor,1)
@@ -214,9 +241,9 @@ const ScoutIntent=(()=>{
   const minimum=quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1):/\b(?:find|show me|recommend|suggest|identify) (?:me )?an? (?:[a-z-]+ ){0,2}(?:founder|co-founder|developer|engineer|investor)\b/i.test(input)?1:0
   const foundedYear=org&&constraints.some(j=>j[0]==='founder')?input.match(/((?:19|20)\d{2})\s*年.{0,7}(?:创办|创立|成立)|(?:found(?:ed|ing)|start(?:ed|ing)).{0,60}\bin ((?:19|20)\d{2})\b/i)?.slice(1).find(Boolean):''
   if(foundedYear)facets.push({label:foundedYear,en:'year',test:s=>s.includes(foundedYear)})
-  const practitioner=inferRole==='founder'&&/做过.{0,14}(?:人|团队)|谁(?:做过|实现了|做到了)|who (?:built|shipped|created|developed)/i.test(input)
+  const practitioner=inferRole==='founder'&&/做过.{0,14}(?:人|团队)|谁(?:做过|实现了|做到了)|who (?:has |have )?(?:built|shipped|created|developed)|someone who (?:has )?(?:built|shipped|developed)|实际做过|谁做成/i.test(input)
   const ctx={practitioner,distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
-  const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
+  const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|github contributor|maintainer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)
   const hard=facets.filter(f=>/LLM gateway|trusted execution|paywall conversion|code completion|SDK|podcast|model inference|seed|user acquisition|retention/.test(f.en)||/必须|一定要|must (?:have|be)/i.test(core))

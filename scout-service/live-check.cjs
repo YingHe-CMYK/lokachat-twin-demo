@@ -27,6 +27,7 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
    const data=await page.evaluate(()=>{
     const {ctx,reason,stats,candidates,log,ms}=scoutState.online
     return {q:document.querySelector('#brief textarea').value,ctx,reason,stats,ms,log,prompt:document.querySelector('.net-question h2')?.innerText,
+     pending:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,org:x.org,kind:x.kind,role:x.occupation,supported:x.supported,missing:x.missing,proof:x.proof?.url,profile:x.url,matched:x.relevant})),
      routes:[...document.querySelectorAll('.net-person')].map(card=>[...card.querySelectorAll('.net-links a')].map(a=>a.href)),
      visible:[...document.querySelectorAll('.net-person')].map(el=>el.innerText),
      unconfirmed:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,missing:x.missing,flags:[x.productOk,x.outcomeOk,x.roleOk,x.regionOk,x.responsibilityMissing]})),
@@ -58,6 +59,7 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
    await page.setViewportSize({width:1280,height:844})
    assert.equal(await page.locator('[data-intro]').count(),data.stats.confirmed)
    for(const r of data.results){
+    assert.equal(new Set(data.routes[data.results.indexOf(r)]).size,data.routes[data.results.indexOf(r)].length,'duplicate channel')
     assert(r.work&&r.name&&r.profile.startsWith('https://')&&r.proof.startsWith('https://')&&r.profile!==r.proof)
     if(r.home)assert(r.home.url.startsWith('https://')&&r.home.source.startsWith('https://'))
     if(r.links)assert(/^https:\/\/x\.com\/\w+$/.test(r.links.url)&&r.links.source.startsWith('https://'))

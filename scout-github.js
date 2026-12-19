@@ -69,11 +69,12 @@ const ScoutGitHub=(()=>{
    excerpt:name+' (@'+p.login+') · '+author.contributions+' GitHub contributions to '+repo.slug+'. '+repo.about.slice(repo.slug.length+3,repo.slug.length+170)}
   const githubX=account(p,org,norm)
   return {via:'github',name,org,occupation,headline,jobs:[occupation],place:clean(p.location).slice(0,85),url:p.html_url,
-   text:[name,headline,repo.about,bio].join(' '),about:repo.about,githubEvidence,...(githubX?{githubX}:{})}
+   text:[name,headline,repo.about,bio].join(' '),about:repo.about,githubEvidence,...(repo.record?{workRecord:repo.record}:{}),...(githubX?{githubX}:{})}
  }
  async function search(o,brief){
   const {get,norm,tool}=o,empty={people:[],records:[]}
-  const q=query(brief.ctx,norm)
+  const openWork=typeof ScoutWork!=='undefined'&&ScoutWork.allowed(brief.ctx)
+  const q=openWork?'work':query(brief.ctx,norm)
   if(!q)return empty
   const deadline=Date.now()+13500
   async function read(path){
@@ -81,7 +82,7 @@ const ScoutGitHub=(()=>{
    if(left<1)throw Error('timeout')
    return (await get('https://api.github.com/'+path,{},Math.min(path.startsWith('search/')?8500:4800,left))).json()
   }
-  const repos=await tool('work','GitHub · repositories',async()=>{
+  const repos=openWork?await ScoutWork.repositories(o,brief,repository):await tool('work','GitHub · repositories',async()=>{
    const params=new URLSearchParams({q:q+' archived:false fork:false',per_page:'12'})
    const data=await read('search/repositories?'+params)
    return (data.items||[]).map(r=>repository(r,brief,norm)).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,2)
@@ -90,6 +91,7 @@ const ScoutGitHub=(()=>{
   const groups=await Promise.all(repos.map(repo=>tool('work','GitHub · '+repo.slug,async()=>{
    const list=await read('repos/'+repo.slug+'/contributors?per_page=8')
    return list.filter(a=>a.type==='User'&&login(a.login)&&Number.isSafeInteger(a.id)&&a.contributions>0)
+    .filter((a,i)=>!openWork||a.contributions>=3&&(a.login===repo.owner||i<2&&a.contributions>=list[0].contributions*.15))
     .map(author=>({author,repo})).sort((a,b)=>Number(b.author.login===repo.owner)-Number(a.author.login===repo.owner))
   },[])))
   // Interleave repositories before taking at most three unique public profiles.
@@ -99,8 +101,12 @@ const ScoutGitHub=(()=>{
    if(item&&selected.size<3&&!selected.has(item.author.id))selected.set(item.author.id,item)
   }
   const people=await Promise.all([...selected.values()].map(({repo,author})=>tool('work','GitHub · @'+author.login,async()=>{
-   const profile=await read('users/'+author.login)
-   return person(repo,author,profile,brief.ctx,norm)
+   const [profile,commits]=await Promise.all([read('users/'+author.login),openWork?read('repos/'+repo.slug+'/commits?author='+author.login+'&per_page=45'):null])
+   const x=person(repo,author,profile,brief.ctx,norm)
+   if(!x||!openWork)return x
+   const contribution=ScoutWork.contribution(commits,repo,author,brief)
+   if(!contribution)return null
+   return {...x,contribution,github:{url:profile.html_url,login:author.login,source:contribution.url}}
   },null)))
   const unique=people.filter(Boolean).filter(p=>people.filter(t=>t&&norm(t.name)===norm(p.name)&&norm(t.org)===norm(p.org)).length===1)
   return {people:unique,records:[]}

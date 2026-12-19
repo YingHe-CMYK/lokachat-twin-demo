@@ -260,7 +260,7 @@ const ScoutCompanies=(()=>{
     const git=values(person,'P2037')
     const github=git.length===1&&/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(git[0])&&key(git[0])!==key(org)&&!values(entity,'P2037').includes(git[0])?'https://github.com/'+git[0]:''
     if(github)records.push({url:wd(id)+'#P2037',title:name+' · GitHub @'+git[0]})
-    return [make(name,org,product,linkedin||homepage?.url||github||profile,proof,records,{personId:id,xAccount,homepage},event,original)]
+    return [make(name,org,product,linkedin||homepage?.url||github||profile,proof,records,{personId:id,xAccount,homepage,orgSites},event,original)]
    })
   })
  }
@@ -292,15 +292,16 @@ const ScoutCompanies=(()=>{
     const url=linkedin||xAccount.url
     const row=make(name,entry.name,product,url,{title:entry.name+' · Y Combinator',url:source},records,{xAccount})
     row.about=product
+    row.orgSites=[website]
     row.place=tidy(entry.all_locations)
     return [row]
    })
   },[])))
   return rows.flat()
  }
- async function search(o,brief){
-  const topic=o.b?.topic||brief.ctx.topic,request=intent(topic)
-  if(!request)return []
+ async function search(o,brief,discovered){
+  const topic=o.b?.topic||brief.ctx.topic,request=discovered?{companies:discovered.slice(0,5)}:intent(topic)
+  if(!request?.companies.length)return []
   const filter=constraints(topic)
   if(filter.unsupported)return []
   const end=Date.now()+15000

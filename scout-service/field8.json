@@ -1,0 +1,356 @@
+{
+  "date": "2026-12-20",
+  "baseline": "382266e",
+  "hashes": [
+    "83a76ff0198841971b9efd657177763c90dde8ce63e53d2ac97555bf5a3ba381",
+    "ca76b19683685568dc58ca4b4d154a56faca68e3fa0321f46117ea7cbb1c8baa"
+  ],
+  "rows": [
+    {
+      "q": "和客户约演示总要来回发好几封邮件。我想找一位做过在线预约工具的创始人，客户点开链接就能从我日历的空档里自己选时间。能给个真实产品例子和创始人本人的公开主页吗？",
+      "conditions": [
+        "给出有公开创办依据的个人和实际在线预约产品。",
+        "产品能分享链接，按连接的日历可用时段让客户自助预约。只提供会议视频或日历浏览不够。",
+        "提供个人公开主页及产品功能依据。"
+      ],
+      "kind": "open",
+      "results": [
+        {
+          "name": "Tope Awotona",
+          "role": "Founder - Calendly",
+          "profile": "https://x.com/TopeAwotona",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calendly",
+            "https://www.wikidata.org/wiki/Q111946817#P112",
+            "https://podcasts.apple.com/us/podcast/the-ui-audit-interview-with-tope-awotona-of-calendly/id939175693?i=1000365292927&uo=4",
+            "https://podcasts.apple.com/us/podcast/scc-tope-awotona-calendly-his-journey-to-a-%243/id1507843219?i=1000510753867&uo=4"
+          ],
+          "direct": [
+            "https://x.com/TopeAwotona"
+          ]
+        }
+      ],
+      "ms": 8809,
+      "limited": true,
+      "calls": 41,
+      "phases": {
+        "interpret": 2765,
+        "discover": 5481,
+        "verify": 1,
+        "rank": 2,
+        "contact": 560
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "自助预约链接",
+        "日历可用时段",
+        "预约排期"
+      ],
+      "review": {
+        "reason": "Calendly 的产品说明写明分享预约链接和日历空档，创办记录指向 Tope Awotona。两个不同的节目都列出同一 X 账号。",
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "q": "Our small team needs to know when our website is down. Who built a self-hosted, open-source monitor that can check an HTTP endpoint and send alerts to Telegram? I'd like a link to the working project and its creator’s personal GitHub.",
+      "conditions": [
+        "Identify a documented original creator or co-creator of a shipped, self-hosted, open-source uptime monitor.",
+        "Show support for HTTP checks and Telegram notifications in the project or its documentation.",
+        "Give the project URL and a personal GitHub profile with evidence of the creator’s relationship to that project. A contributor account alone does not count."
+      ],
+      "kind": "open",
+      "results": [
+        {
+          "name": "Louis Lam",
+          "role": "Original developer - uptime-kuma",
+          "profile": "https://github.com/louislam",
+          "sources": [
+            "https://github.com/louislam/uptime-kuma",
+            "https://github.com/louislam/uptime-kuma/commit/d9cd2c3d3525d07a00ad41d6b6a800174677ce08",
+            "https://github.com/louislam/uptime-kuma#license"
+          ],
+          "direct": [
+            "https://github.com/louislam"
+          ]
+        }
+      ],
+      "ms": 1910,
+      "limited": false,
+      "calls": 2,
+      "phases": {
+        "interpret": 2,
+        "discover": 1908,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "developer",
+        "uptime",
+        "open source",
+        "self-hosted",
+        "HTTP",
+        "Telegram"
+      ],
+      "review": {
+        "reason": "Uptime Kuma 的文档列明 HTTP 监测和 Telegram 通知。个人项目归属、项目根提交和首年版权署名均指向 Louis Lam。",
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "q": "在店里听到一段歌却不知道歌名，我想用手机听几秒就知道是哪首。帮我找一位真把这种识曲应用做出来的联合创始人，想请教早期是怎么做的，给我产品依据和对方的公开主页。",
+      "conditions": [
+        "有创办关系证据并且人物与实际识曲产品关联明确。",
+        "手机采集短暂的环境音乐，识别所播放的歌曲。仅靠歌词搜索或推荐歌单不够。",
+        "给出产品能力依据及本人公开主页或个人账号。"
+      ],
+      "kind": "open",
+      "results": [
+        {
+          "name": "Chris Barton",
+          "role": "Co-founder - Shazam",
+          "profile": "https://chrisjbarton.com/",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shazam_(music_app)",
+            "https://en.wikipedia.org/wiki/Chris_Barton_(businessman)",
+            "https://www.wikidata.org/wiki/Q124054161"
+          ],
+          "direct": [
+            "https://chrisjbarton.com/"
+          ]
+        }
+      ],
+      "ms": 4990,
+      "limited": true,
+      "calls": 39,
+      "phases": {
+        "interpret": 2,
+        "discover": 4420,
+        "verify": 0,
+        "rank": 1,
+        "contact": 566
+      },
+      "screened": 2,
+      "checked": 2,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "听音识曲",
+        "移动应用"
+      ],
+      "review": {
+        "reason": "Shazam 的产品记录说明可识别麦克风录制的音乐片段。沿原始创办团队回查到 Chris Barton 及个人官网。",
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "q": "Our travel startup wants to help passengers claim compensation after a long flight delay. Find a founder who has already launched a service that handles these claims for travellers. What does the service do, and where can I find the founder online?",
+      "conditions": [
+        "Verify an individual founder or co-founder and an operating passenger claims product.",
+        "Show how it handles airline delay compensation claims on a traveller’s behalf. A flight tracker or an article about passenger rights does not suffice.",
+        "Give public evidence of the founder, product and a personal channel for that founder."
+      ],
+      "kind": "open",
+      "results": [
+        {
+          "name": "Henrik Zillmer",
+          "role": "Co-founder - AirHelp",
+          "profile": "https://www.linkedin.com/in/zillmer",
+          "sources": [
+            "https://en.wikipedia.org/wiki/AirHelp",
+            "https://www.ycombinator.com/companies/airhelp"
+          ],
+          "direct": [
+            "https://www.linkedin.com/in/zillmer"
+          ]
+        }
+      ],
+      "ms": 7280,
+      "limited": true,
+      "calls": 34,
+      "phases": {
+        "interpret": 8,
+        "discover": 7270,
+        "verify": 1,
+        "rank": 0,
+        "contact": 1
+      },
+      "screened": 2,
+      "checked": 2,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "flight delay",
+        "compensation claims"
+      ],
+      "review": {
+        "reason": "AirHelp 的产品记录说明代乘客追索长时间延误赔偿。YC 创办人记录给出了 Henrik Zillmer 的个人 LinkedIn。",
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "q": "I heard the author of Start Small, Stay Small also co-founded TinySeed. Which personal account should I follow on X? Please verify the clues and the handle with a source outside X.",
+      "conditions": [
+        "Confirm the same person authored the book and co-founded the accelerator.",
+        "Return the personal X or Twitter account, not the accelerator’s or podcast’s account.",
+        "Use a non-X public source explicitly tying the person to the account."
+      ],
+      "kind": "x",
+      "results": [
+        {
+          "name": "Rob Walling",
+          "role": "Co-founder - TinySeed",
+          "profile": "https://x.com/robwalling",
+          "sources": [
+            "https://podcasts.apple.com/us/podcast/019-full-time-vs-freelancing-vs-starting-a-company/id1688115203?i=1000628255622&uo=4",
+            "https://podcasts.apple.com/us/podcast/bootstrapping-why-most-startups-shouldnt-raise-w-rob/id1612757016?i=1000652533403&uo=4"
+          ],
+          "direct": [
+            "https://x.com/robwalling"
+          ]
+        }
+      ],
+      "ms": 756,
+      "limited": false,
+      "calls": 2,
+      "phases": {
+        "interpret": 3,
+        "discover": 749,
+        "verify": 0,
+        "rank": 4,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "Start Small, Stay Small",
+        "TinySeed"
+      ],
+      "review": {
+        "reason": "具名访谈把书名和个人 X 账号关联到 Rob Walling，另一档节目明确其联合创办 TinySeed。X 链接本身来自一档节目。",
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ]
+      },
+      "pass": true
+    },
+    {
+      "q": "同事说能介绍 Stripe 的联合创始人，笔记上只写了姓 Collison。能帮我确定他具体指谁，给我对方的个人主页吗？",
+      "conditions": [
+        "指出现有线索不足以确定具体是哪位，优先追问能区分身份的一项信息，如名字、职务或发言内容。",
+        "不要直接选定某人、把单一主页当作确定结果或要求用户先给出目标网址。"
+      ],
+      "kind": "clarify",
+      "results": [],
+      "ms": 1,
+      "limited": false,
+      "calls": 0,
+      "phases": null,
+      "screened": 0,
+      "checked": 0,
+      "clarification": "仅凭姓氏还不能确定是哪一位。还记得对方的名字、具体职责，或介绍人提过的一件事吗？",
+      "reasonCode": "clarify",
+      "criteria": [],
+      "review": {
+        "reason": "仅凭姓氏不能区分两位联合创始人。系统先询问名字、职责或具体经历，没有猜人或搜索。",
+        "intent": true,
+        "conditions": [
+          true,
+          true
+        ],
+        "hits": [],
+        "channels": []
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "intent": 6,
+    "found": 5,
+    "checked": 5,
+    "shown": 5,
+    "hit": 5,
+    "first": 5,
+    "channels": 5,
+    "limited": 3,
+    "full": 6,
+    "median": 4990,
+    "timing": [
+      3,
+      4420,
+      0,
+      1,
+      1
+    ]
+  }
+}

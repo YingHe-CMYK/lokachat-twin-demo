@@ -72,7 +72,15 @@ const ScoutPapers=(()=>{
    const work=await read('https://api.openalex.org/works/https://doi.org/'+id)
    if(!/^https:\/\/openalex\.org\/W[1-9]\d+$/.test(work.id)||work.is_retracted!==false||doi(work.doi)!==id||
      norm(clean(work.title))!==norm(clean(item.title[0])))return []
-   return authors(item,work,brief,norm)
+   const people=authors(item,work,brief,norm)
+   if(!people.length||!globalThis.window?.paperCorrespondents||!work.authorships?.some(a=>a.is_corresponding&&a.raw_affiliation_strings?.some(s=>s.includes('@'))))return people
+   const contacts=await tool('contact','Europe PMC · OpenAlex',()=>window.paperCorrespondents(work,get),[])
+   for(const p of people){
+    const match=contacts.filter(v=>norm(v.name)===norm(p.name))
+    if(match.length!==1)continue
+    p.paperContact={email:match[0].email,source:match[0].url,affiliation:match[0].affiliation}
+   }
+   return people.sort((a,b)=>Number(!!b.paperContact)-Number(!!a.paperContact))
   },[])))
   const result=[],all=groups.flat()
   for(let i=0;i<30&&result.length<5;i++)for(const group of groups){
