@@ -243,6 +243,7 @@ async function load(){
  $('#coverage').textContent=(live?'Live Exchange':'Exchange snapshot · Dec 18, 2026')+' · '+projects.length.toLocaleString()+' projects'
  const params=new URLSearchParams(location.search),domain=params.get('company')?.toLowerCase(),person=params.get('person')
  if(domain){const found=teams.filter(x=>x.domain===domain);const match=found.find(x=>x.name===person)||(!person&&found[0]);if(match)pick(match.i);else matches(domain,found)}
+ else if(typeof startScout==='function')startScout()
  else home()
 }
 view.innerHTML='<p>Loading Exchange projects and founder profiles…</p>'

@@ -1,0 +1,144 @@
+// Preview reuses the directory, profile and simulated handoff. Pasted text lives only in this tab.
+const scoutState={job:0,pool:[],skip:new Set(),last:null,runs:0,stats:{shortlists:0,chats:0,corrections:0}}
+const trials=[
+ ['Find an operator','I’d like to talk to the COO at Pingo about distribution.','pingo.ai'],
+ ['Search by problem','Who builds a voice receptionist that books appointments for home services?','rezora.io'],
+ ['Check an invitation','I received a research invitation from a person claiming to represent a lab. The website uses an alias. Can I verify they are the same person? The invitation is about embedded systems, but the profile is about marine biology.','']
+]
+const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+function startScout(){
+ const state=scoutState
+ state.index=Research.index(teams)
+ for(const lane of Research.lanes){
+  try{state.pool.push(new Worker('research-engine.js'))}catch{state.pool.push(null)}
+ }
+ const mode=new URLSearchParams(location.search).get('try')
+ const example=['operator','voice','verify'].indexOf(mode)
+ scoutHome()
+ if(example>=0)sample(example)
+}
+function scoutHome(q=''){
+ document.body.classList.remove('detail')
+ document.body.classList.add('scouting')
+ view.innerHTML=`<div class="finder">
+ <h1>Who do you need<br><em>to reach?</em></h1>
+ <p>Describe a goal, paste a project link or check an invitation.</p>
+ <form id="brief">
+ <textarea aria-label="Your goal or invitation" rows="3" spellcheck="false" autocomplete="off" required maxlength="10000" placeholder="I want to reach the person who runs partnerships at…"></textarea>
+ <div><small>${scIcon('M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v12H4z M12 15v3')} Text stays in this tab</small><button class="primary">Find people ${icon('send')}</button></div>
+ </form>
+ <div id="analysis" aria-live="polite"></div><a class="study" href="comparison.html" target="_blank" rel="noopener">View the 10-query comparison ↗</a>
+ </div>`
+ $('#brief textarea').value=q
+ $('#brief').onsubmit=e=>{e.preventDefault();runScout($('#brief textarea').value.trim())}
+ $('#brief textarea').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();$('#brief').requestSubmit()}}
+ $('#brief textarea').oninput=()=>{if(scoutState.last||$('.finder.compact')){scoutState.job++;scoutState.last=null;$('#analysis').innerHTML='<small>Press Enter to check your updated request.</small>'}}
+ $('#analysis').innerHTML=`<h2>Try a search</h2><div class="trials">${trials.map(([title,text,domain],i)=>{
+ const x=teams.find(t=>t.domain===domain&&t.photo)
+ return `<button onclick="sample(${i})"><div>${x?photo(x):scIcon('M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6z M8 12l3 3 5-6')}<b>${title}</b>${icon('right')}</div><span>${esc(i===2?'An alias, a research invitation and conflicting fields. Should I accept?':text)}</span></button>`
+ }).join('')}</div><p class="introNote">Preview · Three parallel checks use Exchange data and public profiles. No external identity lookup or email delivery.</p>`
+}
+function sample(i){$('#brief textarea').value=trials[i][1];runScout(trials[i][1])}
+function checkLane(i,b,id){
+ const state=scoutState,w=state.pool[i],lane=Research.lanes[i]
+ return new Promise(resolve=>{
+  const fallback=()=>resolve(Research.scan(lane,state.index,b))
+  if(!w)return fallback()
+  const finish=e=>{if(e.data.id===id){clearTimeout(timer);w.removeEventListener('message',finish);resolve(e.data.result)}}
+  const timer=setTimeout(()=>{w.removeEventListener('message',finish);fallback()},3000)
+  w.addEventListener('message',finish)
+  w.postMessage({id,lane,index:w.ready?null:state.index,brief:b});w.ready=true
+ })
+}
+async function runScout(q,keep=false){
+ if(!q)return
+ const state=scoutState,id=++state.job,b=Research.brief(q)
+ if(!keep)state.skip.clear()
+ $('.finder').classList.add('compact')
+ $('#analysis').innerHTML='<p>Checking names, project fit and roles…</p>'
+ const t=performance.now()
+ const checks=await Promise.all(Research.lanes.map((_,i)=>checkLane(i,b,id)))
+ if(id!==state.job)return
+ const result=Research.combine(state.index,b,checks,[...state.skip])
+ const ms=Math.round(performance.now()-t)
+ const previous=find(q)
+ state.last={q,b,result,ms,previous}
+ state.runs++;if(!result.blocked&&result.picks.length)state.stats.shortlists++
+ drawScout()
+}
+function sourceFor(x){return link(x.founder_source,'Founder record')+' '+link(project(x),'Exchange')}
+function evidence(p,b){
+ const x=teams[p.i]
+ if(x.team)return 'The Exchange lists the project but no founder. Use the team route without guessing a name.'
+ if(p.hit==='responsibility')return 'The founder’s public biography lists growth, partnerships or distribution responsibilities. Confirm the scope directly.'
+ if(p.hit==='title')return 'The listed title matches the '+esc(b.needs)+' role. The record does not confirm decision authority.'
+ if(p.hit==='bio')return 'The biography explicitly lists this person as '+esc(b.needs)+'. The directory title alone only says '+esc(x.role)+'.'
+ if(p.named)return 'The name matches the directory. Confirm the company before relying on the match.'
+ if(p.hits.length)return 'Project evidence for '+esc(p.hits.join(', '))+'. Individual ownership still needs confirmation.'
+ return 'Listed founder. Confirm who owns '+esc(b.goal==='introduction'?'your request':b.goal)+' before making an introduction.'
+}
+function drawScout(){
+ const {last,skip}=scoutState,{b,result:r,ms,previous}=last
+ const lead=r.picks[0],x=lead&&teams[lead.i],verify=b.verify||b.conflict||r.conflicted
+ const next=verify?'Verify before you reach out':r.hardGap?'Role not confirmed':!x?'No supported match':x.team?'Start with the project team':'Start with '+x.name
+ const claim=scoutState.last.q
+ const handle=claim.match(/(?:名为|化名为|别名为|代号为|alias is|known as)\s*[“"‘']?([a-zA-Z][a-zA-Z0-9_-]{1,28})/i)?.[1]
+ const organization=claim.match(/自称\s*([A-Za-z][A-Za-z0-9_-]{1,40})/i)?.[1]||b.domains[0]
+ const alias=b.alias?'An alias and similar experience cannot link two identities.':'The message alone cannot confirm who sent it or their affiliation.'
+ const focus=b.conflict?'The stated fields differ ('+esc(b.labels.join(' / '))+'). Ask for a relevant paper or project. Different fields alone cannot establish who someone is.':/conflict|but the profile|不同|不一致|不符/.test(b.q)?'The invitation and the profile suggest different fields. Ask for work directly related to the proposed topic.':'Request one relevant publication or project. General experience does not establish a topic match.'
+ const oldCount=previous.length
+ $('#analysis').innerHTML=`<div class="resultHead"><h2>${esc(next)}</h2><button onclick="resetScout()">New search</button></div>
+ <div class="report"><div>
+ ${verify?`<article class="lead verify"><small>Identity unresolved · No introduction</small><h3>Check the invitation independently</h3><p><b>Sender and organization${organization?' · '+esc(organization):''}</b><br> A claimed title or matching email domain alone does not confirm authority to invite you.</p><p><b>Identity${handle?' · '+esc(handle):''}</b><br>${alias} ${r.conflicted?'The name and organization point to different records.':''}</p><p><b>Does the work fit?</b> ${focus}</p><div class="reason"><b>Next step</b> Use an independently published institutional address. Confirm the affiliation first and ask for a topic-specific reference separately.</div>
+ <button class="primary" onclick="verificationDraft()">Prepare a verification note</button><div id="note"></div></article>`:
+ !x?`<article class="lead"><h3>${skip.size?'No further supported candidates':'Try one more clue'}</h3><p>Add a company domain, a full name or a specific task. I won’t substitute an unrelated founder.</p><button onclick="editBrief()">Refine request</button></article>`:
+ `<article class="lead"><div class="who">${photo(x)}<span><b>${esc(x.name)}</b><small>${esc(x.role)} · ${esc(x.nameOrg)}</small></span><button class="saveRow" aria-label="Save candidate" aria-pressed="${saved.includes(x.key)}" onclick="saveRow(${x.i},this)">${bookmark}</button></div>
+ <p>${esc(x.description||x.category)}</p>
+ <div class="reason"><b>${r.hardGap?'Evidence missing':'Why this match'}</b> ${r.hardGap?'The requested '+esc(b.role)+' role is not established. This record is only a lead.':evidence(lead,b)}</div>
+ ${['bio','responsibility'].includes(lead.hit)?`<p class="bio">${esc(x.founder_bio)}</p>`:''}
+ <div class="sources">${sourceFor(x)}</div>
+ <nav>${r.hardGap?'<button class="primary" onclick="verificationDraft()">Prepare a role check</button>':`<button class="primary" onclick="openScout(${x.i})">Chat with ${esc(twinName(x))}</button>`}
+ <button onclick="rejectScout(${x.i})">Not a fit</button><button onclick="editBrief()">Refine</button></nav><div id="note"></div>
+ </article>
+ ${r.picks.slice(1).length?`<h2>Other leads</h2>${r.picks.slice(1).map(p=>{const y=teams[p.i];return `<button class="founder" onclick="openScout(${p.i},${r.hardGap})">${photo(y)}<span><b>${esc(y.name)}</b><small>${esc(y.role)} · ${esc(y.nameOrg)}</small></span>${icon('right')}</button>`}).join('')}`:''}`}
+ ${skip.size?'<button class="undo" onclick="runScout(scoutState.last.q)">Undo exclusions</button>':''}</div>
+ <aside><h3>Search review</h3>
+ <div><b>01　Identity</b><small>${verify?'Not established by a message':r.anchored?'Name or project located':'Searching by use case'}</small></div>
+ <div><b>02　Project fit</b><small>${verify?'Independent evidence needed':esc(lead?.hits.join(' · ')||b.labels.join(' · ')||b.goal)}</small></div>
+ <div><b>03　Role</b><small>${verify?'Unverified affiliation':r.hardGap?esc(b.role)+' not verified':!x?'No evidence':x.team?'Team route only':lead.hit==='responsibility'?'Growth remit in bio':lead.hit?esc(b.needs)+' in '+lead.hit:'Responsibility unconfirmed'}</small></div>
+ <details open><summary>Compare with previous search</summary>
+ <dl><dt>Keyword results</dt><dd>${oldCount.toLocaleString()}</dd><dt>New shortlist</dt><dd>${verify||r.hardGap?0:r.picks.length}</dd><dt>Local checks</dt><dd>${ms} ms</dd></dl>
+ <small>${oldCount?'Previously first · '+esc(previous[0].name):'The old search returned no results.'} Time excludes data loading. Results are leads, not verified deals.</small></details>
+ <details><summary>This session</summary><dl><dt>Search runs</dt><dd>${scoutState.runs}</dd><dt>Shortlists</dt><dd>${scoutState.stats.shortlists}</dd><dt>Twin chats opened</dt><dd>${scoutState.stats.chats}</dd><dt>Exclusions</dt><dd>${scoutState.stats.corrections}</dd></dl><small>Local activity only. No real introductions or costs recorded.</small></details>
+ </aside></div>`
+}
+function editBrief(){const box=$('#brief textarea');box.focus();box.setSelectionRange(box.value.length,box.value.length)}
+function resetScout(){scoutState.job++;scoutState.last=null;scoutHome();scrollTo(0,0)}
+function rejectScout(i){scoutState.stats.corrections++;scoutState.skip.add(i);runScout(scoutState.last.q,true)}
+function openScout(i,readOnly=false){
+ const state=scoutState,oldY=scrollY
+ document.body.classList.remove('scouting')
+ pick(i)
+ if(!readOnly)state.stats.chats++
+ const s=stateFor(selected);if(!s.topic&&state.last.b.goal!=='introduction')s.topic=state.last.b.goal==='technical integration'?'a product integration':state.last.b.goal
+ if(readOnly)profile()
+ returnTo=()=>{scoutHome(state.last.q);$('.finder').classList.add('compact');drawScout();scrollTo(0,oldY)}
+}
+function verificationDraft(){
+ const {b,result}=scoutState.last
+ const role=result.hardGap&&!b.verify&&!b.conflict&&!result.conflicted
+ const cn=/[\u4e00-\u9fff]/.test(b.q)
+ const topic=b.labels.filter(t=>['model routing','trusted execution'].includes(t)).join(' and ')
+ const alias=(scoutState.last.q.match(/(?:名为|化名为|别名为|alias is|known as)\s*[“"‘']?([a-zA-Z][a-zA-Z0-9_-]{1,28})/i)||[])[1]
+ const org=scoutState.last.q.match(/自称\s*([A-Za-z][A-Za-z0-9_-]{1,40})/i)?.[1]
+ const sender=scoutState.last.q.match(/(?:联合创始人|创始人|发件人)的?\s*([A-Za-z][A-Za-z0-9_-]{1,30})/i)?.[1]
+ const invite=org&&sender?sender+' 自称来自 '+org+'，邀请我交流。':'我收到一份交流邀请，'
+ const aliasLine=alias?'公开资料中使用“'+alias+'”这个名字的是您本人吗？':''
+ const draft=role?`Hello, could you confirm who handles ${b.role} responsibilities at ${teams[result.picks[0].i].nameOrg}? I’d appreciate an introduction to the appropriate person.`:cn?
+ '您好，'+invite+'想在回复前核实一下。'+aliasLine+'请问您是否了解这次邀请以及发件人与该机构的关系？如方便，能否提供一份与'+(topic?b.labels.filter(t=>t==='trusted execution'||t==='model routing').map(t=>t==='trusted execution'?'TEE':'LLM API Router').join(' 与 '):'邀请主题')+'直接相关的公开项目或论文链接？如不便确认，告知官方核实渠道即可。谢谢！':
+ 'Hello, I received an invitation and would like to verify it before replying. Can you confirm the sender’s affiliation and whether the invitation is recognized? Could you share a public reference related to '+(topic||'the proposed topic')+' or direct me to the appropriate office? Thank you.'
+ $('#note').innerHTML='<textarea aria-label="Verification note"></textarea><nav><button id="copyNote">Copy note</button><small>Draft only · Nothing sent</small></nav>'
+ $('#note textarea').value=draft
+ $('#copyNote').onclick=async e=>{try{await navigator.clipboard.writeText($('#note textarea').value);e.target.textContent='Copied'}catch{$('#note textarea').select()}}
+ $('#note').scrollIntoView({block:'nearest'})
+}

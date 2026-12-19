@@ -1,0 +1,73 @@
+header .old{color:#385671;background:#ffffff9c}
+.scouting main{max-width:990px}
+.finder{max-width:920px;margin:4vh auto 0}
+.finder h1{font-weight:500;letter-spacing:-.055em}
+.finder>p{margin:-10px auto 28px;font-size:16px}
+#brief{display:block;max-width:700px;height:auto;padding:16px 20px 14px;border-radius:24px;margin:0 auto 46px;box-shadow:0 14px 32px -18px #35547550,0 0 0 1px #dfe6ee}
+#brief textarea{height:84px;line-height:1.55;resize:vertical;padding:4px}
+#brief>div,#brief small,#brief button,.trials button>div,.resultHead,.report dl,.lead .sources{display:flex;align-items:center;gap:8px}
+#brief>div,.resultHead{justify-content:space-between}
+#brief small{font-size:12px;color:#657b90}
+#brief small svg{width:15px}
+#brief button{width:auto;padding:0 18px;color:white;background:#234766}
+#brief button:hover{background:#315f87}
+.trials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trials button{display:block;padding:19px;background:#ffffffce;border:1px solid white;border-radius:19px;align-content:start;box-shadow:0 6px 22px #22436206;transition:.18s}
+.trials button:hover{transform:translateY(-2px);background:#eef6ff;border-color:#c1d6e8}
+.trials button div>svg:first-child{width:32px;height:32px;background:#e5f0fa;border-radius:10px;padding:6px}
+.trials button svg:last-child{margin-left:auto;color:#688098}
+.trials button span{display:block;margin-top:14px;color:#526981;line-height:1.6;font-size:14px}
+.introNote,.scouting .foot{color:#607489;font-size:12px;margin:26px 0 0}
+.scouting .foot{margin:6px auto 30px}
+.compact{margin-top:0}
+.compact h1,.compact>p{display:none}
+.compact #brief{max-width:none;margin-bottom:26px}
+.compact #brief textarea{height:59px}
+.resultHead h2{font-size:25px;letter-spacing:-.8px;margin:0}
+.resultHead{margin-bottom:17px}
+.resultHead button{flex:none;background:transparent;color:#376594}
+.report{display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:20px;text-align:left;align-items:start;overflow-wrap:anywhere}
+.lead,.report aside{background:#ffffffea;padding:24px;border-radius:22px;border:1px solid #fff}
+.lead .who{padding:0}
+.lead .who .face{width:60px;height:60px;border-radius:18px}
+.lead .who b{font-size:21px}
+.lead .saveRow{border-radius:13px;padding:11px;background:#eef4fb}
+.lead .saveRow[aria-pressed=true] svg{fill:currentColor}
+.lead p{font-size:15px;line-height:1.65;margin:18px 0;color:#435970}
+.lead .reason{padding:14px 16px;background:#edf5fc;color:#354e68;font-size:14px;border-radius:14px;line-height:1.55}
+.reason b{display:block;margin-bottom:4px;color:#213e5c}
+.lead .sources{gap:17px;margin:15px 0;flex-wrap:wrap}
+.lead .bio{color:#56728d;font-size:14px}
+.lead nav{gap:6px}
+.report h3{font-size:17px;letter-spacing:-.25px;margin:0}
+.report aside{background:#ffffff90;padding:20px}
+.report aside>div{font-size:14px;margin:16px 0}
+.report aside small{margin-top:5px;font-size:13px;line-height:1.5}
+.report aside details{padding-top:15px;border-top:1px solid #dbe3eb}
+.report aside summary{font-weight:550}
+.report dl{display:grid;grid-template-columns:1fr auto;font-size:13px}
+.report dd{margin:0;text-align:right;font-weight:600}
+.verify h3{margin-top:14px;font-size:22px}
+.verify>button{margin-top:18px}
+.verify>small{display:inline-block;color:#345c7d;background:#e9f2fb;padding:5px 10px;border-radius:9px}
+#note textarea{min-height:190px;margin-top:16px;line-height:1.6;font-size:14px}
+.undo{margin-top:10px}
+@media(max-width:760px){
+.finder{margin-top:0}
+.finder h1{font-size:38px}
+.trials,.report{grid-template-columns:minmax(0,1fr)}
+#brief{padding:14px;margin-bottom:23px}
+#brief button{padding:0 12px;font-size:13px}
+#brief small{font-size:11px;gap:4px}
+.resultHead h2{font-size:21px}
+.resultHead button{padding:6px;font-size:13px}
+.lead{padding:16px}
+.lead .who .face{width:46px;height:46px}
+.lead .who b{font-size:17px}
+.trials button{padding:14px 17px}
+.trials button span{margin-top:8px}
+.lead .who{gap:10px}
+.lead nav button{padding:9px 11px}
+}
+
+.study{display:inline-block;margin-top:18px;text-underline-offset:4px}
