@@ -47,11 +47,11 @@ const ScoutPapers=(()=>{
  async function search({get,tool,norm},brief){
   const query=keywords(brief.ctx,norm)
   if(query.length<2)return []
-  const end=Date.now()+14500
+  const end=Date.now()+22300
   async function read(url){
    const left=end-Date.now()
    if(left<=0)throw Error('timeout')
-   return (await get(url,{},Math.min(8800,left))).json()
+   return (await get(url,{},Math.min(url.startsWith('https://api.crossref.org/')?14500:7800,left))).json()
   }
   const items=await tool('work','Crossref',async()=>{
    const params=new URLSearchParams({'query.title':query,rows:'12',select:'DOI,title,author,type'})

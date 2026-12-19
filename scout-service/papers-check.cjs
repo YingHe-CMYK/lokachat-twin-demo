@@ -10,7 +10,7 @@ async function search(change={},items=[cr],input='找研究可信执行环境的
  const ctx=ScoutIntent.portrait(input,{},norm,terms)
  const sent=[]
  const get=async(url,opt,time)=>{
- assert(time>0&&time<=8800)
+ assert(time>0&&time<=(url.includes('crossref.org')?14500:7800))
  sent.push(url)
  return {json:async()=>url.includes('crossref.org')?{message:{items}}:{...oa,...change}}
  }
