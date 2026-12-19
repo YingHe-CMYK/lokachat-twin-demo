@@ -20,7 +20,7 @@ function root(url){
 function emailList(s){return [...new Set((s.match(/[A-Z0-9_+%.-]+@[A-Z0-9.-]+\.[A-Z]{2,20}\b/ig)||[]).map(x=>x.toLowerCase()))]}
 function signals(q){
  const emails=emailList(q),cn=/[\u3400-\u9fff]/.test(q)
- const verify=/(?:收到|发来|核实|核验|验证|可疑|这封|处理|回复).{0,16}(?:邀约|邀请|邮件)|自称|同一个人|背景调查|是否.{0,8}本人|(?:this|received|verify|sent|check|legitimate|an?) (?:an? )?(?:email|invitation)|is this legit|same person/i.test(q)
+ const verify=/(?:收到|发来|核实|核验|验证|可疑|这封|处理|回复).{0,16}(?:邀约|邀请|邮件)|自称|背景调查|(?:this|received|verify|sent|check|legitimate|an?) (?:an? )?(?:email|invitation)|is this legit/i.test(q)||/(?:同一个人|是否.{0,8}本人|same person)/i.test(q)&&!/(?:\b(?:X|twitter|social|account|proposed|inventor)\b|账号|社交|发明)/i.test(q)
  const domain=Array.from(q.matchAll(/(?:^|[^a-z0-9._-])((?:[a-z0-9-]+\.)+[a-z]{2,})(?![a-z0-9._-])/gi),m=>m[1].toLowerCase().replace(/^www\./,'')).find(d=>!/(^|\.)(gmail|outlook|yahoo|qq|hotmail|icloud|protonmail|163|example)\.(com|net|org)$/.test(d)&&valid('https://'+d))||''
  const letter=!!emails.length||q.length>700||/邮件正文|发件人[：:]|(?:收到|发来).{0,20}邀[请约].{0,15}(?:交流|讨论)|自称|(?:email|invitation) (?:says|from)/i.test(q)||/^\s*(?:dear |from:|subject:)|您好|external email|祝好/im.test(q)
  const alias=q.match(/(?:名为|化名为|网名|alias(?: is)?|known as)\s*[“"‘']?([a-z][a-z0-9_-]{1,28})/i)?.[1]||''

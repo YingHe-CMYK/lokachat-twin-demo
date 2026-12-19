@@ -24,6 +24,33 @@ async function main(){
  const text='Who created both QuartzKit and AlphaTool? Include an X account.'
  assert.deepEqual(Array.from(builders.intent(text).products),['QuartzKit','AlphaTool'])
  assert.equal(builders.intent('Find developers who contribute to QuartzKit.'),null)
+ // Work descriptions should reach topic discovery, never package lookup.
+ for(const q of [
+  'Find the best people who built self-hosted electronic signature software.',
+  'Find the best person who built LLM gateways, ideally with model inference experience, must be open source.',
+  'Who built open-source voice agents that answer calls for restaurants?',
+  'Find developers who built cross-border payment software.',
+  'Who built open-source systems for AI/ML pipelines?',
+  'Who built data and analytics software for restaurants?',
+  'Who built search and recommendation systems on GitHub?',
+  'Who built open source LLM Gateway software?',
+  'Who created the open-source tools that schedule appointments?',
+  'Who built a self-hosted, open-source monitor? I need the project and its creator’s personal GitHub.',
+  '谁开发了开源 LLM 网关软件？',
+  '找 LLM 和 RAG 方向最厉害的开源开发者。',
+  '找开发过 SaaS 和 API 产品的开发者。'
+ ])assert.equal(builders.intent(q),null,q)
+ for(const [q,products] of [
+  ['Who created both requests and pytest?', ['requests','pytest']],
+  ['谁开发了 QuartzKit 和 AlphaTool？',['QuartzKit','AlphaTool']],
+  ['找 QuartzKit.js 和 AlphaTool 的原作者，附上 GitHub。',['QuartzKit.js','AlphaTool']],
+  ['Who originally wrote fs-extra and concurrently for npm?',['fs-extra','concurrently']],
+  ['Who created the Python package requests for HTTP?',['requests']],
+  ['Who built the Python web framework Django?',['Django']],
+  ['Who built the open-source project “LLM Gateway”?',['LLM Gateway']],
+  ['谁开发了开源软件 QuartzKit？',['QuartzKit']],
+  ['Who created the GitHub repo example/llm?',['llm']]
+ ])assert.deepEqual([...builders.intent(q).products],products,q)
  function fixture(mismatch,twitter_username='',github_username='sample-dev'){
   return async u=>{
    const p=new URL(u)

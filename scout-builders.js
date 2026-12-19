@@ -7,12 +7,27 @@ const ScoutBuilders=(()=>{
  const account=s=>typeof s==='string'&&/^[a-z0-9_]{1,15}$/i.test(s)&&ScoutSocial.xAccount('https://x.com/'+s)?s.toLowerCase():''
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim()
  const api='https://en.wikipedia.org/w/api.php?'
- function pairIntent(input){
+ // A feature description belongs to work discovery. A word immediately
+ // following "built" is a project name only when the phrase ends there.
+ function descriptive(input,product,tail=''){
+  const quoted=[...input.matchAll(/[`“"《「]([\w. -]{2,82})[`”"》」]/g)].some(m=>m[1]===product)
+  if(quoted||input.includes('named '+product)||input.includes('called '+product))return false
+  if(/^(?:its|our|my|your|their|those|these|that|this|for|from|with|using|in|on|to|by|both|any|many|multiple|several|new|similar|tools?|applications?|apps?|platforms?|systems?|products?|services?|agents?|self[- ]hosted|cloud[- ]native|real[- ]time|AI[- ]powered|(?:ai|ml|llms?|rag|api|sdk|saas|b2b|b2c|nlp|pdf|ocr)(?: (?:voice |model )?(?:gateways?|routers?|agents?|tools?|assistants?|applications?|platforms?|systems?))?)$/i.test(product))return true
+  if(/^\s*(?:网关|路由|推理|方向|服务|开发|相关|技术|领域|工具|系统|应用|自动化|助手|语音|智能体)/.test(tail))return true
+  const word=tail.match(/^\s+([a-z][\w-]*)\b/i)?.[1]
+  if(!word||/^(?:of|at|to|on|by|in|with|from|for|as|and|or|through|back|using|before|after|during|while|who|whose|which|the|it|was|is|has|originally|first|project|library|framework|package|module|plugin|kernel|software|app|application|language|repo|repository|itself|please|can|could)$/i.test(word))return false
+  return !/[a-z][A-Z]|[._\d]/.test(product)
+ }
+ function pairIntent(input,raw=input){
   const text=clean(input).replace(/[\x60“”"']/g,'')
   const match=text.match(/(?:\b(?:creators? of|authors? of|(?:co[- ]?)?(?:created|developed|authored|wrote|built))|(?:创建|创作|打造|开发|编写|写出)(?:了|过)?|(?:找|查找))\s*(?:both\s+)?([a-z\d][a-z\d._-]{0,63})\s*(?:、|和|与|及|跟|and\b|&|以及|,?\s*who\s+also\b)\s*(?:(?:也|还)?(?:共同|联合)?(?:创建|创作|开发|编写)(?:了|过)?|(?:also\s+)?(?:co[- ]?)?(?:created|authored|built|wrote|developed)\s+)?\s*([a-z\d][a-z\d._-]{0,63})/i)
   if(!match||!/创(?:建|作)|编写|开发|打造|写出|作者|\b(?:creators?|authors?|wrote|built|created|authored|developed)\b/i.test(text))return null
   const products=match.slice(1).map(s=>s.replace(/\.+$/,''))
   if(products.some(s=>s.length<2||/^(?:the|an|and|new|of|who|with|both|also|project|app|tool|software|products?|services?|teams?|developers?|their|his|her|find|give|show|provide|include|share|link|github|twitter|return|what|where|which|tell|send|check|get|verify)$/i.test(s))||key(products[0])===key(products[1]))return null
+  // A descriptive pair must not fall through as a single project either.
+  const tail=text.slice(match.index+match[0].length)
+  if(descriptive(raw,products[0])||descriptive(raw,products[1],tail))return false
+  if(products.every(v=>/^[a-z]+$/.test(v))&&/^\s*(?:software\b|applications?\b|tools?\b|系统|软件|工具|平台)/i.test(tail)&&!(/\bboth\b/i.test(match[0])||/[`“"《「]/.test(raw)))return false
   return {products,requireX:/\b(?:X|Twitter)\b|推特/i.test(text)}
  }
  // Preserve a title-cased project name as a unit. Restrict the match to
@@ -32,7 +47,8 @@ const ScoutBuilders=(()=>{
  function intent(input){
   const text=clean(input).replace(/[`“”"《》]/g,'').replace(/['’]s\b/g,'')
   if(/论文|专利|小说|书籍|电影|专辑|\b(?:paper|novel|book|film|patent|article|album|study)\b/i.test(text))return null
-  const pair=pairIntent(text)
+  const pair=pairIntent(text,input)
+  if(pair===false)return null
   if(pair)return pair
   const project=text.match(/(?:迁到|迁移到|用上|改用|接入|升级到|migrated to|switched to)\s*([a-z][a-z0-9._-]{1,45})/i)?.[1]?.replace(/\.+$/,'')
   if(project&&/前端|npm|javascript|front[- ]?end/i.test(text)&&/贡献|开发|作者|contribut|author|created/i.test(text)){
@@ -44,10 +60,14 @@ const ScoutBuilders=(()=>{
   const tech=requireGitHub||/开源|软件|库|项目|编程语言|框架|程序|包名|[a-z]包|\b(?:open[- ]source|repo(?:sitory)?|npm|pypi|package|language|library|framework|software|module|plugin|python|javascript)\b|\.js\b/i.test(text)
   if(!tech&&!/原作者|创建者|(?:最早|最初|原始)(?:作者|开发者)|\b(?:original(?:ly)?|creator|author)\b/i.test(text))return null
   const slug=text.match(/(?:^|[\s(]|[\u3400-\u9fff])(?:https:\/\/github\.com\/)?(@?[a-z\d][a-z\d-]{0,38}\/[a-z\d][a-z\d_.-]{0,70})(?=$|[\s，。?!,、?！)]|[\u3400-\u9fff])/i)?.[1]?.replace(/\.+$/,'').replace(/\.git$/,'')
+  if(slug&&/^(?:ai\/ml|ci\/cd|ui\/ux|ar\/vr|a\/b|i\/o)$/i.test(slug)&&!/github\.com\/|(?:repo(?:sitory)?|package) (?:named |called )?[\w-]+\//i.test(text))return null
   const cn=text.match(/([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)\s*(?:这个|这一|这款|该)?(?:开源)?(?:项目|库|框架|软件包?|包|编程语言)?\s*(?:的|是|由)?\s*(?:最早|最初|原始|首个|谁|原创|初始)?(?:是|由)?\s*(?:原?作者|创[建作始]者|开发者|发起人|谁(?:开发|创建|写|设计)|(?:写|设计|创建|开发)的)/i)
-  const en=text.match(/(?:\b(?:creators?|authors?|designers?) (?:of|behind)|\b(?:created|designed|invented|developed|built|wrote|authored|started|launched)|(?:创建|编写|开发|写|设计)(?:了|出|过)?)\s*(?:the )?(?:(?:open[- ]source|(?:python|npm|pypi|javascript|node\.js)(?=\s+(?:package|library|module|framework|project))|GitHub|package|library|module|software|project|framework|repo(?:sitory)?|called|named)\s+|(?:开源|项目|框架|软件包?|库)\s*)*([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)/i)
+  const en=text.match(/(?:\b(?:creators?|authors?|designers?) (?:of|behind)|\b(?:created|designed|invented|developed|built|wrote|authored|started|launched)|(?:创建|编写|开发|写|设计)(?:了|出|过)?)\s*(?:the )?(?:(?:open[- ]source|(?:python|npm|pypi|javascript|node\.js)(?=\s+(?:package|library|module|(?:web )?framework|project))|GitHub|package|library|module|software|project|(?:web )?framework|repo(?:sitory)?|called|named)\s+|(?:开源|项目|框架|软件包?|库)\s*)*([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)/i)
   const suffix=text.match(/\b([a-z\d][a-z\d_.-]{1,70}(?: kernel)?)\s+(?:(?:was|is|the|original|originally|first|initial)\s+)*(?:creator|author|created by|written by)\b/i)
-  const product=(slug?.startsWith('@')?slug:slug?.split('/')[1]||projectTitle(text)||cn?.[1]||en?.[1]||suffix?.[1]||'').replace(/\.+$/,'')
+  const title=projectTitle(text)
+  const product=(slug?.startsWith('@')?slug:slug?.split('/')[1]||title||cn?.[1]||en?.[1]||suffix?.[1]||'').replace(/\.+$/,'')
+  const tail=!title&&!cn&&en?text.slice(en.index+en[0].length):''
+  if(!slug&&descriptive(input,product,tail))return null
   if(!product||/^(?:an|a|some|any|the|this|both|that|and|their|who|of|original|like|want|need|find|provide|see|know|identify|creator|author|developer|gitHub|npm|pypi|project|library|team|app|tool|website|software|open[- ]source|startup|company|api|ai|products?|services?|developers?)$/i.test(product))return null
   const ecosystem=slug?.startsWith('@')||/\bnpm\b|\bjavascript\b|\btypescript\b|\.js\b|前端/i.test(text)?'npm':/\bpypi\b|\bpython\s+(?:library|package|module|framework)|python\s*(?:库|包|框架)/i.test(text)?'pypi':''
   return {products:[product],requireX:/\b(?:X|Twitter)\b|推特/i.test(text),requireGitHub,ecosystem,repo:slug&&!slug.startsWith('@')?slug:''}

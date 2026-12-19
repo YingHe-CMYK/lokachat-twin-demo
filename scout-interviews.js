@@ -69,6 +69,17 @@ const ScoutInterviews=(()=>{
   for(const row of lines){
    const header=row.match(/^(?:where to find|connect with|find|follow|more about|reach|contact|links for|learn more about)\s+([^:]{3,62}):?$/i)
    if(header){block=fold(header[1])===fold(name)?5:0;continue}
+   const explicit=row.match(/^(?:follow|connect with|contact|find) (.{3,65}?) on (LinkedIn|X|Twitter)\s*[:–-]\s*(https:\/\/\S+)$/i)
+   if(explicit&&fold(explicit[1])===fold(name)){
+    if(/^linkedin$/i.test(explicit[2])){
+     const url=PeopleScout.profileURL(explicit[3])
+     if(url)found.li.add(url)
+    }else{
+     const handle=ScoutSocial.xAccount(explicit[3])
+     if(handle)found.x.add(handle.toLowerCase())
+    }
+    continue
+   }
    const labelled=fold(row).startsWith(fold(name)+' ')&&row.slice(0,name.length)===name
    const body=labelled?row.slice(name.length).replace(/^(?:['’]s)?(?: on)?\s*/,''):row
    if(block&&/^https:\/\/[\w.-]+\/\S*$/i.test(body)&&!/(?:linkedin\.com|twitter\.com|x\.com)\//i.test(body)){block--;continue}

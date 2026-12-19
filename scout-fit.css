@@ -94,3 +94,7 @@
 #net .project-trail a{color:#245d8d;font-weight:600;font-size:15px}
 #net .project-trail p{font-size:14px;line-height:1.6;color:#304861;margin:7px 0}
 #net .project-trail small{font-size:13px}
+#net .fit-ranking{font-size:14px;line-height:1.65;color:#3e5a76;margin:4px 0 14px;max-width:70ch;overflow-wrap:anywhere}
+#net .fit-card .fit-commit,#net .fit-card .fit-commit a,#net .net-id small{overflow-wrap:anywhere;word-break:normal}
+#net .fit-card .fit-commit{font-size:13px;line-height:1.65;margin:10px 0;color:#345675}
+#net .fit-card .fit-commit b{font-weight:500;margin-right:6px}

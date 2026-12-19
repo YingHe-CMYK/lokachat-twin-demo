@@ -3,7 +3,7 @@
 // on the brand AND the developer site. Never infer an author from a publisher.
 const ScoutStore=(()=>{
  const clean=t=>String(t||'').replace(/\S+@\S+\.\S+|https?:\/\/\S+|[\x00-\x1f<>]/g,' ').replace(/\s+/g,' ').trim()
- const strip=t=>clean(t).replace(/(?:,?\s+(?:incorporated|inc|limited|ltd|llc|corp|company|gmbh|plc|pvt|pty|co)\.?)+$/i,'').trim()
+ const strip=t=>clean(t).replace(/(?:,?\s+(?:incorporated|inc|limited|ltd|llc|corp|company|gmbh|plc|pvt|pty|co|aps)\.?)+$/i,'').trim()
  const id=t=>strip(t).replace(/[^\p{L}\d]/gu,'').toLowerCase()
  function domain(t){
   try{
@@ -37,7 +37,7 @@ const ScoutStore=(()=>{
   }
   return hits.sort((a,b)=>a.length-b.length)[0]||''
  }
- function listing(row,brief){
+ function listing(row,brief,allowLead=false){
   if(row?.kind!=='software'||!Number.isSafeInteger(row.trackId)||row.trackId<=0||!/^https:\/\/apps\.apple\.com\/[a-z]{2}\/app\/[^?]*\/id[0-9]+(?:\?|$)/.test(row.trackViewUrl))return
   const link=new URL(row.trackViewUrl)
   if(!link.pathname.endsWith('/id'+row.trackId)||reject.test(row.description?.slice(0,400)))return
@@ -56,13 +56,21 @@ const ScoutStore=(()=>{
   const starter=id(brand)
   if(!starter||starter.length<3||!id(name).startsWith(starter)||id(seller)!==starter||id(host.split('.')[0])!==starter)return
   const sample=excerpt(row.description,brief)
-  if(!sample)return
+  if(!sample){
+   // A first-party partial description can start a second search, never
+   // establish a full match. The guest record must then cover every facet.
+   if(!allowLead||brief.ctx.dimensions.length<3)return
+   const parts=String(row.description||'').split(/\n+|(?<=[.!?])\s+/).map(clean).filter(s=>s.length>12&&s.length<280&&!reject.test(s))
+   const useful=parts.filter(s=>brief.features(s).length||brief.preference(s).length).sort((a,b)=>brief.preference(b).length-brief.preference(a).length).slice(0,4).join(' … ')
+   if(brief.features(useful).length<brief.ctx.dimensions.length-1)return
+   return {host,brand,name,excerpt:useful,url:link.origin+link.pathname,partial:true}
+  }
   return {host,brand,name,excerpt:sample,url:link.origin+link.pathname}
  }
  function join(records,rows,brief){
   return rows.flatMap(x=>{
    if(!x.company?.verified||!brief.roleOK(x.occupation)||!brief.placeOK(x.place||''))return []
-   const same=records.filter(p=>id(p.brand)===id(x.org)&&x.orgSites?.some(u=>domain(u)===p.host))
+   const same=records.filter(p=>!p.partial&&id(p.brand)===id(x.org)&&x.orgSites?.some(u=>domain(u)===p.host))
    if(same.length!==1||!brief.taskOK(same[0].excerpt))return []
    const app=same[0]
    const proof={title:app.name+' · App Store',excerpt:app.excerpt,url:app.url}
@@ -71,7 +79,34 @@ const ScoutStore=(()=>{
  }
  // A seller name can suggest a search, never a founder. Two programmes
  // must explicitly credit the same person, and one must describe the task.
+ function publishedGuest(app,rows,brief){
+  const shows=rows.map(ScoutInterviews.episode).filter(Boolean)
+  const escape=s=>s.replace(/[.*+?^{}()|[\]\\]/g,'\\ function guests(app,rows,brief){')
+  const brand=escape(app.brand),role='(?:co[- ]?)?founder of (?:the (?:[a-z-]+ )?)?'+brand+'(?=\\b|$)'
+  const credit=new RegExp("([\\p{Lu}][\\p{Ll}’'-]+(?: [\\p{Lu}][\\p{Ll}’'-]+){1,2}) (?:is |was )(?:the |a )?"+role,'u')
+  for(const r of shows){
+   const sentences=clean(r.body).split(/(?<=[.!?])\s+/)
+   for(const line of sentences){
+    const match=line.match(credit)
+    if(!match||line.length>430||reject.test(line)||!brief.taskOK(line)||brief.features(line).length!==brief.ctx.dimensions.length)continue
+    const name=match[1]
+    if(!ScoutSocial.full(name)||!r.intro.includes(name)||!r.title.toLowerCase().includes(app.brand.toLowerCase()))continue
+    const person=escape(name),other=new RegExp('(?:'+person+'(?:,| is| was) (?:the |a )?'+role+'|'+role+'(?: app)?[,]? '+person+'\\b)','i')
+    const second=shows.find(s=>s.id!==r.id&&s.guest!==r.guest&&s.intro.slice(0,100)!==r.intro.slice(0,100)&&!s.intro.includes(line)&&other.test(s.intro))
+    if(!second)continue
+    const links=ScoutInterviews.routes(r,name)
+    if(links.li.size!==1)continue
+    const job='Founder · '+app.brand,proof={title:r.title,url:r.url,excerpt:line.slice(match.index)}
+    const records=[{url:second.url,title:second.title},{url:app.url,title:app.name+' · App Store',excerpt:app.excerpt}]
+    return [{name,org:app.brand,via:'interview',url:[...links.li][0],headline:job,jobs:[job],text:line+' '+app.excerpt,about:line,store:app,
+     interview:{verified:true,proof,records,year:r.year,role:'Founder'}}]
+   }
+  }
+  return []
+ }
  function guests(app,rows,brief){
+  const explicit=publishedGuest(app,rows,brief)
+  if(explicit.length||app.partial)return explicit
   const credits=[]
   for(const row of rows){
    const r=ScoutInterviews.episode(row)
@@ -106,19 +141,19 @@ const ScoutStore=(()=>{
   const terms=c.dimensionKeys.filter(t=>/^[a-z][a-z -]{2,40}$/i.test(t)&&!/^mobile app$|^open source$|^AI$/i.test(t))
   if(!terms.length)return []
   const focus=terms.find(t=>/\bscheduling\b|\brecognition$|\brefunds?\b|\btranslation\b|\bmonitoring$|(?:\bvoice|\bflight|\bbooking) [a-z]+s?\b/i.test(t)&&!/ link$/.test(t))||terms[0]
-  const query=terms.includes('compensation claims')&&terms.some(t=>/^flight /.test(t))?'flight compensation':focus.includes(' ')?focus:terms.slice(0,2).join(' ')
+  const query=terms.includes('visual impairment')&&terms.includes('volunteers')?'blind volunteer':terms.includes('calendar availability')?'meeting scheduling':terms.includes('compensation claims')&&terms.some(t=>/^flight /.test(t))?'flight compensation':focus.includes(' ')?focus:terms.slice(0,2).join(' ')
   const records=await o.tool('work','App Store · '+query,async()=>{
    const url='https://itunes.apple.com/search?'+new URLSearchParams({entity:'software',country:'us',term:query,limit:'24'})
    const {results}=await (await o.get(url,{},5300)).json()
    if(!Array.isArray(results))throw Error('invalid store response')
-   const hits=results.slice(0,24).map(row=>listing(row,brief)).filter(Boolean)
-   c.storeScan={read:results.length,matched:hits.length}
+   const hits=results.slice(0,24).map(row=>listing(row,brief,true)).filter(Boolean)
+   c.storeScan={read:results.length,matched:hits.filter(v=>!v.partial).length}
    return [...new Map(hits.map(h=>[h.host,h])).values()].slice(0,5)
   },[])
   if(!records.length||o.signal?.aborted)return []
-  c.storeRecords=records.map(p=>({name:p.name,url:p.url,excerpt:p.excerpt}))
+  c.storeRecords=records.filter(p=>!p.partial).map(p=>({name:p.name,url:p.url,excerpt:p.excerpt}))
   const [founders,...discussions]=await Promise.all([
-   ScoutCompanies.search(o,brief,records.map(p=>p.brand)),
+   records.some(p=>!p.partial)?ScoutCompanies.search(o,brief,records.filter(p=>!p.partial).map(p=>p.brand)):[],
    ...(typeof ScoutInterviews==='undefined'?[]:records.slice(0,2).map(p=>o.tool('identity','Founder interviews · '+p.brand,async()=>{
     const params=new URLSearchParams({entity:'podcastEpisode',country:'us',term:p.brand+' founder',limit:40})
     const rows=await (await o.get('https://itunes.apple.com/search?'+params,{},5300)).json()

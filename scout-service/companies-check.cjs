@@ -19,6 +19,7 @@ assert.equal(C.intent('Who founded eBeryl?').companies[0],'eBeryl')
 assert.deepEqual([...C.intent('Find one founder each from AmberQuill, PrismWorks, and Lake Sky. Compare the products.').companies],['AmberQuill','PrismWorks','Lake Sky'])
 assert.deepEqual([...C.intent('Who founded AmberQuill, Inc., PrismWorks and Lake Sky?').companies],['AmberQuill Inc','PrismWorks','Lake Sky'])
 for(const q of ['Find a founder who built a mobile app in Asia','Who is the CEO of Lake Sky?', '找做播客后期工具的技术创始人','Find founders who build AI platforms for remote teams','Find the current CEO and founder of Lake Sky'])assert.equal(C.intent(q),null)
+for(const q of ['Who founded the AmberQuill?', '谁创办了 AmberQuill？','AmberQuill 是谁创立的？','Who founded the nonprofit AmberQuill?'])assert.equal(C.intent(q).companies[0],'AmberQuill')
 const claim=value=>({mainsnak:{datavalue:{value}}})
 const id=q=>claim({id:q})
 const person=(i,name,sex)=>({id:i,labels:{en:{value:name}},claims:{P31:[id('Q5')],P21:sex?[id(sex)]:[]},sitelinks:{enwiki:{title:name}}})
@@ -91,6 +92,30 @@ const check=topic=>C.search(o,{ctx:{topic}})
   main.content=source
   assert.equal((await check(event)).length,0)
  }
+ const topic='For my talk, who founded the AmberQuill? Show their own site and demonstrate how to view older web pages.'
+ const page=(title,id,raw)=>({ns:0,title,pageprops:{wikibase_item:id},revisions:[{slots:{main:{content:raw}}}]})
+ main.content=raw[0].replace('Infobox company','Infobox library')+'\nIts services include [[Time Shelves]].'
+ const linked=page('Time Shelves','Q71',"{{Infobox website\n| website = {{URL|https://shelves.demo.org}}\n}}\nThe '''Time Shelves''' is a digital archive of the World Wide Web run by [[AmberQuill]].")
+ const bio=page('Kelly North','Q22','{{Infobox person\n| website = {{URL|https://north.demo.org}}\n}}')
+ pages.push(linked,bio)
+ items.Q11.claims.P856=[claim('https://amber.demo.org/')]
+ items.Q71={claims:{P127:[id('Q11')],P856:[claim('https://shelves.demo.org')]}}
+ const [match]=await check(topic)
+ assert.equal(match.personId,'Q22')
+ assert.equal(match.homepage.url,'https://north.demo.org/')
+ assert.equal(match.homepage.source,'https://en.wikipedia.org/wiki/Kelly_North')
+ assert.equal(match.company.demo.url,'https://shelves.demo.org/')
+ assert.match(match.company.demo.excerpt,/URL.+capture date/)
+ assert(match.company.records.some(r=>r.url===match.company.demo.url))
+ bio.pageprops.wikibase_item='Q999'
+ assert.equal((await check(topic))[0].homepage,undefined)
+ bio.pageprops.wikibase_item='Q22'
+ bio.revisions[0].slots.main.content=bio.revisions[0].slots.main.content.replace('north.demo.org','amber.demo.org')
+ assert.equal((await check(topic))[0].homepage,undefined)
+ items.Q71.claims.P856=[claim('https://another.demo.org/')]
+ assert.equal((await check(topic))[0].company.demo,undefined)
+ pages.splice(2)
+ main.content=raw[0]
  project.id=424
  assert.equal((await check(english)).length,2)
  const none=await C.search({...o,get:async()=>{throw Error('offline')}},{ctx:{topic:english}})

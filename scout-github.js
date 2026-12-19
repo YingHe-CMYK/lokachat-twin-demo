@@ -112,5 +112,5 @@ const ScoutGitHub=(()=>{
   const unique=people.filter(Boolean).filter(p=>people.filter(t=>t&&norm(t.name)===norm(p.name)&&norm(t.org)===norm(p.org)).length===1)
   return {people:unique,records:[]}
  }
- return {search}
+ return {search,account}
 })()

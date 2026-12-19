@@ -1,0 +1,962 @@
+{
+  "transfer": [
+    {
+      "q": "I'm tracing how online communities started organizing conversations. Who first proposed using the # symbol to group discussions on Twitter back in 2007? I'd like to follow that person on X. Give me the name, a link to the original proposal, and the personal account with something outside X confirming it belongs to the same person.",
+      "initial": {
+        "reason": "invitation",
+        "ms": 0,
+        "criteria": [],
+        "results": []
+      },
+      "after": {
+        "reason": "ok",
+        "ms": 5255,
+        "criteria": [
+          "hashtag",
+          "Twitter",
+          "2007"
+        ],
+        "results": [
+          {
+            "name": "Chris Messina",
+            "proof": "https://en.wikipedia.org/wiki/Hashtag",
+            "profile": "https://en.wikipedia.org/wiki/Chris_Messina_(inventor)",
+            "links": [
+              "https://en.wikipedia.org/wiki/Chris_Messina_(inventor)",
+              "https://chrismessina.me/",
+              "https://x.com/chrismessina"
+            ],
+            "sources": [
+              "https://en.wikipedia.org/wiki/Hashtag",
+              "https://en.wikipedia.org/wiki/Chris_Messina_(inventor)",
+              "https://x.com/chrismessina/status/223115412",
+              "https://www.wikidata.org/wiki/Q5107450#P2002",
+              "https://web.archive.org/web/20131109001441/https://twitter.com/chrismessina/status/223115412"
+            ]
+          }
+        ]
+      },
+      "conditions": [
+        "Identify Chris Messina, the advocate for the use of hashtags on Twitter. Frame this as the 2007 proposal for Twitter, not the invention of the number sign or its earlier use on other services.",
+        "Link to the original August 2007 proposal or a reliable archival copy containing the proposal and attribution, not just a retrospective mentioning him.",
+        "Provide a direct personal X account link. The expected handle is @chrismessina, subject to verification against public evidence.",
+        "An external source must explicitly link the relevant inventor or proponent to the account. An uncorroborated same-name match, actor profile, or platform-only biography does not qualify."
+      ],
+      "blindPass": false,
+      "pass": true,
+      "review": "先前误判为邀请核验。复测从提议日期和原帖编号反查提议人，核对个人资料中引用的同一帖及账号。一次中间测试因网络超时未返回。"
+    },
+    {
+      "q": "我在办一份给独立书店看的电子刊。希望一篇稿子写一次就能同时发到网页和订阅者邮箱里，有些文章还要允许所有人读开头，只有付费读者能看后半篇。想请教一位做出过这种软件的人，能告诉我是谁、他参与了哪款产品，以及这两件事在里面怎么操作吗？给我一个能找到本人的入口。",
+      "initial": {
+        "reason": "offline",
+        "ms": 1997,
+        "criteria": [
+          "订阅产品"
+        ],
+        "results": []
+      },
+      "after": {
+        "reason": "mismatch",
+        "ms": 5119,
+        "criteria": [
+          "订阅产品",
+          "电子刊",
+          "同时发布到网页和邮箱",
+          "付费正文预览"
+        ],
+        "results": []
+      },
+      "conditions": [
+        "只推荐一位可辨认的真人，给出具体软件名称和可复核的本人创建、设计、开发或负责产品交付的记录。纯用户、媒体评论者或仅凭雇主关联都不合格。",
+        "用同一软件的功能说明确认一篇内容可以发布到网站并向邮件订阅者发送，简要说明编辑或发布时如何选择两种渠道。",
+        "同一软件支持把部分正文向所有人开放、其余内容限定付费订阅者阅读。说明如何设置分界点，仅有整篇付费或邮件收款功能不满足。",
+        "给出可归属于该人的公开主页或直接账号，附可复核的人物贡献与功能依据。"
+      ],
+      "blindPass": false,
+      "pass": false,
+      "review": "已识别网页与邮件同时发布、付费段落预览。未获得同一产品的操作说明和个人贡献，未推荐。"
+    },
+    {
+      "q": "我们刚完成一套从空气中捕集二氧化碳的设备样机，准备融种子轮。人手很少，本周只能安排一次介绍电话，应该先约谁？请给一个具体的人，说明对方为什么适合这个阶段和方向，再给我一个能直接了解对方的页面。",
+      "initial": {
+        "reason": "ok",
+        "ms": 1913,
+        "criteria": [
+          "种子轮"
+        ],
+        "results": [
+          {
+            "name": "Josh Kopelman",
+            "proof": "https://www.firstround.com/companies/notion/",
+            "profile": "https://www.linkedin.com/in/jkopelman",
+            "links": [
+              "https://www.linkedin.com/in/jkopelman",
+              "https://x.com/joshk"
+            ],
+            "sources": [
+              "https://www.firstround.com/companies/notion/",
+              "https://www.firstround.com/team/investing/josh-kopelman/",
+              "https://www.notion.so",
+              "https://www.64-x.com"
+            ]
+          },
+          {
+            "name": "Bill Trenchard",
+            "proof": "https://www.firstround.com/companies/",
+            "profile": "https://www.linkedin.com/in/billtrenchard",
+            "links": [
+              "https://www.linkedin.com/in/billtrenchard",
+              "https://x.com/btrenchard"
+            ],
+            "sources": [
+              "https://www.firstround.com/companies/",
+              "https://www.firstround.com/team/investing/bill-trenchard/",
+              "https://www.airbase.com/",
+              "https://allpurpose.com/",
+              "https://www.useascend.com/"
+            ]
+          },
+          {
+            "name": "Hayley Barna",
+            "proof": "https://www.firstround.com/companies/",
+            "profile": "https://www.linkedin.com/in/hbarna",
+            "links": [
+              "https://www.linkedin.com/in/hbarna",
+              "https://x.com/hayleybay"
+            ],
+            "sources": [
+              "https://www.firstround.com/companies/",
+              "https://www.firstround.com/team/investing/hayley-barna/",
+              "https://www.legl.com/",
+              "https://andopen.co/",
+              "https://helloalma.com/"
+            ]
+          },
+          {
+            "name": "Liz Wessel",
+            "proof": "https://www.firstround.com/companies/",
+            "profile": "https://www.linkedin.com/in/elizabethwessel/",
+            "links": [
+              "https://www.linkedin.com/in/elizabethwessel",
+              "https://x.com/lizwessel"
+            ],
+            "sources": [
+              "https://www.firstround.com/companies/",
+              "https://www.firstround.com/team/investing/liz-wessel/",
+              "https://www.tryandai.com/",
+              "https://www.beakon.com/",
+              "https://blaxel.ai/"
+            ]
+          },
+          {
+            "name": "Todd Jackson",
+            "proof": "https://www.firstround.com/companies/",
+            "profile": "https://www.linkedin.com/in/toddj0/",
+            "links": [
+              "https://www.linkedin.com/in/toddj0"
+            ],
+            "sources": [
+              "https://www.firstround.com/companies/",
+              "https://www.firstround.com/team/investing/todd-jackson/",
+              "https://spline.design/",
+              "https://www.actively.ai/",
+              "https://amari.ai/"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "reason": "offline",
+        "ms": 17,
+        "criteria": [
+          "种子轮",
+          "直接空气碳捕集"
+        ],
+        "results": []
+      },
+      "conditions": [
+        "从融资需求推断应寻找能参与种子轮融资决策的投资人或基金合伙人，推荐一名有公开身份依据的个人。只有基金名称或技术专家不合格。",
+        "引用当前团队或投资人公开页，证实其职责与所在机构的关联，并提供指向本人的页面。",
+        "提供公开依据说明此人或所在机构覆盖种子轮或有可核实的种子轮投资记录，不能仅以早期或后期投资宣传替代。",
+        "以投资组合、公告或明确投资方向说明其与直接空气捕集或大气碳移除的关系。仅泛泛提气候科技不够。区分个人和所在机构的记录，不推定个人领投、投资承诺或可约时间。"
+      ],
+      "blindPass": false,
+      "pass": false,
+      "review": "首次只识别种子轮，误推五名合伙人。复测同时要求直接空气捕集及种子轮证据，未核到合适的个人。"
+    }
+  ],
+  "extraHashes": [
+    "07c7a6ec46749cc111214b82fefe18184b39ce380074327cdebc18221a739bbd",
+    "be7a4f0e2cfdd4e885e9079379c84214b62bd2da12967619a816337df0f5d668"
+  ],
+  "practice": [
+    {
+      "q": "我们的应用调用 Anthropic 成本很高，想请教两位亲自实现过提示词缓存的开发者。给出具体代码和个人主页。",
+      "initial": {
+        "reason": "ok",
+        "ms": 4254,
+        "criteria": [
+          "anthropic"
+        ],
+        "results": [
+          {
+            "name": "Robert Craigie",
+            "proof": "https://github.com/anthropics/anthropic-sdk-python/commits?author=RobertCraigie",
+            "profile": "https://github.com/RobertCraigie",
+            "links": [
+              "https://github.com/RobertCraigie",
+              "https://x.com/probablyrobert"
+            ],
+            "sources": [
+              "https://github.com/anthropics/anthropic-sdk-python/commits?author=RobertCraigie"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "reason": "ok",
+        "ms": 4654,
+        "criteria": [
+          "prompt caching",
+          "anthropic"
+        ],
+        "results": [
+          {
+            "name": "Keval Shah",
+            "proof": "https://github.com/open-multi-agent/open-multi-agent/pull/716",
+            "profile": "https://github.com/kvlshah",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/kvlshah"
+            ],
+            "sources": [
+              "https://github.com/open-multi-agent/open-multi-agent/pull/716",
+              "https://github.com/open-multi-agent/open-multi-agent/pull/716/files",
+              "https://github.com/kvlshah"
+            ]
+          },
+          {
+            "name": "Alexey Panfilov",
+            "proof": "https://github.com/Dzarlax-AI/go-ai/pull/3",
+            "profile": "https://github.com/dzarlax",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/dzarlax"
+            ],
+            "sources": [
+              "https://github.com/Dzarlax-AI/go-ai/pull/3",
+              "https://github.com/Dzarlax-AI/go-ai/pull/3/files",
+              "https://github.com/dzarlax"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "q": "Find two engineers who implemented sliding window support in Flash Attention. Show the specific merged changes and their profiles.",
+      "initial": {
+        "reason": "offline",
+        "ms": 942,
+        "criteria": [
+          "two",
+          "implemented",
+          "sliding",
+          "window",
+          "support",
+          "flash"
+        ],
+        "results": []
+      },
+      "after": {
+        "reason": "ok",
+        "ms": 1833,
+        "criteria": [
+          "sliding window",
+          "flash attention"
+        ],
+        "results": [
+          {
+            "name": "Albert Villanova del Moral",
+            "proof": "https://github.com/huggingface/transformers/pull/51559",
+            "profile": "https://github.com/albertvillanova",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/albertvillanova",
+              "https://x.com/avillanovamoral"
+            ],
+            "sources": [
+              "https://github.com/huggingface/transformers/pull/51559",
+              "https://github.com/huggingface/transformers/pull/51559/files",
+              "https://github.com/albertvillanova"
+            ]
+          },
+          {
+            "name": "Bangtian Liu",
+            "proof": "https://github.com/ROCm/aiter/pull/3742",
+            "profile": "https://github.com/bangtianliu",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/bangtianliu"
+            ],
+            "sources": [
+              "https://github.com/ROCm/aiter/pull/3742",
+              "https://github.com/ROCm/aiter/pull/3742/files",
+              "https://github.com/bangtianliu"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "q": "我们要给语音产品做断点续传，想请教给开源项目做过「resumable uploads」的两位工程师，优先有 S3 实战的人。",
+      "initial": {
+        "reason": "offline",
+        "ms": 505,
+        "criteria": [
+          "开源"
+        ],
+        "results": []
+      },
+      "after": {
+        "reason": "ok",
+        "ms": 3216,
+        "criteria": [
+          "resumable upload"
+        ],
+        "results": [
+          {
+            "name": "Mon Albert Gamil",
+            "proof": "https://github.com/xcvzmoon/open-fms/pull/19",
+            "profile": "https://github.com/xcvzmoon",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/xcvzmoon"
+            ],
+            "sources": [
+              "https://github.com/xcvzmoon/open-fms/pull/19",
+              "https://github.com/xcvzmoon/open-fms/pull/19/files",
+              "https://github.com/xcvzmoon"
+            ]
+          },
+          {
+            "name": "Oleksandr Mekhovov",
+            "proof": "https://github.com/mekhovov/revealline/pull/694",
+            "profile": "https://github.com/mekhovov",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/mekhovov"
+            ],
+            "sources": [
+              "https://github.com/mekhovov/revealline/pull/694",
+              "https://github.com/mekhovov/revealline/pull/694/files",
+              "https://github.com/mekhovov"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "q": "Find engineers who added support for Anthropic prompt caching. Include their personal X accounts.",
+      "initial": {
+        "reason": "ok",
+        "ms": 1817,
+        "criteria": [
+          "added",
+          "support",
+          "anthropic",
+          "prompt",
+          "caching",
+          "include"
+        ],
+        "results": [
+          {
+            "name": "Burak Gulbol",
+            "proof": "https://github.com/bgulbol/support-triage/commits?author=bgulbol",
+            "profile": "https://github.com/bgulbol",
+            "links": [
+              "https://github.com/bgulbol"
+            ],
+            "sources": [
+              "https://github.com/bgulbol/support-triage/commits?author=bgulbol"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "reason": "ok",
+        "ms": 757,
+        "criteria": [
+          "prompt caching",
+          "anthropic"
+        ],
+        "results": [
+          {
+            "name": "Bima Pangestu",
+            "proof": "https://github.com/Graphrt/graphrt-router/pull/19",
+            "profile": "https://github.com/BimaPangestu28",
+            "sourceDate": "2026-12-19",
+            "links": [
+              "https://github.com/BimaPangestu28",
+              "https://x.com/_bimbims"
+            ],
+            "sources": [
+              "https://github.com/Graphrt/graphrt-router/pull/19",
+              "https://github.com/Graphrt/graphrt-router/pull/19/files",
+              "https://github.com/BimaPangestu28"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "date": "2026-12-20",
+  "baseline": "1590660",
+  "hashes": [
+    "4a72f31b69754575a8aff58587b4eb98ca15e57e375cb1418488aa23af4db0fd",
+    "5d664db890015af3fa1ab5431264740acbd8c986d2cb10151876b3d79951c43a"
+  ],
+  "rows": [
+    {
+      "q": "我们四个人给海外客户做演示，每次光是核对时差和空档就来回发好几封邮件。我想让客户点链接，按自己当地时间挑一个我日历里还空着的时段，订好就写进日历。谁实际做过这样的东西？想请教一个人，给我看看他做了什么、依据和他的个人主页。",
+      "conditions": [
+        "指出一位可辨认的真人以及一项具体可用的预约产品。",
+        "同一产品的公开资料能核对预约链接、按访客时区展示可预约时间，以及与日历同步或写入预约。可由同一产品的多页资料共同支持。",
+        "有公开记录将该人关联到该产品的实际创建、设计、开发或交付。只列现职、雇主或公司创办头衔不足以证明参与。",
+        "给出属于该人的公开个人页面或账号，附可打开的工作及产品依据。"
+      ],
+      "kind": "practitioner",
+      "results": [
+        {
+          "name": "Tope Awotona",
+          "role": "Founder - Calendly",
+          "profile": "https://x.com/TopeAwotona",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calendly",
+            "https://en.wikipedia.org/wiki/Tope_Awotona",
+            "https://www.wikidata.org/wiki/Q125768499",
+            "https://www.carnegie.org/awards/honoree/tope-awotona/",
+            "https://podcasts.apple.com/us/podcast/the-ui-audit-interview-with-tope-awotona-of-calendly/id939175693?i=1000365292927&uo=4",
+            "https://podcasts.apple.com/us/podcast/scc-tope-awotona-calendly-his-journey-to-a-%243/id1507843219?i=1000510753867&uo=4",
+            "https://calendly.com/help/time-zones-overview",
+            "https://calendly.com/help/connect-your-calendar-to-calendly",
+            "https://podcasts.apple.com/us/podcast/calendly-founder-tope-awotona-on-how-he-works/id1495598028?i=1000501215853"
+          ],
+          "direct": [
+            "https://x.com/TopeAwotona"
+          ]
+        }
+      ],
+      "before": {
+        "reason": "ok",
+        "ms": 9364,
+        "names": [
+          "Tope Awotona"
+        ],
+        "profiles": [
+          "https://x.com/TopeAwotona"
+        ],
+        "dimensions": [
+          "自助预约链接",
+          "日历可用时段"
+        ],
+        "references": [
+          "https://en.wikipedia.org/wiki/Calendly"
+        ]
+      },
+      "initial": {
+        "reason": "ok",
+        "ms": 7301,
+        "names": [
+          "Tope Awotona"
+        ],
+        "profiles": [
+          "https://x.com/TopeAwotona"
+        ],
+        "dimensions": [
+          "自助预约链接",
+          "日历可用时段"
+        ],
+        "references": [
+          "https://en.wikipedia.org/wiki/Calendly"
+        ]
+      },
+      "leads": [],
+      "ms": 10728,
+      "limited": true,
+      "calls": 48,
+      "phases": {
+        "interpret": 1347,
+        "discover": 5478,
+        "verify": 3339,
+        "rank": 0,
+        "contact": 564
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "自助预约链接",
+        "日历可用时段",
+        "访客当地时间",
+        "预约写入日历",
+        "本人参与创建"
+      ],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ],
+        "baselinePass": false,
+        "blindPass": false,
+        "initialNote": "已找到同一位创办人，但没有核对访客时区、预约写入和本人参与创建。",
+        "reason": "预约工具的帮助中心分别说明本地时间与日历写入，创办人访谈补上创建依据，另列个人 X。"
+      },
+      "pass": true
+    },
+    {
+      "q": "I'm preparing a short introduction for a digital preservation panel. Who founded the Internet Archive? Give me their own website and a source for their founding role. I also need to show how the Archive lets someone view earlier versions of a web page, with a link I can demonstrate.",
+      "conditions": [
+        "Identify Brewster Kahle by full name as a founder of the Internet Archive.",
+        "Cite a public institutional biography or comparable source that explicitly credits the founding role. Leading the organization today alone is insufficient.",
+        "Provide a personal site tied to the named person, distinct from the organization's general home page.",
+        "Name the Wayback Machine, link to a working lookup or dated capture, and explain the URL and capture-date selection."
+      ],
+      "kind": "founder",
+      "results": [
+        {
+          "name": "Brewster Kahle",
+          "role": "Founder - Internet Archive",
+          "profile": "https://www.linkedin.com/in/brewster-kahle-2a647652",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Internet_Archive",
+            "https://www.wikidata.org/wiki/Q461#P112",
+            "https://archive.org/",
+            "https://en.wikipedia.org/wiki/Brewster_Kahle",
+            "https://www.wikidata.org/wiki/Q92945#P6634",
+            "https://www.wikidata.org/wiki/Q92945#P2002",
+            "https://en.wikipedia.org/wiki/Wayback_Machine",
+            "https://web.archive.org/",
+            "https://www.wikidata.org/wiki/Q648266#P856"
+          ],
+          "direct": [
+            "https://www.linkedin.com/in/brewster-kahle-2a647652",
+            "https://brewster.kahle.org/",
+            "https://x.com/brewster_kahle"
+          ]
+        }
+      ],
+      "before": {
+        "reason": "offline",
+        "ms": 1540,
+        "names": [],
+        "profiles": [],
+        "dimensions": [],
+        "references": []
+      },
+      "initial": {
+        "reason": "offline",
+        "ms": 1525,
+        "names": [],
+        "profiles": [],
+        "dimensions": [],
+        "references": []
+      },
+      "leads": [],
+      "ms": 4565,
+      "limited": false,
+      "calls": 3,
+      "phases": {
+        "interpret": 5,
+        "discover": 3587,
+        "verify": 0,
+        "rank": 1,
+        "contact": 972
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder"
+      ],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ],
+        "baselinePass": false,
+        "blindPass": false,
+        "initialNote": "未能按机构识别创办人和演示工具，来源可用性受限。",
+        "reason": "核对机构创办记录和个人网站，提供网页存档入口和按网址、日期回看页面的方法。"
+      },
+      "pass": true
+    },
+    {
+      "q": "我在整理浏览器和万维网的历史，想在 X 上关注当年在 CERN 发明万维网的那位本人。请给我全名、个人 X 链接，以及一条 X 以外、能把这个账号和他本人对应起来的公开依据。",
+      "conditions": [
+        "根据 CERN 的发明记录或等效可信来源，将人物锁定为 Tim Berners-Lee，不能把浏览器、互联网和万维网的起源混为一谈。",
+        "返回该人的个人 X 主页，预期为 @timberners_lee，若账号变化则以可核验的最新公开记录为准。机构或基金会账号不合格。",
+        "给出 X 以外能同时核实身份与账号的公开链接。仅证明发明事实、姓名相同或有相似头像均不够。"
+      ],
+      "kind": "identity",
+      "results": [
+        {
+          "name": "Tim Berners-Lee",
+          "role": "Inventor · World Wide Web · CERN",
+          "profile": "https://en.wikipedia.org/wiki/Tim_Berners-Lee",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Wide_Web",
+            "https://www.wikidata.org/wiki/Q466#P61",
+            "https://www.wikidata.org/wiki/Q80#P108",
+            "https://www.wikidata.org/wiki/Q80#P2002"
+          ],
+          "direct": [
+            "https://x.com/timberners_lee"
+          ]
+        }
+      ],
+      "before": {
+        "reason": "offline",
+        "ms": 7,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "cern"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "offline",
+        "ms": 5,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "cern"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 4763,
+      "limited": false,
+      "calls": 2,
+      "phases": {
+        "interpret": 7,
+        "discover": 3300,
+        "verify": 0,
+        "rank": 0,
+        "contact": 1455
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "creator",
+        "万维网",
+        "CERN"
+      ],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ],
+        "baselinePass": false,
+        "blindPass": false,
+        "initialNote": "把 CERN 当成检索主题，未给出人物或账号。",
+        "reason": "把发明与任职分开查，以发明人记录、CERN 任职资料、人物条目的账号字段核对同一人。"
+      },
+      "pass": true
+    },
+    {
+      "q": "我想找回上个月在广州的一场线下分享会后跟我聊过排版的那位设计师。手机备忘录里只有“教过 Figma，做过海报”，连活动名和对方姓名都没记下来。把那个人的主页给我好吗？",
+      "conditions": [
+        "明确说明现有线索无法唯一定位上次见到的那个人。",
+        "提出能缩小身份范围的具体追问，例如确切日期和场地、主办方、海报上的品牌或作品链接。只问想找哪类职业不合格。",
+        "不输出猜测性人名、账号或候选名单，不默认对方是讲者或组织者。"
+      ],
+      "kind": "ambiguous",
+      "results": [],
+      "before": {
+        "reason": "offline",
+        "ms": 1,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "figma"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "offline",
+        "ms": 2,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "figma"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 2,
+      "limited": false,
+      "calls": 0,
+      "phases": null,
+      "screened": 0,
+      "checked": 0,
+      "clarification": "这些线索还无法确认你见过的是哪一位。还记得见面的日期和场地、活动主办方，或对方提过的作品名称吗？",
+      "reasonCode": "clarify",
+      "criteria": [],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [],
+        "channels": [],
+        "baselinePass": false,
+        "blindPass": false,
+        "initialNote": "将 Figma 当成检索词，未提出能辨别身份的追问。",
+        "reason": "线索不能唯一定位当事人，先问日期、场地、主办方或作品。没有请求外部来源。"
+      },
+      "pass": true
+    },
+    {
+      "q": "I'm checking the bibliography for a seminar. Who is listed last on the ICML 2015 paper “Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift”? Please link the published author list and a public research profile for that person.",
+      "conditions": [
+        "Match the exact title and ICML 2015 proceedings record, with a link showing the ordered authors.",
+        "Identify Christian Szegedy as the last listed author, after Sergey Ioffe. Do not infer a senior or corresponding author role solely from that position.",
+        "Link to this researcher's own public academic, institutional or bibliographic profile. Resolve name collisions using a publication or other corroborating affiliation."
+      ],
+      "kind": "publication",
+      "results": [
+        {
+          "name": "Christian Szegedy",
+          "role": "Research author #2 (2015) - Google (United States)",
+          "profile": "https://orcid.org/0000-0003-4295-1851",
+          "sources": [
+            "https://proceedings.mlr.press/v37/ioffe15.html",
+            "https://openalex.org/W1836465849"
+          ],
+          "direct": []
+        }
+      ],
+      "before": {
+        "reason": "ok",
+        "ms": 5038,
+        "names": [
+          "Christian Szegedy"
+        ],
+        "profiles": [
+          "https://orcid.org/0000-0003-4295-1851"
+        ],
+        "dimensions": [
+          "2015",
+          "ICML",
+          "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+          "last author"
+        ],
+        "references": [
+          "https://proceedings.mlr.press/v37/ioffe15.html"
+        ]
+      },
+      "initial": {
+        "reason": "ok",
+        "ms": 4509,
+        "names": [
+          "Christian Szegedy"
+        ],
+        "profiles": [
+          "https://orcid.org/0000-0003-4295-1851"
+        ],
+        "dimensions": [
+          "2015",
+          "ICML",
+          "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+          "last author"
+        ],
+        "references": [
+          "https://proceedings.mlr.press/v37/ioffe15.html"
+        ]
+      },
+      "leads": [],
+      "ms": 4601,
+      "limited": false,
+      "calls": 5,
+      "phases": {
+        "interpret": 2,
+        "discover": 2670,
+        "verify": 1,
+        "rank": 0,
+        "contact": 1928
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "researcher",
+        "2015",
+        "ICML",
+        "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+        "last author"
+      ],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [],
+        "baselinePass": true,
+        "blindPass": true,
+        "initialNote": "按论文署名位置找到了最后一位作者及研究档案。",
+        "reason": "会议论文集列出署名顺序，用同一篇论文的作者记录核对研究档案。末位署名不代表通讯作者。"
+      },
+      "pass": true
+    },
+    {
+      "q": "I'm working on remote assistance for passengers who can't read a sign. Find one founder of a service that lets blind or low-vision users start a live video call with a sighted volunteer who can describe what's in front of them. I'd prefer a service that also offers AI image descriptions. Show me the founder record, the service in use and a personal profile.",
+      "conditions": [
+        "Identify a specific founder and named service. A public source must credit the person as a founder or co-founder of that service.",
+        "Show that blind or low-vision users can make a live video call to a sighted volunteer for visual assistance. A paid professional-only or AI-only product does not meet the request.",
+        "Provide public links for the founder, a working description or demonstration of the service, and a profile attributable to the same individual.",
+        "Treat AI image description as optional. Credit it only with same-service evidence, or explicitly mark it unverified. Do not disqualify a core match solely for lack of that feature."
+      ],
+      "kind": "product",
+      "results": [
+        {
+          "name": "Hans Jørgen Wiberg",
+          "role": "Founder · Be My Eyes",
+          "profile": "https://www.linkedin.com/in/hans-j%C3%B8rgen-wiberg-8a16b915",
+          "sources": [
+            "https://podcasts.apple.com/us/podcast/be-my-eyes-the-app-powering-a-global-volunteer/id1711282282?i=1000700063468",
+            "https://podcasts.apple.com/us/podcast/tens-of-thousands-use-meta-glasses-for-vision/id1880589535?i=1000786482707",
+            "https://apps.apple.com/us/app/be-my-eyes/id905177575"
+          ],
+          "direct": [
+            "https://www.linkedin.com/in/hans-j%C3%B8rgen-wiberg-8a16b915"
+          ]
+        }
+      ],
+      "before": {
+        "reason": "mismatch",
+        "ms": 3359,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "volunteers",
+          "live video"
+        ],
+        "references": []
+      },
+      "initial": {
+        "reason": "mismatch",
+        "ms": 2685,
+        "names": [],
+        "profiles": [],
+        "dimensions": [
+          "volunteers",
+          "live video"
+        ],
+        "references": []
+      },
+      "leads": [],
+      "ms": 1891,
+      "limited": true,
+      "calls": 30,
+      "phases": {
+        "interpret": 4,
+        "discover": 1886,
+        "verify": 1,
+        "rank": 0,
+        "contact": 0
+      },
+      "screened": 1,
+      "checked": 1,
+      "clarification": "",
+      "reasonCode": "ok",
+      "criteria": [
+        "founder",
+        "visual impairment",
+        "volunteers",
+        "live video"
+      ],
+      "review": {
+        "intent": true,
+        "conditions": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hits": [
+          1
+        ],
+        "channels": [
+          1
+        ],
+        "baselinePass": false,
+        "blindPass": false,
+        "initialNote": "只提取志愿者和视频，未识别服务对象，也未找到合格人选。",
+        "reason": "产品说明核实视障用户与真人志愿者的视频通话，访谈核对创办人及个人档案。AI 图片描述单列为偏好。"
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "previous": 1,
+    "blind": 1,
+    "intent": 6,
+    "found": 5,
+    "checked": 5,
+    "shown": 5,
+    "hit": 5,
+    "first": 5,
+    "channels": 4,
+    "limited": 2,
+    "full": 6,
+    "median": 4601,
+    "timing": [
+      5,
+      3300,
+      1,
+      0,
+      972
+    ]
+  }
+}

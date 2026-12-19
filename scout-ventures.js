@@ -27,6 +27,7 @@ const ScoutVentures=(()=>{
    const target=dimensions.find(k=>k!=='compensation claims'&&/^[a-z]+ [a-z]+$/.test(k))
    if(target)return [target+' compensation company',target.split(' ')[0]+' compensation claims founded']
   }
+  if(dimensions.includes('newsletter'))return ['"newsletter" "publishing" platform','"open source" publishing newsletter']
   if(dimensions.includes('calendar availability')&&dimensions.includes('booking link'))return ['scheduling calendar link','appointment scheduling service founded']
   if(keys(ctx).includes('video dubbing'))return ['dubbing "voice cloning" founded','video dubbing "voice" company']
   if(keys(ctx).includes('food sharing'))return ['"food sharing" app founded','"food" "neighbours" app founder']
@@ -407,7 +408,8 @@ const ScoutVentures=(()=>{
     if(profile)records.push({title:profile.title,url:profile.url,excerpt:profile.excerpt})
     if(linkedin)records.push({title:name+' · LinkedIn',url:wd+'#P6634'})
     for(const [key,route] of [['X',xAccount],['GitHub',github],['Website',homepage]])if(route&&!records.some(r=>r.url===route.source))records.push({url:route.source,title:name+' · '+key})
-    return {name,org:p.org,via:'venture',personId:person?.id||'',headline,jobs:[headline],place:'',text:headline+' · '+p.summary,
+    const sites=(companies[p.id]?.claims?.P856||[]).filter(claim=>claim.rank!=='deprecated'&&!claim.qualifiers?.P582).map(claim=>claim.mainsnak?.datavalue?.value).filter(s=>typeof s==='string'&&s.startsWith('https://'))
+    return {name,site:p.site,sites,org:p.org,via:'venture',personId:person?.id||'',headline,jobs:[headline],place:'',text:headline+' · '+p.summary,
      about:p.operational?p.summary:'',url,xAccount,github,homepage,venture:{proof,record:records[0],records,verified}}
    })
   })

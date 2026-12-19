@@ -72,6 +72,16 @@ const ScoutPriority=(()=>{
   }
   return ''
  }
+ function annotate(x,brief){
+  // Keep the exact decision used for a human-readable explanation after the
+  // discovery text is discarded. Use the same synonyms on the *action clause*.
+  const {passages}=citations(x)
+  const need=brief.ctx.dimensions?.length||0
+  const facetCount=s=>new Set(brief.features(s)).size
+  x.verifiedAction=namedAction(x,passages,s=>brief.taskOK(s)?facetCount(s):0,need)
+  x.verifiedFocus=Math.max(0,...passages.map(({r})=>facetCount([r.title,r.excerpt,r.near].filter(Boolean).join(' '))))
+  return x
+ }
  function assess(x,ctx){
   const {sources,passages}=citations(x)
   const groups=dimensions(ctx)
@@ -82,27 +92,27 @@ const ScoutPriority=(()=>{
   const relevant=unique((x.relevant||[]).map(norm)),requested=unique((ctx.dimensions||[]).map(norm))
   const coverage=requested.filter(k=>relevant.includes(k)).length
   const expected=Math.max(coverage,Number(!!groups.length))
-  const action=namedAction(x,passages,hits,expected)
+  const action=x.verifiedAction??namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
   const credit=x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
-   x.githubEvidence?'commit':x.deal?.company&&x.deal?.proof?'deal':action?'action':
+   x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
-  const direct=['builder','paper','commit','action'].includes(credit)
+  const direct=['builder','paper','commit','action','implementation'].includes(credit)
   const project=credit==='interview'||credit==='founder'||credit==='deal'
   const personTask=ctx.route==='leader'||ctx.handle||ctx.name&&!groups.length
   const track=direct?3:credit==='deal'||credit==='interview'?2:personTask||project?1:0
   const concrete=passages.filter(({text,r})=>text&&(!groups.length||hits(text+' '+r.title)>=expected||r===x.proof&&(direct||credit==='deal')))
   const publishers=new Set(concrete.map(p=>p.publisher))
   const work=direct||credit==='deal'?3:project||concrete.length&&credit!=='fund'?2:sources.length?1:0
-  const focus=Math.max(0,...passages.map(({text,title})=>hits(text+' '+title)))
+  const focus=x.verifiedFocus??Math.max(0,...passages.map(({text,title})=>hits(text+' '+title)))
   const pref=unique((x.pref||[]).filter(p=>!ctx.preferences||ctx.preferences.some(q=>norm(q)===norm(p))))
   const routes=[x.paperContact?.email&&link(x.paperContact.source)?'Email':'',x.li&&link(x.li)?'LinkedIn':'',!x.accountConflict&&x.social?.source&&link(x.social.url)?'X':'',
-   link(x.github?.url)||credit==='commit'&&link(x.url)?'GitHub':'',link(x.homepage?.url)?'web':''].filter(Boolean)
+   link(x.github?.url)||['commit','repository'].includes(credit)&&link(x.url)?'GitHub':'',link(x.homepage?.url)?'web':''].filter(Boolean)
   // Lexicographic order. User preferences cannot compensate for a weaker
   // task match. Contact availability is used only after team diversification.
-  const key=[coverage,work,track,focus,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length]
+  const key=[coverage,work,track,focus,x.changes?.depth||0,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length,Math.min(3,x.changes?.count||0)]
   return {key,action,credit,sources,publishers,pref,routes,historical}
  }
  function rank(confirmedArray,ctx={}){
@@ -135,11 +145,13 @@ const ScoutPriority=(()=>{
   if(!usable(x))return {work:'',contribution:'',evidence:'',preference:'',contact:'',caveat:t('仍需核实必要条件','Required checks pending'),reasons:[],sources:[]}
   const {credit,action,sources,publishers,pref,routes,historical}=assess(x,ctx)
   const work=short(action||x.deal?.company||x.company?.original||x.company?.product||x.paperEvidence?.title||
-   x.attribution?.proof?.title||x.githubEvidence?.title||x.builder?.proof?.excerpt||x.catalog?.summary||x.proof?.excerpt||x.proof?.title||x.org)
+   x.attribution?.proof?.title||x.contribution?.excerpt||x.githubEvidence?.title||x.builder?.proof?.excerpt||x.catalog?.summary||x.proof?.excerpt||x.proof?.title||x.org)
   const [contribution,caveat]=({
    interview:[t('访谈记录了具体做法','Actions documented in an interview'),t('业绩为访谈自述，现职待确认','Self-reported outcomes. Current role unconfirmed.')],
    action:[t('原文写明本人做过这项工作','Named in the work description')],
    builder:[t('项目有本人署名','Credited on the project')],
+   repository:[t('在相关代码库有贡献记录','Repository contributor'),t('具体功能分工待核实','Feature ownership unverified')],
+   implementation:[t('本人提交了已合并的功能改动','Submitted a merged feature change'),t('署名不代表独立完成','May have had collaborators')],
    commit:[t('有本人代码贡献记录','Code contributions on record')],
    paper:[t('已核对作者署名','Authorship checked'),t('机构以发表时为准','Affiliation at publication')],
    deal:[t('项目列有这位合伙人','Named partner on the deal'),t('是否领投仍待核实','Lead investor unconfirmed')],
@@ -155,5 +167,25 @@ const ScoutPriority=(()=>{
   const contact=routes.map(s=>s==='web'?t('个人网站','Website'):s).join(' · ')
   return {work,contribution,evidence,preference,contact,caveat:caveat||'',reasons:[work,contribution,evidence].filter(Boolean),sources}
  }
- return {rank,describe}
+ function whyFirst(rows,ctx={}){
+  const [a,b]=rows
+  if(!a||!b||!usable(a)||!usable(b))return ''
+  const p=assess(a,ctx),q=assess(b,ctx),i=p.key.findIndex((v,k)=>v!==q.key[k])
+  const t=ctx.t||((zh,en)=>ctx.cn?zh:en)
+  const reason=[
+   t('覆盖更多必要条件','covers more required criteria'),
+   t('有更直接的实际成果','has more direct work evidence'),
+   t('个人分工更明确','has clearer individual credit'),
+   t('同一份材料覆盖了更多条件','has more criteria documented in one record'),
+   t('功能实现能在代码里直接核对','has a closer match in the code itself'),
+   t('有更多不同来源佐证','has more distinct sources'),
+   t('另有公开记录佐证','has additional corroboration'),
+   t('有更近期的任职依据','has more recent role evidence'),
+   t('更符合你的偏好「'+p.pref.join('、')+'」','matches your preference for '+p.pref.join(', ')),
+   t('本次检索找到更多相关合并记录','has more relevant merged changes in this search')
+  ][i]
+  return reason?t('与 '+b.name+' 相比，'+a.name+' '+reason+'。','Compared with '+b.name+', '+a.name+' '+reason+'.'):
+   t('前两位的匹配依据相当。'+(p.routes.length>q.routes.length?'第一位有更多公开联系渠道。':'可以先对比各自做过的项目。'),'The first two are equally supported. '+(p.routes.length>q.routes.length?'The first has more public contact options.':'Compare their projects to choose whom to ask.'))
+ }
+ return {rank,describe,annotate,whyFirst}
 })()

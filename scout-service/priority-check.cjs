@@ -1,6 +1,6 @@
 // node scout-service/priority-check.cjs — deterministic, no network
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
-const {rank,describe}=vm.runInNewContext(fs.readFileSync(__dirname+'/../scout-priority.js','utf8')+'\n;ScoutPriority',{URL})
+const {rank,describe,annotate,whyFirst}=vm.runInNewContext(fs.readFileSync(__dirname+'/../scout-priority.js','utf8')+'\n;ScoutPriority',{URL})
 const ctx={role:'founder',dimensions:['餐厅','电话'],dimensionKeys:['restaurants','phone'],preferences:['Spanish'],cn:true}
 const record=(url,excerpt,title='Product record')=>({url,excerpt,title})
 const make=(name,org,quote,props={})=>{
@@ -75,4 +75,19 @@ const contributor={...work,githubEvidence:secondary,kind:'github'}
 assert.match(describe(contributor,ctx).contribution,/代码/)
 assert.equal(describe({...prominent,proof:{...prominent.proof,direct:true,activity:true}},ctx).contribution,'有相关产品的创办记录')
 assert.equal(rank([],ctx).length,0)
+const byline={...contributor,proof:secondary,evidence:[secondary]}
+const change={...byline,contribution:{url:'https://code.test/a1',excerpt:'Implement phone routing for restaurants'}}
+assert.equal(rank([byline,change],ctx)[0],change)
+assert.match(describe(byline,ctx).caveat,/待核实/)
+assert.match(whyFirst([work,prominent],ctx),/更直接/)
+assert.match(whyFirst([work,second],ctx),/相当/)
+assert.match(whyFirst([preferred,work],ctx),/Spanish/)
+const quote=record('https://sample.test/about','Ava Page built voice agents that answer calls for restaurants.')
+const semantic={ctx,features:s=>['餐厅','电话'].filter((v,i)=>i?/answer calls/.test(s):/restaurants/.test(s)),taskOK:s=>/answer calls/.test(s)&&/restaurants/.test(s)}
+const indirect=record('https://sample.test/else','Ava Page built calendars. The team built voice agents that answer calls for restaurants.')
+for(const [e,ok] of [[quote,true],[indirect,false]]){
+ const x=annotate({...work,proof:e,evidence:[e]},semantic)
+ assert.equal(!!x.verifiedAction,ok)
+ assert.equal(describe(x,ctx).contribution==='原文写明本人做过这项工作',ok)
+}
 console.log('Priority checks passed: strict eligibility, personal credit, relevance, independent sources, ties and bilingual comparisons.')

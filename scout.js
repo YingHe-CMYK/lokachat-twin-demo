@@ -3,15 +3,16 @@ const scoutState={job:0,pool:[],skip:new Set(),last:null,runs:0,stats:{shortlist
 const directoryMode=new URLSearchParams(location.search).get('mode')==='web'
 const localCN=new URLSearchParams(location.search).get('lang')==='zh'||navigator.language.startsWith('zh')
 const trials=[
- ['Find an operator','I’d like to talk to the COO at Pingo about distribution.','pingo.ai'],
- ['Search by problem','Who builds a voice receptionist that books appointments for home services?','rezora.io'],
- ['Find a researcher','Find the corresponding authors researching retinal vasculature and optic nerve endothelial stem cells.','']
+ ['Find an operator','I’d like to talk to the COO at Pingo about distribution.'],
+ ['Search by problem','Who builds a voice receptionist that books appointments for home services?'],
+ ['Find a researcher','Find the corresponding authors researching retinal vasculature and optic nerve endothelial stem cells.']
 ]
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
+ const practice=localCN?'我们的应用调用 Anthropic 成本很高，想请教两位亲自实现过提示词缓存的开发者。给出具体代码和个人主页。':'Find two developers who implemented prompt caching for Anthropic. Show the changes and their public profiles.'
  const growth=localCN?'我们的订阅产品试用人数很多，付费的人却很少，想请教真正做过订阅增长的人。':'Our subscription product gets many trials but few users convert. Find someone who has improved trial-to-paid conversion.'
  const researcher=localCN?'我在做研究，想找研究视网膜血管和视神经内皮干细胞的论文通讯作者和公开邮箱。':'Find corresponding authors researching retinal vasculature and optic nerve endothelial stem cells. Include published email addresses.'
- $('#brief textarea').value=kind==='growth'?growth:kind==='research'?researcher:localCN?'新人总问后台怎么操作，每次界面一改，我们就要重新截图、写步骤。我想和做过这类产品的人聊聊，有谁真的实现了边操作网页、边自动生成带截图的分步指南？给我一个能核实的例子和对方的公开主页。':'I have to redo our user tutorials after every UI update. Who has implemented a tool that automatically generates step-by-step guides with screenshots as I use a website? Show their work and their public profile.'
+ $('#brief textarea').value=kind==='practice'?practice:kind==='growth'?growth:kind==='research'?researcher:localCN?'新人总问后台怎么操作，每次界面一改，我们就要重新截图、写步骤。我想和做过这类产品的人聊聊，有谁真的实现了边操作网页、边自动生成带截图的分步指南？给我一个能核实的例子和对方的公开主页。':'I have to redo our user tutorials after every UI update. Who has implemented a tool that automatically generates step-by-step guides with screenshots as I use a website? Show their work and their public profile.'
  $('#brief').requestSubmit()
 }
 function startScout(){
@@ -31,7 +32,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth'].includes(quick)){
+  if(['work','research','growth','practice'].includes(quick)){
    startWorkTrial(quick)
    return
   }
@@ -65,9 +66,8 @@ function scoutHome(q=''){
  $('#brief').onsubmit=e=>{e.preventDefault();runScout($('#brief textarea').value.trim())}
  $('#brief textarea').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();$('#brief').requestSubmit()}}
  $('#brief textarea').oninput=()=>{if(scoutState.last||$('.finder.compact')){cancelWeb();scoutState.job++;scoutState.last=null;$('#analysis').innerHTML='<small>Press Enter to check your updated request.</small>'}}
- $('#analysis').innerHTML=`<h2>Try a search</h2><div class="trials">${trials.map(([title,text,domain],i)=>{
- const x=teams.find(t=>t.domain===domain&&t.photo)
- return `<button onclick="sample(${i})"><div>${x?photo(x):scIcon('M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6z M8 12l3 3 5-6')}<b>${title}</b>${icon('right')}</div><span>${esc(text)}</span></button>`
+ $('#analysis').innerHTML=`<h2>Try a search</h2><div class="trials">${trials.map(([title,text],i)=>{
+ return `<button onclick="sample(${i})"><div>${scIcon('M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6z M8 12l3 3 5-6')}<b>${title}</b>${icon('right')}</div><span>${esc(text)}</span></button>`
  }).join('')}</div><p class="introNote">Twin checks the public web, publications and professional profiles. Leave out confidential details.</p>`
 }
 function sample(i){$('#brief textarea').value=trials[i][1];runScout(trials[i][1])}
@@ -104,7 +104,7 @@ async function runScout(q,keep=false){
  const previous=find(q)
  state.last={q,b,result,ms,previous}
  const flags=OpenScout.signals(q)
- const directoryHit=result.picks.length&&!b.verify&&!flags.academic&&!flags.letter&&!b.conflict&&(result.anchored||result.picks[0].hits?.length>=2||keep||trials.slice(0,2).some(t=>t[1]===q))
+ const directoryHit=result.picks.length&&!b.verify&&!flags.academic&&!flags.letter&&!b.conflict&&(result.anchored||result.picks[0].hits?.length>=2||keep)
  if(!directoryHit)return startWeb(q,id,false)
  state.runs++;if(!result.blocked&&result.picks.length)state.stats.shortlists++
  drawScout()

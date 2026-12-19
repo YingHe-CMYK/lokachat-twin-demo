@@ -6,7 +6,7 @@ const ScoutCompanies=(()=>{
   .replace(/\s*\((?:company|organization|corporation|business|software|app)\)$/,'')
   .replace(/,?\s+(?:incorporated|inc|corporation|corp|llc|ltd|limited|gmbh|plc|pty ltd)\.?$/,'')
   .replace(/[^\p{L}\d]/gu,'')
- const founder=/创始人|创办人|创办者|创办了|创立了|谁创立|谁创办|\b(?:co[- ]?)?found(?:ers?|ed)\b/i
+ const founder=/创始人|创办人|创办者|创办了|创立了|谁创立|谁创办|谁成立|谁创建|谁建立|哪位创立|哪位创办|\b(?:co[- ]?)?found(?:ers?|ed)\b/i
  const skip=/^(?:CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
  function intent(input){
   const text=tidy(input).replace(/https?:\/\/\S+|\S*@\S+/ig,' ').replace(/[’‘]/g,"'").replace(/[“”"「」]/g,'')
@@ -35,8 +35,9 @@ const ScoutCompanies=(()=>{
   }
   for(const group of groups.sort((a,b)=>b.length-a.length)){
    const before=text.slice(0,group[0].start),after=text.slice(group.at(-1).end)
-   const named=/(?:\b(?:co[- ]?)?founders?(?:\s+(?:each|of|from|at|behind|for|over|the|company|startup|firm|brand)){1,6}|\b(?:co[- ]?)?founded|(?:谁|哪位)(?:创办|创立)了?)\s*$/i.test(before)||
+   const named=/(?:\b(?:co[- ]?)?founders?(?:\s+(?:each|of|from|at|behind|for|over|the|company|startup|firm|brand|organization|nonprofit|foundation)){1,6}|\b(?:co[- ]?)?founded(?:\s+(?:the|a|an))?(?:\s+(?:company|organization|nonprofit|foundation))?|(?:谁|哪位)(?:创办|创立|成立|创建|建立)了?)\s*$/i.test(before)||
     /^\s*(?:'s\s+(?:(?:original|first|female|male)\s+)?(?:co[- ]?)?founder|(?:co[- ]?)?founders?\b|(?:公司|品牌|集团)?\s*(?:的)?\s*(?:女性|男性|联合|一位|一名|各|最初|技术|女|男){0,5}(?:创始人|创办人|创办者))/i.test(after)||
+    /^\s*(?:was\s+(?:co[- ]?)?founded\s+by\s+whom|(?:是)?由?谁(?:创立|创办|成立|创建|建立))/i.test(after)||
     /^\s*(?:'s\s+(?:ownership|acquisition|sale|transfer)|(?:公司)?(?:的)?(?:所有权|股权|出售|收购|转让|捐赠))/i.test(after)||
     /(?:采访|访谈|请教|关于|讨论|联系|\b(?:about|interview|invite|discuss))\s*$/i.test(before)&&/^.{0,65}(?:创始人|创办人|\b(?:co[- ]?)?founder\b)/i.test(after)||
     group.length>1&&(/(?:从|对比|比较|各找|分别|邀请|\b(?:from|at|compare|between|for))\s*$/i.test(before)||/^\s*(?:这|各|分别|每家|中|的|[,，、:]|for\b)/i.test(after))
@@ -59,7 +60,10 @@ const ScoutCompanies=(()=>{
   const original=/最初|最开始|最早|起初|起家|初创时|原始(?:产品|业务)|创业初期|一开始|第一(?:个|款|代)产品|\b(?:original(?:ly)?|initial(?:ly)?|first|earliest|at launch|started (?:out )?as)\b/i.test(topic)
   const payment=/付费|付款|赞助|筹款|众筹|营收模式|如何收费|怎么收费|\b(?:pay(?:s|ing|ments?)?|moneti[zs]\w*|funding|supporters|backers|revenue model|business model)\b/i.test(topic)
   const oneOff=/一次性|单个项目|单次|\b(?:one[- ](?:off|time)|single) (?:campaign|project|fundraiser|event)\b/i.test(topic)
-  return {gender:female?'Q6581072':male?'Q6581097':'',event,date,original,payment,oneOff,
+  const historicWeb=/网页|网站|web\s*(?:pages?|sites?)|\bURLs?\b/i.test(topic)&&/历史|过去|旧版|存档|快照|以前|\b(?:older?|earlier|previous|past|historic\w*|snapshots?|archived|captures?)\b/i.test(topic)
+  const demo=historicWeb||/演示|试用|体验入口|\b(?:demo(?:nstrat\w*)?|try it|see it in action)\b/i.test(topic)
+  const ownSite=/个人(?:网站|主页|博客)|本人(?:的)?(?:网站|主页)|\b(?:their|his|her|own|personal|founder's) (?:official )?(?:website|web site|homepage|site|blog)\b/i.test(topic)
+  return {historicWeb,demo,ownSite,cn:/[\u3400-\u9fff]/.test(topic),gender:female?'Q6581072':male?'Q6581097':'',event,date,original,payment,oneOff,
    unsupported:female&&male||!event&&!!date||/上市|融资|离职|\bIPO\b|\bwent public\b|stepped down/i.test(topic)}
  }
  const article=s=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(s.replace(/ /g,'_'))
@@ -76,7 +80,7 @@ const ScoutCompanies=(()=>{
  function valid(url){
   try{
    const u=new URL(url)
-   if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)&&!/\.(?:local|test|example|internal|invalid)$/i.test(u.hostname))return u.href
+   if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)&&!/\.(?:local|test|example|internal|invalid|onion)$/i.test(u.hostname))return u.href
   }catch{}
   return ''
  }
@@ -186,19 +190,72 @@ const ScoutCompanies=(()=>{
   if(!org||p.ns!==0||!idOk(id)||p.pageprops?.disambiguation!=null)return
   const raw=(p.revisions?.[0]?.slots?.main?.content||'').replace(/<!--[\s\S]*?-->/g,'')
   const intro=raw.split(/^==/m)[0].replace(refs,' ')
-  if(!/\{\{\s*infobox[ _]+(?:company|software|business|organization|website)\b/i.test(intro))return
+  if(!/\{\{\s*infobox[ _]+(?:company|software|business|organi[zs]ation|website|library|museum|nonprofit|university|charity)\b/i.test(intro))return
   // Website boxes often record the people under creator. This supplies
   // identity candidates only. A P112 statement must still confirm founding.
   const field=[...intro.matchAll(/^[ \t]*\|[ \t]*(founders?|creators?)[ \t]*=[ \t]*([\s\S]*?)(?=\n\s*(?:\|\s*[\w -]+?\s*=|}}))/gim)]
    .filter(m=>tidy(m[2])&&(/^founder/i.test(m[1])||/\{\{\s*infobox[ _]+website\b/i.test(intro)))
    .sort((a,b)=>Number(/^founder/i.test(b[1]))-Number(/^founder/i.test(a[1])))[0]?.[2]||''
   const found=tidy(field.replace(/\[\[(?:[^\[\]|]*\|)?([^\[\]|]+)\]\]/g,'$1').replace(/<br\s*\/?>/gi,' '))
-  const start=intro.search(/^\s*'''/m)
+  const start=intro.search(/^\s*(?:The\s+)?'''/im)
   const body=start<0?'':plain(intro.slice(start))
-  const narrative=body.match(/(?:^|[.!?]\s+)([^.]{1,110}?) (?:is|was) (?:co[- ]?)?founded (?:in \d{4} )?by ([^.]{3,200})/i)
-  const names=found||(narrative&&(key(narrative[1])===key(org)||narrative[1]==='It'&&key(body.slice(0,org.length))===key(org))?narrative[2]:'')
+  // The lead of a library or foundation article may name the founder in
+  // prose only. Bind the actor to this subject, never to a neighboring org.
+  const lead=body.replace(/^The /i,'')
+  let names=found
+  if(!names&&phrase(lead.slice(0,org.length+2),org)){
+   for(const sentence of sentences(body)){
+    const passive=sentence.match(/^(?:The )?(.{1,105}?) (?:is|was) (?:co[- ]?)?(?:founded|established) (?:in [\w ,]{4,30} )?by (.{3,180})/i)
+    const active=sentence.match(/^(?:In [\w ]{4,20}, )?(.{3,90}?) (?:co[- ]?)?founded (?:the )?(.{1,120})/i)
+    const before=sentence.match(/^(?:Initially )?(?:co[- ]?)?founded (?:in [\w ,]{4,30} )?by (.{3,110}?), (?:the )?(.{1,120})/i)
+    if(passive&&(key(passive[1])===key(org)||/^it$/i.test(passive[1])))names=passive[2]
+    else if(active&&key(active[2].slice(0,org.length))===key(org))names=active[1]
+    else if(before&&key(before[2].slice(0,org.length))===key(org))names=before[1]
+    if(names)break
+   }
+  }
   if(!names)return
   return {raw,id,org,title:p.title,names,body}
+ }
+ function officialSite(raw){
+  const box=raw.replace(refs,' ').match(/^\s*\|\s*(?:website|homepage|url)\s*=\s*([\s\S]{1,400}?)(?=\n\s*(?:\||}}))/im)?.[1]||''
+  const matches=[...new Set([...box.matchAll(/(?:\{\{\s*url\s*\|\s*(?:1\s*=\s*)?|^\s*)(https?:\/\/[^\s|\]}<>]+)/gi)].map(m=>valid(m[1].replace(/^http:\/\//i,'https://'))).filter(Boolean))]
+  return matches.length===1?matches[0]:''
+ }
+ // Look up linked services independently. A name in the lead is only a
+ // candidate: require the product record to link back to this organization.
+ async function demonstration(p,filter,query,entities){
+  const intro=p.raw.split(/^==/m)[0].replace(refs,' ')
+  const links=[...new Set([...intro.matchAll(/\[\[([^\]|:#\n]{2,75})(?:\|[^\]\n]+)?\]\]/g)]
+   .map(m=>m[1]).filter(t=>key(t)!==key(p.title)&&!phrase(p.names,t)&&/\p{Lu}/u.test(t)))]
+  if(!links.length)return
+  const titles=links.sort((a,b)=>Number(phrase(p.body,b))-Number(phrase(p.body,a))).slice(0,18).join('|')
+  const pages=(await query('en.wikipedia.org',{action:'query',titles,redirects:1,prop:'pageprops|revisions',rvprop:'content',rvslots:'main',rvsection:0})).query?.pages||[]
+  const related=[]
+  for(const page of pages){
+   const id=page.pageprops?.wikibase_item
+   if(page.ns!==0||!idOk(id)||page.pageprops?.disambiguation!=null||!links.some(v=>key(v)===key(page.title)))continue
+   const raw=(page.revisions?.[0]?.slots?.main?.content||'').replace(refs,' ')
+   if(!/\{\{\s*infobox[ _]+(?:website|software|web service|search engine)\b/i.test(raw))continue
+   const text=plain(raw.slice(Math.max(0,raw.search(/^\s*(?:The\s+)?'{3}/im))))
+   if(filter.historicWeb&&!/\b(?:web archi\w*|archiv\w+ (?:of (?:the )?)?(?:world wide web|web\s*(?:pages?|sites?))|archiv\w+ of the internet)\b/i.test(text))continue
+   related.push({id,title:page.title,text,site:officialSite(raw)})
+  }
+  if(!related.length)return
+  const products=await entities(related.map(v=>v.id)).catch(()=>({}))
+  const verified=[]
+  for(const {id,title,text,site} of related){
+   const service=products[id]
+   const owned=['P127','P137','P178','P361','P749','P170'].some(prop=>values(service,prop).includes(p.id))
+   const byOrg=sentences(text).some(s=>/\b(?:created|founded|developed|operated|maintained|provided|run|launched|owned) by\b/i.test(s)&&phrase(s.split(/\bby\b/i).at(-1),p.title))
+   if(!owned&&!byOrg)continue
+   const sites=[...new Set(values(service,'P856').map(u=>valid(u.replace(/^http:\/\//i,'https://'))).filter(Boolean))]
+   const url=site||sites[0]
+   if(!url||(!site&&sites.length!==1)||site&&sites.length&&!sites.includes(site))continue
+   const excerpt=filter.historicWeb?(filter.cn?'输入原网页的网址，从可用的存档中选择日期和时间，就能查看当时保存的版本。':'Enter the original page URL, then choose a capture date and time from the available snapshots to open that saved version.'):clip(sentences(text)[0]||'')
+   verified.push({title,url,excerpt,source:article(title),record:sites.includes(url)?wd(id)+'#P856':''})
+  }
+  if(verified.length===1)return verified[0]
  }
  async function wiki(companies,filter,read,documentation){
   const query=(host,opts)=>read('https://'+host+'/w/api.php?'+new URLSearchParams({...opts,format:'json',formatversion:2,origin:'*'}))
@@ -218,11 +275,16 @@ const ScoutCompanies=(()=>{
    documentation.set(key(p.org),p)
   }
   const entities=async ids=>(await query('www.wikidata.org',{action:'wbgetentities',ids:ids.join('|'),props:'claims|labels|aliases|descriptions|sitelinks',languages:'en',sitefilter:'enwiki'})).entities||{}
+  const demo=filter.demo&&selected.length===1?demonstration(selected[0],filter,query,entities).catch(()=>undefined):undefined
   const orgs=await entities(selected.map(v=>v.id))
   const founders=p=>values(orgs[p.id],'P112').filter(idOk)
   const ids=[...new Set(selected.flatMap(founders))].slice(0,45)
   if(!ids.length)return []
-  const human=await entities(ids)
+  const [human,example]=await Promise.all([entities(ids),demo])
+  // Many Wikidata people do not have a P856. Resolve the exact enwiki
+  // sitelink and check its item ID before reading a biography's website.
+  const titlesForSites=filter.ownSite?ids.filter(id=>!values(human[id],'P856').length&&values(human[id],'P31').includes('Q5')).map(id=>human[id]?.sitelinks?.enwiki?.title).filter(Boolean).slice(0,15):[]
+  const bios=titlesForSites.length?(await query('en.wikipedia.org',{action:'query',titles:titlesForSites.join('|'),prop:'pageprops|revisions',rvprop:'content',rvslots:'main',rvsection:0}).catch(()=>({}))).query?.pages||[]:[]
   return selected.flatMap(p=>{
    const org=p.org,entity=orgs[p.id]
    const names=founders(p).map(id=>human[id]?.labels?.en?.value).filter(Boolean)
@@ -252,15 +314,29 @@ const ScoutCompanies=(()=>{
     const orgSites=values(entity,'P856').map(valid).filter(Boolean)
     const primary=orgSites.find(url=>new URL(url).pathname==='/')||orgSites[0]
     if(primary)records.push({url:primary,title:org+' · Organization website'})
-    const sites=values(person,'P856').map(valid).filter(url=>url&&!orgSites.some(orgURL=>new URL(orgURL).hostname.replace(/^www\./,'')===new URL(url).hostname.replace(/^www\./,'')))
-    const homepage=sites.length===1?{url:sites[0],source:wd(id)+'#P856'}:undefined
+    const personalSite=url=>url&&!/(^|\.)(?:linkedin|x|twitter|github|facebook)\.com$/i.test(new URL(url).hostname)&&
+     !orgSites.some(orgURL=>new URL(orgURL).hostname.replace(/^www\./,'')===new URL(url).hostname.replace(/^www\./,''))
+    const sites=[...new Set(values(person,'P856').map(v=>valid(v.replace(/^http:\/\//i,'https://'))).filter(personalSite))]
+    const bio=bios.find(t=>t.ns===0&&t.title===biography&&t.pageprops?.wikibase_item===id&&t.pageprops?.disambiguation==null)
+    const bioSite=officialSite(bio?.revisions?.[0]?.slots?.main?.content||'')
+    const homepage=sites.length===1?{url:sites[0],source:wd(id)+'#P856'}:personalSite(bioSite)?{url:bioSite,source:profile}:undefined
+    if(homepage)records.push({url:homepage.source,title:name+' · Personal website record'})
     if(linkedin)records.push({url:wd(id)+'#P6634',title:name+' · LinkedIn'})
     if(xAccount)records.push({url:xAccount.source,title:name+' · X @'+xAccount.handle})
     const proof={title:p.title+' · Wikipedia',url:article(p.title)}
     const git=values(person,'P2037')
     const github=git.length===1&&/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(git[0])&&key(git[0])!==key(org)&&!values(entity,'P2037').includes(git[0])?'https://github.com/'+git[0]:''
     if(github)records.push({url:wd(id)+'#P2037',title:name+' · GitHub @'+git[0]})
-    return [make(name,org,product,linkedin||homepage?.url||github||profile,proof,records,{personId:id,xAccount,homepage,orgSites},event,original)]
+    const row=make(name,org,product,linkedin||homepage?.url||github||profile,proof,records,{personId:id,xAccount,homepage,orgSites},event,original)
+    if(example){
+     row.company.demo=example
+     row.company.question=filter.historicWeb?
+      ['如何决定 '+example.title+' 要保存哪些网页，以及多久再抓取一次？','How do you decide which pages '+example.title+' should preserve and how often to capture them?']:
+      ['第一次使用 '+example.title+' 的人通常在哪一步遇到困难？','Where do people typically get stuck when they first try '+example.title+'?']
+     records.push({title:example.title+' · Wikipedia',url:example.source},example)
+     if(example.record)records.push({title:example.title+' · Wikidata P856',url:example.record})
+    }
+    return [row]
    })
   })
  }
@@ -330,7 +406,7 @@ const ScoutCompanies=(()=>{
    Object.assign(row,{text:update.text,about:update.about,company:update.company})
   }
   const people=batches.flat()
-  const score=x=>8*Number(!!x.xAccount)+6*Number(!!linked(x.url))+3*Number(!!x.homepage)+Number(!!x.personId)
+  const score=x=>32*Number(filter.ownSite&&!!x.homepage)+8*Number(!!x.xAccount)+6*Number(!!linked(x.url))+3*Number(!!x.homepage)+Number(!!x.personId)
   const chosen=[]
   for(const org of companies){
    const matches=people.filter(x=>key(x.org)===key(org)&&!chosen.some(y=>key(y.name)===key(x.name)))

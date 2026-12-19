@@ -1,0 +1,271 @@
+{
+  "asOf": "2026-12-19",
+  "records": {
+    "https://github.com/open-multi-agent/open-multi-agent/pull/716": {
+      "merged": "2026-12-01",
+      "title": "perf(core): enable Anthropic automatic prompt caching",
+      "author": 41369518,
+      "login": "kvlshah",
+      "name": "Keval Shah",
+      "file": "packages/core/src/llm/anthropic.ts",
+      "terms": [
+        "prompt caching"
+      ]
+    },
+    "https://github.com/Dzarlax-AI/go-ai/pull/3": {
+      "merged": "2026-12-10",
+      "title": "feat: StableInstructions and Anthropic prompt caching",
+      "author": 1673513,
+      "login": "dzarlax",
+      "name": "Alexey Panfilov",
+      "file": "providers/anthropic/anthropic.go",
+      "terms": [
+        "prompt caching"
+      ]
+    },
+    "https://github.com/NVIDIA-NeMo/Switchyard/pull/1464": {
+      "merged": "2026-12-09",
+      "title": "feat(translation): enable Anthropic prompt caching for OpenAI requests",
+      "author": 180418,
+      "login": "grahamking",
+      "name": "Graham King",
+      "file": "crates/libsy-llm-client/src/client.rs",
+      "terms": [
+        "prompt caching"
+      ]
+    },
+    "https://github.com/Graphrt/graphrt-router/pull/19": {
+      "merged": "2026-12-08",
+      "title": "feat: prompt caching Anthropic (cache_control dan breakpoint otomatis)",
+      "author": 18326904,
+      "login": "BimaPangestu28",
+      "name": "Bima Pangestu",
+      "file": "src/normalize.rs",
+      "terms": [
+        "prompt caching"
+      ],
+      "handle": "_bimbims"
+    },
+    "https://github.com/ROCm/aiter/pull/3742": {
+      "merged": "2026-06-29",
+      "title": "[triton] Add sliding-window support to flash-attention backward",
+      "author": 5477224,
+      "login": "bangtianliu",
+      "name": "Bangtian Liu",
+      "file": "aiter/ops/triton/_triton_kernels/flash_attn_triton_amd/bwd.py",
+      "terms": [
+        "sliding window"
+      ]
+    },
+    "https://github.com/huggingface/transformers/pull/51559": {
+      "merged": "2026-12-07",
+      "title": "Apply the asymmetric encoder sliding windows of MoonshineStreaming under Flash Attention",
+      "author": 8515462,
+      "login": "albertvillanova",
+      "name": "Albert Villanova del Moral",
+      "file": "src/transformers/integrations/flash_attention.py",
+      "terms": [
+        "sliding window"
+      ],
+      "handle": "avillanovamoral"
+    },
+    "https://github.com/apple/axlearn/pull/962": {
+      "merged": "2025-02-01",
+      "title": "Sliding window support for GPU flash attention",
+      "author": 166073445,
+      "login": "kelvin-zou",
+      "name": "Kelvin Zou",
+      "file": "axlearn/common/flash_attention/gpu_attention.py",
+      "terms": [
+        "sliding window"
+      ]
+    },
+    "https://github.com/vllm-project/vllm/pull/9403": {
+      "merged": "2024-10-20",
+      "title": "[Kernel] Support sliding window in flash attention backend",
+      "author": 25218289,
+      "login": "heheda12345",
+      "name": "Chen Zhang",
+      "file": "vllm/attention/backends/flash_attn.py",
+      "terms": [
+        "sliding window"
+      ]
+    },
+    "https://github.com/xcvzmoon/open-fms/pull/19": {
+      "merged": "2026-09-27",
+      "title": "feat: seal resumable uploads with S3 multipart",
+      "author": 67058406,
+      "login": "xcvzmoon",
+      "name": "Mon Albert Gamil",
+      "file": "apps/api/server/routes/api/v1/uploads/[id]/abort.post.ts",
+      "terms": [
+        "resumable upload"
+      ]
+    },
+    "https://github.com/mekhovov/revealline/pull/694": {
+      "merged": "2026-09-26",
+      "title": "[Target v0.141.5] Add S3 resumable uploads and readiness",
+      "author": 194539,
+      "login": "mekhovov",
+      "name": "Oleksandr Mekhovov",
+      "file": "services/community/src/deployment-preflight.mjs",
+      "terms": [
+        "resumable upload"
+      ]
+    },
+    "https://github.com/awanlabs/hornbill/pull/7": {
+      "merged": "2026-12-05",
+      "title": "feat: resumable uploads and assets API",
+      "author": 95128744,
+      "login": "haziqishere",
+      "name": "Haziq Hakimi Mazlisham",
+      "file": "crates/hornbill-core/src/ids.rs",
+      "terms": [
+        "resumable upload"
+      ]
+    },
+    "https://github.com/ZandrixLabs/llmforge/pull/25": {
+      "merged": "2026-12-16",
+      "title": "Add tool calling to InferenceEngine.chat",
+      "author": 97373719,
+      "login": "DawoodTouseef",
+      "name": "Dawood Touseef",
+      "file": "llmforge/__init__.py",
+      "terms": [
+        "tool calling"
+      ]
+    },
+    "https://github.com/ml-explore/mlx-swift-lm/pull/888": {
+      "merged": "2026-12-17",
+      "title": "add tool calling to MLXScripted",
+      "author": 46639364,
+      "login": "davidkoski",
+      "name": "David Koski",
+      "file": "Libraries/MLXScriptedLM/Scenario/ScriptedScenario.swift",
+      "terms": [
+        "tool calling"
+      ]
+    },
+    "https://github.com/FlowShift-in/Flowshift-Jarvis/pull/1": {
+      "merged": "2026-12-06",
+      "title": "Feat add/tool calling",
+      "author": 160850571,
+      "login": "201Harsh",
+      "name": "Harsh Pandey",
+      "file": "backend/app/llm/gemini.py",
+      "terms": [
+        "tool calling"
+      ]
+    },
+    "https://github.com/bits-conversationalAI-sem3/servicemate-v15/pull/1": {
+      "merged": "2026-12-09",
+      "title": "integrate tool calling and ReAct",
+      "author": 77119403,
+      "login": "Sihaam20",
+      "name": "Sihaam S",
+      "file": "servicemate/memory/state.py",
+      "terms": [
+        "tool calling"
+      ]
+    },
+    "https://github.com/b4ck12/AegisFS/pull/11": {
+      "merged": "2026-12-05",
+      "title": "Feat/p5 offline sync",
+      "author": 175297455,
+      "login": "Dung092005",
+      "name": "Nguyễn Tiến Dũng",
+      "file": "src/client/client_main.c",
+      "terms": [
+        "offline sync"
+      ]
+    },
+    "https://github.com/dangls-hub/Smart-Fall-Guard-Wristband/pull/22": {
+      "merged": "2026-12-19",
+      "title": "feat(infra): integrate event storage, LWT and offline sync",
+      "author": 176233047,
+      "login": "Nemztran",
+      "name": "Trần Đình Nam",
+      "file": "services/heartbeat_daemon.js",
+      "terms": [
+        "offline sync"
+      ]
+    },
+    "https://github.com/rochecompaan/ds4-py/pull/67": {
+      "merged": "2026-12-18",
+      "title": "feat: add upstream embedded speculative decoding",
+      "author": 630670,
+      "login": "koxudaxi",
+      "name": "Koudai Aono",
+      "file": "src/ds4py/_native/api.py",
+      "terms": [
+        "speculative decoding"
+      ]
+    },
+    "https://github.com/openrl-dev/openrl/pull/527": {
+      "merged": "2026-12-11",
+      "title": "feat(sampler): single-host tensor-parallel sampling (openrl.sampler_device_count)",
+      "author": 173203200,
+      "login": "hodaaaaaaaaaa",
+      "name": "Hoda Mohammadi",
+      "file": "src/server/api_server.py",
+      "terms": [
+        "tensor parallel"
+      ]
+    },
+    "https://github.com/edgemason/edgemason-web/pull/6": {
+      "merged": "2026-12-19",
+      "title": "Feat/rate limiting",
+      "author": 202513323,
+      "login": "MayankDew08",
+      "name": "Mayank Dewangan",
+      "file": "agent/cmd/edgemason-agent/pair.go",
+      "terms": [
+        "rate limiting"
+      ]
+    },
+    "https://github.com/getJSEG/rps-backend/pull/14": {
+      "merged": "2026-12-06",
+      "title": "Add rate limiting",
+      "author": 47142006,
+      "login": "rehan-akmal",
+      "name": "Rehan Akmal",
+      "file": "src/middleware/rateLimit.js",
+      "terms": [
+        "rate limiting"
+      ]
+    },
+    "https://github.com/taufiquehayat/task-management-api/pull/1": {
+      "merged": "2026-12-19",
+      "title": "Add-Rate-Limiting",
+      "author": 323930458,
+      "login": "taufiquehayat",
+      "name": "Taufique Hayat",
+      "file": "main.py",
+      "terms": [
+        "rate limiting"
+      ]
+    },
+    "https://github.com/islemabid391/SmartCampus_IEEA/pull/43": {
+      "merged": "2026-12-08",
+      "title": "Feat/sa 53 vector search",
+      "author": 137056001,
+      "login": "AmalRg",
+      "name": "Amal Regaieg",
+      "file": "backend/app/services/recherche_service.py",
+      "terms": [
+        "vector search"
+      ]
+    },
+    "https://github.com/fyrr-ai/fyrr/pull/1381": {
+      "merged": "2026-12-14",
+      "title": "feat(reader): tune vector search by namespace",
+      "author": 6624716,
+      "login": "tomsej",
+      "name": "Radek Tomšej",
+      "file": "crates/fyrr-core/src/config.rs",
+      "terms": [
+        "vector search"
+      ]
+    }
+  }
+}
