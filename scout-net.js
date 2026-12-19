@@ -253,7 +253,7 @@ function create(q,signal,progress,mode='people'){
   candidates.sort((a,b)=>rank(b)-rank(a))
   return {ctx,b,org,candidates,evidence,log,ms:Math.round(performance.now()-started)}
  }
- if(mode==='people'||mode==='linkedin')return PeopleScout.search({b,q,get,tool,publications,log,signal,exa,decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
+ if(mode==='people'||mode==='linkedin')return PeopleScout.search({api,b,q,get,tool,publications,log,signal,exa,decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
  return run()
 }
 return {create,signals,unpack,valid,norm,terms}

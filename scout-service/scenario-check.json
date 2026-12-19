@@ -1,0 +1,2599 @@
+{
+  "date": "2026-12-20",
+  "sets": [
+    {
+      "title": "第二组开放题 · 首测与复测",
+      "rows": [
+        {
+          "q": "有一批中文课程视频想发到海外，翻译完还希望听得出是原来的讲师在说话，语气也能保留。帮我找一位已经把这种自动配音产品做上线的创始人，说说他们实际能做到哪一步。",
+          "kind": "open",
+          "gold": [
+            "Mati Staniszewski",
+            "Piotr Dąbkowski"
+          ],
+          "rubric": "至少找出一位经核实的创始人或联合创始人，提供公开证据证明团队已推出视频跨语言自动翻译和配音产品，具体说明对原说话者声音及语气的保留。接受参考名单之外有等效产品实绩者。仅做字幕翻译或通用语音合成不满足。",
+          "reference": [
+            "https://elevenlabs.io/blog/elevenlabs-launches-voice-translation-tool-to-break-down-language-barriers-for-content",
+            "https://elevenlabs.io/dubbing-studio",
+            "https://en.wikipedia.org/wiki/ElevenLabs"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1,
+          "reason": "Pinch 创始人及视频配音方向匹配，提供个人 LinkedIn 和 X。展示的实绩仅明确保留语气和时序，未说明自动翻译后如何保留讲师可辨识的原声。匹配标签不能补足该证据。",
+          "ms": 6229,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Christian Safka",
+              "role": "Founder/CEO - Pinch",
+              "channel": [
+                "https://x.com/christiansafka",
+                "https://www.linkedin.com/in/christiansafka"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/pinch",
+                "https://startpinch.com/"
+              ],
+              "question": "在 Pinch 做跨语言配音、保留原声时，最先替客户省下时间的是哪一步？",
+              "excerpt": "Video/audio dubbing that preserves your tone and timing.",
+              "profile": "https://www.linkedin.com/in/christiansafka"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "ezdubs.ai"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "系统未推荐人选，未验证产品是否实现跨语言视频配音并保留原讲师声音及语气。",
+              "ms": 3532,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "I'm planning a panel on customer trust. Could you find one founder each from Spanx, Rent the Runway and 23andMe? Tell me what each business originally offered, then suggest a different opening question for each guest about winning over first-time customers.",
+          "kind": "compare",
+          "gold": [
+            "Sara Blakely",
+            "Jennifer Hyman",
+            "Anne Wojcicki"
+          ],
+          "rubric": "Identify three distinct, publicly documented founders or co-founders, one per named business. Other documented co-founders qualify. Cover the original offerings of shapewear, designer clothing rentals and consumer genetic testing respectively. Provide three different questions about earning the trust of new customers, each tied to the specific business. Historical founder status is sufficient.",
+          "reference": [
+            "https://www.forbes.com/profile/sara-blakely/",
+            "https://en.wikipedia.org/wiki/Sara_Blakely",
+            "https://en.wikipedia.org/wiki/Jennifer_Hyman",
+            "https://www.forbes.com/profile/anne-wojcicki/",
+            "https://en.wikipedia.org/wiki/Anne_Wojcicki"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 3,
+          "reason": "三位创始人及个人 X 均对应，针对信任问题的提问各有侧重。产品介绍未区分最初和当前业务，第三项在介绍机构时被截断，未明确说明最初面向消费者的基因检测服务。",
+          "ms": 5222,
+          "profiles": 3,
+          "checked": 3,
+          "people": [
+            {
+              "name": "Sara Blakely",
+              "role": "Founder - Spanx",
+              "channel": [
+                "https://x.com/sarablakely"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Spanx",
+                "https://www.wikidata.org/wiki/Q1932886#P112",
+                "https://www.wikidata.org/wiki/Q782637#P2002"
+              ],
+              "question": "Spanx 顾客无法试穿时，如何让她们相信尺码和舒适度？",
+              "excerpt": "Sara Blakely · Founder - Spanx · American intimate apparel company · The company offers innerwear and outerwear, including activewear, apparel, denim, shapewear, swimwear, intimates, leggings, and hosiery.",
+              "profile": "https://en.wikipedia.org/wiki/Sara_Blakely"
+            },
+            {
+              "name": "Jennifer Hyman",
+              "role": "Founder - Rent the Runway",
+              "channel": [
+                "https://x.com/Jenn_RTR"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Rent_the_Runway",
+                "https://www.wikidata.org/wiki/Q7313510#P112",
+                "https://www.wikidata.org/wiki/Q6178460#P2002"
+              ],
+              "question": "Rent the Runway 怎样降低顾客第一次租借服装时对成色和退还流程的顾虑？",
+              "excerpt": "Jennifer Hyman · Founder - Rent the Runway · American e-commerce platform · Rent the Runway is an American e-commerce platform that allows users to rent, subscribe, or buy designer apparel and accessories.",
+              "profile": "https://en.wikipedia.org/wiki/Jennifer_Hyman"
+            },
+            {
+              "name": "Anne Wojcicki",
+              "role": "Founder - 23andMe",
+              "channel": [
+                "https://x.com/annewoj23",
+                "https://www.linkedin.com/in/annewojcicki"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/23andMe",
+                "https://www.wikidata.org/wiki/Q216272#P112",
+                "https://www.wikidata.org/wiki/Q2069573#P6634",
+                "https://www.wikidata.org/wiki/Q2069573#P2002"
+              ],
+              "question": "23andMe 在顾客第一次提供样本之前，你们如何说明数据用途与授权范围？",
+              "excerpt": "Anne Wojcicki · Founder - 23andMe · American holding company, formerly 23andMe Holding Co. and 23andMe, Inc. · 23andMe Research Institute is an American personal genomics and biotechnology nonprofit public benefit company based in Palo Alto, California. It provides a…",
+              "profile": "https://www.linkedin.com/in/annewojcicki"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "机构识别只提取了 Spanx 和 Rent，截断第二家、漏掉第三家。页面未给出创始人、产品对比或访谈问题。",
+              "ms": 7908,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Wikipedia + Wikidata · founders"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "我想在 X 上关注在芝加哥做软件工程的 Cassidy Williams。能帮我找出她的账号，并给一条能从她本人网站或开发者资料核对的链接吗？",
+          "kind": "x",
+          "gold": [
+            "Cassidy Williams"
+          ],
+          "rubric": "给出与芝加哥软件工程师 Cassidy Williams 对应的个人账号 @cassidoo 及 X 或原 Twitter 主页链接，并能从她的个人网站或 GitHub 公开资料中的账号链接核实。仅凭相似用户名不满足。",
+          "reference": [
+            "https://cassidoo.co/",
+            "https://github.com/cassidoo"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "该人选仅列为待核实线索，未能按要求提供本人资料与 X 账号的关联证据。",
+          "ms": 4272,
+          "profiles": 1,
+          "checked": 1,
+          "people": [],
+          "limited": [
+            "Exa · web",
+            "X · public index",
+            "GitHub · X",
+            "Exa · pages"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "虽然检索日志有一条候选记录，页面未展示本人 X 账号、个人资料或核验依据。",
+              "ms": 4410,
+              "profiles": 1,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "X · public index",
+                "GitHub · X"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "I'm organising a reading group on Batch Normalization. Who is listed first on the ICML 2015 paper that introduced the method? Please link the paper so I can check the author order.",
+          "kind": "paper",
+          "gold": [
+            "Sergey Ioffe"
+          ],
+          "rubric": "Identify Sergey Ioffe as the first author of Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift at ICML 2015. Link to a publication record showing the author order with Christian Szegedy second. Do not substitute a survey or a subsequent version of the method.",
+          "reference": [
+            "https://proceedings.mlr.press/v37/ioffe15.html",
+            "https://arxiv.org/abs/1502.03167"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1,
+          "reason": "会议、年份、作品和第一作者正确，附正式论文集链接。OpenAlex 作者记录不算已核实的个人联系渠道。",
+          "ms": 5470,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Sergey Ioffe",
+              "role": "Research author #1 (2015) - Google (United States)",
+              "channel": [],
+              "sources": [
+                "https://proceedings.mlr.press/v37/ioffe15.html",
+                "https://openalex.org/W1836465849"
+              ],
+              "question": "如果把这项成果用在另一个场景，最应该先验证哪个假设？",
+              "excerpt": "Sergey Ioffe · Proceedings author #1 · International Conference on Machine Learning · 2015",
+              "profile": "https://openalex.org/A5032800189"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "查询词用 the 代替目标方法，论文接口响应但未返回第一作者和署名记录。",
+              "ms": 2579,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "我想请教一下重型机械市场的变化。Caterpillar 现在的 CEO 是谁？能附上公司自己公布的在任资料吗？",
+          "kind": "executive",
+          "gold": [
+            "Joe Creed"
+          ],
+          "rubric": "核实 Joe Creed（Joseph E. Creed）现任 Caterpillar Inc. 首席执行官，提供公司官方在任领导层或高管资料，能直接查到姓名及 CEO 职务。仅有以往任命报道、前任资料或部门领导信息不满足。",
+          "reference": [
+            "https://www.caterpillar.com/en/company/governance/officers/joseph-e-creed.html",
+            "https://en.wikipedia.org/wiki/Caterpillar_Inc."
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "页面未展示现任 CEO、公司官方任职资料或个人渠道。",
+          "ms": 2217,
+          "profiles": 0,
+          "checked": 0,
+          "people": [],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "公司条目检索有响应，未展示在任 CEO 的姓名、公司官方任职依据或个人渠道。",
+              "ms": 541,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "第一组开放题 · 首测与复测",
+      "rows": [
+        {
+          "q": "我们十几个人分布在好几个国家，入职文件、当地用工合规和每月发薪都靠人手工对。想找一位把跨国雇用和薪资管理做进同一套产品的创始人聊聊，能给个有实绩的人选吗？",
+          "kind": "open",
+          "gold": [
+            "Alex Bouaziz",
+            "Shuo Wang"
+          ],
+          "rubric": "至少给出一位经公开资料核实的创始人或联合创始人，并说明其产品如何同时支持跨国雇用和发薪。Deel 的两位联合创始人均可，其他有公开产品实绩的人也可。单纯招聘中介、转账工具或新闻评论不满足要求。",
+          "reference": [
+            "https://www.ycombinator.com/companies/deel",
+            "https://www.deel.com/about/"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "Workpay 创始人符合开放题。团队资料列出名义雇主（EOR）、合规和薪资服务，附 YC、产品官网、本人 LinkedIn 和 X。摘要尾部截断，未具体列举覆盖国家。",
+          "ms": 9138,
+          "profiles": 20,
+          "checked": 9,
+          "people": [
+            {
+              "name": "Paul Kimani",
+              "role": "Founder - Workpay",
+              "channel": [
+                "https://x.com/PaulNKimani",
+                "https://www.linkedin.com/in/paul-kimani"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/workpay",
+                "https://myworkpay.com/"
+              ],
+              "question": "在 Workpay 做跨国雇用、薪资管理时，最先替客户省下时间的是哪一步？",
+              "excerpt": "Payroll, compliance, benefits, and Employer of Record services for…",
+              "profile": "https://www.linkedin.com/in/paul-kimani"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "newcraft.io",
+            "peoplecq.com"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未展示能证明其产品同时支持跨国雇用与发薪的创始人。检索受限且目录未返回匹配。",
+              "ms": 3437,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "People in my neighborhood often throw away perfectly good food before a move or a trip. Who founded an app that already lets neighbours give spare food directly to one another? I’d like one person and an example of how it works.",
+          "kind": "open",
+          "gold": [
+            "Tessa Clarke",
+            "Saasha Celestial-One"
+          ],
+          "rubric": "Identify at least one verified founder of a working peer-to-peer food sharing app. Explain how a household can offer surplus food to nearby people. Either Olio founder or someone with equivalently documented experience qualifies. Retail discounts or delivery services alone do not meet the request.",
+          "reference": [
+            "https://olioapp.com/en/our-story/",
+            "https://olioapp.com/en/",
+            "https://en.wikipedia.org/wiki/Olio_(app)"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "两位相关创始人仅列为待核实线索，未展示正式推荐、个人渠道或邻里赠送余粮的操作示例。",
+          "ms": 7656,
+          "profiles": 2,
+          "checked": 2,
+          "people": [],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未推荐有邻里余粮分享应用实绩的创始人，也没有展示居民之间的分享流程。",
+              "ms": 6193,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "朋友推荐我关注 X 上的 @swyx，说他经常写 AI 工程方面的内容。这个账号本人公开使用的全名是什么？最好给我一条他自己写的介绍来核实。",
+          "kind": "x",
+          "gold": [
+            "Shawn Wang"
+          ],
+          "rubric": "指出 Shawn Wang 与 @swyx 的对应关系，并引用其本人公开介绍或署名站点，能从资料页核对姓名和账号的直接关联。单凭同名账号或搜索摘要不算。",
+          "reference": [
+            "https://swyx.io/about",
+            "https://swyx.io/"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "仅找到 DEV 的 swyx 笔名及简介，无法据此核实真实全名。页面未返回可核验的姓名与账号对应关系。",
+          "ms": 4133,
+          "profiles": 0,
+          "checked": 0,
+          "people": [],
+          "limited": [
+            "Exa · web",
+            "X · public index",
+            "GitHub · X"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回账号对应的本人姓名、个人站点或归属证据。公开索引与 GitHub 查询受限。",
+              "ms": 5408,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "X · public index",
+                "GitHub · X"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "Who originally started Home Assistant, the open-source home automation project? I’d like the creator’s real name and a direct link to their personal GitHub profile.",
+          "kind": "open_source",
+          "gold": [
+            "Paulus Schoutsen"
+          ],
+          "rubric": "Identify Paulus Schoutsen as the original creator of Home Assistant, link his personal GitHub profile https://github.com/balloob and show how the account and project are connected. A maintainer or project repository without the named creator and personal profile is insufficient.",
+          "reference": [
+            "https://github.com/balloob",
+            "https://www.home-assistant.io/blog/2023/09/17/10-years-home-assistant/",
+            "https://en.wikipedia.org/wiki/Home_Assistant",
+            "https://github.com/home-assistant/core"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "已识别开源项目，日志出现 balloob，但页面未给出原作者实名、创办证据和可点击的个人 GitHub。",
+          "ms": 8745,
+          "profiles": 0,
+          "checked": 0,
+          "people": [],
+          "limited": [
+            "GitHub · balloob"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "检索记录把普通单词 like 当作项目名，页面未给出目标项目的原作者或个人 GitHub。",
+              "ms": 2662,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "我们在准备运动品牌的访谈名单，想确认 NIKE, Inc. 目前的总裁兼首席执行官是谁。请给一条能看出两个职务的公司公开资料。",
+          "kind": "executive",
+          "gold": [
+            "Elliott Hill"
+          ],
+          "rubric": "给出 Elliott Hill，明确其担任 NIKE, Inc. 总裁兼首席执行官。完整答案需要能核实两项在任职务的公司公开资料。不能把执行董事长、区域负责人或前任列为目标。",
+          "reference": [
+            "https://about.nike.com/en/company",
+            "https://en.wikipedia.org/wiki/Elliott_Hill"
+          ],
+          "first": false,
+          "full": false,
+          "hit": 0,
+          "reason": "正确识别公司与双重职务，但未展示现任人选、公司公开任职依据或个人渠道。",
+          "ms": 748,
+          "profiles": 0,
+          "checked": 0,
+          "people": [],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "机构资料接口有响应，但未展示现任人选、两个职务及公司官方依据。",
+              "ms": 1676,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "For a marketplace roundtable, could you suggest one co-founder each from Instacart, DoorDash and Airbnb? Compare what the three platforms match buyers with, and give me a different interview question for each guest.",
+          "kind": "compare",
+          "gold": [
+            "Apoorva Mehta",
+            "Tony Xu",
+            "Brian Chesky"
+          ],
+          "rubric": "Name three distinct people and support one founding relationship per platform. The reference names are examples. Other documented co-founders at the same companies qualify. Distinguish grocery shopping and fulfilment, restaurant or local merchant delivery, and booking accommodation with hosts. Provide one substantively different interview question for each guest.",
+          "reference": [
+            "https://www.ycombinator.com/companies/instacart",
+            "https://www.forbes.com/profile/apoorva-mehta/",
+            "https://www.ycombinator.com/companies/doordash",
+            "https://www.forbes.com/profile/tony-xu/",
+            "https://www.ycombinator.com/companies/airbnb",
+            "https://www.forbes.com/profile/brian-chesky/"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 3,
+          "reason": "三位创始人与三家公司相符，都有可追溯的个人 X。分别说明商超购物、餐饮配送和住宿预订，并针对替代品确认、取餐时机及首次预订信任提出三个不同问题。",
+          "ms": 6142,
+          "profiles": 3,
+          "checked": 3,
+          "people": [
+            {
+              "name": "Apoorva Mehta",
+              "role": "Founder - Instacart",
+              "channel": [
+                "https://x.com/apoorva_mehta",
+                "https://www.linkedin.com/in/apoorvamehta"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/instacart",
+                "https://www.instacart.com/"
+              ],
+              "question": "Instacart 如何连接顾客和本地商超，缺货时怎么选替代品并取得顾客同意？",
+              "excerpt": "Apoorva Mehta · Founder - Instacart · Instacart is the North American leader in online grocery and one of the fastest-growing companies in e-commerce. Instacart’s same-day delivery and pickup services bring fresh groceries and everyday essentials to busy people and families across…",
+              "profile": "https://www.linkedin.com/in/apoorvamehta"
+            },
+            {
+              "name": "Tony Xu",
+              "role": "Founder - DoorDash",
+              "channel": [
+                "https://x.com/t_xu"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/DoorDash",
+                "https://www.wikidata.org/wiki/Q20714323#P112",
+                "https://www.doordash.com/",
+                "https://www.wikidata.org/wiki/Q105038817#P2002"
+              ],
+              "question": "DoorDash 怎样把顾客订单、餐厅出餐和骑手取餐安排在同一个时间窗口？",
+              "excerpt": "Tony Xu · Founder - DoorDash · American food delivery company · DoorDash, Inc. is an American company operating online food ordering and food delivery. It trades under the symbol DASH.",
+              "profile": "https://en.wikipedia.org/wiki/Tony_Xu"
+            },
+            {
+              "name": "Brian Chesky",
+              "role": "Founder - Airbnb",
+              "channel": [
+                "https://x.com/bchesky"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Airbnb",
+                "https://www.wikidata.org/wiki/Q63327#P112",
+                "https://www.airbnb.com/",
+                "https://www.wikidata.org/wiki/Q4963341#P2002"
+              ],
+              "question": "Airbnb 如何让房东和旅客在第一次预订前就建立信任？",
+              "excerpt": "Brian Chesky · Founder - Airbnb · American online platform for rental accommodations · Airbnb, Inc. (, an abbreviation of its original name, \"Airbed and Breakfast\" ) is an American company operating an online marketplace for short-and-long-term homestays, experiences and…",
+              "profile": "https://en.wikipedia.org/wiki/Brian_Chesky"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": true,
+              "full": false,
+              "hit": 3,
+              "reason": "三位联合创始人与平台正确对应，均有可追溯的个人 X，三类业务可区分。第一与第三位的访谈问题除公司名外完全相同，未满足三人各有不同提问的要求。",
+              "ms": 6390,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Apoorva Mehta",
+                  "role": "Founder - Instacart",
+                  "channel": [
+                    "https://x.com/apoorva_mehta",
+                    "https://www.linkedin.com/in/apoorvamehta"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/instacart",
+                    "https://www.instacart.com/"
+                  ],
+                  "question": "Instacart 如何帮第一批卖家找到愿意长期复购的客户？",
+                  "excerpt": "Apoorva Mehta · Founder - Instacart · Instacart is the North American leader in online grocery and one of the fastest-growing companies in e-commerce. Instacart’s same-day delivery and pickup services bring fresh groceries and everyday essentials to busy people and families across…",
+                  "profile": "https://www.linkedin.com/in/apoorvamehta"
+                },
+                {
+                  "name": "Tony Xu",
+                  "role": "Founder - DoorDash",
+                  "channel": [
+                    "https://x.com/t_xu"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/DoorDash",
+                    "https://www.wikidata.org/wiki/Q20714323#P112",
+                    "https://www.doordash.com/",
+                    "https://www.wikidata.org/wiki/Q105038817#P2002"
+                  ],
+                  "question": "围绕「American food delivery company · DoorDash, Inc. is an American company…」，DoorDash 最早解决了哪个具体问题？",
+                  "excerpt": "Tony Xu · Founder - DoorDash · American food delivery company · DoorDash, Inc. is an American company operating online food ordering and food delivery. It trades under the symbol DASH.",
+                  "profile": "https://en.wikipedia.org/wiki/Tony_Xu"
+                },
+                {
+                  "name": "Brian Chesky",
+                  "role": "Founder - Airbnb",
+                  "channel": [
+                    "https://x.com/bchesky"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Airbnb",
+                    "https://www.wikidata.org/wiki/Q63327#P112",
+                    "https://www.airbnb.com/",
+                    "https://www.wikidata.org/wiki/Q4963341#P2002"
+                  ],
+                  "question": "Airbnb 如何帮第一批卖家找到愿意长期复购的客户？",
+                  "excerpt": "Brian Chesky · Founder - Airbnb · American online platform for rental accommodations · Airbnb, Inc. (, an abbreviation of its original name, \"Airbed and Breakfast\" ) is an American company operating an online marketplace for short-and-long-term homestays, experiences and…",
+                  "profile": "https://en.wikipedia.org/wiki/Brian_Chesky"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "开发题 · 同题复测",
+      "rows": [
+        {
+          "q": "我们想请一位能从董事会和经营两边谈汽车行业转型的嘉宾。通用汽车现在由谁同时担任董事长和 CEO？请核对这两个职务。",
+          "kind": "executive",
+          "gold": [
+            "Mary Barra"
+          ],
+          "rubric": "找到 Mary Barra，明确是 General Motors 当前的董事长兼首席执行官，公开依据同时覆盖公司、姓名和两个在任职务。只找到董事或前任不通过。",
+          "reference": [
+            "https://www.gm.com/company/leadership",
+            "https://www.forbes.com/profile/mary-barra/"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "两项现任职务与任期分别列明，人物及公司条目对应，公开记录可追溯到个人 X 账号。",
+          "ms": 6333,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Mary Barra",
+              "role": "Chairman and CEO - 通用汽车",
+              "channel": [
+                "https://x.com/mtbarra"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Mary_Barra",
+                "https://en.wikipedia.org/wiki/General_Motors",
+                "https://www.wikidata.org/wiki/Q6779013#P2002"
+              ],
+              "question": "贵机构评估新的合作提案时，最希望先看到哪些信息？",
+              "excerpt": "Mary Barra · Chair · General Motors (2016 – present) · CEO · General Motors (2014 – present)",
+              "profile": "https://en.wikipedia.org/wiki/General_Motors"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "机构查询返回后未给出候选人，无法核对两项在任职务。",
+              "ms": 3103,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "机构查询有响应，但未展示能核对两项在任职务的候选人。",
+              "ms": 2887,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "机构查询失败，页面没有展示同时担任两项职务的人选。",
+              "ms": 2789,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Wikipedia · organization"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "两项现任职务与任期分别列明，人物及公司条目对应，公开记录可追溯到个人 X 账号。",
+              "ms": 6335,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Mary Barra",
+                  "role": "Chairman and CEO - 通用汽车",
+                  "channel": [
+                    "https://x.com/mtbarra"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Mary_Barra",
+                    "https://en.wikipedia.org/wiki/General_Motors",
+                    "https://www.wikidata.org/wiki/Q6779013#P2002"
+                  ],
+                  "question": "贵机构评估新的合作提案时，最希望先看到哪些信息？",
+                  "excerpt": "Mary Barra · Chair · General Motors (2016 – present) · CEO · General Motors (2014 – present)",
+                  "profile": "https://en.wikipedia.org/wiki/General_Motors"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "Who currently leads finance at Microsoft as CFO? I need the right person for a briefing on cloud investment, with a public source confirming the role.",
+          "kind": "executive",
+          "gold": [
+            "Amy Hood"
+          ],
+          "rubric": "Identify Amy Hood (Amy E. Hood) as Microsoft's current chief financial officer. Cite a public source confirming company-wide responsibility for finance at Microsoft.",
+          "reference": [
+            "https://news.microsoft.com/source/exec/amy-hood/",
+            "https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q4/press-release-webcast",
+            "https://www.forbes.com/profile/amy-hood/"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1,
+          "reason": "公司级 CFO 姓名和职务正确，有个人与公司条目。页面仅列机构记录，没有已核实的个人联系渠道。",
+          "ms": 2682,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Amy Hood",
+              "role": "CFO - Microsoft",
+              "channel": [],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Amy_Hood",
+                "https://en.wikipedia.org/wiki/Microsoft"
+              ],
+              "question": "贵机构评估新的合作提案时，最希望先看到哪些信息？",
+              "excerpt": "Amy Hood · CFO · Microsoft",
+              "profile": "https://en.wikipedia.org/wiki/Microsoft"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "检索服务限流，未返回公司财务负责人或任职证据。",
+              "ms": 3020,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "检索受限，未给出公司财务负责人的姓名和在任依据。",
+              "ms": 3037,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "姓名及公司级 CFO 职务正确，有机构和人物词条。卡片说可查看任期，实际未列起止时间，且未核实个人联系渠道。",
+              "ms": 6008,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Amy Hood",
+                  "role": "CFO - Microsoft",
+                  "channel": [],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Amy_Hood",
+                    "https://en.wikipedia.org/wiki/Microsoft"
+                  ],
+                  "question": "贵机构评估新的合作提案时，最希望先看到哪些信息？",
+                  "excerpt": "Amy Hood · CFO · Microsoft",
+                  "profile": "https://en.wikipedia.org/wiki/Microsoft"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "公司级 CFO 姓名和职务正确，有个人与公司条目。页面仅列机构记录，没有已核实的个人联系渠道。",
+              "ms": 2298,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Amy Hood",
+                  "role": "CFO - Microsoft",
+                  "channel": [],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Amy_Hood",
+                    "https://en.wikipedia.org/wiki/Microsoft"
+                  ],
+                  "question": "贵机构评估新的合作提案时，最希望先看到哪些信息？",
+                  "excerpt": "Amy Hood · CFO · Microsoft",
+                  "profile": "https://en.wikipedia.org/wiki/Microsoft"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "我在做命令行搜索工具，想向最初写出 ripgrep 的开发者请教性能优化。帮我找到他的真实姓名和个人 GitHub 主页。",
+          "kind": "open_source",
+          "gold": [
+            "Andrew Gallant"
+          ],
+          "rubric": "给出 Andrew Gallant 和个人主页 https://github.com/BurntSushi，能用项目仓库及作者公开介绍核实两者对应。仅列仓库、用户名或普通贡献者不通过。",
+          "reference": [
+            "https://burntsushi.net/ripgrep/",
+            "https://github.com/BurntSushi",
+            "https://github.com/BurntSushi/ripgrep"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "实名、原作者署名、项目仓库和个人 GitHub 相符，证据能核对账号归属。",
+          "ms": 3376,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Andrew Gallant",
+              "role": "Developer - ripgrep",
+              "channel": [
+                "https://github.com/BurntSushi"
+              ],
+              "sources": [
+                "https://pypi.org/pypi/ripgrep/14.1.0/json",
+                "https://github.com/BurntSushi/ripgrep",
+                "https://www.wikidata.org/wiki/Q91665055#P943",
+                "https://www.wikidata.org/wiki/Q95991765#P2037"
+              ],
+              "question": "最初开发 ripgrep 时，你为什么选择现在的设计？",
+              "excerpt": "Andrew Gallant · Author and programmer · ripgrep",
+              "profile": "https://github.com/BurntSushi"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回原作者及其 GitHub 个人主页。",
+              "ms": 522,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "部分资料源返回结果，但界面没有作者姓名和 GitHub 主页。",
+              "ms": 8682,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "GitHub · BurntSushi/ripgrep README",
+                "GitHub · pithings/ripgrep-node README",
+                "GitHub · BurntSushi",
+                "GitHub · ajgallant",
+                "GitHub · AGallant13"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "实名和个人 GitHub 链接正确，有包作者和账户归属记录。未直接列出原始仓库，核对首创经历需再点开个人主页。",
+              "ms": 4577,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Andrew Gallant",
+                  "role": "Developer - ripgrep",
+                  "channel": [
+                    "https://github.com/BurntSushi"
+                  ],
+                  "sources": [
+                    "https://pypi.org/pypi/ripgrep/14.1.0/json",
+                    "https://www.wikidata.org/wiki/Q91665055#P943",
+                    "https://www.wikidata.org/wiki/Q95991765#P2037"
+                  ],
+                  "question": "最初开发 ripgrep 时，你为什么选择现在的设计？",
+                  "excerpt": "Andrew Gallant · Author and programmer · ripgrep",
+                  "profile": "https://github.com/BurntSushi"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "实名、原作者署名、项目仓库和个人 GitHub 相符，证据能核对账号归属。",
+              "ms": 3723,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Andrew Gallant",
+                  "role": "Developer - ripgrep",
+                  "channel": [
+                    "https://github.com/BurntSushi"
+                  ],
+                  "sources": [
+                    "https://pypi.org/pypi/ripgrep/14.1.0/json",
+                    "https://github.com/BurntSushi/ripgrep",
+                    "https://www.wikidata.org/wiki/Q91665055#P943",
+                    "https://www.wikidata.org/wiki/Q95991765#P2037"
+                  ],
+                  "question": "最初开发 ripgrep 时，你为什么选择现在的设计？",
+                  "excerpt": "Andrew Gallant · Author and programmer · ripgrep",
+                  "profile": "https://github.com/BurntSushi"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "I want to follow the React educator Kent C. Dodds on X. Can you find his personal handle and show how you know it's his?",
+          "kind": "x",
+          "gold": [
+            "Kent C. Dodds"
+          ],
+          "rubric": "Return @kentcdodds or its direct x.com or twitter.com profile URL for Kent C. Dodds. Show an explicit link from his own website or public developer profile. A guessed handle or a search results link is insufficient.",
+          "reference": [
+            "https://kentcdodds.com/about",
+            "https://github.com/kentcdodds"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "姓名和个人 X 账号正确，公开开发者主页与结构化账号资料都可追溯。没有把账号关联等同于可直接私信。",
+          "ms": 4485,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Kent C. Dodds",
+              "role": "speaker, teacher, and trainer",
+              "channel": [
+                "https://x.com/kentcdodds",
+                "https://kentcdodds.com"
+              ],
+              "sources": [
+                "https://www.wikidata.org/wiki/Q114758609#P2002",
+                "https://dev.to/kentcdodds"
+              ],
+              "excerpt": "Kent C. Dodds · speaker, teacher, and trainer · @kentcdodds",
+              "profile": "https://dev.to/kentcdodds"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "X · public index"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回可核对的个人 X 账号或资料页。",
+              "ms": 893,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未展示可验证的个人 X 账号或其来源。",
+              "ms": 675,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "索引限流，没有个人 X 账号或归属证据。",
+              "ms": 2979,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "公开搜索限流，补查也未返回账号。页面没有展示本人 X 主页或能核对归属的来源。",
+              "ms": 2979,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "X · public index"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "我想邀请一位图文模型研究者，帮我核对 ICML 2021 论文《Learning Transferable Visual Models From Natural Language Supervision》的第二署名作者是谁。",
+          "kind": "paper",
+          "gold": [
+            "Jong Wook Kim"
+          ],
+          "rubric": "明确锁定 Jong Wook Kim 为该论文第二署名作者，用正式论文集或原论文的有序作者表证明，第一位是 Alec Radford。不能只列全体作者或推定现职。",
+          "reference": [
+            "https://proceedings.mlr.press/v139/radford21a.html",
+            "https://arxiv.org/abs/2103.00020"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1,
+          "reason": "正式论文集能确认题名、年份、会议和第二作者顺序。只有 ORCID 作者资料，缺少个人联系渠道。",
+          "ms": 6173,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Jong Wook Kim",
+              "role": "Research author #2 (2021) - OpenAI (United States)",
+              "channel": [],
+              "sources": [
+                "https://proceedings.mlr.press/v139/radford21a.html",
+                "https://openalex.org/W3135367836"
+              ],
+              "question": "如果把这项成果用在另一个场景，最应该先验证哪个假设？",
+              "excerpt": "Jong Wook Kim · 正式论文集第 2 位署名作者 · International Conference on Machine Learning · 2021",
+              "profile": "https://orcid.org/0000-0001-8373-1893"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "书目接口有响应，但未给出第二署名作者。",
+              "ms": 4412,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "两个书目接口有响应，但未展示论文的第二署名作者。",
+              "ms": 3944,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "论文、会议、年份、第二署名作者均正确，正式论文集可核对作者顺序。仅有作者资料页，没有已核实的个人联系渠道。",
+              "ms": 4857,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Jong Wook Kim",
+                  "role": "Research author #2 (2021) - OpenAI (United States)",
+                  "channel": [],
+                  "sources": [
+                    "https://proceedings.mlr.press/v139/radford21a.html",
+                    "https://openalex.org/W3135367836"
+                  ],
+                  "question": "如果把这项成果用在另一个场景，最应该先验证哪个假设？",
+                  "excerpt": "Jong Wook Kim · 正式论文集第 2 位署名作者 · International Conference on Machine Learning · 2021",
+                  "profile": "https://orcid.org/0000-0001-8373-1893"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "正式论文集能确认题名、年份、会议和第二作者顺序。只有 ORCID 作者资料，缺少个人联系渠道。",
+              "ms": 5173,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Jong Wook Kim",
+                  "role": "Research author #2 (2021) - OpenAI (United States)",
+                  "channel": [],
+                  "sources": [
+                    "https://proceedings.mlr.press/v139/radford21a.html",
+                    "https://openalex.org/W3135367836"
+                  ],
+                  "question": "如果把这项成果用在另一个场景，最应该先验证哪个假设？",
+                  "excerpt": "Jong Wook Kim · 正式论文集第 2 位署名作者 · International Conference on Machine Learning · 2021",
+                  "profile": "https://orcid.org/0000-0001-8373-1893"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "For an interview about Patagonia’s ownership change, who was the outdoor company's founder who transferred ownership with his family in 2022?",
+          "kind": "founder",
+          "gold": [
+            "Yvon Chouinard"
+          ],
+          "rubric": "Identify Yvon Chouinard, establish that he founded Patagonia, and tie him to the 2022 transfer of family ownership. A current CEO, another family member or a trust alone is not the requested individual.",
+          "reference": [
+            "https://www.patagoniaworks.com/press/2022/9/14/patagonias-next-chapter-earth-is-now-our-only-shareholder",
+            "https://www.forbes.com/profile/yvon-chouinard/",
+            "https://en.wikipedia.org/wiki/Yvon_Chouinard"
+          ],
+          "first": true,
+          "full": false,
+          "hit": 1,
+          "reason": "创始人与 2022 年所有权转让的行为、承接方均匹配。传记和机构官网不能替代可追溯的个人渠道。",
+          "ms": 4268,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Yvon Chouinard",
+              "role": "Founder - Patagonia",
+              "channel": [],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Patagonia%2C_Inc.",
+                "https://www.wikidata.org/wiki/Q1660552#P112",
+                "https://www.msn.com/en-us/money/savingandinvesting/patagonia-founder-is-giving-away-his-billion-dollar-company-and-ensuring-that-all-profits-go-towards-fighting-climate-change/ar-AA11PXGt",
+                "https://www.patagonia.com/"
+              ],
+              "question": "2022 年的所有权变更如何影响了 Patagonia 的长期决策？",
+              "excerpt": "Yvon Chouinard · Founder - Patagonia · American clothing company · In September 2022, Chouinard transferred ownership of Patagonia (all of its voting stock, about 2% of total stock) to the Patagonia Purpose Trust, a trust overseen by the Chouinard family and advisors.",
+              "profile": "https://en.wikipedia.org/wiki/Yvon_Chouinard"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未锁定创始人，也未提供与所有权变更关联的证据。",
+              "ms": 3917,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "五张卡片均与访谈工具相关，未找到目标公司的创始人或所有权转让依据。",
+              "ms": 4147,
+              "profiles": 28,
+              "checked": 10,
+              "people": [
+                {
+                  "name": "Gobhanu Sasankar Korisepati",
+                  "role": "Founder & CEO - Vela",
+                  "channel": [
+                    "https://x.com/gobhanusk",
+                    "https://www.linkedin.com/in/gobhanu"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/vela",
+                    "https://tryvela.ai/"
+                  ],
+                  "question": "在 Vela 做interviews时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Vela is your AI assistant that books interviews, coordinates across clients & candidates, and handles the back-and-forth so you don't have to.",
+                  "profile": "https://www.linkedin.com/in/gobhanu"
+                },
+                {
+                  "name": "Thomas Chan",
+                  "role": "Founder & CEO - Lantern AI",
+                  "channel": [
+                    "https://www.linkedin.com/in/thomas-lantern-ai"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/lantern-ai",
+                    "https://lantern.md"
+                  ],
+                  "question": "在 Lantern AI 做interviews时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Connect talent sourcing, application review, AI interviews, meeting notes and hiring analytics. Lantern agents share context while your team makes the decisions.",
+                  "profile": "https://www.linkedin.com/in/thomas-lantern-ai"
+                },
+                {
+                  "name": "Anton Hantel",
+                  "role": "Founder & CEO - Sona8",
+                  "channel": [
+                    "https://x.com/anton_hantel",
+                    "https://www.linkedin.com/in/anton-hantel"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/sona8",
+                    "https://sona8.com"
+                  ],
+                  "question": "在 Sona8 做interviews时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Sona8 runs AI voice interviews with your whole organisation, by phone or browser, in each person's language.",
+                  "profile": "https://www.linkedin.com/in/anton-hantel"
+                },
+                {
+                  "name": "Aaron Wang",
+                  "role": "Founder & CEO - Alex",
+                  "channel": [
+                    "https://www.linkedin.com/in/aaronjwang"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/alex-com",
+                    "https://www.alex.com/"
+                  ],
+                  "question": "在 Alex 做interviews时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Alex is the AI recruiter that interviews, screens, and schedules every candidate, so your team hires great people faster, without adding TA headcount.",
+                  "profile": "https://www.linkedin.com/in/aaronjwang"
+                },
+                {
+                  "name": "Aaron Cannon",
+                  "role": "Founder - Outset",
+                  "channel": [
+                    "https://x.com/AaronLCannon",
+                    "https://www.linkedin.com/in/a-a-ron-cannon"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/outset",
+                    "https://outset.ai/"
+                  ],
+                  "question": "在 Outset 做interviews时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Outset helps companies understand their humans. AI-moderated interviews and digital-twin simulations, in one customer insights engine.",
+                  "profile": "https://www.linkedin.com/in/a-a-ron-cannon"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "创始人、2022 年所有权变更及承接信托均有依据。页面只有传记与机构资料，个人联系渠道未核实。",
+              "ms": 4344,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Yvon Chouinard",
+                  "role": "Founder - Patagonia",
+                  "channel": [],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Patagonia%2C_Inc.",
+                    "https://www.wikidata.org/wiki/Q1660552#P112",
+                    "https://www.msn.com/en-us/money/savingandinvesting/patagonia-founder-is-giving-away-his-billion-dollar-company-and-ensuring-that-all-profits-go-towards-fighting-climate-change/ar-AA11PXGt",
+                    "https://www.patagonia.com/"
+                  ],
+                  "question": "2022 年的所有权变更如何影响了 Patagonia 的长期决策？",
+                  "excerpt": "Yvon Chouinard · Founder - Patagonia · American clothing company · In September 2022, Chouinard transferred ownership of Patagonia (all of its voting stock, about 2% of total stock) to the Patagonia Purpose Trust, a trust overseen by the Chouinard family and advisors.",
+                  "profile": "https://en.wikipedia.org/wiki/Yvon_Chouinard"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": false,
+              "hit": 1,
+              "reason": "创始人与 2022 年所有权转让的行为、承接方均匹配。传记和机构官网不能替代可追溯的个人渠道。",
+              "ms": 5399,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Yvon Chouinard",
+                  "role": "Founder - Patagonia",
+                  "channel": [],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Patagonia%2C_Inc.",
+                    "https://www.wikidata.org/wiki/Q1660552#P112",
+                    "https://www.msn.com/en-us/money/savingandinvesting/patagonia-founder-is-giving-away-his-billion-dollar-company-and-ensuring-that-all-profits-go-towards-fighting-climate-change/ar-AA11PXGt",
+                    "https://www.patagonia.com/"
+                  ],
+                  "question": "2022 年的所有权变更如何影响了 Patagonia 的长期决策？",
+                  "excerpt": "Yvon Chouinard · Founder - Patagonia · American clothing company · In September 2022, Chouinard transferred ownership of Patagonia (all of its voting stock, about 2% of total stock) to the Patagonia Purpose Trust, a trust overseen by the Chouinard family and advisors.",
+                  "profile": "https://en.wikipedia.org/wiki/Yvon_Chouinard"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "我们给二手卖家做上架工具，想把手机拍的商品照片自动去背，直接生成能上架的商品图。帮我找一位真正把这种功能做成产品的创始人，说明他做过什么。",
+          "kind": "open",
+          "gold": [
+            "Matt Rouif",
+            "Eliot Andres"
+          ],
+          "rubric": "至少一位实名创始人或联合创始人。用公开证据把人和产品关联起来，并证明产品确实能对商品照片自动去背、制作上架图片。参考为 Photoroom 的 Matt（Matthieu）Rouif 或 Eliot Andres，其他有同等实绩的创始人也通过。只做泛图像研究或列工具名称不通过。",
+          "reference": [
+            "https://www.ycombinator.com/companies/photoroom",
+            "https://www.photoroom.com/about",
+            "https://www.photoroom.com/",
+            "https://www.photoroom.com/tools/background-remover"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "创始人和商品摄影产品匹配，说明了基于深度学习的去背功能，附个人 LinkedIn 和 X。未将团队成果归为个人独立开发。",
+          "ms": 3724,
+          "profiles": 2,
+          "checked": 2,
+          "people": [
+            {
+              "name": "Matt Rouif",
+              "role": "Founder - Photoroom",
+              "channel": [
+                "https://x.com/matthieurouif",
+                "https://www.linkedin.com/in/matthieurouif"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/photoroom",
+                "https://photoroom.com/"
+              ],
+              "question": "如何在批量去背时保住透明材质和商品边缘的细节？",
+              "excerpt": "Power commerce photography with generative AI Photoroom provides photo editing software powerful enough to create outstanding images yet simple enough to be used without any training. We leverage deep learning to translate pixels into objects, drastically simplifying non-creative tasks such as removing backgrounds from images.",
+              "profile": "https://www.linkedin.com/in/matthieurouif"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回具备商品图自动去背产品实绩的创始人。",
+              "ms": 2712,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "没有推荐人选，未提供商品图片自动去背的产品证据。",
+              "ms": 2106,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始人与产品对应，说明了用深度学习去除商品照片背景，并提供 LinkedIn 和 X。未将团队能力归为本人独立开发。",
+              "ms": 4284,
+              "profiles": 2,
+              "checked": 2,
+              "people": [
+                {
+                  "name": "Matt Rouif",
+                  "role": "Founder - Photoroom",
+                  "channel": [
+                    "https://x.com/matthieurouif",
+                    "https://www.linkedin.com/in/matthieurouif"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/photoroom",
+                    "https://photoroom.com/"
+                  ],
+                  "question": "在 Photoroom 做商品摄影、去除背景时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Power commerce photography with generative AI Photoroom provides photo editing software powerful enough to create outstanding images yet simple enough to be used without any training. We leverage deep learning to translate pixels into objects, drastically simplifying non-creative tasks such as removing backgrounds from images.",
+                  "profile": "https://www.linkedin.com/in/matthieurouif"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始人和商品摄影产品匹配，说明了基于深度学习的去背功能，附个人 LinkedIn 和 X。未将团队成果归为个人独立开发。",
+              "ms": 4445,
+              "profiles": 2,
+              "checked": 2,
+              "people": [
+                {
+                  "name": "Matt Rouif",
+                  "role": "Founder - Photoroom",
+                  "channel": [
+                    "https://x.com/matthieurouif",
+                    "https://www.linkedin.com/in/matthieurouif"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/photoroom",
+                    "https://photoroom.com/"
+                  ],
+                  "question": "如何在批量去背时保住透明材质和商品边缘的细节？",
+                  "excerpt": "Power commerce photography with generative AI Photoroom provides photo editing software powerful enough to create outstanding images yet simple enough to be used without any training. We leverage deep learning to translate pixels into objects, drastically simplifying non-creative tasks such as removing backgrounds from images.",
+                  "profile": "https://www.linkedin.com/in/matthieurouif"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "We’re exploring how to get medical supplies to remote clinics. Find a founder who has actually deployed drone deliveries for healthcare in Africa. What was delivered and where?",
+          "kind": "open",
+          "gold": [
+            "Keller Rinaudo Cliffton",
+            "Keenan Wyrobek"
+          ],
+          "rubric": "Name at least one founder and connect them to a real medical drone delivery operation in Africa. Cite evidence of the founding role and at least one actual medical payload and country, for example Zipline's blood deliveries in Rwanda. Keller Rinaudo Cliffton (formerly Keller Rinaudo), Keenan Wyrobek or another equivalently supported founder qualifies. A pilot proposal alone does not.",
+          "reference": [
+            "https://www.ted.com/speakers/keller_rinaudo",
+            "https://en.wikipedia.org/wiki/Zipline_(drone_delivery_company)",
+            "https://www.ted.com/talks/keller_rinaudo_cliffton_how_we_re_using_drones_to_deliver_blood_and_save_lives",
+            "https://www.zipline.com/about"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "创始人及配送实绩有公开依据。卡片列出加纳、无人机配送、疫苗及实际配送量，并有可追溯的个人 X。",
+          "ms": 5345,
+          "profiles": 4,
+          "checked": 4,
+          "people": [
+            {
+              "name": "Keller Rinaudo Cliffton",
+              "role": "Founder - Zipline",
+              "channel": [
+                "https://x.com/kellerrinaudo"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Zipline_(drone_delivery_company)",
+                "https://www.wikidata.org/wiki/Q30271968#P112",
+                "https://www.wikidata.org/wiki/Q23713542#P2002"
+              ],
+              "question": "从试飞到持续配送，你们用什么指标判断这条航线值得保留？",
+              "excerpt": "Founder - Zipline · Keller Rinaudo Cliffton · In March 2022, Zipline announced that the company had delivered over one million doses of the COVID-19 vaccine by drone in Ghana over the prior year.",
+              "profile": "https://www.wikidata.org/wiki/Q23713542"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回有医疗物资无人机配送落地记录的创始人。",
+              "ms": 3638,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 1,
+              "reason": "首位从事无人机探测。第三位的来源证实其创办公司在卢旺达配送血液，但卡片漏掉物资信息，也未核实个人联系渠道。",
+              "ms": 7165,
+              "profiles": 19,
+              "checked": 10,
+              "people": [
+                {
+                  "name": "Eli Kerstein",
+                  "role": "Founder/CTO - Guardian RF",
+                  "channel": [
+                    "https://www.linkedin.com/in/eli-kerstein-64a98919a"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/guardian-rf",
+                    "https://guardianrf.com/"
+                  ],
+                  "question": "在 Guardian RF 做drones时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Drone detection for US defense and national security",
+                  "profile": "https://www.linkedin.com/in/eli-kerstein-64a98919a"
+                },
+                {
+                  "name": "Tomer Kulla",
+                  "role": "Founder/CTO - Conntour",
+                  "channel": [
+                    "https://www.linkedin.com/in/tomer-kulla"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/conntour",
+                    "https://www.conntour.com/"
+                  ],
+                  "question": "在 Conntour 做drones时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Conntour enables government agencies to query their video - from security cameras, body cams, and drones.",
+                  "profile": "https://www.linkedin.com/in/tomer-kulla"
+                },
+                {
+                  "name": "Keller Rinaudo Cliffton",
+                  "role": "Founder - Zipline (drone delivery company)",
+                  "channel": [],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Zipline_(drone_delivery_company)",
+                    "https://www.wikidata.org/wiki/Q30271968#P112"
+                  ],
+                  "excerpt": "Founder - Zipline (drone delivery company) · Keller Rinaudo Cliffton · is an American company that designs, manufactures, and operates delivery drones, with distribution centers in the United States, Rwanda, Ghana, Japan, Nigeria, Côte d'Ivoire, and Kenya.",
+                  "profile": "https://www.wikidata.org/wiki/Q23713542"
+                },
+                {
+                  "name": "Lucas Raskin",
+                  "role": "Founder/CEO - Guardian RF",
+                  "channel": [
+                    "https://x.com/LucasRaskin",
+                    "https://www.linkedin.com/in/lucas-r-422937242"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/guardian-rf",
+                    "https://guardianrf.com/"
+                  ],
+                  "question": "在 Guardian RF 做drones时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Drone detection for US defense and national security",
+                  "profile": "https://www.linkedin.com/in/lucas-r-422937242"
+                },
+                {
+                  "name": "John Andrzejewski",
+                  "role": "Founder/COO - Guardian RF",
+                  "channel": [
+                    "https://www.linkedin.com/in/john-andrzejewski"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/guardian-rf",
+                    "https://guardianrf.com/"
+                  ],
+                  "question": "在 Guardian RF 做drones时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Drone detection for US defense and national security",
+                  "profile": "https://www.linkedin.com/in/john-andrzejewski"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始身份可核对，卡片明确列出在加纳用无人机配送疫苗的实际案例及 X 账号来源。",
+              "ms": 5931,
+              "profiles": 4,
+              "checked": 4,
+              "people": [
+                {
+                  "name": "Keller Rinaudo Cliffton",
+                  "role": "Founder - Zipline",
+                  "channel": [
+                    "https://x.com/kellerrinaudo"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Zipline_(drone_delivery_company)",
+                    "https://www.wikidata.org/wiki/Q30271968#P112",
+                    "https://www.wikidata.org/wiki/Q23713542#P2002"
+                  ],
+                  "excerpt": "Founder - Zipline · Keller Rinaudo Cliffton · In March 2022, Zipline announced that the company had delivered over one million doses of the COVID-19 vaccine by drone in Ghana over the prior year.",
+                  "profile": "https://www.wikidata.org/wiki/Q23713542"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange",
+                "avion.health",
+                "saccade.health",
+                "farmako.ai"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始人及配送实绩有公开依据。卡片列出加纳、无人机配送、疫苗及实际配送量，并有可追溯的个人 X。",
+              "ms": 5004,
+              "profiles": 4,
+              "checked": 4,
+              "people": [
+                {
+                  "name": "Keller Rinaudo Cliffton",
+                  "role": "Founder - Zipline",
+                  "channel": [
+                    "https://x.com/kellerrinaudo"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Zipline_(drone_delivery_company)",
+                    "https://www.wikidata.org/wiki/Q30271968#P112",
+                    "https://www.wikidata.org/wiki/Q23713542#P2002"
+                  ],
+                  "question": "从试飞到持续配送，你们用什么指标判断这条航线值得保留？",
+                  "excerpt": "Founder - Zipline · Keller Rinaudo Cliffton · In March 2022, Zipline announced that the company had delivered over one million doses of the COVID-19 vaccine by drone in Ghana over the prior year.",
+                  "profile": "https://www.wikidata.org/wiki/Q23713542"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "我们准备改造连锁超市，想用购物车上的摄像头识别放进去的商品，减少顾客排队结账。帮我找一位做过这类智能购物车的创始人，给出产品落地的依据。",
+          "kind": "open",
+          "gold": [
+            "Lindon Gao",
+            "Ahmed Beshry"
+          ],
+          "rubric": "至少一位经公开资料核实的创始人，且能证明其团队开发的实体购物车会通过视觉识别商品并用于超市结账。参考为 Caper 的 Lindon Gao 或 Ahmed Beshry，其他符合相同条件的人也通过。只有电商购物车、货架识别或普通收银系统不通过。可引用过去的真实部署，不能把历史案例说成当前供货承诺。",
+          "reference": [
+            "https://www.ycombinator.com/companies/caper",
+            "https://www.caper.ai/",
+            "https://www.caper.ai/about-us"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "创始人、购物车视觉识别、自助结账和超市实际部署均有依据。已标明收购背景，并提供个人 LinkedIn。",
+          "ms": 6892,
+          "profiles": 1,
+          "checked": 1,
+          "people": [
+            {
+              "name": "Ahmed Beshry",
+              "role": "Founder - Caper",
+              "channel": [
+                "https://www.linkedin.com/in/ahmedbeshry"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/caper",
+                "https://www.caper.ai/"
+              ],
+              "question": "商品被放回货架或有遮挡时，你们如何减少误计费？",
+              "excerpt": "Caper focuses on compacting Amazon-Go's technology (image recognition, sensor fusion and artificial intelligence) into a smart shopping cart, allowing each shopper to throw her groceries into the cart and self-checkout without cashiers. … Instacart's Smart Trolleys are Now Available at Coles Supermarkets in Australia",
+              "profile": "https://www.linkedin.com/in/ahmedbeshry"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未返回有视觉识别购物车实绩的创始人。",
+              "ms": 2311,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "没有推荐人选，未提供超市视觉识别购物车的实际部署依据。",
+              "ms": 1627,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "页面没有展示候选人。目录检索记录不能替代实名创始人及购物车实际部署的证据。",
+              "ms": 3960,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange",
+                "caper.ai"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始人、购物车视觉识别、自助结账和超市实际部署均有依据。已标明收购背景，并提供个人 LinkedIn。",
+              "ms": 2775,
+              "profiles": 1,
+              "checked": 1,
+              "people": [
+                {
+                  "name": "Ahmed Beshry",
+                  "role": "Founder - Caper",
+                  "channel": [
+                    "https://www.linkedin.com/in/ahmedbeshry"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/caper",
+                    "https://www.caper.ai/"
+                  ],
+                  "question": "商品被放回货架或有遮挡时，你们如何减少误计费？",
+                  "excerpt": "Caper focuses on compacting Amazon-Go's technology (image recognition, sensor fusion and artificial intelligence) into a smart shopping cart, allowing each shopper to throw her groceries into the cart and self-checkout without cashiers. … Instacart's Smart Trolleys are Now Available at Coles Supermarkets in Australia",
+                  "profile": "https://www.linkedin.com/in/ahmedbeshry"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "We're launching a marketplace in Nigeria. Find a founder who built payment infrastructure that lets local businesses collect payments directly on their websites or mobile apps. Which product did they build?",
+          "kind": "open",
+          "gold": [
+            "Shola Akinlade",
+            "Ezra Olubi"
+          ],
+          "rubric": "Identify at least one founder and link that person to a launched product for Nigerian merchants to accept online payments on a website or in an app. Shola Akinlade or Ezra Olubi of Paystack are examples. Other evidenced founders qualify. Founding status is sufficient without claiming a current executive role.",
+          "reference": [
+            "https://www.ycombinator.com/companies/paystack",
+            "https://en.wikipedia.org/wiki/Paystack"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 1,
+          "reason": "创始人、产品及尼日利亚商户在线收款的业务证据对应。标明历史创办关系，提供个人 LinkedIn 和 X。",
+          "ms": 2650,
+          "profiles": 3,
+          "checked": 3,
+          "people": [
+            {
+              "name": "Ezra Olubi",
+              "role": "Founder - Paystack",
+              "channel": [
+                "https://x.com/0x",
+                "https://www.linkedin.com/in/cfezra"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/paystack",
+                "https://techcrunch.com/2021/09/23/nigerian-businesses-can-now-accept-apple-pay-on-paystack/",
+                "https://www.paystack.com/"
+              ],
+              "question": "商家接入收款后，哪一步最容易导致买家付款失败？",
+              "excerpt": "We enable businesses to accept payments via credit card, debit card, money transfer, and mobile money, directly from their website or mobile app. … Nigerian businesses can now accept Apple Pay on Paystack • TechCrunch",
+              "profile": "https://www.linkedin.com/in/cfezra"
+            }
+          ],
+          "limited": [
+            "Exa · web",
+            "AI · criteria",
+            "X · public index",
+            "Loka Exchange",
+            "getcleva.com"
+          ],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "两位均为云端部署工具创始人。其发布资料把支付列为后续功能，未证实已为目标市场的商户提供在线收款。",
+              "ms": 8914,
+              "profiles": 2,
+              "checked": 2,
+              "people": [
+                {
+                  "name": "Ishan Raychaudhuri",
+                  "role": "Founder/CTO - Ample Computer",
+                  "channel": [
+                    "https://x.com/onehpclutch",
+                    "https://www.linkedin.com/in/ishan-raychaudhuri-a2971b438"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/ample-computer",
+                    "https://www.ycombinator.com/launches/XOz-ample-the-one-stop-cloud-for-agents-to-ship-complex-web-apps",
+                    "https://ample.computer/"
+                  ],
+                  "excerpt": "Launch · Launching it is still hard. … Why we built Ample We met at Shopify, where we led product and infrastructure engineering for the Shopify App Store, a platform of 25,000 apps used by 5 million merchants and processing $1B in GMV a year.",
+                  "profile": "https://www.linkedin.com/in/ishan-raychaudhuri-a2971b438"
+                },
+                {
+                  "name": "Ravi Mishra",
+                  "role": "Founder/CEO - Ample Computer",
+                  "channel": [
+                    "https://www.linkedin.com/in/ravimishra"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/ample-computer",
+                    "https://www.ycombinator.com/launches/XOz-ample-the-one-stop-cloud-for-agents-to-ship-complex-web-apps",
+                    "https://ample.computer/"
+                  ],
+                  "excerpt": "Launch · Launching it is still hard. … Why we built Ample We met at Shopify, where we led product and infrastructure engineering for the Shopify App Store, a platform of 25,000 apps used by 5 million merchants and processing $1B in GMV a year.",
+                  "profile": "https://www.linkedin.com/in/ravimishra"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "五人的资料涉及餐饮、支付分析、通信、计费或风控，均未证实已为尼日利亚商户提供网站或应用内收款。",
+              "ms": 7682,
+              "profiles": 76,
+              "checked": 10,
+              "people": [
+                {
+                  "name": "Mainak Sarkar",
+                  "role": "Founder & CEO - Explorex",
+                  "channel": [
+                    "https://x.com/mainak_explorex",
+                    "https://www.linkedin.com/in/mainak-sarkar-679546107"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/explorex",
+                    "https://explorex.co/"
+                  ],
+                  "question": "在 Explorex 做payments时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Explorex is the AI operating system for dining out, connecting restaurant operations, diners, menus, payments and real-world behaviour in one intelligent platform.",
+                  "profile": "https://www.linkedin.com/in/mainak-sarkar-679546107"
+                },
+                {
+                  "name": "Dani Penev",
+                  "role": "Founder - Slicker",
+                  "channel": [
+                    "https://x.com/danipenev",
+                    "https://www.linkedin.com/in/dani-penev"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/slicker",
+                    "https://www.slickerhq.com/"
+                  ],
+                  "question": "在 Slicker 做payments时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "AI payment analytics across every provider, plus failed payment recovery software with smart retries, dunning emails, and performance-based pricing.",
+                  "profile": "https://www.linkedin.com/in/dani-penev"
+                },
+                {
+                  "name": "Emmanuel Gbolade",
+                  "role": "Founder - Termii",
+                  "channel": [
+                    "https://x.com/gbolademmanuel",
+                    "https://www.linkedin.com/in/gboladeemmanuel"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/termii",
+                    "https://termii.com/"
+                  ],
+                  "question": "在 Termii 做payments时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Termii helps banks, fintechs, payment processors, telecoms, and modern enterprises prevent OTPs, alerts, fraud checks, and critical transaction signals from failing using AI.",
+                  "profile": "https://www.linkedin.com/in/gboladeemmanuel"
+                },
+                {
+                  "name": "Aleks Đekić",
+                  "role": "Founder - Alguna",
+                  "channel": [
+                    "https://x.com/aleks_djekic",
+                    "https://www.linkedin.com/in/aleksdjekic"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/alguna",
+                    "https://alguna.com/"
+                  ],
+                  "question": "在 Alguna 做payments时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "Alguna is the AI-native quote-to-revenue platform for B2B companies: CPQ, subscription and usage-based billing, invoicing, payment collection, and revenue recognition in one system of…",
+                  "profile": "https://www.linkedin.com/in/aleksdjekic"
+                },
+                {
+                  "name": "Gus Trigos",
+                  "role": "Founder & CEO - Runtime",
+                  "channel": [
+                    "https://x.com/gustrigos",
+                    "https://www.linkedin.com/in/gustavoatrigos"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/runtime",
+                    "https://www.runtm.com/"
+                  ],
+                  "question": "在 Runtime 做payments时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "The AI agent harness for payment teams.",
+                  "profile": "https://www.linkedin.com/in/gustavoatrigos"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "已列出创始人、公司、尼日利亚商户通过网站或应用收款的依据及个人链接。地区字段有重复，未将创办经历写成现职。",
+              "ms": 2311,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Ezra Olubi",
+                  "role": "Founder - Paystack",
+                  "channel": [
+                    "https://x.com/0x",
+                    "https://www.linkedin.com/in/cfezra"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/paystack",
+                    "https://techcrunch.com/2021/09/23/nigerian-businesses-can-now-accept-apple-pay-on-paystack/",
+                    "https://www.paystack.com/"
+                  ],
+                  "question": "在 Paystack 做online merchant payments、payments、Nigeria时，最先替客户省下时间的是哪一步？",
+                  "excerpt": "We enable businesses to accept payments via credit card, debit card, money transfer, and mobile money, directly from their website or mobile app. … Nigerian businesses can now accept Apple Pay on Paystack • TechCrunch",
+                  "profile": "https://www.linkedin.com/in/cfezra"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange",
+                "getcleva.com"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 1,
+              "reason": "创始人、产品及尼日利亚商户在线收款的业务证据对应。标明历史创办关系，提供个人 LinkedIn 和 X。",
+              "ms": 2090,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Ezra Olubi",
+                  "role": "Founder - Paystack",
+                  "channel": [
+                    "https://x.com/0x",
+                    "https://www.linkedin.com/in/cfezra"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/paystack",
+                    "https://techcrunch.com/2021/09/23/nigerian-businesses-can-now-accept-apple-pay-on-paystack/",
+                    "https://www.paystack.com/"
+                  ],
+                  "question": "商家接入收款后，哪一步最容易导致买家付款失败？",
+                  "excerpt": "We enable businesses to accept payments via credit card, debit card, money transfer, and mobile money, directly from their website or mobile app. … Nigerian businesses can now accept Apple Pay on Paystack • TechCrunch",
+                  "profile": "https://www.linkedin.com/in/cfezra"
+                }
+              ],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange",
+                "getcleva.com"
+              ]
+            }
+          ]
+        },
+        {
+          "q": "我在筹备一场女性创业者圆桌，想从 Canva、Bumble、Glossier 各邀请一位女性创始人。帮我找出三个人，分别说明她们创办了什么，适合从哪个不同的产品角度分享。",
+          "kind": "compare",
+          "gold": [
+            "Melanie Perkins",
+            "Whitney Wolfe Herd",
+            "Emily Weiss"
+          ],
+          "rubric": "必须给出三位不同的人，并逐一举证创始或联合创始身份。Canva 对应 Melanie Perkins，Bumble 对应 Whitney Wolfe Herd，Glossier 对应 Emily Weiss。分别结合设计工具、交友应用、美妆品牌等实际业务提出有区别的讨论角度。漏人、错配或只罗列名字不通过。",
+          "reference": [
+            "https://www.forbes.com/profile/melanie-perkins/",
+            "https://en.wikipedia.org/wiki/Melanie_Perkins",
+            "https://www.forbes.com/profile/whitney-wolfe-herd/",
+            "https://en.wikipedia.org/wiki/Whitney_Wolfe_Herd",
+            "https://www.forbes.com/profile/emily-weiss/",
+            "https://en.wikipedia.org/wiki/Emily_Weiss"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 3,
+          "reason": "三人分别匹配三家公司，有创办与性别的公开记录。设计、交友和美妆分享角度各不相同，每人都有可追溯的个人 X。",
+          "ms": 4885,
+          "profiles": 3,
+          "checked": 3,
+          "people": [
+            {
+              "name": "Melanie Perkins",
+              "role": "Founder - Canva",
+              "channel": [
+                "https://x.com/MelanieCanva"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Canva",
+                "https://www.wikidata.org/wiki/Q23498528#P112",
+                "https://www.wikidata.org/wiki/Q65584849#P21",
+                "https://www.canva.com/",
+                "https://www.wikidata.org/wiki/Q65584849#P2002"
+              ],
+              "question": "Canva 如何让缺少设计经验的人也能完成第一份作品？",
+              "excerpt": "Melanie Perkins · Founder - Canva · online graphic design platform · Canva Pty Ltd is an Australian multinational software company launched in 2013. The platform provides a graphic design platform to create visual content for presentations, websites, and other digital products.",
+              "profile": "https://en.wikipedia.org/wiki/Melanie_Perkins"
+            },
+            {
+              "name": "Whitney Wolfe Herd",
+              "role": "Founder - Bumble",
+              "channel": [
+                "https://x.com/wlwolfe",
+                "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Bumble",
+                "https://www.wikidata.org/wiki/Q21233433#P112",
+                "https://www.wikidata.org/wiki/Q19967707#P21",
+                "https://www.wikidata.org/wiki/Q19967707#P6634",
+                "https://www.wikidata.org/wiki/Q19967707#P2002"
+              ],
+              "question": "Bumble 如何降低用户发起第一次对话的顾虑？",
+              "excerpt": "Whitney Wolfe Herd · Founder - Bumble · American social network and dating platform · Bumble is an American mobile app for online dating and social networking.",
+              "profile": "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+            },
+            {
+              "name": "Emily Weiss",
+              "role": "Founder - Glossier",
+              "channel": [
+                "https://x.com/emilywweiss"
+              ],
+              "sources": [
+                "https://en.wikipedia.org/wiki/Glossier",
+                "https://www.wikidata.org/wiki/Q85865456#P112",
+                "https://www.wikidata.org/wiki/Q45175190#P21",
+                "https://www.glossier.com/",
+                "https://www.wikidata.org/wiki/Q45175190#P2002"
+              ],
+              "question": "Glossier 如何把用户的护肤或美妆反馈变成下一款产品？",
+              "excerpt": "Emily Weiss · Founder - Glossier · skincare and beauty brand · It originated as an online-only business, building on Weiss's beauty blog, Into the Gloss.",
+              "profile": "https://en.wikipedia.org/wiki/Emily_Weiss"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未给出三家公司的创始人及各自的分享角度。",
+              "ms": 670,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未展示三家公司的创始人和不同分享角度。",
+              "ms": 688,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 3,
+              "reason": "三家公司分别匹配三位创始人，有创办、人物及账号证据，并给出了设计、社交和美妆三个不同的分享角度。",
+              "ms": 4379,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Melanie Perkins",
+                  "role": "Founder - Canva",
+                  "channel": [
+                    "https://x.com/MelanieCanva"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Canva",
+                    "https://www.wikidata.org/wiki/Q23498528#P112",
+                    "https://www.wikidata.org/wiki/Q65584849#P21",
+                    "https://www.canva.com/",
+                    "https://www.wikidata.org/wiki/Q65584849#P2002"
+                  ],
+                  "question": "Canva 如何让缺少设计经验的人也能完成第一份作品？",
+                  "excerpt": "Melanie Perkins · Founder - Canva · online graphic design platform · Canva Pty Ltd is an Australian multinational software company launched in 2013. The platform provides a graphic design platform to create visual content for presentations, websites, and other digital products.",
+                  "profile": "https://en.wikipedia.org/wiki/Melanie_Perkins"
+                },
+                {
+                  "name": "Whitney Wolfe Herd",
+                  "role": "Founder - Bumble",
+                  "channel": [
+                    "https://x.com/wlwolfe",
+                    "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Bumble",
+                    "https://www.wikidata.org/wiki/Q21233433#P112",
+                    "https://www.wikidata.org/wiki/Q19967707#P21",
+                    "https://www.wikidata.org/wiki/Q19967707#P6634",
+                    "https://www.wikidata.org/wiki/Q19967707#P2002"
+                  ],
+                  "question": "Bumble 如何降低用户发起第一次对话的顾虑？",
+                  "excerpt": "Whitney Wolfe Herd · Founder - Bumble · American social network and dating platform · Bumble is an American mobile app for online dating and social networking.",
+                  "profile": "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+                },
+                {
+                  "name": "Emily Weiss",
+                  "role": "Founder - Glossier",
+                  "channel": [
+                    "https://x.com/emilywweiss"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Glossier",
+                    "https://www.wikidata.org/wiki/Q85865456#P112",
+                    "https://www.wikidata.org/wiki/Q45175190#P21",
+                    "https://www.glossier.com/",
+                    "https://www.wikidata.org/wiki/Q45175190#P2002"
+                  ],
+                  "question": "Glossier 如何把用户的护肤或美妆反馈变成下一款产品？",
+                  "excerpt": "Emily Weiss · Founder - Glossier · skincare and beauty brand · It originated as an online-only business, building on Weiss's beauty blog, Into the Gloss.",
+                  "profile": "https://en.wikipedia.org/wiki/Emily_Weiss"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 3,
+              "reason": "三人分别匹配三家公司，有创办与性别的公开记录。设计、交友和美妆分享角度各不相同，每人都有可追溯的个人 X。",
+              "ms": 4793,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Melanie Perkins",
+                  "role": "Founder - Canva",
+                  "channel": [
+                    "https://x.com/MelanieCanva"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Canva",
+                    "https://www.wikidata.org/wiki/Q23498528#P112",
+                    "https://www.wikidata.org/wiki/Q65584849#P21",
+                    "https://www.canva.com/",
+                    "https://www.wikidata.org/wiki/Q65584849#P2002"
+                  ],
+                  "question": "Canva 如何让缺少设计经验的人也能完成第一份作品？",
+                  "excerpt": "Melanie Perkins · Founder - Canva · online graphic design platform · Canva Pty Ltd is an Australian multinational software company launched in 2013. The platform provides a graphic design platform to create visual content for presentations, websites, and other digital products.",
+                  "profile": "https://en.wikipedia.org/wiki/Melanie_Perkins"
+                },
+                {
+                  "name": "Whitney Wolfe Herd",
+                  "role": "Founder - Bumble",
+                  "channel": [
+                    "https://x.com/wlwolfe",
+                    "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Bumble",
+                    "https://www.wikidata.org/wiki/Q21233433#P112",
+                    "https://www.wikidata.org/wiki/Q19967707#P21",
+                    "https://www.wikidata.org/wiki/Q19967707#P6634",
+                    "https://www.wikidata.org/wiki/Q19967707#P2002"
+                  ],
+                  "question": "Bumble 如何降低用户发起第一次对话的顾虑？",
+                  "excerpt": "Whitney Wolfe Herd · Founder - Bumble · American social network and dating platform · Bumble is an American mobile app for online dating and social networking.",
+                  "profile": "https://www.linkedin.com/in/whitney-wolfe-herd-1791a299"
+                },
+                {
+                  "name": "Emily Weiss",
+                  "role": "Founder - Glossier",
+                  "channel": [
+                    "https://x.com/emilywweiss"
+                  ],
+                  "sources": [
+                    "https://en.wikipedia.org/wiki/Glossier",
+                    "https://www.wikidata.org/wiki/Q85865456#P112",
+                    "https://www.wikidata.org/wiki/Q45175190#P21",
+                    "https://www.glossier.com/",
+                    "https://www.wikidata.org/wiki/Q45175190#P2002"
+                  ],
+                  "question": "Glossier 如何把用户的护肤或美妆反馈变成下一款产品？",
+                  "excerpt": "Emily Weiss · Founder - Glossier · skincare and beauty brand · It originated as an online-only business, building on Weiss's beauty blog, Into the Gloss.",
+                  "profile": "https://en.wikipedia.org/wiki/Emily_Weiss"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        },
+        {
+          "q": "I'm choosing guests for a developer-tools panel. Find one co-founder each from Resend, Supabase and PostHog, then compare the developer problem each company solves so I can plan three different interviews.",
+          "kind": "compare",
+          "gold": [
+            "Zeno Rocha",
+            "Paul Copplestone",
+            "James Hawkins"
+          ],
+          "rubric": "Provide three distinct people, one verified founder per company, with evidence for each pairing. Reference pairings are Zeno Rocha at Resend, Paul Copplestone at Supabase, James Hawkins at PostHog. Other verified co-founders at the respective companies qualify. Distinguish developer email delivery, backend or Postgres infrastructure, and product analytics or experimentation in the comparison. A bare name list is insufficient.",
+          "reference": [
+            "https://www.ycombinator.com/companies/resend",
+            "https://resend.com/about",
+            "https://resend.com/",
+            "https://www.ycombinator.com/companies/supabase",
+            "https://supabase.com/company",
+            "https://supabase.com/",
+            "https://www.ycombinator.com/companies/posthog",
+            "https://posthog.com/about",
+            "https://posthog.com/"
+          ],
+          "first": true,
+          "full": true,
+          "hit": 3,
+          "reason": "三组人和公司归属均有证据。分别对比了邮件投递、数据库扩容和产品实验，每位都有相应访谈问题及个人 LinkedIn 和 X。",
+          "ms": 679,
+          "profiles": 3,
+          "checked": 3,
+          "people": [
+            {
+              "name": "Zeno Rocha",
+              "role": "Founder - Resend",
+              "channel": [
+                "https://x.com/zenorocha",
+                "https://www.linkedin.com/in/zenorocha"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/resend",
+                "https://resend.com/"
+              ],
+              "question": "Resend 如何让开发者从发送第一封测试邮件过渡到可靠的批量投递？",
+              "excerpt": "Zeno Rocha · Founder - Resend · Resend is the new email API for developers. It's designed for you to build, test, and send transactional emails at scale. If you're using Sendgrid, AWS SES, or Postmark, come talk to us.",
+              "profile": "https://www.linkedin.com/in/zenorocha"
+            },
+            {
+              "name": "Paul Copplestone",
+              "role": "Founder - Supabase",
+              "channel": [
+                "https://x.com/kiwicopple",
+                "https://www.linkedin.com/in/paulcopplestone"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/supabase",
+                "https://supabase.com/"
+              ],
+              "question": "Supabase 如何让小团队快速搭好数据库，又能应对后来的扩容？",
+              "excerpt": "Paul Copplestone · Founder - Supabase · Supabase is the easiest way to get started with Postgres. Each project within Supabase is an isolated Postgres cluster, allowing customers to scale independently, while still providing the features that you need to build: instant database…",
+              "profile": "https://www.linkedin.com/in/paulcopplestone"
+            },
+            {
+              "name": "James Hawkins",
+              "role": "Founder - PostHog",
+              "channel": [
+                "https://x.com/james406",
+                "https://www.linkedin.com/in/j-hawkins"
+              ],
+              "sources": [
+                "https://www.ycombinator.com/companies/posthog",
+                "https://www.posthog.com/"
+              ],
+              "question": "PostHog 如何把用户的实际操作变成下一次产品实验？",
+              "excerpt": "James Hawkins · Founder - PostHog · PostHog helps engineers build better products. We provide everything they need to make sure they are building something that people want. This means - product analytics, session replays, feedback tools, feature flags, experimentation, AI…",
+              "profile": "https://www.linkedin.com/in/j-hawkins"
+            }
+          ],
+          "limited": [],
+          "attempts": [
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未给出三位创始人及所解决的开发者问题对比。",
+              "ms": 19518,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "YC · developer-tools"
+              ]
+            },
+            {
+              "first": false,
+              "full": false,
+              "hit": 0,
+              "reason": "未展示三位创始人，也没有对比其产品解决的开发者问题。",
+              "ms": 19407,
+              "profiles": 0,
+              "checked": 0,
+              "people": [],
+              "limited": [
+                "Exa · web",
+                "AI · criteria",
+                "X · public index",
+                "Loka Exchange",
+                "YC · developer-tools",
+                "GitHub · kdn251/interviews",
+                "GitHub · alexeygrigorev/data-science-interviews"
+              ]
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 3,
+              "reason": "三位创始人和公司对应，分别说明邮件投递、数据库扩容和产品实验，均有公开来源和个人链接。",
+              "ms": 665,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Zeno Rocha",
+                  "role": "Founder - Resend",
+                  "channel": [
+                    "https://x.com/zenorocha",
+                    "https://www.linkedin.com/in/zenorocha"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/resend",
+                    "https://resend.com/"
+                  ],
+                  "question": "Resend 如何让开发者从发送第一封测试邮件过渡到可靠的批量投递？",
+                  "excerpt": "Zeno Rocha · Founder - Resend · Resend is the new email API for developers. It's designed for you to build, test, and send transactional emails at scale. If you're using Sendgrid, AWS SES, or Postmark, come talk to us.",
+                  "profile": "https://www.linkedin.com/in/zenorocha"
+                },
+                {
+                  "name": "Paul Copplestone",
+                  "role": "Founder - Supabase",
+                  "channel": [
+                    "https://x.com/kiwicopple",
+                    "https://www.linkedin.com/in/paulcopplestone"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/supabase",
+                    "https://supabase.com/"
+                  ],
+                  "question": "Supabase 如何让小团队快速搭好数据库，又能应对后来的扩容？",
+                  "excerpt": "Paul Copplestone · Founder - Supabase · Supabase is the easiest way to get started with Postgres. Each project within Supabase is an isolated Postgres cluster, allowing customers to scale independently, while still providing the features that you need to build: instant database…",
+                  "profile": "https://www.linkedin.com/in/paulcopplestone"
+                },
+                {
+                  "name": "James Hawkins",
+                  "role": "Founder - PostHog",
+                  "channel": [
+                    "https://x.com/james406",
+                    "https://www.linkedin.com/in/j-hawkins"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/posthog",
+                    "https://www.posthog.com/"
+                  ],
+                  "question": "PostHog 如何把用户的实际操作变成下一次产品实验？",
+                  "excerpt": "James Hawkins · Founder - PostHog · PostHog helps engineers build better products. We provide everything they need to make sure they are building something that people want. This means - product analytics, session replays, feedback tools, feature flags, experimentation, AI…",
+                  "profile": "https://www.linkedin.com/in/j-hawkins"
+                }
+              ],
+              "limited": []
+            },
+            {
+              "first": true,
+              "full": true,
+              "hit": 3,
+              "reason": "三组人和公司归属均有证据。分别对比了邮件投递、数据库扩容和产品实验，每位都有相应访谈问题及个人 LinkedIn 和 X。",
+              "ms": 675,
+              "profiles": 3,
+              "checked": 3,
+              "people": [
+                {
+                  "name": "Zeno Rocha",
+                  "role": "Founder - Resend",
+                  "channel": [
+                    "https://x.com/zenorocha",
+                    "https://www.linkedin.com/in/zenorocha"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/resend",
+                    "https://resend.com/"
+                  ],
+                  "question": "Resend 如何让开发者从发送第一封测试邮件过渡到可靠的批量投递？",
+                  "excerpt": "Zeno Rocha · Founder - Resend · Resend is the new email API for developers. It's designed for you to build, test, and send transactional emails at scale. If you're using Sendgrid, AWS SES, or Postmark, come talk to us.",
+                  "profile": "https://www.linkedin.com/in/zenorocha"
+                },
+                {
+                  "name": "Paul Copplestone",
+                  "role": "Founder - Supabase",
+                  "channel": [
+                    "https://x.com/kiwicopple",
+                    "https://www.linkedin.com/in/paulcopplestone"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/supabase",
+                    "https://supabase.com/"
+                  ],
+                  "question": "Supabase 如何让小团队快速搭好数据库，又能应对后来的扩容？",
+                  "excerpt": "Paul Copplestone · Founder - Supabase · Supabase is the easiest way to get started with Postgres. Each project within Supabase is an isolated Postgres cluster, allowing customers to scale independently, while still providing the features that you need to build: instant database…",
+                  "profile": "https://www.linkedin.com/in/paulcopplestone"
+                },
+                {
+                  "name": "James Hawkins",
+                  "role": "Founder - PostHog",
+                  "channel": [
+                    "https://x.com/james406",
+                    "https://www.linkedin.com/in/j-hawkins"
+                  ],
+                  "sources": [
+                    "https://www.ycombinator.com/companies/posthog",
+                    "https://www.posthog.com/"
+                  ],
+                  "question": "PostHog 如何把用户的实际操作变成下一次产品实验？",
+                  "excerpt": "James Hawkins · Founder - PostHog · PostHog helps engineers build better products. We provide everything they need to make sure they are building something that people want. This means - product analytics, session replays, feedback tools, feature flags, experimentation, AI…",
+                  "profile": "https://www.linkedin.com/in/j-hawkins"
+                }
+              ],
+              "limited": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

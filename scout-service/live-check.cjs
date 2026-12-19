@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const start=process.env.SCOUT_URL||'http://127.0.0.1:8994/scout.html?lang=zh'
 const out=process.env.OUTPUT
-const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT_CASES,'utf8')).map(v=>v.q):process.argv[2]==='--field'?require('./field-check.json').sets.flatMap(s=>s.rows.map(r=>r.q)):process.argv[2]==='--benchmark'?require('./people-check.json').rows.map(r=>r.query):process.argv.slice(2)
+const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT_CASES,'utf8')).map(v=>v.q):process.argv[2]==='--scenarios'?require('./scenario-check.json').sets.flatMap(s=>s.rows.map(r=>r.q)):process.argv[2]==='--field'?require('./field-check.json').sets.flatMap(s=>s.rows.map(r=>r.q)):process.argv[2]==='--benchmark'?require('./people-check.json').rows.map(r=>r.query):process.argv.slice(2)
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--disable-gpu']})
  try{
@@ -26,12 +26,27 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
    const data=await page.evaluate(()=>{
     const {ctx,reason,stats,candidates,log,ms}=scoutState.online
     return {q:document.querySelector('#brief textarea').value,ctx,reason,stats,ms,log,
+     routes:[...document.querySelectorAll('.net-person')].map(card=>[...card.querySelectorAll('.net-links a')].map(a=>a.href)),
+     visible:[...document.querySelectorAll('.net-person')].map(el=>el.innerText),
      unconfirmed:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,missing:x.missing,flags:[x.productOk,x.outcomeOk,x.roleOk,x.regionOk,x.responsibilityMissing]})),
-     results:candidates.filter(x=>x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,profile:x.url,proof:x.proof.url,title:x.proof.title,evidence:x.evidence.map(e=>e.url),workSample:x.proof.excerpt,links:x.social,home:x.homepage,matched:x.relevant}))}
+     results:candidates.filter(x=>x.confirmed).map(x=>({name:x.name,work:x.occupation,source:x.kind||x.via,profile:x.url,proof:x.proof.url,title:x.proof.title,evidence:x.evidence.map(e=>e.url),workSample:x.proof.excerpt,links:x.social,home:x.homepage,github:x.github,matched:x.relevant}))}
    })
    const ref=/^\d$/.test(id)?id:'custom'+cases.indexOf(id)
    console.log(JSON.stringify([id,data.reason,data.stats.profiles,data.stats.reviewed,data.results.map(r=>[r.name,r.source,r.links?.handle]),data.ms,data.log.filter(v=>v.status==='limited'||v.status==='unavailable').map(v=>v.name)]))
    if(out)fs.writeFileSync(out+ref+'.json',JSON.stringify(data,null,2))
+   if(data.results.length>1&&await page.locator('.fit-compare').count()){
+    await page.locator('.fit-compare summary').click()
+    assert.equal(await page.locator('.fit-compare a.compare-grid').count(),data.results.length)
+    for(const width of [1280,390,320]){
+     await page.setViewportSize({width,height:844})
+     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+     if(width===390&&out)await page.screenshot({path:out+ref+'-compare.png'})
+    }
+    await page.locator('.fit-compare a.compare-grid').last().click()
+    assert(await page.locator('#match-'+(data.results.length-1)).evaluate(el=>el.getBoundingClientRect().top<innerHeight))
+    await page.locator('.fit-compare summary').click()
+    await page.evaluate(()=>{document.querySelector('.net-heading').scrollIntoView()})
+   }
    for(const width of [1280,390,320]){
     await page.setViewportSize({width,height:844})
     await page.waitForTimeout(180)

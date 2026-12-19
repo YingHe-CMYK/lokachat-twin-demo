@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict')
 const run=require('node:util').promisify(require('node:child_process').execFile)
 const src=['scout-social.js','scout-builders.js'].map(p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8')).join('\n')
-const builders=vm.runInNewContext(src+'\nScoutBuilders',{URL,URLSearchParams})
+const builders=vm.runInNewContext(src+'\nScoutBuilders',{URL,URLSearchParams,atob,TextDecoder})
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 const allowed=['pypi.org','en.wikipedia.org','www.wikidata.org','dev.to','registry.npmjs.org','api.github.com']
 async function get(url,options,ms){
@@ -59,12 +59,127 @@ async function main(){
  assert.equal((await query(npmQuestion,npmFixture(false,null)))[0].xAccount,null)
  assert.equal((await query(npmQuestion,npmFixture(false,'current',true)))[0].xAccount.handle,'current')
  assert.equal((await query(npmQuestion,npmFixture(false,'current',true,true))).length,0)
- console.log('Local author intersection and no-guessed-X tests passed.')
+ const single='Who created the Python library QuartzKit? Give me their GitHub.'
+ const npmSingle='Who was the original author of the npm package QuartzKit? Include their GitHub.'
+ for(const q of [single,npmSingle,'查找开源项目 QuartzKit 的原作者，附 GitHub 链接。','Who created QuartzKit and what is their GitHub account?']){
+  const spec=builders.intent(q)
+  assert.deepEqual(Array.from(spec.products),['QuartzKit'])
+  assert.equal(spec.requireGitHub,true)
+ }
+ assert.equal(builders.intent('查找 github.com/ex-dev/QuartzKit 的维护者'),null)
+ assert.equal(builders.intent('找出 QuartzKit 的首位贡献者和 GitHub'),null)
+ assert.equal(builders.intent('Who wrote the paper on software engineering?'),null)
+ assert.equal(builders.intent('Find the original author of the npm package @example/quartz-kit.').products[0],'@example/quartz-kit')
+ assert.equal(builders.intent('Who created the GitHub repo example-org/QuartzKit?').repo,'example-org/QuartzKit')
+ function singleFixture({wrongName=false,maintainerOnly=false,unrelated=false,noBio=false,conflict=false,alias=false,otherOwner=false}={}){
+  return async url=>{
+   const {hostname,pathname}=new URL(url)
+   const repo='sample-dev/quartzkit'
+   if(hostname==='en.wikipedia.org')return {json:()=>({query:{pages:[]}})}
+   if(hostname==='www.wikidata.org')return {json:()=>({entities:{}})}
+   if(hostname==='pypi.org'){
+    const first=pathname.includes('/0.1/')
+    const info={name:'quartzkit',version:first?'0.1':'3.4',author:first&&!maintainerOnly?'Robin Sample':'',
+     maintainer:'Gina Smith',project_urls:{Repository:'https://github.com/'+(first?repo:'project-org/quartzkit')}}
+    return {json:()=>({info,releases:{'3.4':[{upload_time:'2024-01-01'}],'0.1':[{upload_time:'2014-01-01'}]}})}
+   }
+   if(hostname==='registry.npmjs.org'){
+    const name='quartzkit'
+    const version=(version,author)=>({name,version,author,repository:{url:'git+https://github.com/'+(otherOwner?'unrelated':'project-org')+'/quartzkit.git'}})
+    return {json:()=>({name,versions:{'0.1.0':version('0.1.0',maintainerOnly?'':conflict||otherOwner?'Anita Smith':'Robin Sample'),'2.1.0':version('2.1.0','Gina Smith')},
+     time:{'0.1.0':'2018','2.1.0':'2020'},'dist-tags':{latest:'2.1.0'},maintainers:[{name:'sample-dev'}]})}
+   }
+   if(pathname.endsWith('/readme')){
+    const md=(maintainerOnly?'Maintained by ':unrelated?'An unrelated app was created by ':'The original author of QuartzKit is ')+'[Robin Sample](https://github.com/'+(alias?'robin':'sample-dev')+')'
+    return {json:()=>({encoding:'base64',content:Buffer.from(md).toString('base64'),html_url:'https://github.com/project-org/quartzkit/blob/main/README.md'})}
+   }
+   if(pathname.startsWith('/search/'))return {json:()=>({items:[]})}
+   const login=pathname.split('/').at(-1)
+   return {json:()=>({name:wrongName?'Robin Smith':alias?'Robin':login==='unrelated'?'Anita Smith':'Robin Sample',login,type:login==='project-org'?'Organization':'User',html_url:'https://github.com/'+login,
+    bio:noBio||login==='unrelated'?'Contributor to QuartzKit':'Creator of QuartzKit.'})}
+  }
+ }
+ for(const q of [single,npmSingle]){
+  const row=(await query(q,singleFixture()))[0]
+  assert.equal(row.name,'Robin Sample')
+  assert.equal(row.github.url,'https://github.com/sample-dev')
+  assert.equal(row.xAccount,null)
+  assert.equal(row.url,row.github.url)
+  assert(row.builder.records.some(v=>v.title.includes('0.1')))
+  assert.equal((await query(q,singleFixture({wrongName:true}))).length,0)
+  assert.equal((await query(q,singleFixture({maintainerOnly:true}))).length,0)
+ }
+ assert.equal((await query(npmSingle,singleFixture({unrelated:true}))).length,0)
+ assert.equal((await query(npmSingle,singleFixture({conflict:true}))).length,0)
+ assert.equal((await query('Who created the GitHub repo wrong-repo/QuartzKit?',singleFixture())).length,0)
+ assert.equal((await query(npmSingle,singleFixture({alias:true,noBio:true})))[0].github.login,'robin')
+ assert.equal((await query(single,singleFixture({unrelated:true,noBio:true}))).length,0)
+ assert.equal((await query('找 QuartzKit 的原作者及 GitHub',singleFixture({unrelated:true,otherOwner:true})))[0].name,'Robin Sample')
+ assert.equal((await query('找 QuartzKit 的原作者及 GitHub',singleFixture({unrelated:true,otherOwner:true,noBio:true}))).length,0)
+ function graph(omit='',change=''){
+  const statement=value=>[{mainsnak:{datavalue:{value}}}]
+  return async url=>{
+   const {hostname,pathname,searchParams}=new URL(url)
+   if(hostname==='en.wikipedia.org')return {json:()=>({query:{pages:[]}})}
+   if(hostname==='pypi.org'){
+    const version=pathname.includes('/0.1/')?'0.1':'3.4'
+    const info={name:'quartzkit',version,author:'Robin Sample',project_urls:{Repository:'https://github.com/sample-dev/quartzkit'}}
+    return {json:()=>({info,releases:{'0.1':[{upload_time:'2017'}]}})}
+   }
+   if(hostname==='www.wikidata.org'){
+    const label=searchParams.get('search')
+    if(label)return {json:()=>({search:[{label,id:label==='Robin Sample'?'Q41':'Q43'}]})}
+    const project={P943:statement({id:'Q41'}),P1324:statement('https://github.com/sample-dev/quartzkit.git')}
+    const human={P31:statement({id:'Q5'}),P800:statement({id:'Q43'}),P2037:statement('sample-dev')}
+    if(omit){delete human[omit];delete project[omit]}
+    if(change==='other')human.P2037=statement('other-developer')
+    if(change==='joint')project.P943.push(...statement({id:'Q99'}))
+    if(change==='other-creator')project.P170=statement({id:'Q42'})
+    return {json:()=>({entities:{Q41:{id:'Q41',claims:human},Q43:{id:'Q43',claims:project}}})}
+   }
+   return {json:()=>({})}
+  }
+ }
+ const publicRecord=(await query(single,graph()))[0]
+ assert.equal(publicRecord.github.url,'https://github.com/sample-dev')
+ assert.equal(publicRecord.github.source,'https://www.wikidata.org/wiki/Q41#P2037')
+ for(const missing of ['P2037','P31','P943','P1324','P800'])assert.equal((await query(single,graph(missing))).length,0)
+ for(const issue of ['other','joint','other-creator'])assert.equal((await query(single,graph('',issue))).length,0)
+ const spaced='Who originally started Solar Ledger, the open-source accounting project? I’d like the creator’s personal GitHub profile.'
+ for(const q of [spaced,'Who created the open-source software Solar Ledger? Include GitHub.','查找 Solar Ledger 的原作者和 GitHub。']){
+  assert.deepEqual([...builders.intent(q).products],['Solar Ledger'])
+ }
+ assert.equal(builders.intent('I would like the creator’s GitHub profile.'),null)
+ const archive=({missing=false,ambiguous=false,wrong=false,prose=false,maintainer=false}={})=>async url=>{
+  const {hostname,searchParams}=new URL(url)
+  const name='Robin Sample',fact=value=>[{mainsnak:{datavalue:{value}}}]
+  if(hostname==='en.wikipedia.org'){
+   const line=prose?'Solar Ledger was started in 2014 by Robin Sample.':'| '+(maintainer?'maintainer':'author')+' = [[Robin Sample]]'
+   const content='{{Infobox software\n|name = Solar Ledger\n'+line+'\n}}'
+   return {json:()=>({query:{pages:[{title:'Solar Ledger',pageprops:{wikibase_item:'Q11'},revisions:[{slots:{main:{content}}}]}]}})}
+  }
+  if(hostname==='www.wikidata.org'){
+   if(searchParams.has('search'))return {json:()=>({search:[{label:name,id:'Q22'}]})}
+   const claims={P31:fact({id:'Q5'}),P2037:fact('sample-developer')}
+   if(ambiguous)claims.P2037.push(...fact('different-person'))
+   return {json:()=>({entities:{Q11:{id:'Q11',claims:missing?{}:{P170:fact({id:wrong?'Q23':'Q22'})}},Q22:{id:'Q22',labels:{en:{value:name}},claims}}})}
+  }
+  if(hostname==='api.github.com')throw Error('GitHub quota unavailable')
+  return {json:()=>({})}
+ }
+ for(const options of [{},{prose:true}]){
+  const [hit]=await query(spaced,archive(options))
+  assert.equal(hit.github.url,'https://github.com/sample-developer')
+  assert.equal(hit.builder.verified,true)
+  assert.equal(hit.builder.records.length,2)
+ }
+ for(const options of [{missing:true},{wrong:true},{ambiguous:true},{maintainer:true}])assert.equal((await query(spaced,archive(options))).length,0)
+ console.log('Single and joint authorship, disputed ownership, GitHub identity and no-guessed-X checks passed.')
  for(const topic of process.argv.slice(2)){
   const specs=builders.intent(topic)
   const found=await query(topic,get)
-  console.log(JSON.stringify({specs,results:found.map(({name,builder,xAccount})=>({name,builder,xAccount}))}))
-  if(!found.length||!found[0].builder.verified||specs.requireX&&!found[0].xAccount)process.exitCode=1
+  console.log(JSON.stringify({specs,results:found.map(({name,builder,github,xAccount})=>({name,builder,github,xAccount}))}))
+  if(!found.length||!found[0].builder.verified||specs.requireX&&!found[0].xAccount||specs.requireGitHub&&!found[0].github)process.exitCode=1
  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

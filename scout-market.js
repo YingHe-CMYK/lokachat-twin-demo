@@ -1,0 +1,214 @@
+// Product discovery by user problem, independent of category labels. Search postings
+// identify projects to CHECK, never a person to recommend. Re-read the live public
+// record for every shortlisted project, and reapply the complete brief to its text.
+const ScoutMarket=(()=>{
+ const concepts=[
+  ['跨语言配音','video dubbing',/配音|译制视频|外语翻配|跨语种配音|\bdubbing\b|dub (?:a |my )?videos?|video translation/i,'dubbing dub translation translate video videos languages localization',/\bdubb?(?:ing|ed|s)?\b|(?:translat\w*|localiz\w*).{0,40}(?:audio|video|speech)|(?:audio|video|speech).{0,36}(?:translation|localization)/i],
+  ['保留原声','voice preservation',/原声|原来的.{0,10}(?:说话|声音)|保留.{0,18}(?:音色|声音|语气)|原(?:来|本|始).{0,16}(?:音色|声音|语气)|(?:语气|声音|音色).{0,6}保留|clon(?:e|ing) (?:the )?voice|voice cloning|original voice/i,'voice voices clone cloning tone emotion speaker original',/(?:original|same|clone[ds]?|preserv\w*|retain\w*|replicat\w*).{0,60}(?:voice|tone|speaker|emotion)|voice.{0,16}clon\w*/i],
+  ['跨国雇用','global employment',/跨(?:国|境)(?:招|用|雇)|全球(?:人才|雇用|招聘|雇佣|用工)|海外(?:用工|雇佣|招聘)|国际雇佣|(?:international|global|cross.border) (?:payroll|employment|hiring|workforce|teams?)|employer of record|hir(?:e|ing).*?(?:globally|worldwide|internationally)/i,'employment global international remote worldwide countries hire hiring employees EOR',/employer of record|\bEOR\b|(?:global|international|worldwide|across borders|countries).{0,105}(?:emplo[yw]|hir(?:e|ing)|workforce|onboard|HR platform|contractors?|global team)|(?:employ\w*|hir(?:e|ing)|workforce|onboard\w*|HR platform|contractors?|manage (?:their |your )?teams?).{0,100}(?:globally|worldwide|international|global|countries|across borders|anywhere in the world)/i],
+  ['薪资管理','payroll',/发薪|薪酬|薪资|工资发放|代发工资|payroll|pay (?:our |their |your )?(?:workforce|employees|staff)/i,'salaries compensation payroll wages pay salary payments',/\bpayrolls?\b|(?:pay|compensate|paying) (?:their |your |the )?(?:team|employees|workers|staff|talent|contractors)|(?:manage|process|send) (?:monthly )?(?:wages|salaries)/i],
+  ['邻里分享','neighbour sharing',/邻里(?:分享|互助|共享)|邻居.{0,16}(?:分享|送给|赠送)|neighbou?rs?.{0,80}(?:share|give|exchange|donat)|(?:shar(?:e|ing)|giving|donat\w*).{0,60}neighbou?rs?\b/i,'neighbors neighbours communities community local sharing give exchange nearby',/\bneighbou?rs?\b|people (?:living )?nearby|local (?:residents|people|community)|(?:peer.to.peer|person.to.person|community.based) (?:sharing|exchange|food)/i],
+  ['余粮互赠','food sharing',/剩余食物|多余食物|余粮|食物分享|(?:spare|unwanted|surplus|leftover|excess) food|food sharing/i,'surplus food waste share sharing spare leftovers',/(?:shar\w*|give|giving|offer\w*|exchang\w*|donat\w*).{0,64}(?:food|leftovers)|(?:food|leftovers).{0,74}(?:shar\w*|give away|donat\w*|given away|exchanged)/i],
+  ['商品摄影','product imagery',/商品(?:照|图|拍摄)|产品(?:拍摄|图像|图片|摄影)|product photos?|product images?|commerce photography/i,'photo photography product products images commerce',/(?:commerce|product|merchandise|catalog|e-?commerce) (?:photos?|shots?|pictures?|imagery|images?|photography)|(?:photos?|images?|photography).{0,50}(?:online sellers|online stores|resellers|merchants|marketplaces)/i],
+  ['去除背景','background removal',/去背|抠图|去除背景|背景消除|remov(?:ing|e) (?:the )?background|background[- ]removal/i,'background backgrounds remove removing removal',/remov\w*.{0,28}background|background[- ]remov|cut out (?:the )?(?:background|object)/i],
+  ['智能购物车','smart carts',/购物车上|智能购物车|smart (?:shopping )?carts?|smart trolleys?/i,'shopping cart carts cashierless checkout grocery groceries',/smart (?:shopping |grocery |retail )?(?:carts?|trolleys?)|(?:AI|camera)[- ](?:powered |enabled )?(?:shopping )?carts?/i],
+  ['商品识别','item recognition',/识别.{0,12}商品|识别购物|商品识别|recogniz\w* (?:items|products)|product recognition/i,'identify recognition sensor vision detect camera cameras',/(?:image|object|visual|item|product) recognition|computer vision|(?:recogniz|identif|detect)\w*.{0,40}(?:product|item|grocer)|cameras? .{0,25}(?:see|detect|recogniz|track)/i],
+  ['快速结账','faster checkout',/结账|无人收银|self[- ]?checkout|cashierless|checkout lines/i,'checkout cashier cashiers cashierless queues line',/check[- ]?out|cashierless|skip (?:the )?line/i],
+  ['商户线上收款','online merchant payments',/线上收款|网站.{0,20}收款|商户收款|(?:accept|collect|take|process).{0,35}payments.{0,58}(?:online|website|apps?)|merchant payments/i,'merchants websites website apps online accept collect businesses',/(?:accept|collect|take|process|receive)\w*.{0,60}payments?.{0,145}(?:online|websites?|mobile apps?)|(?:online|website|mobile app).{0,55}(?:merchant|accept|collect|receive).{0,30}payments?/i],
+  ['医疗物资','medical supplies',/医疗物资|药品配送|血液运输|medical (?:supplies|delivery|deliveries|goods|products)|vaccine delivery|blood delivery/i,'blood medicine medicines medical vaccines supplies medication',/blood|vaccines?|medicines?|medication|medical (?:goods|supplies|products)|pharmaceuticals?/i],
+  ['实际落地','field deployment',/实际落地|落地的依据|已部署|已交付|真正带到|实际交付|actually deployed|in production|field[- ]tested|has delivered/i,'installed delivered deployed deliveries rolled launched operating stores locations retailers',/(?:operating|available|live|in use|used|introduced|rolling out|rolled out|launched|deployed|installed|in operation) (?:at|in|to|by|across)|\bdeliver(?:ed|ies|ing)\b.{0,55}(?:blood|vaccines?|doses?|medicine|medical|health)|\b(?:customers? (?:use|include)|working on farms|in production|operational|in the field|have (?:sold|served|shipped)|acres)|\b\d+[,.\d]*\+? (?:stores?|locations?|retailers?|deliveries)|(?:retailers?|stores?|supermarkets?) (?:using|use|are using)/i],
+  ['临床文书','clinical documentation',/病历|临床(?:文书|笔记|记录)|(?:clinical|medical|patient|chart|doctor|physician|visit) (?:notes?|documentation|scribes?|charting)|ambient scrib/i,'clinical patients clinicians scribe charting physician documentation',/clinical (?:notes?|documentation|scribe)|(?:clinician|physician|patient|doctor|medical|hospital|clinic|healthcare).{0,140}(?:notes?|charting|scrib(?:e|ing)|documentation)|(?:notes?|charting|scrib(?:e|ing)|documentation).{0,140}(?:clinician|physician|patient|doctor|medical|clinic|healthcare)/i],
+  ['语音记录','spoken conversations',/医患对话|诊间对话|诊疗对话|医患沟通|ambient (?:medical |clinical )?scrib|patient conversations?|doctor.patient (?:dialogue|interaction)/i,'audio conversation listening ambient speech transcribe dictation',/ambient|conversations?|dictat(?:ion|e)|dialogue|listens? (?:in |to )|record(?:s|ing|ed)? (?:patient|visits|encounters|the visit|the conversation)|transcrib|speech.to.text|voice (?:note|to|recording)/i],
+  ['会议','meetings',/会议|开会|例会|\bmeetings?\b|video conferencing/i,'meetings meeting conferencing zoom',/\bmeetings?\b|video calls?|video conferencing|zoom calls?|conference calls?/i],
+  ['转写','transcription',/转写|转录|语音转文|录音转文|逐字稿|transcri(?:pt|be|bi)|speech.to.text/i,'transcript transcripts transcription transcribe transcribes',/transcri(?:pt|be|bi)|speech.to.text/i],
+  ['摘要','summaries',/摘要|会议纪要|自动总结|summar(?:y|ies|iz|is)|recaps?\b/i,'summary summaries summarize summarizes recap',/summar(?:y|ies|iz|is)|recaps?\b|key takeaways|meeting minutes/i],
+  ['内容检索','searchable records',/可搜|可检索|搜索录音|检索会议|searchable|search (?:across|through|past|recordings|transcripts)/i,'search searchable retrieve ask',/search(?:able|ing)?|retriev(?:e|al)|ask questions (?:of|about|across)/i],
+  ['客户支持','customer support',/(?<!语音|电话)客服|客户支持|customer (?:support|service)|support tickets?|help ?desk/i,'support service tickets helpdesk',/customer (?:support|service)|support (?:operations|teams?|tickets?|agents?|reps?)|help ?desk|contact cent(?:er|re)|customer (?:questions|queries|requests)/i],
+  ['电话语音','voice calls',/智能外呼|漏接电话|电话.{0,5}接不过来|接听电话|电话客服|电话接待|语音助手|语音代理|语音客服|语音机器人|来电|miss(?:ed|ing) (?:customer )?(?:phone )?calls|voice (?:agents?|assistant|ai|bots?)|phone calls?|answer(?:ing)? calls/i,'voice calls phone receptionist telephone',/\bvoice[- ](?:based |enabled |powered )?(?:ai|agent|assistant|bot|interface)|\b(?:ai|automated|intelligent) (?:phone|call|receptionist|voice)|(?:answer|handle|take|pick up|make|automate|place)(?:s|ing|d)? .{0,32}(?:phones?|calls?)|phone (?:agent|automation|assistant)|conversational (?:phone|speech)/i],
+  ['预约排期','appointment scheduling',/预约|排班|排期|appointments?|booking|scheduling/i,'appointment appointments scheduling schedule booking',/\b(?:appointments?|booking|scheduling|bookings|rescheduling)\b|schedule (?:calls?|visits?|meetings?)/i],
+  ['招聘','recruiting',/招聘|招人|筛简历|人才筛选|recruit(?:ers?|ing|ment)|candidate screening/i,'hire hiring recruiting talent recruiter',/hir(?:ing|e) (?:talent|teams?|engineer|candidates?|staff)|recruit(?:er|ing|ment)|candidate (?:sourcing|screening)|talent acquisition/i],
+  ['简历筛选','resume screening',/筛选?简历|简历筛选|resume (?:screening|review)|screen(?:ing)? (?:resumes|candidates)/i,'resumes resume screening candidates',/resume.{0,70}(?:screen|review|rank)|(?:screen|review|rank).{0,70}(?:resumes?|candidates?)|candidate screening/i],
+  ['面试','interviews',/面试|(?:job|candidate|recruitment|hiring|mock|technical) interviews?|interview (?:automation|software|tool|prep|platform)/i,'interviews interviewing interview',/\binterview(?:s|ing|er|ers)?\b/i],
+  ['餐饮','restaurants',/餐饮|餐馆|餐厅|饭店|restaurants?|foodservice/i,'restaurants restaurant foodservice',/restaurants?|food ?service|hospitality (?:businesses|operators)/i],
+  ['牙科','dental care',/牙科|牙医|口腔诊所|dentists?|dental/i,'dental dentist dentists',/dentists?|dental/i],
+  ['医护服务','healthcare',/医疗机构|医院|诊所|临床医生|medical clinics?|hospitals?|healthcare providers?|physicians?/i,'hospital hospitals clinical healthcare clinics patient',/hospital[s]?\b|medical (?:providers?|practices?)|clinics?|healthcare|patients?|physicians?/i],
+  ['药物研发','drug discovery',/药物研发|新药发现|药物发现|drug (?:discovery|design|development)/i,'drug discovery drugs therapeutics',/drug (?:discovery|design|development)|discover(?:ing)? (?:new )?(?:drugs|therapeutics)|design(?:ing)? (?:new )?(?:medicines|drugs)/i],
+  ['临床试验','clinical trials',/临床试验|临床试验招募|clinical trials?/i,'clinical trials trial',/clinical (?:trials?|studies|research)|trial (?:sites|enrollment)/i],
+  ['法律服务','legal work',/律师|律所|法律服务|法律工作|law firms?|legal (?:work|services?|tech|teams?)|lawyers?/i,'lawyers legal law attorney',/law firms?|lawyers?|attorneys?|\blegal\b|paralegals?/i],
+  ['合同审查','contract review',/审(?:查|核|阅)合同|合同(?:审查|审核|审阅|风险)|(?:review|analy[sz]|audit|check).{0,24}contracts?|contract (?:review|analysis|redlin)/i,'review contracts contract redlining clauses',/(?:\bcontracts?|agreements?|clauses?) (?:review|analys|analyz|redlin|risk|negotiat|auditing)|(?:redlin\w*|review\w*|analys\w*|analyz\w*|negotiat\w*|vetting|audit\w*)\s+(?:\w+[ -]){0,5}(?:contracts?|agreements?|clauses?)\b/i],
+  ['保险理赔','insurance claims',/理赔|insurance claims?|claims processing/i,'insurance claims adjusters',/\bclaims?\b.{0,70}(?:insurance|processing|denial|adjusters?|settlement)|(?:insurance|processing|adjusters?|denied).{0,90}\bclaims?\b/i],
+  ['发票','invoicing',/发票|开票|invoic(?:es?|ing)/i,'invoice invoices invoicing',/\binvoic(?:es?|ing)\b/i],
+  ['会计记账','accounting',/记账|会计|账务|bookkeeping|accounting/i,'accounting accountants bookkeeping',/bookkeeping|accountants?|accounting|general ledger/i],
+  ['对账','reconciliation',/对账|reconcil(?:ing|e|iation)/i,'reconciliation reconcile matching',/reconcil(?:ing|e|iation)|transaction matching/i],
+  ['防欺诈','fraud detection',/反欺诈|欺诈检测|防欺诈|风控反诈|fraud (?:detection|prevention)|detect fraud/i,'fraud fraudulent',/fraud (?:detection|prevention|protection|monitoring)|(?:fight|stop|prevent|detect|reduce|combat)\w*.{0,50}fraud|fraudulent (?:transactions?|activity)/i],
+  ['支付','payments',/支付系统|在线支付|支付工具|支付业务|支付基础设施|payment (?:processing|platform|infrastructure|gateway)|online payments/i,'payments payment transaction merchants',/payments?|merchant acquiring|checkout/i],
+  ['电商','e-commerce',/电商|网店|在线零售|e-?commerce|online (?:retailers?|merchants?|stores?)|shopify (?:stores?|merchants?)/i,'ecommerce commerce shopify merchants stores',/e-?commerce|online (?:merchants?|retail|stores?|brands?)|shopify|online sellers|direct.to.consumer/i],
+  ['退换货','returns management',/退换货|退货|退单|return(?:s)? management|product returns/i,'returns refunds exchanges',/\breturns?\b.{0,65}(?:management|exchanges?|refunds?|process|shipping|logistics)|(?:product|customer|online|commerce) returns|reverse logistics/i],
+  ['供应链','supply chain',/供应链|supply chain/i,'supply chain logistics sourcing',/supply chain|supplier management|procurement/i],
+  ['库存','inventory',/库存|补货|inventory|stockouts?/i,'inventory stockouts replenishment',/inventory|stock ?outs?|replenishment/i],
+  ['物流货运','freight',/货运|货代|卡车运输|freight|trucking/i,'freight trucking truck logistics',/freight|trucking|truck drivers?|truckloads?/i],
+  ['自动驾驶','autonomous driving',/自动驾驶|无人驾驶|self.driving|autonomous (?:vehicles?|cars?|trucks?|driving)/i,'autonomous driving vehicles driverless',/self.driving|autonomous (?:vehicles?|cars?|trucking|trucks?|driving|fleets?)|driverless/i],
+  ['无人机','drones',/无人机|\bdrones?\b|\buav\b/i,'drone drones aerial uav',/\bdrones?\b|unmanned aerial|\buavs?\b/i],
+  ['工业制造','manufacturing',/制造业|工厂|生产线|factory|factories|manufacturing/i,'manufacturing factories factory production',/manufactur|factories|factory|production lines?/i],
+  ['质量检测','quality inspection',/缺陷检测|质检|瑕疵|外观检测|质量检测|defect detection|quality inspection/i,'inspection quality defects detection',/defects?|quality (?:inspection|control|assurance)|visual inspection/i],
+  ['计算机视觉','computer vision',/计算机视觉|机器视觉|computer vision|machine vision/i,'computer vision visual imaging',/(?:computer|machine) vision|vision models?/i],
+  ['建筑施工','construction',/建筑工地|施工|建筑业|construction/i,'construction contractors building',/\bconstruction\b|general contractors?|building sites?/i],
+  ['房地产','real estate',/房地产|房产|地产经纪|real estate|property management/i,'property real estate housing properties',/real estate|property management|residential properties|homebuyers?/i],
+  ['能源存储','energy storage',/储能|电池存储|battery storage|energy storage/i,'battery batteries energy storage',/energy storage|(?:battery|batteries).{0,55}storage|storage.{0,55}batter(?:y|ies)/i],
+  ['气候','climate',/气候科技|气候变化|climate (?:tech|change)/i,'climate emissions decarbonization',/climate|decarboni[sz]|carbon (?:removal|capture|emissions)/i],
+  ['营销内容','marketing content',/营销内容|广告素材|营销素材|营销视频|marketing (?:content|creative|videos?)|ad creative/i,'marketing advertising ads creative campaigns',/marketing|advertis|\bads\b|campaigns?/i],
+  ['视频生成','video generation',/视频生成|生成视频|文生视频|视频制作|video (?:generation|creation)|generat(?:e|es|ing) (?:ai )?videos?|text.to.video/i,'video videos generation generate',/(?:creat|generat|produc|personaliz).{0,65}videos?|videos?.{0,65}(?:creat|generat|produc|personaliz)|text.to.video/i],
+  ['视频剪辑','video editing',/视频剪辑|剪视频|video editing|edit(?:ing)? videos?/i,'video edit editing clips',/video (?:edit|clipp)|(?:edit|cut|clip).{0,45}videos?/i],
+  ['语言学习','language learning',/语言学习|学外语|学英语|口语练习|language learning|learn (?:a |new )?languages?/i,'language languages learning english',/(?:learn|practice|speak|teach).{0,60}(?:languages?|english|spanish)|(?:english|language).{0,40}(?:learning|tutor|classes?|lessons?|practice)/i],
+  ['辅导教学','tutoring',/个性化教学|辅导学生|家教|智能辅导|tutoring|ai tutors?/i,'learning tutors tutor tutoring students',/\btutor(?:ing|s)?\b|personalized learning/i],
+  ['代码审查','code review',/代码审查|代码评审|审代码|code reviews?|review(?:ing)? (?:pull requests|code)/i,'review code reviews pull requests',/code reviews?|review(?:ing|s)? (?:pull requests|code)|reviews? (?:your )?code/i],
+  ['自动测试','test automation',/自动化测试|自动测试|test automation|automated testing/i,'tests testing automated automation',/automated testing|test automation|(?:generate|write|create|automate).{0,40}tests?/i],
+  ['数据库','databases',/数据库|databases?\b/i,'database databases db sql',/\bdatabases?\b|(?:postgres|sql|nosql)\b/i],
+  ['向量检索','vector search',/向量(?:数据库|检索|搜索)|vector (?:databases?|search|stores?)/i,'vector vectors embeddings',/\bvector(?:s)?\b|embedding(?:s)? (?:search|store|database)/i],
+  ['企业知识','company knowledge',/企业知识|企业内部搜索|企业搜索|内部文档|enterprise search|internal (?:knowledge|documents)/i,'knowledge enterprise search documents internal',/enterprise search|company knowledge|internal (?:knowledge|documents?|data|search)|knowledge base/i],
+  ['无代码','no-code',/无代码|零代码|no[ -]?code/i,'code nocode',/no[ -]?code|without (?:any |writing )?code/i],
+  ['网络安全','cybersecurity',/网络安全|信息安全|cybersecurity|cyber security/i,'cybersecurity security',/cyber ?security|security (?:teams?|operations|platform|risks?)/i],
+  ['身份验证','identity verification',/身份验证|身份认证|identity verification|authentication/i,'verification identity authentication',/identity (?:verification|management)|authentication|verify (?:the )?identity/i],
+  ['邮件','email',/电子邮件|邮件自动化|邮件营销|邮箱管理|email marketing|email automation|email clients?/i,'email inbox emails',/\be-?mails?\b|\binbox\b/i],
+  ['销售线索','sales prospecting',/销售线索|获客线索|销售拓客|销售开发|lead generation|sales prospecting|sales development/i,'leads prospecting outreach sales',/lead generation|sales (?:prospecting|development|outreach|leads)|prospecting|outbound sales/i],
+  ['订阅计费','subscription billing',/订阅计费|订阅管理|订阅收费|subscription (?:management|billing)|recurring billing/i,'billing recurring subscriptions subscription',/subscription(?:s| billing| management)|recurring billing/i]
+ ]
+ const relevantRole=role=>/founder|technical lead|executive|ceo|cto/i.test(role)
+ function needs(input){
+  return concepts.some(([, ,cue])=>cue.test(input))&&/怎么做|如何(?:实现|落地)|已有产品|解决方案|类似产品|同行|想请教|谁做过|想借鉴|谁能帮|找人|谁能做|谁可以|who (?:has |can |built)|how (?:can|do)|learn from|similar products?|product team/i.test(input)
+ }
+ // Match the product's market from evidence, independently of office or founder location.
+ const african='DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW'.split(' ')
+ const countries=[...new Set([...african,...'AR AT AU BD BE BO BR CA CH CL CN CO CR CU CZ DE DK DO EC ES FI FR GB GR HK ID IE IL IN IT JP KH KR LK MM MX MY NL NO NP NZ PE PH PK PL PT RO SA SE SG TH TW UA US UY VE VN AE'.split(' ')])]
+ const en=new Intl.DisplayNames(['en'],{type:'region'}),zh=new Intl.DisplayNames(['zh'],{type:'region'})
+ const label=code=>code==='002'?'Africa':en.of(code)
+ const matchRegion=code=>code==='002'?/\bAfrica\b|非洲/i:new RegExp('\\b'+label(code)+'\\b|'+zh.of(code),'i')
+ function markets(input){
+  if(!/市场|落地|交付|部署|服务|客户|当地|配送|支付|收款|商户|产品|market|deliver|payment|launch|deployed|businesses|customers|serving/i.test(input))return []
+  const codes=countries.filter(code=>matchRegion(code).test(input))
+  const group=!codes.length&&/\bAfrica\b|非洲/i.test(input)
+  return (group?['002']:codes).map(code=>{
+   const names=code==='002'?['Africa',...african.map(label)]:[label(code)]
+   const geo=new RegExp('\\b(?:'+names.join('|')+')(?:n|an|ian|ns|ans)?\\b','i')
+   return [code==='002'?'非洲':zh.of(code),label(code),matchRegion(code),names.join(' '),text=>geo.test(text)&&!/(?:based|headquartered|offices?) in .{0,10}$/i.test(text.slice(0,text.search(geo)))]
+  })
+ }
+ function identify(input){
+  return [...concepts.filter(([, ,cue])=>cue.test(input)),...markets(input).map(row=>[...row.slice(0,4),{test:row[4]}])]
+ }
+ const words=v=>String(v||'').toLowerCase().match(/[a-z][a-z0-9]{1,26}/g)||[]
+ const extra=/^(?:want|help|which|need|looking|building|build|built|work|working|works|person|someone|their|company|companies|startup|product|products|one|two|three|find|with|for|and|the|are|from|can|who|have|has|that|someone|using|some|does|solution|would|could|like|discuss|business|founders?|founding|startups?|meet|software|partners?|team|users?|problem|tools?|technology|machine|early|stage|based|really|top|good|best|please|make|show|know|proven|experience|shipped|take|into|doing|past|reach|contact|real|provide|tell|companies|send|example|examples|recommend|successful|personally|must|identify|your|our|possible|made|ask|people|share|talk|similar|first|worked|use|useful|actual|already|more|able|instead|prefer|interested|around|found|give|currently|many|source|list|provide|public|social|each|linkedin|twitter|profile|evidence|compare|preferably|least|industry|market|year|years|businesses|look|would|want|please|what|also|customer|needs|including|time|best|best|open|english|available|role|helping|across|world|about|creating|developed|platforms?|service|services)$/
+ const genericTerms=v=>[...new Set(words(v).filter(w=>w.length>2&&!extra.test(w)))]
+ const aliases={'model inference':'inference deployment models serving llama deploy','LLM gateway':'llm llms gateway routing router','open weights':'open models llama','AI infrastructure':'infrastructure model inference','robotics':'robots robotic robotics robot','clinical documentation':'notes healthcare scribing records','warehousing':'fulfillment warehouse warehouses','agriculture':'farmers farms agricultural farm crops','trusted execution':'enclaves trusted','AI':'ai artificial intelligence','developer tools':'developers developer','seed':'seed','open source':'open source','automated weeding':'weed weeds weeding','podcast':'podcasting podcasts podcast','technical lead':'engineering','audio processing':'audio editing noise speech'}
+ function shortlist(data,ctx){
+  const {items,terms}=data
+  const groups=new Map()
+  const add=(name,hints)=>groups.set(name,new Set(hints.filter(w=>Object.hasOwn(terms,w))))
+  for(const label of ctx.dimensionKeys||[]){
+   const concept=concepts.find(v=>v[1]===label)
+   add(label,words([label,concept?.[3],aliases[label],label==='Africa'?african.map(code=>en.of(code)).join(' '):''].join(' ')))
+  }
+  const prompt=genericTerms([ctx.must,ctx.topic].join(' ')).filter(w=>Object.hasOwn(terms,w))
+  for(const word of prompt)if(![...groups.values()].some(v=>v.has(word)))add(word,[word])
+  const scores=new Map()
+  for(const [label,words] of groups){
+   const best=new Map()
+   for(const w of words){
+    const list=terms[w].split('.')
+    const weight=Math.log(1+items.length/list.length)
+    let i=0
+    for(const delta of list){
+     i+=parseInt(delta,36)
+     if(items[i])best.set(i,Math.max(weight,best.get(i)||0))
+    }
+   }
+   for(const [i,w] of best){
+    const value=scores.get(i)||{i,matched:0,score:0}
+    const focus=ctx.dimensionKeys?.includes(label)
+    value.matched+=Number(!!focus)
+    value.score+=w*(focus?1:.45)
+    scores.set(i,value)
+   }
+  }
+  return [...scores.values()].sort((a,b)=>b.matched-a.matched||b.score-a.score||a.i-b.i).slice(0,9).map(v=>items[v.i])
+ }
+ let index
+ async function search(o,brief,match){
+  const {ctx}=brief
+  if(!relevantRole(ctx.role)||ctx.org||ctx.name||!ctx.dimensions?.length)return []
+  const load=async()=>{
+   if(!index)index=await (await o.get('scout-projects.json?v=projects2',{},13500)).json()
+   if(!Array.isArray(index?.items)||!index?.terms)throw Error('invalid postings')
+   return shortlist(index,ctx)
+  }
+  const projects=await o.tool('work','YC-OSS · product index',load,[])
+  if(!projects.length)return []
+  ctx.indexSize=index.items.length
+  ctx.asOf=index.asOf
+  ctx.shortlistSize=projects.length
+  ctx.rechecked=0
+  let pageBudget=3
+  const hints=[...new Set([...ctx.dimensionKeys].sort((a,b)=>Number(b==='field deployment')-Number(a==='field deployment')).flatMap(label=>words([label,concepts.find(v=>v[1]===label)?.[3]].join(' '))))].filter(w=>/^[a-z]{3,25}$/.test(w)).slice(0,30)
+  const people=[],distinct=new Set()
+  const start=Date.now()
+  for(let i=0;i<projects.length;i+=3){
+   if(o.signal?.aborted||Date.now()-start>=12000)break
+   const batch=await Promise.all(projects.slice(i,i+3).map(([id,batch,slug,host])=>o.tool('work','YC · '+slug,async()=>{
+    if(!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))throw Error('invalid key')
+    const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
+    const project=await (await o.get(url,{},Math.min(6500,Math.max(800,13500-(Date.now()-start))))).json()
+    if(project.id!==id||project.slug!==slug||new URL(project.website).hostname.toLowerCase().replace(/^www\./,'')!==host)return []
+    ctx.rechecked++
+    let accepted=match(project,brief,o)
+    const facts=[project.long_description,project.one_liner].join(' ')
+    // Enrich only close, incomplete records, not every URL on a results page.
+    if(!accepted.length&&ctx.business&&o.api&&pageBudget>0&&hints.length&&brief.features(facts).length>=Math.max(1,ctx.dimensions.length-1)){
+     pageBudget--
+     const official=await o.tool('identity',host,async()=>{
+      const res=await o.get(o.api+'/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,hints})},8900)
+      if(!res.ok)return null
+      const data=await res.json()
+      if(data.id!==id||!['https://'+host+'/','https://www.'+host+'/'].includes(data.url)||!Array.isArray(data.excerpts)||!data.excerpts.every(t=>typeof t==='string'&&t.length<350))return null
+      return data
+     },null)
+     if(official)accepted=match({...project,official},brief,o)
+    }
+    for(const x of accepted)x.catalog.indexMatch=true
+    return accepted
+   },[])))
+   for(const p of batch.flat()){people.push(p);distinct.add(p.org)}
+   if(distinct.size>=Math.max(ctx.minimum||0,3))break
+  }
+  return people
+ }
+ // Surface the actual passage. Isolated mentions in a founder bio or a distant
+ // section of a launch cannot establish what the current product does.
+ function passage(brief,text){
+  const {ctx,taskOK}=brief
+  if(!ctx.business)return
+  const clean=text.replace(/[\\<>*_]/g,' ').replace(/\s+/g,' ').trim()
+  if(!taskOK(clean))return null
+  const candidates=clean.split(/(?<=[.?!])\s+| · /).filter(s=>s.length>10)
+  const windows=[]
+  for(let i=0;i<candidates.length;i++){
+   const segment=candidates.slice(i,i+3).join(' ')
+   const phrase=candidates[i]
+   if(phrase.length<=330&&taskOK(phrase))windows.push(phrase)
+   if(segment.length<=330&&taskOK(segment))windows.push(segment)
+  }
+  if(!windows.length){
+   for(let i=0;i<clean.length;i+=110){
+    const segment=clean.slice(i,i+328)
+    if(taskOK(segment))windows.push((i?'…':'')+segment+(i+328<clean.length?'…':''))
+   }
+  }
+  const negative=/\b(?:we (?:do not|don't|never|no longer)|instead of|not (?:yet )?able to|doesn['’]t|not supported|unlike other|discontinued|looking for (?:a |an )?(?:partner|solution))\b/i
+  const ranked=windows.filter(v=>!negative.test(v)).map(v=>{
+   const points=Number(/(?:our |we |automate|capture|analyse|analyze|built|we're|helps?|makes?|designed|instantly|allows?|platform|tool|software|users?|customers?|businesses|product|service|agents? )/i.test(v))*2+
+    Number(brief.features(v).length>=2)*2+Number(clean.startsWith(v))*2-Number(/(?:challenge|struggle|slow|problem|in the past|manually|historically|competitors?)/i.test(v))*2
+   return {v,points}
+  }).sort((a,b)=>b.points-a.points||a.v.length-b.v.length)
+  return ranked[0]||null
+ }
+ return {identify,needs,search,shortlist,relevantRole,genericTerms,passage}
+})()

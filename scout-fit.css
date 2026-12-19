@@ -74,3 +74,13 @@
 .more-cases button:is(:hover,:focus-visible){background:#dcebf6}
 .more-cases svg{width:13px;height:13px}
 @media(max-width:520px){.more-cases{justify-content:flex-start;gap:8px}.more-cases button{font-size:12px}}
+#net .fit-compare{margin:0 0 18px;background:#ffffffa6;border-radius:18px;border:1px solid #fff;padding:11px 16px;overflow-wrap:anywhere}
+#net .fit-compare summary{font-size:14px;color:#315575;font-weight:500;cursor:pointer}
+#net .fit-compare[open] summary{margin-bottom:10px}
+#net .compare-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(90px,.65fr);padding:11px 7px;align-items:baseline;color:#294866;text-decoration:none;border-top:1px solid #dce7f1;font-size:13px;line-height:1.55}
+#net a.compare-grid:is(:hover,:focus-visible){background:#deebf7ab}
+#net .compare-grid b{font-weight:600}
+#net .compare-grid small{display:block;color:#53708c;font-size:12px}
+#net .fit-compare p,#net .market-scope{font-size:12px;line-height:1.6;color:#546f89;margin:10px 0}
+#net .fit-card{scroll-margin-top:16px}
+@media(max-width:620px){#net .compare-grid.heading{display:none}#net .compare-grid{grid-template-columns:minmax(0,1fr);gap:5px;padding:12px 0}}

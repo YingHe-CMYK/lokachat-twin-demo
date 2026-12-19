@@ -11,11 +11,14 @@ const ScoutCatalog=(()=>{
    const id=norm(name)
    if(!name||!org||!ScoutSocial.full(name)||seen.has(id)||!valid(source)||!valid(site))return
    if(ctx.org&&norm(ctx.org)!==norm(org)||ctx.name&&norm(ctx.name)!==id||!roleOK(role)||ctx.region&&!brief.placeOK(location))return
+   const passage=ctx.business&&kind!=='fund'?ScoutMarket.passage(brief,summary):undefined
+   if(passage===null)return
+   if(passage)summary=passage.v
    const scope=[summary,bio,org].join(' ')
    if(!taskOK(scope))return
    const url=PeopleScout.profileURL(li)||source
    const handle=ScoutSocial.xAccount(social)
-   const catalog={kind,summary,source,site,social:handle?{handle,url:'https://x.com/'+handle,source,method:'catalog'}:null}
+   const catalog={kind,summary,quality:passage?.points,source,site,social:handle?{handle,url:'https://x.com/'+handle,source,method:'catalog'}:null}
    const occupation=role+' - '+org
    rows.push({name,org,via:'catalog',catalog,url,headline:occupation,jobs:[occupation],place:location||'',text:scope,about:bio})
    seen.add(id)

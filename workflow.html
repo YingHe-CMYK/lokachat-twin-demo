@@ -10,8 +10,9 @@
 @media(max-width:660px){.measures>div{grid-template-columns:1fr auto}.measures span{grid-column:1/-1}#checks summary span{display:block;float:none;margin-bottom:4px}}
 .trials{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.trials a{font-size:13px;text-decoration:none;padding:6px 12px;border-radius:24px;background:#ffffffcc;border:1px solid #d8e4ed}#fresh h3{margin:24px 0 10px}#fresh section{padding-block:6px}#fresh details{margin:0;padding:15px 0;overflow-wrap:anywhere}#fresh details+details{border-top:1px solid #dce7f0}#fresh summary{color:#284765}#fresh summary b{display:inline-block;margin:0 10px 0 3px;color:#356993;font-size:12px;font-weight:550}#fresh p,#fresh .person{font-size:14px;margin:9px 0}#fresh a{margin-right:6px}#fresh .person{border-left:2px solid #bdd5e8;padding-left:12px}
 @media(max-width:540px){.metrics{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}.metric b{font-size:18px}.metric p{margin:0}.step{padding:12px}.step h3{font-size:15px}}
+.casebook{margin-top:14px;overflow-wrap:anywhere}.casebook details{padding:12px 0}.casebook details+details{border-top:1px solid #dce7f0}.casebook summary{cursor:pointer;font-weight:520}.casebook summary b{float:right;color:#285576;font-size:13px;padding:1px 0 6px 12px}.casebook small{display:block;color:#6c7c8b;margin:4px 0 0}.casebook p,.tested,.attempts{font-size:14px}.tested{background:#f0f5f9;border-radius:15px;padding:16px;margin-bottom:8px}.tested a{display:inline-block;margin-right:10px}.attempts{display:flex;flex-wrap:wrap;gap:10px 16px;color:#47617a}.attempts b{display:inline-block;color:#1e4667;margin-left:3px}#scenarioCases section{width:100%;box-sizing:border-box}#scenarioCases{min-width:0}
 </style><main>
-<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people4">智能找人 ↗</a></nav>
+<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people5">智能找人 ↗</a></nav>
 <h1>谁做过你想做的事？</h1>
 <p>你只要描述任务。比如，想找亲自做过订阅产品付费实验的人，了解他们如何把试用用户转成付费用户。</p>
 <div class="steps">
@@ -20,8 +21,11 @@
 <div class="step"><b>03　逐人核对</b><h3>看本人做过什么</h3><p>筛选后逐人比对任职和项目经历。公司业绩与个人贡献分开看，缺少证据的地方留待核实。</p></div>
 <div class="step"><b>04　比较人选</b><h3>优先看最相关的经历</h3><p>按任务匹配度查看人选，打开原始出处核对细节，再决定联系谁。系统不会自动发信。</p></div>
 </div>
-<div class="trials"><a href="scout.html?lang=zh&amp;try=deals&amp;v=people4">按投资经历找人 ↗</a><a href="scout.html?lang=zh&amp;try=creator&amp;v=people4">用两件作品找作者和 X ↗</a><a href="scout.html?lang=zh&amp;try=byline&amp;v=people4">按论文署名找人 ↗</a></div>
-<h2>面对没见过的需求，能找到谁？</h2>
+<div class="trials"><a href="scout.html?lang=zh&amp;try=scenario&amp;v=people5">从餐厅漏接电话找产品创始人 ↗</a><a href="scout.html?lang=zh&amp;try=deals&amp;v=people5">按投资经历找人 ↗</a><a href="scout.html?lang=zh&amp;try=creator&amp;v=people5">用两件作品找作者和 X ↗</a><a href="scout.html?lang=zh&amp;try=byline&amp;v=people5">按论文署名找人 ↗</a></div>
+<p class="note">2026 年 12 月 20 日 · 测试按需求计分。首位相符只核对第一位人选。完整通过还需要证据满足题意、人数足够、每个人都有公开个人渠道。公司网站、人物介绍和论文署名不能单独算作联系方式。</p>
+<div id="scenarioCases">正在读取新一轮检索记录…</div>
+<p class="note"><a href="scout-service/scenario-check.json">下载这轮 23 道题和逐次记录</a> · 同一来源可能被不同目录转载。公开信息有时间差，无法证明覆盖了所有符合要求的人。</p>
+<h2>历史版本 · 8 道新题首测</h2>
 <p>2026 年 12 月 20 日，在未登录的 Chrome 里输入 8 道新题，每题只跑一次。先独立确定可接受的人选和出处，产品检索时看不到答案。综合搜索、X 索引和模型服务在测试中部分受限。</p>
 <div class="metrics">
 <div class="metric"><b>3 / 8</b><p>首位姓名与参考相符。其余 5 题没有给出推荐。</p></div>
@@ -97,7 +101,53 @@ const link=(u,l)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'
 const time=ms=>(ms/1000).toFixed(2)+' 秒'
 const fresh=document.getElementById('fresh')
 const refs=(urls,name)=>urls.map((url,i)=>link(url,name+' '+(i+1))).join(' ')
-fetch('scout-service/field-check.json?v=people4').then(r=>r.json()).then(({sets})=>{
+const report=document.getElementById('scenarioCases')
+fetch('scout-service/scenario-check.json?v=people5').then(r=>r.json()).then(({sets,date})=>{
+ const count=(rows,fn)=>rows.filter(fn).length
+ const total=(rows,fn)=>rows.reduce((s,r)=>s+fn(r),0)
+ const ratio=(a,b)=>a+' / '+b
+ const metric=(n,label)=>'<div class="metric"><b>'+n+'</b><p>'+label+'</p></div>'
+ const stage=(label,n,about)=>'<div><strong>'+label+'</strong><b>'+n+'</b><span>'+about+'</span></div>'
+ const stageCount=(items,key)=>count(items,v=>v[key])
+ const status=r=>r.full?'含渠道通过':r.first?'首位相符':'未通过'
+ const firstTrials=sets.slice(0,2).flatMap(s=>s.rows.map(r=>r.attempts[0]))
+ const cold=firstTrials.map(r=>r.ms).sort((a,b)=>a-b)
+ report.innerHTML='<h2>首次提交时，能找到谁？</h2><p>两组共 11 道新题，检索前先独立写好参考人选和验收条件。未登录的 Chrome 只提交问题，保留空结果、超时和受限请求。每组在首测之后才修复，复测单独计算。</p>'+
+  '<div class="metrics">'+metric(ratio(stageCount(firstTrials,'first'),firstTrials.length),'首次检索第一位人选正确')+
+  metric(ratio(stageCount(firstTrials,'full'),firstTrials.length),'首次检索完成全部任务，含公开个人渠道')+
+  metric(time(cold[Math.floor(cold.length/2)]),'首次检索的中位时间，含空结果')+'</div>'+
+  '<p class="note">两组测试对应不同阶段的版本。下方全部为已见题目的复测，反映具体问题的修复情况，不能用于估算陌生需求的成功率。</p>'+sets.map(({title,rows},index)=>{
+  const n=rows.length,people=rows.flatMap(r=>r.people)
+  const times=rows.map(r=>r.ms).sort((a,b)=>a-b)
+  const median=((times[Math.floor(n/2)]+times[Math.floor((n-1)/2)])/2000).toFixed(2)
+  const records=(index!==2?['首次测试','复测']:['改版前','首次测试','中途复测','补查官网','本次']).map((name,i)=>{
+   const runs=i===rows[0].attempts.length?rows:rows.map(v=>v.attempts[i])
+   return '<span>'+name+' <b>'+stageCount(runs,'full')+' / '+n+'</b></span>'
+  }).join('')
+  return '<h2>'+esc(title)+'</h2><p>'+ (index===0?
+   '首次测试没有给出符合要求的人选。检查了多词名称、论文题名、职务和同名机构等问题后，使用同一批需求复测。下面展示复测结果，每题保留首次失败的原因。':index===1?
+   '首测仅多人比较题找对了人，但访谈问题重复，完整通过 0 / 6。修复问题后同题再测，下面的统计为复测结果。展开每题可对照首测。':index?
+   '这组题曾用来排查问题。下方列出同一组需求五次测试的完整通过数，不能用来估计新需求的命中率。':
+   '先写好题目、参考人选与证据要求，再用未登录的 Chrome 逐题提交一次。搜索页面只收到问题。空结果、超时和受限请求都保留。')+'</p>'+
+   (records?'<div class="attempts">'+records+'</div>':'')+
+   '<div class="metrics">'+metric(ratio(stageCount(rows,'first'),n),'第一位人选符合参考要求')+
+   metric(ratio(stageCount(rows,'full'),n),'满足任务要求，并有公开个人渠道')+
+   metric(median+' 秒','返回结果的中位时间，含空结果')+'</div>'+
+   '<section class="measures">'+
+   stage('发现候选',ratio(count(rows,r=>r.profiles>0),n),'至少发现一份候选资料的需求。')+
+   stage('逐人复核',total(rows,r=>r.checked)+' 人次','对照角色、项目或作品，以及指定的业务条件核查。')+
+   stage('推荐人选',ratio(total(rows,r=>r.hit),people.length),'展示的人选中，姓名和任务方向符合参考的人次。')+
+   stage('公开渠道',ratio(count(people,p=>p.channel.length),people.length),'有可追溯的个人主页、GitHub、LinkedIn 或 X。其中 '+count(people,p=>p.channel.some(c=>c.startsWith('https://x.com/')))+' 人附 X。未测试能否私信。')+
+   stage('来源受限',ratio(count(rows,r=>r.limited.length),n),'检索过程中有来源不可访问或限流的需求。')+'</section>'+
+   '<section class="casebook">'+rows.map((r,i)=>'<details><summary><b>'+status(r)+'</b>'+esc(r.q)+'<small>'+time(r.ms)+'　复核 '+r.checked+' 人</small></summary><p>'+esc(r.reason)+'</p>'+
+    r.people.map(p=>'<div class="tested"><b>'+esc(p.name)+'</b> · '+esc(p.role)+'<p>'+esc(p.excerpt||'')+'</p>'+(p.question?'<p>建议先问　'+esc(p.question)+'</p>':'')+
+    (p.channel.map(u=>link(u,new URL(u).hostname.replace(/^www\./,''))).join(' ')||'个人渠道待核实')+'　'+refs(p.sources,'依据')+'</div>').join('')+
+    '<p>验收条件　'+esc(r.rubric)+'</p>'+refs(r.reference,'参考')+
+    (r.limited.length?'<p>受限来源　'+esc(r.limited.join(' · '))+'</p>':'')+
+    (index!==2?'<p>首次测试　'+status(r.attempts[0])+' · '+esc(r.attempts[0].reason)+'</p>':index?'<p>此前四次　'+r.attempts.map(v=>status(v)+'（'+v.people.length+' 人）').join(' → ')+'</p>':'')+'</details>').join('')+'</section>'
+ }).join('')
+}).catch(()=>report.textContent='记录暂时无法读取。请使用下方下载链接。')
+fetch('scout-service/field-check.json?v=people5').then(r=>r.json()).then(({sets})=>{
  fresh.innerHTML=sets.map(s=>'<h3>'+esc(s.title)+'</h3><section>'+s.rows.map((r,i)=>{
   const result=r.full?'完全满足':r.full===false&&r.first?'部分满足':r.first?'首位相符':r.results.length?r.results.length+' 人':'无推荐'
   return '<details><summary><b>'+result+'</b>'+(i+1)+'. '+esc(r.q)+'</summary>'+
@@ -113,14 +163,14 @@ fetch('scout-service/field-check.json?v=people4').then(r=>r.json()).then(({sets}
  }).join('')+'</section>').join('')
 }).catch(()=>fresh.textContent='测试记录加载失败，请刷新重试。')
 const checks=document.getElementById('checks')
-fetch('scout-service/people-check.json?v=people4').then(r=>r.json()).then(({rows})=>{
+fetch('scout-service/people-check.json?v=people5').then(r=>r.json()).then(({rows})=>{
  checks.innerHTML=rows.map((d,i)=>'<details><summary><span>'+d.results.length+' 位推荐 · '+time(d.ms)+'</span>'+String(i+1).padStart(2,'0')+'　'+esc(d.title)+'</summary>'+
  '<p>'+esc(d.query)+'</p><small>'+esc([d.role,...d.requirements].join(' · '))+'　候选 '+d.profiles+'　复核 '+d.reviewed+'</small>'+
  d.results.map(p=>'<div class="source"><strong>'+esc(p.name)+' · '+esc(p.work)+'</strong>'+link(p.proof,'核对依据')+link(p.profile,p.source==='wiki'?'机构条目':'个人资料')+(p.links?link(p.links.url,'X @'+p.links.handle)+link(p.links.source,'账号出处'):'')+'</div>').join('')+
  '<p>'+esc(d.review)+'</p>'+(d.criteria?'<small>'+esc(d.criteria)+'</small>':'')+
  (d.benchmark?'<small>'+esc(d.benchmark)+' · '+d.reference.map((u,k)=>link(u,'参考 '+(k+1))).join(' ')+'</small>':'')+
  (d.comparison?'<small>另备的参考人选　'+d.comparison.map(p=>link(p.sources[0],p.name)).join(' ')+'</small>':'')+
- (i<3?link('scout.html?lang=zh&v=people4&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
+ (i<3?link('scout.html?lang=zh&v=people5&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
 }).catch(()=>checks.textContent='暂时无法显示测试详情，可直接查看下方的本轮记录。')
 fetch('scout-service/benchmark.json').then(r=>r.json()).then(data=>{
  const draw=g=>{
