@@ -41,7 +41,7 @@ const ScoutPapers=(()=>{
    const occupation='Research author ('+year+')'+(org?' - '+org:'')
    const excerpt=name+' · '+year+(org?' · '+org:'')+' · DOI '+doi(item.DOI)
    return [{name,via:'paper',url,org,place:'',headline:occupation,occupation,jobs:[occupation],about:title,
-    text:[name,occupation,title].join(' '),paperEvidence:{...paperEvidence,excerpt},paperRecord}]
+    text:[name,occupation,title].join(' '),position:i+1,year,authorId:profile.id,paperEvidence:{...paperEvidence,excerpt},paperRecord}]
   })
  }
  async function search({get,tool,norm},brief){
@@ -54,7 +54,7 @@ const ScoutPapers=(()=>{
    return (await get(url,{},Math.min(url.startsWith('https://api.crossref.org/')?14500:7800,left))).json()
   }
   const items=await tool('work','Crossref',async()=>{
-   const params=new URLSearchParams({'query.title':query,rows:'12',select:'DOI,title,author,type'})
+   const params=new URLSearchParams({'query.title':query,rows:'35',select:'DOI,title,author,type'})
    const data=await read('https://api.crossref.org/works?'+params)
    const found=new Map()
    for(const item of data.message?.items||[]){
@@ -65,7 +65,7 @@ const ScoutPapers=(()=>{
     if(!hits||!brief.ctx.dimensions?.length&&hits<Math.ceil(queryTerms.length*.65))continue
     found.set(id,{item,hits})
    }
-   return [...found.values()].sort((a,b)=>b.hits-a.hits).slice(0,3)
+   return [...found.values()].sort((a,b)=>b.hits-a.hits).slice(0,5)
   },[])
   const groups=await Promise.all(items.map(({item})=>tool('work','OpenAlex · DOI',async()=>{
    const id=doi(item.DOI)
@@ -82,14 +82,41 @@ const ScoutPapers=(()=>{
    }
    return people.sort((a,b)=>Number(!!b.paperContact)-Number(!!a.paperContact))
   },[])))
-  const result=[],all=groups.flat()
-  for(let i=0;i<30&&result.length<5;i++)for(const group of groups){
-   const p=group[i]
-   if(!p||result.length>=5||result.some(x=>x.url===p.url))continue
-   if(all.some(x=>norm(x.name)===norm(p.name)&&x.url!==p.url))continue
-   result.push(p)
-  }
+  const stats=brief.ctx.paperScan={matched:items.length,checked:groups.filter(g=>g.length).length,bylines:groups.flat().length}
+  const result=select(groups,norm,brief.ctx)
+  stats.candidates=result.length
   return result
  }
- return {search}
+ function select(groups,norm,ctx){
+  const all=groups.flat(),out=[],seen=new Set()
+  // Never combine namesakes. For repeat bylines require a matching stable
+  // profile AND name. Collapse two releases with the same title.
+  const id=x=>norm(x.name)
+  const direct=/通讯作者|通信作者|公开邮箱|corresponding author|published email/i.test(ctx.topic||'')
+  const first=/第一作者|一作|first[- ]author/i.test(ctx.topic||'')
+  for(const row of all){
+   const key=id(row)
+   if(seen.has(key))continue
+   seen.add(key)
+   const group=all.filter(x=>id(x)===key)
+   if(group.some(x=>x.url!==row.url)||all.some(x=>x.url===row.url&&id(x)!==key))continue
+   const profileConflict=new Set(group.map(x=>x.authorId).filter(Boolean)).size>1
+   if(profileConflict)continue
+   const ranked=group.filter(x=>(!first||x.position===1)&&(!direct||x.paperContact))
+    .sort((a,b)=>Number(!!b.paperContact)-Number(!!a.paperContact)||Number(b.position===1)-Number(a.position===1)||b.year-a.year)
+   if(!ranked.length)continue
+   const top=ranked[0],other=[]
+   const titles=new Set([norm(top.paperEvidence.title)]),links=new Set([top.paperEvidence.url])
+   for(const x of ranked.slice(1)){
+    const title=norm(x.paperEvidence.title),url=x.paperEvidence.url
+    if(titles.has(title)||links.has(url))continue
+    titles.add(title);links.add(url)
+    other.push(x.paperEvidence,x.paperRecord)
+   }
+   out.push({...top,otherPapers:other,paperCount:titles.size})
+  }
+  return out.sort((a,b)=>b.paperCount-a.paperCount||Number(!!b.paperContact)-Number(!!a.paperContact)||
+    Number(b.position===1)-Number(a.position===1)||b.year-a.year).slice(0,Math.max(9,Math.min(20,(ctx.minimum||0)*2)))
+ }
+ return {search,select}
 })()

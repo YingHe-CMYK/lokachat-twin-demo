@@ -2,7 +2,7 @@
 // Sector evidence must be tied to an individual and to a single portfolio company.
 const ScoutCapital=(()=>{
  const climate=/carbon|solar|emission|battery|storage|energy|climate|air capture|heat pump|agricultur|recycling|hydrogen|grid|fusion|electric|power|water|geothermal|industrial|steel|cement|mineral|transport|materials/
- const strict=/本人投|个人投|亲自|领投|主导|天使投资|直接出资|本人负责的投资|个人实绩|personally|angel investor|deal lead|led the|led a|individual investment|lead investor|wrote the check/i
+ const strict=/(?:投过|投资过|出资过)[^，。！？,;]{0,42}的(?:早期|个人|种子轮|天使)?(?:投资人|投资者|合伙人|决策人)|(?:投资人|投资者|合伙人)[^。！？]{0,20}(?:投过|投资过)|(?:investors?|partners?) who (?:ha(?:s|ve) )?(?:invested in|backed)|本人投|个人投|亲自|领投|主导|天使投资|直接出资|本人负责的投资|个人实绩|personally|angel investor|deal lead|led the|led a|individual investment|lead investor|wrote the check/i
  const sameRound=/(?:投过|参与|投资了|投资过|参与过|跟投|融资记录).{0,16}(?:种子|pre[- ]?seed|\bseed\b|[AB]\s*轮)|(?:种子|pre[- ]?seed|\bseed\b|[AB]\s*轮).{0,8}(?:投资案例|投资记录|投资实绩|同一笔)|(?:backed|invested|participated|funded|closed|investment in).{0,60}\b(?:seed|series [ab])\b|\b(?:seed|series [ab]) (?:deal|investment|track record)/i
  const orgs={software:'Heavybit',climate:'Lowercarbon Capital'}
  function terms(sectors){

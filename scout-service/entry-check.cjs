@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const base=process.env.SCOUT_URL||'http://127.0.0.1:8994/scout.html'
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome',args:['--disable-gpu']})
+ const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--disable-gpu']})
  try{
   const page=await browser.newPage({locale:'zh-CN',viewport:{width:1320,height:900}})
   const errors=[]
@@ -22,6 +22,11 @@ const base=process.env.SCOUT_URL||'http://127.0.0.1:8994/scout.html'
   console.log('Twin → public search',await page.inputValue('#brief textarea'),await page.locator('.net-person h3').allTextContents())
   await page.goto(new URL('workflow.html',base).href,{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#results .row',{state:'attached'})
+  await page.waitForSelector('#field13 details')
+  assert.equal(await page.locator('#field13 details').count(),22)
+  await page.locator('#field13 details summary').nth(2).click()
+  assert((await page.locator('#field13 details[open]').innerText()).includes('台北'))
+  assert(await page.locator('#field13 .trials a').count()>=4)
   await page.waitForSelector('#field12 details')
   assert.equal(await page.locator('#field12 details').count(),15)
   await page.locator('#field12 details summary').nth(2).click()

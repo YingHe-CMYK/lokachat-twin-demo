@@ -194,6 +194,12 @@ const ScoutIntent=(()=>{
  }
  // For named works prefer explicit authorship and dates over topical similarity.
  function route(input){
+  const maintainer=typeof ScoutMaintainers!=='undefined'&&ScoutMaintainers.intent(input)
+  if(maintainer)return maintainer
+  const guide=typeof ScoutGuides!=='undefined'&&ScoutGuides.intent(input)
+  if(guide)return guide
+  const answer=typeof ScoutAnswers!=='undefined'&&ScoutAnswers.intent(input)
+  if(answer)return answer
   const fix=typeof ScoutFixes!=='undefined'&&ScoutFixes.intent(input)
   if(fix)return fix
   const special=(typeof ScoutEngineering!=='undefined'&&ScoutEngineering.intent(input))||(typeof ScoutExamples!=='undefined'&&ScoutExamples.intent(input))
@@ -228,7 +234,7 @@ const ScoutIntent=(()=>{
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
    const features=s=>ctx.dimensions.filter(k=>has(s,k))
-   const roleOK=s=>['engineering','fixes'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
+   const roleOK=s=>ctx.route==='maintenance'?/^Maintainer · /.test(s):ctx.route==='guides'?/ · DEV$/.test(s):ctx.route==='answers'?/Stack Overflow/.test(s):['engineering','fixes'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
    return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
   }
   const literal=key=>has(required,trim(p[key]))?trim(p[key]):''

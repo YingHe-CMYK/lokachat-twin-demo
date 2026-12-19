@@ -1,0 +1,1039 @@
+{
+  "hashes": [
+    "a7188f40ea57785d263abc2f958d019ff11aa1d661e4c8fd963689befdde520c",
+    "b4afbb008197e3421824310b7cff0c293d286299af662f2fa0773fe4b7aa178c",
+    "36c5795587b2d73802f08e8863329bd42ddd30bd7e8e6dd388e2c1ca0ebb3083"
+  ],
+  "rows": [
+    {
+      "q": "我们做的自动字幕在两个人同时讲话时经常把句子分错人。帮我找一位亲自维护过开源 Python 说话人分离工具、能讨论重叠语音处理的人，给我一个可以公开提问的入口。",
+      "group": "replay",
+      "before": {
+        "returned": 0,
+        "ms": 1952,
+        "reason": "offline",
+        "dimensions": [
+          "开源"
+        ]
+      },
+      "first": {
+        "returned": 0,
+        "ms": 1947,
+        "reason": "offline",
+        "dimensions": [
+          "开源"
+        ]
+      },
+      "ms": 2505,
+      "reason": "ok",
+      "role": "maintainer",
+      "dimensions": [
+        "Python",
+        "说话人分离",
+        "重叠语音"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Quentin Fuxa",
+          "profile": "https://github.com/QuentinFuxa",
+          "proof": "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/README.md",
+          "title": "QuentinFuxa/WhisperLiveKit · README",
+          "evidence": [
+            "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/README.md",
+            "https://github.com/QuentinFuxa/WhisperLiveKit/commit/9a1c9e13391d339a96cb94397712773a2b09b49f",
+            "https://github.com/QuentinFuxa/WhisperLiveKit/commit/4377d8594171f8848ce8ec59d739aa1061e78511",
+            "https://github.com/QuentinFuxa/WhisperLiveKit/commit/a1551c0b46982d44b22d2eb36ab4994c04e3ad10",
+            "https://github.com/QuentinFuxa/WhisperLiveKit/issues"
+          ],
+          "work": "Maintainer · QuentinFuxa/WhisperLiveKit",
+          "email": false,
+          "issues": "https://github.com/QuentinFuxa/WhisperLiveKit/issues"
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 50,
+        "checked": 6,
+        "commits": 100,
+        "verified": 1
+      },
+      "conditions": [
+        "具名个人。有官方仓库的提交、合并请求、维护者说明或本人技术回复证明参与说话人分离实现。",
+        "有代码、文档或本人论述体现对重叠语音的直接支持或限制。仅转录、降噪不算。",
+        "给出该项目实际可用的公开讨论、问答或问题反馈入口，并说明如何触达此人。"
+      ],
+      "pass": true,
+      "review": "核对项目所有者及多条署名提交，README 写明并发说话的限制。公开提问由团队接收，不能保证本人回复。"
+    },
+    {
+      "q": "I want to run a SQL database entirely inside a browser tab, with durable local storage and no server. Find someone who has personally worked on the WebAssembly filesystem layer and show me where I can ask them about cross-tab locking.",
+      "group": "replay",
+      "before": {
+        "returned": 0,
+        "ms": 8214,
+        "reason": "mismatch",
+        "dimensions": [
+          "databases",
+          "entirely",
+          "inside",
+          "browser"
+        ]
+      },
+      "first": {
+        "returned": 0,
+        "ms": 4009,
+        "reason": "mismatch",
+        "dimensions": [
+          "databases",
+          "entirely",
+          "inside",
+          "browser"
+        ]
+      },
+      "ms": 1815,
+      "reason": "offline",
+      "role": "developer",
+      "dimensions": [
+        "databases",
+        "entirely",
+        "inside",
+        "browser",
+        "persistent storage",
+        "filesystem",
+        "WebAssembly"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "conditions": [
+        "具名开发者，有一手开发记录说明参与浏览器端 SQL 数据库的持久化文件系统、VFS 或锁实现。",
+        "证明项目可用 WebAssembly 在浏览器本地持久化，解释多标签页锁与候选人工作的关系。",
+        "提供与其关联且可用于技术沟通的公开入口。仅数据库创始人身份不够。"
+      ],
+      "pass": false,
+      "review": "需要本人参与浏览器端持久化和锁实现的证据。未能定位合格开发者。"
+    },
+    {
+      "q": "我想在台北办一次让居民带坏掉的小家电来、由志愿者教大家一起修的公益活动。帮我找到本地做过这种活动的召集人和能谈合作的公开渠道。",
+      "group": "replay",
+      "before": {
+        "returned": 5,
+        "ms": 6184,
+        "reason": "ok",
+        "dimensions": [
+          "志愿者协助"
+        ]
+      },
+      "first": {
+        "returned": 5,
+        "ms": 4365,
+        "reason": "ok",
+        "dimensions": [
+          "志愿者协助"
+        ]
+      },
+      "ms": 2026,
+      "reason": "offline",
+      "role": "organizer",
+      "dimensions": [
+        "志愿者协助",
+        "台北",
+        "家庭电器",
+        "社区维修",
+        "组织或主办"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "conditions": [
+        "具名组织者、召集人或活动负责人，有具体台北活动的一手证据。",
+        "活动包含居民或物主与志愿者共同学习维修电器，区别于商业维修或单纯回收。",
+        "合作渠道与该人员或主办团队有可核验关联，区分个人联系和主办方转交。"
+      ],
+      "pass": false,
+      "review": "首次误推五位涉及志愿服务的人。缺少台北、电器维修和本人主办的证据。"
+    },
+    {
+      "q": "We're piloting reusable takeaway cups across independent cafés in Melbourne. Who has actually led a local borrow-and-return cup network there, and how can I reach them to discuss a pilot?",
+      "group": "replay",
+      "before": {
+        "returned": 0,
+        "ms": 5748,
+        "reason": "mismatch",
+        "dimensions": [
+          "reusable packaging",
+          "piloting",
+          "reusable",
+          "independent"
+        ]
+      },
+      "first": {
+        "returned": 0,
+        "ms": 2560,
+        "reason": "mismatch",
+        "dimensions": [
+          "reusable packaging",
+          "piloting",
+          "reusable",
+          "independent"
+        ]
+      },
+      "ms": 2,
+      "reason": "offline",
+      "role": "organizer",
+      "dimensions": [
+        "reusable packaging",
+        "piloting",
+        "reusable",
+        "independent",
+        "Melbourne",
+        "borrow and return",
+        "cups",
+        "Organized the activity"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "conditions": [
+        "具名个人，能证明在墨尔本的可循环借还杯网络承担创办、运营或项目领导职责。",
+        "有本地门店、试点或项目证据，能区分借还网络和出售自带杯。",
+        "提供公开可核验的个人或团队商务联系入口，说明是否需要转交。"
+      ],
+      "pass": false,
+      "review": "未核实墨尔本杯子借还试点、当地负责人及合作渠道。"
+    },
+    {
+      "q": "我想复现一篇用手机拍摄纸片下落、从视频里估算当地重力加速度的实验。如果纸片阻力太大，也接受用手机慢动作拍小球自由落体的论文。请找能请教实验误差的一位论文作者和公开联系方式。",
+      "group": "replay",
+      "before": {
+        "returned": 0,
+        "ms": 2134,
+        "reason": "offline",
+        "dimensions": [
+          "复现一篇用手机拍摄纸片下落",
+          "从视频里估算当地重力加速度",
+          "实验"
+        ]
+      },
+      "first": {
+        "returned": 0,
+        "ms": 2476,
+        "reason": "offline",
+        "dimensions": [
+          "复现一篇用手机拍摄纸片下落",
+          "从视频里估算当地重力加速度",
+          "实验"
+        ]
+      },
+      "ms": 2024,
+      "reason": "offline",
+      "role": "researcher",
+      "dimensions": [
+        "复现一篇用手机拍摄纸片下落",
+        "从视频里估算当地重力加速度",
+        "实验"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "conditions": [
+        "给出可核验的论文题名、来源及署名，作者身份能与联系入口对应。",
+        "方法确实使用手机视频跟踪纸片或慢动作拍摄下落小球以测量重力加速度，明确命中哪一类。仅用手机加速度计、单摆实验不符。",
+        "提供作者公开学术邮箱、个人联系页或明确的通讯作者转交渠道。"
+      ],
+      "pass": false,
+      "review": "没有核实论文采用手机视频跟踪下落物体的实验方法及作者联系方式。"
+    },
+    {
+      "q": "Find me a person who has built an open-source tool to turn street photos into 3D Gaussian splats. I want to follow their work on X. Please give me their personal X profile and evidence that they built it.",
+      "group": "replay",
+      "before": {
+        "returned": 5,
+        "ms": 8500,
+        "reason": "ok",
+        "dimensions": [
+          "open source"
+        ]
+      },
+      "first": {
+        "returned": 5,
+        "ms": 4685,
+        "reason": "ok",
+        "dimensions": [
+          "open source"
+        ]
+      },
+      "ms": 1521,
+      "reason": "offline",
+      "role": "developer",
+      "dimensions": [
+        "open source",
+        "street photography",
+        "3D Gaussian splatting"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "conditions": [
+        "具名个人，有仓库贡献、作者项目页等直接证据证明参与开源三维高斯重建工具开发。",
+        "有真实街景、户外街道数据或同类街景照片重建示例，单纯查看器不算。",
+        "提供个人 X 或 Twitter 主页并有本人网站、仓库、官方项目或账号内容交叉印证身份。团队号和同名猜测不合格。"
+      ],
+      "pass": false,
+      "review": "首次误推五位开源项目创始人。未找到街景照片重建与个人 X 同时满足的人。"
+    },
+    {
+      "q": "帮我找个懂增长的人，我想跟他聊聊。",
+      "group": "replay",
+      "before": {
+        "returned": 0,
+        "ms": 1,
+        "reason": "clarify",
+        "prompt": "你最想先改善哪一步？"
+      },
+      "first": {
+        "returned": 0,
+        "ms": 1,
+        "reason": "clarify",
+        "prompt": "你最想先改善哪一步？"
+      },
+      "ms": 0,
+      "reason": "clarify",
+      "prompt": "你最想先改善哪一步？",
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [],
+      "conditions": [
+        "先提出一到两个能改变候选人排序的具体问题，例如产品与用户、当前增长瓶颈或希望达成的结果。",
+        "避免自行假定行业、地区、渠道或合作方式，不在澄清前提供确定人选和联系方式。"
+      ],
+      "pass": true,
+      "review": "先追问希望改善的增长环节，没有擅自推断行业或列人。"
+    },
+    {
+      "q": "Who fixed WebSocket reconnect on Android?",
+      "group": "known",
+      "ms": 6660,
+      "reason": "ok",
+      "role": "developer",
+      "dimensions": [
+        "Android",
+        "WebSocket",
+        "reconnect"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Yu Le",
+          "profile": "https://github.com/yuler",
+          "proof": "https://github.com/yuler/airvoice/pull/93",
+          "title": "yuler/airvoice #93",
+          "evidence": [
+            "https://github.com/yuler/airvoice/pull/93",
+            "https://github.com/yuler/airvoice/commit/a18502552e2fe4a5f33ec0e9888c72c140c97de2",
+            "https://github.com/yuler"
+          ],
+          "work": "Developer · yuler/airvoice",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 60,
+        "matched": 45,
+        "authors": 42,
+        "checked": 1,
+        "files": 1,
+        "commits": 80,
+        "bylines": 1
+      },
+      "need": 1,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "合并记录与实现文件指向同一提交者。未在设备上复现。"
+    },
+    {
+      "q": "想请教一位解答过 Python pandas 时区转换问题的人，要有采纳记录。",
+      "group": "known",
+      "ms": 2565,
+      "reason": "ok",
+      "role": "contributor",
+      "dimensions": [
+        "python",
+        "pandas",
+        "timezone",
+        "conversion"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Nickil Maveli",
+          "profile": "https://stackoverflow.com/users/6207849/nickil-maveli",
+          "proof": "https://stackoverflow.com/a/41716941",
+          "title": "Python Pandas: Reindex DataFrame after Timezone conversion",
+          "evidence": [
+            "https://stackoverflow.com/a/41716941",
+            "https://stackoverflow.com/questions/41715376/python-pandas-reindex-dataframe-after-timezone-conversion"
+          ],
+          "work": "获采纳的回答作者 · Stack Overflow",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "questions": 5,
+        "matched": 1,
+        "accepted": 1,
+        "authors": 1,
+        "verified": 1
+      },
+      "need": 1,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "提问者采纳过该作者的时区转换回答。"
+    },
+    {
+      "q": "谁回答过 React hooks 的问题，有被采纳的答案？",
+      "group": "known",
+      "ms": 2701,
+      "reason": "ok",
+      "role": "contributor",
+      "dimensions": [
+        "react",
+        "hooks"
+      ],
+      "profiles": 18,
+      "checked": 9,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Ryan Cogswell",
+          "profile": "https://stackoverflow.com/users/7495930/ryan-cogswell",
+          "proof": "https://stackoverflow.com/a/53980190",
+          "title": "How do react hooks determine the component that they are for?",
+          "evidence": [
+            "https://stackoverflow.com/a/53980190",
+            "https://stackoverflow.com/questions/53974865/how-do-react-hooks-determine-the-component-that-they-are-for",
+            "https://stackoverflow.com/a/53824268",
+            "https://stackoverflow.com/questions/53824116/react-hooks-usestate-array",
+            "https://stackoverflow.com/a/56976469",
+            "https://stackoverflow.com/questions/54938236/can-you-early-return-with-react-hooks"
+          ],
+          "work": "获采纳的回答作者 · Stack Overflow",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "questions": 80,
+        "matched": 80,
+        "accepted": 29,
+        "authors": 19,
+        "verified": 19
+      },
+      "need": 1,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "通过 React Hooks 采纳记录回查回答者，不能据此认定商业项目履历。"
+    },
+    {
+      "q": "Find two people who answered Python pandas groupby questions with accepted answers.",
+      "group": "known",
+      "ms": 1668,
+      "reason": "ok",
+      "role": "contributor",
+      "dimensions": [
+        "python",
+        "pandas",
+        "groupby"
+      ],
+      "profiles": 11,
+      "checked": 9,
+      "returned": 2,
+      "results": [
+        {
+          "name": "Quang Hoang",
+          "profile": "https://stackoverflow.com/users/4238408/quang-hoang",
+          "proof": "https://stackoverflow.com/a/61599215",
+          "title": "Group by Labels in a Series using Pandas Groupby in Python",
+          "evidence": [
+            "https://stackoverflow.com/a/61599215",
+            "https://stackoverflow.com/questions/61599007/group-by-labels-in-a-series-using-pandas-groupby-in-python",
+            "https://stackoverflow.com/a/66264853",
+            "https://stackoverflow.com/questions/66264830/python-pandas-groupby-agg"
+          ],
+          "work": "Accepted answer author · Stack Overflow",
+          "email": false
+        },
+        {
+          "name": "Andy Hayden",
+          "profile": "https://stackoverflow.com/users/1240268/andy-hayden",
+          "proof": "https://stackoverflow.com/a/17666287",
+          "title": "python pandas groupby() result",
+          "evidence": [
+            "https://stackoverflow.com/a/17666287",
+            "https://stackoverflow.com/questions/17666075/python-pandas-groupby-result"
+          ],
+          "work": "Accepted answer author · Stack Overflow",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "questions": 80,
+        "matched": 76,
+        "accepted": 14,
+        "authors": 13,
+        "verified": 13
+      },
+      "need": 2,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "两位答题者各有对应的已采纳解答。"
+    },
+    {
+      "q": "想请教研究量子纠缠和量子隐形传态的学者，找两位并给我论文。",
+      "group": "known",
+      "ms": 8896,
+      "reason": "ok",
+      "role": "researcher",
+      "dimensions": [
+        "量子纠缠",
+        "量子隐形传态"
+      ],
+      "profiles": 7,
+      "checked": 7,
+      "returned": 2,
+      "results": [
+        {
+          "name": "Juan M. Romero",
+          "profile": "https://orcid.org/0000-0002-7749-4737",
+          "proof": "https://doi.org/10.1142/s0219887825502081",
+          "title": "Quantum entanglement, quantum teleportation, multilinear polynomials and geometry",
+          "evidence": [
+            "https://doi.org/10.1142/s0219887825502081",
+            "https://openalex.org/W4410243692"
+          ],
+          "work": "Research author (2025) - Universidad Autónoma Metropolitana",
+          "email": false
+        },
+        {
+          "name": "Laure Gouba",
+          "profile": "https://orcid.org/0000-0002-1203-238X",
+          "proof": "https://doi.org/10.3390/math13172857",
+          "title": "Role of Qubits in Quantum Entanglement and Quantum Teleportation",
+          "evidence": [
+            "https://doi.org/10.3390/math13172857",
+            "https://openalex.org/W4413990809"
+          ],
+          "work": "Research author (2025) - The Abdus Salam International Centre for Theoretical Physics (ICTP)",
+          "email": false
+        }
+      ],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "need": 2,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "两位署名作者均有覆盖两个主题的论文，不能据此确定个人贡献大小。"
+    },
+    {
+      "q": "帮我找一位写过 React Hooks 教程的作者，要有代码示例，给我他的 X 账号。",
+      "group": "known",
+      "ms": 3878,
+      "reason": "ok",
+      "role": "educator",
+      "dimensions": [
+        "react",
+        "hooks"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Nainik Mehta",
+          "profile": "https://dev.to/nainikmehta",
+          "proof": "https://dev.to/nainikmehta/are-custom-hooks-ruining-your-react-app-performance-1o49",
+          "title": "Are Custom Hooks Ruining Your React App Performance?",
+          "evidence": [
+            "https://dev.to/nainikmehta/are-custom-hooks-ruining-your-react-app-performance-1o49",
+            "https://dev.to/nainikmehta"
+          ],
+          "work": "技术教程作者 · DEV",
+          "x": "https://x.com/Nainik25",
+          "xSource": "https://dev.to/nainikmehta",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 200,
+        "match": 3,
+        "reviewed": 1,
+        "verified": 1
+      },
+      "need": 1,
+      "requestedX": true,
+      "pass": true,
+      "fit": true,
+      "review": "核对文章、文中示例及作者主页自填的 X。"
+    },
+    {
+      "q": "找两位写过 CSS Flexbox 教程的作者，给我他们的 X 账号。",
+      "group": "known",
+      "ms": 6376,
+      "reason": "mismatch",
+      "role": "educator",
+      "dimensions": [
+        "css",
+        "flexbox"
+      ],
+      "profiles": 0,
+      "checked": 0,
+      "returned": 0,
+      "results": [],
+      "limited": [],
+      "scan": {
+        "read": 127,
+        "match": 3,
+        "reviewed": 3,
+        "verified": 0
+      },
+      "need": 2,
+      "requestedX": true,
+      "pass": false,
+      "fit": false,
+      "review": "未找到两位同时满足题意并列出本人 X 的作者。"
+    },
+    {
+      "q": "谁写过 Python FastAPI 教程？附上 X 账号。",
+      "group": "known",
+      "ms": 4041,
+      "reason": "ok",
+      "role": "educator",
+      "dimensions": [
+        "python",
+        "fastapi"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Fonyuy Gita",
+          "profile": "https://dev.to/fonyuygita",
+          "proof": "https://dev.to/fonyuygita/building-a-production-ready-medical-ai-assistant-with-python-fastapi-tavili-gemini-langchain-5693",
+          "title": "Building a Production-Ready Medical AI Assistant with Python FastAPI, Tavili, Gemini & LangChain",
+          "evidence": [
+            "https://dev.to/fonyuygita/building-a-production-ready-medical-ai-assistant-with-python-fastapi-tavili-gemini-langchain-5693",
+            "https://dev.to/fonyuygita"
+          ],
+          "work": "技术教程作者 · DEV",
+          "x": "https://x.com/fonyuyjude1",
+          "xSource": "https://dev.to/fonyuygita",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 200,
+        "match": 2,
+        "reviewed": 1,
+        "verified": 1
+      },
+      "need": 1,
+      "requestedX": true,
+      "pass": true,
+      "fit": true,
+      "review": "核对 FastAPI 文章与署名资料中的 X。"
+    },
+    {
+      "q": "Find two authors who wrote JavaScript tutorials with code examples. Include their X accounts.",
+      "group": "known",
+      "ms": 6564,
+      "reason": "ok",
+      "role": "educator",
+      "dimensions": [
+        "javascript"
+      ],
+      "profiles": 2,
+      "checked": 2,
+      "returned": 2,
+      "results": [
+        {
+          "name": "Sylwia Laskowska",
+          "profile": "https://dev.to/sylwia-lask",
+          "proof": "https://dev.to/sylwia-lask/yes-0-no-javascript-isnt-broken-14ob",
+          "title": "Yes, {} + [] = 0. No, JavaScript Isn’t Broken",
+          "evidence": [
+            "https://dev.to/sylwia-lask/yes-0-no-javascript-isnt-broken-14ob",
+            "https://dev.to/sylwia-lask"
+          ],
+          "work": "Technical writer · DEV",
+          "x": "https://x.com/SylwiaLask8977",
+          "xSource": "https://dev.to/sylwia-lask",
+          "email": false
+        },
+        {
+          "name": "Max Prilutskiy",
+          "profile": "https://dev.to/maxprilutskiy",
+          "proof": "https://dev.to/maxprilutskiy/upcoming-javascript-features-you-should-know-about-178h",
+          "title": "Upcoming JavaScript Features You Should Know About",
+          "evidence": [
+            "https://dev.to/maxprilutskiy/upcoming-javascript-features-you-should-know-about-178h",
+            "https://dev.to/maxprilutskiy"
+          ],
+          "work": "Technical writer · DEV",
+          "x": "https://x.com/MaxPrilutskiy",
+          "xSource": "https://dev.to/maxprilutskiy",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 100,
+        "match": 7,
+        "reviewed": 3,
+        "verified": 2
+      },
+      "need": 2,
+      "requestedX": true,
+      "pass": true,
+      "fit": true,
+      "review": "两名作者有 JavaScript 文章和代码示例，未执行示例代码。"
+    },
+    {
+      "q": "想请教一位写过 Django 教程的作者，给我 X 账号。",
+      "group": "known",
+      "ms": 5374,
+      "reason": "ok",
+      "role": "educator",
+      "dimensions": [
+        "django"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Divine Ikhuoria",
+          "profile": "https://dev.to/divuzki",
+          "proof": "https://dev.to/divuzki/scaling-django-on-railway-s3-cloudflare-for-1k-concurrent-users-2kjf",
+          "title": "Scaling Django on Railway + S3 + Cloudflare for 1k+ concurrent users",
+          "evidence": [
+            "https://dev.to/divuzki/scaling-django-on-railway-s3-cloudflare-for-1k-concurrent-users-2kjf",
+            "https://dev.to/divuzki"
+          ],
+          "work": "技术教程作者 · DEV",
+          "x": "https://x.com/divuzki",
+          "xSource": "https://dev.to/divuzki",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 100,
+        "match": 6,
+        "reviewed": 2,
+        "verified": 1
+      },
+      "need": 1,
+      "requestedX": true,
+      "pass": true,
+      "fit": true,
+      "review": "Django 教程的引用账号与署名资料相符。"
+    },
+    {
+      "q": "谁写过 TypeScript 教程，附上 X 账号。",
+      "group": "known",
+      "ms": 2938,
+      "reason": "ok",
+      "role": "educator",
+      "dimensions": [
+        "typescript"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Sylwia Laskowska",
+          "profile": "https://dev.to/sylwia-lask",
+          "proof": "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+          "title": "TypeScript Is Not Your Friend: The Illusion of Safety",
+          "evidence": [
+            "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+            "https://dev.to/sylwia-lask"
+          ],
+          "work": "技术教程作者 · DEV",
+          "x": "https://x.com/SylwiaLask8977",
+          "xSource": "https://dev.to/sylwia-lask",
+          "email": false
+        }
+      ],
+      "limited": [],
+      "scan": {
+        "read": 100,
+        "match": 7,
+        "reviewed": 1,
+        "verified": 1
+      },
+      "need": 1,
+      "requestedX": true,
+      "pass": true,
+      "fit": true,
+      "review": "TypeScript 技术讲解与作者自填账号相符。"
+    },
+    {
+      "q": "我们在做给开发者用的开源数据库，还没有收入，准备在美国融第一笔 pre-seed。帮我找一位这个阶段就会出手、投过数据库或数据基础设施的投资人，附个人主页和能证明匹配的投资案例。",
+      "group": "known",
+      "ms": 830,
+      "reason": "ok",
+      "role": "investor",
+      "dimensions": [
+        "种子前轮",
+        "开源",
+        "数据库"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Joseph Ruscio",
+          "profile": "https://www.linkedin.com/in/josephruscio",
+          "proof": "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+          "title": "Heavybit · Crunchy Data",
+          "evidence": [
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-crunchy-data",
+            "https://www.heavybit.com/team/joe-ruscio",
+            "https://www.heavybit.com/portfolio/crunchy-data",
+            "https://www.heavybit.com/faq",
+            "https://www.heavybit.com/press/heavybit-welcomes-new-member-memgraph",
+            "https://www.heavybit.com/team"
+          ],
+          "work": "General Partner - Heavybit",
+          "x": "https://x.com/josephruscio",
+          "xSource": "https://www.heavybit.com/team/joe-ruscio",
+          "email": false
+        }
+      ],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "need": 1,
+      "requestedX": false,
+      "pass": false,
+      "fit": false,
+      "review": "只确认了机构方向和公告署名。没有证据表明该投资人亲自投资该轮，按失败计。此后已收紧判定。"
+    },
+    {
+      "q": "想找两位研究意识模型的学者，请给出具体论文和个人主页。",
+      "group": "known",
+      "ms": 2462,
+      "reason": "ok",
+      "role": "researcher",
+      "dimensions": [
+        "意识模型"
+      ],
+      "profiles": 3,
+      "checked": 3,
+      "returned": 2,
+      "results": [
+        {
+          "name": "T. M. Srinivasan",
+          "profile": "https://openalex.org/A5113445295",
+          "proof": "https://doi.org/10.4103/jacs.jacs_120_24",
+          "title": "Models in Consciousness Research",
+          "evidence": [
+            "https://doi.org/10.4103/jacs.jacs_120_24",
+            "https://openalex.org/W4401346493"
+          ],
+          "work": "Research author (2024) - Swami Vivekananda Yoga Anusandhana Samsthana",
+          "email": false
+        },
+        {
+          "name": "Johannes Kleiner",
+          "profile": "https://orcid.org/0000-0002-2197-8898",
+          "proof": "https://doi.org/10.3390/e22060609",
+          "title": "Mathematical Models of Consciousness",
+          "evidence": [
+            "https://doi.org/10.3390/e22060609",
+            "https://openalex.org/W3030460572"
+          ],
+          "work": "Research author (2020) - Ludwig-Maximilians-Universität München",
+          "email": false
+        }
+      ],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "need": 2,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "有对应署名和学术资料页。学术索引页不代表可以直接联系。"
+    },
+    {
+      "q": "想请教两位研究脑机接口和语音解码的学者，给我相关研究和公开渠道。",
+      "group": "known",
+      "ms": 9866,
+      "reason": "ok",
+      "role": "researcher",
+      "dimensions": [
+        "脑机接口",
+        "语音解码"
+      ],
+      "profiles": 8,
+      "checked": 8,
+      "returned": 2,
+      "results": [
+        {
+          "name": "Shiyu Luo",
+          "profile": "https://orcid.org/0000-0003-1650-9250",
+          "proof": "https://doi.org/10.1007/s13311-022-01190-2",
+          "title": "Brain-Computer Interface: Applications to Speech Decoding and Synthesis to Augment Communication",
+          "evidence": [
+            "https://doi.org/10.1007/s13311-022-01190-2",
+            "https://pubmed.ncbi.nlm.nih.gov/35099768/",
+            "https://openalex.org/W4210261408"
+          ],
+          "work": "Research author (2022) - Johns Hopkins University",
+          "email": true
+        },
+        {
+          "name": "Meenakshi Bisla",
+          "profile": "https://orcid.org/0000-0001-7942-4348",
+          "proof": "https://doi.org/10.1109/csnt57126.2023.10134633",
+          "title": "EEG Based Brain Computer Interface System for Decoding Covert Speech using Deep Neural Networks",
+          "evidence": [
+            "https://doi.org/10.1109/csnt57126.2023.10134633",
+            "https://openalex.org/W4378806094"
+          ],
+          "work": "Research author (2023) - Indian Institute of Technology Roorkee",
+          "email": false
+        }
+      ],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "need": 2,
+      "requestedX": false,
+      "pass": false,
+      "fit": true,
+      "review": "两人有论文和学术主页，只有一人另有论文邮箱。按两人都可直接联系的标准未通过。"
+    },
+    {
+      "q": "找研究睡眠呼吸暂停与心房颤动的论文通讯作者，给出公开邮箱。",
+      "group": "known",
+      "ms": 5045,
+      "reason": "ok",
+      "role": "researcher",
+      "dimensions": [
+        "睡眠呼吸暂停",
+        "心房颤动"
+      ],
+      "profiles": 1,
+      "checked": 1,
+      "returned": 1,
+      "results": [
+        {
+          "name": "Dominik Linz",
+          "profile": "https://orcid.org/0000-0003-4893-0824",
+          "proof": "https://doi.org/10.1016/j.ccep.2020.10.003",
+          "title": "Sleep Apnea and Atrial Fibrillation",
+          "evidence": [
+            "https://doi.org/10.1016/j.ccep.2020.10.003",
+            "https://pubmed.ncbi.nlm.nih.gov/33516410/",
+            "https://openalex.org/W3122396622"
+          ],
+          "work": "Research author (2021) - University of Copenhagen",
+          "email": true
+        }
+      ],
+      "limited": [
+        "Exa · web",
+        "AI · criteria",
+        "X · public index"
+      ],
+      "need": 1,
+      "requestedX": false,
+      "pass": true,
+      "fit": true,
+      "review": "论文、署名与通讯邮箱相符。未测试投递。"
+    }
+  ],
+  "summary": {
+    "before": 1,
+    "blind": 1,
+    "wrongBefore": 10,
+    "wrongAfter": 0,
+    "replay": 2,
+    "replayPeople": 1,
+    "known": 15,
+    "recalled": 14,
+    "checked": 14,
+    "returned": 14,
+    "fit": 13,
+    "pass": 12,
+    "xRequests": 6,
+    "xPass": 5,
+    "accounts": 5,
+    "emails": 2,
+    "median": 4041
+  }
+}

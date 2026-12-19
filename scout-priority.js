@@ -95,11 +95,11 @@ const ScoutPriority=(()=>{
   const action=x.verifiedAction??namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
-  const credit=x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
+  const credit=x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
    x.fixes?.verified||x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
-  const direct=['builder','paper','commit','action','implementation'].includes(credit)
+  const direct=['maintenance','guides','answers','builder','paper','commit','action','implementation'].includes(credit)
   const project=credit==='interview'||credit==='founder'||credit==='deal'
   const personTask=ctx.route==='leader'||ctx.handle||ctx.name&&!groups.length
   const track=direct?3:credit==='deal'||credit==='interview'?2:personTask||project?1:0
@@ -112,7 +112,7 @@ const ScoutPriority=(()=>{
    link(x.github?.url)||['commit','repository'].includes(credit)&&link(x.url)?'GitHub':'',link(x.homepage?.url)?'web':''].filter(Boolean)
   // Lexicographic order. User preferences cannot compensate for a weaker
   // task match. Contact availability is used only after team diversification.
-  const key=[coverage,work,track,focus,x.changes?.depth||0,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length,Math.min(3,x.changes?.count||0)]
+  const key=[coverage,work,track,focus,x.paperCount||x.maintenance?.count||x.answers?.count||x.changes?.depth||0,x.answers?.exact||x.guides?.exact||0,Math.min(3,publishers.size),Number(!!x.corroborated),Number(!historical),pref.length,Math.min(3,x.changes?.count||0)]
   return {key,action,credit,sources,publishers,pref,routes,historical}
  }
  function rank(confirmedArray,ctx={}){
@@ -153,6 +153,9 @@ const ScoutPriority=(()=>{
    repository:[t('在相关代码库有贡献记录','Repository contributor'),t('具体功能分工待核实','Feature ownership unverified')],
    implementation:[x.engineering?t('有署名及实现文件','Authored change and implementation file'):t('本人提交了已合并的功能改动','Submitted a merged feature change'),t('署名不代表独立完成','May have had collaborators')],
    commit:[t('有本人代码贡献记录','Code contributions on record')],
+   maintenance:[t('已核对仓库所有者的多条署名提交','Owner authored multiple relevant changes'),t('项目文档说明了适用范围，实际效果待测试。','See the project documentation for limitations. Performance untested.')],
+   guides:[t('核对了署名教程中的代码示例','Code examples in a bylined tutorial'),t('未验证授课效果或代码运行结果','Teaching ability and execution unverified.')],
+   answers:[t('问题、已采纳回答与作者编号一致','Question, accepted answer and public user ID match'),t('回答获采纳，实际项目经历待核实','Accepted answer. Project implementation unverified.')],
    paper:[t('已核对作者署名','Authorship checked'),t('机构以发表时为准','Affiliation at publication')],
    deal:[t('项目列有这位合伙人','Named partner on the deal'),t('是否领投仍待核实','Lead investor unconfirmed')],
    founder:[t('有相关产品的创办记录','Founder of a relevant product'),historical?t('现任职务待核实','Current role unconfirmed'):t('个人分工待核实','Individual contribution unclear')],
@@ -177,7 +180,8 @@ const ScoutPriority=(()=>{
    t('有更直接的实际成果','has more direct work evidence'),
    t('个人分工更明确','has clearer individual credit'),
    t('同一份材料覆盖了更多条件','has more criteria documented in one record'),
-   t('功能实现能在代码里直接核对','has a closer match in the code itself'),
+   a.paperCount?t('有更多相关署名论文','has more matching publications'):a.answers?t('有更多获采纳的回答','has more matching accepted answers'):t('功能实现能在代码里直接核对','has a closer match in the code itself'),
+   t('标题与需求更吻合','has a closer title match'),
    t('有更多不同来源佐证','has more distinct sources'),
    t('另有公开记录佐证','has additional corroboration'),
    t('有更近期的任职依据','has more recent role evidence'),

@@ -28,7 +28,7 @@ export function scan(raw,hash){
  }
  return files.slice(0,36)
 }
-async function read(url,limit,load){
+export async function read(url,limit,load){
  const r=await load(url,{redirect:'manual',headers:{'User-Agent':'TwinPublicPreview/1.0 (+https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html)'},signal:AbortSignal.timeout(6000)})
  if(!r.ok||r.redirected||!r.headers.get('content-type')?.startsWith(url.endsWith('.patch')?'text/plain':'text/html')){await r.body?.cancel();return ''}
  const reader=r.body.getReader(),decoder=new TextDecoder()

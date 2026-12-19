@@ -10,6 +10,10 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  overlap:['我们做的自动字幕在两个人同时讲话时经常把句子分错人。帮我找一位亲自维护过开源 Python 说话人分离工具、能讨论重叠语音处理的人，给我一个可以公开提问的入口。','Find a maintainer of an open source Python speaker diarization tool who can discuss overlapping speech. Where can I ask a public question?'],
+  reconnect:['谁修复过 Android 上 WebSocket 重连的问题？','Who fixed WebSocket reconnect on Android?'],
+  guide:['帮我找一位写过 React Hooks 教程的作者，要有代码示例，给我他的 X 账号。','Find a person who wrote a React Hooks tutorial with code examples. Include their X profile.'],
+  advice:['想请教一位解答过 Python pandas 时区转换问题的人，要有采纳记录。','Who answered Python pandas timezone conversion questions with accepted answers?'],
   fields:['想请教两位研究脑机接口和语音解码的学者，给我相关研究和公开渠道。','Find two researchers studying brain-computer interfaces and speech decoding. Include publications and public profiles.'],
   correspondence:['找研究睡眠呼吸暂停与心房颤动的论文通讯作者，给出公开邮箱。','Find a corresponding author studying sleep apnea and atrial fibrillation. Include a published email.'],
   capital:['我们做开源数据库，准备在美国融第一笔 pre-seed。想找一位关注这个领域的投资人，附上投资案例和本人的 X 账号。','Find a US pre-seed investor focused on open source databases. Show their portfolio and personal X account.'],
@@ -47,7 +51,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence'].includes(quick)){
+  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap'].includes(quick)){
    startWorkTrial(quick)
    return
   }
