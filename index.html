@@ -2004,7 +2004,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=people10"></script>
+<script src="twin-apps.js?v=people11"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -9118,7 +9118,7 @@ function runConnectedApp(app,category,request){
 }
 function searchPublicPeople(brief){
  const url=new URL("scout.html",location.href);
- url.searchParams.set("v","people10");
+ url.searchParams.set("v","people11");
  if(/[一-鿿]/.test(brief)||navigator.language.startsWith("zh")||exampleParams.get("lang")==="zh")url.searchParams.set("lang","zh");
  try{
   sessionStorage.setItem("loka.people.once",JSON.stringify({brief,time:Date.now()}));

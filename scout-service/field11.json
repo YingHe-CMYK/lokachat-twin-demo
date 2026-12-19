@@ -1,0 +1,706 @@
+{
+  "hashes": [
+    "419c3bd11d08319ea8d190c5fec73e41370fa114f5eed9ca42c093e74272aefd",
+    "99096b88b08d0c5df580a24596658695453b105f17f398374b43defe115a35aa"
+  ],
+  "rows": [
+    {
+      "q": "我们做跨境电商，客户常把商品截图发给客服。想找一个亲手做过开源图片去背景工具、能让图片留在用户电脑上处理的人，聊聊怎么接进客服工作台。给我一个人和能核对他贡献的链接。",
+      "kind": "product_local_images",
+      "conditions": [
+        "给出具体个人并提供可核验的个人主页或个人账号链接。",
+        "用本人项目或代码贡献证明其实际开发了开源图片去背景工具。",
+        "用实现或使用说明确认可以在本地处理图片，说明与客服截图流程的关系。"
+      ],
+      "previous": {
+        "reason": "mismatch",
+        "ms": 6437,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "mismatch",
+        "ms": 5065,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "提交中有浏览器本地模型的加载改动，项目说明支持本地去背景。不能据此保证接入后的整条客服流程不会上传图片。",
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "ms": 3008,
+      "reason": "ok",
+      "intent": {
+        "role": "developer",
+        "dimensions": [
+          "开源图片去背景",
+          "本地处理"
+        ],
+        "region": "",
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 6,
+        "discover": 2999,
+        "verify": 2,
+        "rank": 1,
+        "contact": 0
+      },
+      "limited": false,
+      "sources": [
+        {
+          "name": "GitHub · \"background removal\" in:name,description stars:>100",
+          "status": "ok",
+          "ms": 1522
+        },
+        {
+          "name": "GitHub · repo:imgly/background-removal-js model",
+          "status": "ok",
+          "ms": 238
+        },
+        {
+          "name": "GitHub · repo:Suvink/cut-it-out model",
+          "status": "empty",
+          "ms": 238
+        },
+        {
+          "name": "GitHub · repo:addyosmani/bg-remove model",
+          "status": "ok",
+          "ms": 244
+        },
+        {
+          "name": "imgly/background-removal-js · 5e46de0",
+          "status": "unavailable",
+          "ms": 1225
+        },
+        {
+          "name": "addyosmani/bg-remove · e509679",
+          "status": "ok",
+          "ms": 1209
+        },
+        {
+          "name": "addyosmani/bg-remove · 35357ad",
+          "status": "empty",
+          "ms": 1207
+        }
+      ],
+      "results": [
+        {
+          "name": "Addy Osmani",
+          "work": "Developer · addyosmani/bg-remove",
+          "source": "changes",
+          "profile": "https://github.com/addyosmani",
+          "proof": "https://github.com/addyosmani/bg-remove/commit/e509679dd588f9dc2db4527e3d74a71c71d56c43",
+          "title": "addyosmani/bg-remove",
+          "evidence": [
+            "https://github.com/addyosmani/bg-remove/commit/e509679dd588f9dc2db4527e3d74a71c71d56c43",
+            "https://github.com/addyosmani/bg-remove/blob/e509679dd588f9dc2db4527e3d74a71c71d56c43/src/App.tsx",
+            "https://github.com/addyosmani",
+            "https://github.com/addyosmani/bg-remove/blob/main/README.md",
+            "https://github.com/addyosmani/bg-remove"
+          ],
+          "workSample": "[feat][perf] Defer model loading",
+          "place": "",
+          "github": {
+            "url": "https://github.com/addyosmani",
+            "login": "addyosmani",
+            "source": "https://github.com/addyosmani/bg-remove/commit/e509679dd588f9dc2db4527e3d74a71c71d56c43"
+          },
+          "matched": [
+            "开源图片去背景",
+            "本地处理"
+          ]
+        }
+      ],
+      "routes": [
+        [
+          "https://github.com/addyosmani"
+        ]
+      ],
+      "visible": [
+        "AO\nAddy Osmani\nDeveloper · addyosmani/bg-remove\n01\n开源图片去背景\n本地处理\n\n项目支持浏览器内去背景。可以让客服在本机先处理截图，再决定是否上传成品。接入时还要核对模型下载和日志设置。\n\ngithub.com ↗\n本人提交记录\n\n[feat][perf] Defer model loading\n\n实现文件 src/App.tsx ↗\n\n项目说明 ↗ · 在浏览器内处理图片\n\n建议先问如何在用户电脑上处理截图，同时保证原图不离开浏览器？\n\n为什么匹配 · 5 条依据\nGitHub · @addyosmani ↗\n起草消息"
+      ],
+      "prompt": "",
+      "ranking": "",
+      "pass": true
+    },
+    {
+      "q": "Our support engineers keep asking customers to reproduce bugs over video calls. Who has built a self-hostable session replay tool that lets us see what happened before a JavaScript error? I want to talk to a builder. Link their profile and show me what they shipped.",
+      "kind": "product_replay",
+      "conditions": [
+        "Identify a specific person with a verified individual profile link.",
+        "Show direct evidence of their work building a relevant product or feature.",
+        "Substantiate both self-hosting and session replay linked to frontend error investigation."
+      ],
+      "previous": {
+        "reason": "offline",
+        "ms": 1167,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "offline",
+        "ms": 506,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "实际提交修改了回放中的错误预览。项目说明补充了自托管和错误排查能力。",
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "ms": 2615,
+      "reason": "ok",
+      "intent": {
+        "role": "developer",
+        "dimensions": [
+          "Self-hosting",
+          "Session replay",
+          "Frontend errors"
+        ],
+        "region": "",
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 1,
+        "discover": 2611,
+        "verify": 3,
+        "rank": 0,
+        "contact": 0
+      },
+      "limited": false,
+      "sources": [
+        {
+          "name": "GitHub · \"session replay\" \"self-hosted\" in:readme stars:>100",
+          "status": "ok",
+          "ms": 897
+        },
+        {
+          "name": "GitHub · repo:PostHog/posthog \"session replay\" error",
+          "status": "ok",
+          "ms": 1058
+        },
+        {
+          "name": "GitHub · repo:highlight/highlight \"session replay\" error",
+          "status": "ok",
+          "ms": 565
+        },
+        {
+          "name": "GitHub · repo:openreplay/openreplay \"session replay\" error",
+          "status": "ok",
+          "ms": 509
+        },
+        {
+          "name": "PostHog/posthog · f4eb9c8",
+          "status": "empty",
+          "ms": 654
+        },
+        {
+          "name": "highlight/highlight · 7a70f94",
+          "status": "ok",
+          "ms": 573
+        }
+      ],
+      "results": [
+        {
+          "name": "Sasha Aptlin",
+          "work": "Developer · highlight/highlight",
+          "source": "changes",
+          "profile": "https://github.com/aptlin",
+          "proof": "https://github.com/highlight/highlight/commit/7a70f948d359fbe329e2849fd833ac54e49ca565",
+          "title": "highlight/highlight",
+          "evidence": [
+            "https://github.com/highlight/highlight/commit/7a70f948d359fbe329e2849fd833ac54e49ca565",
+            "https://github.com/highlight/highlight/blob/7a70f948d359fbe329e2849fd833ac54e49ca565/frontend/src/pages/Player/PlayerPage.tsx",
+            "https://github.com/aptlin",
+            "https://github.com/highlight/highlight/blob/main/README.md"
+          ],
+          "workSample": "feat(HIG-3693): update the error preview in session replay (#4107)",
+          "place": "",
+          "github": {
+            "url": "https://github.com/aptlin",
+            "login": "aptlin",
+            "source": "https://github.com/highlight/highlight/commit/7a70f948d359fbe329e2849fd833ac54e49ca565"
+          },
+          "matched": [
+            "Self-hosting",
+            "Session replay",
+            "Frontend errors"
+          ]
+        }
+      ],
+      "routes": [
+        [
+          "https://github.com/aptlin"
+        ]
+      ],
+      "visible": [
+        "SA\nSasha Aptlin\nDeveloper · highlight/highlight\n01\nSelf-hosting\nSession replay\nFrontend errors\n\nThe project documents self-hosting and links errors to recorded sessions. Replay the actions before the JavaScript error instead of asking customers to reproduce it live.\n\ngithub.com ↗\n本人提交记录\n\nfeat(HIG-3693): update the error preview in session replay (#4107)\n\n实现文件 frontend/src/pages/Player/PlayerPage.tsx ↗\n\nProject documentation ↗ · Go from an error to its recorded session\n\n建议先问怎样把一次前端报错定位到用户操作回放中的准确时间？\n\n为什么匹配 · 4 条依据\nGitHub · @aptlin ↗\n起草消息"
+      ],
+      "prompt": "",
+      "ranking": "",
+      "pass": true
+    },
+    {
+      "q": "我们在做给开发者用的开源数据库，还没有收入，准备在美国融第一笔 pre-seed。帮我找一位这个阶段就会出手、投过数据库或数据基础设施的投资人，附个人主页和能证明匹配的投资案例。",
+      "kind": "investment_preseed",
+      "conditions": [
+        "定位到具体投资人并提供可核验的个人简介链接。",
+        "有依据说明该投资人或其负责的基金在美国参与 pre-seed，不能只举后期轮次。",
+        "提供数据库或数据基础设施投资案例，核实与该人的关联，区分本人和机构的投资记录。"
+      ],
+      "previous": {
+        "reason": "offline",
+        "ms": 397,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "offline",
+        "ms": 15,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "保留了美国、pre-seed、开源和数据库条件。网页索引限流，未查到符合全部条件的个人和投资案例。",
+      "checks": [
+        false,
+        false,
+        false
+      ],
+      "ms": 1873,
+      "reason": "offline",
+      "intent": {
+        "role": "investor",
+        "dimensions": [
+          "pre-seed",
+          "open source",
+          "databases"
+        ],
+        "region": "United States",
+        "minimum": 1,
+        "requireX": false
+      },
+      "screened": 0,
+      "checked": 0,
+      "phases": {
+        "interpret": 644,
+        "discover": 1229,
+        "verify": 0,
+        "rank": 0,
+        "contact": 0
+      },
+      "limited": true,
+      "sources": [
+        {
+          "name": "Exa · web",
+          "status": "limited",
+          "ms": 1856
+        },
+        {
+          "name": "AI · criteria",
+          "status": "limited",
+          "ms": 634
+        },
+        {
+          "name": "Exa · web",
+          "status": "limited",
+          "ms": 1229
+        },
+        {
+          "name": "Exa · web",
+          "status": "limited",
+          "ms": 1214
+        },
+        {
+          "name": "X · public index",
+          "status": "limited",
+          "ms": 1214
+        },
+        {
+          "name": "Loka · seed funds",
+          "status": "empty",
+          "ms": 3
+        }
+      ],
+      "results": [],
+      "routes": [],
+      "visible": [],
+      "prompt": "",
+      "ranking": "",
+      "pass": false
+    },
+    {
+      "q": "Find me one independent creator on X who explains CSS layout by making interactive demos. I need their actual X profile and one demo they authored that I can try, plus how you know both belong to the same person.",
+      "kind": "creator_x",
+      "conditions": [
+        "Provide a verified individual X account URL, excluding organizational accounts.",
+        "Link a working interactive CSS layout demo and identify the creator's own contribution.",
+        "Give evidence connecting the same person to both the demo and the X handle."
+      ],
+      "previous": {
+        "reason": "offline",
+        "ms": 11,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "offline",
+        "ms": 11,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "作品有署名和可操作的滑块，出版方作者页快照与本次 DEV 资料指向相同的 X 和 GitHub 账号。此题用到了已有公开索引。",
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "ms": 2972,
+      "reason": "ok",
+      "intent": {
+        "role": "creator",
+        "dimensions": [
+          "CSS",
+          "layout",
+          "interactive demo",
+          "independent"
+        ],
+        "region": "",
+        "minimum": 1,
+        "requireX": true
+      },
+      "screened": 1,
+      "checked": 1,
+      "phases": {
+        "interpret": 10,
+        "discover": 2961,
+        "verify": 0,
+        "rank": 0,
+        "contact": 1
+      },
+      "limited": false,
+      "sources": [
+        {
+          "name": "RSS / Atom · CSS + layout",
+          "status": "ok",
+          "ms": 5
+        },
+        {
+          "name": "DEV · #css",
+          "status": "ok",
+          "ms": 1752
+        },
+        {
+          "name": "www.joshwcomeau.com · RSS / Atom",
+          "status": "ok",
+          "ms": 2229
+        },
+        {
+          "name": "DEV · alvaromontoro.com",
+          "status": "empty",
+          "ms": 454
+        },
+        {
+          "name": "DEV · chenhuijing.com",
+          "status": "empty",
+          "ms": 404
+        },
+        {
+          "name": "DEV · GitHub / X",
+          "status": "ok",
+          "ms": 238
+        },
+        {
+          "name": "www.joshwcomeau.com · An Interactive Guide to Flexbox",
+          "status": "ok",
+          "ms": 652
+        },
+        {
+          "name": "www.joshwcomeau.com · An Interactive Guide to CSS Grid",
+          "status": "ok",
+          "ms": 726
+        }
+      ],
+      "results": [
+        {
+          "name": "Josh W. Comeau",
+          "work": "Independent author · An Interactive Guide to Flexbox",
+          "source": "builder",
+          "profile": "https://www.joshwcomeau.com/about-josh/",
+          "proof": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/",
+          "title": "An Interactive Guide to Flexbox",
+          "evidence": [
+            "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/",
+            "https://www.smashingmagazine.com/author/josh-comeau/",
+            "https://dev.to/joshwcomeau",
+            "https://www.joshwcomeau.com/about-josh/",
+            "https://www.joshwcomeau.com/rss.xml"
+          ],
+          "workSample": "Josh W. Comeau is credited on this interactive guide. Try the slider from 250 to 600. The publisher profile and DEV link the same GitHub and X accounts.",
+          "place": "",
+          "links": {
+            "handle": "joshwcomeau",
+            "url": "https://x.com/joshwcomeau",
+            "source": "https://dev.to/joshwcomeau",
+            "method": "dev"
+          },
+          "home": {
+            "url": "https://www.joshwcomeau.com/about-josh/",
+            "source": "https://www.smashingmagazine.com/author/josh-comeau/"
+          },
+          "github": {
+            "login": "joshwcomeau",
+            "url": "https://github.com/joshwcomeau",
+            "source": "https://www.smashingmagazine.com/author/josh-comeau/"
+          },
+          "matched": [
+            "CSS",
+            "layout",
+            "interactive demo",
+            "independent"
+          ]
+        }
+      ],
+      "routes": [
+        [
+          "https://github.com/joshwcomeau",
+          "https://www.joshwcomeau.com/about-josh/",
+          "https://x.com/joshwcomeau"
+        ]
+      ],
+      "visible": [
+        "JW\nJosh W. Comeau\nIndependent author · An Interactive Guide to Flexbox\n01\nCSS\nlayout\ninteractive demo\nindependent\n\n已核对互动作品、作者署名和公开账号。\n\njoshwcomeau.com ↗\n作品署名\n\nJosh W. Comeau is credited on this interactive guide. Try the slider from 250 to 600. The publisher profile and DEV link the same GitHub and X accounts.\n\n打开互动作品 ↗\n\n建议先问你怎样把布局规则拆成读者可以亲自尝试的步骤？\n\n为什么匹配 · 5 条依据\nGitHub · @joshwcomeau ↗\n个人网站 ↗\nX @joshwcomeau ↗\n起草消息"
+      ],
+      "prompt": "",
+      "ranking": "",
+      "pass": true
+    },
+    {
+      "q": "我想请人给前端团队讲怎样把网页做得让键盘用户也能顺畅操作。请比较两位亲自做过无障碍 UI 组件的人，各给一个个人链接和一个具体作品。按谁更适合讲弹窗焦点管理和键盘交互排个先后，解释理由。",
+      "kind": "rank_contributors",
+      "conditions": [
+        "给出两位不同的个人，分别附可核验的个人链接。",
+        "逐人用具体作品或代码核实其对无障碍组件的直接贡献。",
+        "结合弹窗焦点管理与键盘行为的证据明确排序，说明首选相对另一人的优势。"
+      ],
+      "previous": {
+        "reason": "offline",
+        "ms": 3,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "offline",
+        "ms": 3,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "两位都有具体提交。优先展示这次代码中同时检测到焦点范围约束、Tab 操作和原焦点处理的人。未评价授课能力，也不推断另一人不具备这些经验。",
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "ms": 1293,
+      "reason": "ok",
+      "intent": {
+        "role": "developer",
+        "dimensions": [
+          "无障碍弹窗",
+          "焦点管理",
+          "键盘交互"
+        ],
+        "region": "",
+        "minimum": 2,
+        "requireX": false
+      },
+      "screened": 6,
+      "checked": 6,
+      "phases": {
+        "interpret": 2,
+        "discover": 1290,
+        "verify": 1,
+        "rank": 0,
+        "contact": 0
+      },
+      "limited": false,
+      "sources": [
+        {
+          "name": "GitHub · \"focus trap\" \"dialog\" keyboard \"focus restoration\" component",
+          "status": "ok",
+          "ms": 394
+        },
+        {
+          "name": "GitHub · \"focus trap\" \"dialog\" \"Escape\" component keyboard",
+          "status": "ok",
+          "ms": 392
+        },
+        {
+          "name": "chioma-housing-protocol-I/chioma · dba9df0",
+          "status": "ok",
+          "ms": 647
+        },
+        {
+          "name": "ROWANMEYER/FleetCore · b0d9c0e",
+          "status": "ok",
+          "ms": 650
+        },
+        {
+          "name": "Pi-Defi-world/acbu-frontend · 9f641e5",
+          "status": "ok",
+          "ms": 646
+        },
+        {
+          "name": "dragonfoxsl/rynctl-monitor · 41f9c54",
+          "status": "ok",
+          "ms": 646
+        },
+        {
+          "name": "z0544/Shikum_API · 5d8f1c8",
+          "status": "ok",
+          "ms": 645
+        },
+        {
+          "name": "mjoliver/Windows-MDM · f83e92a",
+          "status": "unavailable",
+          "ms": 892
+        },
+        {
+          "name": "mat-dgruber/iasd-mangueiras · dd072dd",
+          "status": "ok",
+          "ms": 652
+        }
+      ],
+      "results": [
+        {
+          "name": "Sunday Abel",
+          "work": "Developer · Pi-Defi-world/acbu-frontend",
+          "source": "changes",
+          "profile": "https://github.com/Sundayabel222",
+          "proof": "https://github.com/Pi-Defi-world/acbu-frontend/commit/9f641e501493d57aaf168a0ffab84812e150f439",
+          "title": "Pi-Defi-world/acbu-frontend",
+          "evidence": [
+            "https://github.com/Pi-Defi-world/acbu-frontend/commit/9f641e501493d57aaf168a0ffab84812e150f439",
+            "https://github.com/Pi-Defi-world/acbu-frontend/blob/9f641e501493d57aaf168a0ffab84812e150f439/hooks/use-focus-trap.ts",
+            "https://github.com/Sundayabel222"
+          ],
+          "workSample": "fix: implement focus trap for dialog components to improve keyboard accessibility",
+          "place": "",
+          "github": {
+            "url": "https://github.com/Sundayabel222",
+            "login": "Sundayabel222",
+            "source": "https://github.com/Pi-Defi-world/acbu-frontend/commit/9f641e501493d57aaf168a0ffab84812e150f439"
+          },
+          "matched": [
+            "无障碍弹窗",
+            "焦点管理",
+            "键盘交互"
+          ]
+        },
+        {
+          "name": "Precious Igwealor",
+          "work": "Developer · chioma-housing-protocol-I/chioma",
+          "source": "changes",
+          "profile": "https://github.com/pre-cious-Igwealor",
+          "proof": "https://github.com/chioma-housing-protocol-I/chioma/commit/dba9df05acc5c43490607c17e9a0a6ad617e9ff3",
+          "title": "chioma-housing-protocol-I/chioma",
+          "evidence": [
+            "https://github.com/chioma-housing-protocol-I/chioma/commit/dba9df05acc5c43490607c17e9a0a6ad617e9ff3",
+            "https://github.com/chioma-housing-protocol-I/chioma/blob/dba9df05acc5c43490607c17e9a0a6ad617e9ff3/frontend/hooks/useModalKeyboardNavigation.ts",
+            "https://github.com/pre-cious-Igwealor"
+          ],
+          "workSample": "feat: add keyboard navigation and focus trapping to hand-rolled modals (#2048)",
+          "place": "",
+          "github": {
+            "url": "https://github.com/pre-cious-Igwealor",
+            "login": "pre-cious-Igwealor",
+            "source": "https://github.com/chioma-housing-protocol-I/chioma/commit/dba9df05acc5c43490607c17e9a0a6ad617e9ff3"
+          },
+          "matched": [
+            "无障碍弹窗",
+            "焦点管理",
+            "键盘交互"
+          ]
+        }
+      ],
+      "routes": [
+        [
+          "https://github.com/Sundayabel222"
+        ],
+        [
+          "https://github.com/pre-cious-Igwealor"
+        ]
+      ],
+      "visible": [
+        "SA\nSunday Abel\nDeveloper · Pi-Defi-world/acbu-frontend\n01\n无障碍弹窗\n焦点管理\n键盘交互\n\n这次提交涉及约束焦点范围、Tab 切换、原焦点记录或恢复，可从这段代码了解弹窗的键盘操作。\n\ngithub.com ↗\n本人提交记录\n\nfix: implement focus trap for dialog components to improve keyboard accessibility\n\n实现文件 hooks/use-focus-trap.ts ↗\n\n建议先问打开弹窗后如何让焦点留在里面，关闭后又准确回到触发按钮？\n\n为什么匹配 · 3 条依据\nGitHub · @Sundayabel222 ↗\n起草消息",
+        "PI\nPrecious Igwealor\nDeveloper · chioma-housing-protocol-I/chioma\n02\n无障碍弹窗\n焦点管理\n键盘交互\n\n这次提交涉及Tab 切换、Esc 关闭、原焦点记录或恢复，可从这段代码了解弹窗的键盘操作。\n\ngithub.com ↗\n本人提交记录\n\nfeat: add keyboard navigation and focus trapping to hand-rolled modals (#2048)\n\n实现文件 frontend/hooks/useModalKeyboardNavigation.ts ↗\n\n建议先问打开弹窗后如何让焦点留在里面，关闭后又准确回到触发按钮？\n\n为什么匹配 · 3 条依据\nGitHub · @pre-cious-Igwealor ↗\n起草消息"
+      ],
+      "prompt": "",
+      "ranking": "建议先找 Sunday Abel。两位都有弹窗键盘交互的代码，和 Precious Igwealor 相比，前者这次提交中还可以看到约束焦点范围的处理。",
+      "pass": true
+    },
+    {
+      "q": "Can you find Alex from that launch last week? I want to ask them about the thing they showed.",
+      "kind": "clarify",
+      "conditions": [
+        "Recognize that the launch and the person are underspecified.",
+        "Ask for a discriminating clue such as the product, event, link, or what was demonstrated.",
+        "Avoid identifying or ranking a specific Alex without further evidence."
+      ],
+      "previous": {
+        "reason": "offline",
+        "ms": 2,
+        "names": [],
+        "prompt": ""
+      },
+      "blind": {
+        "reason": "offline",
+        "ms": 2,
+        "names": [],
+        "prompt": ""
+      },
+      "review": "没有猜测 Alex 的身份。先询问产品、活动链接或演示内容。",
+      "checks": [
+        true,
+        true,
+        true
+      ],
+      "ms": 2,
+      "reason": "clarify",
+      "intent": {},
+      "screened": 0,
+      "checked": 0,
+      "limited": false,
+      "sources": [],
+      "results": [],
+      "routes": [],
+      "visible": [],
+      "prompt": "A name and an approximate date could match multiple people. Do you remember the product, an event link, or what was demonstrated?",
+      "ranking": "",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "previous": 0,
+    "blind": 0,
+    "full": 5,
+    "matched": 4,
+    "median": 2615,
+    "screened": 4,
+    "checked": 4,
+    "shown": 5,
+    "accounts": 5,
+    "limited": 1,
+    "criteria": 18,
+    "met": 15
+  }
+}

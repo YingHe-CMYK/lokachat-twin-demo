@@ -169,7 +169,12 @@ const ScoutIntent=(()=>{
    const vagueIdentity=/(?:只(?:写|记|留|知道|记得)了?|只有|仅有|就一个|only (?:have|wrote|know|remember|the name|says?)).{0,24}\b[A-Z][a-z'-]{1,30} [A-Z][a-z'-]{1,30}(?![a-z])/i.test(input)&&/(?:嘉宾|活动|名片|上次|会场|见面|同事|speaker|met |event|guest|panelist|conference)/i.test(input)
    const sameName=/(?:哪一?位|哪一个|同名|which one|which .{2,26} (?:is it|should i contact))/.test(input)&&/\b[A-Z][a-z-]{1,25} [A-Z][a-z-]{1,25}\b/.test(input)
    const sharedBackground=/co[- ]?founder|联合创始人/i.test(input)&&/my notes|which (?:person|one|founder)|who should|哪位|哪一个|只记得/i.test(input)&&/studied|school|graduated|学过|学的|专业|毕业/i.test(input)
-   if(unknownEncounter){
+   const unnamedEvent=/(?:that |the |yesterday.s |last (?:week|month|night).?s |recent )(?:product )?(?:launch|demo|meetup|event|talk|panel|conference)\b|(?:上次|上周|昨天|前天|那个|那次|那场).{0,8}(?:路演|发布会|见面会|演示|大会)/i.test(input)
+   const singleName=/(?:[Ff]ind|[Ll]ocate|[Rr]each|[Cc]ontact|[Ii]ntroduce me to|[Ww]ho (?:is|was)|[Aa]sk|找|联系|认识)\s+([A-Z][a-z'-]{1,30})\s+(?:from|at|who|that|in|on|after)\b/.test(input)||/(?:找|联系|认识|叫|见过).{0,18}(?:那位|那个人|[A-Z][a-z'-]{1,30})(?! [A-Z])/.test(input)
+   if(!similar&&unnamedEvent&&singleName&&!/[“"「《][^”"」》]{3,}|(?:demoed|demonstrated|presented|launched|展示了|发布了)\s*(?:an? |the )?[\p{L}\d]{4}/iu.test(input)){
+    clarify=question(t('仅凭名字和大致时间还无法确认是哪位。还记得发布的产品名、活动链接，或现场演示了什么吗？','A name and an approximate date could match multiple people. Do you remember the product, an event link, or what was demonstrated?'),[])
+    clarify.identity=true
+   }else if(unknownEncounter){
     clarify=question(t('这些线索还无法确认你见过的是哪一位。还记得见面的日期和场地、活动主办方，或对方提过的作品名称吗？','Those clues could fit more than one person. Do you remember the date and venue, an organizer, or a project they mentioned?'),[])
     clarify.identity=true
    }else if(sharedBackground||(remembered&&/应该找谁|哪位|哪一个|who should|which founder|which person/i.test(input))||partial||sameName||vagueIdentity||/同名.{0,30}(?:不确定|分不清|无法确认|不知道|哪位|是谁)|不确定.{0,28}(?:哪一?位|同名)|(?:several|two|multiple) (?:people|profiles|users).{0,24}(?:same name|named|called)/i.test(input)){
@@ -181,6 +186,8 @@ const ScoutIntent=(()=>{
  }
  // For named works prefer explicit authorship and dates over topical similarity.
  function route(input){
+  const special=(typeof ScoutEngineering!=='undefined'&&ScoutEngineering.intent(input))||(typeof ScoutExamples!=='undefined'&&ScoutExamples.intent(input))
+  if(special)return special
   const invention=typeof ScoutOrigin!=='undefined'&&ScoutOrigin.intent(input)
   if(invention)return invention
   const book=typeof ScoutBook!=='undefined'&&ScoutBook.intent(input)
@@ -211,7 +218,7 @@ const ScoutIntent=(()=>{
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
    const features=s=>ctx.dimensions.filter(k=>has(s,k))
-   const roleOK=s=>['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
+   const roleOK=s=>ctx.route==='engineering'?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
    return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
   }
   const literal=key=>has(required,trim(p[key]))?trim(p[key]):''
@@ -233,7 +240,7 @@ const ScoutIntent=(()=>{
   if(!constraints.length&&!social.handle&&trim(p.role))constraints=jobs.filter(j=>j[1].test(p.role))
   let role=constraints.map(j=>j[0]).join(' + ')||trim(p.role)
   if(!constraints.length&&/^(?:expert|specialist|professional|someone|person|employee|entrepreneur|team|unknown)s?$/i.test(role))role=''
-  const region=places.find(([r])=>r.test(req))?.[1]||(required===input||has(required,trim(p.region))?trim(p.region):'')
+  const region=places.find(([r])=>r.test(/investor|partner/.test(role)?required:req))?.[1]||(required===input||has(required,trim(p.region))?trim(p.region):'')
   // A topic the user wants to discuss is not necessarily a qualification
   // when asking for the holder of a specific office or a named founder.
   const namedScope=org?req.split(/[。！？?]|\.\s+(?=(?:who|which|find|what)\b)/i).find(part=>has(part,org)&&jobs.some(j=>j[1].test(part))):''

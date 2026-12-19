@@ -9,6 +9,17 @@ const trials=[
 ]
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
+ const byProblem={
+  keyboard:['我想请两位做过无障碍组件的开发者给团队讲弹窗的焦点管理和键盘交互。比较他们的实际代码，推荐先联系谁。','Compare two developers who built accessible dialog components with focus management and keyboard controls. Who should I invite first?'],
+  interaction:['想找一个独立创作者，通过可以动手操作的互动演示讲清 CSS 布局。给我作品和他本人的 X 账号。','Find an independent creator with interactive CSS layout demonstrations and a verified personal X account.'],
+  editions:['想请教一位做过电子刊软件的人。要能同时发布到网站和邮箱，让大家先试读，付费读者才能看后半篇。怎么操作？','Who built newsletter software to publish on the web and by email with a paywall preview? How do I do both?'],
+  cutout:['我想找一位做过开源图片去背景工具的开发者，图片要在浏览器里处理。给我个人主页和具体贡献。','Find a developer of open source image background removal with client-side processing, and link their work.']
+ }
+ if(byProblem[kind]){
+  $('#brief textarea').value=byProblem[kind][localCN?0:1]
+  $('#brief').requestSubmit()
+  return
+ }
  const practice=localCN?'我们的应用调用 Anthropic 成本很高，想请教两位亲自实现过提示词缓存的开发者。给出具体代码和个人主页。':'Find two developers who implemented prompt caching for Anthropic. Show the changes and their public profiles.'
  const growth=localCN?'我们的订阅产品试用人数很多，付费的人却很少，想请教真正做过订阅增长的人。':'Our subscription product gets many trials but few users convert. Find someone who has improved trial-to-paid conversion.'
  const researcher=localCN?'我在做研究，想找研究视网膜血管和视神经内皮干细胞的论文通讯作者和公开邮箱。':'Find corresponding authors researching retinal vasculature and optic nerve endothelial stem cells. Include published email addresses.'
@@ -32,7 +43,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth','practice'].includes(quick)){
+  if(['work','research','growth','practice','keyboard','interaction','editions','cutout'].includes(quick)){
    startWorkTrial(quick)
    return
   }

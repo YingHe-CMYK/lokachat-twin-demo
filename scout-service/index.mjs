@@ -1,3 +1,5 @@
+import {inspect} from './contribution.mjs'
+import {manual} from './manual.mjs'
 import {neurips} from './proceedings.mjs'
 // Public demo. Only compact public search terms or indexed snippets, never an invitation.
 import {projectPage,profilePage} from './public-sites.mjs'
@@ -12,7 +14,7 @@ const fields = {
  route:['index','evidence','focus']
 }
 const instructions={
- criteria:'Extract a LinkedIn professional search. Translate into English search keywords in topic, preserving every explicit proper noun, technology and location. name is an explicit full person name only. org is ONLY a literal proper name of an employer, never an industry, region or generic company. role is the exact requested job title in English, e.g. CEO, founder, CTO, research scientist, or empty. region is geographic constraint in English. must is a short phrase for the specific expertise or product, empty for a simple title and company lookup. If looking for a set of founders use founder. Return an empty string for each missing field. Never guess a person or employer.',
+ criteria:'Extract the goal of an open professional search across public records. Use actual outputs, personal contributions and task constraints to guide discovery. Never restrict the search to a platform. Translate into English search keywords in topic, preserving every explicit proper noun, technology and location. name is an explicit full person name only. org is ONLY a literal proper name of an employer, never an industry, region or generic company. role is the exact requested job title in English, e.g. CEO, founder, CTO, research scientist, or empty. region is geographic constraint in English. must is a short phrase for the specific expertise or product, empty for a simple title and company lookup. If looking for a set of founders use founder. Return an empty string for each missing field. Never guess a person or employer.',
  vet:'Shortlist one LinkedIn profile against all explicit role, employer, geography and work criteria. Use the current job, not past affiliations, unless the query asks for a past job. Do not infer role from seniority. If a mandatory constraint is absent or contradicted use status uncertain or conflict. Otherwise status match. Return the profile index as a string. reason is one short sentence in the requested language naming the strongest specific match or the missing condition. Never assert personal identity or availability.',
  plan:'Extract the specific search need. Translate topic into 2 to 6 English search keywords. Keep technical acronyms. No search verbs, no generic labels. sector must be academic (research or invitation), health (medical or life science research), business (companies, investors, partnerships), or developer (software projects, maintainers). name is only an explicit full name. org and role only if explicit; otherwise empty strings. Do not invent people, brands or universities.',
  discover:'Find the named professional whose current work most closely matches the requested topic and role. Use supplied records only. Return exact full name, organization, role, index in source, and a short verbatim excerpt showing the person works on it. If no direct support use empty name. Do not output a company name as a person.',
@@ -43,7 +45,7 @@ export default {
    Object.assign(headers,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'})
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
    const task=new URL(request.url).pathname.slice(1)
-   const reference=task==='profile'||task==='project'||task==='proceedings'
+   const reference=task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
    if((!reference&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
    const length=Number(request.headers.get('content-length'))
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
@@ -51,6 +53,14 @@ export default {
    if(!data||!reference&&!clean(data.topic))return answer({},400)
    const {success}=await env.LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'anonymous'})
    if(!success)return answer({error:'rate'},429)
+   if(task==='contribution'){
+    const doc=await inspect(data).catch(()=>null)
+    return doc?answer(doc):answer({},404)
+   }
+   if(task==='manual'){
+    const doc=await manual(data.id,data.topics).catch(()=>null)
+    return doc?answer(doc):answer({},404)
+   }
    if(task==='profile'){
     const result=await profilePage(data.id).catch(()=>null)
     return result?answer(result):answer({},404)

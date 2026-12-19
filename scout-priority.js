@@ -79,7 +79,7 @@ const ScoutPriority=(()=>{
   const need=brief.ctx.dimensions?.length||0
   const facetCount=s=>new Set(brief.features(s)).size
   x.verifiedAction=namedAction(x,passages,s=>brief.taskOK(s)?facetCount(s):0,need)
-  x.verifiedFocus=Math.max(0,...passages.map(({r})=>facetCount([r.title,r.excerpt,r.near].filter(Boolean).join(' '))))
+  x.verifiedFocus=x.engineering?x.changes.depth:Math.max(0,...passages.map(({r})=>facetCount([r.title,r.excerpt,r.near].filter(Boolean).join(' '))))
   return x
  }
  function assess(x,ctx){
@@ -151,7 +151,7 @@ const ScoutPriority=(()=>{
    action:[t('原文写明本人做过这项工作','Named in the work description')],
    builder:[t('项目有本人署名','Credited on the project')],
    repository:[t('在相关代码库有贡献记录','Repository contributor'),t('具体功能分工待核实','Feature ownership unverified')],
-   implementation:[t('本人提交了已合并的功能改动','Submitted a merged feature change'),t('署名不代表独立完成','May have had collaborators')],
+   implementation:[x.engineering?t('有署名及实现文件','Authored change and implementation file'):t('本人提交了已合并的功能改动','Submitted a merged feature change'),t('署名不代表独立完成','May have had collaborators')],
    commit:[t('有本人代码贡献记录','Code contributions on record')],
    paper:[t('已核对作者署名','Authorship checked'),t('机构以发表时为准','Affiliation at publication')],
    deal:[t('项目列有这位合伙人','Named partner on the deal'),t('是否领投仍待核实','Lead investor unconfirmed')],

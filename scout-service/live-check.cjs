@@ -26,7 +26,7 @@ const cases=process.env.SCOUT_CASES?JSON.parse(fs.readFileSync(process.env.SCOUT
    await page.waitForSelector('.net-done',{timeout:85000})
    const data=await page.evaluate(()=>{
     const {ctx,reason,stats,candidates,log,ms}=scoutState.online
-    return {q:document.querySelector('#brief textarea').value,ctx,reason,stats,ms,log,prompt:document.querySelector('.net-question h2')?.innerText,
+    return {ranking:document.querySelector('.fit-ranking')?.innerText||'',q:document.querySelector('#brief textarea').value,ctx,reason,stats,ms,log,prompt:document.querySelector('.net-question h2')?.innerText,
      pending:candidates.filter(x=>!x.confirmed).map(x=>({name:x.name,org:x.org,kind:x.kind,role:x.occupation,supported:x.supported,missing:x.missing,proof:x.proof?.url,profile:x.url,matched:x.relevant})),
      routes:[...document.querySelectorAll('.net-person')].map(card=>[...card.querySelectorAll('.net-links a')].map(a=>a.href)),
      visible:[...document.querySelectorAll('.net-person')].map(el=>el.innerText),

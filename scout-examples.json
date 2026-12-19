@@ -1,0 +1,24 @@
+{
+  "asOf": "2026-12-19",
+  "feeds": [
+    {"url":"https://blog.maximeheckel.com/rss.xml","profile":"https://blog.maximeheckel.com/"},
+    {"url":"https://jakearchibald.com/posts.rss","profile":"https://jakearchibald.com/"},
+    {"url":"https://www.joshwcomeau.com/rss.xml","profile":"https://www.joshwcomeau.com/about-josh/"}
+  ],
+  "profiles": [
+    {
+      "url":"https://www.joshwcomeau.com/about-josh/",
+      "author":"Josh W. Comeau",
+      "bio":"These days, I'm a solo indie hacker focused on empowering up-and-coming software developers.",
+      "github":"https://github.com/joshwcomeau/",
+      "directory":{
+        "source":"https://www.smashingmagazine.com/author/josh-comeau/",
+        "byline":"Josh Comeau",
+        "website":"https://www.joshwcomeau.com/",
+        "github":"https://github.com/joshwcomeau",
+        "social":"https://twitter.com/JoshWComeau"
+      },
+      "dev":"https://dev.to/joshwcomeau"
+    }
+  ]
+}

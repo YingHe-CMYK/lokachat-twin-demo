@@ -22,6 +22,39 @@ const ScoutPortfolio=(()=>{
    !/\b(?:not|no|other funds|former|previously|instead|unlike|excluding|rumou?rs?|might|plan to|hope to|will|except|never|avoid|didn.t|don.t)\b/i.test(s))
   if(quote)return {host,url:page.url,title:page.title,excerpt:quote}
  }
+ // Reverse lookup when the fund's round announcement names the company
+ // but its product is described on a *different* official portfolio page.
+ // Restrict each join to the exact company and fund domain. A sector-wide
+ // marketing page, or a different company at that stage, cannot qualify.
+ function sentences(page){
+  return page.text.replace(/^Title:.*?(?:Highlights:|Text:|Published: [^ ]+ )/i,'').trim().split(/(?<=[.!?])\s+|[\n;；]/).map(s=>s.trim())
+ }
+ function projectMandates(docs,brief,o){
+  const out=[]
+  for(const p of docs){
+   if(!p?.text||!o.valid(p.url))continue
+   const u=new URL(p.url),host=o.host?o.host(p.url):u.hostname.replace(/^www\./,'')
+   if(!/^[a-z0-9-]+\.[a-z]{2,15}$/i.test(host))continue
+   const slug=u.pathname.match(/^\/(?:company|companies|portfolio|investments)\/([a-z0-9-]{3,60})\/?$/i)?.[1]
+   const name=(p.title||'').split(/(?:\s+[|–—-]\s+|, )/)[0].trim()
+   if(!slug||!/^[A-Z][A-Za-z0-9.-]+(?: [A-Za-z0-9.-]+){0,4}$/.test(name)||o.norm(slug)!==o.norm(name))continue
+   const line=sentences(p).find(s=>s.length<360&&s.startsWith(name+' ')&&
+    !/\b(?:never|not|unlike|previously|planned|hopes|will|could|competitors?|instead|without|acquired|pivoted)\b/i.test(s)&&
+    brief.taskOK(brief.ctx.investment.stage+' '+s))
+   if(!line)continue
+   for(const d of docs){
+    if(!d?.text||!o.valid(d.url)||new URL(d.url).hostname.replace(/^www\./,'')!==host||new URL(d.url).pathname===u.pathname)continue
+    const quote=sentences(d).find(s=>{
+     const m=s.match(/^\s*We (?:led|backed|co-led|invested in|participated in) (.{3,65}?)['’]s ((?:pre[- ]?)?seed|series [A-Z]) (?:round|financing|investment)\b/i)
+     return m&&m[1]===name&&brief.stageOK(m[2])&&s.length<360&&!/\b(?:not|never|excluding|formerly|no longer|rumou?rs?)\b/i.test(s)
+    })
+    if(!quote)continue
+    out.push({host,url:d.url,title:d.title,excerpt:quote,scope:quote.replace(/[.!?]+$/,'')+' · '+line,
+     more:{title:p.title,url:p.url,excerpt:line}})
+   }
+  }
+  return out
+ }
  function teamMember(page,proof,brief,o){
   if(!page?.text||!o.valid(page.url)||page.url===proof.url)return
   const u=new URL(page.url)
@@ -38,8 +71,11 @@ const ScoutPortfolio=(()=>{
   if(links.length!==1||!fold(links[0]).includes(fold(name)))return
   const title=position+' - '+org
   const records=[{title:proof.title,url:proof.url,excerpt:proof.excerpt},{title:page.title,url:page.url,excerpt:name+' · '+title}]
-  return {name,org,via:'portfolio',url:'https://www.linkedin.com/in/'+links[0],place:'',jobs:[title],headline:title,text:proof.excerpt,about:'',
-   catalog:{kind:'fund',summary:proof.excerpt,source:proof.url,site:page.url,joint:records}}
+  if(proof.more)records.push(proof.more)
+  const scope=proof.scope||proof.excerpt
+  if(!brief.taskOK(scope))return
+  return {name,org,via:'portfolio',url:'https://www.linkedin.com/in/'+links[0],place:'',jobs:[title],headline:title,text:scope,about:'',
+   catalog:{kind:'fund',summary:scope,source:proof.url,site:page.url,joint:records}}
  }
  async function fundSearch(o,brief){
   const {ctx}=brief,{stage,sectors}=ctx.investment||{}
@@ -47,6 +83,17 @@ const ScoutPortfolio=(()=>{
   const query=['"'+stage+'"',...sectors.slice(0,3).map(t=>'"'+t+'"'),'venture fund "we invest" OR "we led"'].join(' ')
   const docs=await o.exa('work',query,'First-party venture firm statements about investments made at the specified stage and in the specified sector. Exclude directories and press coverage.')
   const proofs=docs.map(p=>mandate(p,brief,o.valid)).filter(Boolean)
+  if(!proofs.length&&brief.stageOK){
+   const isProject=p=>p?.text&&o.valid(p.url)&&/^\/(?:company|companies|portfolio|investments)\/[a-z0-9-]{3,60}\/?$/i.test(new URL(p.url).pathname)
+   const projects=docs.filter(isProject)
+   if(!projects.length){
+    const alternatives=await o.exa('work',sectors.slice(0,3).map(t=>'"'+t+'"').join(' ')+' venture portfolio companies','Portfolio company records hosted by venture capital firms. Require a specific company and explicit product description.')
+    projects.push(...alternatives.filter(isProject))
+   }
+   const sites=[...new Set(projects.map(p=>new URL(p.url).hostname))].slice(0,2)
+   const additional=await Promise.all(sites.map(host=>o.exa('work','site:'+host+' "'+stage+'" '+projects.filter(p=>new URL(p.url).hostname===host).slice(0,2).map(p=>new URL(p.url).pathname.split('/').filter(Boolean).at(-1)).join(' OR '),'Official announcement identifying the portfolio company and the exact stage in which this fund invested.')))
+   proofs.push(...projectMandates([...new Set([...docs,...projects,...additional.flat()])],brief,o))
+  }
   const found=await Promise.all([...new Map(proofs.map(p=>[p.host,p])).values()].slice(0,2).map(async proof=>{
    const pages=await o.exa('identity','site:'+proof.host+' partner team LinkedIn','Individual current investing partner page on the same fund website. Include public professional profile links.')
    return pages.map(p=>teamMember(p,proof,brief,o)).filter(Boolean)

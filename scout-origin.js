@@ -121,7 +121,15 @@ const ScoutOrigin=(()=>{
    const ms=Math.min(ctx.proposalTerm?12000:8000,end-Date.now())
    if(ms<1)throw Error('timeout')
    const url='https://'+host+'/w/api.php?'+new URLSearchParams({...params,format:'json',formatversion:2,origin:'*'})
-   const data=await (await o.get(url,{},ms)).json()
+   // Retry one interrupted public read, within the same overall budget.
+   // Never retry a rate limit or turn a partial identity into a match.
+   let response
+   try{response=await o.get(url,{},Math.min(ms,8000))}
+   catch(e){
+    if(o.signal?.aborted||/^\d{3}$/.test(e.message)||end-Date.now()<1700)throw e
+    response=await o.get(url,{},Math.min(ms,end-Date.now()))
+   }
+   const data=await response.json()
    if(!data||data.error)throw Error('source unavailable')
    return data
   }
