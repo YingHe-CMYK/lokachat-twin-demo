@@ -252,6 +252,15 @@
           const description = document.createElement('p');
           description.className = 'app-capability-description';
           description.textContent = app.description;
+          if (app.professionalSearch) {
+            const link = document.createElement('a');
+            link.textContent = 'Find people on LinkedIn ↗';
+            link.href = 'scout.html';
+            link.style.cssText = 'display:inline-block;margin-left:.5em;color:#245577;text-underline-offset:3px';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            description.append(' ', link);
+          }
           heading.append(description);
         }
         heading.append(categories, skills);

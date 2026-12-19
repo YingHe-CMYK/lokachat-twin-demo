@@ -1,0 +1,119 @@
+.finder:not(.compact) h1{font-size:clamp(34px,4.2vw,49px);text-wrap:balance;margin:0 auto 22px;line-height:1.15}
+.finder>p{color:#60768c;line-height:1.55;text-wrap:balance}
+#brief button{height:38px;white-space:nowrap;justify-content:center;border-radius:24px}
+#brief svg{flex:none}
+#brief textarea{font-family:inherit}
+#brief:focus-within{box-shadow:0 12px 34px -15px #35547547,0 0 0 2px #adcae3}
+.trials button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+.trials button>div{min-height:34px}
+.trials button>div>.face{width:34px;height:34px;border-radius:11px}
+#net{margin:24px 0;text-align:left;overflow-wrap:anywhere}
+#net button{font-size:13px;font-weight:500;gap:6px;border-radius:24px;background:#ffffffc9;color:#345777;padding:8px 14px;line-height:1.4}
+#net button:hover{background:#daeaf7}
+#net .net-action{color:#fff;background:#254b6d;flex:none}
+#net .net-action:hover{background:#366c97}
+#net svg{width:15px;height:15px}
+#net a{color:#345d82;text-decoration-color:#adc2d5;line-height:1.55}
+#net a:hover{color:#153e66;text-decoration-color:currentColor}
+.net-done{width:100%;max-width:none;border:0;padding:0;margin:0;background:none;box-shadow:none}
+.net-progress,.net-heading,.net-log>div,.net-links,.net-id,.net-contact,.net-problem,.net-limit{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.net-heading h2{font-size:clamp(21px,3vw,25px);letter-spacing:-.035em;line-height:1.25;margin:0}
+.net-heading{margin-bottom:16px}
+.net-heading button,.net-limit button{flex:none}
+.net-progress,.net-person,.net-empty,.net-done aside,.net-problem{background:#ffffffdf;border:1px solid #fff;border-radius:22px;padding:22px;box-shadow:0 10px 38px -18px #304d681c}
+.net-progress{flex-wrap:wrap}
+.net-running{font-weight:550;display:flex;align-items:center;gap:9px}
+.net-running:before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid #dce7f1;border-top-color:#345d82;animation:scout-spin .85s linear infinite}
+@keyframes scout-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.net-running:before{animation:none}}
+.net-lanes{font-size:13px;display:flex;gap:10px 18px;color:#536f85;flex-wrap:wrap}
+.net-lanes span{flex:none}
+.net-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+.net-list{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.net-done aside{background:#ffffffa6;font-size:14px;padding:20px}
+.net-done h3{margin:0;letter-spacing:-.015em;font-size:18px;line-height:1.35}
+.net-id{justify-content:flex-start}
+.net-id h3{font-size:21px}
+.net-id small{margin-top:3px}
+.net-mark{display:grid;place-items:center;font-size:16px;font-weight:550;color:#315b82;border-radius:16px;background:linear-gradient(135deg,#d9ecfb,#e9eafa);height:50px;flex:0 0 50px}
+.net-basis{margin:18px 0 10px}
+#net .net-basis a{font-size:16px;text-decoration:none;font-weight:550}
+#net .net-basis a:hover{text-decoration:underline}
+.net-done p{font-size:14px;line-height:1.65;margin:8px 0;color:#546b80}
+.net-contact{margin-top:18px;background:#eaf3fa;color:#284b6a;padding:11px 14px;border-radius:15px;flex-wrap:wrap;font-size:14px}
+.net-contact span{flex:auto}
+.net-links{flex-wrap:wrap;gap:8px 18px;justify-content:flex-start}
+.net-done textarea{line-height:1.6;font-size:15px;margin-top:16px}
+.net-warning q{font-size:13px;line-height:1.45}
+.net-log summary,.net-extra summary{font-size:14px;font-weight:550}
+.net-done details{margin:0}
+.net-done aside>*+details{margin-top:16px;padding-top:14px;border-top:1px solid #d9e4ee}
+.net-done details div{margin-top:11px;font-size:12px}
+.net-done details p,.net-log small{font-size:12px}
+.net-limit{border-radius:14px;padding:8px 14px;color:#405d77;background:#e3eef7;margin-bottom:14px;font-size:13px}
+@media(max-width:740px){
+ .net-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .net-layout:has(.net-warning) aside{grid-row:1}
+ .net-person,.net-empty,.net-progress,.net-done aside{padding:16px;border-radius:18px}
+ .net-lanes{order:3;flex-basis:100%}
+ .net-heading h2{font-size:20px}
+ .net-id h3{font-size:19px}
+ #net button{font-size:12px;padding:8px 12px}
+ .net-contact{padding:10px;gap:8px}
+ .net-contact span{flex:1 1 150px}
+ .finder:not(.compact) h1{margin:12px auto 22px}
+}
+@media(max-width:460px){
+ .scouting header{padding:0 10px;gap:5px}
+ .scouting header b{font-size:16px;gap:4px}
+ .scouting header a{font-size:11px;padding:7px 9px;white-space:nowrap}
+ #brief button{font-size:12px;gap:5px;padding:0 11px}
+ #brief small{line-height:1.35;max-width:146px}
+ #brief small svg{display:none}
+}
+@media(max-width:360px){.scouting header b svg{display:none}.scouting header a{padding:6px}.net-heading{flex-wrap:wrap}}
+.li-label,.li-footer,.li-criteria,.li-stats,#net a.li-open{display:flex;align-items:center;gap:9px}
+.li-label,.li-footer{justify-content:center;font-size:13px;color:#4a6888}
+.li-label{margin:0 0 19px}
+.li-label>span,.li-criteria>span{flex:none}
+.li-label b,#net a.li-open b{background:#246aa9;color:white;font:bold 16px/21px Arial;letter-spacing:-.06em;width:21px;text-align:center;border-radius:5px}
+.social .finder>p{max-width:615px;margin:0 auto 30px}
+.social .compact .li-label{display:none}
+.social .trials button>div>svg:first-child{background:#e7f2fc;color:#315f88}
+.social .finder:not(.compact){margin-top:clamp(25px,7vh,94px)}
+.social .finder:not(.compact) h1{margin-bottom:15px}
+.social #brief{max-width:760px}
+.social .compact #brief{max-width:none}
+.social .li-footer{margin-top:28px;flex-wrap:wrap;gap:12px 25px}
+.li-footer a{font-size:12px;text-decoration:none}
+.li-footer a:hover{text-decoration:underline}
+#net a.li-open{font-weight:550;line-height:1.5;text-decoration:none}
+#net a.li-open:hover{text-decoration:underline}
+.li-evidence{margin:18px 0;background:#eaf3fb;border-radius:15px;padding:14px 16px}
+.li-evidence strong{color:#396488;font-size:13px;font-weight:600}
+.li-evidence a{display:block;margin-top:7px}
+.li-criteria{margin:13px 0 20px;gap:6px;flex-wrap:wrap}
+.li-criteria>span{background:#fff;max-width:100%;padding:6px 10px;border-radius:12px;color:#425c78;font-size:13px}
+.li-stats{gap:0;color:#58738c;font-size:12px}
+.li-stats>div{flex:1;text-align:center;line-height:1.4}
+.li-stats>div+div{border-left:1px solid #dbe5ef}
+.li-stats b{display:block;font-size:22px;font-weight:550;color:#243e5a}
+.social .net-done .li-note textarea{min-height:124px}
+@media(max-width:740px){
+ .social .finder:not(.compact){margin-top:16px}
+ .social .finder>p{font-size:15px;margin-bottom:20px}
+ .social .finder:not(.compact) h1{font-size:clamp(26px,7.5vw,34px)}
+ .li-label{margin-bottom:12px}
+ .social #net a.li-open{font-size:13px}
+ .social .net-links{gap:10px}
+ .social .net-id small{line-height:1.55}
+ .social .net-running{font-size:14px}
+ .li-stats{font-size:11px}
+}
+.social .foot[hidden]{display:none}
+#brief button.primary{font-size:14px;font-weight:550}
+#brief button.primary svg{width:16px;height:16px}
+.social .compact #brief textarea{max-height:170px;field-sizing:content;height:auto;min-height:54px}
+@supports not (field-sizing:content){.social .compact #brief textarea{height:80px}}
+.social .net-heading h2{letter-spacing:-.015em}
+@media(max-width:480px){#brief button.primary{font-size:13px}}

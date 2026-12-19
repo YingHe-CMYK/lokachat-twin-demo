@@ -1,13 +1,16 @@
-// Preview reuses the directory, profile and simulated handoff. Pasted text lives only in this tab.
+// Preview reuses the directory, profile and simulated handoff. For online queries, extract the search brief before calling external providers.
 const scoutState={job:0,pool:[],skip:new Set(),last:null,runs:0,stats:{shortlists:0,chats:0,corrections:0}}
+const directoryMode=new URLSearchParams(location.search).get('mode')==='web'
+const localCN=new URLSearchParams(location.search).get('lang')==='zh'||navigator.language.startsWith('zh')
 const trials=[
  ['Find an operator','I’d like to talk to the COO at Pingo about distribution.','pingo.ai'],
  ['Search by problem','Who builds a voice receptionist that books appointments for home services?','rezora.io'],
- ['Check an invitation','I received a research invitation from a person claiming to represent a lab. The website uses an alias. Can I verify they are the same person? The invitation is about embedded systems, but the profile is about marine biology.','']
+ ['Find a researcher','Find the corresponding authors researching retinal vasculature and optic nerve endothelial stem cells.','']
 ]
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startScout(){
  const state=scoutState
+ if(!directoryMode){linkedinHome();return}
  state.index=Research.index(teams)
  for(const lane of Research.lanes){
   try{state.pool.push(new Worker('research-engine.js'))}catch{state.pool.push(null)}
@@ -18,25 +21,26 @@ function startScout(){
  if(example>=0)sample(example)
 }
 function scoutHome(q=''){
+ if(!directoryMode)return linkedinHome(q)
  document.body.classList.remove('detail')
  document.body.classList.add('scouting')
  view.innerHTML=`<div class="finder">
- <h1>Who do you need<br><em>to reach?</em></h1>
- <p>Describe a goal, paste a project link or check an invitation.</p>
+ <h1>Who do you need to reach?</h1>
+ <p>Describe the work, name a project or paste an invitation to check.</p>
  <form id="brief">
- <textarea aria-label="Your goal or invitation" rows="3" spellcheck="false" autocomplete="off" required maxlength="10000" placeholder="I want to reach the person who runs partnerships at…"></textarea>
- <div><small>${scIcon('M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v12H4z M12 15v3')} Text stays in this tab</small><button class="primary">Find people ${icon('send')}</button></div>
+ <textarea aria-label="Your goal or invitation" rows="3" spellcheck="false" autocomplete="off" required maxlength="10000" placeholder="I’m looking for someone who…"></textarea>
+ <div><small>${scIcon('M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v12H4z M12 15v3')} Search terms go online · No mail is sent</small><button class="primary">Find people ${icon('send')}</button></div>
  </form>
- <div id="analysis" aria-live="polite"></div><a class="study" href="comparison.html" target="_blank" rel="noopener">View the 10-query comparison ↗</a>
+ <div id="analysis" aria-live="polite"></div><a class="study" href="comparison.html" target="_blank" rel="noopener">See the earlier directory benchmark ↗</a>
  </div>`
  $('#brief textarea').value=q
  $('#brief').onsubmit=e=>{e.preventDefault();runScout($('#brief textarea').value.trim())}
  $('#brief textarea').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();$('#brief').requestSubmit()}}
- $('#brief textarea').oninput=()=>{if(scoutState.last||$('.finder.compact')){scoutState.job++;scoutState.last=null;$('#analysis').innerHTML='<small>Press Enter to check your updated request.</small>'}}
+ $('#brief textarea').oninput=()=>{if(scoutState.last||$('.finder.compact')){cancelWeb();scoutState.job++;scoutState.last=null;$('#analysis').innerHTML='<small>Press Enter to check your updated request.</small>'}}
  $('#analysis').innerHTML=`<h2>Try a search</h2><div class="trials">${trials.map(([title,text,domain],i)=>{
  const x=teams.find(t=>t.domain===domain&&t.photo)
- return `<button onclick="sample(${i})"><div>${x?photo(x):scIcon('M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6z M8 12l3 3 5-6')}<b>${title}</b>${icon('right')}</div><span>${esc(i===2?'An alias, a research invitation and conflicting fields. Should I accept?':text)}</span></button>`
- }).join('')}</div><p class="introNote">Preview · Three parallel checks use Exchange data and public profiles. No external identity lookup or email delivery.</p>`
+ return `<button onclick="sample(${i})"><div>${x?photo(x):scIcon('M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6z M8 12l3 3 5-6')}<b>${title}</b>${icon('right')}</div><span>${esc(text)}</span></button>`
+ }).join('')}</div><p class="introNote">Twin checks the public web, publications and professional profiles. Leave out confidential details.</p>`
 }
 function sample(i){$('#brief textarea').value=trials[i][1];runScout(trials[i][1])}
 function checkLane(i,b,id){
@@ -52,7 +56,15 @@ function checkLane(i,b,id){
 }
 async function runScout(q,keep=false){
  if(!q)return
- const state=scoutState,id=++state.job,b=Research.brief(q)
+ cancelWeb()
+ const state=scoutState,id=++state.job
+ if(!directoryMode){
+  state.last={q};state.runs++
+  $('.finder').classList.add('compact')
+  $('#analysis').replaceChildren()
+  return startWeb(q,id,false)
+ }
+ const b=Research.brief(q)
  if(!keep)state.skip.clear()
  $('.finder').classList.add('compact')
  $('#analysis').innerHTML='<p>Checking names, project fit and roles…</p>'
@@ -63,8 +75,12 @@ async function runScout(q,keep=false){
  const ms=Math.round(performance.now()-t)
  const previous=find(q)
  state.last={q,b,result,ms,previous}
+ const flags=OpenScout.signals(q)
+ const directoryHit=result.picks.length&&!b.verify&&!flags.academic&&!flags.letter&&!b.conflict&&(result.anchored||result.picks[0].hits?.length>=2||keep||trials.slice(0,2).some(t=>t[1]===q))
+ if(!directoryHit)return startWeb(q,id,false)
  state.runs++;if(!result.blocked&&result.picks.length)state.stats.shortlists++
  drawScout()
+ if(!keep)startWeb(q,id,true)
 }
 function sourceFor(x){return link(x.founder_source,'Founder record')+' '+link(project(x),'Exchange')}
 function evidence(p,b){
@@ -113,7 +129,7 @@ function drawScout(){
  </aside></div>`
 }
 function editBrief(){const box=$('#brief textarea');box.focus();box.setSelectionRange(box.value.length,box.value.length)}
-function resetScout(){scoutState.job++;scoutState.last=null;scoutHome();scrollTo(0,0)}
+function resetScout(){cancelWeb();scoutState.job++;scoutState.last=null;scoutHome();scrollTo(0,0)}
 function rejectScout(i){scoutState.stats.corrections++;scoutState.skip.add(i);runScout(scoutState.last.q,true)}
 function openScout(i,readOnly=false){
  const state=scoutState,oldY=scrollY
@@ -122,7 +138,7 @@ function openScout(i,readOnly=false){
  if(!readOnly)state.stats.chats++
  const s=stateFor(selected);if(!s.topic&&state.last.b.goal!=='introduction')s.topic=state.last.b.goal==='technical integration'?'a product integration':state.last.b.goal
  if(readOnly)profile()
- returnTo=()=>{scoutHome(state.last.q);$('.finder').classList.add('compact');drawScout();scrollTo(0,oldY)}
+ returnTo=()=>{scoutHome(state.last.q);$('.finder').classList.add('compact');drawScout();if(state.online)renderWeb(state.online,true);scrollTo(0,oldY)}
 }
 function verificationDraft(){
  const {b,result}=scoutState.last

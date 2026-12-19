@@ -1,0 +1,248 @@
+[
+  {
+    "q": "想聊远程团队的招聘流程，帮我找 Buffer 的 Chief of Staff。",
+    "name": "Carolyn Kopprasch",
+    "org": "Buffer",
+    "role": "Chief of Staff",
+    "evidence": "https://buffer.com/resources/author/carolyn/",
+    "linkedin": "https://www.linkedin.com/in/carolynkopprasch",
+    "kind": "positive",
+    "first": {
+      "name": "Carolyn Kopprasch",
+      "url": "https://www.linkedin.com/in/carolynkopprasch"
+    },
+    "profiles": 9,
+    "reviewed": 1,
+    "firstMs": 4584,
+    "elapsedMs": 7194,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "Carolyn Kopprasch",
+        "url": "https://www.linkedin.com/in/carolynkopprasch",
+        "source": "https://buffer.com/resources/ab-test-on-hiring/",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "Find the co-founder who leads technical strategy and platform architecture at Front, the customer service software company.",
+    "name": "Laurent Perrin",
+    "org": "Front",
+    "role": "Chief Technology Officer and Co-founder",
+    "evidence": "https://front.com/about",
+    "linkedin": "https://www.linkedin.com/in/laurent-perrin-9199505",
+    "kind": "positive",
+    "first": {
+      "name": "Laurent Perrin",
+      "url": "https://www.linkedin.com/in/laurent-perrin-9199505"
+    },
+    "profiles": 8,
+    "reviewed": 1,
+    "firstMs": 469,
+    "elapsedMs": 3209,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "Laurent Perrin",
+        "url": "https://www.linkedin.com/in/laurent-perrin-9199505",
+        "source": "https://www.ycombinator.com/companies/front",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "我做订阅制 App，想联系 RevenueCat 负责技术的联合创始人讨论 SDK 集成。",
+    "name": "Miguel Carranza",
+    "org": "RevenueCat",
+    "role": "CTO and Co-founder",
+    "evidence": "https://www.revenuecat.com/blog/company/app-growth-annual-agenda-2026",
+    "linkedin": "https://www.linkedin.com/in/miguelcarranza",
+    "kind": "positive",
+    "first": {
+      "name": "Miguel Carranza Guisado",
+      "url": "https://www.linkedin.com/in/miguelcarranza"
+    },
+    "profiles": 8,
+    "reviewed": 1,
+    "firstMs": 793,
+    "elapsedMs": 4357,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "Miguel Carranza Guisado",
+        "url": "https://www.linkedin.com/in/miguelcarranza",
+        "source": "https://techcrunch.com/2021/05/27/revenuecat-raises-40m-series-b-for-its-in-app-subscription-platform/",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "Who is the CEO and co-founder of the security consultancy Trail of Bits?",
+    "name": "Dan Guido",
+    "org": "Trail of Bits",
+    "role": "CEO and Co-founder",
+    "evidence": "https://trailofbits.com/team/",
+    "linkedin": "https://www.linkedin.com/in/danguido",
+    "kind": "positive",
+    "first": {
+      "name": "Dan Guido",
+      "url": "https://www.linkedin.com/in/danguido"
+    },
+    "profiles": 10,
+    "reviewed": 1,
+    "firstMs": 1840,
+    "elapsedMs": 4889,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "Dan Guido",
+        "url": "https://www.linkedin.com/in/danguido",
+        "source": "https://trailofbits.com/team/",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "想讨论付费会员业务，帮我找开源出版平台 Ghost 兼任 CEO 的创始人。",
+    "name": "John O'Nolan",
+    "org": "Ghost",
+    "role": "Founder and CEO",
+    "evidence": "https://ghost.org/about/",
+    "linkedin": "https://www.linkedin.com/in/johnonolan",
+    "kind": "positive",
+    "first": {
+      "name": "John O'Nolan",
+      "url": "https://www.linkedin.com/in/johnonolan"
+    },
+    "profiles": 8,
+    "reviewed": 2,
+    "firstMs": 897,
+    "elapsedMs": 4057,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "John O'Nolan",
+        "url": "https://www.linkedin.com/in/johnonolan",
+        "source": "https://explore.ghost.org/p/john-onolan",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "Find the current CEO of Kite, the AI code-completion startup, to discuss a new commercial IDE integration.",
+    "name": "",
+    "org": "Kite",
+    "role": "Current CEO",
+    "evidence": "https://www.siliconrepublic.com/machines/kite-ai-developer-assistant-coding-adam-smith-open-source",
+    "linkedin": "",
+    "kind": "negative",
+    "first": {
+      "name": "Dolores Morgan",
+      "url": "https://www.linkedin.com/in/dolores-morgan-09b3361b6"
+    },
+    "profiles": 15,
+    "reviewed": 0,
+    "firstMs": 480,
+    "elapsedMs": 7452,
+    "reason": "mismatch",
+    "result": []
+  },
+  {
+    "q": "帮我找 PostHog 那位担任 CEO 的联合创始人，想聊产品分析。",
+    "name": "",
+    "org": "PostHog",
+    "role": "Co-CEO and Co-founder",
+    "evidence": "https://posthog.com/about",
+    "linkedin": "",
+    "kind": "ambiguous",
+    "first": {
+      "name": "Tim Glaser",
+      "url": "https://www.linkedin.com/in/timgl"
+    },
+    "profiles": 9,
+    "reviewed": 2,
+    "firstMs": 883,
+    "elapsedMs": 5464,
+    "reason": "multiple",
+    "result": [
+      {
+        "name": "Tim Glaser",
+        "url": "https://www.linkedin.com/in/timgl",
+        "source": "https://posthog.com/about",
+        "recommended": false
+      },
+      {
+        "name": "james hawkins",
+        "url": "https://www.linkedin.com/in/j-hawkins",
+        "source": "https://www.gradiated.com/team/james-hawkins/",
+        "recommended": false
+      }
+    ]
+  },
+  {
+    "q": "Who founded Midjourney?",
+    "kind": "external",
+    "id": "det_0016",
+    "first": {
+      "name": "David Holz",
+      "url": "https://www.linkedin.com/in/dsholtz"
+    },
+    "profiles": 8,
+    "reviewed": 1,
+    "firstMs": 441,
+    "elapsedMs": 6767,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "David Holz",
+        "url": "https://www.linkedin.com/in/dsholtz",
+        "source": "https://www.societyforscience.org/people/david-holz/",
+        "recommended": true
+      }
+    ]
+  },
+  {
+    "q": "Who is the CTO of Stripe?",
+    "kind": "external",
+    "id": "det_0018",
+    "first": {
+      "name": "Jurgen Van Gael",
+      "url": "https://www.linkedin.com/in/jvangael"
+    },
+    "profiles": 8,
+    "reviewed": 0,
+    "firstMs": 831,
+    "elapsedMs": 9216,
+    "reason": "mismatch",
+    "result": []
+  },
+  {
+    "q": "Find executives at Anthropic",
+    "kind": "external",
+    "id": "det_0022",
+    "first": {
+      "name": "Daniela Amodei",
+      "url": "https://www.linkedin.com/in/daniela-amodei-790bb22a"
+    },
+    "profiles": 9,
+    "reviewed": 2,
+    "firstMs": 594,
+    "elapsedMs": 3922,
+    "reason": "ok",
+    "result": [
+      {
+        "name": "Daniela Amodei",
+        "url": "https://www.linkedin.com/in/daniela-amodei-790bb22a",
+        "source": "https://www.anthropic.com/company/leadership",
+        "recommended": true
+      },
+      {
+        "name": "Rahul Patil",
+        "url": "https://www.linkedin.com/in/rahul-patil-a0944836",
+        "source": "https://www.anthropic.com/company/leadership",
+        "recommended": true
+      }
+    ]
+  }
+]

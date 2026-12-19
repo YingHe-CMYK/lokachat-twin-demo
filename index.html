@@ -2004,7 +2004,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=quiet-home"></script>
+<script src="twin-apps.js?v=public-search"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -9018,7 +9018,7 @@ function sampleCopy(topic,channel){
 
 const appCapabilities = {
  people: {
-  title:"Find people", icon:"contacts", description:"Tell Twin who you’d like to meet and what you’re working on. It can find relevant people, show why they might be a fit, and help you reach out.", runSuggestions:true, placeholder:"Describe who you want to find…",
+  title:"Find people", icon:"contacts", professionalSearch:true, description:"Tell Twin who you’d like to meet, or search public LinkedIn profiles and check current roles.", runSuggestions:true, placeholder:"Describe who you want to find…",
   groups:[
    ["Investors","trend",[
     ["Seed investors","sprout",["Find seed-stage investors backing AI subscription apps.","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],

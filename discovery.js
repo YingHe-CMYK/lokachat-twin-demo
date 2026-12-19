@@ -223,7 +223,7 @@ function compose(x,s,panel){
 }
 async function load(){
  let live=true
- const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error();return r.json()}
+ const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(typeof startScout==='function'?3600:60000)});if(!r.ok)throw Error();return r.json()}
  const [{projects},profiles]=await Promise.all([get(exchange+'/api/discovery').then(d=>{if(!d.projects?.length)throw Error();return d}).catch(()=>{live=false;return get('directory.json')}),get('profiles.json').catch(()=>({}))])
  for(const x of projects){
  const names=[...new Set(decode(x.founder).split(',').map(n=>n.trim()).filter(Boolean))]
@@ -246,9 +246,13 @@ async function load(){
  else if(typeof startScout==='function')startScout()
  else home()
 }
+if(typeof startScout==='function'&&!directoryMode){
+ startScout()
+}else{
 view.innerHTML='<p>Loading Exchange projects and founder profiles…</p>'
 load().catch(e=>{console.error(e);view.innerHTML='<button onclick="location.reload()">Retry loading projects</button>'})
 
+}
 // Keep the floating search shortcut clear of directory actions on narrow screens.
 function syncShortcut(){
  const shortcut=$('#compose'),directory=$('.directory')
