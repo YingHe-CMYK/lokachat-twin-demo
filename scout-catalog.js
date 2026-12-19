@@ -1,6 +1,7 @@
 // Project evidence is scoped to the project. A founder record is not a personal
 // claim of having engineered, financed or operated everything the company does.
 const ScoutCatalog=(()=>{
+ let cachedProfiles
  const endpoint='https://exchange.loka.cash/api/discovery'
  async function search(o,brief){
   const {tool,get,valid,norm}=o,{ctx,has,taskOK,roleOK}=brief
@@ -32,17 +33,27 @@ const ScoutCatalog=(()=>{
    },[])
   }
   if(!/founder|technical lead|executive|cto|ceo/i.test(ctx.role))return rows
-  const load=async url=>(await get(url,{},5200)).json()
+  const load=async url=>(await get(url,{},url===endpoint?7200:22000)).json()
   const live=tool('work','Loka Exchange',async()=>{
    const data=await load(endpoint)
    if(!Array.isArray(data.projects)||!data.projects.length)throw Error()
    return data.projects
   },[])
-  const [projects,profiles]=await Promise.all([live,tool('people','Loka · public bios',()=>load('profiles.json'),{})])
-  const listed=projects.length?projects:await tool('work','Exchange · snapshot',async()=>(await load('directory.json')).projects,[])
+  const projects=await live
+  const directory=projects.length?projects:await tool('work','Exchange · snapshot',async()=>(await load('directory.json')).projects,[])
+  // Avoid downloading thousands of bios for a company or product outside this directory.
+  const listed=directory.filter(p=>(!ctx.org||norm(ctx.org)===norm(p.name))&&taskOK([p.name,p.description,p.category].join(' ')))
+  if(!listed.length)return rows
+  const profiles=await tool('people','Loka · public bios',async()=>{
+   if(!cachedProfiles){
+    const data=await load('profiles.json')
+    if(!data||!Object.keys(data).length)throw Error('bios')
+    cachedProfiles=data
+   }
+   return cachedProfiles
+  },{})
   for(const p of listed){
    if(!p.domain||!p.name||!p.founder_source||!p.description||typeof p.founder!=='string')continue
-   if(!taskOK([p.name,p.description,p.category].join(' ')))continue
    for(const name of p.founder.split(',').map(n=>n.trim())){
     const v=profiles[p.domain+'|'+name]
     if(!v||!v.title||!v.linkedin_url&&!v.twitter_url)continue

@@ -2,8 +2,8 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people2) · [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people2)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people2)
+- [Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people3) · [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people3)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people3)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
@@ -53,6 +53,7 @@ For offline tests use Node 22 or newer. Browser tests additionally require Playw
 ```sh
 node scout-service/precision.cjs
 node scout-service/social-check.cjs
+node scout-service/catalog-check.cjs
 node scout-service/github-check.cjs
 node scout-service/papers-check.cjs
 node scout-service/metrics.cjs

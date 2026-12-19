@@ -9,7 +9,7 @@
 #checks details{margin:0;padding:13px 0;overflow-wrap:anywhere}#checks summary{font-weight:550;color:#284765}#checks small{display:block;font-weight:400;margin:4px 0}#checks summary span{float:right;font-weight:400;color:#597288;font-size:13px}#checks a{display:inline-block;margin:3px 8px 3px 0}#checks .source{font-size:13px;margin:10px 0 15px}#checks .source strong{display:block}
 @media(max-width:660px){.measures>div{grid-template-columns:1fr auto}.measures span{grid-column:1/-1}#checks summary span{display:block;float:none;margin-bottom:4px}}
 </style><main>
-<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people2">智能找人 ↗</a></nav>
+<nav><b>LokaChat</b><a href="scout.html?lang=zh&amp;v=people3">智能找人 ↗</a></nav>
 <h1>谁做过你想做的事？</h1>
 <p>你只要描述任务。比如，想找亲自做过订阅产品付费实验的人，了解他们如何把试用用户转成付费用户。</p>
 <div class="steps">
@@ -66,14 +66,14 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const link=(u,l)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(l)+'</a>'
 const time=ms=>(ms/1000).toFixed(2)+' 秒'
 const checks=document.getElementById('checks')
-fetch('scout-service/people-check.json?v=people2').then(r=>r.json()).then(({rows})=>{
+fetch('scout-service/people-check.json?v=people3').then(r=>r.json()).then(({rows})=>{
  checks.innerHTML=rows.map((d,i)=>'<details><summary><span>'+d.results.length+' 位推荐 · '+time(d.ms)+'</span>'+String(i+1).padStart(2,'0')+'　'+esc(d.title)+'</summary>'+
  '<p>'+esc(d.query)+'</p><small>'+esc([d.role,...d.requirements].join(' · '))+'　候选 '+d.profiles+'　复核 '+d.reviewed+'</small>'+
  d.results.map(p=>'<div class="source"><strong>'+esc(p.name)+' · '+esc(p.work)+'</strong>'+link(p.proof,'核对依据')+link(p.profile,p.source==='wiki'?'机构条目':'个人资料')+(p.links?link(p.links.url,'X @'+p.links.handle)+link(p.links.source,'账号出处'):'')+'</div>').join('')+
  '<p>'+esc(d.review)+'</p>'+(d.criteria?'<small>'+esc(d.criteria)+'</small>':'')+
  (d.benchmark?'<small>'+esc(d.benchmark)+' · '+d.reference.map((u,k)=>link(u,'参考 '+(k+1))).join(' ')+'</small>':'')+
  (d.comparison?'<small>另备的参考人选　'+d.comparison.map(p=>link(p.sources[0],p.name)).join(' ')+'</small>':'')+
- (i<3?link('scout.html?lang=zh&v=people2&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
+ (i<3?link('scout.html?lang=zh&v=people3&try='+['seed','partner','code'][i],'用这条需求重试 ↗'):'')+'</details>').join('')
 }).catch(()=>checks.textContent='暂时无法显示测试详情，可直接查看下方的本轮记录。')
 fetch('scout-service/benchmark.json').then(r=>r.json()).then(data=>{
  const draw=g=>{

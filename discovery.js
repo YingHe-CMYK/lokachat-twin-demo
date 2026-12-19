@@ -223,7 +223,7 @@ function compose(x,s,panel){
 }
 async function load(){
  let live=true
- const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(typeof startScout==='function'?3600:60000)});if(!r.ok)throw Error();return r.json()}
+ const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(typeof startScout==='function'?(url.startsWith('https://')?7200:22000):60000)});if(!r.ok)throw Error();return r.json()}
  const [{projects},profiles]=await Promise.all([get(exchange+'/api/discovery').then(d=>{if(!d.projects?.length)throw Error();return d}).catch(()=>{live=false;return get('directory.json')}),get('profiles.json').catch(()=>({}))])
  for(const x of projects){
  const names=[...new Set(decode(x.founder).split(',').map(n=>n.trim()).filter(Boolean))]
