@@ -11,7 +11,7 @@ const ScoutSimilarity=(()=>{
  }
  const channel=/\b(?:show|return|provide|include|give me|with|including|also|need|and)(?: me)? (?:a |an |the |their |his |her |own |personal )*(?:X|Twitter|LinkedIn)\b(?: (?:profile|account|handle|link)s?)?|(?:附上|带上|提供|需要|给我|希望有|最好有)(?:他|她|他们)?的?(?:本人|个人)?(?:的)?(?:推特|领英|X)(?:账号|主页|账户)?/gi
  const build=/\b(?:co[- ]?)?founders?\b|\b(?:who(?:['’]s)?|someone who|anyone who|person who|team (?:that|who)) (?:has |have |actually |already |ever |successfully )*(?:[a-z-]+ ){0,2}(?:started|created|launched|built|solved|developed|founded|made|shipped|automated|runs|makes|builds)\b|创始人|创业者|创办[者人]|创立.{0,10}的人|(?:谁|有人|哪些人|想找|找个|找一[个位家]|找一批|想认识|找做|请教).{0,22}(?:做过|做出|做了|在做|造过|落地|解决|开发|产品|平台|软件|工具|创办|创立|团队)|(?:做过|解决过|开发过|打造).{1,35}的[人团队]/i
- const strict=/https?:\/\/|@|\b(?:researchers?|professors?|scientists?|investors?|angel|venture capital|paper|employees? (?:from|of|at|who)|maintainers?|personally|exclusively|only|must|before 20\d\d|after 20\d\d|since|excluding|exclude|not (?:an? |from |the |in )|inurl|based (?:in|out of)|original posts?|tweets?|posted|currently|personal (?:website|site|homepage|blog)|own (?:website|site|homepage|blog)|no (?!code\b)|without (?:any |an? )?(?:acquisitions?|investors?|funding|revenue|customers?)|phone number|C[ET]O|VP|founded (?:in|before|after)|hiring|headhunter)\b|发过帖|发过推|发过论文|原帖|原推|本人亲自|独立做|亲手|亲自|必须|限定|只要|位于|常驻|在职|不要|排除|主导|投资人|投资者|研究者|研究员|学者|教授|招聘(?:一|到|位)|本人(?:的)?(?:网站|站点|主页)|个人(?:网站|官网)|未被收购|不含|不包括|电话号|融资额|营收超过/i
+ const strict=/https?:\/\/|@|\b(?:researchers?|professors?|scientists?|investors?|angel|venture capital|paper|employees? (?:from|of|at|who)|maintainers?|personally|exclusively|only|must|before 20\d\d|after 20\d\d|since|excluding|exclude|not (?:include|acquired|be |an? |from |the |in |yet |sold|funded|based|hired|backed|employed|owned|part |working)|never (?:been |raised|acquired|sold|worked|funded)|except|independent(?:ly)?|unacquired|unfunded|non-acquired|inurl|based (?:in|out of)|original posts?|tweets?|posted|currently|personal (?:website|site|homepage|blog)|own (?:website|site|homepage|blog)|no (?!code\b)|without (?:any |an? )?(?:acquisitions?|investors?|funding|revenue|customers?)|phone number|C[ET]O|VP|founded (?:in|before|after)|hiring|headhunter)\b|发过帖|发过推|发过论文|原帖|原推|本人亲自|独立做|亲手|亲自|必须|限定|只要|位于|常驻|在职|不要|排除|主导|投资人|投资者|研究者|研究员|学者|教授|招聘(?:一|到|位)|本人(?:的)?(?:网站|站点|主页)|个人(?:网站|官网)|未(?:曾|被)?(?:并购|收购|融资)|没(?:有)?被|不得|不曾|不能|不含|不包括|电话号|融资额|营收超过/i
  function need(input,ctx={}){
   const raw=String(input||'').trim()
   if(raw.length>360||!build.test(raw)||strict.test(raw)||
@@ -44,7 +44,7 @@ const ScoutSimilarity=(()=>{
   }
   return {m,lengths}
  }
- function nearest(index,{m,lengths},values,hints=[]){
+ function nearest(index,{m,lengths},values,hints=[],plan){
   if(values?.length!==1024||!values.every(v=>Number.isInteger(v)&&Math.abs(v)<=100000))throw Error('Invalid query vector')
   const norm=Math.hypot(...values)
   if(!norm)throw Error('Empty query vector')
@@ -67,7 +67,7 @@ const ScoutSimilarity=(()=>{
   for(let i=0;i<n;i++){
    let dot=0
    for(let j=0;j<1024;j++)dot+=v[j]*m[i*1024+j]
-   const cos=dot/lengths[i],weight=Math.min(.052,bonus[i])
+   const cos=dot/lengths[i],weight=plan?Math.min(.136,bonus[i]*1.65):Math.min(.052,bonus[i])
    if(cos>=.41)ranked.push({row:index.items[i],cos,weight,rank:cos+weight})
   }
   return ranked.sort((a,b)=>b.rank-a.rank||a.row[0]-b.row[0]).slice(0,12)
@@ -93,10 +93,13 @@ const ScoutSimilarity=(()=>{
    if(!matrix)matrix=decode(await (await o.get('scout-vectors.bin?v=29',{},12000)).arrayBuffer(),index)
    return {index,matrix}
   },null)
+  const planning=typeof ScoutOpenProducts!=='undefined'&&topic.length>=7?
+   o.tool('plan','Interpret product requirements',async()=>ScoutOpenProducts.details(input,await send(o,'product-plan',{topic:input})),null):null
   const vector=o.tool('plan','Product meaning',()=>send(o,'embedding',{topic}),null)
-  const [data,q]=await Promise.all([indexed,vector])
-  if(!data||!q)return []
-  const shortlist=nearest(data.index,data.matrix,q.values,c.searchHints)
+  const [data,q,plan]=await Promise.all([indexed,vector,planning])
+  const outside=plan?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
+  const hints=plan?[...(c.searchHints||[]),...ScoutOpenProducts.hints(plan)]:c.searchHints
+  const shortlist=data&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
   const rows=await Promise.all(shortlist.map(async s=>{
    const [id,batch,slug,host]=s.row
    if(!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))return null
@@ -110,22 +113,41 @@ const ScoutSimilarity=(()=>{
    const passage=evidence(p)
    return passage.length>=32?{...s,p,passage}:null
   }))
-  const valid=rows.filter(Boolean)
+  const publicRows=await outside
+  const active=rows.filter(Boolean)
+  if(plan){
+   for(const row of active)row.support=ScoutOpenProducts.coverage(row.passage,plan)
+   active.sort((a,b)=>(b.rank+.19*b.support)-(a.rank+.19*a.support))
+   for(const row of publicRows){
+    row.support=ScoutOpenProducts.coverage(row.passage,plan)
+    row.rank=.53+Math.min(.14,.26*row.support)
+   }
+  }
+  const valid=[...publicRows,...active].slice(0,12)
   if(!valid.length)return []
-  const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic,records:valid.map(x=>x.passage)}),null)
+  const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic:plan?.goal||topic,records:valid.map(x=>x.passage)}),null)
   if(!Array.isArray(scored?.scores)||scored.scores.length!==valid.length)return []
-  const results=prioritize(valid,scored.scores)
-  c.semantic={projects:data.index.items.length,read:valid.length,shortlisted:results.length}
-  return ScoutProducts.related(o,brief,results)
+  const results=prioritize(valid,scored.scores,plan)
+  c.semantic={focus:plan?.labels,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,shortlisted:results.length}
+  const people=ScoutProducts.related(o,brief,results.filter(x=>x.p))
+  if(!plan)return people
+  const combined=[...people,...results.filter(x=>x.person).map(ScoutOpenProducts.adapt)]
+  const seen=new Set(),seenOrg=new Set()
+  return combined.sort((a,b)=>b.similar.fit-a.similar.fit).filter(p=>{
+   const name=o.norm(p.name),org=o.norm(p.org)
+   if(seen.has(name)||seenOrg.has(org))return false
+   seen.add(name);seenOrg.add(org)
+   return true
+  }).slice(0,9)
  }
- function prioritize(rows,scores){
+ function prioritize(rows,scores,plan){
   const ranked=rows.map((r,i)=>{
    const relevance=scores[i]
    const shortfall=r.passage?.length<60?.065:0
-   const fit=r.rank+.065*Math.log10(.0001+relevance)-shortfall
+   const fit=r.rank+.065*Math.log10(.0001+relevance)-shortfall+(plan?.groups?.length ? .21*r.support : 0)
    return {...r,relevance,fit}
   }).filter(r=>Number.isFinite(r.relevance)&&r.relevance>=.003&&r.relevance<=1&&r.rank>=.48&&r.fit>=.405)
-   .sort((a,b)=>b.fit-a.fit||b.cos-a.cos)
+   .sort((a,b)=>b.fit-a.fit||(b.cos||0)-(a.cos||0))
   return ranked.filter(r=>ranked[0].fit-r.fit<.115)
  }
  return {need,coarse,decode,nearest,evidence,prioritize,search}

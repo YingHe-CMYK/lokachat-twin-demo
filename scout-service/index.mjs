@@ -1,4 +1,5 @@
 import {similarity} from './similarity.mjs'
+import {productPlan} from './product-plan.mjs'
 import {repair} from './repair.mjs'
 import {capital} from './capital.mjs'
 import {inspect} from './contribution.mjs'
@@ -25,13 +26,13 @@ const instructions={
  route:'Pick the best institutional or personal professional page to check the request, for the correct organization. Never claim an invitation is authorized. Return index, a short verbatim excerpt, and a single suggested professional question in the requested language. If no evidence, index none.'
 }
 export class Budget extends DurableObject{
- async take(){
+ async take(limit=125){
    const day=new Date().toISOString().slice(0,10)
    const sql=this.ctx.storage.sql
    sql.exec('CREATE TABLE IF NOT EXISTS budget (day TEXT PRIMARY KEY, n INT)')
    sql.exec('DELETE FROM budget WHERE day<>?',day)
    const prev=sql.exec('SELECT n FROM budget WHERE day=?',day).toArray()[0]?.n||0
-   if(prev>=125)return false
+   if(prev>=Math.min(limit,125))return false
    sql.exec('INSERT OR REPLACE INTO budget VALUES (?,?)',day,prev+1)
    return true
  }
@@ -49,7 +50,8 @@ export default {
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
    const task=new URL(request.url).pathname.slice(1)
    const retrieval=task==='embedding'||task==='passages'
-   const reference=retrieval||task==='repair'||task==='capital'||task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
+   const planning=task==='product-plan'
+   const reference=planning||retrieval||task==='repair'||task==='capital'||task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
    if((!reference&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
    const length=Number(request.headers.get('content-length'))
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
@@ -58,8 +60,9 @@ export default {
    // Ranking needs two requests. Keep it separate from document lookups and
    // generation so a burst of fallback lookups cannot starve the next search.
    const ip=request.headers.get('CF-Connecting-IP')||'anonymous'
-   const {success}=await env.LIMIT.limit({key:retrieval?'ranking:'+ip:ip})
+   const {success}=await env.LIMIT.limit({key:planning?'planning:'+ip:retrieval?'ranking:'+ip:ip})
    if(!success)return answer({error:'rate'},429)
+   if(planning)return productPlan(data,env,answer,MODEL)
    if(retrieval)return similarity(task,data,env,answer)
    if(task==='capital'){
     const result=await capital(data).catch(()=>null)

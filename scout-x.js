@@ -137,6 +137,12 @@ const ScoutX=(()=>{
   if(!ids.length)return []
   const matches=(await entities(ids,'labels|aliases|descriptions|sitelinks|claims')).flatMap(v=>{
    const person=v.labels?.en?.value||''
+   // A company account is not a founder's public profile. Do not let a
+   // second directory override an explicit organization or deceased owner.
+   if(handle&&ids.includes(v.id)&&active(v,'P2002').some(h=>account(h)===account(handle))){
+    if(active(v,'P570').length||active(v,'P31').length&&!active(v,'P31').some(q=>q.id==='Q5'))ctx.conflict=true
+    if(active(v,'P31').some(q=>q.id==='Q5')&&validName(person))ctx.holders.add(norm(person))
+   }
    if(!validName(person)||name&&norm(person)!==norm(name)||!active(v,'P31').some(q=>q.id==='Q5')||active(v,'P570').length)return []
    const handles=active(v,'P2002')
    const linked=explicit(handles,org,norm)
@@ -222,7 +228,7 @@ const ScoutX=(()=>{
   const ids=single((found.items||[]).filter(r=>r.type==='User'&&login(r.login)&&
    (name||r.login.toLowerCase()===handle.toLowerCase())&&r.html_url==='https://github.com/'+r.login).map(r=>r.login)).slice(0,3)
   const profiles=await Promise.all(ids.map(id=>read(base+'users/'+id)))
-  const matches=profiles.filter((p,i)=>p.type==='User'&&p.login===ids[i]&&p.html_url==='https://github.com/'+p.login&&
+  const matches=profiles.filter((p,i)=>p.type==='User'&&!p.suspended_at&&Number.isSafeInteger(p.id)&&p.id>0&&p.login===ids[i]&&p.html_url==='https://github.com/'+p.login&&
     validName(p.name||'')&&(!name||norm(p.name)===norm(name))&&(!org||orgKey(p.company,norm)===orgKey(org,norm)))
   if(matches.length!==1)return []
   const user=matches[0],root=base+'users/'+user.login
@@ -232,7 +238,7 @@ const ScoutX=(()=>{
   const links=[user.twitter_username,ScoutSocial.xAccount(user.blog)]
   if(!links.some(Boolean)){
    const accounts=await read(root+'/social_accounts')
-   links.push(...accounts.map(a=>ScoutSocial.xAccount(a.url)))
+   links.push(...accounts.filter(a=>/^(?:x|twitter|generic)$/i.test(a?.provider||'')).map(a=>ScoutSocial.xAccount(a.url)))
   }
   const h=explicit(links,affiliation,norm)
   if(!h||handle&&h!==handle.toLowerCase())return []
@@ -257,6 +263,46 @@ const ScoutX=(()=>{
   item.website=user.blog
   item.github={url:user.html_url,login:user.login,source:user.html_url}
   return [item]
+ }
+ // Reverse lookup is deliberately narrower than product search. Use the
+ // local snapshot only as a pointer, then read back the selected project.
+ // Both public records must bind the exact same person, profile and handle.
+ async function founder(ctx,read,norm){
+  const h=account(ctx.handle)
+  const link=v=>typeof v==='string'?v.trim().replace(/^http:\/\//i,'https://'):''
+  const social=v=>ScoutSocial.xAccount(link(v)).toLowerCase()
+  const profile=f=>PeopleScout.profileURL(link(f.linkedin_url)).toLowerCase()
+  const profiles=Object.entries(await read('profiles.json'))
+  const hits=profiles.filter(([,v])=>social(v?.twitter_url)===h)
+  if(hits.length!==1)return []
+  const [key,ref]=hits[0],[host,name]=key.split('|'),li=profile(ref)
+  if(!host||!validName(name||'')||!li||ctx.name&&norm(name)!==norm(ctx.name)||
+    profiles.some(([k,v])=>k!==key&&v?.twitter_url&&profile(v)===li))return []
+  const entries=(await read('scout-projects.json?v=projects2')).items.filter(r=>r[3]===host)
+  if(entries.length!==1)return []
+  const [id,batch,slug]=entries[0]
+  if(!Number.isSafeInteger(id)||!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))return []
+  const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
+  const p=await read(url),org=safeText(p.name)
+  let site
+  try{site=new URL(link(p.website))}catch{return []}
+  const source='https://www.ycombinator.com/companies/'+slug
+  if(p.id!==id||p.slug!==slug||p.url!==source||!['Active','Public'].includes(p.status)||!org||
+    site.protocol!=='https:'||site.hostname.replace(/^www\./,'')!==host||site.username||site.password||site.port||
+    ctx.org&&orgKey(org,norm)!==orgKey(ctx.org,norm)||ScoutCatalog.brandAccount(h,org,site.href,source,norm,name)||
+    [p.x_url,p.twitter_url].some(v=>social(v)===h||account(tidy(v).replace(/^@/,''))===h))return []
+  const fields=f=>[f.x_url,f.twitter_url].filter(v=>v!=null&&v!=='').map(social)
+  const people=p.founders.filter(f=>f&&(norm(f.full_name)===norm(name)||profile(f)===li||fields(f).includes(h)))
+  if(people.length!==1)return []
+  const f=people[0],role=safeText(f.title)
+  if(f.is_active!==true||norm(f.full_name)!==norm(name)||profile(f)!==li||
+    !fields(f).includes(h)||fields(f).some(v=>v!==h)||!/(?:^|\b)founder\b/i.test(role)||
+    /\b(?:past|former|ex|advisor|investor|retired)\b/i.test(role))return []
+  const occupation=role+' - '+org,summary=name+' · '+occupation+' · @'+h
+  const catalog={kind:'yc',summary,site:site.href,source,
+   social:{handle:h,url:'https://x.com/'+h,method:'catalog',source}}
+  return [{name,org,via:'catalog',catalog,url:PeopleScout.profileURL(link(f.linkedin_url)),occupation,
+   headline:occupation,jobs:[occupation],place:'',about:'',text:summary}]
  }
  // A directly named author need not discuss every post topic in a profile.
  // Add contribution evidence only after identity is established separately.
@@ -306,12 +352,23 @@ const ScoutX=(()=>{
    if(!cache.has(url))cache.set(url,fetchRecord(url))
    return cache.get(url)
   }
-  const lookup={name,handle,org,coOwner,writer}
-  const [wd,gh]=await Promise.all([
+  const lookup={name,handle,org,coOwner,writer,holders:new Set()}
+  const c=brief.ctx
+  const direct=handle&&!writer&&!coOwner&&!c.route&&!c.foundedYear&&!c.requireOriginalPost&&!c.requireDemoPost&&
+   !/(?:\b(?:tweets?|posted|posts?|reposts?|retweets?)\b|发帖|原帖|推文|转推)/i.test(b?.topic||'')&&
+   single([...(b?.topic||'').matchAll(/@([a-z0-9_]{1,15})\b/ig)].map(m=>m[1].toLowerCase())).length<2&&
+   !c.requireGitHub&&!c.region&&!c.dimensions?.length&&(!c.role||/^(?:founder|ceo|cto)$/.test(c.role))&&
+   typeof ScoutCatalog!=='undefined'&&ScoutCatalog.brandAccount&&typeof PeopleScout!=='undefined'
+  const [wd,gh,yc]=await Promise.all([
    tool('x','Wikidata · P2002',()=>wiki(lookup,read,norm),[]),
-   tool('x','GitHub · X',()=>github({name,handle,org,coOwner},read,norm),[])
+   tool('x','GitHub · X',()=>github({name,handle,org,coOwner},read,norm),[]),
+   direct?tool('x','YC · founder profile',()=>founder(lookup,read,norm),[]):[]
   ])
   if(lookup.conflict)return []
+  if(yc.length){
+   if([...lookup.holders,...wd.map(x=>norm(x.name)),...gh.map(x=>norm(x.name))].some(n=>n!==norm(yc[0].name)))return []
+   if(!wd.length&&!gh.length||c.role==='founder')return yc
+  }
   // A public account may expose only a pseudonym. Keep that as an
   // unconfirmed lead and never turn it into a person's name or a draft.
   if(!wd.length&&!gh.length&&!coOwner&&!name&&!org&&handle){

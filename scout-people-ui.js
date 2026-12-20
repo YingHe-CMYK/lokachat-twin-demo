@@ -121,7 +121,8 @@ function selectionFocus(ctx,suggested){
 function productExcerpt(text,ctx){
  if(text.length<=220)return text
  const groups=(ctx.searchHints||[]).map(h=>h.words||[h.label])
- const sentences=text.split(/(?<=[.?!])\s+(?=[A-Z0-9])/)
+ for(const label of ctx.semantic?.focus||[])for(const w of label.toLowerCase().match(/[a-z0-9]{3,}/g)||[])groups.push([w,w+'s'])
+ const sentences=text.split(/\s+…\s+|(?<=[.?!])\s+(?=[A-Z0-9])/)
  let best=-Infinity,pick=text
  for(const sentence of sentences){
   if(sentence.length<26)continue
@@ -469,13 +470,21 @@ function renderPeople(d){
   if(excerpt===text)return '<p>'+esc(text)+'</p>'
   return `<p><span id="excerpt${i}">${esc(excerpt)}</span> <button class="show-context" type="button" data-context="${i}" aria-expanded="false" aria-controls="excerpt${i}">Read more</button></p>`
  }
+ const sourcesFor=x=>{
+  const social=x.social?' '+link(x.social.url,'@'+x.social.handle):''
+  if(!x.encyclopedia)return link(x.proof.url,'Founding team')+' '+link(x.catalog.site,'Product')+social
+  const {identity,reference}=x.encyclopedia
+  const extra=identity||reference
+  return [link(x.proof.url,'Wikipedia'),extra?link(extra,identity?'Wikidata · Founder':'Source article'):'',
+   x.catalog.site?link(x.catalog.site,'Product'):'',social].filter(Boolean).join(' ')
+ }
  const profileList=profiles.length?`<section class="profile-leads">
   ${ctx.similarCount?`${confirmed.length?'<h3>Related founders</h3>':''}<p>Ranked by what their products do. The profiles below show related work, with some requirements still to verify.</p>`:
    `<h3>Profile matches <small>${profiles.length}</small></h3><p>These details come from one public profile each. I couldn’t confirm them independently.</p>`}
   ${profiles.map((x,i)=>`<article>
    <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span>${x.place?`<small>${esc(x.place)}</small>`:''}</div>
    ${x.similar?`<div class="lead-evidence">${evidenceText(x.proof.excerpt,i)}
-    ${link(x.proof.url,'Founding team')} ${link(x.catalog.site,'Product')}${x.social?' '+link(x.social.url,'@'+x.social.handle):''}</div>`:''}
+    ${sourcesFor(x)}</div>`:''}
    <button class="net-action" type="button" data-profile-lead="${i}" aria-controls="profileLead${i}" aria-expanded="false">Message</button>
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
  if(profiles.length&&!confirmed.length)note[reason]=''
@@ -501,7 +510,7 @@ function renderPeople(d){
   ${d.missingRoutes.map(x=>`<p>${link(x.url,x.name)} · ${esc(x.topic)}<small>${t('还缺','Missing ')}${esc(x.missing.map(k=>k==='X post'?t('本人 X 原帖','original X post'):k).join(cn?'、':', ')||t('公开联系方式','public contact details'))}</small></p>`).join('')}</details>`:''
  const redirect=market&&!market.implicit&&!market.need&&!market.venue?`<div class="exchange-redirect"><span>${t('换个方向','Other markets')}</span>${Object.entries(ScoutExchange.markets).filter(([k])=>k!==market.market).map(([k,v])=>`<button type="button" data-market="${k}">${esc(v.label[cn?0:1])} ↗</button>`).join('')}</div>`:''
  const focus=ctx.similarCount&&!confirmed.length?
-  selectionFocus({...ctx,role:'founder',dimensions:[],fallbackTerms:true,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
+  selectionFocus({...ctx,role:'founder',dimensions:ctx.semantic?.focus||[],fallbackTerms:false,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
  box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
  <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
  </div>${marketLimited&&confirmed.length?'':warning}${coverage}
@@ -556,7 +565,7 @@ function renderPeople(d){
   btn.setAttribute('aria-expanded','true')
   const topic=ctx.profession?.title
   const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,company:recipientContext(x),subject:'A question about your work',
-   text:x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
+   text:x.similar&&ctx.semantic?.focus?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while looking into '+ctx.semantic.focus[0]+'. How did your team approach this, and how did you measure results?':x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
     'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'})
  })

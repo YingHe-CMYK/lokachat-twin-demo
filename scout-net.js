@@ -1,4 +1,4 @@
-/* The raw brief and the set of excluded mailboxes stay in this tab. All discovery
+/* Excluded mailboxes stay in this tab. Product searches may send a public brief to the planning service. All discovery
    starts with the current objective. Source services are fixed, people and sites are not. */
 const OpenScout=(()=>{
 const api='https://lokachat-scout-research.yinghe-vela-live.workers.dev'
@@ -25,7 +25,12 @@ function signals(q){
  const letter=!!emails.length||q.length>700||/邮件正文|发件人[：:]|(?:收到|发来).{0,20}邀[请约].{0,15}(?:交流|讨论)|自称|(?:email|invitation) (?:says|from)/i.test(q)||/^\s*(?:dear |from:|subject:)|您好|external email|祝好/im.test(q)
  const alias=q.match(/(?:名为|化名为|网名|alias(?: is)?|known as)\s*[“"‘']?([a-z][a-z0-9_-]{1,28})/i)?.[1]||''
  const sender=q.match(/([A-Za-z]{2,24})\s*[(（]\s*[\w.+-]+@/)?.[1]||''
- const clean=q.replace(/https:\/\/(?:www\.)?(?:x|twitter)\.com\/([a-z0-9_]{1,15})\/?(?=[ ，。！？\n]|$)/ig,' @$1 ').replace(/[\w.+-]+@[a-z0-9.-]+\.[a-z]+/ig,' ').replace(/https?:\/\/\S+|(?:\+?[\d -]){7,}|\b[A-Za-z0-9_-]{30,}\b/gi,' ')
+ // Keep only the profile handle when a shared link includes tracking
+ // parameters. A status URL, redirect or embedded link is not a profile.
+ const clean=q.replace(/(^|[\s(（【\[，：\u3400-\u9fff])(https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/[^\s，。！？）】\])]+)/ig,(_,before,url)=>{
+  const handle=typeof ScoutSocial!=='undefined'&&ScoutSocial.xAccount(url.replace(/[.,;!?:]+$/,''))
+  return before+(handle?' @'+handle+' ':' ')
+ }).replace(/[\w.+-]+@[a-z0-9.-]+\.[a-z]+/ig,' ').replace(/https?:\/\/\S+|(?:\+?[\d -]){7,}|\b[A-Za-z0-9_-]{30,}\b/gi,' ')
  // For a pasted message, extract topic fragments, never a verbatim paragraph or signature.
  const fragment=clean.match(/(?:邀请.{0,8}?(?:交流|讨论)|研究方向为|课题是|研究课题为|想讨论|关于)\s*([^，。！？\n]{3,70}?)(?:相关研究|相关工作|的研究|的邀请|[，。！？\n]|$)/)?.[1]||
   clean.match(/(?:to discuss|research (?:on|about)|invitation (?:about|on)|invitation is about|collaborate on)\s+([^,.;!?\n]{3,80})/i)?.[1]
