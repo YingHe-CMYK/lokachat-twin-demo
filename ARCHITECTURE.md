@@ -1,5 +1,13 @@
 # LokaChat Twin 功能与架构文档
 
+## 找人首页与匹配验证（第 26 轮）
+
+[找人流程、实测与各环节验收标准](./MATCHING.md) · [实测页面](./workflow.html?v=people26)
+
+`scout-results.js` 只在需求很泛且用户主动保存过画像时补足搜索目标。`scout-intent.js` 与 `scout-purpose.js` 分离背景、目标、硬条件及偏好。`scout-profession.js` 匹配职位和地区，`scout-exchange.js` 核实交易平台案例，`scout-attribution.js` 核对文献署名，`scout-pair.js` 比较两个仓库的合并证据。`scout-linkedin.js` 汇总各来源，并对个人成交、署名及领投责任再核实。
+
+`scout-social.js`、`scout-x.js` 与 `scout-demopost.js` 分别检查个人账号归属、冲突与原帖。`scout-priority.js` 在满足硬条件的人中排序。`scout-related.js` 选择有主题依据的相关人选。`scout-people-ui.js` 标出匹配条件、资料局限和信息来源。相关人选、待核实资料与已证实结果分列。用户在站内另行决定是否发消息。
+
 ## 找人首页与经历核实（第 25 轮，站内联系）
 
 [打开找人首页](./scout.html?lang=en&v=people25) · [查询交易平台经营者](./scout.html?lang=en&v=people25&try=exchange) · [核实机构买方](./scout.html?lang=en&v=people25&try=purchaser)

@@ -74,6 +74,16 @@ const ScoutMarketEvidence=(()=>{
  function work(row,name,orgs,tasks){
   const found=[]
   for(const {text,speaker,author} of segments(row,name,orgs)){
+   // Checking individual payments is a stronger claim than connecting an
+   // account. Bind the verb, named provider and original records to one
+   // attributed sentence. Never compose these from two separate speakers.
+   for(const sentence of text.split(/(?<=[.!?;])\s+/)){
+    if(opposite(sentence,'vet')||/\?|\b(?:screenshot\w*|mock|demo|sample|would|could|may|might|wish|should|want to|recommend|trying to|planned to|intend to|if|said|says|claims?|suggest\w*|thought|imagine|hypothetical)\b/i.test(sentence))continue
+    const checked=sentence.match(/\b(I|we) (?:personally |directly )?(?:checked|reviewed|reconciled|verified|audited|cross-checked|inspected) (?:the |our |each |every |a |an |seller['’]s |sellers['’] |actual ){0,3}((?:raw|individual|original|transaction[- ]level|underlying|line[- ]by[- ]line) (?:Stripe (?:payments?|transactions?|charges?|billing|ledger)(?: records?)?|(?:payments?|transactions?|charges?|billing|ledger)(?: records?)? (?:in|from|on) Stripe)|Stripe (?:payments?|transactions?|charges?) (?:one by one|individually|line by line))\b/i)
+    if(!checked)continue
+    found.push({key:'vet',url:row.url,quote:checked[0],personal:checked[1].toLowerCase()==='i',speaker,author,
+     billing:true,processor:'Stripe',rawBilling:true,year:row.published,software:/\bsaas\b|subscription software/i.test(row.title+' '+sentence)})
+   }
    for(const [key,task] of Object.entries(tasks)){
     if(!task.proof)continue
     const match=task.proof.exec(text)
@@ -88,10 +98,10 @@ const ScoutMarketEvidence=(()=>{
     const ad=/ad[ -]?sense/i.test(match[0])&&/\b(?:verif\w*|revenue|earnings)\b/i.test(sentence)
     const billing=/\b(?:stripe|profit ?well|quickbooks?)\b/i.test(match[0])&&/\b(?:metrics|revenue|earnings|MRR)\b/i.test(sentence)
     if((capital||ad||billing)&&!reaches)continue
-    const personal=/\bI (?:personally |directly )?$/i.test(lead)&&/^(?:checked|verified|reviewed|recruited|found|launched|attracted)\b/i.test(match[0])
+    const personal=/\bI (?:personally |directly )?$/i.test(lead)&&/^(?:checked|verified|reviewed|recruited|found|launched|attracted|brought in|signed up|onboarded|sourced|secured|landed|got)\b/i.test(match[0])
     const start=Math.max(0,at-104),end=Math.min(text.length,at+match[0].length+90)
     const quote=(start?'…':'')+text.slice(start,end).trim()+(end<text.length?'…':'')
-    found.push({key,url:row.url,quote,personal,speaker,author,capital,ad,billing,year:row.published,software:/\bsaas\b|subscription software/i.test(row.title+' '+text)})
+    found.push({key,url:row.url,quote,personal,speaker,author,capital,ad,billing,processor:billing&&/\bStripe\b/i.test(match[0])?'Stripe':'',year:row.published,software:/\bsaas\b|subscription software/i.test(row.title+' '+text)})
    }
   }
   return found

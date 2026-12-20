@@ -8,7 +8,7 @@ const ScoutMarketIndex=(()=>{
  async function read(o){
   if(o.signal?.aborted)return
   try{
-   const data=await (await o.get('./scout-market-index.json?v=people23',{},3000)).json()
+   const data=await (await o.get('./scout-market-index.json?v=people26',{},3000)).json()
    if(/^\d{4}-\d\d-\d\d$/.test(data?.asOf)&&['tasks','deals','hints'].every(k=>Array.isArray(data[k])))return data
   }catch{} // Live results are still usable when the index is unavailable.
  }
@@ -34,7 +34,7 @@ const ScoutMarketIndex=(()=>{
     p.need==='funds'&&!skill.capital||p.need==='vet'&&!skill.ad&&!skill.billing)continue
    const id=[name,org,source.url].join('|')
    if(grouped.has(id))continue
-   const row=v=>({...v,guest:root(v.url),intro:v.title,indexed:true})
+   const row=v=>({...v,guest:root(v.url),intro:[v.title,v.scope].filter(Boolean).join(" "),indexed:true})
    const saved={name,org,role:'',asOf:data.asOf,records:[{...row(source),skill:{...skill,url:source.url}},row(credit)]}
    if(account&&/^[a-z0-9_]{1,15}$/.test(account.handle)&&account.sources?.length&&account.sources.every(v=>link(v.url))){
     saved.account={social:{handle:account.handle,url:'https://x.com/'+account.handle,source:account.sources[0].url},evidence:account.sources}

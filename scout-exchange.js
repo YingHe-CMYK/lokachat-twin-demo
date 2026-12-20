@@ -39,7 +39,7 @@ const ScoutExchange=(()=>{
   auction:{label:['收益权拍卖','Income rights auctions'],signal:/拍卖|竞拍|版税|auction|royalt(y|ies)/i,proof:/royalt(?:y|ies).{0,50}auction|auction.{0,50}royalt(?:y|ies)/i,
    question:['没有同类成交记录时，你们如何设定第一次竞拍的底价？','How did you set a reserve without comparable sales?'],search:'marketplace auction income rights music royalties operators first bidders'},
   buyers:{label:['第一批真实买家','First committed buyers'],signal:/(?:第一批|首批|最早|第一波|引入|怎么拉来|招到|哪里找|去哪找|找到|吸引).{0,8}(?:买方|买家|收购方|机构订单)|找买家|买方冷启动|没人买|没(?:有)?(?:真|实际|愿意掏钱的)?买家|买家从哪|没人(?:出价|接盘|询价)|first (?:buyers|acquirers|orders)|no (?:serious |real )?(?:acquirers|buyers|bids)/i,
-   proof:/(?:first|initial|earliest|recruited|group of serious) (?:[0-9]+ )?(?:buyers?|acquirers?|institutional clients?)|(?:found|recruit(?:ed|ing)|attract(?:ed|ing)) .{0,32}(?:buyers|acquirers) (?:before|first|early)/i,
+   proof:/(?:found|signed up|brought in|recruited|onboarded|attracted|sourced|secured|landed|got) (?:(?:the|our|my|their) )?(?:first|initial|earliest|early) (?:(?:[0-9]+|paying|few|ten|committed) )?(?:buyers?|acquirers?|institutional clients?)\b|(?:first|initial|earliest) (?:[0-9]+ )?(?:buyers?|acquirers?|institutional clients?) (?:came from|were recruited|were sourced|were found)\b|(?:found|recruit(?:ed|ing)|attract(?:ed|ing)) [^.!?]{0,32}(?:buyers|acquirers) (?:before|first|early)/i,
    question:['第一批买家从哪来？你怎么判断他们真的愿意出价？','Where did the first buyers come from, and what showed they would bid?'],search:'first buyers before sellers how acquisition marketplace got started founder interview'},
   launch:{label:['启动交易市场','Launching a marketplace'],signal:/冷启动|从零|零到一|第一批|0\s*(?:到|→|-)\s*1|cold start|bootstrapping a marketplace/i,proof:/first (?:sellers|buyers|customers)|chicken.and.egg|cold.start problem|bootstrapping (?:the |a )?marketplace/i,question:['最初的交易从哪里来，哪一步最难？','What got the first deal done?'],search:'online acquisition marketplace cold start first buyers sellers chicken egg founder'},
   bids:{label:['获取机构报价','Getting institutional bids'],signal:/出价|报价|竞价|bidding|institutional bids/i,proof:/institutions?.{0,50}bid|institutional (?:buyers|bidders)|bid.{0,40}cash flows/i,question:['机构买家出价前，需要核对哪些资料？','Which records does an institution need before bidding?'],search:'marketplace institutional bids on cash flows buyer interview'},
@@ -62,16 +62,30 @@ const ScoutExchange=(()=>{
   const q=original.replace(/(?:排除|不要|不想找|不是|不考虑|别推荐|不看|不找|exclude |not |no )\s*(?:数字货币|加密(?:货币)?|证券|股票|数字资产|虚拟币|币圈|crypto|stock|securities)(?:交易所|方向|领域| exchange)?/gi,'').trim()
   const required=ScoutIntent.requiredText(q)
   // A request for a public post about this market needs an actual read-back.
-  // Specific dates, counts, or subject matter stay on the stricter general path.
-  const requirePost=/(?:X|推特|Twitter)\s*(?:上|的|发的|上的|本人|本人发的|个人|的本人)*\s*(?:原帖|推文)|\b(?:original (?:tweet|post) on (?:X|Twitter)|X post)\b/i.test(required)&&!/(?:最近|过去|去年|今年|\d|篇|条|关于|提到|包含|不要|无需|不需要|不必|recent|about|since|before)/i.test(required)
+  // Preserve the activity window from the request. Dated posts must also
+  // support the task, not just mention the employer or the same industry.
+  const since=typeof ScoutPosts!=='undefined'&&ScoutPosts.period(required)||''
+  const posted=xAccount.test(required)&&/\b(?:posted|tweet(?:ed|ing|s)?|posting|published|shared|sharing)\b|發帖|发帖|发推|推文|原帖|发过|发布过/i.test(required)
+  if(posted&&!since&&/\b(?:recent(?:ly)?|last|this (?:month|week|year)|past|since|before|after|20\d\d)\b|最近|近[一二三\d]|过去|去年|今年/i.test(required))return
+  if(posted&&/(?:[一二三四五六七八九十\d]+[篇条]|\b(?:two|three|several|multiple|\d+) (?:original )?(?:posts?|tweets?)\b)/i.test(required))return
+  const requirePost=!!since||posted||/(?:X|推特|Twitter)\s*(?:上|的|发的|上的|本人|本人发的|个人|的本人)*\s*(?:原帖|推文)|\b(?:original (?:tweet|post) on (?:X|Twitter)|X post)\b/i.test(required)&&!/(?:最近|过去|去年|今年|\d|篇|条|关于|提到|包含|不要|无需|不需要|不必|recent|about|since|before)/i.test(required)
   if(!requirePost&&/发过|原帖|发帖|推文|发布过|账号最近|帖子|original (?:post|tweet)|posted on|tweets? about/i.test(required))return
   const preferPost=/(?:原帖|推文|original (?:post|tweet)|tweets? about)/i.test(q)&&xAccount.test(q)&&!/(?:不用|不需要|无需|不要).{0,6}(?:原帖|推文)/.test(q)
   const exactName=required.match(/\b([A-Z][a-z]{2,22}(?: [A-Z][a-z'-]{2,22}){1,2})\b/)?.[1]
   const person=exactName&&!/^(?:[A-Z][a-z]+ )?(?:Stock|Cash|Crypto|Exchange|Flow|Digital|Marketplace|Who|First|Find|Buyers|Investor)\b/.test(exactName)?exactName:''
   const buyerSide=/(?:亲自|真的|实际|真正|曾经|直接)?.{0,2}(?:买过|买入过|收购过|投资过|投过|购入过|购买过|买下过).{0,12}(?:收入|软件|现金流|应收|订阅|SaaS)|(?:找|认识|请教|对接).{0,12}(?:真实买方|真实买家|资金方本人|实际买家|买入方|机构买家)(?!怎么|如何|从哪)|\b(?:bought|purchased) (?:subscription |saas )?(?:receivables|cash flows|recurring revenue)/i.test(required)
   // Unsupported fields keep the normal planner's stricter path.
-  if(/论文|工程师|开发者|研究员|投资人|求职|程序员|技术架构|招聘|程序设计|期货|商品交易|外汇|碳交易|现任|邮箱|最近|近[一二三\d]年|中国|美国|英国|香港|新加坡|华人|境内|国内|海外|币安|纳斯达克|纽交所|上交所|创办了哪|@|[a-z]+\.(?:com|io|org)|\b(?:developer|engineer|current|email|researcher|binance|coinbase|nasdaq|based in|who founded|NYSE)\b/i.test(required))return
-  if(/(?:不要|排除|不想找|别推荐|不找)(?!看粉丝)|\b(?:exclude|excluding|except)\b/i.test(required))return
+  const restrictions=since?required.replace(/(?:过去|最近|近|这)\s*(?:半年|一年|一个月|三个月|六个月|\d{1,3}\s*(?:年|个?月|天))/,''):required
+  if(/论文|工程师|开发者|研究员|投资人|求职|程序员|技术架构|招聘|程序设计|期货|商品交易|外汇|碳交易|现任|邮箱|最近|近[一二三\d]年|中国|美国|英国|香港|新加坡|华人|境内|国内|海外|币安|纳斯达克|纽交所|上交所|创办了哪|@|[a-z]+\.(?:com|io|org)|\b(?:developer|engineer|current|email|researcher|binance|coinbase|nasdaq|based in|who founded|NYSE)\b/i.test(restrictions))return
+  // An explicit request for source records already excludes screenshot-only
+  // reviews. Keep every other exclusion on the stricter general path.
+  const exclusions=inferred.rawBilling?required.replace(/不要只(?:看|凭|用)(?:收入|支付|交易)?截图的?(?=[，。！？；,.;!?]|$)/g,''):required
+  if(/(?:不要|排除|不想找|别推荐|不找)(?!看粉丝)|\b(?:exclude|excluding|except)\b/i.test(exclusions))return
+  // The acquisition interview lane cannot establish a place of work. A
+  // geographic constraint stays with the full planner rather than vanishing.
+  if(!exchangeWord.test(q)&&inferred.scope&&typeof OpenScout!=='undefined'&&
+   ScoutIntent.portrait(required,{},OpenScout.norm,OpenScout.terms).ctx.region)return
+  if(inferred.action==='buyers'&&/\b(?:find|introduce|connect|meet|need)\s+(?:me |us |a |an |the |qualified |serious |ready |active |actual |interested )*(?:buyers?|acquirers?)\b/i.test(required))return
   const crypto=/加密|数字货币|虚拟币|币圈|区块链|数字资产|中心化交易所|crypto|digital asset|bitcoin|\b[cd]ex\b/i.test(q)
   const market=crypto?'crypto':/股票|证券|股市|stock |securities/i.test(q)?'stock':'cash'
   const venue=/去中心化交易所|\bDEX\b|decentrali[sz]ed exchange/i.test(q)?'dex':/中心化交易所|\bCEX\b|centrali[sz]ed exchange/i.test(q)?'cex':''
@@ -80,7 +94,7 @@ const ScoutExchange=(()=>{
   const capital=inferred.shortfall||/买不起|付不起|付得起|没钱|没预算|掏不出|拿不出|资金|购买力|支付能力|出得起|验资|钱不够|预算不够|核资|proof of funds|afford|verified funds|purchasing power/i.test(required)
   const software=/\bsaas\b|软件订阅|订阅软件/i.test(required)
   const earnings=inferred.ledgers||/(?:赚|挣)(?:了)?多少|收入|营收|流水|回款|financials|revenue|earnings/i.test(required)
-  const {count,type,intermediary,tooSpecific}=inferred
+  const {count,type,intermediary,tooSpecific,processor,rawBilling}=inferred
   const proof=ScoutMarketGoal.constraints(required)||inferred.proof||interpretation?.proof||''
   if(market!=='cash'&&inferred.action==='deals')return
   const found=Object.keys(tasks).filter(k=>tasks[k].signal?.test(required))
@@ -95,6 +109,11 @@ const ScoutExchange=(()=>{
   }
   if(!exchangeWord.test(q)&&((!found.length&&!buyerSide)||!businessSale.test(q)&&!inferred.scope))return
   const need=buyerSide||proof==='current'&&type==='receivables'?'buyer':found[0]||''
+  // A founder's own billing cycle is context. Requesting someone who has
+  // already funded that exact cycle requires it in the purchase evidence.
+  const subscriptionBuyer=need==='buyer'&&/(?:订阅|会员年费|会员月费|\bsubscription\w*\b)/i.test(required)
+  const annualFunding=subscriptionBuyer&&/年付|年费|按年|\b(?:annual(?:ly)?|yearly)\b/i.test(required)
+  const requireAnnual=annualFunding&&/(?:买过|买入|出资过|购买过|投过|只找|必须|要有)[^，。！？,;]{0,14}(?:年付|年费|按年)|\b(?:purchased|bought|funded|must|only)\b[^.!?;]{0,32}\b(?:annual(?:ly)?|yearly)\b/i.test(required)
   const joint=found.length>1&&/(?:同时|两(?:个|项)条件|既.{0,25}又|并且|还要|又亲自|\bboth\b)/i.test(required)
   const needs=joint?found.filter(k=>!(k==='launch'&&found.includes('buyers'))):need?[need]:[]
   const either=xAccount.test(required)&&linkedin.test(required)&&/(或|二选一|有一个|\bor\b)/i.test(required)
@@ -104,8 +123,8 @@ const ScoutExchange=(()=>{
   const quantity=(q.match(/([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=人选|人(?!工)|做|创始人|操盘手|交易所|不同|[^，。！？,!?]{0,25}(?:创始人|操盘手|负责人|运营者|经纪人)))/)?.[1]||
    q.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}|an?)\s+(?:(?:different|distinct|experienced|marketplace|trading|platform|exchange|crypto|stock|digital|asset|business|cash|flow|acquisition|online|software|SaaS|M&A)\s+){0,5}(?:people|person|founders?|operators?|executives?|experts?|brokers?|investors?|practitioners?|entrepreneurs?|CEOs?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
   const minimum=!quantity?0:/^an?$/.test(quantity)?1:Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1
-  return {market,venue,person,job,count,proof,interpreted:interpretation?.quote,measure:inferred.measure,ceiling:inferred.ceiling,type:market==='cash'?type:'',intermediary,tooSpecific,handsOn,capital,earnings,software,need,needs,minimum,implicit:!exchangeWord.test(q),founder:/创始人|创办人|\bfounders?\b/i.test(required),
-   preferPost:preferPost||requirePost,requirePost,requireX:requirePost||x&&!either,requireLi:li&&!either,either,preferX:!x&&xAccount.test(q),preferLi:!li&&linkedin.test(q),
+  return {market,venue,person,job,count,proof,processor,rawBilling,subscriptionBuyer,annualFunding,requireAnnual,interpreted:interpretation?.quote,measure:inferred.measure,ceiling:inferred.ceiling,type:market==='cash'?type:'',intermediary,tooSpecific,handsOn,capital,earnings,software,need,needs,minimum,implicit:!exchangeWord.test(q),founder:/创始人|创办人|\bfounders?\b/i.test(required),
+   preferPost:preferPost||requirePost,requirePost,since,requireX:requirePost||x&&!either,requireLi:li&&!either,either,preferX:!x&&xAccount.test(q),preferLi:!li&&linkedin.test(q),
    requireContact:/联系方式|联系渠道|能联系到|contact (?:info|details)/i.test(required)}
  }
  const role=/\b(?:(?:co[- ]?)?founder|co[- ]?founded|ceo|president|chief executive|cfo|coo|managing director)\b/i
@@ -282,13 +301,17 @@ const ScoutExchange=(()=>{
    if(!p.needs.every(k=>work.includes(k)))return
    const measured=p.proof==='price'||p.proof==='metric'
    if(measured&&!skills.some(k=>k.data&&k.key===p.need))return
-   if(p.proof==='billing'&&!skills.some(k=>k.key==='vet'&&k.billing))return
+   // Require the platform, level of detail and personal attribution in the
+   // same passage. A personal ad check plus a team Stripe link is not enough.
+   const billingMatch=k=>k.key==='vet'&&k.billing&&(!p.processor||k.processor===p.processor)&&
+    (!p.rawBilling||k.rawBilling)&&(!p.handsOn||k.personal)
+   if(p.proof==='billing'&&!skills.some(billingMatch))return
    if(p.proof==='ads'&&!skills.some(k=>k.key==='vet'&&k.ad))return
    const taskKey=p.need||(!ref&&skills[0]?.key)
    const record=cases[taskKey]
    const task=tasks[taskKey]
    const strongest=k=>Number(k.personal)*8+Number(!!(k.capital||k.ad||k.billing))*4+Number(!!(k.speaker||k.author))*2+Number(directFunds(k))
-   const hit=skills.filter(k=>k.key===taskKey&&(!measured||k.data)&&(p.proof!=='billing'||k.billing)&&(p.proof!=='ads'||k.ad)&&(!p.software||taskKey!=='vet'||k.software&&k.billing)).sort((a,b)=>strongest(b)-strongest(a))[0]
+   const hit=skills.filter(k=>k.key===taskKey&&(!measured||k.data)&&(p.proof!=='billing'||billingMatch(k))&&(p.proof!=='ads'||k.ad)&&(!p.software||taskKey!=='vet'||k.software&&k.billing)).sort((a,b)=>strongest(b)-strongest(a))[0]
    if(p.capital&&p.needs.includes('funds')&&!cases.funds&&!skills.some(k=>k.key==='funds'&&(k.capital||/proof of funds|funds verification|verified funds|purchasing power/i.test(k.quote))))return
    if(p.earnings&&p.needs.includes('vet')&&!ref?.earningsCheck&&!skills.some(k=>k.key==='vet'&&(k.ad||k.billing||/(?:verif(?:y|ies|ied|ying)|check(?:s|ing)?) (?:the |their |seller )?(?:financials|earnings|profits|revenue)/i.test(k.quote))))return
    if(p.handsOn&&(!p.needs.length||!p.needs.every(k=>skills.some(s=>s.key===k&&s.personal))))return
@@ -317,6 +340,7 @@ const ScoutExchange=(()=>{
    }
    const firstHand=hit?.data?.decision?t('本人在访谈中说明了第一次拍卖如何设定底价。','The speaker describes setting the first auction reserve.'):
     hit?.data?t('本人自述，'+(hit.data.measure==='default'?'违约率':'逾期率')+'从 '+hit.data.from+' 年的 '+hit.data.before+'% 降至 '+hit.data.to+' 年的 '+hit.data.after+'%。数据口径与归因仍需独立核实。','Self-reported '+hit.data.measure+' rate fell from '+hit.data.before+'% in '+hit.data.from+' to '+hit.data.after+'% in '+hit.data.to+'. Not independently audited.'):
+    hit?.rawBilling?t('受访者说明了如何核对 Stripe 的逐笔记录。可继续核实如何处理退款和异常入账。','The speaker described checking individual Stripe records. Ask how they handled refunds and irregular deposits.'):
     hit?.billing?t('他讲过如何让卖家接入支付系统，核对实际回款。如何剔除退款和一次性收入，还需向他确认。','He described connecting billing records to check payments. Ask how refunds and one-off revenue were separated.'):
     hit?.ad?t('受访者讲到接入广告账户核对经营数据，可以请教怎样分开标注平台核实的收入和卖家申报值。','This operator described connecting ad accounts to check reported income. Ask how verified and self-reported figures were distinguished.'):
     hit?.capital?t('受访者明确提到向买家核查资金。适合请教在买卖双方接触前，怎样确认对方有能力成交。','The operator described checking buyer funds. Ask what financial evidence was required before an introduction.'):''
@@ -415,7 +439,10 @@ const ScoutExchange=(()=>{
      /\b(?:we (?:have )?(?:bought|purchased)|(?:enables?|allows?) us to continue buy(?:ing)?)\b/i.test(sentence[1]))
     if(!completed.test(action)&&!(hint&&account)&&!quoted)continue
     if(p.software&&!/\b(?:saas|software)\b/i.test(excerpt))continue
-    claims.push({name:hint?.name||name,org,first:{url:page.url,title:clean(page.title),excerpt:quoted?excerpt+sentence[0]:excerpt}})
+    const purchase=quoted?excerpt+sentence[0]:excerpt
+    if(p.subscriptionBuyer&&!/\bsubscription(?:s|[- ](?:based|revenue|payments?|receivables?))?\b/i.test(purchase+' '+clean(page.title)))continue
+    if(p.requireAnnual&&!/\b(?:annual(?:ly)?|yearly)\b/i.test(purchase))continue
+    claims.push({name:hint?.name||name,org,first:{url:page.url,title:clean(page.title),excerpt:purchase}})
    }
   }
   function verify(b,pages){
@@ -490,11 +517,11 @@ const ScoutExchange=(()=>{
   const requested=[p.job,...p.needs.map(k=>tasks[k].label[cn?0:1])].filter(Boolean)
   if(p.need==='deals'&&p.count)requested.push((cn?'至少 ':'At least ')+p.count+(cn?' 笔':' deals'))
   if(p.proof==='duration')requested.push(cn?'交割用时变化':'Time to close')
-  if(p.proof==='billing')requested.push(cn?'支付系统原始记录':'Original billing records')
+  if(p.proof==='billing')requested.push(p.rawBilling?(cn?'Stripe 原始支付流水':'Raw Stripe transactions'):p.processor||(cn?'支付系统原始记录':'Original billing records'))
   if(p.proof==='current')requested.push(cn?'有效采购意向':'Active purchase mandate')
   if(p.proof==='conversion')requested.push(cn?'询盘到交割的转化率':'Inquiry-to-close conversion')
-  if(p.requirePost)requested.push(cn?'本人 X 原帖':'Original X post')
-  const ctx={topic:o.b.topic,name:p.person,minimum:p.minimum,role:p.need==='buyer'?'':p.founder?'founder':'operations',route:'exchange',dimensions:[market.label[cn?0:1],...requested,...(p.requireLi?['LinkedIn']:p.either?[cn?'X 或 LinkedIn':'X or LinkedIn']:[])],preferences:[p.preferX?'X':'',p.preferLi?'LinkedIn':''].filter(Boolean),dimensionKeys:[],excluded:[],requireX:p.requireX,exchange:p}
+  if(p.requirePost)requested.push((cn?'本人 X 原帖':'Original X post')+(p.since?(cn?' · 起始日 ':' since ')+p.since:''))
+  const ctx={topic:o.b.topic,name:p.person,minimum:p.minimum,role:p.need==='buyer'?'':p.founder?'founder':'operations',route:'exchange',dimensions:[market.label[cn?0:1],...requested,...(p.requireLi?['LinkedIn']:p.either?[cn?'X 或 LinkedIn':'X or LinkedIn']:[])],preferences:[p.preferX?'X':'',p.preferLi?'LinkedIn':''].filter(Boolean),dimensionKeys:[],excluded:[],requireX:p.requireX,since:p.since,exchange:p}
   phases.interpret=Math.round(last-(o.started||last))
   o.progress(o.log,ctx)
   if(p.proof==='current'||p.proof==='conversion'||p.proof==='duration'){
@@ -519,7 +546,9 @@ const ScoutExchange=(()=>{
    return data.results.map(ScoutInterviews.episode).filter(Boolean)
   },[])
   const articles=async (term,i)=>{
-   const prompt=p.need==='buyer'?
+   const prompt=p.rawBilling?
+    'Find signed interviews with marketplace operators. Quote the operator describing how they personally checked transaction-level Stripe records from a seller. Exclude dashboard images and integration announcements.':
+    p.need==='buyer'?
     'Find reports of completed receivables purchases, quoting a named institutional buyer, firm and marketplace. Include the statements about what they bought, not a forecast or a platform sales pitch.':
     p.need==='vet'&&p.earnings&&p.software?
     i===0?'Find firsthand interviews discussing how software companies connect billing data when listed for sale, with exact statements on verifying revenue.':
@@ -544,14 +573,19 @@ const ScoutExchange=(()=>{
    queries[1]=p.software?'interview selling startups SaaS sellers "connect" "Stripe" verify metrics listing platform':'online business marketplace CEO interview "verify the earnings" sellers revenue vetting listings real bank deposits'
   }
   if(p.need==='buyer')queries[0]='institutional investor bought recurring revenue receivables marketplace managing director firm interview buying revenue streams'
+  if(p.subscriptionBuyer)queries[0]='investor purchased '+(p.annualFunding?'annual ':'')+'subscription receivables portfolio revenue streams payments buyer interview'
   if(p.proof==='price')queries[0]='royalty marketplace first auction who decided reserve price first sale interview firsthand setting the opening bid'
   if(p.proof==='metric')queries[0]=p.need==='risk'?'receivables exchange platform operator before and after default delinquency rate case study named lead':'marketplace operating results improvement before and after transaction volume conversion rate executive interview'
   if(p.proof==='billing')queries[0]='online acquisition marketplace verified Stripe billing subscription metrics seller financial data buyer interview founder'
+  if(p.rawBilling){
+   queries[0]='acquisition marketplace founder interview personally verified sellers raw Stripe transactions diligence'
+   queries[1]='business marketplace revenue verification operator interview reviewed individual Stripe payments transaction records'
+  }
   if(p.proof==='ads')queries[1]='website marketplace verified Google AdSense revenue new feature launch verified earnings blog sellers'
   if(p.need==='funds'&&p.capital)queries[0]='founder acquisition marketplace verified funds proof of financing before contacting buyers'
   const [feeds,web,notes]=await Promise.all([
    Promise.all(terms.map(episodes)),Promise.all(queries.map(articles)),
-   o.tool('identity','Published interviews · reference notes',async()=>(await o.get('./scout-exchange-sources.json?v=people23',{},3500)).json(),[])
+   o.tool('identity','Published interviews · reference notes',async()=>(await o.get('./scout-exchange-sources.json?v=people26',{},3500)).json(),[])
   ])
   const rows=[...new Map([...feeds.flat(),...web.flat()].map(r=>[r.url,r])).values()]
   mark('discover')
@@ -579,15 +613,20 @@ const ScoutExchange=(()=>{
   const recover=typeof ScoutMarketIndex!=='undefined'&&p.market==='cash'&&
    (!p.need||p.preferPost||!initial.candidates.some(x=>accepts(x,p)))
   const archive=recover?await ScoutMarketIndex.load(o):null
-  if(buyer&&!initial.candidates.length&&!initial.stats.buyerConflict&&(archive||initial.stats.partialBuyer)){
+  if(buyer&&!p.requireAnnual&&!initial.candidates.length&&!initial.stats.buyerConflict&&(archive||initial.stats.partialBuyer)){
    const leads=rank(rows,notes,{...p,need:'',needs:[]},cn,true)
-   const previous=ScoutMarketIndex.buyer(leads.candidates,p,cn)
+   const eligible=p.subscriptionBuyer?leads.candidates.filter(x=>x.operator.counterparty?.subscription):leads.candidates
+   const previous=ScoutMarketIndex.buyer(eligible,p,cn)
    if(previous){
     initial.candidates.push(previous)
     for(const field of ['profiles','reviewed','corroborated'])initial.stats[field]++
    }
   }else if(archive&&!buyer&&!initial.candidates.some(x=>accepts(x,p))){
    Object.assign(initial,rank(rows,notes,p,cn,true,archive))
+  }
+  if(buyer&&p.annualFunding&&!p.requireAnnual)for(const x of initial.candidates){
+   x.operator.scope+=cn?' 年付合同是否符合条件还需确认。':' Eligibility of annually billed contracts still needs checking.'
+   x.operator.ask=cn?'你们如何决定是否承接年付订阅的未来回款？需要哪些付款记录？':'Would you consider receivables from annual subscriptions, and which payment records would you need?'
   }
   mark('verify')
   if(typeof ScoutOperatorSocial!=='undefined'&&initial.candidates.length){
@@ -618,7 +657,13 @@ const ScoutExchange=(()=>{
     const posts=ordered.filter(x=>accepts(x,{...p,requirePost:false})&&x.social&&
      (p.preferPost||hints.some(h=>h.handle===x.social.handle))).slice(0,2)
     await Promise.all(posts.map(async x=>{
-     const post=await ScoutDemoPost.marketPost(o,x,p.market,rows,{index:p.preferPost&&!limited&&remaining>0,hints})
+     const taskOK=text=>p.needs.every(k=>{
+      const signal=tasks[k]?.proof
+      return signal&&text.split(/(?<=[.!?;])\s+/).some(s=>signal.test(s)&&
+       /\b(?:we|I|our|my)\b/i.test(s)&&!/\b(?:they|their|would|could|wish|might|should)\b|\?/i.test(s)&&!ScoutMarketEvidence.opposite(s,k))
+     })
+     const post=await ScoutDemoPost.marketPost(o,x,p.market,rows,{index:p.preferPost&&!limited&&remaining>0,hints,
+      since:p.since,taskOK:p.since?taskOK:null,topic:p.since&&tasks[p.need]?.label[1]})
      if(post){x.demoPost=post;x.operator.post=post}
     }))
    }

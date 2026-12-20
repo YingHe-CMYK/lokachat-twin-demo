@@ -6,8 +6,8 @@ function peopleHome(q=''){
  $('.foot').hidden=true
  view.innerHTML=`<div class="finder">
  <h1>${t('帮你找到','Find people who’ve')}<em>${t('有相关经验的人','done it before')}</em></h1>
- <p class="home-caption">Describe your goal. See who’s done similar work and how to reach them.</p>
- <form id="brief"><textarea rows="2" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('你想找谁，或想向谁请教','Who do you want to find?')}" placeholder="${t('比如，找做过交易所冷启动的人','Who brought the first buyers to a new marketplace?')}"></textarea>
+ <p class="home-caption">Start with a problem. We’ll find people with relevant experience and show what they’ve done.</p>
+ <form id="brief"><textarea rows="2" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('你想找谁，或想向谁请教','What are you trying to achieve?')}" placeholder="${t('比如，找做过交易所冷启动的人','We have sellers on our marketplace, but no buyers yet. Who’s solved this?')}"></textarea>
  <div><small>${scIcon('M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a5 5 0 0 1 5-5h4M15 17l2.5 2.5L23 13')}${t('核对公开经历和联系方式','Checked against public sources')}</small><button class="primary">${t('帮我找人','Find people')} ${icon('send')}</button></div></form>
  <div class="people-home"></div>
  <div class="search-examples"></div>
@@ -99,6 +99,23 @@ function overview(ctx,t){
  ${ctx.inferred?`<small>${ctx.practitioner?t('先查哪些产品确实做到了，再核实谁参与了开发或负责交付。','I’ll check the product first, then look for people who built or led it.'):ctx.role==='investor'?t('融资阶段决定先找哪类投资人，再看对方关注的产品。','Prioritizing investors at this stage who focus on your product area.'):ctx.role==='developer'?t('先查相关项目的公开贡献者，再核对他们的提交记录。','Prioritizing project contributors with a public change history.'):ctx.role==='founder'&&!ctx.technical?t('先找有同类产品的团队，再查创始人的公开职责。','I’ll look for a comparable product and check who founded the team.'):ctx.role==='founder'?t('合作需要能判断技术方向的团队负责人。','Prioritizing founders with technical responsibility.'):ctx.role==='researcher'?t('从相关作品和署名记录找作者。','Looking for relevant papers and bylines.'):t('优先找在产品团队里做过相关实验的人。','Prioritizing people with hands-on growth experience.')}</small>`:''}
  <button type="button" onclick="editBrief()">${t('调整目标','Refine')}</button></div>`
 }
+// Show the decision in the search column, without needing to open the log.
+function selectionFocus(ctx,suggested){
+ const role=({investor:'Investors',operations:'Marketplace operators',founder:'Founders',researcher:'Researchers',maintainer:'Maintainers',developer:'Developers',sales:'Sales experience',growth:'Growth leads',partner:'Fund partners',product:'Product leads'})[ctx.role]||ctx.role
+ const parts=ctx.profession?[ctx.profession.title,ctx.profession.region,...ctx.dimensions||[]]:
+  [ctx.exchange?.need==='buyer'?'Buyers':role,ctx.org,ctx.region,...(ctx.fallbackTerms?[]:ctx.dimensions||[]),...ctx.requirements||[]]
+ if(ctx.exchange?.need==='vet'&&ctx.exchange.earnings&&ctx.exchange.software)parts.push('SaaS revenue verification')
+ if(ctx.leadRound)parts.push('Led a matching round')
+ if(ctx.requireX&&!ctx.exchange?.requirePost)parts.push(ctx.since?'Original X post since '+ctx.since:ctx.requireDemoPost||ctx.exchange?.requirePost?'Original X post':'Personal X account')
+ if(ctx.contactNeed==='email')parts.push('Public email')
+ const fields=Array.from(new Set(parts.filter(part=>part&&!/[\u3400-\u9fff]/.test(part)).map(s=>String(s).trim())))
+ const prefs=ctx.preferences?.filter(s=>!/[\u3400-\u9fff]/.test(s))
+ if(!fields.length&&!suggested)return ''
+ const label=suggested?'From your profile':ctx.inferred||ctx.exchange?.implicit?'Suggested focus':'Matching on'
+ const text=suggested?suggested.label:fields.join(' · ')
+ const action=suggested?'<button type="button" data-without-profile>Ignore profile</button>':'<button type="button" onclick="editBrief()">Refine</button>'
+ return `<div class="selection-focus"><div><b>${label}</b> ${esc(text)}${prefs?.length?`<small>Preferred · ${esc(prefs.join(' · '))}</small>`:''}</div>${action}</div>`
+}
 function renderPeople(d){
  const box=researchRoot(false),{b,stats,ctx,log,candidates,reason}=d
  if(!box)return
@@ -161,6 +178,19 @@ function renderPeople(d){
   if(market.proof==='ads')note.mismatch=t('还没核实到本人讲过怎样用广告账户原始记录复核进账的资料。','I could not verify an operator’s account of checking revenue against ad platform records.')
   if(d.missingRoutes?.length)note.mismatch=t('有相关经历，但还没核实你要求的联系渠道。','The work matches, but the requested contact channel is unverified.')
  }
+ if(!stats.confirmed&&['missing','mismatch'].includes(reason)){
+  if(ctx.salesTargets)note[reason]='I couldn’t verify who personally sold to '+ctx.salesTargets.join(' and ')+'. A company’s customer list alone doesn’t identify the person who closed the sale.'
+  if(ctx.profession)note[reason]='I couldn’t confirm the current role and location for the same person.'
+  if(ctx.leadRound)note[reason]='I couldn’t verify who personally led a matching round. A fund’s investment focus alone doesn’t establish that.'
+  if(ctx.pair)note[reason]='I couldn’t tie the same change in both projects to one maintainer using two merged pull requests.'
+  if(ctx.pairNote)note[reason]=ctx.pairNote
+  if(market?.requirePost&&market.since)note[reason]='I couldn’t verify a relevant original X post by this founder since '+market.since+'. Older interviews do not qualify.'
+  const author=candidates.find(x=>x.attribution?.verified&&x.missing?.includes('X')&&x.productOk&&x.outcomeOk)
+  if(ctx.requireX&&author)note[reason]=author.name+' is credited on the paper. I couldn’t verify a personal X account.'
+ }
+ if(reason==='offline'&&ctx.profession)note[reason]='The profile search is temporarily unavailable. Your role and location are saved for this retry.'
+ if(reason==='offline'&&market?.requirePost&&market.since)note[reason]='I couldn’t check recent X posts. No post since '+market.since+' has been verified.'
+ if(!stats.confirmed&&candidates.some(x=>x.profileOnly))labels[reason]='Profiles to check'
  const header=`<div class="net-heading"><h2>${esc(labels[reason])}${reason==='ok'?`<small>${t('按任务匹配度排序','Ranked by relevance')} · ${stats.confirmed} ${t('人',stats.confirmed===1?'person':'people')}</small>`:''}</h2><button onclick="resetScout()">${t('重新查找','New search')}</button></div>`
  if(reason==='clarify'){
   box.innerHTML=`<section class="net-done net-question">${header}<div class="net-links">${(d.clarify?.choices||[]).map(k=>`<button type="button" data-choice>${esc(k)}</button>`).join('')}</div><small>${d.clarify?.choices?.length?t('点一下就能继续，也可以直接改上面的内容。','Pick one to search, or edit your request above.'):t('在上方补充这条线索就好。','Just add this detail above.')}</small></section>`
@@ -184,8 +214,11 @@ function renderPeople(d){
   return
  }
  const confirmed=candidates.filter(x=>x.confirmed)
- const rest=candidates.filter(x=>!x.confirmed&&!x.supported&&!(ctx.derived&&x.venture&&!x.venture.verified)||reason==='multiple')
- const work=x=>x.kind==='x'&&x.demoPost?x.demoPost.title:x.occupation||x.headline||x.org
+ const profiles=candidates.filter(x=>x.profileOnly&&!x.confirmed)
+ const rest=candidates.filter(x=>!x.profileOnly&&!x.confirmed&&!x.supported&&!(ctx.derived&&x.venture&&!x.venture.verified)||reason==='multiple')
+ // The proceedings confirm byline order. Indexer affiliation labels can
+ // identify a geographic subsidiary that is absent from the original work.
+ const work=x=>x.attribution?.verified&&x.via==='paper'?x.occupation.split(' - ')[0]:x.kind==='x'&&x.demoPost?x.demoPost.title:x.occupation||x.headline||x.org
  const postPreview=x=>{
   const text=x.demoPost.excerpt.replace(/https?:\/\/\S+|#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim()
   const first=text.split(/(?<=[。？！]|[.?!]\s)/)[0].trim()
@@ -329,16 +362,19 @@ function renderPeople(d){
   const pathHint=ScoutShowcase.pathNote(x.linkedinConflict?'':x.li,x.org,x.name)
   const where=x.place&&!/connections|about|experience|\[|http|©/i.test(x.place)&&x.place.length<62&&x.place!==x.occupation?x.place:''
   const matched=x.relevant.length?x.relevant:[roleLabel(ctx.role,t),ctx.org].filter(Boolean)
-  const social=x.social
+  const social=x.accountConflict?null:x.social
   const label=x.operator?.asOf?t('历史资料','Archive'):x.operator?t('本次检索','Live search'):x.financing?t('融资报道','Financing report'):x.workFirst?t('实绩出处','Work record'):x.assistive?t('应用发布者说明','App publisher documentation'):x.practice?t('项目论文与代码','Research code and byline'):x.landscape?t('与项目相关的访谈','Interview about the work'):x.guests?t('创始人访谈','Founder interview'):x.discussions?t('本人提交的改动','Authored changes'):x.methods?t('论文与实验方法','Publication and method'):x.maintenance?t('项目说明','Project documentation'):x.guides?t('署名教程','Bylined tutorial'):x.answers?t('已采纳的回答','Accepted answer'):x.fixes?t('署名修复','Authored fix'):x.capital?t(x.capital.matchedRound?'已核对机构投资轮次':'机构方向匹配 · 个人交易待核实',x.capital.matchedRound?'Firm’s round confirmed':'Sector match · personal deal unverified'):x.engineering?t('本人提交记录','Authored change'):({changes:t('已合并的改动','Merged change'),interview:t('具名访谈','Named interview'),company:t('公司与创办人','Company record'),leader:t('任职记录','Tenure'),attribution:t('作品与作者','Work and author'),builder:t('作品署名','Creator credits'),history:t('创办记录','Founding records'),portfolio:t('基金项目与合伙人','Portfolio record'),yc:t('YC 团队资料 · 第三方同步','YC team · third-party feed'),x:t('公开账号与履历','Public handle and profile'),venture:t('创业记录','Company history'),paper:t('论文署名','Publication'),wiki:t('机构任职记录','Company record'),github:t('项目贡献记录','Contribution history'),exchange:t('交易所项目与团队资料','Exchange project and team'),snapshot:t('交易所存档','Exchange snapshot'),fund:t('基金与团队资料','Fund directory')})[x.kind]|| (proof.direct?t('机构资料','Organization'):t('补充来源','Additional record'))
-  const emphasis=x.operator?.why||x.branchReason||(known&&x.company&&known.company===x.org&&!known.prior?known.description:'')||(x.financing?dealSummary(x):'')||(x.kind==='x'&&x.demoPost?postPreview(x):'')||(x.workFirst?t('一份资料写明本人做了什么，另一处资料中的姓名、机构与职务一致。','This source credits the work. A second record lists the same name, organization and role.'):'')||(x.fieldstudy&&ctx.relationship?t('摘要涉及所问的研究关系，论文题名与作者署名已核对。','The abstract addresses the requested relationship. The title and author byline match across sources.'):'')||(x.fieldstudy?t('论文记录了现场实测。可核实作者署名，具体采样分工还需确认。','The paper reports field measurements. Authorship is verified, individual sampling duties remain unconfirmed.'):'')||(x.landscape?(x.landscape.mode==='creator'?t('作品署名和设计师访谈都能核对。','Credited on the work and interviewed about it.'):x.landscape.mode==='launch'?t('参与过早期试点，另有独立访谈记录上线过程。','On the original team, with a separate interview covering the pilot.'):t('可核对创办经历和零售渠道。具体由谁谈下商超合作，还需向团队确认。','Founder and retail distribution confirmed. Ask who negotiated the retail contracts.')):'')|| (x.maintenance?.limitation?t('文档明确记录了功能限制，只能证明他维护过该项目。重叠语音问题是否解决仍需向本人确认。','The documentation describes a limitation. Maintenance is verified. Ask whether the overlap problem is resolved.'):x.cli?t('项目文档说明了默认行为，两条不同的提交记录指向 @'+x.github.login+'。可在项目 Issues 提问，未逐行审查代码。','The documentation confirms the defaults. Two distinct commit records credit @'+x.github.login+'. Use the project’s Issues for questions. Code changes were not reviewed line by line.'):x.guests?t(x.guests.count+' 个不同节目提及同一位创始人和同一家公司。现职待确认。',x.guests.count+' different shows credit this founder at the same company. Current role unconfirmed.'):x.discussions?t('提交记录与实现文件相符。可按项目规则在 Issues 里提问并提及 @'+x.github.login+'。','The commit matches the implementation. Follow project guidelines to ask a question and mention @'+x.github.login+'.'):x.methods?t('已核对作者署名与实验方法。','Checked the author byline and experimental method.'):x.maintenance?t('在该项目查到仓库所有者的 '+x.maintenance.count+' 条相关署名提交。下方是项目说明，请留意功能限制。可按项目规则在 Issues 里提问并提及 @'+x.github.login+'。','The repository owner has '+x.maintenance.count+' related commits. Check the limitations below. Follow the project guidelines to ask a question in Issues and mention @'+x.github.login+'.'):x.guides?t('正文有 '+x.guides.examples+' 段代码示例。文章署名和作者主页一致，均来自 DEV。','Found '+x.guides.examples+' code examples. The byline and author record agree on DEV.'):x.answers?t('查到 '+x.answers.count+' 条符合条件、由其他提问者采纳的回答。可以请教解法，尚未核实实际项目经验。','Found '+x.answers.count+' matching answers accepted by other users. This establishes technical advice, not hands-on project delivery.'):x.fixes?t('已核对合并记录、改动文件和提交者的账号。未在真机复现。','Checked the merged change, files and author account. The fix has not been tested on a device.'):x.capital?[x.capital.personal,x.capital.why].join(cn?'':' '):x.maker?t('开发包署名、发布者和源码仓库账号相符，均来自同一软件包的公开资料。','Package byline, publisher and repository login agree. All are from one package.'):x.engineering?x.engineering.why:x.examples?t('已核对互动作品、作者署名和公开账号。','Interactive example, byline and public account checked.'):x.handbook?t('官网列出了创办人及其主页，另有产品创建记录。操作说明可以证实产品功能，具体功能由谁编写仍需确认。','Official creator link and separate product origin record. The manual confirms the features, but does not identify their individual developers.'):x.proposal?t('已对照提议日期、原帖编号和人物资料中公开的账号。账号当前由谁操作、能否私信，仍需另行确认。','The date, post ID and publicly listed account agree. Account control and messaging access are unverified.'):x.origin?t('已核对发明记录和发明人署名。机构信息以当时为准。','Invention and inventor credits checked. Affiliation refers to that time.'):x.changes?t('核对了提交人、合并记录和相关源文件。三项记录均来自 GitHub，不能据此认定由本人独立完成。','Submitter, merged change and source file checked on GitHub. Other contributors may have collaborated.'):x.store?.partial&&x.interview?t('两档节目都提到这位创办人。具体使用方式来自嘉宾介绍，应用商店提供补充说明。','Two shows identify the founder. Guest notes explain the workflow, with further details from the app listing.'):x.store&&x.interview?t('两档访谈核实了创办人身份，产品功能可在应用商店查看。','Two shows credit this founder. See the app listing for product features.'):x.interview&&ctx.dimensionKeys?.includes('paywall conversion')&&/trial/i.test(proof.excerpt)?t('这位嘉宾在访谈中谈到如何让试用用户转为付费。另一档节目也印证了当时的任职经历。','This guest discussed converting trial users to paying customers. A second show corroborates their role at the time.'):x.interview?t('两档节目都提到这位嘉宾及其团队。任职信息以访谈当时为准。','Two shows identify this guest and team. Role as of the interview.'):x.book?t('两档节目分别核对了书名和联合创始人身份。X 账号来自标明嘉宾姓名的访谈说明。','Two shows confirm authorship and the co-founder role. The X account is linked in the guest notes.'):x.store?t('产品功能来自开发商发布的应用介绍，创办关系另有记录。当前分工仍需核实。','The publisher describes these features. The founding role is documented separately. Confirm current responsibilities.'):x.company?t('已核对 '+x.org+' 的创办关系。以下为公开资料中的业务描述。','Founding relationship checked. Business description from the public record.'):x.leader?t('机构和人物资料都列出了这项职务。','Both the institution and the biographical entry list this role.'):
+  const intro=String(x.catalog?.summary||'').trim().replace(/\s+/g,' ')
+  const scopeLine=!intro||/[\u3400-\u9fff]|https?:\/\//.test(intro)?'':intro.length<=195?intro:intro.match(/^.{35,194}?[.!?](?=\s)/)?.[0]||intro.slice(0,188).replace(/\s+\S*$/,'')+'…'
+  const emphasis=x.salesCredit||x.leadCredit||x.operator?.why||x.branchReason||(known&&x.company&&known.company===x.org&&!known.prior?known.description:'')||(x.financing?dealSummary(x):'')||(x.kind==='x'&&x.demoPost?postPreview(x):'')||(x.workFirst?t('一份资料写明本人做了什么，另一处资料中的姓名、机构与职务一致。','This source credits the work. A second record lists the same name, organization and role.'):'')||(x.fieldstudy&&ctx.relationship?t('摘要涉及所问的研究关系，论文题名与作者署名已核对。','The abstract addresses the requested relationship. The title and author byline match across sources.'):'')||(x.fieldstudy?t('论文记录了现场实测。可核实作者署名，具体采样分工还需确认。','The paper reports field measurements. Authorship is verified, individual sampling duties remain unconfirmed.'):'')||(x.landscape?(x.landscape.mode==='creator'?t('作品署名和设计师访谈都能核对。','Credited on the work and interviewed about it.'):x.landscape.mode==='launch'?t('参与过早期试点，另有独立访谈记录上线过程。','On the original team, with a separate interview covering the pilot.'):t('可核对创办经历和零售渠道。具体由谁谈下商超合作，还需向团队确认。','Founder and retail distribution confirmed. Ask who negotiated the retail contracts.')):'')|| (x.maintenance?.limitation?t('文档明确记录了功能限制，只能证明他维护过该项目。重叠语音问题是否解决仍需向本人确认。','The documentation describes a limitation. Maintenance is verified. Ask whether the overlap problem is resolved.'):x.cli?t('项目文档说明了默认行为，两条不同的提交记录指向 @'+x.github.login+'。可在项目 Issues 提问，未逐行审查代码。','The documentation confirms the defaults. Two distinct commit records credit @'+x.github.login+'. Use the project’s Issues for questions. Code changes were not reviewed line by line.'):x.guests?t(x.guests.count+' 个不同节目提及同一位创始人和同一家公司。现职待确认。',x.guests.count+' different shows credit this founder at the same company. Current role unconfirmed.'):x.discussions?t('提交记录与实现文件相符。可按项目规则在 Issues 里提问并提及 @'+x.github.login+'。','The commit matches the implementation. Follow project guidelines to ask a question and mention @'+x.github.login+'.'):x.methods?t('已核对作者署名与实验方法。','Checked the author byline and experimental method.'):x.maintenance?t('在该项目查到仓库所有者的 '+x.maintenance.count+' 条相关署名提交。下方是项目说明，请留意功能限制。可按项目规则在 Issues 里提问并提及 @'+x.github.login+'。','The repository owner has '+x.maintenance.count+' related commits. Check the limitations below. Follow the project guidelines to ask a question in Issues and mention @'+x.github.login+'.'):x.guides?t('正文有 '+x.guides.examples+' 段代码示例。文章署名和作者主页一致，均来自 DEV。','Found '+x.guides.examples+' code examples. The byline and author record agree on DEV.'):x.answers?t('查到 '+x.answers.count+' 条符合条件、由其他提问者采纳的回答。可以请教解法，尚未核实实际项目经验。','Found '+x.answers.count+' matching answers accepted by other users. This establishes technical advice, not hands-on project delivery.'):x.fixes?t('已核对合并记录、改动文件和提交者的账号。未在真机复现。','Checked the merged change, files and author account. The fix has not been tested on a device.'):x.capital?[x.capital.personal,x.capital.why].join(cn?'':' '):x.maker?t('开发包署名、发布者和源码仓库账号相符，均来自同一软件包的公开资料。','Package byline, publisher and repository login agree. All are from one package.'):x.engineering?x.engineering.why:x.examples?t('已核对互动作品、作者署名和公开账号。','Interactive example, byline and public account checked.'):x.handbook?t('官网列出了创办人及其主页，另有产品创建记录。操作说明可以证实产品功能，具体功能由谁编写仍需确认。','Official creator link and separate product origin record. The manual confirms the features, but does not identify their individual developers.'):x.proposal?t('已对照提议日期、原帖编号和人物资料中公开的账号。账号当前由谁操作、能否私信，仍需另行确认。','The date, post ID and publicly listed account agree. Account control and messaging access are unverified.'):x.origin?t('已核对发明记录和发明人署名。机构信息以当时为准。','Invention and inventor credits checked. Affiliation refers to that time.'):x.changes?t('核对了提交人、合并记录和相关源文件。三项记录均来自 GitHub，不能据此认定由本人独立完成。','Submitter, merged change and source file checked on GitHub. Other contributors may have collaborated.'):x.store?.partial&&x.interview?t('两档节目都提到这位创办人。具体使用方式来自嘉宾介绍，应用商店提供补充说明。','Two shows identify the founder. Guest notes explain the workflow, with further details from the app listing.'):x.store&&x.interview?t('两档访谈核实了创办人身份，产品功能可在应用商店查看。','Two shows credit this founder. See the app listing for product features.'):x.interview&&ctx.dimensionKeys?.includes('paywall conversion')&&/trial/i.test(proof.excerpt)?t('这位嘉宾在访谈中谈到如何让试用用户转为付费。另一档节目也印证了当时的任职经历。','This guest discussed converting trial users to paying customers. A second show corroborates their role at the time.'):x.interview?t('两档节目都提到这位嘉宾及其团队。任职信息以访谈当时为准。','Two shows identify this guest and team. Role as of the interview.'):x.book?t('两档节目分别核对了书名和联合创始人身份。X 账号来自标明嘉宾姓名的访谈说明。','Two shows confirm authorship and the co-founder role. The X account is linked in the guest notes.'):x.store?t('产品功能来自开发商发布的应用介绍，创办关系另有记录。当前分工仍需核实。','The publisher describes these features. The founding role is documented separately. Confirm current responsibilities.'):x.company?t('已核对 '+x.org+' 的创办关系。以下为公开资料中的业务描述。','Founding relationship checked. Business description from the public record.'):x.leader?t('机构和人物资料都列出了这项职务。','Both the institution and the biographical entry list this role.'):
    ctx.route==='creator'?t('项目文档与作者记录分别核对，以下是公开的功能依据。','The project documentation and creator attribution were checked separately.'):
    x.builder&&ctx.dimensions.length===1?t('作品署名与开发者的公开资料相符。','The creator credit matches the public developer profile.'):
    x.paperContact?t('论文列为通讯作者，已核对两处公开署名、机构和邮箱。','Matched the corresponding author, affiliation and email in two public records.'):
    x.paperEvidence?t('核对到 '+x.paperCount+' 篇相关论文。下方论文署名排第 '+x.position+'，机构以发表时为准。','Checked '+x.paperCount+' matching publications. Author #'+x.position+' on the paper below. Affiliation as published.'):
    x.builder?t('两项作品的署名均指向此人。','The same author is credited on both works.'):
    x.history||x.venture?t('核对了创办关系。多个词条可能引用相同材料，当前职务需另外确认。','Founding relationship only. Records may share sources. Check current roles separately.'):
-   x.attribution?t('按作品和时间核对了作者。机构以成果发表时为准。','Credit checked against the work and date. Affiliations refer to that time.'):
+   x.attribution?.verified&&x.via==='paper'?x.proof.title:
+   x.attribution?t('按作品和时间核对了作者。','Credit checked against the work and date.'):
    x.deal?(x.deal.direct?t('文档协作场景最贴近，建议先聊团队采用。','A close match for team adoption in shared workspaces.'):t('可以从 '+x.deal.company+' 的客户工作流程切入。','Start with the customer workflow at '+x.deal.company+'.')):
    x.kind==='x'?t('公开资料明确列出该账号。未核实控制权和私信权限。','Publicly listed handle. Ownership and messaging access remain unverified.'):
    x.kind==='fund'?(x.personalFocus?.length===ctx.dimensions.length?
@@ -346,8 +382,8 @@ function renderPeople(d){
     t('基金覆盖这个阶段，还需确认本人是否负责。','The fund covers this stage. Verify the individual remit.')):
    x.kind==='paper'?t('两份书目记录的论文、作者及署名顺序一致。单位以发表时为准。','Two catalogs agree on the publication and byline. Affiliation is at publication.'):
    x.kind==='wiki'?t('机构词条与所列资料一致，来源可能重合。','The company entry and referenced record agree. They may share sources.'):
-   x.kind==='github'?x.contribution?t('有本人相关提交，可以从下方改动问起。','Ask about the linked contribution.'):t('参与过相关项目，具体功能分工还需确认。','Project contributor. Specific feature ownership unconfirmed.'):
-   ctx.business&&x.catalog?'':
+   x.pair?'Both merged changes have the same author and matching code.':x.kind==='github'?x.contribution?t('有本人相关提交，可以从下方改动问起。','Ask about the linked contribution.'):t('参与过相关项目，具体功能分工还需确认。','Project contributor. Specific feature ownership unconfirmed.'):
+   ctx.business&&x.catalog?scopeLine:
    x.catalog&&ctx.technical?(x.strongRole===2?t('创始团队中负责技术，适合优先讨论架构和接入。','A founder with technical leadership responsibilities.'):t('参与创办相关产品，技术分工还需确认。','Relevant founder. Verify their technical responsibilities.')):
    x.headline&&x.headline!==work(x)&&x.relevant.length?x.headline:'')
   return `<article class="net-person fit-card" id="match-${i}">
@@ -358,7 +394,11 @@ function renderPeople(d){
    ${x.operator?`<div class="operator-source">${x.operator.record?link(x.proof.url,(x.operator.record.year?x.operator.record.year+' · ':'')+t('交易记录出处','Deal record')):x.operator.hit?.speaker?link(x.proof.url,t('本人访谈 · 核对原话','Speaker transcript')):x.operator.hit?.author?link(x.proof.url,t('本人署名文章','Bylined source')):x.operator.refs.length?link(x.operator.refs[0].url,x.operator.refs[0].title):link(x.proof.url,t('查看来源','Source record'))}<span>${t(' · ',' · ')}${x.operator.asOf?t('历史资料 · 核对于 ','Archive · checked ')+esc(x.operator.asOf):x.operator.refs.length&&!x.operator.hit?.speaker&&!x.operator.hit?.author?t('已整理','Previously reviewed'):t('本轮检索','This search')}</span></div>`:''}
    ${x.operator?.post?`<div class="operator-source">${link(x.operator.post.url,x.operator.post.title)}<span> · ${t('交易所原帖','Marketplace post')}</span></div>`:''}
    ${angle(x)?`<p class="first-question"><b>${t('建议先问','Ask first')}</b>${esc(angle(x))}</p>`:''}
+   ${market?.annualFunding&&!market.requireAnnual?'<small>Eligibility for annual subscription contracts is unconfirmed.</small>':''}
    ${x.operator?.counterparty?counterparty(x.operator.counterparty):''}
+   ${x.attribution?.verified&&x.via==='paper'?`<div class="operator-source">${link(x.proof.url,'Original publication')}</div>`:''}
+   ${social?.source&&social.handle&&(ctx.requireX||ctx.preferences?.some(k=>['X','Personal X'].includes(k)))?`<div class="operator-source">${link(social.url,'@'+social.handle)}<span> · ${link(social.source,'Account source')}</span></div>`:''}
+   ${x.pair?`<div class="operator-source">${x.pair.pulls.map(p=>link(p.url,p.title)).join(' · ')}</div>`:''}
    <details class="fit-more"><summary>${t('为什么匹配','Why this match')} · ${x.evidence.length} ${t('条依据','references')}</summary>
    <div class="fit-proof"><div>${link(proof.url,new URL(proof.url).hostname.replace(/^www\./,''))}<small>${label}</small></div>
    ${x.operator?.hit?.speaker&&x.operator.hit.quote?`<small>${esc(x.operator.hit.speaker)} · ${t('访谈节选','Interview excerpt')}</small>`:''}
@@ -398,6 +438,14 @@ function renderPeople(d){
    <div class="net-links">${x.paperContact?`<a class="li-open" title="${esc(x.paperContact.affiliation)}" href="mailto:${esc(x.paperContact.email)}">${t('论文通讯邮箱','Correspondence email')} · ${esc(x.paperContact.email)}</a>`:''}${x.operator?.email?link(x.proof.url,t('公开工作邮箱','Public work email')):''}${x.operator?.team&&!x.operator.personalPage?link(x.operator.team,t('请团队转交','Ask the team')):''}${x.assistive?.teamContact?link(x.assistive.teamContact,t('团队联系出处','Team contact source')):''}${x.landscape?.teamContact?link(x.landscape.teamContact,x.landscape.business?t('团队合作表单','Team partnerships'):t('联系团队','Contact team')):x.landscape?.teamSite?link(x.landscape.teamSite,t('团队官网','Team website')):''}${(x.discussions||x.maintenance)?link((x.discussions||x.maintenance).issues,t('公开提问','Public issues')):''}${x.capital?.orgRoute?link(x.capital.orgRoute,t('向基金提交项目','Submit to the fund')):''}${x.demoPost&&(!x.operator?.post||proof.url===x.demoPost.url)?link(x.demoPost.url,t('查看原帖','Original post')):''}<button class="net-action" data-intro="${i}" aria-controls="intro${i}" aria-expanded="false">Message</button></div>
    <div class="li-note" id="intro${i}"></div></article>`
  }).join('')
+ const profileList=profiles.length?`<section class="profile-leads">
+  <h3>Profile matches <small>${profiles.length}</small></h3>
+  <p>These details come from one public profile each. I couldn’t confirm them independently.</p>
+  ${profiles.map((x,i)=>`<article>
+   <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span><small>${esc(x.place)}</small></div>
+   <button class="net-action" type="button" data-profile-lead="${i}" aria-controls="profileLead${i}" aria-expanded="false">Message</button>
+   <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
+ if(profiles.length&&!confirmed.length)note[reason]=''
  const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
  const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])].slice(0,2)
  const related=!confirmed.length&&projects.length?`<section class="project-trail"><h3>${t('查到相关项目，暂未确认合适的人','Related work · no confirmed match')}</h3>
@@ -417,8 +465,9 @@ function renderPeople(d){
  const unconfirmed=d.missingRoutes?.length?`<details class="fit-compare route-gaps"><summary>${t('暂未推荐 · 联系渠道待核实','Unverified contact channels')} (${d.missingRoutes.length})</summary>
   ${d.missingRoutes.map(x=>`<p>${link(x.url,x.name)} · ${esc(x.topic)}<small>${t('还缺','Missing ')}${esc(x.missing.map(k=>k==='X post'?t('本人 X 原帖','original X post'):k).join(cn?'、':', ')||t('公开联系方式','public contact details'))}</small></p>`).join('')}</details>`:''
  const redirect=market&&!market.implicit&&!market.need&&!market.venue?`<div class="exchange-redirect"><span>${t('换个方向','Other markets')}</span>${Object.entries(ScoutExchange.markets).filter(([k])=>k!==market.market).map(([k,v])=>`<button type="button" data-market="${k}">${esc(v.label[cn?0:1])} ↗</button>`).join('')}</div>`:''
- box.innerHTML=`<section class="net-done">${header}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
- <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
+ const focus=selectionFocus(ctx,d.suggested)
+ box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
+ <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
  </div>${marketLimited&&confirmed.length?'':warning}${coverage}
  <details class="search-context"><summary>${t('查看检索过程','How I searched')}</summary><aside>${overview(ctx,t)}${limited.some(a=>a.lane==='plan')?'<p class="market-scope">'+t('本次用本地规则理解需求。','Local intent rules applied.')+'</p>':''}
  <div class="li-stats">${[[stats.profiles,t('位候选','Found')],[stats.reviewed,t('位复核','Reviewed')],[stats.confirmed,t('位推荐','Matches')]].map(([n,k])=>`<div><b>${n}</b>${k}</div>`).join('')}</div>
@@ -453,7 +502,18 @@ function renderPeople(d){
  ${stats.phases?`<p>${Object.entries(stats.phases).map(([k,v])=>({limits:t('检查证据要求','Evidence requirements'),interpret:t('理解','Brief'),discover:t('检索','Discovery'),discoverAndVerify:t('检索与复核','Search and verify'),verify:t('复核','Checks'),rank:t('排序','Ranking'),contact:t('渠道','Contacts')})[k]+' '+(v<100?v+' ms':(v/1000).toFixed(1)+' s')).join(' · ')}</p>`:''}
  ${log.map(x=>`<div><span>${netNames[x.lane][cn?0:1]} · ${esc(x.name)}</span><small>${esc(cn?({ok:'完成',empty:'无结果',limited:'限流',deferred:'本轮未查询',unavailable:'不可用'})[x.status]:x.status)} · ${(x.ms/1000).toFixed(1)} s</small></div>`).join('')}</details>
  </aside></details></section>`
- ScoutShowcase.related(box.querySelector('.more-people'),d)
+ const ignore=box.querySelector('[data-without-profile]')
+ if(ignore)ignore.onclick=()=>{scoutState.ignoreProfile=true;$('#brief').requestSubmit()}
+ if(!ctx.profession)ScoutShowcase.related(box.querySelector('.more-people'),d)
+ box.querySelectorAll('[data-profile-lead]').forEach(btn=>btn.onclick=()=>{
+  const i=Number(btn.dataset.profileLead),x=profiles[i],dest=box.querySelector('#profileLead'+i)
+  if(dest.firstChild){dest.hidden=!dest.hidden;btn.setAttribute('aria-expanded',String(!dest.hidden));return}
+  btn.setAttribute('aria-expanded','true')
+  const topic=ctx.profession.title
+  const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,subject:'A question about your work',
+   text:'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
+  field.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'})
+ })
  ScoutShowcase.photos(box,window.ScoutRoster.flatMap(l=>l.people))
  box.querySelectorAll('[data-market]').forEach(btn=>btn.onclick=()=>{
   const field=$('#brief textarea'),marketName=ScoutExchange.markets[btn.dataset.market].label

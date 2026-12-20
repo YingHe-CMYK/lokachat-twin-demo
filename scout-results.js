@@ -34,7 +34,11 @@ async function startWeb(q,id,append,mode=directoryMode?'web':'people'){
  }
  update([])
  try{
-  const result=await OpenScout.create(q,controller.signal,update,mode)
+  const suggested=mode==='people'&&typeof ScoutPurpose!=='undefined'&&typeof ScoutRecommend!=='undefined'&&
+   !scoutState.ignoreProfile&&ScoutPurpose.personalize(q,ScoutRecommend.profile)
+  scoutState.ignoreProfile=false
+  const result=await OpenScout.create(suggested?.q||q,controller.signal,update,mode)
+  if(suggested)result.suggested=suggested
   if(id!==scoutState.job||controller.signal.aborted)return
   scoutState.online=result
   renderWeb(result,append)

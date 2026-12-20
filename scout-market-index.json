@@ -93,7 +93,8 @@
       "role": "founder",
       "source": {
         "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
-        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/",
+        "scope": "MicroAcquire started with SaaS businesses. Sellers could link billing metrics through Stripe. The speaker described a platform process."
       },
       "credit": {
         "title": "Episode 559 | Bootstrapping a Two-Sided Marketplace with MicroAquire",
@@ -104,9 +105,11 @@
         "ad": false,
         "capital": false,
         "billing": true,
-        "software": false,
+        "software": true,
         "personal": false,
-        "speaker": "Andrew Gazdecki"
+        "speaker": "Andrew Gazdecki",
+        "processor": "Stripe",
+        "rawBilling": false
       }
     },
     {
@@ -137,7 +140,8 @@
       "role": "CEO",
       "source": {
         "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
-        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/",
+        "scope": "MicroAcquire started with SaaS businesses. Sellers could link billing metrics through Stripe. The speaker described a platform process."
       },
       "credit": {
         "title": "Online Brokerage and Marketplace Reviews: MicroAcquire | Rapid Diligence",
@@ -148,9 +152,11 @@
         "ad": false,
         "capital": false,
         "billing": true,
-        "software": false,
+        "software": true,
         "personal": false,
-        "speaker": "Andrew Gazdecki"
+        "speaker": "Andrew Gazdecki",
+        "processor": "Stripe",
+        "rawBilling": false
       }
     }
   ],

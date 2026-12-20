@@ -125,6 +125,7 @@ const ScoutPriority=(()=>{
   const work=direct||credit==='deal'?3:project||concrete.length&&credit!=='fund'?2:sources.length?1:0
   const focus=x.verifiedFocus??Math.max(0,...passages.map(({text,title})=>hits(text+' '+title)))
   const pref=unique((x.pref||[]).filter(p=>!ctx.preferences||ctx.preferences.some(q=>norm(q)===norm(p))))
+  if(ctx.preferences?.includes('Personal X')&&!x.accountConflict&&x.social?.source&&link(x.social.url)&&!pref.includes('Personal X'))pref.push('Personal X')
   const routes=[x.paperContact?.email&&link(x.paperContact.source)?'Email':'',x.li&&link(x.li)?'LinkedIn':'',!x.accountConflict&&x.social?.source&&link(x.social.url)?'X':'',
    link(x.github?.url)||['commit','repository'].includes(credit)&&link(x.url)?'GitHub':'',link(x.homepage?.url)?'web':''].filter(Boolean)
   // Lexicographic order. User preferences cannot compensate for a weaker

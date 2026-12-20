@@ -24,7 +24,10 @@ const ScoutAttribution=(()=>{
   for(const m of s.matchAll(introduction)){
    const rest=s.slice(m.index+m[0].length)
    const name=title(rest)||cleanName(rest.match(/^([A-Za-z][A-Za-z0-9-]+)\s*(?:方法|算法|技术|框架|模型|\s+(?:method|algorithm|framework)\b)/i)?.[1])
-   if(name)direct.push(name)
+   // Plain lowercase method names are common in casual requests. Only
+   // accept a delimited technical phrase, and still require novelty evidence.
+   const plain=rest.match(/^([a-z]+(?:-[a-z]+)+(?: [a-z]+){1,4})(?=[.?!,;]|$)/)?.[1]
+   if(name||plain)direct.push(name||plain)
   }
   if(direct.length)return unique(direct).length===1?direct[0]:''
   const prior=[]
@@ -91,7 +94,21 @@ const ScoutAttribution=(()=>{
   // A named method can be the exact heading of the published work. Merely
   // mentioning it as prior work or comparing against it does not qualify.
   const heading=title.split(/[:：]|\s+[–—-]\s+/)[0]
-  if(norm(heading)===norm(method)&&!/\b(?:survey|revisit(?:ed|ing)?|review|limitations|critique|replication|comparison|benchmarking)\b/i.test(title))return true
+  const name=norm(method),words=name.split(' ')
+  if(/\b(?:surveys?|revisit(?:ed|ing)?|review|limitations|critique|replication|comparison|benchmark(?:ing|s)?|evaluation|extension|application of|applying|based on|using|study of|compared to|baseline)\b/i.test(title))return false
+  if(words.length>=3){
+   // An extension can mention a base method in both its title and novelty
+   // sentence. Bind the introduction to the term itself or its defined acronym.
+   if(norm(heading)!==name&&!norm(heading).startsWith(name+' for '))return false
+   const body=' '+norm(abstract)+' '
+   const introduces=term=>['we introduce','we propose','we present','we develop','we call'].some(v=>
+    [v,v+' the',v+' a new',v+' our'].some(prefix=>body.includes(' '+prefix+' '+term+' ')))
+   if(introduces(name))return true
+   const acronym=words.map(w=>w[0]).join('')
+   return [...abstract.matchAll(/\(([A-Z][A-Z0-9]{1,11})\)/g)].some(m=>
+    norm(m[1])===acronym&&(' '+norm(abstract.slice(0,m.index))).endsWith(' '+name)&&introduces(acronym))
+  }
+  if(norm(heading)===name)return true
   return abstract.split(/[!?]|[.]\s/).some(s=>contains(s,method,norm)&&
    /\bour (?:new |novel )?(?:method|approach|algorithm|model|framework)|\bwe (?:introduce|propose|present|develop|call)|\bproposed (?:method|framework|algorithm)/i.test(s)&&
    !/\b(?:compared (?:to|with)|unlike|outperforms?|based on|instead of|build(?:s)? on|baseline)\b/i.test(s))
@@ -260,11 +277,21 @@ const ScoutAttribution=(()=>{
   if(!request.topic.length)cr.select='DOI,title,container-title,author,published'
   const oa={search:query,per_page:6,select:'id,doi,title,publication_year,is_retracted,abstract_inverted_index,authorships,locations'}
   if(year){cr.filter='from-pub-date:'+year+',until-pub-date:'+year;oa.filter='publication_year:'+(year-1)+'|'+year}
-  const [items,works]=await Promise.all([
+  // Full-text relevance often puts evaluations and newer variants first.
+  // Retrieve the exact title phrase separately. Citations expand discovery
+  // only and never decide authorship, novelty or the order of authors.
+  const phrase=request.method&&o.norm(request.method).split(' ').length>=3
+  const [items,broad,titles]=await Promise.all([
    read('Crossref · byline','https://api.crossref.org/works',cr).then(r=>r.message?.items||[]),
-   read('OpenAlex · abstract','https://api.openalex.org/works',oa).then(r=>r.results||[])
+   read('OpenAlex · abstract','https://api.openalex.org/works',oa).then(r=>r.results||[]),
+   phrase?read('OpenAlex · method in title','https://api.openalex.org/works',{
+    filter:'title.search:"'+request.method+'"'+(oa.filter?','+oa.filter:''),sort:'cited_by_count:desc',per_page:12,select:oa.select
+   }).then(r=>r.results||[]):[]
   ])
-  const published=works.filter(w=>w.locations?.some(proceedingsPage)&&relevantTitle(w.title,request,o.norm)&&hints.every(h=>titleMatch(w.title,h,o.norm)))
+  const works=[...new Map([...broad,...titles].map(w=>[w.id,w])).values()]
+  const published=works.filter(w=>w.is_retracted===false&&w.locations?.some(proceedingsPage)&&relevantTitle(w.title,request,o.norm)&&
+   hints.every(h=>titleMatch(w.title,h,o.norm))&&methodEvidence(request.method,tidy(w.title),abstractText(w),o.norm))
+  if(phrase&&published.length>3)return []
   if(published.length&&published.length<=3){
    const archives=new Map()
    const formalRows=(await Promise.all(published.map(w=>formal(o,brief,request,w,read,archives)))).filter(Boolean)

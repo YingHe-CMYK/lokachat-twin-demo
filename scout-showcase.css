@@ -179,3 +179,26 @@ body.social .scout-compose textarea,body.social #net .scout-compose textarea{dis
  .dialog-body{padding:24px 18px}
  .people-dialog .close-dialog{top:5px;right:5px}
 }
+
+/* Keep the inferred priorities visible alongside their correction action. */
+.social .selection-focus{display:flex;gap:12px;align-items:baseline;justify-content:space-between;text-align:left;color:#3f5c75;line-height:1.55;font-size:14px;letter-spacing:-.008em;margin:4px 0 18px;padding:0 2px;overflow-wrap:anywhere}
+.selection-focus b{font-weight:570;color:#223c55;margin-right:.45em}
+.selection-focus small{display:block;color:#586f84;font-size:13px}
+.social .selection-focus button{flex:none;white-space:nowrap;padding:4px 9px;font:inherit;font-size:13px;background:#ffffff96;color:#335875}
+.social .selection-focus button:hover{background:#e2edf7}
+@media(max-width:450px){.social .selection-focus{font-size:13px;gap:7px;flex-wrap:wrap;margin:4px 0 12px}.selection-focus b{display:block}}
+
+.profile-leads {margin:14px 0 24px;color:#1f354d}
+.profile-leads h3 {font-size:17px;letter-spacing:-.025em;margin:0}
+.profile-leads h3 small {color:#506a84;font-weight:500;margin-left:3px}
+.profile-leads>p {margin:5px 0 14px;color:#506a84;line-height:1.55;font-size:13px}
+.profile-leads article {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;background:rgba(255,255,255,.8);border-radius:16px;padding:16px 18px;margin:8px 0}
+.profile-leads article:hover,.profile-leads article:focus-within {background:#f7fbff}
+.profile-lead-info {display:grid;gap:3px;overflow-wrap:anywhere;line-height:1.4}
+.profile-lead-info span,.profile-lead-info small {font-size:13px;color:#4f6882}
+.profile-lead-info small {font-size:12px}
+.profile-leads .li-note {grid-column:1/-1;min-width:0}
+.profile-leads .li-note:empty {display:none}
+.profile-leads button[data-profile-lead] {border:0;border-radius:20px;background:#e1edf9;color:#254c73;font-size:13px;font-weight:550;padding:8px 13px;cursor:pointer}
+.profile-leads button[data-profile-lead]:hover {background:#c9e0f7}
+@media(max-width:480px) {.profile-leads article{padding:14px;column-gap:8px}.profile-leads button[data-profile-lead]{padding:8px 10px}}

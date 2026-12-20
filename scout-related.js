@@ -1,7 +1,11 @@
 // The related shelf searches only public snapshots. It never mutates the
 // verified candidates, their evidence, or any result counts.
 const ScoutRelated=(()=>{
+ const apiMonitoring=/API\s*(?:监测|监控)|接口监控|\b(?:API[ -](?:monitoring|uptime|observability)|monitor(?:ing|s)? (?:REST |GraphQL )?APIs?)\b/i
+ const observability=/可观测性|链路追踪|\b(?:observability|distributed tracing|application performance monitoring)\b/i
  const fields=[
+  ['api-monitoring','API monitoring',apiMonitoring,apiMonitoring],
+  ['observability','observability',observability,observability],
   ['marketplace','marketplace',/交易所|交易市场|交易平台|双边市场|\b(?:marketplaces?|exchanges?|trading platforms?|two.sided markets?)\b/i,/\b(?:marketplaces?|trading (?:platforms?|systems?)|exchange infrastructure|auction platforms?|stock exchange)\b/i],
   ['voice','voice AI',/语音|语音识别|\b(?:voice|speech|dictation|transcription)\b/i,/\b(?:voice|speech|dictation|transcri(?:be|ption)|phone (?:agents?|calls?)|ai receptionist)\b/i],
   ['developer','developer tools',/开发者工具|编程助手|开发工具|代码助手|\b(?:developer (?:tools?|platforms?)|coding agents?|API tools?|open.source tools?)\b/i,/\b(?:developer tools?|APIs? for developers|developer platforms?|coding agents?|code review|observability)\b/i],
@@ -22,7 +26,25 @@ const ScoutRelated=(()=>{
  function topicFor(q,ctx,investor){
   const researcher=ctx.role==='researcher'
   const field=fields.find(([, ,ask])=>ask.test(q))
-  if(investor)return field||(/种子|早期|\b(?:seed|early.stage)\b/i.test(q)?['capital','early-stage investing']:null)
+  if(investor){
+   const brief=typeof ScoutIntent!=='undefined'&&typeof OpenScout!=='undefined'&&
+    ScoutIntent.portrait(q,{},OpenScout.norm,OpenScout.terms)
+   const investment=ctx.investment||brief?.ctx?.investment
+   if(investment?.unresolved)return null
+   const sectors=investment?.sectors||[]
+   if(sectors.length){
+    // Use the same sector vocabulary as discovery. Stage alone is not a
+    // substitute, even when the shelf has room for more recommendations.
+    const inferred=brief?.ctx?.investment?.sectors||[]
+    const same=brief?.sectorOK&&inferred.length===sectors.length&&sectors.every(s=>inferred.includes(s))
+    const literal=s=>' '+s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' '
+    const matches=same?brief.sectorOK:s=>sectors.every(t=>literal(s).includes(literal(t)))
+    const narrow=field&&field[0]!=='ai'&&sectors.every(t=>t==='AI')
+    if(narrow)return ['sector',field[1],null,{test:s=>matches(s)&&field[3].test(s)}]
+    return ['sector',sectors.join(' and '),null,{test:matches}]
+   }
+   return field||(/种子|早期|\b(?:seed|early.stage)\b/i.test(q)?['capital','early-stage investing']:null)
+  }
   if(researcher)return !field||field[0]==='ai'?['research','research']:null
   if(!field||ctx.role&&!/founder|executive|operations|growth|developer|product|technical lead/.test(ctx.role))return null
   return field
@@ -35,6 +57,7 @@ const ScoutRelated=(()=>{
   const slots=9-confirmed
   if(slots<=0||!q||b.letter||b.verify||!['ok','missing','mismatch','offline'].includes(d.reason)||
      ctx.minimum>0&&ctx.minimum<9||ctx.name||ctx.org||ctx.companies?.length||ctx.handle||ctx.region||ctx.staff||ctx.compareParts||
+     ctx.salesTargets?.length||ctx.role==='sales'||ctx.requireDemoPost||ctx.pair||ctx.profession||p?.requirePost||
      ctx.excluded?.length||ctx.requireX||ctx.requireGitHub||ctx.contactNeed==='email'||ctx.route&&ctx.route!=='exchange'||
      p&&(p.person||p.job||p.proof||p.tooSpecific||p.venue||p.count||p.market!=='cash'||p.need&&!['buyers','launch'].includes(p.need))||
      /@\w|https?:|邮箱|最近|亲自|现任|必须|排除|不要|只找|学者|论文|加密货币|证券交易所|\b(?:personally|exclude|only|current|must|email|crypto|securities|stock exchange|author|professor|paper|patent)\b/i.test(q))return none
@@ -44,6 +67,11 @@ const ScoutRelated=(()=>{
   if(!topic)return none
   const [field,label,,evidence]=topic
   const buyers=field==='marketplace'&&(p?.need==='buyers'||/买家|买方|\bbuyers?\b/i.test(q))
+  // A company's industry does not identify who closed a sale. The public
+  // snapshots have no attributed sales records, so leave this to discovery.
+  if(typeof ScoutPurpose!=='undefined'&&ScoutPurpose.sales(q))return none
+  const supported=s=>!!s&&s.split(/[。！？;；\n]|[.!?]\s+/).some(part=>
+   !/\b(?:not|never|no longer|excludes?|excluding|avoid|except|unrelated|without|don['’]t|doesn['’]t)\b|不投|不再|没有|并非|排除/i.test(part)&&evidence?.test(part))
   const names=new Set(),urls=new Set(),companies=new Set()
   function remember(row){
    names.add(key(row.name))
@@ -59,9 +87,10 @@ const ScoutRelated=(()=>{
   const ranked=[]
   for(const person of pool){
    if(!!person.investor!==fund||!person.source||!PeopleScout.profileURL(person.linkedin))continue
-   const focus=(person.focus||[]).join(' '),text=person.description
-   const work=evidence?.test(text),theme=evidence?.test(focus)
-   if(!(person.field===field||work||theme||field==='capital'&&fund))continue
+   const text=person.description||''
+   const work=supported(text),theme=(person.focus||[]).some(supported)
+   const catalogMatch=person.field===field&&!fund&&!['api-monitoring','observability'].includes(field)
+   if(!(catalogMatch||work||theme||field==='capital'&&fund))continue
    let score=Number(work)*12+Number(theme)*4+Number(person.field===field)*8
    if(field==='marketplace'){
     if(buyers&&/\bmarketplace\b/i.test(text))score+=12
@@ -69,7 +98,7 @@ const ScoutRelated=(()=>{
    }
    const words=new Set((text.toLowerCase().match(/[a-z]{4,}/g)||[]).map(s=>s.replace(/s$/,'')))
    score+=terms.filter(w=>words.has(w)).length*6
-   const why=fund?(field==='capital'?'The fund is listed for pre-seed or seed investing.':work?'The public investment record mentions '+label+'.':'The fund’s published focus includes '+label+'.'):
+   const why=fund?(field==='capital'?'The fund is listed for pre-seed or seed investing.':work?'The public profile mentions '+label+'.':'The fund’s published focus includes '+label+'.'):
     person.prior?'The founder’s public bio describes work in '+label+'.':'The company’s public record describes work in '+label+' and lists '+person.name+' as a founder.'
    let ask=''
    if(buyers){
@@ -77,7 +106,7 @@ const ScoutRelated=(()=>{
     ask=person.prior&&/trading|exchange|coinbase|auction|insurance/i.test(person.prior)?
      'From your experience with marketplaces, what would convince you that a prospective buyer is ready to transact?':
      `Thinking about ${project}, what would you try first to bring committed buyers to a new marketplace?`
-   }else if(fund&&field!=='capital')ask=`When reviewing a seed investment in ${label}, what evidence of customer demand matters most to you at ${person.company}?`
+   }else if(fund&&field!=='capital')ask=`When reviewing an investment in ${label}, what evidence of customer demand matters most to you at ${person.company}?`
    ranked.push({...person,score,why,ask})
   }
   const people=[]
@@ -88,7 +117,7 @@ const ScoutRelated=(()=>{
    if(people.length===slots)break
   }
   if(!people.length)return none
-  const note=fund?'These fund profiles show related investment interests. The individual partner’s deal history and current mandate still need checking.':
+  const note=fund?'These fund profiles show related interests. The individual partner’s deals, round stages and current mandate still need checking.':
    buyers?'These founders have marketplace experience. Their public profiles don’t establish who brought in the first buyers.':
    'These public profiles show related work in '+label+'. They don’t establish every detail of your request.'
   return {people,note}

@@ -6,7 +6,7 @@ const ScoutX=(()=>{
  const safeText=s=>tidy(s).replace(/https?:\/\/\S+|\S+@\S+\.\S+/ig,'').trim()
  const validName=s=>s.length<80&&ScoutSocial.full(s)&&!/^(?:Find|Show|Search|Who|What|Please|Twitter|Help|Tell|Which|Where|Get|Identify|Locate|Public|Looking|Official|Open|Check|Verify|LinkedIn|GitHub|Investor|Real|Send|Give) /i.test(s)&&
   !/\b(?:AI|LLM|API|SDK|VC|CEO|CTO|Software|Developer|Research|Researcher|Engineering|Engineer|Account|Profile)\b/.test(s)
- const account=s=>typeof s==='string'&&/^[a-z\d_]{1,15}$/i.test(s)&&ScoutSocial.xAccount('https://x.com/'+s)&&!/^(?:team_|support|careers)|(?:support|careers)$/i.test(s)?s.toLowerCase():''
+ const account=s=>typeof s==='string'&&/^[a-z\d_]{1,15}$/i.test(s)&&ScoutSocial.xAccount('https://x.com/'+s)&&!/^(?:team_|support|careers|helpdesk|official_)|(?:support|careers|helpdesk)$/i.test(s)?s.toLowerCase():''
  const orgKey=(s,norm)=>norm(s).replace(/(?: (?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co))+$/,'').replace(/ /g,'')
  // A referenced work can precede a pronoun ("follow her on X"). Only
  // treat explicit authorship as a name cue, not a name in a quoted title.
@@ -16,6 +16,15 @@ const ScoutX=(()=>{
   for(const m of text.matchAll(/(?:^|[\s，,:：\u3400-\u9fff])(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=['’]s\s+(?:(?:new|latest|recent|famous|classic|original|popular|published)\s+){0,2}(?:essay|article|post|newsletter|book|blog|writing|column|paper)s?\b|\s+(?:wrote|authored|published)\b|\s*(?:写的|撰写的|的)(?:那篇|那本|这篇|一本|一篇|最新)?(?:文章|随笔|专栏|博客|书|论文|著作))/gu))people.push(m[1])
   for(const m of text.matchAll(/(?:\b(?:essay|article|book|post|newsletter|paper|blog|column)\s+(?:written\s+)?by\s+|(?:作者|作家|撰稿人)\s*)(\p{Lu}[\p{L}'’-]+(?: (?:(?:de|van|von|da|del|der) )?\p{Lu}(?:\.|[\p{L}'’-]+)){1,3})(?=$|[.,，。?!\u3400-\u9fff]|\s+(?:and|on|who|from|about)\b)/gu))people.push(m[1])
   return single(people.map(v=>v.replace(/^(?:Author|Writer|Professor|Dr|Read|Essayist) /,'')).filter(validName))
+ }
+ // A requested route can belong to the person we have yet to identify.
+ // Do not mistake where someone heard about a problem for a requirement.
+ function asksForAccount(s){
+  const required=typeof ScoutIntent!=='undefined'&&ScoutIntent.requiredText?ScoutIntent.requiredText(s):s
+  return required.split(/[.!?。！？,，;；]/).some(part=>{
+   if(/\b(?:optional(?:ly)?|preferably|ideally|unnecessary|not|without|no need|if possible|if available|or (?:an? )?(?:email|linkedin))\b|最好|可能的话|如果有|可选|不(?:需要|必|用|要)|无须|无需|或(?:者)?(?:领英|邮件|邮箱)/i.test(part))return false
+   return /(?:['’]s|their|her|his|with|must have|need|provide|include|share|give me) (?:(?:their|his|her|an?|own|personal|verified|public) ){0,3}(?:twitter|x) (?:accounts?|handles?|profiles?|usernames?)\b|\b(?:developers?|founders?|creators?|authors?|engineers?|researchers?|investors?|someone|people|experts?|designers?|operators?|builders?) (?:active )?on (?:Twitter|X)\b|(?:本人|个人|自己|创始人|作者|开发者|研究员|工程师|投资人|他|她)的?\s*(?:推特|Twitter|X)\s*(?:账号|帐号|主页|账户|链接)|(?:找|位|名|个|推荐)\s*在\s*(?:推特|Twitter|X)\s*上(?:发|分|写|活跃)/i.test(part)
+  })
  }
  function intent(input){
   const raw=tidy(input)
@@ -51,7 +60,7 @@ const ScoutX=(()=>{
   const distinct=single(targets)
   const person=distinct.length===1?distinct[0]:distinct.length?'':clean.match(/(?:^|[\u3400-\u9fff：:，,]\s*|(?:for|of|is|called|at|to|on)\s+)(\p{Lu}[\p{L}.'’-]+(?: (?:de |van |von )?\p{Lu}[\p{L}.'’-]+){1,3})(?=\s*(?:$|[\u3400-\u9fff?？,，。！!:：@.]|['’]s\b|\bon\b|\bat\b|\bfrom\b|\bX\b|\bTwitter\b))/u)?.[1]?.replace(/['’]s$/,'').replace(/ Twitter$/,'').replace(/\.$/,'')
   const name=person&&validName(person)&&(social||raw===person)?person:''
-  return {name,handle,requireX:!!handle||!!name&&social,coOwner:ownershipQuery(raw),writer:!!name&&authors.includes(name)}
+  return {name,handle,requireX:!!handle||social&&(!!name||asksForAccount(raw)),coOwner:ownershipQuery(raw),writer:!!name&&authors.includes(name)}
  }
  const ownershipQuery=s=>/\bco[ -]?own(?:s|er|ers|ership|ed)?\b|共同拥有|共同所有|共同持有/i.test(s||'')
  // The employment field alone cannot establish ownership. Require an
@@ -322,14 +331,20 @@ const ScoutX=(()=>{
    const linked=[]
    for(const [x,id] of pairs){
     const v=data.entities?.[id]
-    if(!v||norm(v.labels?.en?.value)!==norm(x.name)||!active(v,'P31').some(q=>q.id==='Q5'))continue
-    const source='https://www.wikidata.org/wiki/'+id
-    const handles=[...new Set(active(v,'P2002').map(account).filter(Boolean))]
-    const sites=[...new Set(active(v,'P856').map(valid).filter(Boolean))]
-    if(x.social&&handles.some(h=>h.toLowerCase()!==x.social.handle.toLowerCase())){
+    if(!v||v.id!==id||norm(v.labels?.en?.value)!==norm(x.name)||!active(v,'P31').some(q=>q.id==='Q5')||
+       x.conflict||x.accountConflict)continue
+    if(active(v,'P570').length){
      x.social=null
      x.accountConflict=true
-    }else if(handles.length===1&&!x.social)x.social={handle:handles[0],url:'https://x.com/'+handles[0],source:source+'#P2002',method:'wikidata'}
+     continue
+    }
+    const source='https://www.wikidata.org/wiki/'+id
+    const handles=active(v,'P2002'),handle=explicit(handles,x.org,norm)
+    const sites=[...new Set(active(v,'P856').map(valid).filter(Boolean))]
+    if(handles.length&&(!handle||x.social&&handle!==x.social.handle?.toLowerCase())){
+     x.social=null
+     x.accountConflict=true
+    }else if(handle&&!x.social)x.social={handle,url:'https://x.com/'+handle,source:source+'#P2002',method:'wikidata'}
     if(sites.length===1)x.homepage={url:sites[0],source:source+'#P856'}
     if(x.social||x.homepage)linked.push(id)
    }
@@ -350,8 +365,7 @@ const ScoutX=(()=>{
     if(ref.hostname.replace(/^www\./,'')!==u.hostname.replace(/^www\./,'')||ref.pathname.replace(/\/$/,'')!==u.pathname.replace(/\/$/,''))return false
     const names=' '+o.norm(p.title+' '+p.text)+' '
     if(!names.includes(' '+o.norm(x.name)+' '))return false
-    const urls=[...p.text.matchAll(/https:\/\/(?:www\.)?(?:twitter|x)\.com\/([a-z\d_]{1,15})\/?(?=[\s?#)\]]|$)/gi)]
-    const accounts=[...new Set(urls.map(m=>m[1].toLowerCase()))]
+    const accounts=ScoutSocial.profileHandles(p.text||'')
     return accounts.length===1&&accounts[0]===x.social.handle.toLowerCase()
    })
    if(proof){

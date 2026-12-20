@@ -71,20 +71,47 @@ const ScoutMarketGoal=(()=>{
   if(v.asset==='receivables'&&!/应收|回款|收[入款]|现金流|分期|年费|月费|订阅|合同款|租金|账款|revenue|cash flows?|receivable|subscription|invoice/i.test(raw))return
   return {asset:v.asset,task,proof:bound||(v.proof==='metric'&&/\d|一半|翻倍|增长率|效果对比|前后/.test(raw)?'metric':''),quote:v.quote}
  }
+ // A marketplace with inventory and no bids needs demand generation. A
+ // funded buyer, a buyer-screening operator and a seller are different jobs.
+ function demand(s){
+  const inventory=/\b(?:business(?:es)?|compan(?:ies|y)|startups?|websites?) (?:listed|for sale|on sale|up for sale)\b|\b(?:listed|listing|selling) (?:\d+ |many |several )?(?:saas |online )?(?:businesses|companies|startups|websites)\b/i.test(s)
+  const market=/\bmarketplaces?\b|交易平台|撮合平台|双边平台|买卖平台/i.test(s)
+  if(!market&&!inventory)return false
+  // A generic experience request can draw on acquisition marketplaces.
+  // Do not switch sectors or turn direct requests to buy into operator jobs.
+  if(/证券|招聘|投资者|房产|二手车|加密|数字货币|艺术品|外卖|物流|电商|零售|\b(?:hiring|nfts?|art|token|crypto|bitcoin|rental|retail|e-?commerce|ebay|amazon|etsy|real estate|travel|freight|food|car|cars|jobs?|talent|fashion|labor|labour|investors?|fundraising|recruiters?|equity|securities|stock)\b/i.test(s))return false
+  if(/(?:不找|不是|不要|不用|无需|不需要).{0,12}买[家方]|\b(?:not|except|exclude|avoid|without|never|didn['’]t)\b[^.?!]{0,45}\b(?:buyers?|acquirers?)\b/i.test(s))return false
+  const operator=/创始人|操盘手|运营者|平台负责人|解决过|怎么拉来|怎么找|冷启动|\b(?:founders?|operators?|built|launched|marketplace builders?|solved|grew|bootstrapped)\b/i.test(s)
+  const early=/(?:首批|第一批|第一波|最早|早期).{0,8}(?:买方|买家|收购方)|\b(?:first|earliest|initial|early) (?:(?:real|serious|committed|paying|few|ten|\d+) )?(?:buyers?|acquirers?)\b/i.test(s)
+  const recruit=/(?:引入|吸引|拉来|找到|招到|带来|积累).{0,12}(?:买家|买方|收购方)|\b(?:attract(?:ed|ing)?|recruit(?:ed|ing)?|brought|bring(?:ing)?|found|onboard(?:ed|ing)?|got|signed up|sourc(?:ed|ing)|acquired|lured|landed|secured)\b[^.?!]{0,34}\b(?:buyers?|acquirers?)\b/i.test(s)
+  const shortage=/没人.{0,6}(?:出价|报价|买|下单)|(?:缺|没有|招不到|没).{0,7}买[方家]|\b(?:no|zero|few|hardly any) (?:(?:serious|real|committed|paying) )?(?:offers?|bids?|buyers?|acquirers?)\b|\b(?:nobody|no one|none|nobody['’]s)\b[^.!?]{0,30}\b(?:bid(?:s|ding)?|offers?|buying|buy)\b/i.test(s)
+  return operator&&(shortage||early&&recruit)||shortage&&(inventory||/卖[方家]|挂牌|\b(?:listings?|sellers?|inventory|supply)\b/i.test(s))
+ }
  function read(s){
   const count=counted(s)
+  // A founder retaining the business and selling future payments is not
+  // seeking an M&A broker. Strip the negated sale only for asset detection.
+  const asset=s.replace(/不(?:想|打算|会|准备|愿意|要)?(?:卖掉?|出售|转让)(?:我们?的|这家)?(?:公司|企业|网站|软件|生意)|\b(?:without |not (?:looking to )?|(?:don['’]t|do not) (?:want to )?)sell(?:ing)? (?:the |my |our )?(?:business|company|startup)\b/gi,' ')
   // Interpret the asset, what went wrong, and the level of proof separately.
   // A sentence may mention several parties or make the buyer implicit.
-  const listing=/(?:上架|挂牌|挂出|挂上|出售|转让|买下|卖掉|收购|转手|在卖).{0,10}(?:网店|生意|公司|项目|网站|店铺|业务|企业)|(?:网店|生意|公司|项目|网站|店铺|业务|企业).{0,10}(?:挂出|挂牌|转手|在卖)/i.test(s)
-  const income=payment.test(s)||/订阅费|分期款|合约回款|(?:将来|未来|每月|每年|明年|下季度|未到期).{0,10}(?:收款|应收|收的|回笼|收回)/.test(s)
+  const listing=/(?:上架|挂牌|挂出|挂上|出售|转让|买下|卖掉|收购|转手|在卖).{0,10}(?:网店|生意|公司|项目|网站|店铺|业务|企业)|(?:网店|生意|公司|项目|网站|店铺|业务|企业).{0,10}(?:挂出|挂牌|转手|在卖)/i.test(asset)
+  const income=payment.test(s)||/订阅[费款]|会员(?:年费|月费)|分期款|合约回款|(?:将来|未来|每月|每年|明年|下季度|未到期).{0,10}(?:收款|应收|收的|回笼|收回)/.test(s)
   const shortfall=/(?:动用|可支配|调动|调得动|能拿出|付得了|出得起|花得起|调集|可用).{0,6}(?:资金|多少(?:钱)?|预算|现金|款项)|没(?:有)?(?:那么|这么|太|那样|足够|那么一大笔|这么一大笔)?(?:多|大笔)?钱|差钱|付不(?:出|起|了)|凑不齐|付得起|出不起|拿不出|资金(?:不够|不足|缺口)|钱(?:凑不齐|不够|不多|不够用)|无法付款|验资|资金证明|proof of funds|(?:can.t|cannot) afford/i.test(s)
   const ledgers=/账单|进账|流水|入账|广告(?:费|收入|收益|账户|分成)|营收|收款|实收|财务|销售额|利润|收支|收入|[Aa]d[Ss]ense|Stripe|MRR|revenue|earnings/i.test(s)
-  const originals=ledgers&&/截图|凭证|原始|后台|真伪|原件|接入|真假|怎么看出|对[上账]|验证|查[账证]|核[对实验查]|造假|虚报|掺水|作假|有水分|对得上|对不上|证明|审计|(?:screenshot|source record|verif\w*)/i.test(s)
+  const originals=ledgers&&/截图|凭证|原始|后台|真伪|原件|接入|真假|怎么看出|对[上账]|验证|查[账证]|核[对实验查]|造假|虚报|掺水|作假|有水分|对得上|对不上|证明|审计|(?:screenshot|source record|verif\w*|checked|reviewed|reconcil\w*|proof of (?:recurring |subscription )?(?:revenue|earnings|income|sales|MRR))/i.test(s)
   const ads=originals&&/广告|[Aa]d[Ss]ense|ad revenue/i.test(s)
   const rights=/版税|版权|著作权|片酬|收益权|royalt(?:ies|y)/i.test(s)
-  const trading=monetise.test(s)||/卖|售出|转给|换钱|折现|出让|贴现|变现|交易市场|换成|盘活|打折|提前.{0,4}(?:拿|收|取)|转售|marketplace/i.test(s)
-  const receivables=income&&trading&&!originals&&!rights&&!/(?:卖|收购|转让|买)(?:掉)?(?:一家|我的|这家)?(?:公司|网站|SaaS|软件|企业)|(?:核实|核对|夸大|虚报|造假|真假|审核|核验|验证|查账|有水分|尽调|实际赚)/i.test(s)
-  const business=sale.test(s)||both.test(s)||listing
+  const trading=monetise.test(asset)||/\b(?:up ?front|cash now|financ(?:ed|ing)|funded)\b/i.test(asset)||/卖|售出|转给|换钱|变成现金|折现|出让|贴现|变现|交易市场|换成|盘活|打折|提前.{0,4}(?:拿|收|取)|转售|marketplace/i.test(asset)
+  const receivables=income&&trading&&!originals&&!rights&&!/(?:卖|收购|转让|买)(?:掉)?(?:一家|我的|这家)?(?:公司|网站|SaaS|软件|企业)|(?:核实|核对|夸大|虚报|造假|真假|审核|核验|验证|查账|有水分|尽调|实际赚)/i.test(asset)
+  const buyer=receivables&&/(?:掏钱|出钱|付款|出资)(?:的|方)(?:那边|一方|角度|那方).{0,26}(?:当初|最初|当时|以前|之前)|(?:谁|哪[些家位个]|找|有没[有人]|资金方).{0,18}(?:出过钱|出过资|出资过|垫过款|垫付过|付过款|买下过|买过)|(?:出过钱|出过资|出资过|垫过款|垫付过|付过款)的(?:人|资金方|机构|买方)|\b(?:who|(?:what|which) (?:firms?|buyers?|funds?)|(?:firms?|buyers?|funds?) (?:that|who)) (?:has |have )?(?:actually |already |directly )?(?:bought|purchased|acquired|funded|paid for|advanced)\b/i.test(s)&&!/(?:没|未|不曾).{0,4}(?:出过钱|出过资|出资过|买过)|(?:怎么|如何|怎样|招募|招到|引入|找来|带来).{0,12}(?:出过钱|出过资|出资过|买过)/.test(s)
+  const demandGap=demand(s)
+  const platformCheck=originals&&/交易平台|撮合平台|买卖平台|交易市场|\b(?:acquisition |startup |business )?marketplace (?:founders?|operators?|executives?)\b/i.test(s)&&/原始|流水|账单|核对|查账|核验|验证|验证过|\b(?:raw|original|verif\w*|reconcile\w*|checked)\b/i.test(s)&&!/证券|股票|加密|数字货币|房产|二手车|电商|crypto|real estate|stock exchange/i.test(s)
+  // Qualification of a marketplace buyer differs from finding a buyer,
+  // fundraising, or a seller providing income records.
+  const fundsCheck=shortfall&&/\bmarketplace\b|交易平台|撮合平台/i.test(s)&&/\b(?:acquirers?|buyers?)\b|买家|买方|收购方/i.test(s)&&
+   /\b(?:show|ask\w*|check\w*|qualif\w*|verif\w*|screen\w*|request\w*)\b|核实|核对|查验|验资|验证|筛选/i.test(s)&&
+   !/房产|二手车|电商|证券|加密|租房|招聘|\b(?:real estate|housing|rental|retail|vehicles?|cars?|e-?commerce|crypto|jobs?|hiring|bank loans?)\b/i.test(s)
+  const business=sale.test(asset)||both.test(s)||listing||demandGap||platformCheck||fundsCheck
   const intermediary=broker.test(s)||/经纪人|中介|中间人|撮合人/.test(s)&&business
   const scope=business||intermediary||receivables||(rights&&trading)||(rights&&/竞拍|拍卖/.test(s))
   const risk=/风控|逾期|欠款|回款率|违约|坏账|不良率|呆账|坏帐|underwrit|delinquen|default rate/i.test(s)
@@ -95,7 +122,9 @@ const ScoutMarketGoal=(()=>{
   const constraint=s.match(/百分之([零一二两三四五六七八九十])(?=[以，。、\s]|$)|(\d+(?:\.\d+)?)\s*(?:%|％|percent)/i)
   const ceiling=constraint&&/低于|不到|以下|below|less than/i.test(s)?Number(constraint[2]??'零一二三四五六七八九十'.indexOf(constraint[1].replace('两','二'))):null
   const measure=/逾期率|delinquency rate/i.test(s)?'delinquency':/违约率|default rate/i.test(s)?'default':''
-  const billing=/(?:账单|收款记录|支付记录|支付后台|订阅收入|月订阅|扣款记录|支付流水|billing records?|payment records?|recurring payments?)/i.test(s)&&
+  const processor=originals&&/\bstripe\b/i.test(s)?'Stripe':''
+  const rawBilling=!!processor&&/原始(?:支付|交易|收入|收款)?(?:记录|数据|流水)|(?:支付|交易|收款)流水|\b(?:raw|individual|original|underlying|transaction[- ]level)\b.{0,30}\b(?:payments?|transactions?|records?|charges?|ledger)\b/i.test(s)
+  const billing=!!processor||/(?:账单|收款记录|支付记录|支付后台|订阅收入|月订阅|扣款记录|支付流水|billing records?|payment records?|recurring payments?)/i.test(s)&&
    /一[次笔]性|核[实查对验]|对[不上账一]|分开|重复|退[款订]|排除|虚报|混入|混在|查验|核算|verify|one.off|reconcile|separate|refund/i.test(s)
   const proof=metric?'metric':pricing&&/拍板|决定|敲定|亲自|负责定|定的|第一|本人|personally|first auction/i.test(s)?'price':ads?'ads':billing?'billing':''
   const dealFocus=intermediary||/(?:个人|本人|亲自)(?:的)?(?:完成|成交|经手|谈成|撮合|做成|主导)(?:过|了|的)?(?:买卖|交易|案例|记录|笔数|多少笔|过单)|(?:成交|撮合)(?:记录|笔数).{0,8}个人/.test(s)||count>0&&/(?:交易|撮合|并购|买卖|经手|成交|谈成|卖出|做过|broker|deals?|sales|transactions)/i.test(s)
@@ -111,11 +140,13 @@ const ScoutMarketGoal=(()=>{
   else if(/(?:买家|买方|对方|收购方|看的人|询价|问价|来问|出价|咨询).{0,30}(?:付不出|付不了|付得起|实力|出不起|资金|掏钱|没钱|真有钱|预算|买得起|没能力|买不起|没实力|支付能力|没能力|钱不够|拿不出|没那么多|白嫖|凑不齐|只是看看|光问|问问而已)|(?:验资|出资能力|资金实力|看热闹|无效询盘|资金到位|证明资金|支付能力|没钱的|没预算的|有钱的|真假买家|假买家|不靠谱的买家|购买力|proof of funds)|(?:筛|过滤|甄别|排除).{0,10}(?:买家|买方|询盘)|(?:buyers?|bidders?).{0,25}(?:can.t pay|can.t afford|waste time|wasting time|no money)/i.test(s))action='funds'
   else if(/(?:版税|版权|音乐|收益权).{0,20}(?:拍卖|竞拍|竞价)|(?:竞拍|拍卖).{0,10}(?:版税|版权)/.test(s))action='auction'
   else if(/(?:没|缺|不见|没有|找不到|等不到|很少|根本没|却没|不来).{0,9}(?:买家|接盘|买方|下单|人买|询价|收购方|肯买|人.{0,4}出价|人报价|人问|人接|人要)|(?:没人|没人愿意|没有人|没几个人|没有一个人|没人肯).{0,5}(?:接|买|要|下单|询价|问津|出价|报价)|(?:买家|收购方|买方).{0,9}(?:从哪|怎么来|招不到|怎么找|太少|没有|不来|去哪|哪里来|首批)|(?:从哪|哪儿找|去哪|第一批|首批|拉来|怎么拉|找来|最开始|第一个|第一波|吸引|冷启动).{0,15}(?:愿意买|买家|买方|收购方|出价的人|接盘)|(?:no|zero) (?:real |serious )?(?:buyers|bids|offers)/i.test(s))action='buyers'
+  else if(buyer)action='buyer'
+  else if(demandGap)action='buyers'
   else if(receivables&&/出价|报价|竞标|竞价|bids?|bidding/i.test(s))action='bids'
   else if(risk)action='risk'
   else if(receivables&&!/风险|拍卖|竞拍/i.test(s))action='tradable'
   const type=receivables?'receivables':rights?'rights':business&&!/证券|股票|加密|数字货币|crypto|stock exchange/i.test(s)?'business':''
-  return {scope,count,action,type,tooSpecific,intermediary,proof,shortfall,ledgers,measure,ceiling}
+  return {scope,count,action,type,tooSpecific,intermediary,proof,shortfall,ledgers,measure,ceiling,processor,rawBilling}
  }
  return {read,interpret,constraints}
 })()

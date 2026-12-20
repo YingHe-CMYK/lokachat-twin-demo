@@ -94,3 +94,12 @@ const result=async(p,limited=false)=>E.search({
  assert.equal((await C.load({log:[{name:'Exa · web',status:'ok'}],get(){throw Error('unexpected')}})),undefined)
  console.log('PASS distinct publishers, limits only, explicit evidence, archived vs live, X proof isolation and mandatory posts')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+// The linked interview establishes SaaS platform procedure, not a personal audit.
+const indexed=require('../scout-market-index.json')
+const softwareBrief={...plan,market:'cash',type:'business',need:'vet',needs:['vet'],earnings:true,software:true,proof:'billing',processor:'Stripe'}
+const listing=opts=>E.rank([],[],{...softwareBrief,...opts},false,true,indexed).candidates
+assert.ok(listing({}).some(x=>x.operator.hit?.billing&&x.operator.hit.software&&!x.operator.hit.personal))
+assert.equal(listing({rawBilling:true}).length,0)
+assert.equal(listing({handsOn:true}).length,0)
+assert.equal(listing({processor:'Paddle'}).length,0)

@@ -1,0 +1,305 @@
+{
+  "baseline": "56e938e",
+  "scope": "12 development cases, interactive browser runs. Repeated tasks and persons. No independent end-to-end relevance labels. Includes public archives and provider limitations. No messages sent.",
+  "items": [
+    {
+      "id": 1,
+      "query": "We have 30 SaaS businesses for sale but no one is placing offers. Who has solved the demand side?",
+      "criterion": "The named operator recruited initial buyers before liquidity.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 11,
+        "returned": 0,
+        "ms": 4395,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 15,
+        "returned": 1,
+        "ms": 2615,
+        "related": 0,
+        "limited": true,
+        "first": "Andrew Gazdecki",
+        "references": [
+          "https://podcasts.apple.com/us/podcast/digital-eta-microacquire-3x-exits-buying-selling-businesses/id1526144615?i=1000563328418",
+          "https://podcasts.apple.com/us/podcast/653-andrew-gazdecki-microacquire-on-building-a/id1454168902?i=1000518206927",
+          "https://www.producthunt.com/p/ama/ama-andrew-from-microacquire-startup-acquisition-marketplace-2"
+        ]
+      },
+      "review": "supported"
+    },
+    {
+      "id": 2,
+      "query": "我不卖公司，只想把未来的年付订阅回款提前拿到，谁真正出过钱？",
+      "criterion": "An actual subscription-receivables buyer. Annual eligibility requires separate evidence.",
+      "previous": {
+        "status": "missing",
+        "reviewed": 11,
+        "returned": 0,
+        "ms": 1473,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 1,
+        "returned": 1,
+        "ms": 74,
+        "related": 0,
+        "limited": true,
+        "first": "Will Davis",
+        "references": [
+          "https://www.institutionalinvestor.com/article/2bstlvcy8lgwuff6rbx8g/corner-office/how-a-new-asset-class-is-growing-out-of-subscription-revenue",
+          "https://www.ksd.capital/"
+        ]
+      },
+      "review": "partial"
+    },
+    {
+      "id": 3,
+      "query": "We're bootstrapped. We need customers for our voice AI, not investors. Who has sold into hospitals?",
+      "criterion": "A personal sale of voice AI to a hospital.",
+      "previous": {
+        "status": "ok",
+        "reviewed": 18,
+        "returned": 9,
+        "ms": 9733,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "mismatch",
+        "reviewed": 0,
+        "returned": 0,
+        "ms": 3694,
+        "related": 0,
+        "limited": true
+      },
+      "review": "no verified answer"
+    },
+    {
+      "id": 4,
+      "query": "Our startup sells observability tools. Who could lead our pre-seed round, preferably with an X profile?",
+      "criterion": "A named lead in a pre-seed observability round. Personal X preferred.",
+      "previous": {
+        "status": "ok",
+        "reviewed": 10,
+        "returned": 1,
+        "ms": 2196,
+        "related": 8,
+        "limited": false
+      },
+      "current": {
+        "status": "missing",
+        "reviewed": 1,
+        "returned": 0,
+        "ms": 2324,
+        "related": 0,
+        "limited": true
+      },
+      "review": "no verified answer"
+    },
+    {
+      "id": 5,
+      "query": "找一位亲自核对过 Stripe 原始支付流水的交易平台负责人，不要只看截图的。",
+      "criterion": "An operator personally checked individual Stripe payments.",
+      "previous": {
+        "status": "missing",
+        "reviewed": 9,
+        "returned": 0,
+        "ms": 1837,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "offline",
+        "reviewed": 13,
+        "returned": 0,
+        "ms": 605,
+        "related": 0,
+        "limited": true
+      },
+      "review": "no verified answer"
+    },
+    {
+      "id": 6,
+      "query": "Who wrote the original paper introducing retrieval-augmented generation? I need the first author’s own X account.",
+      "criterion": "First author in the original published byline and matching personal X account.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 11,
+        "returned": 0,
+        "ms": 2593,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 1,
+        "returned": 1,
+        "ms": 7450,
+        "related": 0,
+        "limited": false,
+        "first": "Patrick Lewis",
+        "references": [
+          "https://proceedings.neurips.cc/paper_files/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+          "https://openalex.org/W3098425262",
+          "https://www.wikidata.org/wiki/Q91250365#P496",
+          "https://www.wikidata.org/wiki/Q91250365#P2002"
+        ]
+      },
+      "review": "supported"
+    },
+    {
+      "id": 7,
+      "query": "Find the maintainer who made the same change in both FastAPI and Typer, with links to both merged pull requests.",
+      "criterion": "Same material change authored and merged in both named projects by one maintainer.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 0,
+        "returned": 0,
+        "ms": 2478,
+        "related": 0,
+        "limited": true
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 1,
+        "returned": 1,
+        "ms": 1899,
+        "related": 0,
+        "limited": false,
+        "first": "Sebastián Ramírez",
+        "references": [
+          "https://github.com/fastapi/fastapi/pull/16880",
+          "https://github.com/fastapi/typer/pull/2042",
+          "https://github.com/fastapi/fastapi/pull/16880/files"
+        ]
+      },
+      "review": "supported"
+    },
+    {
+      "id": 8,
+      "query": "Which marketplace founder posted their own account of bringing in first buyers on X within the last 30 days?",
+      "criterion": "A marketplace founder’s own relevant X post within 30 days.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 8,
+        "returned": 0,
+        "ms": 2775,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "offline",
+        "reviewed": 15,
+        "returned": 0,
+        "ms": 63,
+        "related": 0,
+        "limited": true
+      },
+      "review": "no verified answer"
+    },
+    {
+      "id": 9,
+      "query": "Find marketplace founders who brought in the first buyers.",
+      "criterion": "A founder recruited the first buyers.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 9,
+        "returned": 0,
+        "ms": 2155,
+        "related": 9,
+        "limited": false
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 15,
+        "returned": 1,
+        "ms": 39,
+        "related": 8,
+        "limited": true,
+        "first": "Andrew Gazdecki",
+        "references": [
+          "https://podcasts.apple.com/us/podcast/digital-eta-microacquire-3x-exits-buying-selling-businesses/id1526144615?i=1000563328418",
+          "https://podcasts.apple.com/us/podcast/653-andrew-gazdecki-microacquire-on-building-a/id1454168902?i=1000518206927",
+          "https://www.producthunt.com/p/ama/ama-andrew-from-microacquire-startup-acquisition-marketplace-2"
+        ]
+      },
+      "review": "supported"
+    },
+    {
+      "id": 10,
+      "query": "I need the best person to help with our launch.",
+      "criterion": "One decision about the launch bottleneck.",
+      "previous": {
+        "status": "missing",
+        "reviewed": 11,
+        "returned": 0,
+        "ms": 2163,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "clarify",
+        "reviewed": 0,
+        "returned": 0,
+        "ms": 1,
+        "related": 0,
+        "limited": false
+      },
+      "review": "clarification"
+    },
+    {
+      "id": 11,
+      "query": "Someone keeps asking my cofounder for proof of revenue. We're selling our SaaS. Who knows how to do this properly?",
+      "criterion": "A marketplace operator explained how SaaS sellers can substantiate revenue.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 10,
+        "returned": 0,
+        "ms": 5525,
+        "related": 0,
+        "limited": false
+      },
+      "current": {
+        "status": "ok",
+        "reviewed": 13,
+        "returned": 1,
+        "ms": 56,
+        "related": 0,
+        "limited": true,
+        "first": "Andrew Gazdecki",
+        "references": [
+          "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/",
+          "https://www.startupsfortherestofus.com/episodes/episode-559-bootstrapping-a-two-sided-marketplace-with-microaquire"
+        ]
+      },
+      "review": "supported"
+    },
+    {
+      "id": 12,
+      "query": "We've built API monitoring software. Who has invested in seed rounds for similar products?",
+      "criterion": "An investor tied to a seed financing for an API monitoring product.",
+      "previous": {
+        "status": "mismatch",
+        "reviewed": 11,
+        "returned": 0,
+        "ms": 1221,
+        "related": 9,
+        "limited": false
+      },
+      "current": {
+        "status": "mismatch",
+        "reviewed": 0,
+        "returned": 0,
+        "ms": 2388,
+        "related": 0,
+        "limited": true
+      },
+      "review": "no verified answer"
+    }
+  ]
+}

@@ -362,9 +362,9 @@ const ScoutDemoPost=(()=>{
  }
  // A search index or a quoted URL only nominates a post. Read it back
  // from the platform and check its author, status ID and trading content.
- async function marketIndex(o,x,market,handle){
+ async function marketIndex(o,x,market,handle,since,requested){
   const topic=market==='stock'?'stock exchange trading':market==='crypto'?'crypto exchange liquidity':x.operator.model==='receivables'?'recurring revenue trading marketplace':'marketplace buyers sellers'
-  const query='site:x.com/'+handle+'/status/ '+x.org+' '+topic
+  const query='site:x.com/'+handle+'/status/ '+x.org+' '+(requested||topic)+(since?' since:'+since:'')
   const pages=await o.exa('x',query,'Find original posts on the marketplace, with direct status links by @'+handle+' only.',undefined,5200)
   // An index can suggest an ID. Only an official response can attribute it.
   // Prefer explicit permalinks over thread IDs and mirrored index entries.
@@ -397,7 +397,7 @@ const ScoutDemoPost=(()=>{
   }
   return posts
  }
- async function marketPost(o,x,market,rows=[],{index=true,hints=[]}={}){
+ async function marketPost(o,x,market,rows=[],{index=true,hints=[],since='',taskOK=null,topic=''}={}){
   const handle=x.social?.handle?.toLowerCase()
   const eligible=()=>!o.signal?.aborted&&x.confirmed!==false&&x.eligible!==false&&x.supported!==false&&
    !x.conflict&&!x.accountConflict&&x.social?.handle?.toLowerCase()===handle&&
@@ -444,6 +444,7 @@ const ScoutDemoPost=(()=>{
         /\b(?:our|we|\d+)\b/i.test(span)))continue
      if(/\b(?:never|did not|does not|do not|not a|no longer|unrelated to|unaffiliated with)\b/i.test(span))continue
      const start=Math.max(0,Math.min(first,Math.max(last-220,first-55),body.length-220))
+     if(taskOK&&!taskOK(plain.slice(start,start+220)))continue
      return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(start,start+220),...(p.source?{source:p.source}:{})}
     }
    }
@@ -453,6 +454,9 @@ const ScoutDemoPost=(()=>{
   async function check(links){
    const posts=[]
    for(const p of links){
+    // The canonical status ID gives us a date before spending a read.
+    // Stale linked posts and archive hints cannot consume the live budget.
+    if(since&&(!p.date||p.date<since))continue
     if(checked.size>=3)break
     if(checked.has(p.id))continue
     checked.add(p.id)
@@ -473,7 +477,7 @@ const ScoutDemoPost=(()=>{
   if(linked||unavailable||checked.size>=3||!eligible())return linked
   const hinted=x.confirmed===true?await check(threadHints(hints,handle)):undefined
   if(hinted||!index||!o.exa||unavailable||checked.size>=3||!eligible())return hinted
-  return check(await marketIndex(o,x,market,handle))
+  return check(await marketIndex(o,x,market,handle,since,topic))
  }
  return {required,verify,relevant,discover,productTerms,marketPost}
 })()

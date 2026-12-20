@@ -238,3 +238,7 @@ async function main(){
  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
+
+assert.deepEqual(Array.from(builders.intent('Who set up QuartzKit and AlphaTool, including their personal X account?').products),['QuartzKit','AlphaTool'])
+assert.ok(!builders.intent('Who set up QuartzKit and AlphaTool on our servers?'))
+assert.ok(!builders.intent('Who set up QuartzKit and AlphaTool, then configured the deployment?'))

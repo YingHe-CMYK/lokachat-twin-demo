@@ -116,27 +116,36 @@ async function search(o){
  }
  if(operator)return ScoutExchange.search(o,operator,baseData)
  const request=ScoutIntent.focus?.(input)||input
+ const profession=typeof ScoutProfession!=='undefined'&&ScoutProfession.plan(request)
+ const joint=typeof ScoutPair!=='undefined'&&ScoutPair.plan(request)
+ if(joint)return ScoutPair.search(o,joint,baseData)
  const scoped=typeof ScoutChanges!=='undefined'&&ScoutChanges.plan(request)
  const inferred=ScoutIntent.infer(request),specific=scoped||ScoutIntent.route?.(request)
- if(inferred.clarify&&(!specific||inferred.clarify.identity)||!input)return baseData('clarify',{clarify:inferred.clarify})
+ if(!profession&&inferred.clarify&&(!specific||inferred.clarify.identity)||!input)return baseData('clarify',{clarify:inferred.clarify})
  const profiles='Individual professional profiles with the requested responsibilities and specific work. Exclude job openings, unrelated industries and company accounts.'
  // Use one targeted people query. A raw-text baseline consumed a verification
  // slot, sent unnecessary context and could promote people from excluded terms.
  const onePass={pages:[],ms:0}
  const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(request)
  const explicitWork=typeof ScoutLandscape!=='undefined'&&ScoutLandscape.plan({},inferred.required)?.mode==='creator'&&/创作者|设计师|插画师|\b(?:designer|illustrator|artist)\b/i.test(inferred.required)
- const plan=specific||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(request)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:request})
+ const plan=profession||specific||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(request)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:request})
  let portrait=ScoutIntent.portrait(request,plan,norm,terms)
- if(!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,request)
- const initial=scoped?ScoutChanges.brief(scoped,portrait,request,norm):portrait
- const adapted=scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,request)
- const joined=typeof ScoutGuests==='undefined'?adapted:ScoutGuests.adapt(adapted,inferred.required)
- const refined=typeof ScoutScope==='undefined'?joined:ScoutScope.adapt(joined,inferred.required)
- let brief=typeof ScoutBranches==='undefined'?refined:ScoutBranches.adapt(refined,inferred.required)
- if(typeof ScoutFieldStudy!=='undefined')brief=ScoutFieldStudy.adapt(brief,inferred.required,b.cn)
- if(typeof ScoutAssistive!=='undefined')brief=ScoutAssistive.adapt(brief,inferred.required)
- if(typeof ScoutPractice!=='undefined')brief=ScoutPractice.adapt(brief,inferred.required)
- if(typeof ScoutPackage!=='undefined')brief=ScoutPackage.adapt(brief,inferred.required)
+ if(!profession&&!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,request)
+ const salesTargets=!specific&&typeof ScoutPurpose!=='undefined'&&ScoutPurpose.sales(inferred.required)
+ let brief
+ if(profession)brief=ScoutProfession.brief(profession,request,portrait)
+ else if(salesTargets)brief=ScoutPurpose.adapt(portrait,salesTargets)
+ else {
+  const initial=scoped?ScoutChanges.brief(scoped,portrait,request,norm):portrait
+  const adapted=profession||scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,request)
+  const joined=typeof ScoutGuests==='undefined'?adapted:ScoutGuests.adapt(adapted,inferred.required)
+  const refined=typeof ScoutScope==='undefined'?joined:ScoutScope.adapt(joined,inferred.required)
+  brief=typeof ScoutBranches==='undefined'?refined:ScoutBranches.adapt(refined,inferred.required)
+  if(typeof ScoutFieldStudy!=='undefined')brief=ScoutFieldStudy.adapt(brief,inferred.required,b.cn)
+  if(typeof ScoutAssistive!=='undefined')brief=ScoutAssistive.adapt(brief,inferred.required)
+  if(typeof ScoutPractice!=='undefined')brief=ScoutPractice.adapt(brief,inferred.required)
+  if(typeof ScoutPackage!=='undefined')brief=ScoutPackage.adapt(brief,inferred.required)
+ }
  const {ctx,features,taskOK,roleOK,placeOK,has,query}=brief
  if(typeof ScoutDemoPost!=='undefined'&&ScoutDemoPost.required(inferred.required)){ctx.requireX=true;ctx.requireDemoPost=true}
  if(!ctx.requireDemoPost&&ctx.requireX&&typeof ScoutDemoPost!=='undefined'&&ScoutDemoPost.required(input)){
@@ -171,7 +180,7 @@ async function search(o){
  const dateFilter=since||ctx.preferredSince
  const socialQuery=dateFilter||ctx.requireDemoPost||ctx.preferOriginal?'site:x.com inurl:status '+socialFocus+(dateFilter?' after:'+dateFilter:''):'site:x.com '+target+' bio'
  const posts=open&&ctx.requireX?exa('x',socialQuery,'Find original posts by individuals about the requested work, including status URLs, names and project details. Exclude company profiles and reposts.'):[]
- const primaryWork=open?exa('work',target+' projects interviews case study','Find official team pages and reports that credit individuals with doing this work. Include the exact sentences with names, roles, actions, organizations and linked personal profiles. Exclude job ads and directories.'):[]
+ const primaryWork=open?exa('work',target+(profession?' official leadership team bio':ctx.salesTargets?' first customers sales interview':' projects interviews case study'),'Find official team pages and reports that credit individuals with doing this work. Include the exact sentences with names, roles, actions, organizations and linked personal profiles. Exclude job ads and directories.'):[]
  const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital,guests,encyclopedia,landscape,branches,studies,accessible,practical,,workFirst,rounds]=await Promise.all([
   onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
   primaryWork,
@@ -395,6 +404,26 @@ async function search(o){
     evidence,li,relevant,pref,missing:ctx.dimensions.filter(v=>!relevant.includes(v)),all:[...all,...baseline.pages,...focused,...social]}
  }
  const checked=await pool(seek,3,check)
+ // Apply person-level conditions after all discovery routes, including
+ // snapshots. Finding a company that serves a client is not a sales credit.
+ if(ctx.salesTargets||ctx.profession)for(const x of checked){
+  if(!x.supported)continue
+  if(ctx.profession&&ScoutProfession.meets(ctx.profession,x))continue
+  if(ctx.salesTargets){
+   const sale=ScoutPurpose.salesProof(x,ctx)
+   if(sale){x.salesCredit=sale;continue}
+  }
+  x.supported=x.confirmed=x.outcomeOk=false
+  x.missing.push(ctx.profession?'Current position and location':'Direct evidence of selling to '+ctx.salesTargets.join(' and '))
+ }
+ if(ctx.leadRound&&typeof ScoutPurpose!=='undefined')for(const x of checked){
+  if(!x.supported)continue
+  if(x.financing?.verified&&x.financing.product&&brief.stageOK(x.financing.phase)&&brief.sectorOK(x.financing.product))continue
+  const credit=ScoutPurpose.leadProof(x,brief)
+  if(credit){x.leadCredit=credit;continue}
+  x.supported=x.confirmed=x.outcomeOk=false
+  x.missing.push('A matching round led by this person')
+ }
  // A listed partner may work on a deal without leading it or investing personally.
  if(ctx.investment&&typeof ScoutCapital!=='undefined'&&ScoutCapital.strict(input)){
   for(const x of checked){
@@ -433,7 +462,10 @@ async function search(o){
   }
   return b.value-a.value
  }
- if(typeof ScoutPriority!=='undefined'&&ScoutPriority.annotate)for(const x of checked)ScoutPriority.annotate(x,brief)
+ if(typeof ScoutPriority!=='undefined'&&ScoutPriority.annotate)for(const x of checked){
+  ScoutPriority.annotate(x,brief)
+  if(x.salesCredit)x.verifiedAction=x.salesCredit
+ }
  const verified=checked.filter(x=>x.supported).sort(compare)
  if(typeof ScoutLaunches!=='undefined'&&typeof ScoutDiscovery!=='undefined'&&ctx.indexSize){
   await ScoutLaunches.verify(o,brief,verified)
@@ -575,13 +607,23 @@ async function search(o){
   shown=pair
   if(pair.length)candidates.sort((a,b)=>Number(b.confirmed)-Number(a.confirmed)||pair.indexOf(a)-pair.indexOf(b))
  }
+ if(ctx.preferences?.includes('Personal X')&&!ctx.compareParts&&typeof ScoutPriority!=='undefined'){
+  shown=ScoutPriority.rank(shown,ctx)
+  candidates.sort((a,b)=>Number(b.confirmed)-Number(a.confirmed)||shown.indexOf(a)-shown.indexOf(b))
+ }
  if(ctx.practice){
   shown=ScoutPractice.order(shown,ctx)
   candidates.sort((a,b)=>Number(b.confirmed)-Number(a.confirmed)||shown.indexOf(a)-shown.indexOf(b))
  }
+ if(ctx.profession)for(const x of candidates){
+  if(!x.confirmed&&ScoutProfession.profile(ctx.profession,x))x.profileOnly=true
+ }
  for(const x of candidates){delete x.all;delete x.text}
  const sourcesTried=log.filter(v=>['people','work','identity','x'].includes(v.lane))
- const offline=sourcesTried.length>0&&sourcesTried.every(v=>['limited','unavailable','deferred'].includes(v.status))
+ const unavailable=v=>['limited','unavailable','deferred'].includes(v.status)
+ // An unrelated lookup is not a successful search for professional profiles.
+ const offline=sourcesTried.length>0&&sourcesTried.every(unavailable)||
+  (ctx.profession||ctx.salesTargets||ctx.investment)&&!checked.length&&sourcesTried.some(v=>v.lane==='people'&&unavailable(v))
  const reason=multiple?'multiple':shown.length?'ok':offline&&!ctx.rechecked&&!checked.length?'offline':checked.some(x=>x.conflict)?'conflict':!checked.length||checked.every(x=>!x.productOk)?'mismatch':'missing'
  mark('contact')
  const stats={phases,profiles:new Set(list().map(x=>norm(x.name))).size,reviewed:checked.length,confirmed:shown.length,baseline:base.slice(0,3).map(x=>({name:x.name,url:x.url})),baselineMs:baseline.ms,shortlist:seek.map(x=>x.name),

@@ -20,6 +20,11 @@ const ScoutBuilders=(()=>{
  }
  function pairIntent(input,raw=input){
   const text=clean(input).replace(/[\x60“”"']/g,'')
+  // Bare project pairs can refer to origin. Never treat a deployment,
+  // installation, or work inside a company as authorship.
+  const origin=/\b[Ww]ho (?:originally )?set up (?:both )?[A-Z][\w.-]+ and [A-Z][\w.-]+(?=[?.!,]|$)/.test(text)&&
+   !/\b(?:install\w*|configur\w*|deplo\w*|infrastructure|servers?|stack|pipeline|environment|tutorial|migrat\w*|used|integrat\w*)\b/i.test(text)
+  if(origin)return pairIntent(text.replace(/\b[Ww]ho (?:originally )?set up /,'who created '),raw)
   const match=text.match(/(?:\b(?:creators? of|authors? of|(?:co[- ]?)?(?:created|developed|authored|wrote|built))|(?:创建|创作|打造|开发|编写|写出)(?:了|过)?|(?:找|查找))\s*(?:both\s+)?([a-z\d][a-z\d._-]{0,63})\s*(?:、|和|与|及|跟|and\b|&|以及|,?\s*who\s+also\b)\s*(?:(?:也|还)?(?:共同|联合)?(?:创建|创作|开发|编写)(?:了|过)?|(?:also\s+)?(?:co[- ]?)?(?:created|authored|built|wrote|developed)\s+)?\s*([a-z\d][a-z\d._-]{0,63})/i)
   if(!match||!/创(?:建|作)|编写|开发|打造|写出|作者|\b(?:creators?|authors?|wrote|built|created|authored|developed)\b/i.test(text))return null
   const products=match.slice(1).map(s=>s.replace(/\.+$/,''))

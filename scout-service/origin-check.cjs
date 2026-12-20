@@ -21,6 +21,7 @@ const entities={
  Q21:item('Lee Green',{P31:[id('Q5')],P108:[{...id('Q11'),qualifiers:{P582:[{}]}}],P2002:[claim('examplerecord')]}),
  Q22:item('Sam West',{P31:[id('Q5')],P108:[id('Q11')]})
 }
+for(const [key,value] of Object.entries(entities))value.id=key
 const lead="The '''Folding Viewer''' (also called the '''Viewer''') is an optical device. The Viewer was invented by [[Lee Green]] while at [[North Lab]] in 1988."
 const main={content:lead}
 const page={ns:0,title:'Folding Viewer',pageprops:{wikibase_item:'Q10'},revisions:[{slots:{main}}]}
