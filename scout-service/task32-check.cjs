@@ -40,6 +40,10 @@ assert(K.aligned('Find a code editor','Developers can edit code together in a br
 assert(!K.aligned('Send emergency alerts to staff phones','A dispatch system sends a drone to the scene.'))
 assert(K.aligned('Send emergency alerts to staff phones','Send instant SMS alerts to team members.'))
 assert.deepEqual(Array.from(K.measure(K.analyze('live collaboration on code'),'The edits live in one project and connect to VS Code.').hits),[])
+assert(!K.aligned('Identify a crop disease from a photo','We design more resilient crops.'))
+assert(K.aligned('Identify a crop disease from a photo','Identify disease by uploading a plant picture.'))
+const transport=K.analyze('需要一个海运和进口清关服务商')
+assert(K.measure(transport,'Shipping by sea, including the customs process for importers.').main>=3)
 const weak={rank:.69,match:K.measure(task,'Pay now for a ticket.')}
 const strong={rank:.59,match:K.measure(task,proof)}
 assert.equal(S.prioritize([weak,strong],[null,null]).length,1)

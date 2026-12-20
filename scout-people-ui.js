@@ -496,7 +496,8 @@ function renderPeople(d){
  const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length&&!profiles.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
  const projectClues=ctx.semantic?.focus?.length&&typeof ScoutTask!=='undefined'?ScoutTask.analyze(ctx.semantic.focus.join(' ')):null
  const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.appLeads||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])]
-  .filter(p=>!projectClues||projectClues.groups.length<2||ScoutTask.measure(projectClues,p.excerpt).hits.length>=2).slice(0,2)
+  .filter(p=>!projectClues||ScoutTask.aligned(ctx.core||'',p.excerpt)&&
+   (projectClues.groups.length<2||ScoutTask.measure(projectClues,p.excerpt).hits.length>=2)).slice(0,2)
  const related=!confirmed.length&&!ctx.similarCount&&projects.length?`<section class="project-trail"><h3>${t('查到相关项目，暂未确认合适的人','Related work · no confirmed match')}</h3>
   ${projects.map(p=>`<article>${link(p.url,p.name)}<p>${esc(p.excerpt)}</p>${/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/commit\/[a-f0-9]{40}$/.test(p.change)?link(p.change,t('查看对应提交','Check the commit')):''}<small>${t('这条记录还缺','Still missing')} · ${p.missing?esc(p.missing.join(' · ')):t('个人职责与本人渠道','Personal role and contact')}</small></article>`).join('')}</section>`:''
  const trails=!confirmed.length&&ctx.indexLeads?.length?`<details class="unconfirmed"><summary>${t('相关网页，尚未核实个人贡献','Related pages · individual contribution unverified')} · ${ctx.indexLeads.length}</summary>${ctx.indexLeads.map(r=>`<div>${link(r.url,r.name)}<p>${esc(r.excerpt)}</p></div>`).join('')}</details>`:''

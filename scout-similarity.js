@@ -129,9 +129,12 @@ const ScoutSimilarity=(()=>{
   // Do not let background vocabulary displace a semantic neighbour when
   // the parser has little operational evidence about an unfamiliar domain.
   const hints=strong.length>=2?task.groups:c.searchHints
+  // A service market helps discover suppliers but doesn't prove a feature.
+  const marketHints=places.flatMap(label=>label.toLowerCase().split(' ').filter(w=>w.length>3).map(w=>({words:[w],w:.7})))
+  const sparse=marketHints.length?{groups:task.groups.concat(marketHints)}:task
   const shortlist=data?.matrix&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
   const identified=new Set(shortlist.map(r=>r.row[0]))
-  if(data)for(const r of ScoutTask.lexical(task,data.index)){
+  if(data)for(const r of ScoutTask.lexical(sparse,data.index)){
    if(!identified.has(r.row[0]))shortlist.push(r)
    if(shortlist.length>=16)break
   }

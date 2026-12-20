@@ -15,7 +15,16 @@ const ScoutTask=(()=>{
   ['eSIM','esim esims','电子卡|虚拟卡'],
   ['roaming','roaming','漫游'],
   ['top up','recharge topup topups','充值|续费流量','top[- ]ups?'],
-  ['shipping','shipping shipment shipments ship freight','发货|物流|货运|寄件|运单'],
+  ['shipping','shipping shipment shipments ship freight logistics cargo','发货|物流|货运|寄件|运单|海运|空运|货代'],
+  ['sea freight','sea ocean maritime seafreight','海运|海上运输'],
+  ['air freight','airfreight','空运','air freight|cargo by air|air cargo'],
+  ['customs','customs clearance','通关|清关|报关|海关'],
+  ['imports','imports import importing','进口'],
+  ['exports','exports exporting','出口贸易|外贸出口'],
+  ['labels','label labels labeling','面单|标签'],
+  ['API','api apis','接口'],
+  ['online stores','ecommerce merchants retailers','网店|电商|独立站','online stores?|e-commerce'],
+  ['warehouse','warehouse warehouses warehousing','仓库|仓储'],
   ['delivery','deliver delivery deliveries','配送|外卖|送餐|快递'],
   ['inventory','inventory stock stocks','库存|盘点|缺货'],
   ['storage','storage lockers locker','仓储|存储|寄存|存放'],
@@ -96,7 +105,7 @@ const ScoutTask=(()=>{
   ['music','music songs musicians song melodies melody','曲子|音乐|乐谱|歌曲|旋律|琴谱'],
   ['playback','playback play plays playing','回放|播放|演奏|弹奏'],
   ['crops','plant plants crop crops farms farmer agricultural','作物|庄稼|农田|农作物|农业|种植'],
-  ['diagnosis','diagnosis diagnose diagnosing diagnoses disease diseases diagnostic','诊断|确诊|病虫害|什么病|患病|病害|生病'],
+  ['diagnosis','diagnosis diagnose diagnosing diagnoses diagnostic diagnostics detect detection','诊断|确诊|病虫害|什么病|患病|病害|生病'],
   ['emergency response','emergency emergencies responders dispatch incidents','应急|急救|出警|救援|抢险','emergency response|fire callouts?'],
   ['volunteers','volunteers volunteer volunteering','志愿者|志愿服务|义工'],
   ['firefighting','firefighters firefighter firefighting','消防|火警|火灾|灭火','fire calls?|fire callouts?|fire stations?|fire departments?|fire services?'],
@@ -134,11 +143,18 @@ const ScoutTask=(()=>{
     /\b(?:alerts?|notifications?|notify|notifies|notified|push messages?|text messages?|SMS|reminders?|paging|pagers?|callouts?)\b|通知|提醒|警报/i]
  ]
  function aligned(text,passage){
+  const visual=/拍(?:一?张|照|下)|照片|图片|\b(?:photo|picture|image)s?\b/i
+  const identify=/诊断|什么病|识别|认出|辨认|\b(?:diagnos\w+|recognize|identify|identification|detect\w*)\b/i
+  if(visual.test(text)&&identify.test(text)&&!(visual.test(passage)&&identify.test(passage)))return false
   return relationships.every(([ask,source])=>!ask.test(text)||String(passage).split(/(?<=[.!?])\s+|…|\n/).some(line=>
    !/\b(?:not|no longer|competitors?|plans? to|coming soon|unlike|used to|previously)\b/i.test(line)&&source.test(line)))
  }
  function analyze(text,hints=[],index){
   const hits=groups.filter(t=>t.match.test(text))
+  if(!hits.some(g=>g.label==='shipping')){
+   const position=hits.findIndex(g=>g.label==='exports')
+   if(position!==-1)hits.splice(position,1)
+  }
   // A protocol, file format or data direction is more discriminating than the broad industry.
   for(let i=0;i<hits.length;i++)if(mechanism.test(hits[i].label))hits[i]={...hits[i],w:1.6}
   const coverage=t=>t.words.reduce((n,k)=>n+(index?.terms[k]?.split('.').length||0),0)
