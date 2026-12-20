@@ -77,7 +77,7 @@ const ScoutProblem=(()=>{
   either(onboarding,all(/\b(?:onboarding|signup|sign.up|registration|activation|first use|signing up|getting started)\b|入驻|注册|首次使用|激活/i,/\b(?:drop\w*|abandon\w*|user\w*|customer\w*|slow|friction|stuck|leav\w*|quit|never|convert\w*|confus\w*|churn|lose|losing)\b|卡住|流失|掉单|放弃|不再|转化|用户/i)),
   onboarding)
  add('Invoice data capture','invoice processing data extraction accounts payable','How do you catch incorrect amounts and duplicate invoices before posting them?',
-  all(invoicing,entry),either(/\b(?:invoice (?:processing|capture|ocr|recognition|extraction|parsing|automation)|(?:extract|capture|parse|read|scan)\w*.{0,45}invoices?|accounts payable automation)\b|发票识别|提取发票|发票录入/i,all(invoicing,/\b(?:data extraction|data capture|automated data entry|ocr)\b/i)))
+  text=>invoicing.test(text)&&entry.test(receivables.test(text)?text.replace(/\bmanual(?:ly)?\b|人工|手工/gi,' '):text),either(/\b(?:invoice (?:processing|capture|ocr|recognition|extraction|parsing|automation)|(?:extract|capture|parse|read|scan)\w*.{0,45}invoices?|accounts payable automation)\b|发票识别|提取发票|发票录入/i,all(invoicing,/\b(?:data extraction|data capture|automated data entry|ocr)\b/i)))
  add('Receipt data capture','receipt scanning expense extraction OCR','What happens when a receipt is hard to read or includes multiple tax rates?',
   all(/\breceipts?\b|收据|小票|票据/i,entry),all(/\breceipts?\b|收据|小票|票据/i,/\b(?:ocr|recognition|scan\w*|extract\w*|pars\w*|captur\w*|digitiz\w*|automatic expense entry)\b|提取|扫描|识别/i))
  add('Customer support automation','customer support automation ticket resolution','Which requests did you automate first, and how did you decide when to involve a person?',

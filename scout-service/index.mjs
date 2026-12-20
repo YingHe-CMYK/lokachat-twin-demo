@@ -1,5 +1,6 @@
 import {similarity} from './similarity.mjs'
 import {productPlan} from './product-plan.mjs'
+import {productSite} from './product-site.mjs'
 import {vendor} from './vendor.mjs'
 import {repair} from './repair.mjs'
 import {capital} from './capital.mjs'
@@ -52,7 +53,7 @@ export default {
    const task=new URL(request.url).pathname.slice(1)
    const retrieval=task==='embedding'||task==='passages'
    const planning=task==='product-plan'
-   const reference=planning||retrieval||task==='vendor'||task==='repair'||task==='capital'||task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
+   const reference=planning||retrieval||task==='product-site'||task==='vendor'||task==='repair'||task==='capital'||task==='contribution'||task==='manual'||task==='profile'||task==='project'||task==='proceedings'
    if((!reference&&!Object.hasOwn(fields,task))||request.method!=='POST')return answer({},404)
    const length=Number(request.headers.get('content-length'))
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
@@ -65,6 +66,10 @@ export default {
    if(!success)return answer({error:'rate'},429)
    if(planning)return productPlan(data,env,answer,MODEL)
    if(retrieval)return similarity(task,data,env,answer)
+   if(task==='product-site'){
+    const result=await productSite(data).catch(()=>null)
+    return result?answer(result):answer({},404)
+   }
    if(task==='vendor'){
     const result=await vendor(data).catch(()=>null)
     return result?answer(result):answer({},404)

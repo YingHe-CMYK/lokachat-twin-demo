@@ -313,7 +313,7 @@ const ScoutProducts=(()=>{
    delete lead.text
    out.push(lead)
   }
-  return out.slice(0,9)
+  return out
  }
  return {search,personalX,related}
 })()

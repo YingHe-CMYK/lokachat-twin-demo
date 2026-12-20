@@ -10,6 +10,19 @@ const ScoutCompanies=(()=>{
  const matchesBrand=(record,requested)=>key(record)===key(requested)||key(brand(record))===key(requested)
  const founder=/创始人|创办人|创办者|创办了|创立了|谁创立|谁创办|谁成立|谁创建|谁建立|哪位创立|哪位创办|\b(?:co[- ]?)?found(?:ers?|ed)\b/i
  const skip=/^(?:App|Apps|Platform|Website|CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
+ // A capitalized term immediately before “founder” can be an adjective
+ // or a type of technology. Keep direct names, quoted brands and lists.
+ function descriptor(name,input){
+  if(!name||!input.includes(name))return false
+  const start=input.indexOf(name),before=input.slice(0,start),after=input.slice(start+name.length)
+  if(/["“「]\s*$/.test(before)||/^\s*(?:公司|集团|品牌|团队)/.test(after))return false
+  if(/^\s+(?:co[- ]?)?founders?\b/i.test(after)&&
+    (/-based$/i.test(name)||/^(?:Our|My|Your|Their|These|Those)$/.test(name)||typeof ScoutIntent!=='undefined'&&ScoutIntent.isPlace?.(name)))return true
+  if(!/^(?:[a-z])?[A-Z][A-Z0-9-]{1,9}$/.test(name))return false
+  const work=/(?:做过|做了|开发过?|研发过?|推出过?|实现过?|主攻|专门做|从事|做)[^，。；！？,;]{0,18}$/.test(before)
+  return work&&/^\s*(?:的)?\s*(?:联合)?(?:创始人|创办人|创业者)/.test(after)&&
+    (/(?:做过|开发过?|研发过?|主攻|从事|做)[\u3400-\u9fff]{2,}\s*$/.test(before)||/[，,；;]\s*(?:能|可|支持|要求|用来|可以|需要|帮|让)/.test(after))
+ }
  function intent(input){
   const text=tidy(input).replace(/https?:\/\/\S+|\S*@\S+/ig,' ').replace(/[’‘]/g,"'").replace(/[“”"「」]/g,'')
    .replace(/\bfounding team\b/ig,'founders').replace(/创始团队/g,'联合创始人')
@@ -55,6 +68,7 @@ const ScoutCompanies=(()=>{
     group.length>1&&(/(?:从|对比|比较|各找|分别|邀请|\b(?:from|at|compare|between|for))\s*$/i.test(before)||/^\s*(?:这|各|分别|每家|中|的|[,，、:]|for\b)/i.test(after))
    if(!named)continue
    const companies=[...new Map(group.map(p=>[key(p.raw),p.raw])).values()]
+   if(companies.length===1&&descriptor(companies[0],input))continue
    if(companies.length>6)return null
    // One founder per company is useful for comparisons. A team request
    // should retain the other people with a documented founding role.
@@ -504,5 +518,5 @@ const ScoutCompanies=(()=>{
   }
   return chosen
  }
- return {intent,search}
+ return {intent,search,descriptor}
 })()

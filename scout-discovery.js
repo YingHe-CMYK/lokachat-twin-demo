@@ -39,7 +39,7 @@ const ScoutDiscovery=(()=>{
  const forms=w=>unique([w,...(related.get(w)||[]),w+'s',w+'es',w+'ing',w.replace(/e$/,'')+'ing',w+'ed',w.replace(/ies$/,'y').replace(/s$/,''),w.replace(/(?:ing|ed)$/,''),...(/ing$/.test(w)?[w.slice(0,-3)+'e']:[])])
  const trim=v=>v.replace(/https?:\/\/\S+|\S*@\S+|\b(?:please|can you|could you|help me|I'd like|would like|we would|I want)\b/gi,' ')
  const safe=w=>w&&!stop.has(w)&&w.length>=3&&!/^(?:who|with|has|him|her|our|they|the|his|from|how|can|will|give|but|any|for|you|and|may|now|are|its|does|social|more|very|way|via|all|non|out|without|own|not|only|such|etc|any|has|than|was|very|into|also|between|especially|was|did|two|three|one|four|what|let|lets|those|make|over|being|like|was|having|some|often|other|down|while|away|during|under|just|four|been|tell|our|try|must|need|new|most|hard|hand|across|after|then|through|want|account|name|names|actual|good|high|run|large|going|anyone|try|real|talk|built|plan|please|job|social|first|part|when|five|week|active|total|paid|fast|come|wants|found|contact|long|already|think|advice|give|human|these|instagram|twitter|linkedin)$/.test(w)
- function concepts(input,dict,index){
+ function concepts(input,dict,index,limit=6){
   const raw=trim(input),entries=[]
   const push=(label,terms)=>{
    const main=unique(terms.filter(safe)).slice(0,3)
@@ -67,7 +67,11 @@ const ScoutDiscovery=(()=>{
     }
    }
   }
-  return entries.sort((a,b)=>b.score-a.score).slice(0,6)
+  return entries.sort((a,b)=>b.score-a.score).slice(0,limit)
+ }
+ async function vocabulary(o,input,index){
+  if(/[\u3400-\u9fff]/.test(input)&&!lex)lex=(await (await o.get('scout-language.json?v=1',{},10000)).json()).lookup
+  return concepts(input,lex,index,15)
  }
  async function corpus(o){
   if(!data)data=await (await o.get('scout-projects.json?v=projects2',{},13000)).json()
@@ -155,5 +159,5 @@ const ScoutDiscovery=(()=>{
   const terms=new Set(tokens(text))
   return (ctx.searchHints||[]).reduce((score,r)=>score+Number(r.words.some(w=>terms.has(w))),0)
  }
- return {concepts,fit,adapt,corpus,visualFlow}
+ return {concepts,fit,adapt,corpus,visualFlow,vocabulary}
 })()

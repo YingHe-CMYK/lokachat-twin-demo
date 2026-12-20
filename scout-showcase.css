@@ -211,3 +211,6 @@ body.social .scout-compose textarea,body.social #net .scout-compose textarea{dis
 
 .profile-leads .lead-evidence .show-context{padding:0;background:transparent;border:0;font-size:13px;line-height:1.5;color:#295982;cursor:pointer;white-space:nowrap}
 .profile-leads .lead-evidence .show-context:hover{text-decoration:underline;text-underline-offset:3px}
+.lead-evidence .task-clues{display:grid;gap:4px;margin:2px 0 9px;color:#38556c;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.lead-evidence .task-clues span+span{color:#647385}
+.lead-evidence .task-clues b{display:inline-block;margin-right:.46em;color:inherit;font-size:12px;font-weight:600}

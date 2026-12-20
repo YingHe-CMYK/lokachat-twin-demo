@@ -151,7 +151,7 @@ function renderPeople(d){
  const note={
  multiple:t('无法确定唯一人选。你可以补充负责的业务或产品。','Add a product or responsibility to distinguish between them.'),
  offline:t('公开索引未完整返回，请稍后重试。','The public index did not respond. Retry shortly.'),
- mismatch:ctx.productRecords?.length?t('产品符合需求，个人分工还缺少直接证据。','The product fits. The person’s role is still unclear.'):ctx.derived||ctx.projectLeads?.length||ctx.softwareLeads?.length?t('还没有资料能同时证明「'+ctx.dimensions.join('、')+'」。我保留了这些条件。','No source established all of these together — '+ctx.dimensions.join(', ')+'.'):t('目前查到的公开资料不足以确认人选，我保留了原条件。','No public record met all your requirements. Your criteria are unchanged.'),
+ mismatch:ctx.semantic?.focus?.length?'No source confirmed the full request. I checked '+ctx.semantic.focus.join(' · ')+'.':ctx.productRecords?.length?t('产品符合需求，个人分工还缺少直接证据。','The product fits. The person’s role is still unclear.'):ctx.derived||ctx.projectLeads?.length||ctx.softwareLeads?.length?t('还没有资料能同时证明「'+ctx.dimensions.join('、')+'」。我保留了这些条件。','No source established all of these together — '+ctx.dimensions.join(', ')+'.'):t('目前查到的公开资料不足以确认人选，我保留了原条件。','No public record met all your requirements. Your criteria are unchanged.'),
  conflict:t('来源显示职位或公司状态可能已变化，暂不建议联系。','The role or company status may have changed.'),
  invitation:t('任职信息不能证明邀请已获授权。可以继续核对机构和研究记录。','A job title cannot confirm authorization. Check the institution and published work.'),
  missing:t('以下线索尚未通过交叉核对，暂不推荐联系。','The leads below have not been corroborated.')
@@ -475,18 +475,20 @@ function renderPeople(d){
  const sourcesFor=x=>{
   const social=x.social?' '+link(x.social.url,'@'+x.social.handle):''
   if(x.storeProof)return '<p>'+esc(x.storeProof.quote)+'</p>'+link(x.proof.url,'Product listing')+' '+link(x.storeProof.source,'Founding record')
+  if(x.similar?.website)return link(x.catalog.source,'Founding team')+' '+link(x.similar.website,'Product evidence')+social
   if(!x.encyclopedia)return link(x.proof.url,'Founding team')+' '+link(x.catalog.site,'Product')+social
   const {identity,reference}=x.encyclopedia
   const extra=identity||reference
   return [link(x.proof.url,'Wikipedia'),extra?link(extra,identity?'Wikidata · Founder':'Source article'):'',
    x.catalog.site?link(x.catalog.site,'Product'):'',social].filter(Boolean).join(' ')
  }
+ const taskClues=({hits,gaps})=>hits?.length?`<div class="task-clues"><span><b>In the source</b> ${esc(hits.join(' · '))}</span>${gaps?.length?`<span><b>Check next</b> ${esc(gaps.join(' · '))}</span>`:''}</div>`:''
  const profileList=profiles.length?`<section class="profile-leads">
   ${ctx.similarCount?`${confirmed.length?'<h3>Related founders</h3>':''}<p>Ranked by what their products do. ${ctx.semantic?.markets?.length?'A local team is a clue. Check whether the product serves this market.':'The profiles below show related work, with some requirements still to verify.'}</p>`:
    `<h3>Profile matches <small>${profiles.length}</small></h3><p>These details come from one public profile each. I couldn’t confirm them independently.</p>`}
   ${profiles.map((x,i)=>`<article>
    <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span>${x.place?`<small>${esc(x.place)}</small>`:''}</div>
-   ${x.similar?`<div class="lead-evidence">${evidenceText(x.proof.excerpt,i)}
+   ${x.similar?`<div class="lead-evidence">${taskClues(x.similar)}${evidenceText(x.proof.excerpt,i)}
     ${sourcesFor(x)}</div>`:''}
    <button class="net-action" type="button" data-profile-lead="${i}" aria-controls="profileLead${i}" aria-expanded="false">Message</button>
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
@@ -512,7 +514,7 @@ function renderPeople(d){
  const unconfirmed=d.missingRoutes?.length?`<details class="fit-compare route-gaps"><summary>${t('暂未推荐 · 联系渠道待核实','Unverified contact channels')} (${d.missingRoutes.length})</summary>
   ${d.missingRoutes.map(x=>`<p>${link(x.url,x.name)} · ${esc(x.topic)}<small>${t('还缺','Missing ')}${esc(x.missing.map(k=>k==='X post'?t('本人 X 原帖','original X post'):k).join(cn?'、':', ')||t('公开联系方式','public contact details'))}</small></p>`).join('')}</details>`:''
  const redirect=market&&!market.implicit&&!market.need&&!market.venue?`<div class="exchange-redirect"><span>${t('换个方向','Other markets')}</span>${Object.entries(ScoutExchange.markets).filter(([k])=>k!==market.market).map(([k,v])=>`<button type="button" data-market="${k}">${esc(v.label[cn?0:1])} ↗</button>`).join('')}</div>`:''
- const focus=ctx.similarCount&&!confirmed.length?
+ const focus=(ctx.similarCount||ctx.semantic?.focus?.length)&&!confirmed.length?
   selectionFocus({...ctx,role:'founder',practitioner:false,dimensions:[...ctx.semantic?.markets||[],...ctx.semantic?.focus||[]],fallbackTerms:false,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
  box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
  <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
@@ -568,7 +570,7 @@ function renderPeople(d){
   btn.setAttribute('aria-expanded','true')
   const topic=ctx.profession?.title
   const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,company:recipientContext(x),subject:'A question about your work',
-   text:x.similar&&ctx.semantic?.focus?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while looking into '+ctx.semantic.focus[0]+'. How did your team approach this, and how did you measure results?':x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
+   text:x.similar?.gaps?.length&&x.similar.hits?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while researching '+x.similar.hits[0]+'. Did your team also work on '+x.similar.gaps[0]+'? I’d love to hear what worked and what you would do differently.':x.similar&&ctx.semantic?.focus?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while looking into '+ctx.semantic.focus[0]+'. How did your team approach this, and how did you measure results?':x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
     'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'})
  })

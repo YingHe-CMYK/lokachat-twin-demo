@@ -16,7 +16,8 @@ const ScoutSimilarity=(()=>{
   const raw=String(input||'').trim()
   // A usage constraint on a participant does not restrict the founder.
   const constraints=raw.replace(/\b((?:customers|participants|clients|students|members|users|guests|friends|families|employees|passengers|patients) )only (?=[a-z]+ )/gi,'$1')
-  if(raw.length>360||!build.test(raw)||strict.test(constraints)||
+  const scoped=constraints.replace(/\b(?:graph|toilet|wrapping|plain|printer|thermal) paper\b/gi,'')
+  if(raw.length>360||(!build.test(raw)&&!(typeof ScoutTask!=='undefined'&&ScoutTask.situation(raw)))||strict.test(scoped)||
    (typeof PeopleScout!=='undefined'&&PeopleScout.emailRequired?.(raw))||ctx.name||ctx.handle||ctx.org||ctx.profession||ctx.route||ctx.region||
    ctx.investment||ctx.technical||ctx.requireGitHub||ctx.verifiedAction||ctx.salesTargets||ctx.foundedYear||ctx.leadRound||ctx.compareParts||ctx.excluded?.length||
    ctx.visualInput||ctx.fieldStudy||ctx.assistive||ctx.practice||ctx.guestPlan?.interview||ctx.requireDemoPost||ctx.requireOriginalPost||
@@ -101,7 +102,7 @@ const ScoutSimilarity=(()=>{
   const places=markets.map(m=>m[1])
   const indexed=o.tool('work','Multilingual product index',async()=>{
    const index=await ScoutDiscovery.corpus(o)
-   if(!matrix)matrix=decode(await (await o.get('scout-vectors.bin?v=29',{},12000)).arrayBuffer(),index)
+   if(!matrix)matrix=await o.tool('work','Product vectors',async()=>decode(await (await o.get('scout-vectors.bin?v=29',{},12000)).arrayBuffer(),index),null)
    return {index,matrix}
   },null)
   const planning=typeof ScoutOpenProducts!=='undefined'&&topic.length>=7?
@@ -111,12 +112,27 @@ const ScoutSimilarity=(()=>{
   const apps=typeof ScoutAppProducts==='undefined'?null:ScoutAppProducts
   const query=apps?.interpret(input,c)
   if(apps?.recognized(query))c.capability=query
-  const plan=proposed||apps?.outline(topic,c,query)
+  const vocab=data?await o.tool('plan','Task vocabulary',()=>ScoutDiscovery.vocabulary(o,topic,data.index),[]):[]
+  const task=ScoutTask.analyze(topic,vocab,data?.index)
+  const strong=task.groups.filter(g=>!g.extra)
+  const local=apps?.outline(topic,c,query)
+  const terms=strong.map(g=>g.label)
+  const shape=terms.length>=2?ScoutOpenProducts.details(topic,{task:topic.slice(0,180),checks:terms,products:[]}):null
+  const specific=apps?.recognized(query)&&!terms.includes('no-shows')
+  const plan=proposed||(shape?{...shape,goal:topic,local:true,labels:specific?[query,...terms.filter(t=>!query.includes(t))]:terms}:local)
+  if(plan)plan.search=task.search
+  if(plan?.local&&!specific&&terms.length<2)plan.labels=terms
+  if(!c.searchHints?.length)c.searchHints=task.groups.map(({label,words})=>({label,words}))
   const software=query&&!markets.length&&!c.requireX&&!c.contactNeed?
    o.tool('work','Software listings by capability',()=>apps.search(o,c,query,plan),[]):[]
-  const outside=proposed?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
-  const hints=plan?[...(c.searchHints||[]),...ScoutOpenProducts.hints(plan)]:c.searchHints
-  const shortlist=data&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
+  const outside=plan&&(proposed||plan.search)?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
+  const hints=task.groups.length>=2?task.groups:c.searchHints
+  const shortlist=data?.matrix&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
+  const identified=new Set(shortlist.map(r=>r.row[0]))
+  if(data)for(const r of ScoutTask.lexical(task,data.index)){
+   if(!identified.has(r.row[0]))shortlist.push(r)
+   if(shortlist.length>=16)break
+  }
   const rows=await Promise.all(shortlist.map(async s=>{
    const [id,batch,slug,host]=s.row
    if(!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))return null
@@ -130,8 +146,22 @@ const ScoutSimilarity=(()=>{
    const passage=evidence(p)
    return passage.length>=32?{...s,p,passage}:null
   }))
-  const publicRows=[...await software,...await outside]
   const active=rows.filter(Boolean)
+  const relevance=row=>row.rank+.4*ScoutTask.measure(task,row.passage).ratio
+  // Probe only high-ranked indexed companies. The host is set by the service.
+  const roster=active.filter(r=>r.p.status==='Active'&&r.p.founders?.length)
+  // Look beyond candidates with already rich catalog descriptions. A high
+  // semantic match with a sparse listing benefits most from a second source.
+  const prospects=roster.filter(r=>ScoutTask.measure(task,r.passage).ratio<.8)
+   .sort((a,b)=>(b.cos||0)-(a.cos||0))
+  const priority=[...prospects].sort((a,b)=>relevance(b)-relevance(a))
+  const inspect=task.groups.length>=2?[...new Set([priority[0],...prospects].filter(Boolean))].slice(0,3):[]
+  await Promise.all(inspect.map(row=>o.tool('work',row.row[3]+' · product evidence',async()=>{
+   const data=await send(o,'product-site',{id:row.row[0]}).catch(e=>{if(e.message!=='404')throw e})
+   if(data)ScoutTask.reading(task,row,data)
+   return data?[data.host]:[]
+  },false)))
+  const publicRows=[...await software,...await outside]
   if(plan){
    for(const row of active)row.support=ScoutOpenProducts.coverage(row.passage,plan)
    active.sort((a,b)=>(b.rank+.19*b.support)-(a.rank+.19*a.support))
@@ -140,27 +170,37 @@ const ScoutSimilarity=(()=>{
     row.rank=(row.credit ? .59 : .53)+Math.min(.14,.26*row.support)
    }
   }
-  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)&&(!query||apps.covers(query,r.passage))).slice(0,12)
+  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)&&ScoutIntent.customerMarketsOK?.(c,r.passage)!==false&&
+   (!query||apps.covers(query,r.passage))).sort((a,b)=>relevance(b)-relevance(a)).slice(0,12)
+  for(const r of valid)r.match={...ScoutTask.measure(task,r.passage),criteria:terms.length}
   if(!valid.length)return []
   // Compare what the product does only after filtering by market. Repeating
   // the place in the reranker can make an unrelated local project outrank it.
-  const rankingQuery=(query&&plan?.local?query+' '+topic:plan?.goal||topic).slice(0,350)
+  const rankingQuery=(specific&&plan?.local?query+' '+topic:plan?.goal||topic).slice(0,350)
   const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic:rankingQuery,records:valid.map(x=>x.passage)}),null)
-  if(!Array.isArray(scored?.scores)||scored.scores.length!==valid.length)return []
+  const ranked=Array.isArray(scored?.scores)&&scored.scores.length===valid.length
   // An ineligible roster must not set the cutoff for everyone else.
   const eligible=ScoutProducts.related(o,brief,valid.filter(r=>r.p))
   const bySource=new Map(eligible.map(x=>[x.catalog.source,x]))
-  const filtered=valid.map((r,i)=>({...r,score:scored.scores[i]}))
+  const filtered=valid.map((r,i)=>({...r,score:ranked?scored.scores[i]:null}))
    .filter(r=>!r.p||bySource.has(r.p.url))
   const results=prioritize(filtered,filtered.map(r=>r.score),plan)
-  c.semantic={focus:plan?.labels,markets:places,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,shortlisted:results.length}
+  c.semantic={focus:plan?.labels,markets:places,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,
+   shortlisted:results.length,siteProof:results.filter(r=>r.website).length,lexical:!q||!data?.matrix||!ranked}
   const people=results.filter(r=>r.p).map(r=>{
    const person=bySource.get(r.p.url)
-   return {...person,similar:{...person.similar,fit:r.fit,relevance:r.relevance}}
+   if(r.website)person.proof={...person.proof,title:person.org+' · Product evidence',url:r.website}
+   if(r.website)person.evidence=[{title:'Product evidence',url:r.website,excerpt:r.passage},{title:'Founding team',url:person.catalog.source}]
+   return {...person,similar:{...person.similar,fit:r.fit,relevance:r.relevance,website:r.website}}
   })
-  if(!plan)return people
   const combined=[...people,...results.filter(x=>x.person).map(ScoutOpenProducts.adapt)]
   if(apps)combined.push(...results.filter(x=>x.credit).map(apps.adapt))
+  for(const x of combined){
+   const row=results.find(r=>r.p&&r.p.url===x.catalog?.source||r.person?.name===x.name||r.credit&&r.org===x.org)
+   if(!row)continue
+   x.similar.hits=row.match.hits.filter(k=>terms.includes(k))
+   x.similar.gaps=row.match.gaps.filter(k=>terms.includes(k))
+  }
   const seen=new Set(),seenOrg=new Set()
   return combined.sort((a,b)=>b.similar.fit-a.similar.fit).filter(p=>{
    const name=o.norm(p.name),org=o.norm(p.org)
@@ -173,9 +213,15 @@ const ScoutSimilarity=(()=>{
   const ranked=rows.map((r,i)=>{
    const relevance=scores[i]
    const shortfall=r.passage?.length<60?.065:0
-   const fit=r.rank+.065*Math.log10(.0001+relevance)-shortfall+(plan?.groups?.length ? .21*r.support : 0)
+   const direct=r.match&&r.match.mass>=1.9&&r.match.ratio>=.55
+   if(relevance===null&&!direct)return null
+   const semantic=relevance===null?-.08:.065*Math.log10(.0001+relevance)
+   const fit=r.rank+semantic-shortfall+(plan?.groups?.length ? .12*r.support : 0)+.31*(r.match?.ratio||0)
    return {...r,relevance,fit}
-  }).filter(r=>Number.isFinite(r.relevance)&&r.relevance>=.003&&r.relevance<=1&&r.rank>=.48&&r.fit>=.405)
+  }).filter(r=>r&&(r.relevance===null||Number.isFinite(r.relevance)&&r.relevance>=.003&&r.relevance<=1)&&r.rank>=.48&&r.fit>=.405&&
+    (!r.match||r.match.ratio>=.2||r.relevance>=.29)&&
+    (!(r.match?.criteria>=3)||r.match.main>=2||r.relevance>=.65)&&
+    (!(r.match?.criteria>=5)||r.match.ratio>=.34||r.relevance>=.65))
    .sort((a,b)=>b.fit-a.fit||(b.cos||0)-(a.cos||0))
   return ranked.filter(r=>ranked[0].fit-r.fit<.115)
  }

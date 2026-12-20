@@ -118,6 +118,32 @@ const ScoutIntent=(()=>{
   [/湾区|bay area|san francisco/i,'San Francisco'],[/纽约|new york/i,'New York'],[/新加坡|singapore/i,'Singapore'],
   [/德国|germany|german\b/i,'Germany'],[/东京|\btokyo\b/i,'Tokyo'],[/伦敦|london/i,'London'],[/加拿大|canada/i,'Canada'],[/巴黎|paris\b/i,'Paris']
  ]
+ // A person can live in one place and serve customers in another. Only
+ // explicit customer/market wording belongs to the business evidence gate.
+ const isPlace=value=>places.some(([cue])=>value.match(cue)?.[0]===value)
+ const audience=/^\s*(?:[- ]based\s+)?(?:customers?|clients?|consumers?|businesses|companies|merchants?|retailers?|restaurants?|employers?|employees|sellers?|shoppers?|travelers?|banks?|card (?:issuers?|holders?)|credit cards?|tax(?:es|ation)?|payroll|residents?|market|patients?|clinics?|hospitals?|schools?|households?|suppliers?)\b|^\s*(?:的)?(?:市场|客户|用户|消费者|商户|商家|卖家|买家|零售商|居民|患者|医院|学校|诊所|餐厅|银行|信用卡|发卡行|税务|报税|工资单|雇主|家庭|供应商)/i
+ const serves=/(?:\b(?:serves?|serving|targets?|targeting|supports?|available (?:to|in)|operates? in|sells? (?:to|in)|launched in|covers?|available across)(?: the)?|\b(?:customers?|clients?|businesses|merchants?|retailers?|residents?|users?|banks?|employers?|restaurants?|hospitals?|schools?) (?:based |located )?in(?: the)?|面向|服务于?|适用(?:于)?|覆盖|打入|进入|开拓|销往|支持)\s*$/i
+ function areaScope(text){
+  const markets=new Set(),locations=[]
+  for(const [cue,area] of places)for(const m of text.matchAll(new RegExp(cue.source,cue.flags+'g'))){
+   const left=text.slice(0,m.index),right=text.slice(m.index+m[0].length)
+   const person=/^\s*(?:[- ]based\s+)?(?:technical |co[- ]?)?(?:founders?|engineers?|researchers?|developers?|investors?)\b|^\s*的?(?:创始人|工程师|研究员|投资人|人选)/i.test(right)
+   const located=/(?:\b(?:based|located|living|lives?|resides?|working) in(?: the)?|常驻|本人在|人住在|居住在|人在|住在|坐标)\s*$/i.test(left)
+   if(!person&&(audience.test(right)||serves.test(left)&&!located))markets.add(area)
+   else locations.push({area,explicit:person||located||/^\s*[- ]based\b/i.test(right)})
+  }
+  return {markets:[...markets],location:(locations.find(r=>r.explicit)||locations[0])?.area}
+ }
+ function customerMarketsOK(ctx,text){
+  const required=ctx?.customerMarkets
+  if(!required?.length)return true
+  const covered=new Set()
+  for(const line of String(text||'').replace(/\bU\.S\./g,'US').split(/(?<=[.!?。！？;；])\s+|[。！？;；\n]| · /)){
+   if(/\b(?:not|never|except|excluding|unavailable|unlike|plans? to|coming soon|hopes? to|will (?:soon )?(?:serve|support|launch|be available)|used to|doesn['’]t|don['’]t|won['’]t|no longer)\b|不(?:再)?(?:支持|服务|提供|覆盖|面向|适用)|尚未|没有|计划|将来|即将|除外|暂不/i.test(line))continue
+   for(const area of areaScope(line).markets)covered.add(area)
+  }
+  return required.every(area=>covered.has(area))
+ }
  const trim=v=>typeof v==='string'&&!/^(none|yes|no|n\/a|unknown|not specified|undefined|null|[{}])$/i.test(v)?v.replace(/[<>{}@]/g,' ').trim().slice(0,128):''
  const lead=v=>v.replace(/(?:想聊|讨论|想请教|想了解|方便交流|to discuss|to talk about|to learn about|to help me with).{1,120}$/i,'').trim()
  // Treat preferences as ranking hints, even if they contain a job or location.
@@ -465,10 +491,15 @@ const ScoutIntent=(()=>{
    target.match(/\b([A-Z][A-Za-z0-9.-]+(?: [A-Z][a-z]+)?)\s*(?:的|那位|现任|负责|兼任|\s+的)/)?.[1]||
    target.match(/(?:at|of) ([A-Z][\w-]+),/)?.[1]||''
   let org=literal('org')||token.replace(/\.$/,'')
+  if(typeof ScoutCompanies!=='undefined'&&ScoutCompanies.descriptor?.(org,required))org=''
   if(/^(?:AI|(?:LLM |API |AI )?(?:Gateway|Router)|LLM|API|SDK|CTO|CEO|VC|X|SaaS|B2B|apps?|enterprise|linkedin|twitter|(?:the )?company|startup|team|fund|firm|none|unknown)$/i.test(org)||org===person||social.name&&!literal('org')&&person.includes(org))org=''
   const req=org?lead(target)||target:target
-  const targetClause=req.match(/(?:[。！？]|^)([^。！？]*?(?:找|认识|请教|联系|采访|推荐)[^。！？]*?(?:创始人|创业者|创办人|技术合伙人|投资人|工程师|开发者|负责人)[^。！？]*)/)
-  const targetJob=targetClause?.[1]||req
+  const targetClause=req.match(/(?:[。，！？；,;]|^)\s*((?:我(?:们)?|希望|想|需要|请帮我|请){0,3}(?:找|认识|请教|联系|采访|推荐)[^。！？]*?(?:创始人|创业者|创办人|技术合伙人|投资人|工程师|开发者|负责人)[^。！？]*)/)
+  // Do not intersect the requested job with the requester's job or a team
+  // mentioned in the setup. Retain combined roles in the actual request.
+  const asked=req.match(/(?:^|[.!?;，,。！？]\s*|\b(?:so|and|but|need to|want to|would like to) )((?:which|find|meet|recommend|introduce me to|connect me with|(?:i|we) (?:need|want)|looking for)\b[^.!?]{0,96}?\b(?:(?:co[- ]?)?founders?|engineers?|developers?|researchers?|investors?|partners?|ceo|cto)\b.*)$/i)?.[1]
+  const jobScope=targetClause?.[1]||asked||req
+  const targetJob=jobScope.replace(/(?:\b(?:designed |made |software |tools? |products? |platforms? )for (?:our |the |other )?(?:engineers|developers|investors|researchers|founders)\b|(?:为|帮|面向|服务于)(?:工程师|开发者|投资人|研究员|创始人)(?=做|开发|打造|提供|使用))/gi,' ')
   let constraints=jobs.filter(j=>j[1].test(targetJob))
   if(social.handle&&/账号.{0,15}(?:姓名|是谁|叫什么)|公开使用的姓名|(?:name|who).{0,28}(?:handle|account)/i.test(input))constraints=[]
   if(entity&&/\bwho (?:started|created|founded)\b/i.test(input))constraints=jobs.filter(j=>j[0]==='founder')
@@ -479,7 +510,15 @@ const ScoutIntent=(()=>{
   if(!constraints.length&&!social.handle&&trim(p.role))constraints=jobs.filter(j=>j[1].test(p.role))
   let role=constraints.map(j=>j[0]).join(' + ')||trim(p.role)
   if(!constraints.length&&/^(?:expert|specialist|professional|someone|person|employee|entrepreneur|team|unknown)s?$/i.test(role))role=''
-  const region=service?.city||places.find(([r])=>r.test(/investor|partner/.test(role)?required:req))?.[1]||(required===input||has(required,trim(p.region))?trim(p.region):'')
+  const scoped=!org&&!person&&!service&&/^(?:founder|CEO|CTO|developer)$/.test(role)
+  const localSetup=jobScope!==required&&required.includes(jobScope)&&/^(?:our (?:engineers|developers|team|company|founders)|we (?:have|are)|i (?:am|work))\b|^(?:我们|我司|我是)/i.test(required)
+  const geography=scoped?areaScope(required):null
+  const customerMarkets=geography?.markets||[]
+  const location=localSetup&&scoped?areaScope(jobScope).location:geography?.location
+  const suggested=trim(p.region)
+  const marketHint=places.some(([r,area])=>(customerMarkets.includes(area)||localSetup&&r.test(required)&&!r.test(jobScope))&&(suggested===area||r.test(suggested)))
+  const region=service?.city||(scoped?location:places.find(([r])=>r.test(/investor|partner/.test(role)?required:req))?.[1])||
+   (!marketHint&&(required===input||has(required,suggested))?suggested:'')
   // A topic the user wants to discuss is not necessarily a qualification
   // when asking for the holder of a specific office or a named founder.
   const namedScope=org?req.split(/[。！？?]|\.\s+(?=(?:who|which|find|what)\b)/i).find(part=>has(part,org)&&jobs.some(j=>j[1].test(part))):''
@@ -489,7 +528,10 @@ const ScoutIntent=(()=>{
   const investmentRole=/investor|partner/.test(role)
   const stage=investmentRole?(roundStage(core)||(/(?:投过|投资过|领投过|出资过)(?:了)?早期/.test(target)?'early stage':'')):''
   const market=(applyProduct||investmentRole||role==='sales')&&typeof ScoutMarket!=='undefined'?ScoutMarket.identify(input).map(([zh,en,cue,_,test])=>[zh,en,cue,test]):[]
-  const allTopics=market.length?[...lexicon,...market.filter(v=>!lexicon.some(j=>j[1]===v[1]))]:role==='researcher'&&cn?[...lexicon,...research]:lexicon
+  // Keep a place out of the product keyword checks when it has its own
+  // explicit test (person location or supported market).
+  const separateAreas=new Set(scoped?[region,geography.location,...customerMarkets].filter(Boolean):[])
+  const allTopics=market.length?[...lexicon,...market.filter(v=>!separateAreas.has(v[1])&&!lexicon.some(j=>j[1]===v[1]))]:role==='researcher'&&cn?[...lexicon,...research]:lexicon
   const excluded=allTopics.filter(v=>negatives.some(n=>v[2].test(n)))
   const demand=allTopics.filter(v=>v[2].test(core)&&!excluded.includes(v)&&!(v[1]==='AI'&&/基础设施|生成式|gateway|AI infra|语言模型|大模型|open[- ]source|网关|code.completion/i.test(core)))
   if(investmentRole&&demand.some(v=>v[1]==='API monitoring')){
@@ -570,7 +612,8 @@ const ScoutIntent=(()=>{
   if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[displayCN?0:1]).join(displayCN?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
   const explicitFacets=facets.length
   if(applyProduct&&!facets.length&&!social.handle){
-   const generic=ScoutMarket.genericTerms(postTopic(must||core)).filter(w=>!channelWords.has(w.replace(/s$/,''))).slice(0,6)
+   const geoWords=new Set([...separateAreas].flatMap(v=>terms(v)))
+   const generic=ScoutMarket.genericTerms(postTopic(must||(localSetup?jobScope:core))).filter(w=>!geoWords.has(w)&&!channelWords.has(w.replace(/s$/,''))).slice(0,6)
    for(const term of generic){
     const key=term.replace(/s$/,'')
     facets.push({label:term,en:term,test:s=>terms(s).includes(key)})
@@ -602,9 +645,12 @@ const ScoutIntent=(()=>{
   const handle=social.handle||input.match(/(?:^|\s|[：，])@([a-z0-9_]{1,15})\b/i)?.[1]||''
   const requireX=!!social.requireX||!!handle||/(?:附上?|要有|给出|给我|提供|本人的?|个人的?|及其|和他的?|和她的?).{0,15}(?:推特|\bX\s*(?:账号|帐号|账户|主页|链接))|\b(?:include|with|and|their|personal) (?:their |a |personal )?(?:Twitter|X) (?:account|handle|profile)/i.test(required)||role==='growth'&&/(?:附上|要有|给出|以及|和|提供).{0,15}(?:推特|\bX\b)|\b(?:include|with|and|their|personal) (?:their |a |personal )?(?:Twitter|X)\b/i.test(input)||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
   const technical=/技术合作|工程实现|technical partnership|engineering partner/i.test(required)
-  const count=input.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=不同|创始人|开发者|人选|团队|项目|人\b))|\b(?:at least |top |find (?:me )?|list |recommend (?:me )?|show (?:me )?|suggest |introduce me to |give me |meet |compare |identify |speak (?:to|with) |talk (?:to|with) )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
-  const quantity=(count?.[1]||count?.[2]||input.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:different |distinct |qualified |technical )?(?:co-?)?(?:founders?|practitioners?|researchers?|people|experts?|developers?|engineers?|teams?|entrepreneurs?|investors?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
-  const oneIntro=/(?:找|约|推荐|认识|请教|联系|采访)(?:一|1)个[^，。！？,!?]{0,28}(?:工程师|创始人|研究员|作者|负责人|开发者|设计师|投资人|合伙人|专家)|(?:只(?:能|有|够|安排)?|仅(?:能|有)?|就)(?:约|见|安排|打|接|留出|接触|聊|做|开)?(?:一|1)(?:场|通|次)(?:简短的?|介绍|初次|线上|引荐|沟通|视频|电话|会面|会议|交流)|(?:一|1)个(?:具体的?|合适的?|最合适的?)?(?:人选|人(?!工|才|力)|投资人)|\b(?:only |just |for )?(?:one|1|a single) (?:intro(?:ductory)? |short |video |phone )?(?:call|meeting|introduction|intro|conversation|person)\b/i.test(required)
+  // Household size and the size of an existing team are not shortlist limits.
+  const countScope=required.replace(/(?<!找|约|推荐|认识|请教|联系|采访|需要|给我)(?:[一二两三四五六七八九十]|\d{1,2})个?人(?=在家|独居|居住|生活|住|上班|出差|带娃|出门|照顾|照料|值班|负责|维护|运营|处理|管理)|(?:我们|团队|公司|家里)(?:有|只有|共|一共)\s*(?:[一二两三四五六七八九十]|\d{1,2})(?:个|名|位)?(?:员工|工程师|同事|开发者|人)/g,' ')
+   .replace(/\b(?:(?:we|i) (?:already )?have(?: a team of)?|our (?:team of|company (?:has|employs))) (?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) (?:engineers|developers|researchers|founders|people|employees|colleagues)\b/gi,' ')
+  const count=countScope.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=不同|创始人|开发者|人选|团队|项目|人\b))|\b(?:at least |top |find (?:me )?|list |recommend (?:me )?|show (?:me )?|suggest |introduce me to |give me |meet |compare |identify |speak (?:to|with) |talk (?:to|with) )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
+  const quantity=(count?.[1]||count?.[2]||countScope.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:different |distinct |qualified |technical )?(?:co-?)?(?:founders?|practitioners?|researchers?|people|experts?|developers?|engineers?|teams?|entrepreneurs?|investors?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
+  const oneIntro=/(?:找|约|推荐|认识|请教|联系|采访)(?:一|1)个[^，。！？,!?]{0,28}(?:工程师|创始人|研究员|作者|负责人|开发者|设计师|投资人|合伙人|专家)|(?:只(?:能|有|够|安排)?|仅(?:能|有)?|就)(?:约|见|安排|打|接|留出|接触|聊|做|开)?(?:一|1)(?:场|通|次)(?:简短的?|介绍|初次|线上|引荐|沟通|视频|电话|会面|会议|交流)|(?:一|1)个(?:具体的?|合适的?|最合适的?)?(?:人选|人(?!工|才|力)|投资人)|\b(?:only |just |for )?(?:one|1|a single) (?:intro(?:ductory)? |short |video |phone )?(?:call|meeting|introduction|intro|conversation|person)\b/i.test(countScope)
   const minimum=oneIntro&&!quantity?1:quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1):/\b(?:find|show me|recommend|suggest|identify) (?:me )?an? (?:[a-z-]+ ){0,2}(?:founder|co-founder|developer|engineer|investor)\b/i.test(input)?1:0
   const foundedYear=org&&constraints.some(j=>j[0]==='founder')?input.match(/((?:19|20)\d{2})\s*年.{0,7}(?:创办|创立|成立)|(?:found(?:ed|ing)|start(?:ed|ing)).{0,60}\bin ((?:19|20)\d{2})\b/i)?.slice(1).find(Boolean):''
   if(foundedYear)facets.push({label:foundedYear,en:'year',test:s=>s.includes(foundedYear)})
@@ -614,6 +660,7 @@ const ScoutIntent=(()=>{
   const scopedCompany=/(?:我们|我司|公司|团队|项目).{0,15}(?:在做|正在做|产品是|研发|研制|开发|专注|主营|做的是|做好了|做了|刚完成|样机|原型|推出|上线)|(?:专注|关注|专投|投过|投资过|投资方向|擅长投).{2,25}|(?:做|开发|面向|推出).{2,30}(?:产品|工具|设备|平台|软件|服务|项目)|\b(?:building|developing|built|prototype|launched|(?:startup|company|business|team) (?:sells|offers|develops|makes)|speciali[zs](?:e|es|ing) in|focused on|invest(?:s|ing|ed)? in|backed)\b|\b(?:investors?|capital|funding|raising|seed round) (?:in|for) (?:our |a |an )?[a-z]{3,}/i.test(core)
   const investment=investmentRole?{stage,sectors,unresolved:!!(stage&&!sectors.length&&scopedCompany)}:null
   const ctx={...(leadRound&&investment?{leadRound:true}:{}),fallbackTerms:!explicitFacets&&!!facets.length,practitioner,workIntent,core,...(investment?{investment}:{}),distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[displayCN?0:1]),excluded:excluded.map(v=>v[displayCN?0:1]),query}
+  if(customerMarkets.length)ctx.customerMarkets=customerMarkets
   const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|github contributor|maintainer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='North America'&&/\b(?:United States|USA|Canada|Mexico)\b/i.test(s))||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)
@@ -635,9 +682,9 @@ const ScoutIntent=(()=>{
     !disclaimed(part)&&
     !(stage==='seed'&&/\b(?:series [a-h]|growth[- ]stage)\b|[A-H]\s*轮/i.test(part)&&!/\bseed\s*(?:and|to|through|or|[-–&,])\s*(?:series [a-h]|growth[- ]stage)\b|种子轮(?:及|到|和|、)[A-H]\s*轮/i.test(part)))
   }
-  const taskOK=s=>investmentOK(s)&&!excluded.some(v=>(v[3]||v[2]).test(s))&&hard.every(v=>v.test(s))&&features(s).length>=(wanted.length?facets.length:Math.ceil(facets.length*.7))
+  const taskOK=s=>customerMarketsOK(ctx,s)&&investmentOK(s)&&!excluded.some(v=>(v[3]||v[2]).test(s))&&hard.every(v=>v.test(s))&&features(s).length>=(wanted.length?facets.length:Math.ceil(facets.length*.7))
   const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[displayCN?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query,...(investment?{sectorOK,stageOK:s=>stageMatches(s,stage)}:{})}
  }
- return {infer,portrait,route,requiredText,focus:focusRequest,businessQuestion}
+ return {infer,portrait,route,requiredText,focus:focusRequest,businessQuestion,customerMarketsOK,isPlace}
 })()

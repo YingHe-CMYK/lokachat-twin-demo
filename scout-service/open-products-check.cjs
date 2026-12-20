@@ -114,3 +114,58 @@ test('negated acquisition criteria bypass the unrestricted similarity path',()=>
  for(const clause of ['do not include acquired companies','not acquired by another company','no acquired companies'])
   assert(!need(base+', '+clause+'.'),clause)
 })
+test('keyword discovery without brands requires product evidence and a linked founder',async()=>{
+ const discovered=P.details(topic,{task:topic,checks:[topic],products:[],search:topic})
+ const calls=[],entities={Q42:org,Q43:alice}
+ const search=async(pages,plan=discovered,rows=entities,ctx={})=>P.search({...O,get:async url=>{
+  const {hostname,searchParams:args}=new URL(url)
+  calls.push({hostname,args})
+  if(hostname==='en.wikipedia.org')return {json:async()=>({query:{pages}})}
+  const ids=args.get('ids').split('|')
+  return {json:async()=>({entities:Object.fromEntries(ids.filter(id=>rows[id]).map(id=>[id,rows[id]]))})}
+ }},plan,ctx)
+ const leads=await search([page(body)])
+ assert.equal(leads.length,1)
+ assert.equal(leads[0].person.name,'Alice Sample')
+ assert.equal(leads[0].person.identity,'https://www.wikidata.org/wiki/Q42#P112')
+ assert.equal(calls.length,3)
+ assert.equal(calls[0].hostname,'en.wikipedia.org')
+ for(const [k,v] of Object.entries({generator:'search',gsrsearch:topic,gsrlimit:'6',gsrnamespace:'0',prop:'pageprops|revisions',rvprop:'content',rvslots:'main'}))
+  assert.equal(calls[0].args.get(k),v)
+ assert(!calls[0].args.has('titles'))
+ assert.equal((await search([page(body)],discovered,{})).length,0)
+ assert.equal((await search([page(body)],discovered,{Q42:org,Q43:{...alice,id:'Q75'}})).length,0)
+ assert.equal((await search([page(body)],discovered,{Q42:{...org,id:'Q75'},Q43:alice})).length,0)
+ assert.equal((await search([page(body)],discovered,{Q42:{...org,claims:{...org.claims,P31:claim({id:'Q5'})}},Q43:alice})).length,0)
+ const incidental=page("'''Acme''' operates cloud infrastructure for managing insurance records.\n"+founding)
+ incidental.snippet=topic
+ assert.equal((await search([incidental])).length,0)
+ const cited=await search([page(body+source)],discovered,{})
+ assert.equal(cited[0].person.reference,'https://example.org/founding')
+ assert.equal((await search([page(body+source)],discovered,{},{requireX:true})).length,0)
+})
+test('name lookup and task discovery deduplicate and fail independently',async()=>{
+ for(const failure of ['none','titles','search']){
+  let count=0
+  const rows={Q42:org,Q43:alice}
+  const results=await P.search({...O,get:async url=>{
+   const {hostname,searchParams:args}=new URL(url)
+   if(hostname==='en.wikipedia.org'){
+    count++
+    if((args.has('titles')?'titles':'search')===failure)throw Error('unavailable')
+    return {json:async()=>({query:{pages:[page(body)]}})}
+   }
+   return {json:async()=>({entities:Object.fromEntries(args.get('ids').split('|').map(id=>[id,rows[id]]))})}
+  }},{...plan,search:topic},{})
+  assert.equal(count,2)
+  assert.equal(results.length,1)
+  assert.equal(results[0].person.name,'Alice Sample')
+ }
+})
+test('no network on unbounded or unsafe keyword input without brands',async()=>{
+ let calls=0
+ for(const search of ['','name@company.org','site:example.org','tax OR payroll','tax 1234567','call 555 123 4567','https://example.org/tax','1 2 3 4 5 6 7 8','tool '+ 'x'.repeat(120)]){
+  await P.search({...O,get:async()=>{calls++;throw Error('no requests expected')}},{...plan,search,brands:[]},{})
+ }
+ assert.equal(calls,0)
+})

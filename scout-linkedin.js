@@ -434,6 +434,24 @@ async function search(o){
     evidence,li,relevant,pref,missing:ctx.dimensions.filter(v=>!relevant.includes(v)),all:[...all,...baseline.pages,...focused,...social]}
  }
  const checked=await pool(seek,3,check)
+ // The native catalog and the external route must both respect a named
+ // mechanism. Common industry words can otherwise pass the catalog filter.
+ if(typeof ScoutTask!=='undefined'&&typeof ScoutSimilarity!=='undefined'&&ScoutSimilarity.need(request,ctx)){
+  for(const x of checked){
+   if(!x.supported||x.verifiedAction||x.track?.verified||x.contribution?.url)continue
+   const gaps=ScoutTask.missedMechanisms(request,[x.catalog?.summary,x.proof?.excerpt,x.proof?.near].filter(Boolean).join(' · '))
+   if(gaps.length){
+    x.supported=x.confirmed=false
+    x.missing=[...new Set([...(x.missing||[]),...gaps])]
+   }
+  }
+ }
+ for(const x of checked){
+  if(x.supported&&ScoutIntent.customerMarketsOK?.(ctx,[x.catalog?.summary,x.proof?.excerpt,...(x.evidence||[]).map(e=>e.excerpt)].filter(Boolean).join(' · '))===false){
+   x.supported=x.confirmed=false
+   x.missing=[...new Set([...(x.missing||[]),...ctx.customerMarkets])]
+  }
+ }
  if(typeof ScoutSimilarity!=='undefined'&&ScoutSimilarity.coarse(ctx,request)){
   // Industry membership alone cannot establish the requested work. A
   // separately ranked product can still appear with the original excerpt.

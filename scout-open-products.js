@@ -10,6 +10,10 @@ const ScoutOpenProducts=(()=>{
  const junk=new Set('with from your have need this that about their into mine want helps using include does products product app person service company founder found looking find automate want help work tool software system automatically using solution designed based across platform business people built using both also without through after what them like takes gives platform multiple'.split(' '))
  const stem=w=>w.replace(/ies$/,'y').replace(/([a-z]{3,})s$/,'$1').replace(/([a-z]{4,})ing$/,'$1')
  const terms=s=>[...new Set((String(s||'').toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>!junk.has(w)).map(stem))]
+ // Task discovery accepts a short, separate keyword phrase only. Avoid
+ // sending the user's full request, URLs or search operators to Wikimedia.
+ const keywords=s=>typeof s==='string'&&s.length<=80&&/^[a-z0-9][a-z0-9-]{0,24}(?: [a-z0-9][a-z0-9-]{0,24}){1,6}$/i.test(s)&&
+  /[a-z]/i.test(s)&&s.replace(/\D/g,'').length<7&&!/\d{5}|\b(?:or|and|not)\b/i.test(s)&&terms(s).length?s:''
  function details(raw,plan){
   if(!plan||typeof plan.task!=='string'||!Array.isArray(plan.checks)||!Array.isArray(plan.products))return
   const labels=plan.checks.filter(s=>typeof s==='string'&&s.length<=65).slice(0,4)
@@ -21,7 +25,7 @@ const ScoutOpenProducts=(()=>{
   // the vector of the original brief, never replaces that vector.
   if(!/[\u3400-\u9fff]/.test(raw)&&primary.length>=3&&!primary.some(w=>set.has(w)))return
   const groups=labels.map(terms).filter(g=>g.length)
-  return {goal,labels,brands,groups,words:[...new Set([...primary,...set])]}
+  return {goal,labels,brands,groups,words:[...new Set([...primary,...set])],search:keywords(plan.search)}
  }
  function hints(plan){
   return plan.words.map(label=>({label,words:[label,label+'s',label+'ing',label.replace(/y$/,'ies')]}))
@@ -45,10 +49,11 @@ const ScoutOpenProducts=(()=>{
   return value&&!/(?:^|\.)(?:linkedin\.com|x\.com|twitter\.com|t\.co|facebook\.com)$/i.test(new URL(value).hostname)?value:''
  }
  const refURL=s=>s.match(/<ref\b[^>]*>[^<]{0,600}?\|\s*url\s*=\s*(https:\/\/[^\s|{}<>\]]+)/i)?.[1]
- function sourcePage(page,plan,o){
+ function sourcePage(page,plan,o,discovery=''){
   const q=page?.pageprops?.wikibase_item,title=page?.title
-  if(!id(q)||!title||page.ns!==0||page.pageprops.disambiguation!=null||
-   !plan.brands.some(b=>key(b)===key(title)))return
+  if(!id(q)||typeof title!=='string'||!key(title)||page.ns!==0||page.pageprops.disambiguation!=null||
+   (!discovery&&!plan.brands.some(b=>key(b)===key(title))))return
+  if(discovery&&(title.length>90||/[<>{}\[\]@]|^(?:list of |history of )/i.test(title)))return
   const raw=String(page.revisions?.[0]?.slots?.main?.content||'').slice(0,65000).replace(/<!--[\s\S]*?-->/g,'')
   const intro=raw.split(/^==/m)[0],org=base(title)
   if(!/\{\{\s*infobox[ _]+(?:company|software|business|organi[zs]ation|website|nonprofit|mobile app)\b/i.test(intro)||
@@ -104,6 +109,13 @@ const ScoutOpenProducts=(()=>{
    passage+=(passage?' … ':'')+v.s
   }
   if(coverage(passage,plan)<.075)return
+  if(discovery){
+   // Search hits are candidates only. Require task terms in the actual
+   // company-attributed sentences, never in the search snippet or metadata.
+   const wanted=terms(discovery),found=terms(passage)
+   const hits=wanted.filter(w=>found.some(v=>v===w||w.length>=5&&v.startsWith(w)&&/^(?:l?er|or|ed|e)$/.test(v.slice(w.length))))
+   if(!wanted.length||hits.length<Math.min(2,wanted.length))return
+  }
   return {q,org,passage,web,article:article(title),names:[...names.values()]}
  }
  const values=(row,k)=>[...new Set((row?.claims?.[k]||[]).filter(c=>c.rank!=='deprecated'&&!c.qualifiers?.P582)
@@ -112,11 +124,11 @@ const ScoutOpenProducts=(()=>{
   const owners=new Set([org,...Object.values(orgs),...Object.values(people)])
   const unique=(human,k,value)=>!Array.from(owners).some(row=>row&&row.id!==human.id&&values(row,k).some(v=>v.toLowerCase()===value.toLowerCase()))
 
-  if(values(org,'P576').length)return
+  if(org&&org.id!==p.q||values(org,'P576').length||values(org,'P31').includes('Q5'))return
   const founders=values(org,'P112').filter(id)
   const home=values(org,'P856').map(s=>external(o,s)).find(Boolean)||p.web
   const records=p.names.flatMap(candidate=>{
-   const humans=founders.map(k=>people[k]).filter(row=>row&&[row.labels?.en,...row.aliases?.en||[]].some(label=>label?.value&&o.norm(label.value)===o.norm(candidate.name)))
+   const humans=founders.map(k=>people[k]?.id===k?people[k]:null).filter(row=>row&&[row.labels?.en,...row.aliases?.en||[]].some(label=>label?.value&&o.norm(label.value)===o.norm(candidate.name)))
    if(humans.length>1)return []
    const human=humans[0]
    if(human&&(!values(human,'P31').includes('Q5')||values(human,'P570').length))return []
@@ -134,7 +146,8 @@ const ScoutOpenProducts=(()=>{
   if(first)return {...p,person:first,site:home}
  }
  async function search(o,plan,c){
-  if(!plan?.brands.length)return []
+  const phrase=keywords(plan?.search),brands=plan?.brands||[]
+  if(!brands.length&&!phrase)return []
   const query=async(host,opts)=>{
    const url='https://'+host+'/w/api.php?'+new URLSearchParams({...opts,format:'json',formatversion:2,origin:'*'})
    const response=await o.get(url,{},4200)
@@ -142,14 +155,23 @@ const ScoutOpenProducts=(()=>{
    if(data.error)throw Error('source unavailable')
    return data
   }
-  const raw=await query('en.wikipedia.org',{action:'query',titles:lookupNames(plan.brands).join('|'),redirects:1,prop:'pageprops|revisions',rvprop:'content',rvslots:'main'})
-  const pages=(raw.query?.pages||[]).map(p=>sourcePage(p,plan,o)).filter(Boolean)
+  const collect=async(options,discovery='')=>{
+   const raw=await query('en.wikipedia.org',{action:'query',...options,prop:'pageprops|revisions',rvprop:'content',rvslots:'main'})
+   const rows=(raw.query?.pages||[]).slice(0,discovery?6:48).sort((a,b)=>(a.index||0)-(b.index||0))
+   return rows.map(p=>sourcePage(p,plan,o,discovery)).filter(Boolean)
+  }
+  const [named,discovered]=await Promise.all([
+   brands.length?collect({titles:lookupNames(brands).join('|'),redirects:1}).catch(()=>[]):[],
+   phrase?collect({generator:'search',gsrsearch:phrase,gsrlimit:6,gsrnamespace:0},phrase).catch(()=>[]):[]
+  ])
+  const pages=[...named,...discovered].filter((p,i,arr)=>i===arr.findIndex(other=>other.q===p.q))
   const targets=pages.filter(p=>!pages.some(q=>p.q!==q.q&&key(p.org)===key(q.org)))
   if(!targets.length)return []
   const entities=async ids=>ids.length?(await query('www.wikidata.org',{action:'wbgetentities',ids:ids.slice(0,35).join('|'),props:'claims|labels|aliases',languages:'en'})).entities||{}:{}
   const orgs=await entities(targets.map(p=>p.q)).catch(()=>({}))
   const humans=await entities([...new Set(Object.values(orgs).flatMap(org=>values(org,'P112').filter(id)))]).catch(()=>({}))
-  return targets.map(p=>tie(p,orgs[p.q],humans,o,c,orgs)).filter(Boolean)
+  return targets.map(p=>tie(p,orgs[p.q],humans,o,c,orgs)).filter(row=>row&&
+   (named.some(p=>p.q===row.q)||row.person.identity||row.person.reference))
  }
  function adapt(row){
   const {person,article,site,org,passage,fit,relevance}=row,{name,li,social,identity,reference}=person
