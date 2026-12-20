@@ -1,5 +1,44 @@
 # LokaChat Twin 功能与架构文档
 
+## 用一句话找交易所经营者（第 22 轮，本地预览）
+
+[从 Twin 进入](./index.html?demo=workspace&module=people-app&lang=zh&v=people22) · [用原话开始](./scout.html?lang=zh&v=people22&try=exchange) · [查看有个人交易记录的人](./scout.html?lang=zh&v=people22&try=closing) · [查个人 X 与原帖](./scout.html?lang=zh&v=people22&try=exchangePost)
+
+**只需说一次需求。** 例如“我要找到做交易所最牛的人”。先按当前产品的现金流交易场景给出结论，并把这个假设写在结果页。可以换到证券或加密交易所。若问题更具体，只有同一标的、同一任务的人才能入选。页面没有答题流程。
+
+### 怎样决定先问谁
+
+- **先判断交易的是什么。** 整家公司、未来的订阅回款和音乐版税是不同标的。用户没有指定时按可借鉴程度分层。明确问订阅回款时，筛掉音乐版权交易经验。
+- **再判断卡在哪一步。** 缺第一批出价人时找做过市场冷启动的人。有询盘但买不起时，查资金核验。卖家只提供截图时，查核实原始收入的记录。`scout-market-goal.js` 和 `scout-exchange.js` 从交易对象、参与方、经营动作、数量和证据要求生成检索条件。规则仅支持部分说法。未接入持续自主研究的 Agent 集群。
+- **按业务并行检索。** 网页、公开访谈分别查询，合并去重后用姓名、机构、角色和原话核查。人名和机构主页无需用户提供。原有 6 位经营者的来源注释只补充本次命中，页面标为已整理。`scout-broker.js` 从公开交易记录中发现人名，再从任职机构域名下的另一页确认身份，这条路径不读注释名单。网页索引单次最多 4 次请求，并发上限为 2。
+- **把成绩归给正确的人。** 团队累计成交量不能归给 CEO，参与和完成分开显示。要求亲自完成时剔除只有参与记录的人。资金证明确认、广告后台收入核对、第一单底价决策和个人降低违约率分别要求不同的证据。定量变化目前仅支持部分含明确年份、原值、现值及第一人称表述的英文来源。文章中的自述未经独立审计。不能证明的条件不降级。
+- **给出下一步。** 先展示推荐理由、可以问的具体问题和另一方的观点。点击首屏的对应人名直达卡片，无需重新输入。本人业务主页、工作邮箱出处、团队转交与 X 分别标注。X 原帖用官方嵌入响应复核作者、链接、相关交易和公司名，旧品牌需要本次检索有对应记录。未验证私信权限。所有联系入口只供查看，起草仅生成本地可编辑文本。
+
+### 这次检索能说明什么
+
+在一次来源完整的原话检索中，公开节目与网页合计读到 265 条去重记录，复核 15 人，推荐 5 人。按经营问题区分他们。Pipe 的 [Harry Hurst](https://alexdanco.com/2020/07/28/its-not-debt-its-better-an-interview-with-harry-hurst-of-pipe/) 适合谈订阅回款的交易机制，买方 [William Davis](https://www.institutionalinvestor.com/article/2bstlvcy8lgwuff6rbx8g/corner-office/how-a-new-asset-class-is-growing-out-of-subscription-revenue) 可以交叉核对。冷启动可看 [Andrew Gazdecki 的答问](https://www.producthunt.com/p/ama/ama-andrew-from-microacquire-startup-acquisition-marketplace-2)，卖家收入可参考 [Justin Cooke 的访谈](https://www.ebusinessinstitute.com.au/buying-and-selling-websites-with-empire-flippers/)。Jeff Schneider 涉及版税拍卖，Blake Hutchison 涉及潜在买家筛选。没有跨平台个人成交量总榜。
+
+[Tom Howard](https://theygotacquired.com/resources/cornerstone-team/) 的报道写明本人完成 130 多笔，[Joe Burrill](https://flippa.com/blog/from-buying-small-businesses-to-5m-in-transactions-value-flippas-most-successful-broker-unveils-secret-for-success/) 的记录写明参与 208 笔。第二个来源核对身份和机构，未独立复核成交数量。对 [Andrew 的 X 交易更新](https://x.com/agazdecki/status/1443624165907439622)，可复核原帖归属，数字属于平台。
+
+### 内部验收
+
+参考 [TREC 专家检索](https://trec.nist.gov/pubs/trec15/papers/OVERVIEW.pdf#page=9) 分别核查人选相关性与支持材料。下表是本项目的开发检查，与公开基准成绩无关。用户无需填写任何题目。`node scout-service/market-goal-review.cjs <验证目录>` 可从保存的本机浏览器记录重算。`before` 和 `after` 对比相同输入，`after` 为本轮开发中第一次复测，后续页面文案与证据规则继续调整。
+
+| 环节 | 通过条件 | 旧版 | 本轮开发复测 |
+| --- | --- | --- | --- |
+| 交互 | 6 次提交无强制追问 | 6/6 | 6/6 |
+| 理解 | 6 次均识别经营动作及标注的标的、数量或渠道 | 2/6 | 6/6 |
+| 证据 | 5 个应有结果的场景首位有本轮依据及至少两个不同链接 | 4/5 | 5/5 |
+| 首位相关 | 首位符合标注任务及证据要求 | 4/5 | 5/5 |
+| 公开入口 | 首位有可见的公开渠道，含团队转交 | 4/5 | 5/5 |
+| X 追溯 | 指定账号并偏好原帖时，至少核验一条相关原帖 | 0/1 | 1/1 |
+| 暂缓 | 要求本人撮合一千笔时能读懂门槛且不误荐 | 0/1 | 1/1 |
+| 整体 | 首位符合，具体任务其他推荐无错配，硬条件全部保留，来源受限没有结果不算通过 | 3/6 | 6/6 |
+
+另用 5 个未参与初版实现的口语场景检验迁移。首次 0/5，暴露出把第一单理解成总笔数、把财务截图理解成截图软件等问题。调整后这组已属于开发样本。第一次回测 3/5。最后一批 5 次都识别出任务，端到端通过 2/5，另外 3 次网页索引受限，重试仍未恢复。不能把受限时的空白计为正确拒绝，也不能据此推算全网准确率。广告渠道的案例用既有公开检索记录回放可找到 Dave Slutzkin，未计入实时结果。
+
+`market-goal-check.cjs`、`market-post-check.cjs` 和 `work-coverage22-check.cjs` 用虚构输入验证身份、归因、数量、个人账号和原帖等边界。`twin.cjs` 从本机 Twin 输入框进入，检查首屏直达、买方旁证、比较、草稿、三类市场切换及 1280、390、320 像素宽度。该次原话验证网页索引受限，使用 253 条公开节目记录与已整理的补充资料，仍返回 5 人。未向外部发送消息，未发布。
+
 ## 从业务问题找到做过这件事的人（第 21 轮，仅本地）
 
 [直接试交易所找人](./scout.html?lang=zh&v=people21&try=exchange) · [买家付不起](./scout.html?lang=zh&v=people21&try=qualified) · [核实卖家收入和个人 X](./scout.html?lang=zh&v=people21&try=earnings) · [从 Twin 进入](./index.html?demo=workspace&module=people-app&lang=zh&v=people21)

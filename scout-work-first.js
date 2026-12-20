@@ -1,21 +1,22 @@
 // Start with a contribution. A title by itself never proves a contribution.
 // Search snippets nominate pages. Read the pages back before assigning credit.
 const ScoutWorkFirst=(()=>{
- const clean=s=>String(s||'').replace(/\s+/g,' ').trim()
+ const clean=s=>String(s||'').replace(/â€™/g,'’').replace(/\s+/g,' ').trim()
  const fold=s=>clean(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
  const has=(s,n)=>!!fold(n)&&(' '+fold(s)+' ').includes(' '+fold(n)+' ')
  const rejected=/\b(?:never|not|no longer|didn.t|doesn.t|hasn.t|former|previously|left|plans? to|looking for|would like|hopes? to|seeking|job opening|will be|alleged|rumou?red|fictional|hypothetical)\b/i
  const job=/\b(?:co[- ]?founder|founder|CTO|CEO|chief|head|director|manager|lead|engineer|scientist|professor|developer|designer|researcher|creator|president|VP|inventor|architect|operator|coordinator|supervisor)\b/i
  const did=/^,?\s*(?:who |also |personally |has |had |helped |she |he |they |successfully |jointly |first |co[- ])*(creat(?:ed|es)|buil[dt]s?|designed|implemented|developed|shipped|led|leads|managed|deployed|introduced|founded|invented|piloted|launched|wrote|operated|conducted|pioneered|directed|reduced|increased|scaled|delivered|tested|engineered|oversaw|runs?|ran|grew|expanded|administered|rolled out)\b/i
  // Keep "of Operations" in a title when an explicit employer follows.
- const roleOrg=/^(?:, | is | serves as | — | - | \()(?:(?:the |a |an ))?([a-zA-Z& .-]{2,55}?) (?:at|of(?! (?:[A-Z][\w-]* ){1,4}(?:at|for|with|@) [A-Z])|for|@|with) ([A-Z][\w.-]{1,33}(?: [A-Z][\w-]+){0,3})\b/
+ const roleOrg=/^(?:, | is | serves as | — | - | \()(?:(?:the |a |an ))?([a-zA-Z& .-]{2,55}?) (?:at|of(?! (?:[A-Z][\w-]* ){1,4}(?:at|for|with|@) [A-Z])|for|@|with) ([A-Z][\w’'-]{1,33}(?:\.[\w-]+)*(?: [A-Z][\w’'-]+){0,3})\b/
  const sameOrg=(a,b)=>fold(a).replace(/ (?:inc|ltd|llc)$/,'')===fold(b).replace(/ (?:inc|ltd|llc)$/,'')
  const badHost=/^(?:[\w-]+\.)*(?:linkedin\.com|x\.com|twitter\.com|facebook\.com|rocketreach\.co|zoominfo\.com|signalhire\.com|pinterest\.com|reddit\.com|quora\.com|medium\.com|scribd\.com|crunchbase\.com|yahoo\.com|prnewswire\.com|globenewswire\.com|businesswire\.com)$/i
  const ownership=/^(?:(?:co[- ]?)?owner(?:[- ]operator)?|proprietor)$/i
+ const responsibility=/^(?:with (?:overall )?responsibility for|(?:is )?(?:directly )?responsible for)\b/i
  // A business owner can be an operator. Require the actual object of the
  // verb to be the requested work, not a report, a client or a colleague.
  function operated(action,org,expansion,loyalty,requireBakery){
-  const verb=action.match(did)
+  const verb=action.match(did)||loyalty&&action.match(responsibility)
   if(!verb||/\bhelped\b/i.test(verb[0]))return false
   const object=action.slice(verb[0].length).trim()
   if(/\b(?:advis\w+|consult\w+|agenc(?:y|ies)|client\w*|vendor\w*|software|competitor\w*|workshop\w*|webinar\w*|train(?:ing|ed)|hiring|recruit\w*|instead|would|could|planned|might|aims?|hopes?|another|other)\b/i.test(object))return false
@@ -29,7 +30,7 @@ const ScoutWorkFirst=(()=>{
    if(target&&!sameOrg(target,org)&&!/^(?:(?:the|its|her|his|their|our|a) )?(?:(?:family(?:-owned)?|retail|store|bakery|shop|local|regional) )?(?:business|chain|company|operations?|stores?|shops?|baker(?:y|ies)|locations?|branches|outlets?|sites?|expansion|footprint|store count|network)$/i.test(target))return false
   }
   if(loyalty){
-   if(!/^(?:ran|runs?|managed|led|implemented|operated|oversaw|administered|rolled out|launched)$/i.test(verb[1]))return false
+   if(!responsibility.test(action)&&!/^(?:ran|runs?|managed|led|implemented|operated|oversaw|administered|rolled out|launched)$/i.test(verb[1]))return false
    const before=object.split(/\b(?:loyalty|rewards?|membership|points?|frequent[- ]buyer|punch cards?|repeat purchases?)\b/i)[0]
    if(requireBakery&&!/\bbaker(?:y|ies)\b/i.test(before))return false
    const qualifier=before.replace(/\b(?:new|first|digital|mobile|in-store|national|regional|retail|customer|member|storewide) /ig,'').trim()
@@ -58,8 +59,9 @@ const ScoutWorkFirst=(()=>{
    // The named employer can establish the sector of its own stores only.
    // Keep the action and its quantities in the same attributed clause.
    const sector=(expansion||loyalty)&&keys.includes('bakery')&&org.match(/\bbaker(?:y|ies)$/i)?.[0]
-   const evidence=sector?sector+' · '+action:action
-   const credit=did.test(action)&&!(/\b(?:article|interview|book|review|report|talk|panel|conference|news story|podcast|tutorial|blog post|survey) (?:about|on|discussing|covering)\b/i.test(action)||/\b(?:how|while|although|but|whereas|unlike|instead of|without|according to)\b|[;“”]/i.test(action))&&action.length>=14&&action.length<=320&&
+   const claim=loyalty?action.replace(responsibility,'responsible for'):action
+   const evidence=sector?sector+' · '+claim:claim
+   const credit=(did.test(action)||loyalty&&responsibility.test(action))&&!(/\b(?:article|interview|book|review|report|talk|panel|conference|news story|podcast|tutorial|blog post|survey) (?:about|on|discussing|covering)\b/i.test(action)||/\b(?:how|while|although|but|whereas|unlike|instead of|without|according to)\b|[;“”]/i.test(action))&&action.length>=14&&action.length<=320&&
      !/\b(?:how|that|when|whether|if) (?:[A-Z][\w-]+|another|the (?:team|company)) (?:built|created|implemented|launched|led)\b/.test(action)&&
      (!(expansion||loyalty)||operated(action,org,expansion,loyalty,!sector&&keys.includes('bakery')))&&brief.taskOK(evidence)&&brief.features(evidence).length===brief.ctx.dimensions.length
    out.push({name,org,role,action,excerpt,credit,ownerOperated:owner&&credit})
@@ -72,6 +74,10 @@ const ScoutWorkFirst=(()=>{
   if(fold(a.action)===other||words.length>=6&&words.some((_,i)=>i+6<=words.length&&has(other,words.slice(i,i+6).join(' '))))return false
   const tokens=s=>fold(s).replace(/\bco /g,'').split(' ').filter(t=>job.test(t)&&!/^(?:lead|chief|head)$/.test(t))
   if(fold(a.role)===fold(b.role))return true
+  // A common rank does not reconcile two explicitly different functions.
+  const specialty=s=>fold(s).split(' ').filter(t=>!job.test(t)&&!/^(?:of|and|the|senior|junior|vice|co)$/.test(t))
+  const left=specialty(a.role),right=specialty(b.role)
+  if(left.length&&right.length&&!left.some(t=>right.includes(t)))return false
   return tokens(a.role).some(t=>tokens(b.role).includes(t))
  }
  function eligible(c){
@@ -108,14 +114,15 @@ const ScoutWorkFirst=(()=>{
   const [other,episodes]=await Promise.all([primary,interviews(o,brief,subject,'work')])
   const articles=other.some(safe)||c.requireX?[]:await o.exa('work',subject+' '+(c.role||'')+' built launched led case study',
    'Find first-hand accounts identifying a person, their role, employer and work. Exclude jobs and directories.')
-  const seen=new Set()
+  const seen=new Set(),identity=a=>o.exa('identity','"'+a.name+'" "'+a.org+'" '+a.role,'Find an independent professional biography or interview identifying this person’s role and organization.')
+  let paired=false
   async function read(pages){
    const links=[...new Set(pages.filter(safe).map(r=>r.url))].filter(u=>!seen.has(u)).slice(0,3)
    if(!links.length)return []
    links.forEach(u=>seen.add(u))
-   // A required X search already occupied a discovery slot. Reading the
-   // named sources is verification and still shares the overall call cap.
-   const fetched=await o.exa(c.requireX?'identity':'work','','',links)
+   // X or an identity search may already have occupied a discovery slot.
+   // Reading the named sources still shares the overall call cap.
+   const fetched=await o.exa(c.requireX||paired?'identity':'work','','',links)
    return fetched.filter(r=>safe(r)&&links.includes(r.url)&&r.text.length>140).flatMap(r=>{
     scan.read++
     const body=r.text.replace(/^Title: .*?(?:Text: |Content: |Published Date: [^ ]+ )/,'')
@@ -124,8 +131,33 @@ const ScoutWorkFirst=(()=>{
   }
   const pages=[...articles,...other].filter(safe)
   if(!pages.length&&!episodes.length)return []
-  const hints=pages.map(page=>({page,rank:rows(page.text,brief).some(r=>r.credit)?2:brief.taskOK(page.text)?1:0})).sort((a,b)=>b.rank-a.rank)
-  const found=[...await read(hints.map(v=>v.page)),...episodes]
+  // Loose cues only allocate the three read-back slots. None can credit a person.
+  const hints=pages.map(page=>{
+   const text=page.text,people=rows(text,brief),credit=people.find(r=>r.credit)
+   const role=people.find(r=>responsibility.test(r.action))
+   const expansion=c.dimensionKeys?.includes('store expansion')&&/\b(?:second|another|multiple|additional) (?:stores?|storefronts?|shops?|locations?|branches|outlets?)\b/i.test(text)&&/\b(?:expan\w+|grew|open\w*)\b/i.test(text)
+   const match=brief.taskOK(text)
+   const lead=credit||match&&role||expansion&&people.find(r=>/\b(?:founder|owner|operations)\b/i.test(r.role))
+   return {page,lead,rank:credit?5:lead?4:match?3:expansion?2:0}
+  }).sort((a,b)=>b.rank-a.rank)
+  const ordered=hints.map(h=>h.page),first=hints[0]
+  if(first?.lead){
+   const a=first.lead,site=o.root(first.page.url)
+   const bestBio=list=>{
+    const options=list.filter(r=>safe(r)&&o.root(r.url)!==site&&has(r.text,a.name)&&has(r.text,a.org))
+    const original={...a,site,url:first.page.url}
+    return options.find(r=>rows(r.text,brief).some(b=>distinct(original,{...b,site:o.root(r.url),url:r.url})))||options[0]
+   }
+   let alt=bestBio(ordered)
+   // A separate lookup after extracting the work used the final request
+   // without leaving one for the biography. Read both original pages together.
+   if(!alt&&!c.requireX&&!articles.length&&!episodes.some(r=>has(r.name,a.name)&&sameOrg(r.org,a.org))){
+    paired=true
+    alt=bestBio(await identity(a))
+   }
+   if(alt)ordered.splice(1,0,alt)
+  }
+  const found=[...await read(ordered),...episodes]
   scan.interviewCredits=episodes.length
   const credits=[...new Map(found.filter(x=>x.credit).map(x=>[fold(x.name),x])).values()]
   scan.credited=credits.length
@@ -133,7 +165,7 @@ const ScoutWorkFirst=(()=>{
    scan.checked++
    let check=found.find(b=>distinct(a,b))
    if(!check){
-    const [candidates,shows]=await Promise.all([o.exa('identity','"'+a.name+'" "'+a.org+'" '+a.role,'Find an independent professional biography or interview identifying this person’s role and organization.'),interviews(o,brief,a.name+' '+a.org,'identity')])
+    const [candidates,shows]=await Promise.all([identity(a),interviews(o,brief,a.name+' '+a.org,'identity')])
     check=shows.find(b=>distinct(a,b))||(await read(candidates.filter(r=>o.root(r.url)!==a.site&&has(r.text,a.name)&&has(r.text,a.org)))).find(b=>distinct(a,b))
    }
    if(!check)return null

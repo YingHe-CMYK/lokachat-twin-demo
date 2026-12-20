@@ -321,27 +321,62 @@ const ScoutDemoPost=(()=>{
  // from the platform and check its author, status ID and trading content.
  async function marketPost(o,x,market){
   const handle=x.social?.handle?.toLowerCase()
-  if(!handle||x.accountConflict||!x.social.source||ScoutSocial.xAccount(x.social.url).toLowerCase()!==handle)return
+  if(!handle||!x.name||!x.org||x.confirmed===false||x.eligible===false||x.conflict||x.accountConflict||!x.social.source||ScoutSocial.xAccount(x.social.url).toLowerCase()!==handle)return
   const topic=market==='stock'?'stock exchange trading':market==='crypto'?'crypto exchange liquidity':x.operator.model==='receivables'?'recurring revenue trading marketplace':'marketplace buyers sellers'
   const query='site:x.com/'+handle+'/status/ '+x.org+' '+topic
   const pages=await o.exa('x',query,'Find original posts on the marketplace, with direct status links by @'+handle+' only.',undefined,5200)
-  const links=pages.flatMap(r=>{
-   // Public excerpts sometimes expose only a thread ID. It may be
-   // submitted to X for a read-back, never cited as evidence by itself.
-   const thread=r.url.match(/^https:\/\/threadreaderapp\.com\/thread\/([1-9]\d{14,19})(?:\.html)?\/?$/i)
-   const attributed=thread&&new RegExp('^Thread by @'+handle+'\\b','i').test(r.title)
-   const hint=attributed?status('https://x.com/'+handle+'/status/'+thread[1]):null
-   return [status(r.url),...embedded(r.text),hint]
-  }).filter(p=>p?.handle===handle)
+  // An index can suggest an ID. Only an official response can attribute it.
+  // Prefer explicit permalinks over thread IDs and mirrored index entries.
+  const direct=[],threads=[],indirect=[]
+  for(const page of pages){
+   const url=String(page.url||''),title=String(page.title||'')
+   direct.push(status(url),...embedded(page.text))
+   const thread=url.match(/^https:\/\/threadreaderapp\.com\/thread\/([1-9]\d{14,19})(?:\.html)?\/?(?:[?#].*)?$/i)
+   if(thread&&new RegExp('^Thread by @'+handle+'\\b','i').test(title)){
+    threads.push(status('https://x.com/'+handle+'/status/'+thread[1]))
+   }
+   const ref=url.match(/^https:\/\/[\w.-]+\/(?:([a-z0-9_]{1,15})\/status|tweets?)\/([1-9]\d{14,19})\/?(?:[?#].*)?$/i)
+   if(ref&&(!ref[1]||ref[1].toLowerCase()===handle)&&new RegExp('(?:^|[ (])@'+handle+'\\b','i').test(title)){
+    indirect.push(status('https://x.com/'+handle+'/status/'+ref[2]))
+   }
+  }
+  const links=[...direct,...threads,...indirect].filter(p=>p?.handle===handle)
   const posts=[...new Map(links.map(p=>[p.id,p])).values()].slice(0,3)
   if(!posts.length||o.signal?.aborted)return
-  const mentions=new RegExp('(?:^|[^a-z0-9])'+x.org.replace(/\.com$/i,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])','i')
+  // A former brand must be explicitly attached to this person's job in the
+  // current sources. A shared suffix or a word resembling the brand won't do.
+  const quote=s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')
+  const rootName=s=>s.replace(/\.(?:com|io|ai|org|net)$/i,'')
+  const names=[x.org]
+  for(const alias of (x.operator.aliases||[]).slice(0,8)){
+   if(typeof alias!=='string'||alias.length<3||alias.length>85)continue
+   const employer=quote(o.norm(rootName(alias))),name=quote(o.norm(x.name))
+   const role='(?:(?:co )?founder|ceo|president|cfo|coo|managing director)'
+   const job=new RegExp(' (?:'+name+' (?:(?:is|the|a|was|former) ){0,4}'+role+'(?: and '+role+')? (?:of |at )?'+employer+'|'+employer+' (?:s )?'+role+' '+name+'|'+name+' (?:co )?founded '+employer+') ')
+   if(employer&&(x.operator.live||[]).some(r=>[r.title,r.excerpt].some(t=>t&&job.test(' '+o.norm(t)+' '))))names.push(alias)
+  }
+  const mentions=names.map(brand=>{
+   const stem=rootName(brand)
+   const exact='@?'+quote(brand)+(brand!==stem?'|@'+quote(stem):'')
+   return new RegExp('(?:^|[^a-z0-9_@.])(?:'+exact+')(?![a-z0-9_]|\\.[a-z0-9])','gi')
+  })
   const subject=market==='stock'?/\b(?:exchange|stock trading|order flow|equities)\b/i:market==='crypto'?/\b(?:exchange|dex|liquidity|token swaps?)\b/i:/\b(?:marketplace|buyers?|sellers?|trad(?:e|ing|able)|acquisitions?|cash flows?|recurring revenue|receivables)\b/i
   const accepted=await o.tool('x','X · @'+handle+' · original post',async()=>{
    const replies=await Promise.allSettled(posts.map(async p=>{
     const {body,name}=await original(o,p)||{}
-    if(!body||body.length>1000||o.norm(name)!==o.norm(x.name)||!mentions.test(body)||!subject.test(body)||/^RT @/i.test(body))return
-    return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(0,220)}
+    if(!body||body.length>1000||o.norm(name)!==o.norm(x.name)||negative.test(body))return
+    // Words inside a brand (for example "exchange") cannot also prove the topic.
+    const brands=mentions.flatMap(re=>Array.from(body.matchAll(re)))
+    const masked=mentions.reduce((s,re)=>s.replace(re,v=>' '.repeat(v.length)),body)
+    for(const match of brands){
+     const from=Math.max(0,match.index-170),to=match.index+match[0].length+170
+     const cue=subject.exec(masked.slice(from,to))
+     if(!cue)continue
+     const first=Math.min(match.index,from+cue.index),last=Math.max(match.index+match[0].length,from+cue.index+cue[0].length)
+     if(last-first>220)continue
+     const start=Math.max(0,Math.min(first,Math.max(last-220,first-55),body.length-220))
+     return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(start,start+220)}
+    }
    }))
    if(replies.every(r=>r.status==='rejected'))throw replies[0].reason
    return replies.map(r=>r.value).filter(Boolean)

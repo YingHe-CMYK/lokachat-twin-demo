@@ -167,3 +167,8 @@
 .operator-source a {color: #345d82; text-underline-offset: 3px; text-decoration-color: #b1c6db}
 .operator-source a:hover {color: #163957; text-decoration-color: currentColor}
 .operator-source span {color: #60758a; white-space: nowrap}
+
+#net .exchange-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:-4px 0 16px}
+#net .exchange-links a{font-size:13px;line-height:1.6;color:#395f82;text-decoration:none;overflow-wrap:anywhere;padding:2px 0}
+#net .exchange-links b{font-weight:550}
+#net .exchange-links a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}

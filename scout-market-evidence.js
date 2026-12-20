@@ -96,12 +96,38 @@ const ScoutMarketEvidence=(()=>{
   }
   return found
  }
+ // A team procedure alone cannot establish an individual's quantitative
+ // result. Match within a single attributed sentence, with date and bounds.
+ function outcome(row,name,orgs,p){
+  if(!['metric','price'].includes(p.proof))return []
+  const found=[]
+  for(const speaker of segments(row,name,orgs)){
+   const {text}=speaker
+   for(const s of text.split(/(?<=[!?.])\s+/)){
+    if(opposite(s,p.need)||/\?|forecast|expected|hypothetical|wish|assume|imagine|in theory|may have|could have|hope to|would|estimated|claimed|example|if I|\b(?:target|projected)\b/i.test(s))continue
+    const quote=s.slice(0,360)
+    let data
+    if(p.proof==='price'){
+     if(!/\bI (?:personally )?(?:set|chose|approved|decided on) (?:the |our )?(?:first (?:auction.s )?)?(?:reserve price|opening bid)\b/i.test(quote)||!/\bfirst (?:auction|sale|listing)\b/i.test(quote)||!/\b(?:based on|because|using|by comparing)\b/i.test(quote))continue
+     data={decision:true}
+    }else{
+     if(!p.measure||!Number.isFinite(p.ceiling)||p.need!=='risk')continue
+     const m=quote.match(/\bI (?:personally )?(?:cut|lowered|reduced) (?:the |our )?(default|delinquency) rate from (\d+(?:\.\d+)?)% (?:in (20\d\d) )?to (\d+(?:\.\d+)?)% in (20\d\d)\b/i)
+     if(!m||m[1].toLowerCase()!==p.measure||!m[3]||+m[3]>=+m[5]||+m[2]>100||+m[2]<=+m[4]||+m[4]>=p.ceiling)continue
+     data={measure:p.measure,before:+m[2],after:+m[4],from:+m[3],to:+m[5]}
+    }
+    found.push({key:p.need,url:row.url,speaker:speaker.speaker,author:speaker.author,personal:true,quote,data,year:row.published})
+   }
+  }
+  return found
+ }
  // Choose the second search from a published feature on a discovered
  // platform's own site. Raw user text and preselected company names stay out.
  function followup(rows,p){
-  if(p.need!=='vet'||!p.earnings||p.software||!(p.requireX||p.preferX||p.requireContact))return
-  for(const r of rows){
-   if(!r.page||!/\b(?:new feature|product update|launching|announcing)\b/i.test(r.title))continue
+  if(p.need!=='vet'||!p.earnings||p.software||!(p.requireX||p.preferX||p.requireContact||p.proof==='ads'))return
+  const relevant=rows.filter(r=>r.page)
+  for(const r of relevant){
+   if(!/\b(?:new feature|product update|launching|announcing)\b/i.test(r.title))continue
    const src=r.title.match(/\b(?:AdSense|Stripe|PayPal|Shopify)\b/i)?.[0]
    if(!src||!/verif/i.test(r.title)||!/(?:earnings|revenue|sales)/i.test(r.title))continue
    const brand=new URL(r.url).hostname.split('.').slice(-2)[0]
@@ -109,6 +135,13 @@ const ScoutMarketEvidence=(()=>{
    const named=r.intro.match(new RegExp('\\b(?:By|at|on|About) ('+literal(brand)+')\\b','i'))?.[1]
    if(named)return {org:named,source:r.url,query:'"'+named+'" "'+src+'" "interview" CEO revenue traffic verified automated data sellers Twitter transcript'}
   }
+  // Follow a named operator's interview back to the named service even if
+  // the feature announcement is missing from this search index.
+  if(p.proof==='ads')for(const r of relevant){
+   if(!/\bAdSense\b/i.test(r.intro)||!/\b(?:revenue|earnings|verification|verified)\b/i.test(r.intro))continue
+   const named=r.credits[0]?.org||r.intro.match(/\b(?:General Manager|CEO|[Ff]ounder) of ([A-Z][a-zA-Z0-9]{2,24})\b/)?.[1]
+   if(named&&!/the |^Google$|^AdSense$/i.test(named))return {org:named,source:r.url,query:'"'+named+'" "AdSense" "interview" CEO revenue traffic verified automated data sellers Twitter transcript'}
+  }
  }
- return {article,work,followup,opposite}
+ return {article,work,followup,opposite,outcome}
 })()

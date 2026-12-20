@@ -258,7 +258,7 @@
             const link = document.createElement('a');
             description.textContent = chinese ? '说一句你的目标，我来帮你找人。' : app.description;
             link.textContent = chinese ? '单独打开 ↗' : 'Open separately ↗';
-            link.href = chinese ? 'scout.html?lang=zh&v=people21' : 'scout.html?v=people21';
+            link.href = chinese ? 'scout.html?lang=zh&v=people22' : 'scout.html?v=people22';
             link.style.cssText = 'display:inline-block;margin-left:.5em;color:#245577;text-underline-offset:3px';
             link.target = '_blank';
             link.rel = 'noopener noreferrer';

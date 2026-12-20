@@ -10,6 +10,8 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  exchangePost:['做交易所最牛的，人选要有 X，最好贴出他发过的关于交易所的原帖','Find top exchange operators with X accounts, ideally with an original post about the exchange.'],
+  closing:['我想找做过上百笔线上生意买卖的经纪人，想请教最后一步怎么把单子谈成','Find an online business broker with at least 100 closed transactions. How did they close a deal?'],
   earnings:['找交易所做过卖方收入审核的，得有公开 X 账号','Find an acquisition marketplace operator who can verify seller earnings, with a personal X account.'],
   qualified:['平台上架的生意很多，但联系后才发现买家根本买不起','Our listings attract buyers who cannot afford the deal.'],
   exchange:['我要找到做交易所最牛的人','Find the best exchange operators'],
