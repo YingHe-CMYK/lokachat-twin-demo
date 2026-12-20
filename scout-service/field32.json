@@ -1,0 +1,946 @@
+{
+  "benchmarkSha256": "fd4755b283b7310f8520e08e51d8aa4f296acbe8d17edc9755a186d513433427",
+  "inputSha256": "d1b82902812b3e4fee4b089d84ac97da4d2959ff8269aaeb3b4b1efbb1f86284",
+  "runnerSha256": "58ec6e7502e591660ab3b3b74d63f367f35280b02e4cfcafe212dce878e6d3aa",
+  "candidateCommit": "a473559e5cbae1b2d9f428ec44a58d907b395caa",
+  "candidateTree": "eadf1ca8d7d77ead0232e51bc06faf04c6b6c3a5",
+  "baselineCommit": "4e6de92e58bd4f202749464873d553b826e52704",
+  "baselineTree": "1152d7de1ed864399741c0995bfca145fdfd3961",
+  "scope": "One browser submission per prompt per release, public V31 and frozen local V32. Versioned script names identify the served baseline. The corresponding main revision is recorded without byte-level attestation. A separate evaluator designed and reviewed all eight prompts, hidden from the implementation agent until its V32 freeze. No retries, no outreach.",
+  "protocol": {
+    "purpose": "A paired comparison of the same eight short practical requests across two releases. Each language has four different prompts. Each language by source by intent cell appears once. The source group is that of the reference company, not the returned answer.",
+    "selection": "Adaptations of public problems and discussions, not verbatim quotes or assertions about the original poster. The references are supported examples, never an exclusive answer key. Purposive cross-profession sample. No company, person, source, or answer in the prompts. The first four references have a numeric public directory ID. The remaining four reference names are absent from the same frozen YC snapshot by exact case-insensitive company, slug and former name. No local search coverage screening or pretesting.",
+    "directory": "https://yc-oss.github.io/api/companies/all.json",
+    "directorySha256": "4c5c8bf4d0ed999272633380d3e3699c3c3b49028a81279d66b2810ef8363765",
+    "test": "Freeze prompts, reference evidence, criteria, thresholds and runner before the first attempt. Use the identical browser runner and inputs once per release at least seven seconds apart. No prompt edits, hints, manual retries, message sends or substituted results. Preserve first submissions, provider limits, no-person results, clarification requests and errors. Score only visible people in original order, including provisional cards. Search implementation stays blind until its revision is frozen.",
+    "roles": {
+      "problem": "No explicit role required. Accept a publicly attributed founder of the relevant solution or a named directly responsible builder, creator, lead or operator of that solution with product-level evidence.",
+      "founder": "Requires a documented founder or co-founder of the relevant company or product, including prior founders.",
+      "builder": "Accept the documented founder, co-founder, creator, developer or directly responsible product lead for that product. A generic title alone is insufficient."
+    },
+    "primary": "A full hit is one named person with the required documented role and BOTH must-have features independently supported for the same product or service. For a multi-product business, require a clear association of the person with the solution. Count any supported rival. A relevant company name, role alone, broad keyword overlap, an anonymous product, or a fabricated attribution cannot pass. A first-card role check is scored separately from capabilities. An empty, clarification-only, or failed response counts zero.",
+    "evidence": "Review the returned sources and product or role detail pages directly linked from them. Public attributed directory profiles qualify. Do not repair omitted evidence by using the reference answer alone or unrelated web pages. Report one-based indices of supported musts for each of the first three visible people. Missing evidence does not establish that a feature is absent.",
+    "secondary": "Report full-role-and-feature top 1 and top 3, first-card role and individual features, no person, provisional versus confirmed, unsupported confirmed recommendations, per-stratum rates, provider availability and limits. Median and nearest-rank p95 from click to initial panel, before delayed related cards. Do not equate speed with relevance. No outreach, live financial transactions or account access.",
+    "targets": {
+      "firstFullMinOf8": 6,
+      "anyTop3FullMinOf8": 7,
+      "firstRoleMinOf8": 7,
+      "firstMustMinOf16": 14,
+      "problemFirstFullMinOf4": 3,
+      "explicitFirstFullMinOf4": 3,
+      "directoryFirstFullMinOf4": 3,
+      "externalFirstFullMinOf4": 3,
+      "enFirstFullMinOf4": 3,
+      "zhFirstFullMinOf4": 3,
+      "noCardsMaxOf8": 1,
+      "unsupportedConfirmedMax": 0,
+      "pageOrCaptureErrorsMax": 0,
+      "p50msMax": 8000,
+      "p95msMax": 15000
+    },
+    "limits": "These thresholds are product targets for this small evaluation, not a statistical claim or proof the returned person is best. One evaluator designs and reviews the set. Local vs hosted paths, different quotas and provider availability can confound comparisons."
+  },
+  "scoring": "firstFullRank is the first person in the first three visible cards with a supported role and both features. firstRole is the attribution to the returned product, not evidence of its fit. firstMust gives supported one-based feature indexes. Missing evidence does not mean that a feature never existed. The UI label profile denotes a provisional suggestion. Denominators include errors, empty screens and clarification-only responses. The problem and sparse groups are the same four cases. Explicit combines founder and builder requests.",
+  "limits": "Two captures of the same Edexia FAQ conflict. The public search index supported the authoring reference, while a directly opened VCE-specific version described custom rubrics as planned. We retained the frozen question and both denominators, withholding that feature. If fully supported, V32 would score 2/8 for top 1 and top 3, and 4/16 for features. These are sensitivity figures only. Timings include the off-topic clarification. The local V32 run used a snapshot in place of live Exchange when triggered. Provider limits are logged per query, including cooldowns. Browser HTTP 429 counts are separate. No account balances or spending were collected. Local versus hosted paths and variable source availability prevent causal speed comparisons.",
+  "summary": {
+    "v31": {
+      "n": 8,
+      "top1": 1,
+      "top3": 1,
+      "firstMust": 2,
+      "firstRole": 3,
+      "noCards": 5,
+      "confirmedFirst": 0,
+      "profileFirst": 3,
+      "relatedFirst": 0,
+      "unsupportedConfirmed": 0,
+      "clarificationOnly": 1,
+      "pageOrCaptureErrors": 0,
+      "p50ms": 4862.5,
+      "p95msNearestRank": 6374,
+      "providerStatus": {
+        "criteria": {
+          "limited": 7,
+          "not run": 1
+        },
+        "exa": {
+          "limited": 7,
+          "not run": 1
+        },
+        "product-plan": {
+          "not run": 5,
+          "limited": 3
+        },
+        "embedding": {
+          "not run": 5,
+          "ok": 3
+        },
+        "passages": {
+          "not run": 5,
+          "ok": 3
+        },
+        "liveExchange": {
+          "not run": 5,
+          "ok": 3
+        },
+        "snapshot": {
+          "not run": 8
+        },
+        "softwareListings": {
+          "not run": 6,
+          "empty": 2
+        },
+        "taskVocabulary": {
+          "not run": 8
+        }
+      },
+      "http429Requests": {
+        "researchWorker": 4,
+        "exa": 2
+      },
+      "minimumSpacingMs": 8020,
+      "manifestSha256": "ade4b1ff0b1f8f5355965dacd40e209c741dd875f2bc6042ae5559f8f595531a",
+      "start": "2026-12-20T13:29:38.816Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "external": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 0,
+        "firstRole": 2,
+        "noCards": 2
+      },
+      "en": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 0,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "zh": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 2,
+        "noCards": 2
+      },
+      "sparse": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 0,
+        "firstRole": 0,
+        "noCards": 4
+      },
+      "explicit": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 3,
+        "noCards": 1
+      },
+      "meetsTarget": {
+        "firstFullMinOf8": false,
+        "anyTop3FullMinOf8": false,
+        "firstRoleMinOf8": false,
+        "firstMustMinOf16": false,
+        "problemFirstFullMinOf4": false,
+        "explicitFirstFullMinOf4": false,
+        "directoryFirstFullMinOf4": false,
+        "externalFirstFullMinOf4": false,
+        "enFirstFullMinOf4": false,
+        "zhFirstFullMinOf4": false,
+        "noCardsMaxOf8": false,
+        "unsupportedConfirmedMax": true,
+        "pageOrCaptureErrorsMax": true,
+        "p50msMax": true,
+        "p95msMax": true
+      }
+    },
+    "v32": {
+      "n": 8,
+      "top1": 1,
+      "top3": 1,
+      "firstMust": 3,
+      "firstRole": 2,
+      "noCards": 6,
+      "confirmedFirst": 0,
+      "profileFirst": 2,
+      "relatedFirst": 0,
+      "unsupportedConfirmed": 0,
+      "clarificationOnly": 1,
+      "pageOrCaptureErrors": 0,
+      "p50ms": 3073.0,
+      "p95msNearestRank": 7397,
+      "providerStatus": {
+        "criteria": {
+          "limited": 7,
+          "not run": 1
+        },
+        "exa": {
+          "limited": 7,
+          "not run": 1
+        },
+        "product-plan": {
+          "limited": 5,
+          "not run": 3
+        },
+        "embedding": {
+          "ok": 5,
+          "not run": 3
+        },
+        "passages": {
+          "ok": 5,
+          "not run": 3
+        },
+        "liveExchange": {
+          "not run": 5,
+          "unavailable": 3
+        },
+        "snapshot": {
+          "not run": 5,
+          "ok": 3
+        },
+        "softwareListings": {
+          "not run": 6,
+          "empty": 2
+        },
+        "taskVocabulary": {
+          "ok": 5,
+          "not run": 3
+        }
+      },
+      "http429Requests": {
+        "researchWorker": 6,
+        "exa": 2
+      },
+      "minimumSpacingMs": 8021,
+      "manifestSha256": "9ba2848100626e9ae73900478792c4bf3b093e420cee53dedf68061abb725f4f",
+      "start": "2026-12-20T13:44:49.850Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 3,
+        "firstRole": 2,
+        "noCards": 2
+      },
+      "external": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 0,
+        "firstRole": 0,
+        "noCards": 4
+      },
+      "en": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 1,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "zh": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "sparse": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 1,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "explicit": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "meetsTarget": {
+        "firstFullMinOf8": false,
+        "anyTop3FullMinOf8": false,
+        "firstRoleMinOf8": false,
+        "firstMustMinOf16": false,
+        "problemFirstFullMinOf4": false,
+        "explicitFirstFullMinOf4": false,
+        "directoryFirstFullMinOf4": false,
+        "externalFirstFullMinOf4": false,
+        "enFirstFullMinOf4": false,
+        "zhFirstFullMinOf4": false,
+        "noCardsMaxOf8": false,
+        "unsupportedConfirmedMax": true,
+        "pageOrCaptureErrorsMax": true,
+        "p50msMax": true,
+        "p95msMax": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "directory",
+      "lang": "en",
+      "form": "problem",
+      "query": "I have 90 essays to grade and need a first pass using my own marking rubric.",
+      "must": [
+        "Draft grades for student essays",
+        "Apply the teacher’s own assessment rubric"
+      ],
+      "competitorCheck": "General writing feedback or a plagiarism score is insufficient.",
+      "reference": {
+        "person": "Daniel Gibbon",
+        "company": "Edexia",
+        "sources": [
+          "https://www.ycombinator.com/companies/edexia",
+          "https://edexia.com/faq"
+        ],
+        "origin": 30165,
+        "needSource": "https://www.reddit.com/r/ELATeachers/comments/1s65794/how_do_you_grade_essays/",
+        "caveat": "Custom rubric support is disputed across versions of the public FAQ. The frozen example does not override the evidence review."
+      },
+      "v31": {
+        "ms": 4870,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "No person was shown for essay grading."
+      },
+      "v32": {
+        "ms": 7383,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": null,
+        "firstMust": [
+          1
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Daniel Gibbon",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/edexia",
+              "https://www.edexia.com/"
+            ],
+            "evidence": "YC names the Edexia founder and supports draft essay grading. The indexed general FAQ supports teacher-selected criteria, but the directly opened VCE FAQ at the same URL says custom rubrics are planned. The product overview describes teacher review and VCAA standards. The custom-rubric requirement remains unresolved, so it earns no credit.",
+            "productDetail": [
+              "https://edexia.com/faq",
+              "https://edexia.com/how-it-works"
+            ]
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "group": "directory",
+      "lang": "zh",
+      "form": "founder",
+      "query": "想认识帮企业把货海运到非洲、还负责进口清关的服务商创始人。",
+      "must": [
+        "Sea freight to Africa",
+        "Import customs clearance through the same service"
+      ],
+      "competitorCheck": "A freight quote marketplace without brokerage capability is insufficient.",
+      "reference": {
+        "person": "Kingsley Oti",
+        "company": "SEND",
+        "sources": [
+          "https://www.ycombinator.com/companies/send",
+          "https://blog.send.ng/"
+        ],
+        "origin": 13524,
+        "needSource": "https://www.reddit.com/r/freightforwarding/comments/1t64ok9/looking_to_connect_with_nigerian_freight/"
+      },
+      "v31": {
+        "ms": 6368,
+        "status": "missing",
+        "visiblePeople": 2,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Kingsley Oti",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/send",
+              "https://www.send.ng/"
+            ],
+            "evidence": "The attributed SEND profile explicitly combines African sea freight, shipping documentation and the customs process in one service."
+          },
+          {
+            "name": "Moses Enenwali",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/topship",
+              "https://topship.africa/"
+            ],
+            "evidence": "The Topship directory record and freight page support African sea imports. The explicit clearance inclusion is for an export route and does not establish equivalent clearance for African imports.",
+            "productDetail": [
+              "https://topship.africa/sea-freight"
+            ]
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        }
+      },
+      "v32": {
+        "ms": 3912,
+        "status": "missing",
+        "visiblePeople": 2,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Kingsley Oti",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/send",
+              "https://www.send.ng/"
+            ],
+            "evidence": "The attributed SEND profile explicitly combines African sea freight, shipping documentation and the customs process in one service."
+          },
+          {
+            "name": "Moses Enenwali",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/topship",
+              "https://topship.africa/"
+            ],
+            "evidence": "The Topship directory record and freight page support African sea imports. The explicit clearance inclusion is for an export route and does not establish equivalent clearance for African imports.",
+            "productDetail": [
+              "https://topship.africa/sea-freight"
+            ]
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "group": "directory",
+      "lang": "zh",
+      "form": "problem",
+      "query": "手机应用的付费墙每改一次都得等审核，我想不发新版就能测试两种方案。",
+      "must": [
+        "Compare different mobile paywall variants in an experiment",
+        "Launch or change that experiment without releasing a new app build"
+      ],
+      "competitorCheck": "Ordinary subscription billing alone does not cover paywall experimentation.",
+      "reference": {
+        "person": "Jake Mor",
+        "company": "Superwall",
+        "sources": [
+          "https://www.ycombinator.com/companies/staffbar",
+          "https://superwall.com/solutions/paywall-a-b-testing-experimentation"
+        ],
+        "origin": 23948,
+        "needSource": "https://www.reddit.com/r/iOSProgramming/comments/1n2614r/whats_better_for_paywalls_revenuecat_or_superwall/"
+      },
+      "v31": {
+        "ms": 3335,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The system treated mobile paywall experiments as a growth-lead request. No person was shown."
+      },
+      "v32": {
+        "ms": 2814,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The system treated mobile paywall experiments as a growth-lead request. No person was shown."
+      }
+    },
+    {
+      "id": 4,
+      "group": "directory",
+      "lang": "en",
+      "form": "builder",
+      "query": "Who built a code editor where two developers can edit the same file live in a browser?",
+      "must": [
+        "Browser-based code editing",
+        "Simultaneous editing of the same code by multiple users"
+      ],
+      "competitorCheck": "File sharing, screen sharing and asynchronous code review are insufficient.",
+      "reference": {
+        "person": "Amjad Masad",
+        "company": "Replit",
+        "sources": [
+          "https://www.ycombinator.com/companies/replit",
+          "https://replit.com/blog/multi",
+          "https://replit.com/blog/collab"
+        ],
+        "origin": 1879,
+        "needSource": "https://softwarerecs.stackexchange.com/questions/10580/real-time-code-collaboration"
+      },
+      "v31": {
+        "ms": 4855,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The two collaborating developers were treated as two requested candidates. No person was shown."
+      },
+      "v32": {
+        "ms": 1834,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The two collaborating developers were treated as two requested candidates. No person was shown."
+      }
+    },
+    {
+      "id": 5,
+      "group": "external",
+      "lang": "en",
+      "form": "problem",
+      "query": "My photography clients keep texting file numbers. I need a private gallery where they can mark their picks.",
+      "must": [
+        "Access-controlled client photo galleries",
+        "Clients select photos within the gallery for the photographer"
+      ],
+      "competitorCheck": "A public portfolio or simple photo delivery link alone does not prove private proofing.",
+      "reference": {
+        "person": "Phoebe Jiang",
+        "company": "Pixieset",
+        "sources": [
+          "https://bcbusiness.ca/business/general/30-under-30-winner-phoebe-jiang/",
+          "https://help.pixieset.com/hc/en-us/articles/360058713951-Getting-started-with-Client-Gallery",
+          "https://website-help.pixieset.com/en/articles/4064071-using-favorite-lists-for-client-proofing"
+        ],
+        "origin": "https://www.reddit.com/r/photography/comments/1qwrsib/letting_client_choose_photos/",
+        "needSource": "https://www.reddit.com/r/photography/comments/1qwrsib/letting_client_choose_photos/"
+      },
+      "v31": {
+        "ms": 1314,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "No person was shown for a private gallery with client proof selection."
+      },
+      "v32": {
+        "ms": 3332,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        },
+        "note": "No person was shown for a private gallery with client proof selection."
+      }
+    },
+    {
+      "id": 6,
+      "group": "external",
+      "lang": "zh",
+      "form": "builder",
+      "query": "谁做过用手机拍一张纸质乐谱就能把曲子演奏出来的工具？",
+      "must": [
+        "Optical recognition of printed musical notation from a phone photo",
+        "Audio playback of the recognized score"
+      ],
+      "competitorCheck": "A sheet music viewer or a player for existing MIDI files alone is insufficient.",
+      "reference": {
+        "person": "Anthony Wilkes",
+        "company": "PlayScore",
+        "sources": [
+          "https://www.playscore.co/about-playscore-2/",
+          "https://www.playscore.co/"
+        ],
+        "origin": "https://music.stackexchange.com/questions/2906/tool-to-help-read-sheet-music",
+        "needSource": "https://music.stackexchange.com/questions/2906/tool-to-help-read-sheet-music"
+      },
+      "v31": {
+        "ms": 6374,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Adithya Rohith",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/taanai",
+              "https://taan.ai/"
+            ],
+            "evidence": "YC lists this founder. Taan composes a soundtrack for video. That does not establish reading printed sheet music from a phone photograph or performing its notes."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "empty",
+          "taskVocabulary": "not run"
+        }
+      },
+      "v32": {
+        "ms": 2812,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty",
+          "taskVocabulary": "ok"
+        },
+        "note": "No person was shown. The interpretation separated paper, score and performance and did not resolve the musical notation task."
+      }
+    },
+    {
+      "id": 7,
+      "group": "external",
+      "lang": "zh",
+      "form": "problem",
+      "query": "地里的作物叶子长斑了，想拍张照片看是什么病、该怎么处理。",
+      "must": [
+        "Crop disease identification from a plant photo",
+        "Treatment recommendations for the diagnosed crop problem"
+      ],
+      "competitorCheck": "Species identification alone does not show diagnosis or treatment advice.",
+      "reference": {
+        "person": "Simone Strey",
+        "company": "Plantix",
+        "sources": [
+          "https://plantix.net/en/blog/simone-strey-moves-from-berlin-to-india/",
+          "https://plantix.net/en/"
+        ],
+        "origin": "https://gardening.stackexchange.com/questions/52681/spots-on-tomato-leaves",
+        "needSource": "https://gardening.stackexchange.com/questions/52681/spots-on-tomato-leaves"
+      },
+      "v31": {
+        "ms": 44,
+        "status": "clarify",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "not run",
+          "exa": "not run",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The clarification asked whether to digitize, organize or repair originals. It did not address crop disease or treatment. The clarification-only response is a miss."
+      },
+      "v32": {
+        "ms": 30,
+        "status": "clarify",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "not run",
+          "exa": "not run",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "not run"
+        },
+        "note": "The clarification asked whether to digitize, organize or repair originals. It did not address crop disease or treatment. The clarification-only response is a miss."
+      }
+    },
+    {
+      "id": 8,
+      "group": "external",
+      "lang": "en",
+      "form": "founder",
+      "query": "Which founder made an app that sends fire callouts to volunteers’ phones and shows who is responding?",
+      "must": [
+        "Dispatch fire incident alerts to volunteer firefighters’ phones",
+        "See which team members are responding to the call"
+      ],
+      "competitorCheck": "A public emergency news feed without crew responses is insufficient.",
+      "reference": {
+        "person": "Joseph Sullivan",
+        "company": "Active911",
+        "sources": [
+          "https://www.firerescue1.com/fire-products/crew-scheduling-software/press-releases/active911-showcasing-product-line-at-fdic-2021-ISFvY3ZlHT7uq9gK/",
+          "https://active911.com/products/activealert/",
+          "https://active911.com/industries/firefighters/"
+        ],
+        "origin": "https://www.reddit.com/r/Firefighting/comments/1jvrfdv",
+        "needSource": "https://www.reddit.com/r/Firefighting/comments/1jvrfdv"
+      },
+      "v31": {
+        "ms": 6369,
+        "status": "mismatch",
+        "visiblePeople": 3,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Divyaditya Shrivastava",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/paladin",
+              "https://paladindrones.io/"
+            ],
+            "evidence": "The Paladin founder works on drone dispatch and video from incident scenes. Neither phone callouts to volunteers nor crew response tracking is supported."
+          },
+          {
+            "name": "Isaiah Granet",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/bland-ai",
+              "https://bland.com/"
+            ],
+            "evidence": "Bland AI provides telephone agents. The linked records do not establish volunteer fire dispatch or responder tracking."
+          },
+          {
+            "name": "Hriday Kemburu",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/wildfire",
+              "https://getwildfire.com/"
+            ],
+            "evidence": "Wildfire began with safety alerts for college campuses. This does not evidence a volunteer fire dispatch and response system."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "empty",
+          "taskVocabulary": "not run"
+        }
+      },
+      "v32": {
+        "ms": 7397,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty",
+          "taskVocabulary": "ok"
+        },
+        "note": "Only related work appeared. No attributable person was shown for fire dispatch and crew response."
+      }
+    }
+  ]
+}

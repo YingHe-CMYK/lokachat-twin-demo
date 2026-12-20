@@ -1,0 +1,531 @@
+{
+  "benchmarkSha256": "fd4755b283b7310f8520e08e51d8aa4f296acbe8d17edc9755a186d513433427",
+  "inputSha256": "d1b82902812b3e4fee4b089d84ac97da4d2959ff8269aaeb3b4b1efbb1f86284",
+  "runnerSha256": "58ec6e7502e591660ab3b3b74d63f367f35280b02e4cfcafe212dce878e6d3aa",
+  "originalScoredSha256": "878a88a7f6faa089220fac31789bc89e7e639c1143650d848554f24970d45483",
+  "candidateCommit": "3105e13bf313b482eb17e704b99747563362d362",
+  "candidateTree": "13fd8b0ab2e0a088806ff324f8541dd052a90efa",
+  "scope": "V32.1 development replay on the same eight requests after disclosure and refinement. It is not a fresh holdout. The original V31 and V32 first submissions remain in the separate original score file. One local pass using the frozen browser script, scored by the same reviewer. No outreach.",
+  "scoring": "Original V32 rubric and targets apply. One-based must indexes indicate features supported by returned sources and directly linked product details. Attribution checks identity and role separately from relevance. A profile is provisional. All eight prompts remain in the denominator. No credit for the disputed custom rubric feature. Median and nearest-rank p95 are measured to the initial panel.",
+  "limits": "Provider limits are logged per query including cooldowns. HTTP 429 responses are counted separately. Results on this previously disclosed sample cannot establish generalization.",
+  "summary": {
+    "v321": {
+      "n": 8,
+      "top1": 2,
+      "top3": 2,
+      "firstMust": 5,
+      "firstRole": 5,
+      "noCards": 3,
+      "confirmedFirst": 0,
+      "profileFirst": 5,
+      "relatedFirst": 0,
+      "unsupportedConfirmed": 0,
+      "clarificationOnly": 0,
+      "pageOrCaptureErrors": 0,
+      "p50ms": 3848.5,
+      "p95msNearestRank": 6412,
+      "providerStatus": {
+        "criteria": {
+          "limited": 8
+        },
+        "exa": {
+          "limited": 8
+        },
+        "product-plan": {
+          "limited": 8
+        },
+        "embedding": {
+          "ok": 7,
+          "limited": 1
+        },
+        "passages": {
+          "ok": 7,
+          "limited": 1
+        },
+        "liveExchange": {
+          "not run": 3,
+          "unavailable": 5
+        },
+        "snapshot": {
+          "not run": 3,
+          "ok": 5
+        },
+        "softwareListings": {
+          "not run": 5,
+          "empty": 3
+        },
+        "taskVocabulary": {
+          "ok": 8
+        }
+      },
+      "http429Requests": {
+        "researchWorker": 11,
+        "exa": 2
+      },
+      "minimumSpacingMs": 8021,
+      "manifestSha256": "67ff00e9b9244ecfa1f2b2d369227687d4ac428358af2955714fe777b14da7af",
+      "start": "2026-12-20T13:48:29.036Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 4,
+        "top1": 2,
+        "top3": 2,
+        "firstMust": 5,
+        "firstRole": 4,
+        "noCards": 0
+      },
+      "external": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 0,
+        "firstRole": 1,
+        "noCards": 3
+      },
+      "en": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 1,
+        "firstRole": 3,
+        "noCards": 1
+      },
+      "zh": {
+        "n": 4,
+        "top1": 2,
+        "top3": 2,
+        "firstMust": 4,
+        "firstRole": 2,
+        "noCards": 2
+      },
+      "sparse": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 3,
+        "firstRole": 2,
+        "noCards": 2
+      },
+      "explicit": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 2,
+        "firstRole": 3,
+        "noCards": 1
+      },
+      "meetsTarget": {
+        "firstFullMinOf8": false,
+        "anyTop3FullMinOf8": false,
+        "firstRoleMinOf8": false,
+        "firstMustMinOf16": false,
+        "problemFirstFullMinOf4": false,
+        "explicitFirstFullMinOf4": false,
+        "directoryFirstFullMinOf4": false,
+        "externalFirstFullMinOf4": false,
+        "enFirstFullMinOf4": false,
+        "zhFirstFullMinOf4": false,
+        "noCardsMaxOf8": false,
+        "unsupportedConfirmedMax": true,
+        "pageOrCaptureErrorsMax": true,
+        "p50msMax": true,
+        "p95msMax": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "directory",
+      "lang": "en",
+      "form": "problem",
+      "query": "I have 90 essays to grade and need a first pass using my own marking rubric.",
+      "must": [
+        "Draft grades for student essays",
+        "Apply the teacher’s own assessment rubric"
+      ],
+      "competitorCheck": "General writing feedback or a plagiarism score is insufficient.",
+      "v321": {
+        "ms": 6412,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": null,
+        "firstMust": [
+          1
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Daniel Gibbon",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/edexia",
+              "https://www.edexia.com/"
+            ],
+            "evidence": "YC names the Edexia founder and supports draft essay grading. The indexed general FAQ supports teacher-selected criteria, but the directly opened VCE FAQ at the same URL says custom rubrics are planned. The product overview describes teacher review and VCAA standards. The custom-rubric requirement remains unresolved, so it earns no credit.",
+            "productDetail": [
+              "https://edexia.com/faq",
+              "https://edexia.com/how-it-works"
+            ]
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "group": "directory",
+      "lang": "zh",
+      "form": "founder",
+      "query": "想认识帮企业把货海运到非洲、还负责进口清关的服务商创始人。",
+      "must": [
+        "Sea freight to Africa",
+        "Import customs clearance through the same service"
+      ],
+      "competitorCheck": "A freight quote marketplace without brokerage capability is insufficient.",
+      "v321": {
+        "ms": 3388,
+        "status": "missing",
+        "visiblePeople": 2,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Kingsley Oti",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/send",
+              "https://www.send.ng/"
+            ],
+            "evidence": "The attributed SEND profile explicitly combines African sea freight, shipping documentation and the customs process in one service."
+          },
+          {
+            "name": "Moses Enenwali",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/topship",
+              "https://topship.africa/"
+            ],
+            "evidence": "The Topship directory record and freight page support African sea imports. The explicit clearance inclusion is for an export route and does not establish equivalent clearance for African imports.",
+            "productDetail": [
+              "https://topship.africa/sea-freight"
+            ]
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "group": "directory",
+      "lang": "zh",
+      "form": "problem",
+      "query": "手机应用的付费墙每改一次都得等审核，我想不发新版就能测试两种方案。",
+      "must": [
+        "Compare different mobile paywall variants in an experiment",
+        "Launch or change that experiment without releasing a new app build"
+      ],
+      "competitorCheck": "Ordinary subscription billing alone does not cover paywall experimentation.",
+      "v321": {
+        "ms": 3858,
+        "status": "mismatch",
+        "visiblePeople": 2,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Brian Anglin",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/staffbar",
+              "https://superwall.com/"
+            ],
+            "evidence": "YC identifies a Superwall founder. Superwall describes mobile paywall A/B experiments launched from its dashboard without an app store release.",
+            "productDetail": [
+              "https://superwall.com/solutions/paywall-a-b-testing-experimentation"
+            ]
+          },
+          {
+            "name": "Zach Witzel",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/helium",
+              "https://tryhelium.com/"
+            ],
+            "evidence": "Helium documents running paywall tests from a visual editor after SDK integration. The reviewed sources do not state as clearly whether a release is unnecessary."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "group": "directory",
+      "lang": "en",
+      "form": "builder",
+      "query": "Who built a code editor where two developers can edit the same file live in a browser?",
+      "must": [
+        "Browser-based code editing",
+        "Simultaneous editing of the same code by multiple users"
+      ],
+      "competitorCheck": "File sharing, screen sharing and asynchronous code review are insufficient.",
+      "v321": {
+        "ms": 3969,
+        "status": "mismatch",
+        "visiblePeople": 4,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Luke Igel",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/kino-ai",
+              "https://kino.ai/"
+            ],
+            "evidence": "Kino is a real-time video editor. Coding agents can modify its video timeline, but it is not a browser code editor for two developers."
+          },
+          {
+            "name": "Andrew Pareles",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/void",
+              "https://useglass.ai/"
+            ],
+            "evidence": "Void is a code editor. The linked sources do not establish browser-based editing or simultaneous work in the same file."
+          },
+          {
+            "name": "Maksim Ivanov",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/agentic-labs-2",
+              "https://agenticlabs.com/"
+            ],
+            "evidence": "Agentic Labs offers engineering design tools. No browser-based simultaneous source-code editing is demonstrated."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "group": "external",
+      "lang": "en",
+      "form": "problem",
+      "query": "My photography clients keep texting file numbers. I need a private gallery where they can mark their picks.",
+      "must": [
+        "Access-controlled client photo galleries",
+        "Clients select photos within the gallery for the photographer"
+      ],
+      "competitorCheck": "A public portfolio or simple photo delivery link alone does not prove private proofing.",
+      "v321": {
+        "ms": 3839,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        },
+        "note": "The gallery and privacy interpretation was on topic, but no person was displayed."
+      }
+    },
+    {
+      "id": 6,
+      "group": "external",
+      "lang": "zh",
+      "form": "builder",
+      "query": "谁做过用手机拍一张纸质乐谱就能把曲子演奏出来的工具？",
+      "must": [
+        "Optical recognition of printed musical notation from a phone photo",
+        "Audio playback of the recognized score"
+      ],
+      "competitorCheck": "A sheet music viewer or a player for existing MIDI files alone is insufficient.",
+      "v321": {
+        "ms": 3336,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty",
+          "taskVocabulary": "ok"
+        },
+        "note": "The system identified the music, photo and playback task, but only related work appeared without a qualifying person."
+      }
+    },
+    {
+      "id": 7,
+      "group": "external",
+      "lang": "zh",
+      "form": "problem",
+      "query": "地里的作物叶子长斑了，想拍张照片看是什么病、该怎么处理。",
+      "must": [
+        "Crop disease identification from a plant photo",
+        "Treatment recommendations for the diagnosed crop problem"
+      ],
+      "competitorCheck": "Species identification alone does not show diagnosis or treatment advice.",
+      "v321": {
+        "ms": 3363,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run",
+          "taskVocabulary": "ok"
+        },
+        "note": "The unrelated clarification was removed. The system recognized crop diagnosis from a photo but displayed no person."
+      }
+    },
+    {
+      "id": 8,
+      "group": "external",
+      "lang": "en",
+      "form": "founder",
+      "query": "Which founder made an app that sends fire callouts to volunteers’ phones and shows who is responding?",
+      "must": [
+        "Dispatch fire incident alerts to volunteer firefighters’ phones",
+        "See which team members are responding to the call"
+      ],
+      "competitorCheck": "A public emergency news feed without crew responses is insufficient.",
+      "v321": {
+        "ms": 4344,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Divyaditya Shrivastava",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/paladin",
+              "https://paladindrones.io/"
+            ],
+            "evidence": "The Paladin founder works on drone dispatch and video from incident scenes. Neither phone callouts to volunteers nor crew response tracking is supported."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "limited",
+          "passages": "limited",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty",
+          "taskVocabulary": "ok"
+        }
+      }
+    }
+  ]
+}

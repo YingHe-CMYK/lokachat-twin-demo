@@ -1,6 +1,41 @@
 # LokaChat 找人工作流与验证记录
 
-[打开英文找人页](./scout.html?v=people31) · [查看第 31 轮逐题证据](./scout-service/field31.json) · [功能与架构](./ARCHITECTURE.md)
+[打开英文找人页](./scout.html?v=people32) · [第 32 轮逐题证据](./scout-service/field32.json) · [功能与架构](./ARCHITECTURE.md)
+
+## 第 32 轮 · 用中英文业务问题查找负责人
+
+可以直接输入 “Each month we manually chase clients to pay overdue invoices.”，让系统从业务动作推断要找做过应收催款的人。实测修正了把手动催款解读成发票录入的错误。另一条需求 “I run a restaurant. How do I let people order at the table and pay with a QR code?” 在开发回放中找到 Orderli 创始人 Maurits Franken，原文支持桌边扫码下单，付款能力须另核。两个例子用于开发验证，不计入下表。
+
+### 先定规则，再看人选
+
+[公开基线 4e6de92](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/4e6de92e58bd4f202749464873d553b826e52704) 与 [首次候选 a473559](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/a473559e5cbae1b2d9f428ec44a58d907b395caa) 各查 8 次。每个需求只提交一次。中英文各 4 条，直接说困难与明确请求找人各 4 条，参考解法在目录内外各 4 条。评审独立封存输入、来源、标准、脚本和目标，开发者固定检索实现后才能看到问题。参考人物不是唯一正确答案。完整命中要求同一人有明确的创办或负责证据，且同一产品满足两项指定能力。查不到人、只显示澄清问题和仅有公司名都计入分母。
+
+[原始对照及预设标准](./scout-service/field32.json) · [独立复核](./scout-service/field32-review.json) · [公开题修正回放](./scout-service/field32-replay.json) · [32.2 与 32.3 限流复测](./scout-service/field32-final.json)
+
+| 验证环节 | 预设门槛 | 31 版 | 32 版盲测 | 32.1 已知题复测 |
+| --- | ---: | ---: | ---: | ---: |
+| 意图推断，仅描述问题的首位完整命中 | ≥ 3/4 | 0/4 | 0/4 | 1/4 |
+| 明确找人的首位完整命中 | ≥ 3/4 | 1/4 | 1/4 | 1/4 |
+| 召回，无人物卡的请求 | ≤ 1/8 | 5/8 | 6/8 | 3/8 |
+| 归属，首位具备可核对的角色 | ≥ 7/8 | 3/8 | 2/8 | 5/8 |
+| 功能，首位有依据的条件总数 | ≥ 14/16 | 2/16 | 3/16 | 5/16 |
+| 排序，首位完整命中 | ≥ 6/8 | 1/8 | 1/8 | 2/8 |
+| 排序，前三至少一人完整命中 | ≥ 7/8 | 1/8 | 1/8 | 2/8 |
+| 参考产品在目录外，首位完整命中 | ≥ 3/4 | 0/4 | 0/4 | 0/4 |
+| 无依据却标为确认 | 0 | 0 | 0 | 0 |
+| 页面或采集错误 | 0 | 0 | 0 | 0 |
+| 中位等待时间 | ≤ 8 秒 | 4.86 秒 | 3.07 秒 | 3.85 秒 |
+| P95 等待时间，按最近秩 | ≤ 15 秒 | 6.37 秒 | 7.40 秒 | 6.41 秒 |
+
+结果未到目标。对照中的两版各有 7 次通用条件解析和 Exa 检索被限流。产品规划也都未返回，语义向量和段落复排实际成功次数分别为 3/3 和 5/5。两版实时来源可用性不同，无法把速度和结果差异全部归于代码。三轮均没有确认卡，不能用零误确认推导出高准确率。
+
+首轮中，SEND 创始人 Kingsley Oti 的资料支持非洲海运及清关。Edexia 有作文批改依据，但官网对教师能否自行指定评分标准的说法冲突，该项不计。首位复核的两名评审均给出 1/8。题目披露后修正了产品使用者被当成目标岗位、拍照诊断被当成照片整理，以及免发版实验被当成招聘增长人员的问题。[3105e13](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/3105e13bf313b482eb17e704b99747563362d362) 同题回放新增 Superwall 的 Brian Anglin，命中 2/8。回放用于定位回归，不能代表新需求的命中率。
+
+[中间修复 ae24add](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/ae24add940d2a944d9a09289ee1c1f09a3262c97) 还要求编辑动作与文件类型、告警与消息发送彼此对应。连接编程助手的视频剪辑软件不能证明做过代码编辑器。可在仓库根目录运行 `node scout-service/task32-check.cjs`、`node scout-service/market-scope32-check.cjs`、`node scout-service/role-scope32-check.cjs`、`node scout-service/open-products-check.cjs`、`node scout-service/product-site-check.cjs` 重查边界。要复测界面，请用全新会话逐条提交 JSON 中的 query，等结果或澄清出现，记录可见卡片顺序、出处和耗时。不要重试后挑选更好的结果。打开 Message 不算已经联系到本人。\n\n限流复测见 [a33653f](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/a33653f94782e7177578f702fd9b1f483acf6369) 和[逐条记录](./scout-service/field32-final.json)。在语义服务不可用时，产品服务的市场词辅助召回，不能单独证明个人经历。涉及图片识别时，原文必须同时出现图片输入与识别动作，才进入相关人选。
+
+32.3 版复测中，通用网页查询、条件解析、产品规划、向量各 8 次均限流，段落比较 7 次均限流。首位和前三完整命中仍为 2/8。首位角色可核对 4/8、关键条件 5/16，4/8 没有人物卡。中位等待 3.32 秒，P95 为 8.91 秒。首位中的临床诊断产品满足图片输入与诊断动作，却不满足农业场景，未计完整命中。
+
+[上线修正 c8b90cd](https://github.com/YingHe-CMYK/lokachat-twin-demo/commit/c8b90cd88f358d5b7224110aa55e6210379fe87f) 做了针对性浏览器复测。作物病害查询现在显示没有能核实的匹配，排除了临床检测。牙科预约查询仍显示同业相关人选。语义向量与段落复排均返回 429 时，分账应用的官网署名和功能核对仍能返回 Jon Bittner，消息草稿的收件人正确。检查了 320、390、1280 像素布局。这次仅核对修正点，没有把已公开的题目重新计作盲测。
 
 ## 第 31 轮 · 按实际工作找人，核实本人身份
 

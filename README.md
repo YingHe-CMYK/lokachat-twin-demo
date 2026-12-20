@@ -2,14 +2,18 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people31)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people31)
+- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people32)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people32)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
 
 ## Finding someone by the problem they solved
+
+Release 32 accepts a short account of what keeps going wrong. Try “Each month we manually chase clients to pay overdue invoices.” The search checks work on invoice collection. If a project covers part of your request, **In the source** highlights terms in the original passage and **Check next** points to missing evidence. Read the source to judge how the person helped. The [paired assessment](./scout-service/field32.json) records the misses as well as the matches.
+
+**Message** opens an editable introduction. **Send** starts or continues a private LokaChat conversation. A new recipient needs the invitation to join. A public profile does not provide access to someone’s external inbox.
 
 Try “We need separate audio tracks for each remote podcast guest. Who built this?” or “Who built a service to recover failed subscription payments? Include their personal X account.” Open **Why this match** to see the product and the founder’s role. **Message** opens an editable introduction. Only **Send** creates a conversation.
 

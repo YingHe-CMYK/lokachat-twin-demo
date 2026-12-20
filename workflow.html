@@ -15,7 +15,7 @@
 @media(min-width:860px){#field17 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:541px) and (max-width:859px){#field17 .metrics{grid-template-columns:1fr 1fr}#field17 .metric:last-child{grid-column:auto}}
 </style><main>
-<nav><b>LokaChat</b><a href="scout.html?v=people31">智能找人 ↗</a></nav>
+<nav><b>LokaChat</b><a href="scout.html?v=people32">智能找人 ↗</a></nav>
 <h1>谁做过你想做的事？</h1>
 <p>你只要描述任务。比如，想找亲自做过订阅产品付费实验的人，了解他们如何把试用用户转成付费用户。</p>
 <div class="steps">
@@ -25,6 +25,17 @@
 <div class="step"><b>04　比较人选</b><h3>优先看最相关的经历</h3><p>按任务匹配度查看人选，打开原始出处核对细节，再决定联系谁。系统不会自动发信。</p></div>
 </div>
 <div class="trials"><a href="scout.html?lang=en&amp;try=growth&amp;v=people17">找做过试用转付费的人 ↗</a><a href="scout.html?lang=en&amp;try=research&amp;v=people17">按研究方向找通讯作者 ↗</a><a href="scout.html?lang=en&amp;try=work&amp;v=people17">从截图和分步指南找实际开发者 ↗</a><a href="scout.html?lang=en&amp;try=compare&amp;v=people17">比较三家创始人的经验 ↗</a><a href="scout.html?lang=en&amp;try=identity&amp;v=people17">核对本人主页与账号 ↗</a><a href="scout.html?lang=en&amp;try=scenario&amp;v=people17">从餐厅漏接电话找产品创始人 ↗</a><a href="scout.html?lang=en&amp;try=deals&amp;v=people17">按投资经历找人 ↗</a><a href="scout.html?lang=en&amp;try=creator&amp;v=people17">用两件作品找作者和 X ↗</a><a href="scout.html?lang=en&amp;try=byline&amp;v=people17">按论文署名找人 ↗</a></div>
+<section id="evidence32">
+<h2>第 32 轮 · 直接说遇到的困难</h2>
+<p>比如「手机应用的付费墙每改一次都得等审核，我想不发新版就能测试两种方案。」系统从这句话判断需要找做过付费墙实验的人。回放找到了 Superwall 创始人 Brian Anglin。打开产品和团队出处，可以分别查产品怎么做实验、这位创始人做过什么。</p>
+<div class="metrics">
+<div class="metric"><b>1 / 8</b><span>新需求盲测中，首位角色和两项功能都能核实。旧版也是 1 项，预设目标为 6 项。</span></div>
+<div class="metric"><b>2 / 8</b><span>看过问题并改进后，32.1 版同题复测。新增完整命中来自免发版实验。</span></div>
+<div class="metric"><b>0 / 4</b><span>参考产品在目录外时，各轮的首位完整命中均为零。通用网页搜索受限。</span></div>
+</div>
+<p>32.3 版在语义服务也限流的情况下复测，8 条中仍有 2 条首位完整满足条件。随后增加行业核对，避免把临床检测试剂照片分析推荐给需要识别作物病害的人。该需求目前还没有找到合适人选。</p>\n<p>找人页的 In the source 标注资料中出现的概念，Check next 列出还需核对的内容。相关人选可能只满足部分要求。点 Message 可以编辑开场白，按 Send 创建站内会话。首次联系需要把邀请交给对方，对方加入后才能收发消息。</p>
+<p><a href="scout-service/field32.json">查看 8 条需求、来源和逐项核对</a> · <a href="scout-service/field32-final.json">查看限流复测</a> · <a href="https://github.com/YingHe-CMYK/lokachat-twin-demo/blob/main/MATCHING.md">各环节目标和实测</a></p>
+</section>
 <section id="evidence31">
 <h2>第 31 轮 · 从功能查到具体负责人</h2>
 <p>试着输入「朋友一起出去旅游，想按每个人实际付的钱来分摊费用。有什么创始人做了这类手机应用？」。找人页会核对应用能做什么，再查公司官网有没有写明创始人姓名。实测找到 Splitwise 的 Jon Bittner。打开 Product listing 查看分账功能，打开 Founding record 查看官网署名。</p>

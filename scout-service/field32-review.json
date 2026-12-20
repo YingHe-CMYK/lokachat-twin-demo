@@ -1,0 +1,119 @@
+{
+  "version": "a473559",
+  "scope": "Independent assessment of only the first visible person per captured request. One-based required-feature indices. No-person and clarification outcomes score zero. No searches repeated.",
+  "totals": {
+    "n": 8,
+    "visible": 2,
+    "noPerson": 6,
+    "role": 2,
+    "conditions": 3,
+    "possibleConditions": 16,
+    "top1Full": 1
+  },
+  "rows": [
+    {
+      "id": 1,
+      "name": "Daniel Gibbon",
+      "company": "Edexia",
+      "state": "provisional",
+      "role": true,
+      "must": [
+        1
+      ],
+      "conditions": 1,
+      "full": false,
+      "why": "YC lists Gibbon as founder/CEO and describes essay grading. The linked product FAQ confirms proposed grades for teacher review. Its answer to 'Can I use my own rubric?' says custom rubric support is planned. Teacher corrections to a fixed rubric do not establish a teacher-supplied rubric.",
+      "sources": [
+        "https://www.ycombinator.com/companies/edexia",
+        "https://www.edexia.com/",
+        "https://edexia.com/faq"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Kingsley Oti",
+      "company": "SEND",
+      "state": "provisional",
+      "role": true,
+      "must": [
+        1,
+        2
+      ],
+      "conditions": 2,
+      "full": true,
+      "why": "YC names Oti as founder of SEND, an Africa freight forwarder and customs broker. The service describes worldwide suppliers, ocean freight to destination, African customs clearance, and delivery under the same provider.",
+      "limits": "The linked www host was unavailable. The same product on the bare domain was available as an older snapshot. This verifies advertised capabilities, not present-day operating status.",
+      "sources": [
+        "https://www.ycombinator.com/companies/send",
+        "https://www.send.ng/",
+        "https://send.ng/"
+      ]
+    },
+    {
+      "id": 3,
+      "name": null,
+      "state": "no person",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "A growth-role refinement and unverified pages are shown, without an attributed person for the paywall experiments.",
+      "sources": []
+    },
+    {
+      "id": 4,
+      "name": null,
+      "state": "no person",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "No person was shown. The interface interpreted two developers collaborating as a request for two candidates.",
+      "sources": []
+    },
+    {
+      "id": 5,
+      "name": null,
+      "state": "no person",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "No person was shown for the private photo proofing request.",
+      "sources": []
+    },
+    {
+      "id": 6,
+      "name": null,
+      "state": "no person",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "Only related company information, with no attributed builder for printed-score recognition and playback.",
+      "sources": []
+    },
+    {
+      "id": 7,
+      "name": null,
+      "state": "clarification only",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "The clarification is about digitizing or restoring originals rather than crop disease diagnosis. No person was shown.",
+      "sources": []
+    },
+    {
+      "id": 8,
+      "name": null,
+      "state": "no person",
+      "role": false,
+      "must": [],
+      "conditions": 0,
+      "full": false,
+      "why": "Related products do not give a visible, attributable founder of a volunteer fire dispatch service.",
+      "sources": []
+    }
+  ]
+}
