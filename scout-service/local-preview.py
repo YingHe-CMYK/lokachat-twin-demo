@@ -23,11 +23,11 @@ META = (b'<meta name="scout-local-market" content="/api/scout/market">'
 # or expose a filesystem directory through a generic static-file handler.
 PUBLIC = re.compile(
     r'(?:[A-Za-z0-9_-]+\.(?:html|js|css)'
-    r'|(?:directory|profiles|scout-(?:examples|exchange-sources|language|market-index|track-records|pair-archive|portfolio|projects))\.json'
+    r'|(?:directory|profiles|scout-(?:examples|exchange-sources|language|market-index|track-records|pair-archive|portfolio|projects|capabilities|work-sources))\.json'
     r'|(?:portraits|contact-portraits)/[A-Za-z0-9_.-]+\.(?:jpg|png)'
     r'|source-icons/[A-Za-z0-9_-]+\.svg'
     r'|rive-face/(?:chat-face\.riv|chat-(?:face|orb)\.js|runtime/(?:canvas_advanced\.mjs|rive(?:_fallback)?\.wasm))'
-    r'|scout-service/(?:benchmark|(?:field|people|scenario)-check|field(?:[6-9]|1[0-7]|26|27)'
+    r'|scout-service/(?:benchmark|(?:field|people|scenario)-check|field(?:[6-9]|1[0-7]|26|27|28)'
     r'|interview-topics|merged-evidence|proceedings(?:-modern)?|public-evidence)\.json)'
 )
 

@@ -1,0 +1,771 @@
+{
+  "date": "2026-12-20",
+  "baseline": "892ebbef6e87a29f239d858c96862be1bb5a7d7d",
+  "scope": "English and Chinese founder-search requests adapted from public questions. Chrome, GitHub Pages baseline, local static release files, public services where available. First result reviewed against required product capabilities, founder attribution and requested X. No live delivery to the people shown. No claim about personal responsibility, realized outcomes or comparative superiority.",
+  "protocol": "Two sequential sets, A (10) and B (6). Requests and rubrics were withheld until the first run for each set was saved. The first pass of B followed changes based on A. Both sets then informed vocabulary and archived evidence, including sources for reference products. The final replay measures regression coverage only. Full requires all mandatory conditions. Missing and unsupported results both count as failures. Timing uses nearest rank from submit to search completion.",
+  "summary": {
+    "n": 16,
+    "previous": 1,
+    "first": 1,
+    "replay": 16,
+    "archiveHelped": 14,
+    "limited": 16,
+    "p50ms": 2648,
+    "p95ms": 10361
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "A",
+      "query": "Our first enterprise customer is asking for SOC 2. Who founded a product that automates collecting the evidence for that audit?",
+      "criterion": "Named founder or cofounder, same product explicitly automates collection of SOC 2 evidence. Consulting alone or selling unrelated security software does not qualify.",
+      "adaptedFrom": "https://www.reddit.com/r/soc2/comments/1xdjmmq/anyone_here_done_soc_2_without_vanta_or_drata/",
+      "note": "The earlier evidence only described enterprise AI. Check automation of SOC 2 evidence collection.",
+      "previous": {
+        "ms": 12805,
+        "returned": 9,
+        "review": "insufficient",
+        "first": {
+          "name": "Nikhara Nirghin",
+          "org": "Chima",
+          "links": [
+            "https://www.ycombinator.com/companies/chima",
+            "https://www.withchima.com/"
+          ]
+        }
+      },
+      "first": {
+        "ms": 6581,
+        "returned": 9,
+        "review": "insufficient",
+        "first": {
+          "name": "Nikhara Nirghin",
+          "org": "Chima",
+          "links": [
+            "https://www.ycombinator.com/companies/chima",
+            "https://www.withchima.com/"
+          ]
+        }
+      },
+      "final": {
+        "ms": 10361,
+        "returned": 2,
+        "review": "full",
+        "first": {
+          "name": "Adam Markowitz",
+          "org": "Drata",
+          "links": [
+            "https://drata.com/frameworks/soc-2",
+            "https://drata.com/about"
+          ]
+        },
+        "checked": [
+          "Audit evidence collection",
+          "SOC 2",
+          "Automated evidence collection"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 2,
+      "group": "A",
+      "query": "我们的小团队把订阅软件卖到好几个国家，光处理各地的 VAT 就忙不过来了。想找一位做过软件销售 Merchant of Record 的创始人聊聊，要有他本人的 X 账号。",
+      "criterion": "Named founder of a merchant-of-record service for software subscriptions that assumes sales tax or VAT handling, with a matched personal X account. Payment processing alone is insufficient.",
+      "adaptedFrom": "https://www.reddit.com/r/SaaS/comments/1tex3fu/vatgst_for_saas_how_do_you_handle_international/",
+      "note": "The category was interpreted as an employer. The founder’s own link directory points to @christianbowens, correcting the initial reference.",
+      "previous": {
+        "ms": 836,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 479,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 4851,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Christian Owens",
+          "org": "Paddle",
+          "links": [
+            "https://www.paddle.com/paddle-101",
+            "https://www.paddle.com/blog/paddle-turns-10-learnings-from-the-last-decade",
+            "https://linktr.ee/christianowens"
+          ]
+        },
+        "personalX": {
+          "url": "https://x.com/christianbowens",
+          "source": "https://linktr.ee/christianowens"
+        },
+        "checked": [
+          "Merchant of record",
+          "Software sales",
+          "Sales tax handling",
+          "subscriptions"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 3,
+      "group": "A",
+      "query": "We lose days counting doors and windows on construction drawings before we can bid. Which founder has built software to automate quantity takeoffs from plans?",
+      "criterion": "Named founder and product automating construction takeoffs from plans, including counts of openings or other plan symbols. No requirement to demonstrate both doors and windows separately.",
+      "adaptedFrom": "https://www.reddit.com/r/estimators/comments/1ucel37/selftaught_estimator_looking_for_workflow_advice/",
+      "note": "Require plan-derived measurements and counts. Manual estimating alone is insufficient.",
+      "previous": {
+        "ms": 3390,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 2823,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 3534,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Patrick Murphy",
+          "org": "Togal.AI",
+          "links": [
+            "https://www.togal.ai/",
+            "https://www.togal.ai/news/togal-ai-founder-named-miami-tech-leader",
+            "https://www.togal.ai/trades/door-and-hardware"
+          ]
+        },
+        "checked": [
+          "Construction takeoffs",
+          "Construction drawings",
+          "Plan symbol counts",
+          "Automated takeoffs",
+          "construction"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 4,
+      "group": "A",
+      "query": "Shopify 店里的换货都得客服来回发邮件，顾客只想自己换个尺码。想认识做过自助换货产品的创业者。",
+      "criterion": "Founder or cofounder whose product provides customer-initiated exchanges for Shopify merchants, including a size or variant exchange. Shipping labels or refunds alone are insufficient.",
+      "adaptedFrom": "https://www.reddit.com/r/shopify/comments/1ol6qnf/struggling_with_returns_exchanges_and_inventory/",
+      "note": "Shopify support is too broad. Look for a customer-initiated size or variant exchange.",
+      "previous": {
+        "ms": 7593,
+        "returned": 2,
+        "review": "insufficient",
+        "first": {
+          "name": "Arjun Paul",
+          "org": "ZOKO",
+          "links": [
+            "https://www.ycombinator.com/companies/zoko",
+            "https://www.zoko.io/"
+          ]
+        }
+      },
+      "first": {
+        "ms": 3765,
+        "returned": 2,
+        "review": "insufficient",
+        "first": {
+          "name": "Arjun Paul",
+          "org": "ZOKO",
+          "links": [
+            "https://www.ycombinator.com/companies/zoko",
+            "https://www.zoko.io/"
+          ]
+        }
+      },
+      "final": {
+        "ms": 4445,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Jonathan Poma",
+          "org": "Loop Returns",
+          "links": [
+            "https://apps.shopify.com/loop-returns",
+            "https://www.loopreturns.com/blog/origin-story/",
+            "https://help.loopreturns.com/en/articles/11380097",
+            "https://techcrunch.com/2019/11/12/loop-returns-picks-up-10-million-in-series-a-led-by-firstmark-capital/"
+          ]
+        },
+        "checked": [
+          "Merchandise exchanges",
+          "Variant exchanges",
+          "Customer self-service",
+          "Shopify"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 5,
+      "group": "A",
+      "query": "Our sales engineers keep answering the same security questionnaires for different prospects. Who’s built a tool that drafts answers from what we’ve already written?",
+      "criterion": "Named founder or product builder with a tool that drafts vendor security questionnaire answers from prior answers or existing documentation. Evidence collection or security scanning alone is insufficient.",
+      "adaptedFrom": "https://www.reddit.com/r/cybersecurity/comments/1n0hdck/how_do_you_automate_answering_security/",
+      "note": "The sales engineers are the users. The target builds questionnaire software using existing answers or documents.",
+      "previous": {
+        "ms": 1998,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 1578,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 3645,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Chas Ballew",
+          "org": "Conveyor",
+          "links": [
+            "https://www.conveyor.com/landing-page/security-questionnaire-automation-software",
+            "https://www.conveyor.com/authors/chas-ballew",
+            "https://docs.conveyor.com/docs/past-answers"
+          ]
+        },
+        "checked": [
+          "Questionnaire responses",
+          "Responses from prior materials"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 6,
+      "group": "A",
+      "query": "我们开宠物医院，兽医看完诊还要加班补病历。想找把问诊录音自动写成兽医病历的软件创始人。",
+      "criterion": "Founder or cofounder of software that converts veterinary consultations or dictated audio into clinical records. Human medicine alone or a generic transcription tool fails.",
+      "adaptedFrom": "https://www.reddit.com/r/VetTech/comments/1o1khn4/ai_soap_notes/",
+      "note": "Medical documentation by itself leaves the animal-care requirement unresolved.",
+      "previous": {
+        "ms": 6395,
+        "returned": 4,
+        "review": "insufficient",
+        "first": {
+          "name": "Vincent Paffrath",
+          "org": "CONUS",
+          "links": [
+            "https://www.ycombinator.com/companies/conus"
+          ]
+        }
+      },
+      "first": {
+        "ms": 3182,
+        "returned": 4,
+        "review": "insufficient",
+        "first": {
+          "name": "Vincent Paffrath",
+          "org": "CONUS",
+          "links": [
+            "https://www.ycombinator.com/companies/conus"
+          ]
+        }
+      },
+      "final": {
+        "ms": 5529,
+        "returned": 4,
+        "review": "full",
+        "first": {
+          "name": "Kevin Cohen",
+          "org": "VetRec",
+          "links": [
+            "https://www.ycombinator.com/companies/vetrec",
+            "https://vetrec.io/au/about"
+          ]
+        },
+        "checked": [
+          "Clinical note generation",
+          "Veterinary care",
+          "Consultation audio input"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 7,
+      "group": "A",
+      "query": "Every pull request gets a preview app, but the developers are all sharing one test database. Who started a company that gives each preview its own Postgres branch? Please include their personal X.",
+      "criterion": "Named founder of a product offering separate PostgreSQL branches for preview deployments or pull requests and an attributable personal X account. Hosting ordinary PostgreSQL alone fails.",
+      "adaptedFrom": "https://www.reddit.com/r/SQL/comments/1u07dem/how_are_you_managing_isolated_postgres_database/",
+      "note": "Preview isolation must cover Postgres. Check the founder’s personal X separately.",
+      "previous": {
+        "ms": 4163,
+        "returned": 2,
+        "review": "insufficient",
+        "first": {
+          "name": "Bohdan Zhuravel",
+          "org": "magnum",
+          "links": [
+            "https://github.com/zhuravel/magnum/commits?author=zhuravel"
+          ]
+        }
+      },
+      "first": {
+        "ms": 932,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 2446,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Paul Copplestone",
+          "org": "Supabase",
+          "links": [
+            "https://supabase.com/kb/faqs/branching/preview-database-per-pr",
+            "https://www.ycombinator.com/companies/supabase",
+            "https://review.firstround.com/how-supabase-became-the-essential-infrastructure-for-the-ai-era-paul-copplestone-co-founder-ceo/",
+            "https://supabase.com/docs/guides/deployment/branching"
+          ]
+        },
+        "personalX": {
+          "url": "https://x.com/kiwicopple",
+          "source": "https://review.firstround.com/how-supabase-became-the-essential-infrastructure-for-the-ai-era-paul-copplestone-co-founder-ceo/"
+        },
+        "checked": [
+          "Database branching",
+          "PostgreSQL",
+          "Preview environments"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 8,
+      "group": "A",
+      "query": "十几个客户都在各自的 Slack 频道报问题，工程师老漏掉。哪位创始人的产品能把这些对话直接变成可跟踪的客服工单？",
+      "criterion": "Named founder or cofounder of software that creates trackable support tickets from customer Slack conversations. Notifications from an existing ticketing tool alone fail.",
+      "adaptedFrom": "https://www.reddit.com/r/CustomerSuccess/comments/1rx6gw3/how_are_you_managing_support_across_10_slack/",
+      "note": "The ticket must originate in Slack, not merely trigger a notification in Slack.",
+      "previous": {
+        "ms": 4263,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 5007,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 2798,
+        "returned": 4,
+        "review": "full",
+        "first": {
+          "name": "Tom Bachant",
+          "org": "Unthread",
+          "links": [
+            "https://www.ycombinator.com/companies/unthread",
+            "https://unthread.io/"
+          ]
+        },
+        "checked": [
+          "Conversation to ticket",
+          "Slack ticket intake",
+          "Slack"
+        ],
+        "archiveInFirst": false,
+        "limited": true
+      }
+    },
+    {
+      "id": 9,
+      "group": "A",
+      "query": "Our customers aren’t choosing to cancel. Their card payments fail at renewal. Who built a service specifically to win back those subscription payments?",
+      "criterion": "Founder or credited builder of a product that automatically recovers failed subscription payments through retries or dunning. Voluntary cancellation surveys or general payment processing alone fail.",
+      "adaptedFrom": "https://www.reddit.com/r/stripe/comments/1skyvty/how_do_you_handle_failed_subscription_payments_in/",
+      "note": "FlyCode describes a second payment attempt using a backup card after a failed subscription charge.",
+      "previous": {
+        "ms": 8442,
+        "returned": 9,
+        "review": "full",
+        "first": {
+          "name": "Tzachi Davidovich",
+          "org": "FlyCode",
+          "links": [
+            "https://www.ycombinator.com/companies/flycode",
+            "https://www.flycode.com/"
+          ]
+        }
+      },
+      "first": {
+        "ms": 3002,
+        "returned": 5,
+        "review": "full",
+        "first": {
+          "name": "Tzachi Davidovich",
+          "org": "FlyCode",
+          "links": [
+            "https://www.ycombinator.com/companies/flycode",
+            "https://www.flycode.com/"
+          ]
+        }
+      },
+      "final": {
+        "ms": 2648,
+        "returned": 6,
+        "review": "full",
+        "first": {
+          "name": "Tzachi Davidovich",
+          "org": "FlyCode",
+          "links": [
+            "https://www.ycombinator.com/companies/flycode",
+            "https://www.flycode.com/"
+          ]
+        },
+        "checked": [
+          "Failed payment recovery",
+          "subscriptions"
+        ],
+        "archiveInFirst": false,
+        "limited": true
+      }
+    },
+    {
+      "id": 10,
+      "group": "A",
+      "query": "I'd like to talk to a founder who made an open-source product for both feature flags and A/B tests. We need to run it on our own servers.",
+      "criterion": "Named founder or cofounder of the same open-source, self-hostable implementation that supports both flags and A/B testing. No separate experiment vendor, paid cloud-only capability or unrelated addon.",
+      "adaptedFrom": "https://www.reddit.com/r/devops/comments/t9kdyg/what_feature_toggleflag_service_are_you_using/",
+      "note": "Hosting an unrelated open-source tool is insufficient. Both experimentation and feature control must be available.",
+      "previous": {
+        "ms": 5706,
+        "returned": 9,
+        "review": "insufficient",
+        "first": {
+          "name": "Mohammad AbuAboud",
+          "org": "Activepieces",
+          "links": [
+            "https://www.ycombinator.com/launches/HrV-activepieces-open-source-alternative-to-zapier",
+            "https://www.ycombinator.com/companies/activepieces"
+          ]
+        }
+      },
+      "first": {
+        "ms": 4018,
+        "returned": 9,
+        "review": "insufficient",
+        "first": {
+          "name": "Mohammad AbuAboud",
+          "org": "Activepieces",
+          "links": [
+            "https://www.ycombinator.com/launches/HrV-activepieces-open-source-alternative-to-zapier",
+            "https://www.ycombinator.com/companies/activepieces"
+          ]
+        }
+      },
+      "final": {
+        "ms": 1963,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Jeremy Dorn",
+          "org": "GrowthBook",
+          "links": [
+            "https://github.com/growthbook/growthbook",
+            "https://www.growthbook.io/about",
+            "https://docs.growthbook.io/"
+          ]
+        },
+        "checked": [
+          "Feature flags",
+          "A/B testing",
+          "Open source",
+          "Self-hosting"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 11,
+      "group": "B",
+      "query": "我们面包店打烊前常剩下不少当天的面包。想找一位做过帮商家把这些余货打折卖给附近顾客的平台创始人。",
+      "criterion": "A founder or cofounder whose platform lets shops sell surplus food to local consumers at reduced prices. A donation-only service fails.",
+      "adaptedFrom": "https://www.reddit.com/r/Philippines/comments/lpp2sf",
+      "note": "Check a paid local resale of surplus food and a reduced purchase price.",
+      "previous": {
+        "ms": 13270,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 5384,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 2637,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Josh Domingues",
+          "org": "Flashfood",
+          "links": [
+            "https://flashfood.com/en/press/lowes-foods-introduces-a-pilot-with-flashfood-at-select-stores",
+            "https://flashfood.com/en/press/flashfood-announces-new-executives-and-unveils-a-new-visual-identity"
+          ]
+        },
+        "checked": [
+          "Surplus food sales",
+          "Reduced prices",
+          "Local customers"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 12,
+      "group": "B",
+      "query": "My podcast guests join remotely. When they talk over me I can't fix the audio. Which founder built a recording tool that gives me a separate track for each speaker?",
+      "criterion": "A founder or cofounder of a remote recording product that records participants on separate audio tracks. A mixed recording with speaker labels fails.",
+      "adaptedFrom": "https://www.reddit.com/r/podcasting/comments/104uavc/best_remote_recordingediting_program/",
+      "note": "Editing or dubbing is insufficient. Each remote participant needs an independent recording.",
+      "previous": {
+        "ms": 3120,
+        "returned": 1,
+        "review": "insufficient",
+        "first": {
+          "name": "Christian Safka",
+          "org": "Pinch",
+          "links": [
+            "https://www.ycombinator.com/companies/pinch",
+            "https://startpinch.com/"
+          ]
+        }
+      },
+      "first": {
+        "ms": 3295,
+        "returned": 1,
+        "review": "insufficient",
+        "first": {
+          "name": "Christian Safka",
+          "org": "Pinch",
+          "links": [
+            "https://www.ycombinator.com/companies/pinch",
+            "https://startpinch.com/"
+          ]
+        }
+      },
+      "final": {
+        "ms": 1857,
+        "returned": 3,
+        "review": "full",
+        "first": {
+          "name": "Andrew Mason",
+          "org": "Descript",
+          "links": [
+            "https://www.descript.com/blog/article/descript-vs-riverside-best-remote-recording-tool",
+            "https://www.descript.com/blog/author/andrew-mason"
+          ]
+        },
+        "checked": [
+          "Multitrack recording",
+          "Remote recording",
+          "Separate speaker tracks"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 13,
+      "group": "B",
+      "query": "小公司每个月都得照着一堆小票手填报销单。谁创办的产品可以给小票拍个照，就把金额自动读出来记成费用？",
+      "criterion": "A founder or cofounder of a product that reads the amount from a receipt photo and creates an expense record. Storing receipt photos alone fails.",
+      "adaptedFrom": "https://www.reddit.com/r/smallbusiness/comments/1ix3w4d/app_recommendations_to_take_pics_of_receipts/",
+      "note": "Receipt processing alone does not demonstrate camera capture, amount extraction and an expense entry.",
+      "previous": {
+        "ms": 420,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 4127,
+        "returned": 2,
+        "review": "insufficient",
+        "first": {
+          "name": "Ted Power",
+          "org": "Versa",
+          "links": [
+            "https://www.ycombinator.com/companies/versa"
+          ]
+        }
+      },
+      "final": {
+        "ms": 2251,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "David Barrett",
+          "org": "Expensify",
+          "links": [
+            "https://help.expensify.com/articles/new-expensify/getting-started/use-expensify-for-personal-spending/Track-Personal-Expenses",
+            "https://use.expensify.com/ai-disclosure"
+          ]
+        },
+        "checked": [
+          "Receipt photo capture",
+          "Receipt amount extraction",
+          "Expense entry creation"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 14,
+      "group": "B",
+      "query": "We want to release our English videos in other languages. Who founded a tool that can dub a video and adjust the speaker's lip movements to match?",
+      "criterion": "A founder or cofounder of one video product providing translated dubbing and lip synchronization. Subtitles alone fail.",
+      "adaptedFrom": "https://www.reddit.com/r/socialmedia/comments/1pdw2bz/anyone_here_successfully_localized_their_videos/",
+      "note": "Require both translation and synchronized lip movement in the same product.",
+      "previous": {
+        "ms": 4350,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 3732,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 3602,
+        "returned": 2,
+        "review": "full",
+        "first": {
+          "name": "Joshua Xu",
+          "org": "HeyGen",
+          "links": [
+            "https://www.heygen.com/translate",
+            "https://www.heygen.com/blog/why-we-build-heygen"
+          ]
+        },
+        "checked": [
+          "Video dubbing",
+          "Translated speech",
+          "Lip synchronization"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 15,
+      "group": "B",
+      "query": "我给自己的美食账号设计了个标志，想卖印着它的 T 恤，又怕囤货。想找做过按订单印衣服并直接寄给买家的创业者。",
+      "criterion": "A founder or cofounder of a print-on-demand service that prints clothing per order and ships it directly to the buyer. A bulk printer alone fails.",
+      "adaptedFrom": "https://www.reddit.com/r/Entrepreneur/comments/hn74vf",
+      "note": "Check manufacturing after an order and shipping to the buyer.",
+      "previous": {
+        "ms": 4569,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 1973,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 1844,
+        "returned": 2,
+        "review": "full",
+        "first": {
+          "name": "Davis Siksnans",
+          "org": "Printful",
+          "links": [
+            "https://www.printful.com/print-on-demand",
+            "https://www.printful.com/news/printful-management-team-change"
+          ]
+        },
+        "checked": [
+          "Print on demand",
+          "Printed apparel",
+          "Direct customer delivery"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    },
+    {
+      "id": 16,
+      "group": "B",
+      "query": "Everyone in our open office can hear every call. Can you point me to a founder who makes sound-isolating phone booths for offices?",
+      "criterion": "A founder or cofounder of a maker of acoustic office phone booths for private calls. Software noise suppression or a furniture reseller alone fails.",
+      "adaptedFrom": "https://www.reddit.com/r/office/comments/1y9cls1/which_privacy_booth_for_office_is_worth_the_money/",
+      "note": "The maker must supply physical privacy booths for office calls.",
+      "previous": {
+        "ms": 3852,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "first": {
+        "ms": 2434,
+        "returned": 0,
+        "review": "no match",
+        "first": null
+      },
+      "final": {
+        "ms": 2379,
+        "returned": 1,
+        "review": "full",
+        "first": {
+          "name": "Brian Chen",
+          "org": "ROOM",
+          "links": [
+            "https://room.com/products/phone-booth/",
+            "https://get.room.com/rs/270-ZGD-029/images/ROOM_Press_Crains_053023.pdf"
+          ]
+        },
+        "checked": [
+          "Acoustic booths",
+          "Office use",
+          "Booth manufacturing"
+        ],
+        "archiveInFirst": true,
+        "limited": true
+      }
+    }
+  ]
+}

@@ -1,8 +1,20 @@
 # LokaChat Twin 功能与架构文档
 
+## 从业务难题到联系人（第 28 轮）
+
+[打开找人页](./scout.html?v=people28) · [流程与标准](./MATCHING.md) · [逐条检索记录](./scout-service/field28.json)
+
+1. `scout-intent.js` 和 `scout-linkedin.js` 先区分职位、公司、特定人物、作品、投资经历及经营目标。职业名里的 growth 仍按职业查询。明确需求直接查，目标不清且不同答案会改变检索时，只问一个问题。
+2. `scout-problem.js` 和 `scout-product-fit.js` 将支持的场景拆成动作、行业、使用者、输入、输出和渠道条件。例如 Slack 必须是创建工单的来源，只有通知功能的资料无法通过。需要个人 X 时保留渠道限制。
+3. `scout-discovery.js`、`scout-market.js` 结合双语词表、原项目词索引和 109 组能力索引排序。能力索引记录匹配过相关描述的项目 ID，只改变优先回查顺序。词索引共 5,161 个项目，其中 5,145 个在本轮输入文件里同时核对到 ID 和 slug。没有索引的项目仍可通过普通检索找到。
+4. `scout-products.js` 核对 YC 的作品和创始人记录。仅有个人 X 的创始人也可参与，不接受公司号、归属冲突或多人共用的账号。要求领英时个人 X 不能代替领英。
+5. `scout-work-library.js` 使用 `scout-work-sources.json` 内带复核日期的 26 家公开产品资料。每项功能摘要对应原始网页，另列创始人身份来源和可用的 X 归属来源。同一机构的多页文档可能同源。归档可以核对产品能力和创办关系，不能证明现职、本人负责的具体工作或经营结果。
+6. `scout-people-ui.js` 将匹配条件、证据、建议的第一个问题和站内消息入口放在同一张卡片。消息仍经原站内通信服务传递，未加入的收件人需要通过邀请进入。不会自动发领英或 X 私信。
+7. 浏览器不读取 `scout-service/field28.json`。它记录首次失误、来源、修正后结果和服务受限情况。新版词表和文档已使用这两组案例，回归结果不可作为独立评估。
+
 ## 按个人经历找人（第 27 轮）
 
-[验证方法和结果](./MATCHING.md) · [检索页面](./scout.html?v=people27) · [完整的实测记录](./scout-service/field27.json)
+[验证方法和结果](./MATCHING.md) · [检索页面](./scout.html?v=people28) · [完整的实测记录](./scout-service/field27.json)
 
 - `scout-intent.js`、`scout-purpose.js`、`scout-market-goal.js` 从一段自然语言区分公司背景、需要的动作、行业、客户和阶段。买卖双方、医院与诊所、产品开发与个人销售分开识别。
 - `scout-track.js` 并行读取 `scout-track-records.json` 的历史记录。每条记录绑定具体人物、项目、动作、时间、依据和可选个人账号。单笔投资必须同时符合轮次和行业。记录需要两个不同域名的公开出处，两个域名可能引用同一份公告。实时网页检索和记录合并后仍要通过角色、原帖及联系要求。数据按版本人工更新，不代表当前投资意向。
@@ -13,7 +25,7 @@
 
 ## 找人首页与匹配验证（第 26 轮）
 
-[找人流程、实测与各环节验收标准](./MATCHING.md) · [实测页面](./workflow.html?v=people27)
+[找人流程、实测与各环节验收标准](./MATCHING.md) · [实测页面](./workflow.html?v=people28)
 
 `scout-results.js` 只在需求很泛且用户主动保存过画像时补足搜索目标。`scout-intent.js` 与 `scout-purpose.js` 分离背景、目标、硬条件及偏好。`scout-profession.js` 匹配职位和地区，`scout-exchange.js` 核实交易平台案例，`scout-attribution.js` 核对文献署名，`scout-pair.js` 比较两个仓库的合并证据。`scout-linkedin.js` 汇总各来源，并对个人成交、署名及领投责任再核实。
 

@@ -1,0 +1,422 @@
+[
+  {
+    "name": "Andrew Culver",
+    "org": "Churn Buster",
+    "title": "Founder",
+    "site": "https://churnbuster.io/",
+    "roleSource": "https://churnbuster.io/company/",
+    "work": [
+      {
+        "url": "https://churnbuster.io/docs/getting-started/",
+        "text": "Churn Buster detects failed subscription payments and automatically schedules payment retries. Its recovery campaigns can also notify customers and request updated card details."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Chas Ballew",
+    "org": "Conveyor",
+    "title": "Co-founder",
+    "site": "https://www.conveyor.com/",
+    "roleSource": "https://www.conveyor.com/authors/chas-ballew",
+    "work": [
+      {
+        "url": "https://www.conveyor.com/landing-page/security-questionnaire-automation-software",
+        "text": "Conveyor drafts answers to customer security questionnaires using an approved knowledge base."
+      },
+      {
+        "url": "https://docs.conveyor.com/docs/past-answers",
+        "text": "Conveyor saves prior answers and edits so it can reuse them when answering future security questionnaires."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Andrew Mason",
+    "org": "Descript",
+    "title": "Founder",
+    "site": "https://www.descript.com/",
+    "roleSource": "https://www.descript.com/blog/author/andrew-mason",
+    "work": [
+      {
+        "url": "https://www.descript.com/blog/article/descript-vs-riverside-best-remote-recording-tool",
+        "text": "Descript Rooms records remote interviews and puts each participant on a separate audio track. Editors can work with each guest independently."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Adam Markowitz",
+    "org": "Drata",
+    "title": "Co-founder",
+    "site": "https://drata.com/",
+    "roleSource": "https://drata.com/about",
+    "work": [
+      {
+        "url": "https://drata.com/frameworks/soc-2",
+        "text": "Drata automates evidence collection for SOC 2 audits and monitors compliance controls as systems change."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "David Barrett",
+    "org": "Expensify",
+    "title": "Founder",
+    "site": "https://www.expensify.com/",
+    "roleSource": "https://use.expensify.com/ai-disclosure",
+    "work": [
+      {
+        "url": "https://help.expensify.com/articles/new-expensify/getting-started/use-expensify-for-personal-spending/Track-Personal-Expenses",
+        "text": "Expensify scans a receipt photo, extracts the amount, merchant, date and currency, and creates an expense record from those details."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Josh Domingues",
+    "org": "Flashfood",
+    "title": "Founder",
+    "site": "https://flashfood.com/",
+    "roleSource": "https://flashfood.com/en/press/flashfood-announces-new-executives-and-unveils-a-new-visual-identity",
+    "work": [
+      {
+        "url": "https://flashfood.com/en/press/lowes-foods-introduces-a-pilot-with-flashfood-at-select-stores",
+        "text": "Flashfood lets participating grocery stores sell surplus food to local shoppers at discounted prices. Shoppers pay in the app and pick up their purchases at the store."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Jeremy Dorn",
+    "org": "GrowthBook",
+    "title": "Co-founder",
+    "site": "https://www.growthbook.io/",
+    "roleSource": "https://www.growthbook.io/about",
+    "work": [
+      {
+        "url": "https://github.com/growthbook/growthbook",
+        "text": "GrowthBook provides an open-source core for feature flags and experimentation. Teams can self-host it on their own servers with Docker Compose."
+      },
+      {
+        "url": "https://docs.growthbook.io/",
+        "text": "GrowthBook combines feature flags with A/B testing so teams can compare the effects of different product variants."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Joshua Xu",
+    "org": "HeyGen",
+    "title": "Co-founder",
+    "site": "https://www.heygen.com/",
+    "roleSource": "https://www.heygen.com/blog/why-we-build-heygen",
+    "work": [
+      {
+        "url": "https://www.heygen.com/translate",
+        "text": "HeyGen translates spoken dialogue in a video and generates dubbed speech in the selected language. Its lip sync feature aligns mouth movements with the translated audio."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Jonathan Poma",
+    "org": "Loop Returns",
+    "title": "Co-founder",
+    "site": "https://www.loopreturns.com/",
+    "roleSource": "https://www.loopreturns.com/blog/origin-story/",
+    "work": [
+      {
+        "url": "https://apps.shopify.com/loop-returns",
+        "text": "Loop Returns gives Shopify merchants a returns portal where shoppers can initiate returns and exchanges."
+      },
+      {
+        "url": "https://help.loopreturns.com/en/articles/11380097",
+        "text": "Loop can recommend a different size or product variant during a self-service exchange in the shopper portal."
+      },
+      {
+        "url": "https://techcrunch.com/2019/11/12/loop-returns-picks-up-10-million-in-series-a-led-by-firstmark-capital/",
+        "text": "Loop lets Shopify customers exchange an item for another size or request store credit instead of a refund."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Nikita Shamgunov",
+    "org": "Neon",
+    "title": "Co-founder",
+    "site": "https://neon.com/",
+    "roleSource": "https://neon.com/blog/electric-joins-neon",
+    "work": [
+      {
+        "url": "https://neon.com/blog/how-magic-circle-scaled-up-to-2m-games-with-cloudfare-and-neon",
+        "text": "A team using Neon creates an isolated Postgres database branch for each GitHub pull request through a GitHub Action, allowing developers to test database changes separately."
+      },
+      {
+        "url": "https://neon.com/blog/series-b-funding",
+        "text": "Neon separates storage from compute and supports database branching and autoscaling for Postgres."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Christian Owens",
+    "org": "Paddle",
+    "title": "Co-founder",
+    "site": "https://www.paddle.com/",
+    "roleSource": "https://www.paddle.com/blog/paddle-turns-10-learnings-from-the-last-decade",
+    "work": [
+      {
+        "url": "https://www.paddle.com/paddle-101",
+        "text": "Paddle acts as merchant of record for software and SaaS subscriptions. It calculates, collects and remits sales tax and VAT on international sales."
+      }
+    ],
+    "social": {
+      "url": "https://x.com/christianbowens",
+      "source": "https://linktr.ee/christianowens"
+    },
+    "date": "2026-12-20"
+  },
+  {
+    "name": "James Hawkins",
+    "org": "PostHog",
+    "title": "Co-founder",
+    "site": "https://posthog.com/",
+    "roleSource": "https://posthog.com/about",
+    "work": [
+      {
+        "url": "https://posthog.com/docs/feature-flags/creating-feature-flags",
+        "text": "PostHog supports boolean and multivariate feature flags. A team can link a flag to an experiment for A/B testing."
+      },
+      {
+        "url": "https://posthog.com/docs/experiments",
+        "text": "PostHog lets teams compare experimental variants against a control using product metrics."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Davis Siksnans",
+    "org": "Printful",
+    "title": "Co-founder",
+    "site": "https://www.printful.com/",
+    "roleSource": "https://www.printful.com/news/printful-management-team-change",
+    "work": [
+      {
+        "url": "https://www.printful.com/print-on-demand",
+        "text": "Printful produces custom clothing on a print-on-demand basis. It prints apparel after a customer orders it and ships the finished item directly to the buyer."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "James Berdigans",
+    "org": "Printify",
+    "title": "Founder",
+    "site": "https://printify.com/",
+    "roleSource": "https://printify.com/about/",
+    "work": [
+      {
+        "url": "https://printify.com/make-your-own-shirt/",
+        "text": "Printify connects merchants with print-on-demand providers that print T-shirts after an order comes in, package each item and ship it directly to the customer."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Marty Kausas",
+    "org": "Pylon",
+    "title": "Co-founder",
+    "site": "https://www.usepylon.com/",
+    "roleSource": "https://www.ycombinator.com/companies/pylon-2",
+    "work": [
+      {
+        "url": "https://support.usepylon.com/articles/1213143856-whats-considered-a-ticket",
+        "text": "Pylon automatically creates trackable support issues from customer messages in connected Slack channels. Formal ticket creation depends on ticketing settings."
+      },
+      {
+        "url": "https://www.usepylon.com/blog/slack-ticketing-system",
+        "text": "Pylon supports converting Slack conversations into customer support tickets with a status, priority and assignee."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Nadav Keyson",
+    "org": "Riverside",
+    "title": "Co-founder",
+    "site": "https://riverside.com/",
+    "roleSource": "https://riverside.com/authors/nadav-keyson",
+    "work": [
+      {
+        "url": "https://riverside.com/why-riverside",
+        "text": "Riverside records remote interviews with separate audio and video tracks for each participant. Hosts can edit each guest independently after recording."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Brian Chen",
+    "org": "ROOM",
+    "title": "Co-founder",
+    "site": "https://room.com/",
+    "roleSource": "https://get.room.com/rs/270-ZGD-029/images/ROOM_Press_Crains_053023.pdf",
+    "work": [
+      {
+        "url": "https://room.com/products/phone-booth/",
+        "text": "ROOM makes acoustic office phone booths for private calls in open workspaces. The booth uses sound-absorbing panels to reduce noise."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Ryan Gallagher",
+    "org": "Scribenote",
+    "title": "Co-founder",
+    "site": "https://www.scribenote.com/",
+    "roleSource": "https://www.scribenote.com/blog/scribenote-becomes-the-first-veterinary-software-company-certified-to-iso-iec-42001",
+    "work": [
+      {
+        "url": "https://www.scribenote.com/free",
+        "text": "Scribenote records veterinary appointments and turns those conversations into structured SOAP notes for the clinical team to review."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Zach Moreno",
+    "org": "SquadCast",
+    "title": "Co-founder",
+    "site": "https://squadcast.fm/",
+    "roleSource": "https://squadcast.fm/about/",
+    "work": [
+      {
+        "url": "https://squadcast.fm/features/",
+        "text": "SquadCast records remote sessions locally on separate audio and video tracks for each participant and uploads the recordings for editing."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Paul Copplestone",
+    "org": "Supabase",
+    "title": "Co-founder",
+    "site": "https://supabase.com/",
+    "roleSource": "https://www.ycombinator.com/companies/supabase",
+    "work": [
+      {
+        "url": "https://supabase.com/kb/faqs/branching/preview-database-per-pr",
+        "text": "Supabase provides a separate Postgres database for each pull request using preview branches."
+      },
+      {
+        "url": "https://supabase.com/docs/guides/deployment/branching",
+        "text": "Supabase can automatically create isolated preview environments from GitHub pull requests. By default, branches start without production data."
+      }
+    ],
+    "social": {
+      "url": "https://x.com/kiwicopple",
+      "source": "https://review.firstround.com/how-supabase-became-the-essential-infrastructure-for-the-ai-era-paul-copplestone-co-founder-ceo/"
+    },
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Victor Riparbelli",
+    "org": "Synthesia",
+    "title": "Co-founder",
+    "site": "https://www.synthesia.io/",
+    "roleSource": "https://www.synthesia.io/about",
+    "work": [
+      {
+        "url": "https://docs.synthesia.io/docs/video-dubbing",
+        "text": "Synthesia offers translated video dubbing with optional lip sync to match the speaker's mouth movements to the new language. Lip sync availability depends on the plan."
+      },
+      {
+        "url": "https://help.synthesia.io/en/articles/10054222-how-do-i-dub-a-video",
+        "text": "Teams can translate spoken audio in a video and edit the transcript in the dubbing workflow."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Ankit Saxena",
+    "org": "Thena",
+    "title": "Co-founder",
+    "site": "https://www.thena.ai/",
+    "roleSource": "https://www.thena.ai/author/ankit-saxena",
+    "work": [
+      {
+        "url": "https://www.thena.ai/post/convert-slack-messages-into-support-tickets",
+        "text": "Thena lets agents convert a customer message from Slack into a support ticket in a connected ticketing system."
+      },
+      {
+        "url": "https://www.thena.ai/post/conversational-ticketing-in-slack-make-customer-support-easy-and-quick",
+        "text": "Support agents can turn shared Slack messages into requests while retaining the conversation context."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Patrick Murphy",
+    "org": "Togal.AI",
+    "title": "Founder",
+    "site": "https://www.togal.ai/",
+    "roleSource": "https://www.togal.ai/news/togal-ai-founder-named-miami-tech-leader",
+    "work": [
+      {
+        "url": "https://www.togal.ai/",
+        "text": "Togal.AI automates quantity takeoffs from construction plans by measuring rooms and counting fixtures on drawings."
+      },
+      {
+        "url": "https://www.togal.ai/trades/door-and-hardware",
+        "text": "Togal.AI helps estimators count door openings across a drawing set and compare door types with the door schedule."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Lucie Basch",
+    "org": "Too Good To Go",
+    "title": "Co-founder",
+    "site": "https://www.toogoodtogo.com/",
+    "roleSource": "https://engineering.toogoodtogo.com/we-win-together-with-saphia-f43259ec7107",
+    "work": [
+      {
+        "url": "https://www.toogoodtogo.com/en-us/blog/surprise-bag-how-it-works",
+        "text": "Too Good To Go lets local shops, bakeries and restaurants sell surplus food at discounted prices to nearby consumers in Surprise Bags."
+      },
+      {
+        "url": "https://business.toogoodtogo.com/en-us/marketplace/bakery",
+        "text": "Bakeries list unsold food in the app and set a price and pickup window for local shoppers."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Christina Cacioppo",
+    "org": "Vanta",
+    "title": "Co-founder",
+    "site": "https://www.vanta.com/",
+    "roleSource": "https://www.vanta.com/company/about",
+    "work": [
+      {
+        "url": "https://www.vanta.com/collection/soc-2/what-is-soc-2-compliance-automation",
+        "text": "Vanta automates evidence collection for SOC 2 audits, centralizes documentation and continuously monitors controls."
+      }
+    ],
+    "date": "2026-12-20"
+  },
+  {
+    "name": "Kevin Cohen",
+    "org": "VetRec",
+    "title": "Co-founder",
+    "site": "https://vetrec.io/",
+    "roleSource": "https://vetrec.io/au/about",
+    "work": [
+      {
+        "url": "https://www.ycombinator.com/companies/vetrec",
+        "text": "VetRec turns recorded veterinary consultations into clinical records using SOAP notes. Veterinarians can adapt the note template to their specialty."
+      }
+    ],
+    "date": "2026-12-20"
+  }
+]

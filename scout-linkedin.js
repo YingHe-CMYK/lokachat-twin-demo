@@ -109,14 +109,20 @@ async function search(o){
  const input=b.topic,ms=()=>Math.round(performance.now()-started)
  const baseData=(reason,extra={})=>({mode:'people',b,reason,ctx:{},candidates:[],stats:{profiles:0,reviewed:0,confirmed:0,baseline:[]},log,evidence:[],ms:ms(),...extra})
  if(b.verify||b.letter)return baseData('invitation')
- let operator=typeof ScoutExchange!=='undefined'&&ScoutExchange.plan(input)
- if(!operator&&typeof ScoutExchange!=='undefined'&&typeof ScoutMarketGoal!=='undefined'){
+ const request=ScoutIntent.focus?.(input)||input
+ const profession=typeof ScoutProfession!=='undefined'&&ScoutProfession.plan(request)
+ const question=!profession&&ScoutIntent.businessQuestion?.(input)
+ if(question)return baseData('clarify',{clarify:question})
+ // A selected operating task takes precedence over the broad marketplace
+ // default. Explicit requests about exchange operators retain their route.
+ const explicitTask=typeof ScoutProductFit!=='undefined'&&ScoutProductFit.plan(request)
+ const selectedTask=explicitTask?.obligations||input.includes(' · ')&&explicitTask?.goals?.some(g=>g.label==='marketplace')
+ let operator=!selectedTask&&typeof ScoutExchange!=='undefined'&&ScoutExchange.plan(input)
+ if(!profession&&!explicitTask&&!operator&&typeof ScoutExchange!=='undefined'&&typeof ScoutMarketGoal!=='undefined'){
   const interpretation=await ScoutMarketGoal.interpret(o,input)
   if(interpretation)operator=ScoutExchange.plan(input,interpretation)
  }
  if(operator)return ScoutExchange.search(o,operator,baseData)
- const request=ScoutIntent.focus?.(input)||input
- const profession=typeof ScoutProfession!=='undefined'&&ScoutProfession.plan(request)
  const joint=typeof ScoutPair!=='undefined'&&ScoutPair.plan(request)
  if(joint)return ScoutPair.search(o,joint,baseData)
  const scoped=typeof ScoutChanges!=='undefined'&&ScoutChanges.plan(request)
@@ -128,7 +134,7 @@ async function search(o){
  const onePass={pages:[],ms:0}
  const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(request)
  const explicitWork=typeof ScoutLandscape!=='undefined'&&ScoutLandscape.plan({},inferred.required)?.mode==='creator'&&/创作者|设计师|插画师|\b(?:designer|illustrator|artist)\b/i.test(inferred.required)
- const plan=profession||specific||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(request)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:request})
+ const plan=profession||specific||explicitTask||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(request)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:request})
  let portrait=ScoutIntent.portrait(request,plan,norm,terms)
  if(!profession&&!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,request)
  const salesTargets=!specific&&typeof ScoutPurpose!=='undefined'&&ScoutPurpose.sales(inferred.required)
@@ -137,7 +143,8 @@ async function search(o){
  else if(salesTargets)brief=ScoutPurpose.adapt(portrait,salesTargets)
  else {
   const initial=scoped?ScoutChanges.brief(scoped,portrait,request,norm):portrait
-  const adapted=profession||scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,request)
+  const focused=scoped||typeof ScoutProductFit==='undefined'?initial:ScoutProductFit.adapt(initial,request)
+  const adapted=scoped||focused.ctx.productNeed||typeof ScoutDiscovery==='undefined'?focused:await ScoutDiscovery.adapt(o,focused,request)
   const joined=typeof ScoutGuests==='undefined'?adapted:ScoutGuests.adapt(adapted,inferred.required)
   const refined=typeof ScoutScope==='undefined'?joined:ScoutScope.adapt(joined,inferred.required)
   brief=typeof ScoutBranches==='undefined'?refined:ScoutBranches.adapt(refined,inferred.required)
@@ -190,7 +197,10 @@ async function search(o){
   primaryWork,
   posts,
   b.academic&&typeof ScoutPapers==='undefined'?publications({...ctx,topic:must||topic}):null,
-  !open||ctx.foundedYear||typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
+  !open||ctx.foundedYear?[]:Promise.all([
+   typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
+   typeof ScoutWorkLibrary==='undefined'?[]:ScoutWorkLibrary.search(o,brief)
+  ]).then(groups=>groups.flat()),
   open&&typeof ScoutGitHub!=='undefined'&&(/developer|maintainer/.test(role)||typeof ScoutWork!=='undefined'&&ScoutWork.allowed(ctx))?ScoutGitHub.search(o,brief):null,
   open&&!ctx.foundedYear&&typeof ScoutWiki!=='undefined'&&org?ScoutWiki.search(o,brief):[],
   open&&!ctx.fieldStudy&&!ctx.practice&&typeof ScoutPapers!=='undefined'&&(b.academic||role==='researcher')?ScoutPapers.search(o,brief):[],
@@ -326,15 +336,19 @@ async function search(o){
    const requiresAction=/亲自|本人实现|personally (?:developed|built)|implemented|亲自投过|主导投资|personally invested|led investments|亲手|做过.{0,15}实验|have shipped|个人实绩/i.test(input)
    const productLaunch=kind==='yc'&&!!c.launch&&/founder/i.test(x.occupation)&&taskOK(x.text)&&!(/亲自|本人实现|implemented|亲手|个人实绩|personally|主导|实验/i.test(input))
    const outcomeOk=!requiresAction||!!(x.githubEvidence&&x.contribution?.url)||productLaunch||!x.githubEvidence&&kind!=='fund'&&taskOK(personal)&&action.test(x.about||'')
-   const productOk=taskOK(x.text)&&outcomeOk
+   const productOk=taskOK(ctx.productNeed&&c?c.summary:x.text)&&outcomeOk
    const li=profileURL(x.url)
    const stageMissing=kind==='fund'&&(brief.stageOK?!brief.stageOK(c.summary):/种子轮|\b(?:pre[- ]?)?seed\b/i.test(input)&&!/\b(?:pre[- ]?)?seed\b|种子轮/i.test(c.summary))
    const responsibilityMissing=!!c&&ctx.technical&&strongRole!==2&&!(productLaunch&&strongRole===1&&/shipped|负责交付|发布/i.test(input)&&/engineer|architect|built|develop|inference|technical/i.test(x.about))
-   const supported=productOk&&!stageMissing&&!responsibilityMissing&&!!(x.paperEvidence&&x.paperRecord&&!/现任|教授|current\b|professor/i.test(input)&&(!/通讯作者|通信作者|corresponding author/i.test(input)||x.paperContact)||x.githubEvidence||x.wikiEvidence&&x.url!==proof.url||li&&c?.source&&c.source!==li)&&!(name&&org&&/现任|current\b/i.test(input))
+   const supported=productOk&&!stageMissing&&!responsibilityMissing&&!!(x.paperEvidence&&x.paperRecord&&!/现任|教授|current\b|professor/i.test(input)&&(!/通讯作者|通信作者|corresponding author/i.test(input)||x.paperContact)||x.githubEvidence||x.wikiEvidence&&x.url!==proof.url||li&&c?.source&&c.source!==li||typeof ScoutProducts!=='undefined'&&ScoutProducts.personalX?.(x)||typeof ScoutWorkLibrary!=='undefined'&&ScoutWorkLibrary.credited(x))&&!(name&&org&&/现任|current\b/i.test(input))
    const evidence=[proof]
    if(x.paperContact)evidence.push({title:x.name+' · PubMed',url:x.paperContact.source})
    if(x.contribution)evidence.push(x.contribution)
    if(x.workRecord&&x.githubEvidence)evidence.push(x.githubEvidence)
+   if(c?.kind==='documentation'){
+    evidence.push({title:x.name+' · Founding role',url:c.source})
+    if(c.social&&!evidence.some(v=>v.url===c.social.source))evidence.push({title:x.name+' · X attribution',url:c.social.source})
+   }
    if(c?.source&&proof.url!==c.source&&c.kind==='yc'&&o.valid(c.source))evidence.push({title:x.org+' · YC',url:c.source})
    for(const e of c?.joint||[])if(o.valid(e.url)&&!evidence.some(v=>v.url===e.url))evidence.push(e)
    if(x.wikiEvidence)evidence.push({title:x.org+' · Wikipedia',url:x.url})
@@ -452,6 +466,16 @@ async function search(o){
   if(!x.evidence.some(e=>brief.visualEvidence(e.excerpt))){
    x.supported=x.confirmed=x.outcomeOk=false
    x.missing.push(b.cn?'缺少从照片生成菜谱的直接证据':'No direct evidence of photo-to-recipe generation')
+  }
+ }
+ // Records from specialist routes must also establish every required
+ // capability. A title, someone's bio or a profile URL cannot fill a gap.
+ if(ctx.productNeed)for(const x of checked){
+  if(!x.supported)continue
+  const body=x.catalog?.summary||x.proof?.excerpt||''
+  if(!taskOK(body)){
+   x.supported=x.confirmed=x.productOk=false
+   x.missing=ctx.dimensions.filter(k=>!features(body).includes(k))
   }
  }
  if(brief.scopeOK)for(const x of checked){

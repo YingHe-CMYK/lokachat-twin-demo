@@ -161,7 +161,7 @@ const ScoutMarket=(()=>{
  const extra=/^(?:want|help|which|need|looking|building|build|built|work|working|works|person|someone|their|company|companies|startup|product|products|one|two|three|find|with|for|and|the|are|from|can|who|have|has|that|someone|using|some|does|solution|would|could|like|discuss|business|founders?|founding|startups?|meet|software|partners?|team|users?|problem|tools?|technology|machine|early|stage|based|really|top|good|best|please|make|show|know|proven|experience|shipped|take|into|doing|past|reach|contact|real|provide|tell|companies|send|example|examples|recommend|successful|personally|must|identify|your|our|possible|made|ask|people|share|talk|similar|first|worked|use|useful|actual|already|more|able|instead|prefer|interested|around|found|give|currently|many|source|list|provide|public|social|each|linkedin|twitter|profile|evidence|compare|preferably|least|industry|market|year|years|businesses|look|would|want|please|what|also|customer|needs|including|time|best|best|open|english|available|role|helping|across|world|about|creating|developed|platforms?|service|services)$/
  const genericTerms=v=>[...new Set(words(v).filter(w=>w.length>2&&!extra.test(w)))]
  const aliases={'model inference':'inference deployment models serving llama deploy','LLM gateway':'llm llms gateway routing router','open weights':'open models llama','AI infrastructure':'infrastructure model inference','robotics':'robots robotic robotics robot','clinical documentation':'notes healthcare scribing records','warehousing':'fulfillment warehouse warehouses','agriculture':'farmers farms agricultural farm crops','trusted execution':'enclaves trusted','AI':'ai artificial intelligence','developer tools':'developers developer','seed':'seed','open source':'open source','automated weeding':'weed weeds weeding','podcast':'podcasting podcasts podcast','technical lead':'engineering','audio processing':'audio editing noise speech'}
- function shortlist(data,ctx){
+ function shortlist(data,ctx,postings){
   const {items,terms}=data
   const groups=new Map()
   const add=(name,hints)=>groups.set(name,new Set(hints.filter(w=>Object.hasOwn(terms,w))))
@@ -195,7 +195,10 @@ const ScoutMarket=(()=>{
     scores.set(i,value)
    }
   }
-  return [...scores.values()].sort((a,b)=>b.matched-a.matched||b.score-a.score||a.i-b.i).slice(0,9).map(v=>items[v.i])
+  const ranked=[...scores.values()].sort((a,b)=>b.matched-a.matched||b.score-a.score||a.i-b.i).map(v=>items[v.i])
+  if(!postings)return ranked.slice(0,9)
+  const present=new Set(ranked)
+  return ScoutProductFit.order(ranked.concat(items.filter(row=>!present.has(row))),ctx,postings).slice(0,12)
  }
  let index
  async function search(o,brief,match){
@@ -204,7 +207,8 @@ const ScoutMarket=(()=>{
   const load=async()=>{
    if(!index)index=typeof ScoutDiscovery!=='undefined'?await ScoutDiscovery.corpus(o):await (await o.get('scout-projects.json?v=projects2',{},13500)).json()
    if(!Array.isArray(index?.items)||!index?.terms)throw Error('invalid postings')
-   return shortlist(index,ctx)
+   const postings=ctx.productNeed?await o.tool('plan','Product capabilities',async()=>(await o.get('scout-capabilities.json?v=28',{},4000)).json(),null):null
+   return shortlist(index,ctx,postings)
   }
   const postsTask=typeof ScoutLaunches==='undefined'?Promise.resolve([]):ScoutLaunches.search(o,brief)
   const ranked=await o.tool('work','YC-OSS · product index',load,[])

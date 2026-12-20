@@ -56,7 +56,7 @@ const ScoutRelated=(()=>{
   const confirmed=candidates.filter(x=>x.confirmed).length
   const slots=9-confirmed
   if(slots<=0||!q||b.letter||b.verify||!['ok','missing','mismatch','offline'].includes(d.reason)||
-     ctx.minimum>0&&ctx.minimum<9||ctx.name||ctx.org||ctx.companies?.length||ctx.handle||ctx.region||ctx.staff||ctx.compareParts||
+     ctx.productNeed||ctx.minimum>0&&ctx.minimum<9||ctx.name||ctx.org||ctx.companies?.length||ctx.handle||ctx.region||ctx.staff||ctx.compareParts||
      ctx.salesTargets?.length||ctx.role==='sales'||ctx.requireDemoPost||ctx.requireOriginalPost||ctx.pair||ctx.profession||p?.requirePost||
      ctx.excluded?.length||ctx.requireX||ctx.requireGitHub||ctx.contactNeed==='email'||ctx.route&&ctx.route!=='exchange'||
      p&&(p.person||p.job||p.proof||p.tooSpecific||p.venue||p.count||p.market!=='cash'||p.need&&!['buyers','sellers','launch'].includes(p.need))||

@@ -195,6 +195,11 @@ const ScoutIntent=(()=>{
    ['测算启动成本','Estimate startup costs','startup costs',/启动成本|创业成本|开办费|(?:startup|start-up|launch|initial) (?:costs?|expenses?)/i],
    ['找到首批客户','Find my first customers','first customers',/首批客户|早期客户|(?:first|early|initial) (?:paying )?customers?/i]
   ],
+  overseas:[
+   ['开拓海外客户','Reach customers abroad','international customer acquisition',/海外获客|海外客户|(?:international|cross[- ]border|overseas|global) (?:customer acquisition|sales|growth|marketing|customers)|(?:customer acquisition|sales|marketing) (?:abroad|overseas|across markets)/i,'growth'],
+   ['拓展当地渠道','Build local distribution partnerships','distribution partnerships',/渠道合作|当地渠道|经销商|(?:distribution|channel|retail|reseller) (?:network|partners?|partnerships?)|local distributors?/i,'operations'],
+   ['产品本地化','Localize the product','product localization',/产品本地化|国际化适配|locali[sz](?:ation|e[ds]?|ing)|internationali[sz]ation|\bi18n\b/i,'product']
+  ],
   food:[
    ['了解食品经营许可','Understand food business permits','food business licensing',/食品经营许可|餐饮许可|food (?:business |service |safety )?(?:permits?|licen[cs]\w*)/i],
    ['请教食品定价和成本核算','Set food prices and calculate costs','food costing and pricing',/食品定价|餐饮成本|菜品定价|food (?:cost\w*|pric\w*)|menu pricing/i],
@@ -234,6 +239,45 @@ const ScoutIntent=(()=>{
  function experienceObject(s){
   const work=s.match(/(?:请教|找|认识|推荐|联系)(?:[一二两三几\d]?[个位名])?(?:亲自|真正|实际)?(?:做过|经手过|处理过|负责过|主导过|运营过)([\u3400-\u9fff]{4,22}?)(?=的(?:人|同行|专家|团队)|、)/)?.[1]
   return work&&!/^(?:不同|类似|相关|这个|这种|大型|很多|一些|多个|各种|各种各样|同样|这类|这些|那类|一样)+(?:的)?(?:项目|事情|工作|产品|业务|生意)$/.test(work)?work:''
+ }
+ // Clarify the decision that changes the search, never the site to use.
+ // This runs before exchange discovery so an unspecified exchange doesn't
+ // silently become an acquisition marketplace. A click is the final answer.
+ function businessQuestion(input){
+  if(!input||input.includes(' · '))return null
+  const q=focusRequest(input).trim()
+  const exchange=/交易所|\bexchanges?\b/i.test(q)
+  const marketplace=/双边平台|交易平台|撮合平台|交易市场|\b(?:marketplaces?|two[- ]sided (?:platforms?|markets?))\b/i.test(q)
+  const overseas=/出海|拓展海外|开拓海外|进军海外|海外扩张|国际扩张|\b(?:go(?:ing)? global|(?:expand\w*|launch\w*|grow\w*|scal\w*|sell\w*|tak\w*|bring\w*|enter\w*)\b.{0,40}\b(?:internationally|abroad|overseas|globally|foreign markets?|international markets?)|international expansion)\b/i.test(q)
+  const growth=/增长|增加收入|扩大业务|做大|生意.{0,5}做起来|\b(?:growth|grow(?:ing)?|scal(?:e|ing) up)\b/i.test(q)
+  if(!exchange&&!growth&&!overseas)return null
+  // A self-introduction can contain a title. Only treat a title as the
+  // requested person's job if it survives removing that introduction.
+  const ask=q.replace(/^(?:我(?:们)?是|作为|i(?:['’]m| am)|as an?)\s*[^，,。;.!?]{0,35}(?:创始人|创业者|投资人|工程师|founder|investor|engineer|ceo)[，,。;.!?\s]+/i,'')
+  if(typeof ScoutProblem!=='undefined'&&ScoutProblem.plan(q))return null
+  if(/\b(?:at|of|from|called) (?:[A-Z]\w+ )?Growth [A-Z]\w+/.test(ask))return null
+  if(jobs.some(j=>j[1].test(ask))||/@\w|https?:|现任|那位|见过|名字|姓氏|同名|找回|作者|研究|论文|招聘|公开发过|发帖|原帖|推文|个人主页|\b(?:who (?:founded|wrote|authored)|currently|spoke to|met|reconnect|last name|research|papers?|authors?|hire|hiring|tweets?|posted|at [A-Z][a-z]+ (?:inc|ltd))\b/i.test(ask))return null
+  // Objective, mechanism or evidence already supplied. Let the corresponding
+  // specialist planner handle these, including exclusions and numeric limits.
+  const specific=[
+   /获客|拉新|留存|转化|续费|付费|流失|订阅取消|活跃|买家|卖家|买方|卖方|供给|出价|成交|交易量|挂牌|入驻|流动性|做市|撮合引擎|风控|尽调|冷启动|竞拍|验证|核实|核验|投放|投流|广告|下载|注册|安装|咨询量|询盘|房东|司机|商户|营销|投融资|融资|募资|本地化|经销|代理商|销售|推广|分销|渠道|合规|牌照|报关|物流|翻译|签约|合同/,
+   /客户|客群|客源|转介绍|产能|团队扩招|内容增长|用户增长|收入增长|营收增长|增长率|植物|生长|\d+\s*(?:倍|[%％])/,
+   /\b(?:acquisition cost|acquiring users|user acquisition|retention|churn|conver(?:t\w*|sions?)|sign[- ]?ups?|renewals?|trials?|onboarding|active users|hosts?|drivers?|merchants?|customers?|buyers?|sellers?|suppliers?|vendors?|listings?|liquidity|market making|market makers?|order books?|diligence|underwriting|verification|verified|cold start|closed deals?|volume)\b/i,
+   /\b(?:seo|ads?|advertis\w*|downloads?|installs?|marketing|sales|fundrais\w*|funding|locali[sz]\w*|distribution|partners?|distributors?|compliance|licen[cs]\w*|translation|logistics|partnerships?|growth[- ](?:rate|equity|capital|fund|stage|manager|marketing)|(?:revenue|user|organic|product[- ]led|population|economic|plant|cell|hair|tumor|muscle) growth|plants?|crops?|food)\b/i
+  ]
+  if(specific.some(test=>test.test(ask)))return null
+  const best=/最牛|厉害|最好|顶尖|高手|大牛|最强|行家|最懂|最擅长|牛人|\b(?:best|top|leading|greatest|most (?:experienced|successful|qualified))\b/i.test(ask)
+  if(exchange){
+   if(/现金流|收益权|应收|加密|区块链|币圈|数字资产|虚拟币|数字货币|证券|股票|期货|外汇|碳交易|商品交易|币安|上交所|纳斯达克|\b(?:crypto\w*|bitcoin|decentrali[sz]ed|stock|securities|equities|forex|commodity|carbon|energy|currency|foreign|cash[- ]flow|recurring revenue|digital asset|binance|coinbase|nasdaq|nyse|dex|cex|student|language|data|knowledge|email|file)\b/i.test(q))return null
+   if(best||growth||/(?:做|开|搭建|成立|运营|建)(?:一[家个])?交易所|\b(?:start|run|build|launch)(?:ing)? (?:an?|our|my) exchange\b/i.test(q))
+    return {prompt:'Which market should they have experience in?',choices:['Cash-flow marketplaces','Crypto exchanges','Stock exchanges']}
+   return null
+  }
+  if(overseas)return {prompt:'What do you need first in a new market?',choices:goals.overseas.map(row=>row[1])}
+  if(marketplace)return {prompt:'Where is your marketplace getting stuck?',choices:['Help sellers list inventory','Reach more buyers','Improve marketplace matching']}
+  if(/增长|增加收入|扩大业务|做大|生意.{0,5}做起来|\bgrowth\b|\b(?:business|startup|app|platform|company|product|audience|brand|venture|store|shop|saas|revenue|subscriptions?)\b/i.test(q))
+   return {prompt:'Which part of growth matters most?',choices:['Reduce user acquisition cost','Improve trial-to-paid conversion','Raise the retention rate']}
+  return null
  }
  function infer(input){
   input=focusRequest(input)
@@ -275,7 +319,8 @@ const ScoutIntent=(()=>{
   const engineering=/网关|路由|推理部署|开源|开发套件|API|\bSDK\b|open.source|inference|gateway/i.test(required)
   const partner=/技术合作|联合开发|technical partnership/i.test(required)
   const productRequest=workIntent||typeof ScoutMarket!=='undefined'&&(ScoutMarket.needs(goal)||/谁做过.{3,28}(?:产品|服务)|(?:有过|做过|上线过|发布过).{1,32}(?:产品|软件|应用).{0,8}(?:人|团队)|who (?:built|launched|shipped) (?:an? |the )?(?:product|service|software|app) (?:for|to)/i.test(goal))
-  const inferRole=explicit?'':operated?'operations':advisor?'advisor':fundraising?'investor':sales?'sales':paying||leads?'growth':partner&&engineering?'founder':implementation&&engineering?'developer':/论文作者|发表.{0,20}论文|wrote (?:the |a )?paper/i.test(required)?'researcher':productRequest?'founder':''
+  const overseasGoal=input.includes(' · ')&&goals.overseas.find(g=>g[1]===input.split(' · ').at(-1).trim())
+  const inferRole=explicit?'':overseasGoal?overseasGoal[4]:operated?'operations':advisor?'advisor':fundraising?'investor':sales?'sales':paying||leads?'growth':partner&&engineering?'founder':implementation&&engineering?'developer':/论文作者|发表.{0,20}论文|wrote (?:the |a )?paper/i.test(required)?'researcher':productRequest?'founder':''
   const vague=goal.replace(/(?:[一二两三四五六七八九十几多\d]+\s*(?:个|名|位)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b)\s*/gi,'').replace(/\s+/g,' ').trim()
   const question=(prompt,choices)=>({prompt,choices})
   const ask=(prompt,kind)=>question(prompt,goals[kind].map(([zh,en])=>t(zh,en)))
@@ -290,9 +335,7 @@ const ScoutIntent=(()=>{
    /\b(?:sales|marketing|distribution|recruiting|design|engineering|fundraising|acquisition|retention|conversion|to (?:help (?:us |me )?)?(?:run|lead|build|design|develop|implement|market|sell|manage|organize|recruit|produce|expand|launch))\b/i.test(goal))
   const barePartner=/(?:^|[。！？.!?;；，,]\s*)(?:想找人合作|找人合作|(?:(?:i|we) (?:am |are )?|i['’]m |we['’]re )?(?:just )?(?:looking for|find|need) (?:an? )?(?:good |suitable |business )?(?:partner|someone to collaborate with))[。！？.?! ]*$/i.test(goal.trim())
   if(!input.includes(' · ')&&!explicit&&!inferRole&&!/[A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:公司|团队)|\b(?:at|of) [A-Z]\w+/.test(input)){
-   if(/增长|growth|增加收入/.test(input)&&!paying&&!leads)
-    clarify=question(t('你最想先改善哪一步？','Which part of growth matters most?'),[t('降低获客成本','Reduce user acquisition cost'),t('提升试用转付费','Improve trial-to-paid conversion'),t('提高用户留存','Raise the retention rate')])
-   else if(!input.includes(' · ')&&!assigned&&(barePartner||collaboration&&unsettled||/^(?:想|打算|我想|我们想|请帮我|希望|找人|想找人|需要|要)?(?:找|认识|聊聊|请教|对接)?.{0,14}(?:合作者|合作伙伴|合适的人聊聊|有人脉的人|认识点人|找个方向|从哪入手)[？。！? ]*$/.test(goal.trim())))
+   if(!assigned&&(barePartner||collaboration&&unsettled||/^(?:想|打算|我想|我们想|请帮我|希望|找人|想找人|需要|要)?(?:找|认识|聊聊|请教|对接)?.{0,14}(?:合作者|合作伙伴|合适的人聊聊|有人脉的人|认识点人|找个方向|从哪入手)[？。！? ]*$/.test(goal.trim())))
     clarify=question(t('这次合作最需要对方带来什么？','What do you need from a partner?'),[t('一起开发产品，找技术合伙人','Build a product with a technical founder'),t('打开销售渠道，找增长负责人','Reach new customers with a growth lead'),t('为项目融资，找投资人','Raise capital from investors')])
    else if(/^(?:想|我|给|帮|请|能否|一下|认识|找到?|联系|推荐|需要|最|高手|大咖|不确定|没想好|不知道|应该|该|和|要|先|谁合适|合适|牛人|厉害|好|合适|的|人|专家|顶尖|优秀|选|谁|是|找出|大牛|位|合作|做|个|聊聊|很|靠谱|牛|AI|方向|懂|擅长|[？?。！,\s，])+$/i.test(vague)||
     /^(?:(?:who (?:is|are)|who['’]s|(?:help me |can you )?find(?: me)?|show me|recommend|suggest|i need) )?(?:the )?(?:very )?(?:best |top |most qualified |good |great |right |ideal )?(?:person|someone|people|experts?|practitioners?|candidates?|talent|contacts?)(?: (?:to (?:ask|contact|talk to|speak to)|(?:for|in|at) ai))?[.?! ]*$/i.test(vague))
@@ -355,6 +398,7 @@ const ScoutIntent=(()=>{
    const generic=unspecified||typeof ScoutPurpose!=="undefined"&&ScoutPurpose.unspecified(input)||/^(?:这个|这类|该|那个)(?:方向|项目|领域|行业)|下一阶段.*(?:不知道|还没定)|\b(?:for the next phase|figuring out what kind of help|in this field|in this area)\b|拓展人脉|找点机会|找点事情|认识.{0,5}(?:厉害|有意思|靠谱|合适)的?人|找.{0,4}(?:厉害|靠谱|合适)的?人[，。？?! ]*$|扩大圈子|expand (?:my|our) network|connect (?:me )?with (?:great|interesting|the right) people|explore opportunities/i.test(input)
    if((uncertain||generic)&&input.length<(cn?64:145)&&!/(?:增长|获客|留存|转化|成本|融资|产品上线|技术|销售|付费|推出|合作伙伴|[0-9]+%|\b(?:sales|fundraising|raise|retention|churn|build|growth|launch|acquisition|revenue|conversion)\b)/i.test(goal))clarify=nextStep()
   }
+  if(!clarify?.identity)clarify=businessQuestion(input)||clarify
   if(clarify&&declinedFunding)clarify.choices=clarify.choices.filter(s=>!/融资|投资人|\b(?:investors?|funding|capital)\b/i.test(s))
   if(service&&!explicit&&!clarify?.identity)clarify=service.prompt&&!input.includes(' · ')?{prompt:service.prompt,choices:service.choices}:null
   const leadRound=seekingLead&&/领投|\b(?:lead|co-lead|anchor)\b/i.test(goal)
@@ -595,5 +639,5 @@ const ScoutIntent=(()=>{
   const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[displayCN?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query,...(investment?{sectorOK,stageOK:s=>stageMatches(s,stage)}:{})}
  }
- return {infer,portrait,route,requiredText,focus:focusRequest}
+ return {infer,portrait,route,requiredText,focus:focusRequest,businessQuestion}
 })()

@@ -152,7 +152,48 @@ const ScoutProducts=(()=>{
    return {text,summary,launch:doc.launch}
   }
  }
- function matches(project,brief,o){
+ // A YC company page describes a roster, not an individual. Only trust
+ // accounts attributed to the founder on that roster, never its company link.
+ const attestations=new WeakMap()
+ function personalX(x){
+  const c=x?.catalog,s=c?.social,record=attestations.get(c)
+  return !!(record&&c.kind==='yc'&&s?.method==='catalog'&&
+   record.name===x.name&&record.org===record.norm(x.org)&&record.source===c.source&&
+   s.source===c.source&&s.handle===record.handle&&s.url==='https://x.com/'+record.handle&&
+   x.url===record.url)
+ }
+ const handles=row=>[row?.x_url,row?.twitter_url].filter(v=>typeof v==='string'&&v.trim())
+  .map(v=>ScoutSocial.xAccount(v.trim().replace(/^http:\/\//i,'https://')).toLowerCase())
+ function rosterIndex(norm){
+  const owners=new Map(),accounts=new Map(),brands=new Set()
+  const key=v=>norm(v).replace(/ /g,'')
+  const person=(source,name)=>source+'|'+norm(name)
+  function remember(map,id,value){
+   if(!map.has(id))map.set(id,new Set())
+   map.get(id).add(value)
+  }
+  function register(project,source){
+   const host=new URL(project.website).hostname.replace(/^www\./,'')
+   const org=norm(project.name).replace(/(?: (?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co))+$/,'')
+   const aliases=[project.x_url,project.twitter_url].filter(v=>typeof v==='string'&&/^@?[a-z0-9_]{1,15}$/i.test(v.trim()))
+   for(const brand of [org,project.name,project.slug,host,host.split('.')[0],...handles(project),...aliases])if(brand)brands.add(key(brand))
+   // Check even inactive and out-of-scope people. Filtering by role first
+   // would hide other owners of a shared handle.
+   for(const f of project.founders){
+    const id=person(source,clean(f?.full_name))
+    for(const h of handles(f)){
+     remember(accounts,id,h)
+     if(h)remember(owners,h,id)
+    }
+   }
+  }
+  function unique(source,name,h){
+   return !!h&&owners.get(h)?.size===1&&accounts.get(person(source,name))?.size===1&&
+    !brands.has(key(h))&&!/^(?:team_|support|careers|helpdesk|official_)|(?:support|careers|helpdesk|_official|_team)$/.test(h)
+  }
+  return {register,unique,person}
+ }
+ function matches(project,brief,o,roster){
   const {ctx}=brief,{norm,valid}=o
   const org=clean(project.name),slug=project.slug
   const historical=project.status==='Acquired'
@@ -160,21 +201,28 @@ const ScoutProducts=(()=>{
   if(!org||!['Active','Public','Acquired'].includes(project.status)||!/^[a-z0-9][a-z0-9-]{0,149}$/.test(slug))return []
   const source='https://www.ycombinator.com/companies/'+slug
   if(valid(project.url)!==source||!valid(project.website)||ctx.org&&norm(ctx.org)!==norm(org))return []
+  if(!Array.isArray(project.founders))return []
+  roster.register(project,source)
   const doc=evidence(project,brief,o)
   if(!doc)return []
   const location=[...new Set(clean(project.all_locations).split(/[,;] */).filter(Boolean))].join(', ')
   if(ctx.region&&!brief.placeOK(location))return []
-  return (project.founders||[]).flatMap(founder=>{
+  return project.founders.flatMap(founder=>{
+   if(!founder)return []
    const name=clean(founder.full_name),title=clean(founder.title)
    const role=historical&&/^(?:co[- ]?)?founder\b/i.test(title)?'Founder':title&&!/founder/i.test(title)&&!/(?:ex|former|previous|advisor|retired|investor)\b/i.test(title)?'Founder & '+title:title
-   const url=PeopleScout.profileURL(founder.linkedin_url)
-   if(founder.is_active!==true||!url||!role||!ScoutSocial.full(name)||!brief.roleOK(role)||ctx.name&&norm(ctx.name)!==norm(name))return []
+   const profile=typeof founder.linkedin_url==='string'?founder.linkedin_url.trim().replace(/^http:\/\//i,'https://'):founder.linkedin_url
+   const li=PeopleScout.profileURL(profile)
+   // A supplied but invalid profile cannot be silently substituted.
+   if(profile&&!li)return []
+   if(founder.is_active!==true||!role||!ScoutSocial.full(name)||!brief.roleOK(role)||ctx.name&&norm(ctx.name)!==norm(name))return []
    if(/\b(?:former|ex|previous|retired|advisor|investor)\b/i.test(role))return []
    const occupation=role+' - '+org
    const bio=clean(founder.founder_bio).slice(0,650)
-   const handle=ScoutSocial.xAccount(founder.x_url)
-   const social=handle&&handle.toLowerCase()!==ScoutSocial.xAccount(project.x_url).toLowerCase()?
-    {handle,url:'https://x.com/'+handle,source,method:'catalog'}:null
+   const [handle]=handles(founder)
+   const social=roster.unique(source,name,handle)?{handle,url:'https://x.com/'+handle,source,method:'catalog'}:null
+   if(!li&&!social)return []
+   const url=li||source
    const catalog={kind:'yc',historical,joint:doc.joint,news:doc.news,website:doc.website,quality:doc.quality,summary:doc.summary,launch:doc.launch,source,site:valid(project.website),social}
    return [{name,org,via:'catalog',catalog,url,occupation,headline:occupation,jobs:[occupation],place:location,
     text:[occupation,doc.text,bio].join(' '),about:bio}]
@@ -189,19 +237,41 @@ const ScoutProducts=(()=>{
    if(left<=0)throw Error('timeout')
    return (await get(base+path,{},Math.min(left,19000))).json()
   }
-  const wide=typeof ScoutMarket!=='undefined'?ScoutMarket.search(o,brief,matches):Promise.resolve([])
+  const roster=rosterIndex(norm),match=p=>matches(p,brief,o,roster)
+  const wide=typeof ScoutMarket!=='undefined'?ScoutMarket.search(o,brief,match):Promise.resolve([])
   const selected=await tool('work','YC · topic index',async()=>tags(ctx,await load('meta.json'),norm),[])
   const batches=await Promise.all(selected.map(({slug})=>tool('work','YC · '+slug,async()=>{
    const data=await load('tags/'+slug+'.json')
    if(!Array.isArray(data))throw Error('invalid directory')
-   return data.flatMap(p=>matches(p,brief,o))
+   return data.flatMap(match)
   },[])))
   const people=[...batches.flat(),...await wide]
-  const unique=new Map(people.map(p=>[p.url+'|'+p.catalog.source,p]))
-  return [...unique.values()].filter(p=>!people.some(t=>t!==p&&(
-   t.url===p.url&&norm(t.name)!==norm(p.name)||
-   norm(t.name)===norm(p.name)&&t.url!==p.url&&p.catalog.source===t.catalog.source
-  ))).sort((a,b)=>Number(/\bcto\b|head of engineering/i.test(b.headline))-Number(/\bcto\b|head of engineering/i.test(a.headline))).slice(0,24)
+  const unique=new Map(),conflicts=new Set(),profiles=new Map()
+  for(const x of people){
+   const c=x.catalog,id=roster.person(c.source,x.name)
+   // Other topic batches may have revealed a conflict after matches ran.
+   if(c.social&&!roster.unique(c.source,x.name,c.social.handle))c.social=null
+   if(x.url===c.source&&!c.social)continue
+   if(x.url!==c.source){
+    const url=x.url.toLowerCase(),previous=profiles.get(url)
+    if(previous&&previous!==norm(x.name))conflicts.add(url)
+    profiles.set(url,norm(x.name))
+   }
+   const prev=unique.get(id)
+   if(prev&&prev.url!==x.url&&prev.url!==c.source&&x.url!==c.source)conflicts.add(id)
+   const keep=prev&&x.url===c.source?prev:x
+   // A repeated tag may omit one profile. Merge only after checking all
+   // handle claims, the company and the exact profile owner.
+   if(prev&&prev.name===x.name&&prev.org===x.org&&prev.catalog.site===c.site)
+    keep.catalog.social??=c.social||prev.catalog.social
+   unique.set(id,keep)
+  }
+  return [...unique].flatMap(([id,x])=>{
+   if(conflicts.has(id)||conflicts.has(x.url.toLowerCase()))return []
+   const c=x.catalog
+   if(c.social)attestations.set(c,{name:x.name,norm,org:norm(x.org),source:c.source,url:x.url,handle:c.social.handle})
+   return [x]
+  }).sort((a,b)=>Number(/\bcto\b|head of engineering/i.test(b.headline))-Number(/\bcto\b|head of engineering/i.test(a.headline))).slice(0,24)
  }
- return {search}
+ return {search,personalX}
 })()

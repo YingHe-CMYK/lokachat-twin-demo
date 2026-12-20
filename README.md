@@ -2,12 +2,18 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people27)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people27)
+- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people28)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people28)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+
+## Finding someone by the problem they solved
+
+Try “We need separate audio tracks for each remote podcast guest. Who built this?” or “Who built a service to recover failed subscription payments? Include their personal X account.” Open **Why this match** to see the product and the founder’s role. **Message** opens an editable introduction. Only **Send** creates a conversation.
+
+Release 28 checks the requested action, audience, inputs and outputs against public records. When the business goal has several meanings, one short question can change the search. [Review the two initial trials and the development replay](scout-service/field28.json). Public web access was rate-limited in these trials. The replay includes added sources and does not measure accuracy on new requests.
 
 ## People and private messages
 
