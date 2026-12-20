@@ -1,0 +1,934 @@
+{
+  "benchmarkSha256": "d4e870b801efc18774178447ad59246a18f5f500c05b517355f9f1162bb86714",
+  "inputSha256": "aae10ad4791fdbaa5cffa4ee8108489029e94b3395d3ce8213465f736cd0dd9d",
+  "runnerSha256": "375acdc385625324a887f9974685cb9007281448c2782625cf6b0bc386cab428",
+  "candidateCommit": "c5d917290007a662f6037c9c06ab1af1b90598ba",
+  "candidateTree": "734a2043a1d6a6ba0657cc7e296aba849ea7b3bb",
+  "baselineCommit": "3d73a70cb7f403a9c7df79668c302c513d5fc82c",
+  "scope": "One pass in Chrome for each of public V29 and frozen local V30. Prompts hidden from the implementation agent until the V30 search code was frozen. They were written by the same separate reviewing agent that checked returned sources. No double annotation. No outreach.",
+  "protocol": {
+    "purpose": "A small, fresh transfer check for practical founder discovery. This is not an estimate of all open-world requests or a test of comparative superlatives, outreach, independent channel control or business impact.",
+    "selection": "The first five use one company from each of the five industry categories with most active entries. The first eligible public YC record per category in a seeded permutation is chosen without replacements. Sort by ascending hex SHA-256 of UTF-8 scout30: followed by the numeric company id, with no whitespace. Eligible entries have Active status, an HTTP website, and a description of at least 180 characters. Numeric origin is the public directory ID. Read founding and product evidence on public YC records and product pages. These are synthesized realistic requests, not observations of these founders. Five further prompts adapt independently observed public questions or discussions. Their reference companies are absent by exact case-folded name from the YC snapshot, including slugs and former names. URL origin is an inspiration, not a quote or product proof. Equal English and Chinese volume overall. Reference people, products and tasks all differ from the preceding two evaluations. No local coverage screening.",
+    "directory": "https://yc-oss.github.io/api/companies/all.json",
+    "directorySha256": "4c5c8bf4d0ed999272633380d3e3699c3c3b49028a81279d66b2810ef8363765",
+    "test": "Freeze the new code and these prompts separately before inspection or scoring. Submit once per release through the normal search flow. Keep empty results, errors, limits and clarification-only outputs. No keyword substitutions, hints or manual retries. Record the original visible order, match category and links to evidence. Compare previous release and new release using the same inputs. Cases are no longer blind after disclosure. Use at least 7 seconds between search submits. Score visible person cards in order including best, profile, and related. Text leads without supporting links or a relevant company without a named person do not pass.",
+    "primary": "Count first displayed result as a full hit only for a named person publicly evidenced as founder or cofounder of the relevant product or company AND with all three required capabilities evidenced for that same product. For indirect who-built prompts, an independently documented lead builder of the actual product also qualifies. A founder alone does not prove individual authorship. Any supported alternative is acceptable. Missing evidence, vague domain matches, wrong people and empty views all count as misses. The denominator is all 10. A hit measures supported role and capability, not proof of who is best.",
+    "evidence": "Accept explicit sourced public evidence from results and linked product or role pages, including an attributed YC profile. Do not infer features from broad industry labels. A real matching candidate without evidence in the returned sources may be noted separately, not passed on outside evidence alone. Unsupported feature or identity claims in best matches should be flagged.",
+    "secondary": "If available, score any fully supported person in top three, role, individual musts, misses by language and group, empty results, time to results and source failures. Separate automated matching from independent human-style source review."
+  },
+  "scoring": "firstFullRank is the first publicly supported person in the first three visible cards. Text-only name leads and product-only results do not qualify. firstMust lists supported one-based indexes into must for the first person. Empty cards score zero. firstRole means the founding role is sourced. UI categories best, profile and related are not reviewer grades. A founder and product evidence do not prove personal authorship or comparative superiority.",
+  "limits": "Provider coverage varied. A provider count means one or more limited or unavailable attempts in a query, not necessarily total failure. Timing ends at the initial results panel before late related cards. Ten requests are insufficient to estimate performance in other domains.",
+  "summary": {
+    "v29": {
+      "n": 10,
+      "top1": 5,
+      "top3": 5,
+      "firstMust": 15,
+      "firstRole": 7,
+      "noCards": 3,
+      "confirmedFirst": 1,
+      "profileFirst": 6,
+      "relatedFirst": 0,
+      "p50ms": 4859.5,
+      "p95msNearestRank": 11470,
+      "providerLimitCounts": {
+        "AI · criteria": 10,
+        "Exa · web": 10,
+        "Loka Exchange": 0,
+        "Product meaning": 0,
+        "Interpret product requirements": 0
+      },
+      "interpretStatus": {
+        "not run": 10
+      },
+      "minimumSpacingMs": 8022,
+      "manifestSha256": "585e5f75ac4011c84e2c40c0bc72fe09c51f705eeb4d43944f52ba1efba07855",
+      "start": "2026-12-20T12:37:30.869Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 5,
+        "top1": 4,
+        "top3": 4
+      },
+      "external": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "en": {
+        "n": 5,
+        "top1": 2,
+        "top3": 2
+      },
+      "zh": {
+        "n": 5,
+        "top1": 3,
+        "top3": 3
+      }
+    },
+    "v30": {
+      "n": 10,
+      "top1": 5,
+      "top3": 5,
+      "firstMust": 16,
+      "firstRole": 7,
+      "noCards": 3,
+      "confirmedFirst": 1,
+      "profileFirst": 6,
+      "relatedFirst": 0,
+      "p50ms": 5622.5,
+      "p95msNearestRank": 8396,
+      "providerLimitCounts": {
+        "AI · criteria": 10,
+        "Exa · web": 10,
+        "Loka Exchange": 8,
+        "Product meaning": 0,
+        "Interpret product requirements": 1
+      },
+      "interpretStatus": {
+        "unavailable": 1,
+        "ok": 8,
+        "not run": 1
+      },
+      "minimumSpacingMs": 8021,
+      "manifestSha256": "8e7b95498fc1a79ec54e7baf58e74978b6be1cf64a7242c786befbf2685008a2",
+      "start": "2026-12-20T12:51:23.905Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 5,
+        "top1": 4,
+        "top3": 4
+      },
+      "external": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "en": {
+        "n": 5,
+        "top1": 2,
+        "top3": 2
+      },
+      "zh": {
+        "n": 5,
+        "top1": 3,
+        "top3": 3
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "directory",
+      "lang": "en",
+      "query": "Our backend sometimes sends requests we can't explain. Which founder built a tracer that shows a service's incoming and outgoing HTTP traffic live without changing the application code?",
+      "must": [
+        "Inspection of incoming and outgoing HTTP traffic",
+        "Live visibility while a process runs",
+        "No application-code changes required"
+      ],
+      "reference": {
+        "person": "Adhityaa Chandrasekar",
+        "company": "Subtrace",
+        "sources": [
+          "https://www.ycombinator.com/companies/subtrace"
+        ],
+        "origin": 30204
+      },
+      "v29": {
+        "ms": 11470,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Adhityaa Chandrasekar",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/subtrace",
+              "https://subtrace.dev/"
+            ]
+          }
+        ],
+        "note": "The Subtrace YC record names Adhityaa Chandrasekar and documents both HTTP directions in real time without application changes.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 5380,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Adhityaa Chandrasekar",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/subtrace",
+              "https://subtrace.dev/"
+            ]
+          }
+        ],
+        "note": "The Subtrace YC record names Adhityaa Chandrasekar and documents both HTTP directions in real time without application changes.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Interpret product requirements",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "unavailable"
+      }
+    },
+    {
+      "id": 2,
+      "group": "directory",
+      "lang": "zh",
+      "query": "专科诊所前台天天对着传真录入转诊资料，再逐个安排预约。想认识做过把接收传真、处理转诊和排期都自动化的医疗软件创始人。",
+      "must": [
+        "Automated fax intake for specialty clinics",
+        "Referral processing",
+        "Appointment scheduling"
+      ],
+      "reference": {
+        "person": "Eyad Abdalla",
+        "company": "Plena Health",
+        "sources": [
+          "https://www.ycombinator.com/companies/plena-health"
+        ],
+        "origin": 31493
+      },
+      "v29": {
+        "ms": 6387,
+        "status": "ok",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Eyad Abdalla",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/plena-health"
+            ]
+          },
+          {
+            "name": "Ahmed Al Mudarris",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/plena-health"
+            ]
+          },
+          {
+            "name": "Rabii Malik",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/entropy",
+              "https://www.withentropy.ai/"
+            ]
+          }
+        ],
+        "note": "Plena Health explicitly automates fax intake, referrals and scheduling for specialty practices. Both leading co-founders are listed by YC.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 6926,
+        "status": "ok",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Eyad Abdalla",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/plena-health"
+            ]
+          },
+          {
+            "name": "Ahmed Al Mudarris",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/plena-health"
+            ]
+          },
+          {
+            "name": "Ashish Bajaj",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/dime-2",
+              "https://www.dimehealth.ai/"
+            ]
+          }
+        ],
+        "note": "Plena Health explicitly automates fax intake, referrals and scheduling for specialty practices. Both leading co-founders are listed by YC.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 3,
+      "group": "directory",
+      "lang": "en",
+      "query": "I'm looking for a founder whose app lets ordinary people in Nigeria put money aside automatically each month and buy mutual funds in the same place.",
+      "must": [
+        "Retail financial product serving Nigeria",
+        "Automated recurring monthly savings",
+        "Access to mutual funds in that product"
+      ],
+      "reference": {
+        "person": "Razaq Ahmed",
+        "company": "Cowrywise",
+        "sources": [
+          "https://www.ycombinator.com/companies/cowrywise",
+          "https://help.cowrywise.com/en/articles/1698564-what-is-cowrywise",
+          "https://help.cowrywise.com/en/articles/1624208-types-of-savings-plans-on-cowrywise",
+          "https://help.cowrywise.com/en/articles/3568868-types-of-investment-plans-on-cowrywise"
+        ],
+        "origin": 2012
+      },
+      "v29": {
+        "ms": 3841,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Oluwatomi Ayorinde",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/crowdforce",
+              "https://crowdforce.io/"
+            ]
+          },
+          {
+            "name": "Sefa Ikyaator",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/suplias",
+              "https://suplias.com/"
+            ]
+          }
+        ],
+        "note": "CrowdForce equips merchants in Nigeria to act as bank branches. This is not a consumer app for recurring savings or mutual funds. Suplias addresses distributors.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 5865,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Naimisha Rao",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/gullak-money",
+              "https://gullak.money/"
+            ]
+          },
+          {
+            "name": "Sultan Alkhayal",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/drahim",
+              "https://drahim.sa/"
+            ]
+          },
+          {
+            "name": "Christian Hermawan",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/pina",
+              "https://pina.id/"
+            ]
+          }
+        ],
+        "note": "Gullak supports monthly saving into gold in India. The sources show neither the Nigerian consumer market nor mutual funds there. The other two cards concern Saudi Arabia and Indonesia.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 4,
+      "group": "directory",
+      "lang": "zh",
+      "query": "机房拿地和供电都卡住了。哪位创始人正在把数据中心搬到海上，让机房、风机和储能电池共用一个平台？",
+      "must": [
+        "Offshore data-center platform",
+        "Wind turbine integrated on the same platform",
+        "On-platform battery storage"
+      ],
+      "reference": {
+        "person": "Sam Kanner",
+        "company": "Aikido Technologies",
+        "sources": [
+          "https://www.ycombinator.com/companies/aikido-technologies"
+        ],
+        "origin": 38754,
+        "note": "Current documented work on a design qualifies, no claim that the facility is operational."
+      },
+      "v29": {
+        "ms": 3332,
+        "status": "missing",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Sam Kanner",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/aikido-technologies",
+              "https://www.aikidotechnologies.com/"
+            ]
+          },
+          {
+            "name": "Dimitris Koutentakis",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/atomarine",
+              "https://atomarine.co/"
+            ]
+          }
+        ],
+        "note": "The Aikido YC profile identifies Sam Kanner and one offshore structure combining data halls, a wind turbine and battery storage. Development, not proof of operation.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 8396,
+        "status": "missing",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Sam Kanner",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/aikido-technologies",
+              "https://www.aikidotechnologies.com/"
+            ]
+          }
+        ],
+        "note": "The Aikido YC profile identifies Sam Kanner and one offshore structure combining data halls, a wind turbine and battery storage. Development, not proof of operation.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 5,
+      "group": "directory",
+      "lang": "en",
+      "query": "My neighbor makes great dinners but doesn't run a restaurant. Who started a marketplace where local home cooks can offer their own menus and customers can have those meals delivered?",
+      "must": [
+        "Marketplace for local cooks selling homemade food",
+        "Cook-created menus",
+        "Delivery to customers"
+      ],
+      "reference": {
+        "person": "Joey Grassia",
+        "company": "Shef",
+        "sources": [
+          "https://www.ycombinator.com/companies/shef"
+        ],
+        "origin": 12393
+      },
+      "v29": {
+        "ms": 1851,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Joey Grassia",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/shef",
+              "https://www.shef.com/"
+            ]
+          },
+          {
+            "name": "Billy Guan",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/cocusocial",
+              "https://www.cocusocial.com/"
+            ]
+          },
+          {
+            "name": "Heinin Zhang",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/yhangry",
+              "https://www.yhangry.com/"
+            ]
+          }
+        ],
+        "note": "The Shef record names Joey Grassia and links community cooks, self-authored menus, and home delivery within one marketplace.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 6374,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Joey Grassia",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/shef",
+              "https://www.shef.com/"
+            ]
+          },
+          {
+            "name": "Femi Aluko",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/chowdeck",
+              "https://chowdeck.com/"
+            ]
+          }
+        ],
+        "note": "The Shef record names Joey Grassia and links community cooks, self-authored menus, and home delivery within one marketplace.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 6,
+      "group": "external",
+      "lang": "zh",
+      "query": "小团队第一次在国外招正式员工，当地还没注册公司。想请教一位做过代雇平台的创始人，平台能在当地签劳动合同，还能帮我们发工资。",
+      "must": [
+        "Full employee hiring abroad without a client-owned local entity",
+        "Local employer-of-record employment contract",
+        "Local payroll administration"
+      ],
+      "reference": {
+        "person": "Job van der Voort",
+        "company": "Remote",
+        "sources": [
+          "https://remote.com/blog/author/job-van-der-voort",
+          "https://remote.com/global-hr/employer-of-record"
+        ],
+        "origin": "https://www.reddit.com/r/PayrollHub/comments/1xfruip/hiring_our_first_employee_overseas_how_do_you/"
+      },
+      "v29": {
+        "ms": 8402,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Avi Konduru",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/shor",
+              "https://shorpay.com/"
+            ]
+          },
+          {
+            "name": "Idorenyin Obong",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/grey",
+              "https://grey.co/"
+            ]
+          },
+          {
+            "name": "Andres Quintanilla",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/monto",
+              "https://www.monto.mx/"
+            ]
+          }
+        ],
+        "note": "Avi Konduru of Shor is a qualifying alternative. YC documents localized contracts and payroll. The linked product page distinguishes local employment through Shor from using a client-owned entity.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 8387,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Avi Konduru",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/shor",
+              "https://shorpay.com/"
+            ]
+          },
+          {
+            "name": "Cathy Han",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/levro",
+              "https://www.levro.com/"
+            ]
+          }
+        ],
+        "note": "Avi Konduru of Shor is a qualifying alternative. YC documents localized contracts and payroll. The linked product page distinguishes local employment through Shor from using a client-owned entity.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 7,
+      "group": "external",
+      "lang": "en",
+      "query": "On group trips everybody pays for different things and some friends only join for part of the stay. Who built an app that lets us split costs unequally and tallies who owes whom at the end?",
+      "must": [
+        "Recording shared expenses paid by different members of a group",
+        "Unequal expense allocation",
+        "Calculating balances owed between members"
+      ],
+      "reference": {
+        "person": "Jon Bittner",
+        "company": "Splitwise",
+        "sources": [
+          "https://www.splitwise.com/press/splitwise-launches-new-feature-that-takes-the-awkwardness-out-of-splitting-the-check",
+          "https://kb.splitwise.com/getting-started/how-do-i-use-splitwise",
+          "https://kb.splitwise.com/balances-and-expenses/what-are-different-ways-i-can-split-an-expense"
+        ],
+        "origin": "https://www.reddit.com/r/MoneyDiariesACTIVE/comments/1ljk4vv/im_going_on_vacation_with_several_friends_and_i/",
+        "additionalOrigin": "https://www.reddit.com/r/femaletravels/comments/1h7m4gw/"
+      },
+      "v29": {
+        "ms": 5422,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. Generic trip and payment words displaced uneven allocation and net settlement.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "not run",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 4356,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. Generic trip and payment words displaced uneven allocation and net settlement.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "not run",
+        "interpret": "not run"
+      }
+    },
+    {
+      "id": 8,
+      "group": "external",
+      "lang": "zh",
+      "query": "想跟做过家庭应急授权的创业者聊聊。哪款密码管理器能让我预先指定家人，在他们申请后等我设定的天数，我一直没回应才自动开放密码库？",
+      "must": [
+        "Password manager with a vault",
+        "Owner can predesignate a trusted emergency contact",
+        "Automatic approval of a contact request after an owner-configured wait without response"
+      ],
+      "reference": {
+        "person": "Kyle Spearrin",
+        "company": "Bitwarden",
+        "sources": [
+          "https://bitwarden.com/about/",
+          "https://bitwarden.com/help/emergency-access/",
+          "https://bitwarden.com/en-gb/help/request-and-grant-emergency-access/"
+        ],
+        "origin": "https://www.reddit.com/r/Passwords/comments/1wq0a85/in_event_of_my_demisedisablement/",
+        "additionalOrigin": "https://www.reddit.com/r/Bitwarden/comments/1y5xvp6/anyone_with_experience_with_trusted_contacts/"
+      },
+      "v29": {
+        "ms": 5364,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. Ordinary words about households and responding displaced emergency access to a password vault.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 5362,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. Ordinary words about households and responding displaced emergency access to a password vault.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 9,
+      "group": "external",
+      "lang": "en",
+      "query": "I rotate several pairs of running shoes and keep forgetting when to replace them. Who founded an app where I can tag each run with the shoes I wore and get a reminder when that pair reaches a mileage limit?",
+      "must": [
+        "Assigning a particular shoe pair to each run",
+        "Cumulative mileage tracked per pair",
+        "Notification when that pair reaches a mileage threshold"
+      ],
+      "reference": {
+        "person": "Mark Gainey",
+        "company": "Strava",
+        "sources": [
+          "https://stories.strava.com/articles/a-message-from-our-co-founders-michael-horvath-and-mark-gainey",
+          "https://support.strava.com/en-us/articles/15402143-how-do-i-add-gear-to-my-activities-on-strava",
+          "https://support.strava.com/en-us/articles/15401878-how-do-i-manage-shoe-mileage-notifications-on-strava"
+        ],
+        "origin": "https://www.reddit.com/r/RunningShoeGeeks/comments/14iqrn1/"
+      },
+      "v29": {
+        "ms": 4355,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. The extracted focus missed tracking distance per pair of running shoes.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 3855,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported person. The extracted focus missed tracking distance per pair of running shoes.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    },
+    {
+      "id": 10,
+      "group": "external",
+      "lang": "zh",
+      "query": "退房后离晚班车还有好几个小时，不想拖着箱子逛街。谁创办的平台能让我查到附近愿意寄存行李的商店或酒店，提前在网上订好位置？",
+      "must": [
+        "Temporary luggage storage at local shops or hotels",
+        "Finding nearby host locations",
+        "Online reservation for bag storage"
+      ],
+      "reference": {
+        "person": "Jacob Wedderburn-Day",
+        "company": "Stasher",
+        "sources": [
+          "https://www.ucl.ac.uk/research-innovation/case-studies/2025/aug/stasher-ucl-startup-provides-much-needed-safe-place-leave-your-luggage",
+          "https://stasher.com/faq"
+        ],
+        "origin": "https://www.reddit.com/r/travel/comments/144ddrz/"
+      },
+      "v29": {
+        "ms": 1841,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Kyle Killion",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/suiteness",
+              "https://www.suiteness.com/"
+            ]
+          },
+          {
+            "name": "Thomas Mazimann",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/teamout",
+              "https://www.teamout.com/"
+            ]
+          },
+          {
+            "name": "Maksim Izmaylov",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/roomstorm",
+              "https://roomstorm.com/"
+            ]
+          }
+        ],
+        "note": "Suiteness, TeamOut and Roomstorm concern accommodations and venues. No evidence of finding partner locations and booking temporary luggage storage.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "not run"
+      },
+      "v30": {
+        "ms": 3336,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Chaz Englander",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/fat-llama",
+              "https://fatllama.com/"
+            ]
+          },
+          {
+            "name": "Sudhindra Subbarao",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/stownest",
+              "https://stownest.com/"
+            ]
+          }
+        ],
+        "note": "Fat Llama rents items peer-to-peer. StowNest picks up goods for warehouse storage. Neither shows a reservable network of local bag drop locations in shops or hotels.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok",
+        "interpret": "ok"
+      }
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people29)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people29)
+- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people30)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people30)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
@@ -12,6 +12,8 @@ LokaChat Twin is a browser prototype for finding people, managing outreach, and 
 ## Finding someone by the problem they solved
 
 Try “We need separate audio tracks for each remote podcast guest. Who built this?” or “Who built a service to recover failed subscription payments? Include their personal X account.” Open **Why this match** to see the product and the founder’s role. **Message** opens an editable introduction. Only **Send** creates a conversation.
+
+Release 30 looks for the work behind a request across public product descriptions, company records, and founder profiles. Try a short description of a business problem or a public X handle. You can review the suggested criteria and refine them. A shared X account or a company account cannot serve as a personal contact. The first result met every condition for 5 of 10 new requests in both releases 29 and 30. A follow-up fix keeps the requested market in the search. [Inspect the original scores](scout-service/field30.json) or [read the evaluation protocol and follow-up](MATCHING.md).
 
 Release 29 also searches 5,161 product descriptions in English or Chinese, checks company and founder records, and shows source excerpts. Use **Read more** for context. Related founders remain separate from verified results. In 12 fresh cases a reviewer found a fully supported answer in the first three people 4 times. The same cases reached 7 after debugging. [See all 12 cases and sources](scout-service/field29.json) and the [index build instructions](scout-service/build-similarity/README.md).
 
@@ -53,7 +55,7 @@ Twin looks for evidence in public project pages, team biographies, reporting and
 
 Open `scout.html` from GitHub Pages or serve the repository root with `python3 -m http.server 8994 --bind 127.0.0.1`. Use `http://127.0.0.1:8994/scout.html` for the local demo. The search page uses the Exchange directory for founding teams when available. The original directory and publication search are available at `scout.html?mode=web`.
 
-The browser sends search terms to the Exa MCP public index. A separate Cloudflare Worker in `scout-service` processes the brief and indexed snippets. The service limits requests and model calls. No LinkedIn or X login is used to search. Opening a source may require sign-in. The demo does not send messages.
+The browser sends search terms to the Exa MCP public index. A separate Cloudflare Worker in `scout-service` processes the brief and indexed snippets. The service limits requests and model calls. No LinkedIn or X login is used to search. Opening a source may require sign-in. People search sends no outreach on its own. Messages between invited participants stay in LokaChat.
 
 The separate research view can also use OpenAlex, Europe PMC and public GitHub Pages. Enter only public clues. The invitation parser reduces recognizable messages to search fragments but cannot guarantee removal of every confidential detail.
 
