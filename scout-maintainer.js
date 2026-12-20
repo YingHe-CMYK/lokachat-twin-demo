@@ -31,6 +31,99 @@ const ScoutMaintainer=(()=>{
   return {route:'maintainer',role:'developer',minimum,requireGitHub:true,dimensions,dimensionKeys:[topic],terms,language,analytic,database,cn}
  }
  const gh='https://github.com/',api='https://api.github.com/'
+ // Keep only public evidence in this page's memory. No search terms, answer
+ // objects, request headers, contact fields, message bodies or disk writes.
+ // Expire in 20 minutes. A new brief must pass the same verification again.
+ const evidenceStore=()=>({entries:new Map(),queue:Promise.resolve(),pauseUntil:0})
+ const page=evidenceStore(),ttl=20*60*1000
+ const sensitive=/@|https?:|(?:\+?\d[ ().-]*){10,}|\b(?:e-?mail|tel|phone|contact|password|token|secret|api[_ -]?key|authorization|bearer|credential)\b/i
+ function reader(o,stats,kind){
+  const store=o.publicEvidence||page
+  const purge=()=>{for(const [key,rec] of store.entries)if(rec.at>Date.now()||Date.now()-rec.at>=ttl)store.entries.delete(key)}
+  const guard=async(url,options,ms)=>{
+   if(o.signal?.aborted)throw o.signal.reason
+   if(store.pauseUntil>Date.now()){stats.pausedUntil=store.pauseUntil;throw Error('429')}
+   try{
+    const res=await o.get(url,options,ms)
+    const headers=res.headers
+    if(headers?.get?.('X-RateLimit-Remaining')==='0'){
+     const reset=Number(headers.get('X-RateLimit-Reset'))*1000
+     store.pauseUntil=reset>Date.now()?reset:Date.now()+60000
+    }
+    return res
+   }catch(e){
+    if(!o.signal?.aborted&&/^(?:403|429)$/.test(e.message)){
+     // OpenScout propagates Retry-After as an absolute timestamp. Without
+     // one, avoid probing for the rest of an entire anonymous core window.
+     store.pauseUntil=stats.pausedUntil=e.retryAt>Date.now()?e.retryAt:Date.now()+3600000
+    }
+    throw e
+   }
+  }
+  function get(url,options={},ms){
+   if(!url.startsWith(api))return o.get(url,options,ms)
+   const job=store.queue.then(()=>guard(url,options,ms))
+   store.queue=job.catch(()=>{})
+   return job
+  }
+  function save(r,doc,items,install=''){
+   if(!doc||doc.length>520||sensitive.test(doc)||sensitive.test(r.description||''))return
+   const {id,full_name,name,default_branch,private:privateRepo,fork,archived,disabled,language,has_issues,description}=r
+   const meta={id,full_name,name,default_branch,private:privateRepo,fork,archived,disabled,language,has_issues,description,
+    license:{spdx_id:r.license.spdx_id},owner:{id:r.owner.id,login:r.owner.login,type:r.owner.type}}
+   const commits=[]
+   for(const a of items){
+    const u=a.author,byline=a.commit?.author?.name,title=a.commit?.message?.split('\n')[0]
+    if(!u||u.html_url!==gh+u.login||a.html_url!==gh+full_name+'/commit/'+a.sha||a.parents?.length!==1||
+       !title||!byline||sensitive.test(title+' '+byline)||!ScoutSocial.full(byline))continue
+    const files=[]
+    for(const f of a.files||[]){
+     if(!f.patch||sensitive.test(f.filename))continue
+     // Re-run the implementation check on added source lines only.
+     const patch=f.patch.split('\n').filter(l=>/^\+(?!\+)/.test(l)&&!sensitive.test(l)&&l.length<=360).slice(0,36).join('\n')
+     if(patch)files.push({filename:f.filename,status:f.status,additions:f.additions,patch})
+    }
+    commits.push({sha:a.sha,author:{id:u.id,type:u.type,login:u.login},commit:{author:{name:byline},message:title},files})
+   }
+   if(!commits.length)return
+   purge()
+   const key=kind+'/'+id+'/'+commits[0].sha
+   const at=Date.now()
+   store.entries.set(key,{at,kind,meta,doc,install,commits})
+   if(typeof window!=='undefined'&&window.setTimeout)window.setTimeout(()=>{
+    if(store.entries.get(key)?.at===at)store.entries.delete(key)
+   },ttl)
+   while(store.entries.size>16)store.entries.delete(store.entries.keys().next().value)
+  }
+  function replay(c,test){
+   if(o.signal?.aborted)throw o.signal.reason
+   purge()
+   const rows=[],seen=new Set()
+   for(const v of store.entries.values()){
+    if(v.kind!==kind)continue
+    const r={...v.meta,html_url:gh+v.meta.full_name,owner:{...v.meta.owner,html_url:gh+v.meta.owner.login}}
+    const commits=v.commits.map(a=>({...a,html_url:r.html_url+'/commit/'+a.sha,parents:[{}],author:{...a.author,html_url:gh+a.author.login}}))
+    const row=test(r,v.doc,commits,v.install)
+    if(!row||seen.has(row.github.login))continue
+    seen.add(row.github.login)
+    const time=new Date(v.at).toISOString().slice(0,16).replace('T',' ')+' UTC'
+    const label=((c.cn??/[\u3400-\u9fff]/.test(c.topic||''))?'公开记录缓存，核验于 ':'Cached public evidence, verified ')+time
+    const record=row.changes||row.maintenance
+    row.evidenceCachedAt=v.at
+    record.proof.title=label+' · '+record.proof.title
+    record.proof.excerpt=label+' · '+record.proof.excerpt
+    if(row.engineering)row.engineering.why=label+' · '+row.engineering.why
+    rows.push(row)
+   }
+   if(rows.length<(c.minimum||1))return []
+   stats.cached=rows.length
+   const projects=new Set(rows.map(v=>v.org)).size
+   if(kind==='code')Object.assign(stats,{read:rows.length,matched:rows.length,authors:rows.length,checked:rows.length,files:rows.length,projects,documented:projects})
+   else Object.assign(stats,{read:rows.length,checked:rows.length,commits:rows.reduce((n,v)=>n+v.maintenance.count,0),verified:rows.length})
+   return rows
+  }
+  return {get,save,replay}
+ }
  const positive=n=>Number.isSafeInteger(n)&&n>0
  function repo(r,c){
   return positive(r?.id)&&r.private===false&&r.fork===false&&!r.archived&&!r.disabled&&
@@ -111,9 +204,19 @@ const ScoutMaintainer=(()=>{
     res=await o.get(raw,{redirect:'error'},2800)
    } catch(error) {
     if(o.signal?.aborted||/^(403|404|429)$/.test(error.message))throw error
-    // An unavailable raw host need not block the exact same public document.
-    res=await o.get(api+'repos/'+r.full_name+'/contents/README.md?ref='+r.default_branch,
-      {redirect:'error',headers:{Accept:'application/vnd.github.raw+json'}},6900)
+    // Network failures only. A public distribution copy must identify the
+    // exact branch. Do not retry an explicit refusal or a missing document.
+    if(!/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_][a-z0-9_.-]{0,86}$/i.test(r.full_name)||r.full_name.includes('..')||!/^[a-z0-9_-]+$/i.test(r.default_branch))return
+    try{
+     const url='https://cdn.jsdelivr.net/gh/'+r.full_name+'@'+r.default_branch+'/README.md'
+     res=await o.get(url,{redirect:'error'},5200)
+     if(res.headers?.get('x-jsd-version')!==r.default_branch||res.headers?.get('x-jsd-version-type')!=='branch'||res.url&&res.url!==url)return
+     stats.distributedDocs=(stats.distributedDocs||0)+1
+    }catch(e){
+     if(o.signal?.aborted||/^(403|404|429)$/.test(e.message))throw e
+     res=await o.get(api+'repos/'+r.full_name+'/contents/README.md?ref='+r.default_branch,
+       {redirect:'error',headers:{Accept:'application/vnd.github.raw+json'}},6900)
+    }
     stats.alternateReads=(stats.alternateReads||0)+1
    }
    if(res.redirected||Number(res.headers?.get('content-length'))>250000)return
@@ -123,26 +226,34 @@ const ScoutMaintainer=(()=>{
  }
  async function search(o,{ctx:c}){
   const stats=c.changeScan={read:0,matched:0,authors:0,checked:0,files:0,projects:0,documented:0}
+  const readerForSearch=reader(o,stats,'code')
+  const cached=readerForSearch.replay(c,(r,doc,[a])=>verify(r,c,documentation(doc,c,r),lead(a,r),a))
+  if(cached.length)return cached
   const term=c.analytic?'"analytical database" '+c.terms.slice(2).join(' '):c.terms.filter(w=>!/^(?:tools?|library|libraries|software|apps?)$/.test(w)).join(' ')
   const q=term.trim()+' in:name,description archived:false fork:false'+(c.language?' language:'+c.language:'')
-  const get=async url=>o.get(url,{redirect:'error'},8200)
+  const get=async url=>readerForSearch.get(url,{redirect:'error'},8200)
   const json=async url=>(await get(api+url)).json()
   const list=await o.tool('work','GitHub · '+term,async()=>(await json('search/repositories?'+new URLSearchParams({q,sort:'stars',per_page:30}))).items||[],[])
-  const projects=list.filter(r=>repo(r,c)).slice(0,5)
+  const projects=list.filter(r=>repo(r,c)).slice(0,4)
   stats.projects=projects.length
   const pool=await Promise.all(projects.map(r=>o.tool('work',r.full_name+' · README',async()=>{
-   const body=await readme(o,r,stats)
+   const body=await readme({signal:o.signal,get:readerForSearch.get},r,stats)
    if(!body)return
    const doc=documentation(body,c,r)
    if(doc)return {r,doc}
   },null)))
-  const selected=pool.filter(Boolean).slice(0,3)
+  const selected=pool.filter(Boolean).slice(0,2)
   stats.documented=selected.length
   const groups=await Promise.all(selected.map(({r,doc})=>o.tool('identity',r.full_name+' · commits',async()=>{
    const arr=await json('repos/'+r.full_name+'/commits?per_page=65')
    if(!Array.isArray(arr))return []
    stats.read+=arr.length
-   return arr.map(a=>lead(a,r)).filter(Boolean).map(d=>({r,doc,d:{...d,score:d.score+3*Number(!c.database&&linked(c,d.title))}})).sort((a,b)=>b.d.score-a.d.score)
+   const credits=arr.map(a=>lead(a,r)).filter(Boolean)
+   return credits.map(d=>{
+    const specific=c.database?/\b(?:query|sql|optimizer|storage|join|aggregate|parser|execution|planner|index|column\w*|scan)\b/i.test(d.title):linked(c,d.title)
+    const repeated=new Set(credits.filter(a=>a.id===d.id&&a.name===d.name).map(a=>a.sha)).size
+    return {r,doc,d:{...d,score:d.score+3*Number(specific)+Math.min(2,repeated-1)}}
+   }).sort((a,b)=>b.d.score-a.d.score)
   },[])))
   const leads=groups.flat()
   stats.matched=leads.length
@@ -152,19 +263,23 @@ const ScoutMaintainer=(()=>{
    const prev=byUser.get(v.d.id)
    if(!prev||prev.d.score<v.d.score)byUser.set(v.d.id,{...v,rank})
   })
-  const queue=Array.from(byUser.values()).sort((a,b)=>b.d.score-a.d.score||a.rank-b.rank).slice(0,7)
+  const queue=Array.from(byUser.values()).sort((a,b)=>b.d.score-a.d.score||a.rank-b.rank).slice(0,5)
   const result=[]
-  for(let i=0;i<queue.length&&result.length<c.minimum;i+=4){
-   const batch=queue.slice(i,i+4)
-   stats.checked+=batch.length
-   const rows=await Promise.all(batch.map(({r,doc,d})=>o.tool('identity',r.full_name+' · '+d.sha.slice(0,8),async()=>{
-    const row=verify(r,c,doc,d,await json('repos/'+r.full_name+'/commits/'+d.sha))
-    if(row)stats.files++
+  for(const {r,doc,d} of queue){
+   if(result.length>=c.minimum||stats.pausedUntil)break
+   stats.checked++
+   const row=await o.tool('identity',r.full_name+' · '+d.sha.slice(0,8),async()=>{
+    const detail=await json('repos/'+r.full_name+'/commits/'+d.sha)
+    const row=verify(r,c,doc,d,detail)
+    if(row){
+     stats.files++
+     readerForSearch.save(r,doc,[{...detail,files:detail.files.filter(f=>f.filename===row.contribution.excerpt)}])
+    }
     return row
-   },null)))
-   result.push(...rows.filter(Boolean))
+   },null)
+   if(row)result.push(row)
   }
   return result
  }
- return {intent,repo,documentation,lead,implementation,verify,readme,search}
+ return {intent,repo,documentation,lead,implementation,verify,readme,search,reader,evidenceStore}
 })()

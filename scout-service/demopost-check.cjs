@@ -1,6 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8')
 const check=eval(read('scout-social.js')+'\n;'+read('scout-demopost.js')+'\n;ScoutDemoPost')
+const authorQuery='谁在 X 上分享过自己用一个框架做的客户端？'
+assert(check.required(authorQuery))
+assert(check.relevant('I built this client in the browser.',authorQuery,{dimensionKeys:['client']}))
+assert(!check.relevant('My friend built this client.',authorQuery,{dimensionKeys:['client']}))
+assert(!check.relevant('I built this dashboard.',authorQuery,{dimensionKeys:['client']}))
 const q='Find an X developer who posted an original demo running a language model locally on their phone.'
 const other='想找一位在推特上发布过手机离线运行大模型演示的开发者，给我原帖。'
 const profile='https://x.com/dev_example',id='1800000123456789012',url=profile+'/status/'+id
@@ -56,6 +61,7 @@ async function run({query=q,replace={},record={url},result=api,ctx={},records=[r
  assert.equal((await run({result:()=>{throw Error('404')}})).demoPost,undefined)
  assert.equal((await run({result:()=>({status:404,json(){throw Error('404 HTML was parsed')}})})).demoPost,undefined)
  await processChecks()
+ await discoveryChecks()
  console.log('Original X status, direct oEmbed, attribution, topic, firsthand process and multi-date checks passed.')
 })().catch(e=>{console.error(e);process.exitCode=1})
 
@@ -102,4 +108,80 @@ async function processChecks(){
  assert.equal((await make([a,b,[third,'I restored an antique table. First I sanded it.']],{query:request+' Give me three original posts.'})).evidence.length,3)
  const chinese=await make([[url,'我亲自修复了一把老木椅，第一步先打磨。'],[later,'我翻新了旧家具，中途失误只好返工。']],{query:zh})
  assert.equal(chinese.evidence.length,2)
+}
+
+async function discoveryChecks(){
+ const {intent,net}=eval(['social','demopost','intent','net'].map(x=>read('scout-'+x+'.js')).join('\n;')+'\n;({intent:ScoutIntent,net:OpenScout})')
+ const goals=intent.portrait('Who shared firsthand accounts of building map tiles on X?',{},net.norm,net.terms)
+ assert.deepEqual(goals.ctx.dimensionKeys,['map','tile'])
+ assert(check.relevant('I built map tiles for schools.',goals.ctx.core,goals.ctx))
+ assert(!check.relevant('I built a sitemap and tile flooring.',goals.ctx.core,goals.ctx))
+ assert(!check.relevant('See this map tile tutorial.',goals.ctx.core,goals.ctx))
+ assert(!check.relevant('',goals.ctx.core,goals.ctx))
+ const topic='Who regularly shares firsthand accounts of building interactive maps on X?'
+ const q='Who shared firsthand accounts of building interactive maps on X?'
+ const name='Alex Chandler'
+ const second=profile+'/status/'+(BigInt(id)+(86400000n<<22n))
+ const line='I built interactive maps of the harbor entrance.'
+ const later='I built interactive maps of flood boundaries.'
+ const ref={url:'https://example.org/worklog',title:'Project log',text:'Updates ('+url+'?s=20), then '+second+' .'}
+ async function inspect({pages=[],request=topic,drop=false,identity='dev',otherName=false,embed=second,knownHandle='',since='',empty=false}={}){
+  const calls=[],posts=[],brief={ctx:{requireDemoPost:true,handle:knownHandle,dimensionKeys:['interactive maps'],since},roleOK:()=>true,placeOK:()=>true,taskOK:t=>t.includes('interactive maps')}
+  const o={b:{topic:request},signal:new AbortController().signal,norm:v=>v.toLowerCase(),host:u=>new URL(u).hostname,
+   tool:async(l,n,f)=>f(),get:async(u,opts)=>{
+    assert.equal(opts.redirect,'error')
+    const addr=new URL(u)
+    calls.push(addr)
+    const list=data=>({json:async()=>data})
+    if(addr.hostname==='hn.algolia.com'&&addr.pathname==='/api/v1/search'){
+     const term=addr.searchParams.get('query')
+     assert(term.includes('interactive maps'))
+     assert(!term.includes(name))
+     const more=term.includes('dev_example')
+     const x=more?embed:url
+     return list({hits:empty||more&&drop?[]:[
+      {objectID:'77',author:'contributor',title:'Show HN: my project',story_text:'<a href="'+x.replaceAll('/','&#x2F;')+'">'+x+'</a>'},
+      {objectID:'78',author:'contributor',title:'repost',url:x},
+      {objectID:'79',author:'nope',title:'invalid',comment_text:'https://mirror.example/'+x+' '+x+'/photo/1'}
+     ]})
+    }
+    if(addr.hostname==='hn.algolia.com'&&addr.pathname==='/api/v1/users/contributor'){
+     return list({username:'contributor',about:(identity==='hn'?name:'')+' <p>'+profile})
+    }
+    if(addr.hostname==='dev.to'){
+     assert.equal(addr.searchParams.get('url'),'dev_example')
+     return list({name:identity==='dev'?name:'Different Person',username:'dev_example',twitter_username:identity==='conflict'?'other':'dev_example'})
+    }
+    assert.equal(addr.hostname,'publish.x.com')
+    const x=addr.searchParams.get('url').replace('twitter.com/','x.com/')
+    posts.push(x)
+    assert([url,second].includes(x))
+    return list({author_name:otherName&&x===second?'Another Author':name,author_url:profile,url:x,html:html(x===url?line:later,x)})
+   }}
+  const rows=await check.discover(o,brief,pages,()=>true)
+  const accepted=rows.map(x=>({...x,confirmed:true,social:x.xAccount,proof:x.xEvidence,evidence:[x.xRecord,...x.xRecords]}))
+  await check.verify(o,brief.ctx,accepted)
+  return {calls,posts,rows,accepted,stats:brief.ctx.originalScan}
+ }
+ const result=await inspect()
+ assert.deepEqual(result.posts,[url,second])
+ assert.equal(result.rows.length,1)
+ assert.equal(result.rows[0].xAccount.source,'https://dev.to/dev_example')
+ assert.equal(result.stats.read,2)
+ assert.equal(result.stats.discussion,2)
+ assert.deepEqual(result.stats.sources,['https://news.ycombinator.com/item?id=77'])
+ assert([url,second].includes(result.accepted[0].demoPost.url))
+ assert.deepEqual(result.accepted[0].evidence.filter(p=>p.url.includes('/status/')).map(p=>p.url).sort(),[url,second].sort())
+ const fromLog=await inspect({pages:[ref]})
+ assert.equal(fromLog.stats.embedded,2)
+ assert(!fromLog.calls.some(u=>u.pathname==='/api/v1/search'))
+ assert(fromLog.accepted[0].demoPost)
+ const hn=await inspect({identity:'hn'})
+ assert.equal(hn.rows[0].xAccount.source,'https://news.ycombinator.com/user?id=contributor')
+ assert.equal((await inspect({drop:true})).accepted[0].demoPost,undefined)
+ for(const opts of [{identity:'conflict'},{identity:'missing'},{otherName:true},{knownHandle:'other'},{since:'2099-01-01'},{empty:true}]){
+  assert.equal((await inspect(opts)).rows.length,0)
+ }
+ const bad=await inspect({request:q,pages:[{...ref,text:'See '+url+'/photo/1 and https://blog.example/'+url}],empty:true})
+ assert.equal(bad.posts.length,0)
 }

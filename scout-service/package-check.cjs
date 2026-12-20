@@ -30,12 +30,32 @@ const o={tool:async(_,__,fn)=>fn(),get:async url=>{
  if(url.startsWith('https://api.github.com/repos/'+r.full_name+'/commits?author='+login))return {json:()=>[a,d]}
  throw Error('unknown request')
 }}
-mod.search(o,{ctx}).then(rows=>{
+mod.search(o,{ctx}).then(async rows=>{
  assert.equal(rows.length,1)
  const [row]=rows
  assert.equal(row.name,'Jane Example')
  assert(row.packageWork&&row.maintenance.verified)
  assert.equal(row.maintenance.issues,r.html_url+'/issues')
  assert.equal(row.maintenance.count,2)
+ const cached=await mod.search({...o,get:async()=>assert.fail('network during replay')},{ctx:{...plan,cn:true}})
+ assert.equal(cached.length,1)
+ assert.equal(cached[0].maintenance.issues,row.maintenance.issues)
+ assert.match(cached[0].maintenance.proof.title,/缓存.*UTC/)
+ assert.equal(cached[0].maintenance.count,2)
+ const other=mod.plan('Who maintains an open-source Python library for extracting figures from images?')
+ assert.equal((await mod.search(o,{ctx:other})).length,0,'a distinct operation needs its own evidence')
+ const fresh=vm.runInThisContext('ScoutMaintainer.evidenceStore()')
+ const calls=[]
+ const cold={...o,publicEvidence:fresh,get:async url=>{
+  calls.push(url)
+  if(url.includes('/commits?'))throw Object.assign(new Error('429'),{retryAt:Date.now()+60000})
+  return o.get(url)
+ }}
+ await assert.rejects(mod.search(cold,{ctx:{...plan}}),/429/)
+ assert.ok(!calls.some(u=>u.includes('search/commits')))
+ assert.equal(fresh.entries.size,0)
+ const n=calls.length
+ await assert.rejects(mod.search(cold,{ctx:{...plan}}),/429/)
+ assert.equal(calls.length,n,'the cooldown must prevent another provider read')
  console.log('PASS package task, README, personal authorship, owner identity and public issue link')
 }).catch(e=>{console.error(e);process.exitCode=1})

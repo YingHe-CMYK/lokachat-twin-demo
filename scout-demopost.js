@@ -10,7 +10,7 @@ const ScoutDemoPost=(()=>{
  const cloud=/\b(?:remote (?:API|server|GPU|inference)|cloud[- ](?:API|based|hosted|inference)|via (?:an? |the )?(?:API|server|cloud)|uses? (?:an? |the )?(?:[a-z]+ )?API|server[- ]side|streamed from|not (?:running )?(?:locally|on[- ]device|offline)|requires? (?:an? )?(?:server|internet))\b|云端(?:推理|运行|调用)|调用.{0,8}接口|非本地|并非离线/i
  const pixelArt=/像素(?:画|艺术|美术)|\bpixel[ -]?art\b/i
  const artPost=s=>pixelArt.test(s)&&/游戏|\bgames?\b/i.test(s)&&/本人|自己的|\b(?:own|their|original)\b/i.test(s)
- const firstHand=s=>/\b(?:first[- ]?hand (?:accounts?|experiences?)|personal experiences?|their own experiences?|what they personally)\b|亲身经历|亲历|实操经验|亲自负责/i.test(s)
+ const firstHand=s=>/\b(?:first[- ]?hand (?:accounts?|experiences?)|personal experiences?|their own experiences?|what they personally)\b|亲身经历|亲历|实操经验|亲自负责|(?:自己|本人|亲手|亲自)(?:用[^，。？！,.!?]{1,25})?(?:做|开发|搭建|编写|写)(?:的|过|了)/i.test(s)
  const restoration=/\b(?:restor(?:e[ds]?|ing|ation[s]?)|refinish(?:ed|es|ing)?)\b|修复|翻新|修缮/i
  const behind=/\b(?:behind[ -]the[ -]scenes|work[ -]in[ -]progress|step[ -]by[ -]step|making[ -]of|process|workflow)\b|幕后|花絮|过程|制作步骤|创作流程/i
  const processPost=s=>behind.test(s.replace(/\b(?:process (?:automation|engineering|management)|(?:hiring|application|selection) process)\b/gi,''))||restoration.test(s)||/\bhow (?:they|she|he) (?:personally )?(?:make|build|craft|create|draw|paint|edit|shoot|design)s?\b|亲自.{0,8}(?:制作|创作)/i.test(s)
@@ -34,6 +34,14 @@ const ScoutDemoPost=(()=>{
   return {handle,id,url:'https://x.com/'+handle+'/status/'+id,date:new Date(timestamp).toISOString().slice(0,10)}
  }
  const text=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/&(?:#39|apos);/g,"'").replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim()
+ const words=s=>String(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
+ const productTerms=new Map([['client','客户端'],['plugin','插件'],['dashboard','仪表盘'],['extension','浏览器扩展']])
+ const subjectMatch=(body,key)=>{
+  const source=' '+words(body).join(' ')+' ',term=words(key).join(' ')
+  if(/[\u3400-\u9fff]/.test(term))return source.includes(term)
+  if(productTerms.has(term)&&body.includes(productTerms.get(term)))return true
+  return !!term&&(source.includes(' '+term+' ')||/[a-z]{4,}$/.test(term)&&!term.endsWith('s')&&source.includes(' '+term+'s '))
+ }
  // Require the author's own work and its subject together, plus evidence
  // of the process. A finished piece or a third-party tutorial is not enough.
  const furniture=/\b(?:furniture|dressers?|tables?|chairs?|cabinets?|desks?|sideboards?|wardrobes?|nightstands?|stools?|sofas?)\b|家具|桌子|柜子|椅子|沙发|衣柜|木桌|木椅/i
@@ -62,9 +70,8 @@ const ScoutDemoPost=(()=>{
    if(!body||body.length>1000||negative.test(body)||/\b(?:never|would|could|hope to|planning to|used to hear|did not|not my)\b|并非|没有|计划|希望/i.test(body))return false
    const topics=(ctx.dimensionKeys||[]).filter(v=>!/^(?:personal|firsthand|account|experience|work|help|operat(?:e|ions?))s?$/i.test(v))
    if(!topics.length)return false
-   const active=/(?:\bI (?:personally |currently |also |regularly |have |just )*(?:run|ran|manage[d]?|operate[d]?|built|founded|led|launch(?:ed)?|start(?:ed)?|host(?:ed)?|produce[d]?|schedule[d]?|train(?:ed)?|hire[d]?|fix(?:ed)?|book(?:ed)?|set up|work(?:ed)?)\b|我(?:个人|自己|亲自)?(?:在|曾|刚)?(?:创办|负责|管理|开办|经营|主持|运营|排班|制作|组织|维护))/i
-   const normalized=s=>s.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
-   return body.split(/[。！？]|(?<=[.!?])\s+/).some(line=>active.test(line)&&topics.every(t=>normalized(line).includes(normalized(t))))
+   const active=/(?:\bI (?:personally |currently |also |regularly |have |just )*(?:run|ran|manage[d]?|operate[d]?|built|founded|led|launch(?:ed)?|start(?:ed)?|host(?:ed)?|produce[d]?|schedule[d]?|train(?:ed)?|hire[d]?|fix(?:ed)?|book(?:ed)?|set up|work(?:ed)?)\b|我(?:个人|自己|亲自)?(?:在|曾|刚)?(?:创办|负责|管理|开办|经营|主持|运营|排班|制作|组织|维护|开发|实现|搭建|编写|写了|做了))/i
+   return body.split(/[。！？]|(?<=[.!?])\s+/).some(line=>active.test(line)&&topics.every(t=>subjectMatch(line,t)))
   }
   if(artPost(request))return !!body&&body.length<1000&&!negative.test(body)&&pixelArt.test(body)&&
    /\b(?:my|our) (?:own )?(?:indie )?game\b|我(?:们)?(?:自己的|的|开发的|制作的)游戏/i.test(body)&&
@@ -78,7 +85,7 @@ const ScoutDemoPost=(()=>{
   }
   const topics=(ctx.dimensionKeys||[]).filter(v=>!model.test(v)&&!phone.test(v)&&!local.test(v))
   if(!topics.length&&!model.test(request)&&!phone.test(request))return false
-  return topics.every(v=>(' '+body.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ').includes(' '+v.toLowerCase()+' '))
+  return topics.every(v=>subjectMatch(body,v))
  }
  // Only the original author's paragraph counts. References and linked
  // articles may nominate a status, but never substitute for its content.
@@ -101,16 +108,93 @@ const ScoutDemoPost=(()=>{
   if(paragraphs.length!==1||!Array.from(html.matchAll(/href="([^"]+)"/gi),m=>status(m[1])?.url).includes(post.url))return ''
   return {body:text(paragraphs[0][1]),name:text(v.author_name||'')}
  }
+ // Only the public index is read here. Links inside a discussion or
+ // project log nominate status IDs, never a verified author or excerpt.
+ const decode=s=>String(s||'').replace(/&#(?:x2f|47);/gi,'/').replace(/&#x27;/gi,"'").replace(/&amp;/gi,'&')
+ const embedded=s=>Array.from(decode(s).matchAll(/(?:^|[\s\"'(<\[])(https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/[a-z0-9_]{1,15}\/status\/[1-9]\d{14,19})(?=\/?(?:[?#\s\"'<>\])]|$|[.,;!](?:\s|$)))/ig),m=>status(m[1])).filter(Boolean)
+ function searchTerms(request,c){
+  if(artPost(request))return 'pixel art game'
+  if(phone.test(request)&&model.test(request))return 'LLM '+(/Android|安卓/i.test(request)?'Android':/iPhone|苹果手机/i.test(request)?'iPhone':'phone')
+  if(restoration.test(request)&&/\bfurniture\b|家具/i.test(request))return 'furniture restoration'
+  const keys=processPost(request)?processTopics(c):(c.dimensionKeys||[])
+  return [...new Set(keys.filter(k=>typeof k==='string'&&/^[\p{L}\p{N} -]{2,44}$/u.test(k)).flatMap(words))].slice(0,4).join(' ')
+ }
+ async function discussionLinks(o,term,handle=''){
+  if(!term||o.signal?.aborted)return []
+  const query=[term,handle,'status'].filter(Boolean).join(' ')
+  const u='https://hn.algolia.com/api/v1/search?'+new URLSearchParams({query,hitsPerPage:'40'})
+  return o.tool('x','Hacker News · public project links',async()=>{
+   const result=await (await o.get(u,{redirect:'error'},4200)).json()
+   const links=[]
+   for(const h of (result.hits||[]).slice(0,40)){
+    if(!/^\d+$/.test(h.objectID)||h.title==='[dead]'||h.title==='[deleted]')continue
+    const content=decode([h.story_text,h.comment_text].join(' ')).slice(0,16000)
+    const title=String(h.title||h.story_title||'')
+    const direct=status(h.url)
+    const score=4*Number(own.test(title+' '+text(content)))+3*Number(/^Show HN:/i.test(title))+Number(!!direct)
+    const source='https://news.ycombinator.com/item?id='+h.objectID
+    const submitter=/^[a-z0-9_-]{1,32}$/i.test(h.author)?h.author:''
+    for(const post of [direct,...embedded(content)].filter(Boolean)){
+     if(!handle||post.handle===handle)links.push({...post,source,submitter,score})
+    }
+   }
+   return links.sort((a,b)=>b.score-a.score)
+  },[])
+ }
+ async function publicProfiles(o,post){
+  // Never infer ownership from similar usernames. Require a public
+  // profile that *explicitly* supplies the same full name and X account.
+  const {name,handle,submitter}=post
+  const tasks=[o.tool('identity','DEV · author profile',async()=>{
+   const r=await o.get('https://dev.to/api/users/by_username?'+new URLSearchParams({url:handle}),{redirect:'error'},3300)
+   const v=await r.json()
+   if(!v?.name||o.norm(v.name)!==o.norm(name)||v.username?.toLowerCase()!==handle||v.twitter_username?.toLowerCase()!==handle)return []
+   return [{url:'https://dev.to/'+v.username,title:v.name,text:['https://x.com/'+handle,v.summary,v.location].filter(Boolean).join(' ')}]
+  },[])]
+  if(submitter)tasks.push(o.tool('identity','Hacker News · contributor profile',async()=>{
+   const v=await (await o.get('https://hn.algolia.com/api/v1/users/'+submitter,{redirect:'error'},3300)).json()
+   if(v.username!==submitter||!v.about)return []
+   const about=decode(v.about)
+   const intro=text(about)
+   if(!intro.toLowerCase().includes(name.toLowerCase()))return []
+   const urls=Array.from(about.matchAll(/https:\/\/(?:www\.)?(?:twitter|x)\.com\/[a-z0-9_]{1,15}\/?(?=[?#\s"'<)]|$)/ig),m=>m[0])
+   if(!urls.length||!urls.every(u=>ScoutSocial.xAccount(u).toLowerCase()===handle))return []
+   return [{url:'https://news.ycombinator.com/user?id='+submitter,title:'Hacker News · '+submitter,text:intro+' '+urls[0].replace(/\/$/,'')}]
+  },[]))
+  return (await Promise.all(tasks)).flat()
+ }
  // Search in the reverse direction as well. A matching post nominates an
  // author. A second, non-social page must bind that name to the same handle.
  async function discover(o,brief,pages,keep){
   const c=brief.ctx
   if(!c.requireDemoPost||!required(o.b.topic)||o.signal?.aborted)return []
-  const stats=c.originalScan={links:0,read:0,matched:0,linked:0}
-  const selected=[...new Map(pages.map(v=>status(v.url)).filter(p=>p&&(!c.since||p.date>=c.since)&&(!c.handle||p.handle===c.handle.toLowerCase())).map(p=>[p.id,p])).values()].slice(0,5)
-  stats.links=selected.length
-  if(!selected.length)return []
-  const matches=await o.tool('x','X · public originals',async()=>{
+  const stats=c.originalScan={links:0,read:0,matched:0,linked:0,embedded:0,discussion:0}
+  const minimum=minimumPosts(o.b.topic),term=searchTerms(o.b.topic,c)
+  if(minimum>3)return []
+  const seen=new Map()
+  const add=p=>{
+   if(!p||c.since&&p.date<c.since||c.handle&&p.handle!==c.handle.toLowerCase()||seen.has(p.id))return
+   seen.set(p.id,p)
+  }
+  for(const page of pages)add(status(page.url))
+  for(const page of pages){
+   if(!page.text||!keep(page))continue
+   for(const p of embedded(page.text.slice(0,18000))){
+    const before=seen.size
+    add({...p,source:page.url})
+    stats.embedded+=seen.size-before
+   }
+  }
+  const searchDiscussion=async handle=>{
+   const before=seen.size
+   for(const p of await discussionLinks(o,term,handle))add(p)
+   stats.discussion+=seen.size-before
+  }
+  const indexed=seen.size<minimum
+  if(indexed)await searchDiscussion(c.handle?.toLowerCase())
+  if(!seen.size||o.signal?.aborted)return []
+  const read=async selected=>o.tool('x','X · public originals',async()=>{
+   stats.links=seen.size
    const results=await Promise.allSettled(selected.map(async p=>{
     const raw=await original(o,p)
     if(!raw)return
@@ -123,12 +207,42 @@ const ScoutDemoPost=(()=>{
    if(results.every(r=>r.status==='rejected'))throw results[0].reason
    return results.map(r=>r.value).filter(Boolean)
   },[])
+  const initial=[...seen.values()]
+  // For recurring work, prioritize authors with more than one dated URL.
+  if(minimum>1){
+   const dates=new Map()
+   for(const p of initial){
+    if(!dates.has(p.handle))dates.set(p.handle,new Set())
+    dates.get(p.handle).add(p.date)
+   }
+   initial.sort((a,b)=>Math.min(minimum,dates.get(b.handle).size)-Math.min(minimum,dates.get(a.handle).size))
+  }
+  const checked=initial.slice(0,5)
+  const matches=await read(checked)
+  if(!indexed&&!matches.length&&checked.length<5&&!o.signal?.aborted){
+   await searchDiscussion(c.handle?.toLowerCase())
+   const extra=[...seen.values()].slice(initial.length,5)
+   if(extra.length){
+    checked.push(...extra)
+    matches.push(...await read(extra))
+   }
+  }
+  const lead=matches[0]
+  if(minimum>1&&lead&&!o.signal?.aborted&&new Set(matches.filter(p=>p.handle===lead.handle).map(p=>p.date)).size<minimum){
+   if(!c.handle)await searchDiscussion(lead.handle)
+   const more=[...seen.values()].filter(p=>p.handle===lead.handle&&!checked.includes(p)&&p.date!==lead.date).slice(0,3)
+   if(more.length)matches.push(...await read(more))
+  }
+  stats.links=seen.size
+  stats.sources=[...new Set(matches.map(p=>p.source).filter(Boolean))]
   const rows=[]
+  const attempted=new Set()
   for(const post of matches){
    if(o.signal?.aborted)break
    const {name,handle,body}=post
    const distinct=matches.filter(x=>o.norm(x.name)===o.norm(name))
-   if(distinct.some(x=>x.handle!==handle)||rows.some(x=>x.xAccount.handle===handle))continue
+   if(distinct.some(x=>x.handle!==handle)||matches.some(x=>x.handle===handle&&o.norm(x.name)!==o.norm(name))||attempted.has(handle))continue
+   attempted.add(handle)
    const identity=page=>{
     if(!keep(page)||/(?:^|\.)(?:twitter|x)\.com$/i.test(o.host(page.url)))return false
     const data=page.title+' '+page.text
@@ -139,6 +253,7 @@ const ScoutDemoPost=(()=>{
     return handles.includes(handle)&&handles.every(h=>h===handle)&&brief.taskOK(around+' '+body)&&brief.roleOK(around)&&brief.placeOK(around)&&(!c.org||brief.has(around,c.org))
    }
    let ref=pages.find(identity)
+   if(!ref&&post.source&&attempted.size<=2)ref=(await publicProfiles(o,post)).find(identity)
    if(!ref&&o.exa){
     const bios=await o.exa('identity','"'+name+'" "'+handle+'" '+c.dimensionKeys.join(' '),'An independent author page linking to the exact personal X profile, including full URL, project and role.')
     ref=bios.find(identity)
@@ -202,5 +317,5 @@ const ScoutDemoPost=(()=>{
    x.evidence=[...(x.evidence||[]).filter(v=>!verified.some(p=>p.url===v.url)),...verified]
   }))
  }
- return {required,verify,relevant,discover}
+ return {required,verify,relevant,discover,productTerms}
 })()

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const sandbox=vm.createContext({URL,URLSearchParams})
-for(const part of ['social','intent','scope','landscape'])vm.runInContext(fs.readFileSync(__dirname+'/../scout-'+part+'.js','utf8'),sandbox)
-const [L,I]=vm.runInContext('[ScoutLandscape,ScoutIntent]',sandbox)
+for(const part of ['social','market','intent','scope','guests','landscape'])vm.runInContext(fs.readFileSync(__dirname+'/../scout-'+part+'.js','utf8'),sandbox)
+const [L,I,G,S]=vm.runInContext('[ScoutLandscape,ScoutIntent,ScoutGuests,ScoutScope]',sandbox)
 assert(I.infer('我也没有具体方向，想拓展人脉认识些靠谱的人。').clarify)
 assert(!I.infer('I am not sure who to hire to improve our subscription conversion').clarify)
 for(const vague of ['我想做点新东西，能介绍几个值得聊的人吗？','I want to try something different. Who should I talk to?'])assert(I.infer(vague).clarify)
@@ -31,3 +31,52 @@ const ad=url=>L.advertised('<a href="'+url+'">Contact us</a>',site)
 assert.equal(ad('/pages/contact'),site+'pages/contact')
 for(const url of ['/contact?name=foo','https://external.org/contact','//other.org/contact','/product','/contact#footer','javascript:void(0)'])assert(!ad(url))
 console.log('PASS work identity, exclusions, form origin, co-credit, personal handles and one-question clarification')
+
+// Derive real scope/market tests from the brief. The names and shows here are fictional.
+const norm=s=>s.toLowerCase().replace(/[^a-z]/g,' ').trim()
+const brief=q=>S.adapt(G.adapt(I.portrait(q,{},norm,s=>norm(s).split(/\s+/)),q),q)
+const market=q=>L.servicePlan(brief(q).ctx,q)
+const query='Which founder has launched a refillable bottle service?'
+const b=brief(query),service=market(query)
+assert(service.queries.includes('refillable bottles'))
+assert(market('想找一位实际推出可重复灌装包装服务的创始人。'))
+for(const q of ['Which founder has launched a refillable bottle service in Paris?',query.replace('founder','developer'),
+ query.replace('service','service for airlines'),query.replace('launched','planned'),query.replace('service','service before 2020')])assert(!market(q),q)
+const intro='Alix McKay is the co-founder of Tidal Paint.'
+const announcement={...episode(11,''),title:'A conversation with Alix McKay',intro:intro+' After working in design, Alix and her sister launched a range of refillable aluminum bottles.'}
+const active={...episode(12,''),title:'A working return loop',intro:'We speak with Alix McKay, CEO and Co-Founder of Tidal Paint. Tidal Paint delivers containers to customers with a mailer to return empty bottles for washing and refilling.'}
+const verify=(first,second,scope=b)=>{
+ const owner=L.serviceCredit(first,service,true)
+ return owner&&L.serviceMatch(owner,second?[second]:[],service,scope)
+}
+const proved=verify(announcement,active)
+assert.equal(proved.name,'Alix McKay')
+assert.equal(proved.guests.proof.excerpt,announcement.intro)
+assert.equal(proved.guests.records[0].excerpt,active.intro.slice('We speak with '.length))
+assert.equal(proved.guests.count,2)
+assert(!verify(announcement))
+assert(!verify(announcement,active,{...b,roleOK:()=>false}))
+assert(!verify(announcement,active,{...b,taskOK:()=>false}))
+assert(!verify(announcement,active,{...b,scopeOK:()=>false}))
+for(const change of [{id:announcement.id},{guest:announcement.guest},{title:announcement.title},{url:announcement.url},
+ {intro:active.intro.replace('Alix McKay','Alix Kay')},{intro:active.intro.replaceAll('Tidal Paint','Tide Paint')},
+ {intro:active.intro.replace('Tidal Paint delivers','Another Brand delivers')},
+ {intro:active.intro.replace('delivers','plans to deliver')},
+ {intro:intro+' Tidal Paint delivers refillable bottles to customers.'},
+ {intro:intro+' Tidal Paint delivers refillable bottles to customers with returns for defects.'},
+ {intro:intro+' Tidal Paint offers a design service to customers while Tide Paint collects bottles for refilling.'}
+])assert(!verify(announcement,{...active,...change}),JSON.stringify(change))
+for(const action of ['The team launched a refillable packaging service.','Alix never launched a refillable packaging service.',
+ 'Lee launched a refillable packaging service.','Alix launched a trial for refillable packaging.',
+ 'Alix launched a newsletter while Tidal Paint launched a refillable packaging service.',
+ 'Alix launched a podcast about refillable containers.','Alix launched a refillable bottle service for Another Brand.',
+ 'Alix launched a refillable packaging service with a previous employer.','Alix will launch a refillable packaging service.'
+])assert(!verify({...announcement,intro:intro+' '+action},active),action)
+// Check the general operation using a different market and inline attribution.
+const other='Find a founder who launched a print on demand service.'
+const print=market(other)
+const owner=L.serviceCredit({...announcement,intro:'Alix McKay, founder of Tidal Paint, launched a print on demand service.'},print,true)
+const shop={...active,intro:intro+' Tidal Paint offers a print on demand service to customers.'}
+assert(L.serviceMatch(owner,[shop],print,brief(other)))
+assert(!L.serviceMatch(owner,[active],print,brief(other)))
+console.log('PASS named launch and independent operation, mixed-case names, two markets, topic and service exclusions')

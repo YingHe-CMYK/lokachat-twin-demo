@@ -54,7 +54,10 @@ const ScoutPackage=(()=>{
     /@|https?:|[<>]|\b(?:merge|revert|readme|docs?|documentation|bump|release|version|upgrade|dependencies|typo|changelog|ci)\b/i.test(title))continue
    updates.set(rec.sha,{name,title,url:rec.html_url,excerpt:title})
   }
-  const rows=[...updates.values()]
+  // Show changes to the requested operation before generic maintenance.
+  const relevance=row=>c.keys.filter(k=>new RegExp('\\b'+k.replace(/s$/,'')+'s?\\b','i').test(row.title)).length+
+   Number(new RegExp('\\b'+c.action,'i').test(row.title))
+  const rows=[...updates.values()].sort((a,b)=>relevance(b)-relevance(a))
   if(new Set(rows.map(x=>x.title)).size<2||new Set(rows.map(x=>x.name)).size!==1)return
   const org=r.full_name,headline='Maintainer · '+org,issues=r.html_url+'/issues',url=owner.html_url
   const proof={title:org+' · README',url:r.html_url+'/blob/'+r.default_branch+'/README.md',excerpt:note}
@@ -66,36 +69,40 @@ const ScoutPackage=(()=>{
  }
  async function search(o,{ctx:c}){
   const stats=c.maintenanceScan={read:0,checked:0,commits:0,verified:0}
+  const publicDocs=ScoutMaintainer.reader(o,stats,'package')
+  const cached=publicDocs.replay(c,(r,note,commits,install)=>describe(install+'. '+note,c)&&verify(r,c,note,commits))
+  if(cached.length)return cached
   const api='https://api.github.com/'
   const list=await o.tool('work','GitHub · Python · '+c.keys.join(' '),async()=>{
    const params=new URLSearchParams({q:c.query,per_page:50})
-   return (await (await o.get(api+'search/repositories?'+params,{},9200)).json()).items||[]
+   return (await (await publicDocs.get(api+'search/repositories?'+params,{redirect:'error'},9200)).json()).items||[]
   },[])
   stats.read=list.length
-  const pool=list.filter(eligible).sort((a,b)=>Number(b.description?.toLowerCase().includes(c.action)||false)-Number(a.description?.toLowerCase().includes(c.action)||false)).slice(0,7)
-  const records=await Promise.all(pool.map(r=>o.tool('work',r.full_name+' · README',async()=>{
-   const body=await ScoutMaintainer.readme(o,r,stats)
+  const pool=list.filter(eligible).sort((a,b)=>Number(b.description?.toLowerCase().includes(c.action)||false)-Number(a.description?.toLowerCase().includes(c.action)||false)).slice(0,4)
+  const docs=await Promise.all(pool.map(r=>o.tool('work',r.full_name+' · README',async()=>{
+   const body=await ScoutMaintainer.readme({get:publicDocs.get,signal:o.signal},r,stats)
    if(!body)return
    stats.checked++
    const note=describe(body,c)
    if(!note)return
-   return o.tool('identity',r.owner.login+' · GitHub',async()=>{
-    let commits
-    try{
-     commits=await (await o.get(api+'repos/'+r.full_name+'/commits?author='+r.owner.login+'&per_page=60',{redirect:'error'},8100)).json()
-    }catch(error){
-     if(o.signal?.aborted||!['403','429'].includes(error.message))throw error
-     // Search has a separate quota. Require the original repository ID
-     // and author ID even though the query already scoped the results.
-     const q='repo:'+r.full_name+' author:'+r.owner.login
-     const result=await (await o.get(api+'search/commits?'+new URLSearchParams({q,per_page:60}),{},7600)).json()
-     commits=(result.items||[]).filter(x=>x.repository?.id===r.id&&x.repository.full_name===r.full_name)
-    }
-    stats.commits+=commits.length
-    return verify(r,c,note,commits)
-   },null)
+   return {r,note,install:body.match(/\b(?:pip install|python package|python library|python module|python [23])\b/i)?.[0]||''}
   },null)))
-  const confirmed=records.filter(Boolean)
+  const confirmed=[]
+  for(const {r,note,install} of docs.filter(Boolean)){
+   if(stats.pausedUntil||confirmed.length>=(c.minimum||1))break
+   const row=await o.tool('identity',r.owner.login+' · GitHub',async()=>{
+    const commits=await (await publicDocs.get(api+'repos/'+r.full_name+'/commits?author='+r.owner.login+'&per_page=60',{redirect:'error'},8100)).json()
+    if(!Array.isArray(commits))return
+    stats.commits+=commits.length
+    const result=verify(r,c,note,commits)
+    if(result){
+     const sources=new Set(result.maintenance.records.map(v=>v.url))
+     publicDocs.save(r,note,commits.filter(a=>sources.has(a.html_url)),install)
+    }
+    return result
+   },null)
+   if(row)confirmed.push(row)
+  }
   stats.verified=confirmed.length
   return confirmed
  }

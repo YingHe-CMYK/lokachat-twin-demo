@@ -109,6 +109,87 @@ const ScoutLandscape=(()=>{
   const r=await o.get('https://itunes.apple.com/search?'+new URLSearchParams({term,media:'podcast',entity:'podcastEpisode',country:'us',limit:50}),{},7500)
   return (await r.json()).results.map(ScoutInterviews.episode).filter(Boolean)
  },[])
+ // Keep the original market test for both sources. Use concrete product nouns
+ // from the market vocabulary for discovery, never as substitutes for proof.
+ function servicePlan(c,input){
+  if(typeof ScoutMarket==='undefined'||c.role!=='founder'||!c.scope||c.region||c.must||c.technical||c.fallbackTerms||
+   c.dimensionKeys?.length!==2||!c.dimensionKeys.includes('launched')||!/\bservices?\b|服务/i.test(input)||
+   /[0-9%]|至少|只限|仅限|最近|独立|亲自|\b(?:only|alone|recently|personally|before|after|based|at least)\b/i.test(input))return
+  const market=ScoutMarket.identify(input).find(row=>c.dimensionKeys.includes(row[1]))
+  if(!market)return
+  const [,topic,,hints,test]=market
+  const stem=t=>t.toLowerCase().replace(/s$/,'')
+  const allowed=new Set((topic+' '+hints+' launched launch').split(' ').map(stem))
+  if(ScoutMarket.genericTerms(input).some(t=>!allowed.has(stem(t))))return
+  const lead=topic.split(' ')[0]
+  const objects=hints.split(' ').filter(t=>/^[a-z]{4,}s$/.test(t)&&!topic.includes(t))
+  return {test,queries:unique([topic,...objects.map(t=>lead+' '+t)]).slice(0,3)}
+ }
+ const hypothetical=/\b(?:no|not|never|would|could|might|may|aims?|proposed|plans?|intends?|hopes?|wants?|prototype|trial|pilot|beta|testing|test|concept|rumou?r|former|previous(?:ly)?|competitor|sponsor(?:ed)?|unrelated|(?:other|another|different) (?:company|brand|business)|claim(?:s|ed)?|fictional)\b|n['’]t\b|[?@]|https?:/i
+ // A launch is a named person's action. The organization's actual operation
+ // must be described separately, by another show crediting the same founder.
+ function serviceCredit(r,p,launch){
+  const credit=/(\p{Lu}[\p{L}’'-]+(?: \p{Lu}[\p{L}’'-]+){1,2})(?: is (?:the |a )?|, )((?:CEO (?:and |& ))?(?:[Cc]o[- ]?)?[Ff]ounder(?: (?:and|&) CEO)?) (?:of|at) (\p{Lu}[\p{L}\d&-]+(?: \p{Lu}[\p{L}\d&-]+){0,2})(?=[.,]| [–—-])/u
+  const m=credit.exec(r.intro.slice(0,390))
+  if(!m)return
+  const [,name,title,org]=m
+  const before=r.intro.slice(0,m.index),intro=r.intro.slice(m.index).split(/(?<=[.!?])\s+/)
+  if(!ScoutSocial.full(name)||has(r.guest,name)||has(name,org)||/^(?:The|This|Her|His|Their|Our|An|A)\b/.test(org)||
+   before&&!/(?:with|welcome[sd]?|interview[sd]?|featuring|joined by|guest is|meet) $/i.test(before)||
+   hypothetical.test(before)||launch&&!has(r.title,name)||intro[0].length>320)return
+  const start=intro[0].slice(m[0].length)
+  const inline=launch?/^, (?:has )?(?:launched|rolled out) /i:/^, (?:which |a (?:company|business) that )/i
+  const same=inline.test(start)
+  const excerpt=same?intro[0]:intro.slice(0,2).join(' ')
+  if(!same&&!intro[1]||excerpt.length>560||hypothetical.test(excerpt))return
+  let action=same?start.replace(/^, (?:which |a (?:company|business) that )?/i,''):intro[1]
+  if(!same){
+   if(launch)action=action.replace(/^(?:After|While|When) [^,;.!?]{1,120}, /,'')
+   const subject=(launch?[name,name.split(' ')[0]]:[org]).find(s=>action.startsWith(s+' '))
+   if(!subject)return
+   action=action.slice(subject.length+1)
+  }
+  if(ScoutSocial.creditClause(action)!==action)return
+  if(launch){
+   const object=action.match(/^(?:and (?:her|his|their) (?:sister|brother|co-founder|team|partner) )?(?:has |have )?(?:launched|rolled out) (.+)/i)?.[1]
+   if(!object||!p.test.test(object.split(/[,;]|\b(?:but|while|after|before|about|against|for another)\b/i)[0])||
+    /\b(?:podcast|book|article|campaign|report|research|conference|course|fundraiser|survey|website)\b/i.test(object)||
+    /\b(?:for|at|through|with) [A-Z][\w-]+/.test(object))return
+  }else{
+   if(!/^(?:delivers?|ships?|supplies|provides?|offers?|operates?|runs?|serves?)\b/i.test(action)||
+    !p.test.test(action)||!/\b(?:customers?|consumers?|clients?|subscribers?|users?|households?)\b/i.test(action)||
+    !/\b(?:deliver(?:s|y)|ships?|subscriptions?|pick[- ]?up|collections?|returns?|rentals?|service|refills?|refilling|repairs?)\b/i.test(action)||
+    /\brefill\w*\b/i.test(action)&&!/\b(?:(?:return\w*|collect\w*)\b.{0,72}\brefill(?:s|ed|ing)?|refill (?:service|stations?|subscription)|refill[- ]by[- ]mail)\b/i.test(action))return
+  }
+  return {r,name,title,org,excerpt}
+ }
+ function serviceMatch(a,rows,p,brief){
+  const headline=a.title+' · '+a.org
+  if(!brief.roleOK(headline)||!brief.scopeOK(a.excerpt)||!brief.taskOK(a.excerpt))return
+  for(const r of rows){
+   if(a.r.id===r.id||a.r.guest===r.guest||a.r.url===r.url||key(a.r.title)===key(r.title))continue
+   const b=serviceCredit(r,p,false)
+   if(!b||fold(b.name)!==fold(a.name)||fold(b.org)!==fold(a.org)||key(a.excerpt)===key(b.excerpt))continue
+   const cite=x=>({title:x.r.title,url:x.r.url,excerpt:x.excerpt})
+   const text=a.excerpt+' '+b.excerpt
+   return {name:a.name,org:a.org,via:'interview',headline,jobs:[headline],url:r.url,text,about:text,
+    guests:{verified:true,count:2,proof:cite(a),records:[cite(b)]}}
+  }
+ }
+ async function services(o,brief,p){
+  const results=(await Promise.all(p.queries.map(term=>episodes(o,term)))).flat()
+  const owners=new Map()
+  for(const r of results){
+   const a=serviceCredit(r,p,true)
+   if(a)owners.set(key(a.name)+'|'+key(a.org),a)
+  }
+  brief.ctx.workDiscovery.mentions=owners.size
+  const found=await Promise.all([...owners.values()].slice(0,3).map(async a=>{
+   const more=await episodes(o,a.name+' '+a.org)
+   return serviceMatch(a,[...results,...more],p,brief)
+  }))
+  return found.filter(Boolean)
+ }
  const roleEvidence=(p,a,n,r)=>{
   const summary=r.title+' '+r.intro
   if(!has(summary,a.org)||!has(summary,n)||deny.test(summary.slice(0,360)))return false
@@ -250,8 +331,12 @@ const ScoutLandscape=(()=>{
  async function search(o,brief){
   const c=brief.ctx,p=plan(c,o.b.topic)
   if(!p)return []
+  const service=servicePlan(c,o.b.topic)
+  if(service)p.query=service.queries[0]
   c.workDiscovery={query:p.query,articles:0,mentions:0}
-  const [leads,rows]=await Promise.all([index(o,p),p.mode?explore(o,brief,p):[]])
+  const [leads,rows]=await Promise.all([index(o,p),service?services(o,brief,service):p.mode?explore(o,brief,p):[]])
+  c.indexLeads=leads
+  if(service)return rows
   await Promise.all(rows.map(row=>channel(o,row)))
   if(rows.length&&c.fallbackTerms){
    const known=ScoutScope.rules(o.b.topic).rows
@@ -260,8 +345,7 @@ const ScoutLandscape=(()=>{
    c.dimensions=keys.map(k=>known.find(v=>v.en===k)?.label||(o.b.cn&&labels[k])||k)
    c.dimensionKeys=keys
   }
-  c.indexLeads=leads
   return rows
  }
- return {plan,search,official,advertised,article,match,social,roleEvidence}
+ return {plan,search,official,advertised,article,match,social,roleEvidence,servicePlan,serviceCredit,serviceMatch}
 })()

@@ -1592,7 +1592,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="workbench-refinements.css?v=right-contact-pane">
 <link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
 <link rel="stylesheet" href="twin-workspace-example.css">
-<link rel="stylesheet" href="twin-apps.css?v=simple17">
+<link rel="stylesheet" href="twin-apps.css?v=people18">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
@@ -2004,7 +2004,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=simple17"></script>
+<script src="twin-apps.js?v=people18"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -6255,8 +6255,9 @@ function updateSearchProfileButton(){
  const control=$("composerProfiles");
  const connected=exampleWorkspace?[...exampleSocialProfiles]
   :[["linkedin","LinkedIn"],["x","X"]].filter(([provider])=>socialOutreach.account(provider).profile).map(([,name])=>name);
- control.querySelector("span").textContent=connected.length?"Profiles ("+connected.length+")":"Link profiles";
- control.setAttribute("aria-label",connected.length?"Manage connected profiles":"Connect LinkedIn or X");
+ const zh=new URLSearchParams(location.search).get("lang")==="zh"||navigator.language.startsWith("zh");
+ control.querySelector("span").textContent=zh?(connected.length?"已绑定 "+connected.length+" 个账号":"绑定账号（可选）"):(connected.length?"Profiles ("+connected.length+")":"Link profiles");
+ control.setAttribute("aria-label",zh?(connected.length?"管理已绑定的账号":"绑定领英或 X（可选）"):(connected.length?"Manage connected profiles":"Connect LinkedIn or X"));
  if(connected.length)control.setAttribute("aria-description",connected.join(" and ")+(exampleWorkspace?" sample profiles connected":" connected"));
  else control.removeAttribute("aria-description");
 }
@@ -9118,7 +9119,7 @@ function runConnectedApp(app,category,request){
 }
 function searchPublicPeople(brief){
  const url=new URL("scout.html",location.href);
- url.searchParams.set("v","simple17");
+ url.searchParams.set("v","people18");
  if(/[一-鿿]/.test(brief)||navigator.language.startsWith("zh")||exampleParams.get("lang")==="zh")url.searchParams.set("lang","zh");
  try{
   sessionStorage.setItem("loka.people.once",JSON.stringify({brief,time:Date.now()}));

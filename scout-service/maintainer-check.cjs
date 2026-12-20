@@ -59,17 +59,23 @@ test('Only implementation changes qualify. Tests, generated files, comments and 
  assert.equal(person.specs[0].excerpt,doc)
  assert.doesNotMatch(JSON.stringify(person),/never-forward|Internal text|apply_filter/)
 })
-async function run({query=question,body=doc,items=[change],detail=details,rawError}={}){
+async function run({query=question,body=doc,items=[change],detail=details,rawError,publicEvidence=M.evidenceStore(),distributed,deny,quota}={}){
  const ctx=M.intent(query),calls=[]
- const rows=await M.search({tool:(lane,label,f)=>f(),get:async(url,opt)=>{
+ const rows=await M.search({publicEvidence,tool:(lane,label,f)=>f(),get:async(url,opt)=>{
   assert.equal(opt.redirect,'error')
   assert.ok(!opt.method||opt.method==='GET')
   calls.push(url)
+  if(deny)throw deny
   const path=new URL(url).pathname
-  if(path==='/search/repositories')return {json:async()=>({items:[r]})}
+  if(path==='/search/repositories')return {json:async()=>({items:[r]}),headers:quota}
   if(url==='https://raw.githubusercontent.com/'+r.full_name+'/main/README.md'){
    if(rawError)throw Error(rawError)
    return {text:async()=>body}
+  }
+  if(url==='https://cdn.jsdelivr.net/gh/'+r.full_name+'@main/README.md'){
+   if(!distributed)throw Error('offline')
+   if(distributed instanceof Error)throw distributed
+   return {url,headers:{get:k=>({'x-jsd-version':distributed,'x-jsd-version-type':'branch'})[k]},text:async()=>body}
   }
   if(path==='/repos/'+r.full_name+'/contents/README.md'){
    assert.equal(new URL(url).searchParams.get('ref'),'main')
@@ -88,6 +94,47 @@ test('Raw document fallback stays on the selected repo and branch and respects r
  assert.equal(ctx.changeScan.alternateReads,1)
  for(const body of ['<!doctype html>'+doc,JSON.stringify({doc}),'x'.repeat(250001)+doc])assert.equal((await run({rawError:'timeout',body})).rows.length,0)
  for(const rawError of ['403','404','429'])await assert.rejects(run({rawError}),new RegExp(rawError))
+ const copy=await run({rawError:'network',distributed:'main'})
+ assert.equal(copy.rows.length,1)
+ assert.equal(copy.ctx.changeScan.distributedDocs,1)
+ assert(!copy.calls.some(url=>url.includes('/contents/')))
+ assert.equal((await run({rawError:'timeout',distributed:'different'})).rows.length,0)
+ await assert.rejects(run({rawError:'timeout',distributed:new Error('429')}),/429/)
+})
+test('Reuse only verified public source fields, not questions, contacts, bearer tokens or answer objects',async()=>{
+ const publicEvidence=M.evidenceStore()
+ const x=await run({publicEvidence})
+ assert.equal(x.rows.length,1)
+ assert.equal(publicEvidence.entries.size,1)
+ const rec=[...publicEvidence.entries.values()][0]
+ assert.doesNotMatch(JSON.stringify(rec),/https?:|never-forward|@|Internal text|I need an engineer|github\.com|verified|headline|queryString/i)
+ const again=await run({publicEvidence,query:'找一位做过开源分析型数据库的工程师',deny:new Error('no requests allowed')})
+ assert.equal(again.calls.length,0)
+ assert.equal(again.ctx.changeScan.cached,1)
+ assert.match(again.rows[0].changes.proof.title,/缓存.*UTC/)
+ assert.match(again.rows[0].engineering.why,/缓存/)
+ assert.equal(again.rows[0].github.url,actor.html_url)
+ const unrelated=await run({publicEvidence,query:'Find an engineer who developed an open source image compression tool in Rust.'})
+ assert.equal(unrelated.rows.length,0)
+ assert.ok(unrelated.calls.length>0)
+ rec.commits[0].files[0].patch='+foo'
+ assert.equal((await run({publicEvidence,items:[]})).rows.length,0)
+ rec.at-=21*60000
+ await run({publicEvidence,items:[]})
+ assert.equal(publicEvidence.entries.size,0)
+})
+test('Rate limits stop pending reads, honor Retry-After and do not initiate a second search',async()=>{
+ for(const code of ['403','429']){
+  const publicEvidence=M.evidenceStore(),retryAt=Date.now()+160000
+  await assert.rejects(run({publicEvidence,deny:Object.assign(new Error(code),{retryAt})}),new RegExp(code))
+  assert.equal(publicEvidence.pauseUntil,retryAt)
+  await assert.rejects(run({publicEvidence,deny:new Error('unexpected network')}),/429/)
+  assert.equal(publicEvidence.entries.size,0)
+ }
+ const publicEvidence=M.evidenceStore(),reset=Math.floor(Date.now()/1000)+100
+ const quota={get:k=>({'X-RateLimit-Remaining':'0','X-RateLimit-Reset':String(reset)})[k]}
+ await assert.rejects(run({publicEvidence,quota}),/429/)
+ assert.equal(publicEvidence.pauseUntil,reset*1000)
 })
 test('Full pipeline invokes only scoped public reads and independently verifies the selected change',async()=>{
  const {rows,ctx,calls}=await run()
@@ -99,6 +146,16 @@ test('Full pipeline invokes only scoped public reads and independently verifies 
  assert.equal((await run({body:'This is an analytics client.'})).calls.length,2)
  assert.equal((await run({items:[{title:'Implement scan',user:actor,html_url:r.html_url+'/issues/2'}]})).rows.length,0)
  assert.equal((await run({detail:{...details,files:[{...file,filename:'tests/query.rs'}]}})).rows.length,0)
+})
+test('Specific implementation takes priority over an unrelated recent change, then discovery stops',async()=>{
+ const second={id:20,type:'User',login:'other-user',html_url:'https://github.com/other-user'}
+ const n='a'.repeat(40)
+ const first={...change,author:second,sha:n,html_url:r.html_url+'/commit/'+n,
+  commit:{author:{name:'Robin Chan'},message:'Add new color selection in dashboard'}}
+ const {rows,calls}=await run({items:[first,change]})
+ assert.equal(rows[0].github.login,actor.login)
+ assert.equal(calls.length,4)
+ assert.ok(!calls.some(v=>v.endsWith(n)))
 })
 test('A new tool domain uses the same pipeline, preserving language and source verification',async()=>{
  const input={query:'Find an engineer who developed an open source image compression tool in Rust.',body:'Quartz is a lossless image compression tool.'}
