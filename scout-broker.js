@@ -76,7 +76,9 @@ const ScoutBroker=(()=>{
   ])
   const pages=[...new Map(initial.flat().map(r=>[r.url,r])).values()]
   const people=new Map()
-  for(const page of pages)for(const b of claims(o,page)){
+  const archive=typeof ScoutMarketIndex!=='undefined'&&await ScoutMarketIndex.load(o)
+  const saved=archive?ScoutMarketIndex.brokerRows(archive,p):[]
+  for(const b of [...pages.flatMap(page=>claims(o,page)),...saved]){
    if(b.count<p.count||p.handsOn&&!b.direct||p.person&&normal(p.person)!==normal(b.name))continue
    if(p.proof||p.needs.some(k=>k!=='deals')||p.tooSpecific||p.type==='receivables'||p.type==='rights')continue
    const key=normal(b.name)+'|'+normal(b.org)
@@ -85,12 +87,12 @@ const ScoutBroker=(()=>{
   let read=pages.length
   const list=Array.from(people.values()).sort((a,b)=>Number(b.direct)-Number(a.direct)||b.count-a.count).slice(0,2)
   const result=await Promise.all(list.map(async b=>{
-   const sources=await o.exa('identity','"'+b.name+'" "'+b.org+'" founder website broker contact LinkedIn about personal profile successful sales','Find the original company team biography and contact page confirming the operator name, firm, actual work and professional contact.',undefined,7400)
+   const sources=b.asOf?[]:await o.exa('identity','"'+b.name+'" "'+b.org+'" founder website broker contact LinkedIn about personal profile successful sales','Find the original company team biography and contact page confirming the operator name, firm, actual work and professional contact.',undefined,7400)
    read+=sources.length
-   const checks=sources.map(s=>corroborate(o,b,s)).filter(Boolean)
+   const checks=b.asOf?b.checks:sources.map(s=>corroborate(o,b,s)).filter(Boolean)
    const second=checks.find(r=>r.personal)||checks.find(r=>!r.contact)||checks[0]
    if(!second)return
-   const intro=second.excerpt, named=escape(b.name)
+   const intro=second.excerpt||"", named=escape(b.name)
    const role=title=>new RegExp('\\b'+named+'(?:,| is| –| -)? (?:a |the )?(?:co-?)?'+title+'\\b|\\b(?:co-?)?'+title+'[,:]? '+named+'\\b','i').test(intro)
    if(p.job&&!role(p.job)||p.founder&&!role('founder'))return
    if(p.software&&!/\b(?:SaaS|software)\b/i.test(b.excerpt))return
@@ -107,6 +109,7 @@ const ScoutBroker=(()=>{
    const x={name:b.name,org:b.org,kind:'operator',occupation,headline:occupation,proof:first,url:b.url,evidence:live.slice(),text:why,
     operator:{topic,why,ask,scope,refs:[],live,email,team:channel?.url,personalPage:channel?.personal,record,priority:b.direct?5:3,proximity:3,model:'business',work:['deals']},
     missing:[],pref:[],relevant:[topic],eligible:true,confirmed:true,supported:true,roleOk:true,orgOk:true,regionOk:true,outcomeOk:true,productOk:true}
+   if(b.asOf)return ScoutMarketIndex.mark(x,b.asOf)
    const cross=ScoutBylineSocial.resolve(o,x,[...pages,...sources],()=>{x.accountConflict=true})
    if(cross){x.social=cross.social;x.operator.socialProof=cross.evidence}
    return x

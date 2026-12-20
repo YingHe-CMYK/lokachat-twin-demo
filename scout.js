@@ -1,7 +1,7 @@
 // Preview reuses the directory, profile and simulated handoff. For online queries, extract the search brief before calling external providers.
 const scoutState={job:0,pool:[],skip:new Set(),last:null,runs:0,stats:{shortlists:0,chats:0,corrections:0}}
 const directoryMode=new URLSearchParams(location.search).get('mode')==='web'
-const localCN=new URLSearchParams(location.search).get('lang')==='zh'||navigator.language.startsWith('zh')
+const localCN=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('zh')
 const trials=[
  ['Find an operator','I’d like to talk to the COO at Pingo about distribution.'],
  ['Search by problem','Who builds a voice receptionist that books appointments for home services?'],
@@ -10,6 +10,8 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  purchaser:['我想知道真正买过订阅应收款的机构为什么下单，谁是买方？','Who purchased subscription receivables and why?'],
+  adChecks:['有人来我们这儿卖网站，给的广告进账全是截图。我想请教一个做过网站交易、能讲清怎么对到账户原始数字的人。','Who can verify a website seller’s ad revenue against source records?'],
   exchangePost:['做交易所最牛的，人选要有 X，最好贴出他发过的关于交易所的原帖','Find top exchange operators with X accounts, ideally with an original post about the exchange.'],
   closing:['我想找做过上百笔线上生意买卖的经纪人，想请教最后一步怎么把单子谈成','Find an online business broker with at least 100 closed transactions. How did they close a deal?'],
   earnings:['找交易所做过卖方收入审核的，得有公开 X 账号','Find an acquisition marketplace operator who can verify seller earnings, with a personal X account.'],
@@ -76,6 +78,7 @@ function startScout(){
   if(quick)startWorkTrial(quick)
   return
  }
+ $('.foot').hidden=false
  state.index=Research.index(teams)
  for(const lane of Research.lanes){
   try{state.pool.push(new Worker('research-engine.js'))}catch{state.pool.push(null)}

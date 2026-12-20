@@ -100,18 +100,43 @@ const ScoutDemoPost=(()=>{
   const response=await o.get(u,{redirect:'error'},3400).catch(e=>{
    if(e.message!=='404')throw e
   })
-  if(!response||response.status===404)return ''
+  if(!response||response.ok===false||response.status&&response.status!==200)return ''
   const v=await response.json()
   if(ScoutSocial.xAccount(v.author_url).toLowerCase()!==post.handle||status(v.url)?.url!==post.url)return ''
   const html=String(v.html||'')
   const paragraphs=[...html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi)]
-  if(paragraphs.length!==1||!Array.from(html.matchAll(/href="([^"]+)"/gi),m=>status(m[1])?.url).includes(post.url))return ''
+  if(paragraphs.length!==1)return ''
+  // A link in a quoted paragraph is not the permalink of the author.
+  const footer=html.slice(paragraphs[0].index+paragraphs[0][0].length)
+  const links=Array.from(footer.matchAll(/<a\b[^>]*?\shref=(["'])([^"']+)\1/gi),m=>status(m[2])?.url).filter(Boolean)
+  if(links.length!==1||links[0]!==post.url)return ''
   return {body:text(paragraphs[0][1]),name:text(v.author_name||'')}
  }
  // Only the public index is read here. Links inside a discussion or
  // project log nominate status IDs, never a verified author or excerpt.
  const decode=s=>String(s||'').replace(/&#(?:x2f|47);/gi,'/').replace(/&#x27;/gi,"'").replace(/&amp;/gi,'&')
- const embedded=s=>Array.from(decode(s).matchAll(/(?:^|[\s\"'(<\[])(https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/[a-z0-9_]{1,15}\/status\/[1-9]\d{14,19})(?=\/?(?:[?#\s\"'<>\])]|$|[.,;!](?:\s|$)))/ig),m=>status(m[1])).filter(Boolean)
+ const embedded=s=>Array.from(decode(s).replace(/&quot;|&#34;/ig,'"').matchAll(/(?:^|[\s"'(<\[【（：，。])(https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/[a-z0-9_]{1,15}\/status\/[1-9]\d{14,19})(?=\/?(?:[?#\s"'<>\])】），。；！]|$|[.,;!](?:\s|$)))/ig),m=>status(m[1])).filter(Boolean)
+ function independent(o,url){
+  try{
+   const u=new URL(url)
+   return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&
+    (!o.valid||!!o.valid(url))&&!/(?:^|\.)(?:twitter|x|threadreaderapp)\.com$/i.test(u.hostname)&&!ScoutSocial.mirror(u.href)
+  }catch{return false}
+ }
+ // Keep candidate status IDs in memory only. Read neither the interview URL
+ // nor any embedded URL: the sole network destination here is official oEmbed.
+ function linkedPosts(o,handle,rows){
+  const found=new Map()
+  for(const r of rows){
+   const page=r?.page||r
+   if(!independent(o,page?.url))continue
+   const content=[page.text,page.body,page.intro,page.excerpt].filter(Boolean).join(' ').slice(0,30000)
+   for(const p of embedded(content)){
+    if(p.handle===handle&&!found.has(p.id))found.set(p.id,{...p,source:page.url})
+   }
+  }
+  return [...found.values()]
+ }
  function searchTerms(request,c){
   if(artPost(request))return 'pixel art game'
   if(phone.test(request)&&model.test(request))return 'LLM '+(/Android|安卓/i.test(request)?'Android':/iPhone|苹果手机/i.test(request)?'iPhone':'phone')
@@ -243,26 +268,43 @@ const ScoutDemoPost=(()=>{
    const distinct=matches.filter(x=>o.norm(x.name)===o.norm(name))
    if(distinct.some(x=>x.handle!==handle)||matches.some(x=>x.handle===handle&&o.norm(x.name)!==o.norm(name))||attempted.has(handle))continue
    attempted.add(handle)
+   const literal=name.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')
+   const exact=new RegExp("(?<![\\p{L}\\p{N}_'’-])"+literal+"(?![\\p{L}\\p{N}_’'-])",'iu')
+   const credited=/^[\s,:(\[|·–—-]*(?:(?:on )?(?:X|Twitter)(?: profile)?[\s:)\](|·–—-]*)?$/i
+   let conflict=false
    const identity=page=>{
-    if(!keep(page)||/(?:^|\.)(?:twitter|x)\.com$/i.test(o.host(page.url)))return false
+    if(!keep(page)||!independent(o,page.url))return false
     const data=page.title+' '+page.text
-    const at=data.toLowerCase().indexOf(name.toLowerCase())
+    const at=data.search(exact)
     if(at===-1)return false
     const around=data.slice(Math.max(0,at-80),at+name.length+200)
-    const handles=Array.from(around.matchAll(/https:\/\/(?:www\.)?(?:twitter|x)\.com\/([a-z0-9_]{1,15})(?=$|[\s\]),?#])/ig),m=>m[1].toLowerCase())
-    return handles.includes(handle)&&handles.every(h=>h===handle)&&brief.taskOK(around+' '+body)&&brief.roleOK(around)&&brief.placeOK(around)&&(!c.org||brief.has(around,c.org))
+    const links=Array.from(around.matchAll(/(?<![^\s"'(<\[])https:\/\/(?:www\.|mobile\.)?(?:twitter|x)\.com\/([a-z0-9_]{1,15})\/?(?=$|[\s\]),?#"'<>])/ig))
+    if(!links.length)return false
+    // Proximity alone often picks up a host's or co-author's link. Require
+    // a personal link label, or a short unambiguous single-author bio.
+    const end=around.search(exact)+name.length
+    const linked=links.some(m=>{
+     if(m.index<end)return false
+     const between=around.slice(end,m.index)
+     return credited.test(between)||o.norm(page.title||'')===o.norm(name)&&between.length<90&&
+      !/\b(?:host|interviewer|guest|follow|sponsor|company|team|editor|moderator|contact|via|coauthor|by)\b|https?:|[@;.!?]/i.test(between)&&
+      !/\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+/u.test(between)
+    })
+    if(!linked||!brief.taskOK(around+' '+body)||!brief.roleOK(around)||!brief.placeOK(around)||c.org&&!brief.has(around,c.org))return false
+    if(links.some(m=>m[1].toLowerCase()!==handle)){conflict=true;return false}
+    return true
    }
-   let ref=pages.find(identity)
-   if(!ref&&post.source&&attempted.size<=2)ref=(await publicProfiles(o,post)).find(identity)
-   if(!ref&&o.exa){
+   let ref=pages.filter(identity)[0]
+   if(!conflict&&!ref&&post.source&&attempted.size<=2)ref=(await publicProfiles(o,post)).filter(identity)[0]
+   if(!conflict&&!ref&&o.exa){
     const bios=await o.exa('identity','"'+name+'" "'+handle+'" '+c.dimensionKeys.join(' '),'An independent author page linking to the exact personal X profile, including full URL, project and role.')
-    ref=bios.find(identity)
+    ref=bios.filter(identity)[0]
    }
-   if(!ref)continue
+   if(!ref||conflict)continue
    const proof={url:post.url,title:'X · @'+handle+' · '+post.date,excerpt:body}
    const url='https://x.com/'+handle
    const xAccount={url,handle,source:ref.url,method:'author link'}
-   const at=(ref.title+' '+ref.text).toLowerCase().indexOf(name.toLowerCase())
+   const at=(ref.title+' '+ref.text).search(exact)
    const bio=(ref.title+' '+ref.text).slice(Math.max(0,at-80),at+name.length+200)
    rows.push({name,via:'social',org:c.org||'',jobs:[],headline:bio.slice(0,125),url,place:bio,text:bio+' '+body,about:body,xEvidence:proof,xAccount,
     xRecord:{title:ref.title,url:ref.url,excerpt:bio},xRecords:distinct.filter(p=>p.id!==post.id).map(p=>({url:p.url,title:'X · @'+handle+' · '+p.date,excerpt:p.body}))})
@@ -284,11 +326,11 @@ const ScoutDemoPost=(()=>{
    artPost(request)?'pixel art game':firstHand(request)&&!demo.test(request)?keys.join(' '):
    [...new Set([...keys,phone.test(request)?'phone':'',local.test(request)?'on-device':'','demo'])].filter(Boolean).join(' ')
   const valid=shown.filter(x=>x.confirmed&&x.supported!==false&&x.proof?.url&&!x.accountConflict&&!x.conflict&&
-    x.social?.handle&&x.social.source&&ScoutSocial.xAccount(x.social.url).toLowerCase()===x.social.handle.toLowerCase()).slice(0,5)
+    x.social?.handle&&independent(o,x.social.source)&&ScoutSocial.xAccount(x.social.url).toLowerCase()===x.social.handle.toLowerCase()).slice(0,5)
   await Promise.all(valid.map(async x=>{
    const h=x.social.handle.toLowerCase()
    const records=[...(x.all||[]),...(x.evidence||[]),x.recentPost,x.proof]
-   const collect=()=>[...new Map(records.map(r=>status(r?.url)).filter(p=>p?.handle===h&&(!ctx.since||p.date>=ctx.since)).map(p=>[p.id,p])).values()]
+   const collect=()=>[...new Map([...records.map(r=>status(r?.url)),...linkedPosts(o,h,records)].filter(p=>p?.handle===h&&(!ctx.since||p.date>=ctx.since)).map(p=>[p.id,p])).values()]
    if(o.exa&&new Set(collect().map(p=>p.date)).size<minimum)records.push(...await o.exa('x','site:x.com/'+h+'/status/ '+query,'Original posts about '+query+' by @'+h+' only. Include exact status URLs, no retweets, articles or profiles.'+(multiple?' Include examples from different dates.':'')+(needsMistake?' Include mistakes or rework.':'')))
    if(o.signal?.aborted)return
    const found=collect()
@@ -297,7 +339,8 @@ const ScoutDemoPost=(()=>{
    if(!checks.length)return
    const posts=await o.tool('x','X · @'+h+' · original post',async()=>{
     const results=await Promise.allSettled(checks.map(async p=>{
-     const {body}=await original(o,p)||{}
+     const {body,name}=await original(o,p)||{}
+     if(x.name&&(!name||o.norm(name)!==o.norm(x.name)))return
      if(relevant(body,request,ctx))return {title:'X · @'+h+' · '+p.date,url:p.url,excerpt:body}
     }))
     if(results.every(v=>v.status==='rejected'))throw results[0].reason
@@ -319,9 +362,7 @@ const ScoutDemoPost=(()=>{
  }
  // A search index or a quoted URL only nominates a post. Read it back
  // from the platform and check its author, status ID and trading content.
- async function marketPost(o,x,market){
-  const handle=x.social?.handle?.toLowerCase()
-  if(!handle||!x.name||!x.org||x.confirmed===false||x.eligible===false||x.conflict||x.accountConflict||!x.social.source||ScoutSocial.xAccount(x.social.url).toLowerCase()!==handle)return
+ async function marketIndex(o,x,market,handle){
   const topic=market==='stock'?'stock exchange trading':market==='crypto'?'crypto exchange liquidity':x.operator.model==='receivables'?'recurring revenue trading marketplace':'marketplace buyers sellers'
   const query='site:x.com/'+handle+'/status/ '+x.org+' '+topic
   const pages=await o.exa('x',query,'Find original posts on the marketplace, with direct status links by @'+handle+' only.',undefined,5200)
@@ -340,9 +381,28 @@ const ScoutDemoPost=(()=>{
     indirect.push(status('https://x.com/'+handle+'/status/'+ref[2]))
    }
   }
-  const links=[...direct,...threads,...indirect].filter(p=>p?.handle===handle)
-  const posts=[...new Map(links.map(p=>[p.id,p])).values()].slice(0,3)
-  if(!posts.length||o.signal?.aborted)return
+  return [...direct,...threads,...indirect].filter(p=>p?.handle===handle)
+ }
+ // Previously indexed thread IDs are pointers only. Never take the author's
+ // name, the text, or a proof URL from a mirror. Use canonical strings to
+ // avoid rounded 64-bit status IDs, aliases, redirects and lookalike hosts.
+ function threadHints(hints,handle){
+  if(!Array.isArray(hints))return []
+  const posts=[]
+  for(const h of hints){
+   if(h?.handle!==handle||typeof h.id!=='string'||!/^[1-9]\d{14,19}$/.test(h.id)||
+      h.source!=='https://threadreaderapp.com/thread/'+h.id)continue
+   const p=status('https://x.com/'+handle+'/status/'+h.id)
+   if(p)posts.push(p)
+  }
+  return posts
+ }
+ async function marketPost(o,x,market,rows=[],{index=true,hints=[]}={}){
+  const handle=x.social?.handle?.toLowerCase()
+  const eligible=()=>!o.signal?.aborted&&x.confirmed!==false&&x.eligible!==false&&x.supported!==false&&
+   !x.conflict&&!x.accountConflict&&x.social?.handle?.toLowerCase()===handle&&
+   independent(o,x.social.source)&&ScoutSocial.xAccount(x.social.url).toLowerCase()===handle
+  if(!handle||!x.operator||!ScoutSocial.full(x.name)||!x.org||!eligible())return
   // A former brand must be explicitly attached to this person's job in the
   // current sources. A shared suffix or a word resembling the brand won't do.
   const quote=s=>s.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')
@@ -355,33 +415,65 @@ const ScoutDemoPost=(()=>{
    const job=new RegExp(' (?:'+name+' (?:(?:is|the|a|was|former) ){0,4}'+role+'(?: and '+role+')? (?:of |at )?'+employer+'|'+employer+' (?:s )?'+role+' '+name+'|'+name+' (?:co )?founded '+employer+') ')
    if(employer&&(x.operator.live||[]).some(r=>[r.title,r.excerpt].some(t=>t&&job.test(' '+o.norm(t)+' '))))names.push(alias)
   }
+  const compact=s=>o.norm(s).replace(/ /g,'')
+  if(names.some(n=>compact(rootName(n))===compact(handle))||/^(?:team|support|help|official)_|(?:careers|jobs|support|press)$/i.test(handle))return
   const mentions=names.map(brand=>{
    const stem=rootName(brand)
    const exact='@?'+quote(brand)+(brand!==stem?'|@'+quote(stem):'')
    return new RegExp('(?:^|[^a-z0-9_@.])(?:'+exact+')(?![a-z0-9_]|\\.[a-z0-9])','gi')
   })
   const subject=market==='stock'?/\b(?:exchange|stock trading|order flow|equities)\b/i:market==='crypto'?/\b(?:exchange|dex|liquidity|token swaps?)\b/i:/\b(?:marketplace|buyers?|sellers?|trad(?:e|ing|able)|acquisitions?|cash flows?|recurring revenue|receivables)\b/i
-  const accepted=await o.tool('x','X · @'+handle+' · original post',async()=>{
-   const replies=await Promise.allSettled(posts.map(async p=>{
-    const {body,name}=await original(o,p)||{}
-    if(!body||body.length>1000||o.norm(name)!==o.norm(x.name)||negative.test(body))return
-    // Words inside a brand (for example "exchange") cannot also prove the topic.
-    const brands=mentions.flatMap(re=>Array.from(body.matchAll(re)))
-    const masked=mentions.reduce((s,re)=>s.replace(re,v=>' '.repeat(v.length)),body)
-    for(const match of brands){
-     const from=Math.max(0,match.index-170),to=match.index+match[0].length+170
-     const cue=subject.exec(masked.slice(from,to))
-     if(!cue)continue
-     const first=Math.min(match.index,from+cue.index),last=Math.max(match.index+match[0].length,from+cue.index+cue[0].length)
+  async function confirm(p){
+   const {body,name}=await original(o,p)||{}
+   if(!body||body.length>1000||!name||o.norm(name)!==o.norm(x.name)||negative.test(body))return
+   // A URL, handle or word inside the company name cannot prove the topic.
+   const plain=body.replace(/https?:\/\/\S+/gi,v=>' '.repeat(v.length))
+   const brands=mentions.flatMap(re=>Array.from(plain.matchAll(re)))
+   const masked=mentions.reduce((s,re)=>s.replace(re,v=>' '.repeat(v.length)),plain).replace(/@[a-z0-9_]+/gi,v=>' '.repeat(v.length))
+   for(const match of brands){
+    const from=Math.max(0,match.index-170),to=match.index+match[0].length+170
+    for(const cue of masked.slice(from,to).matchAll(new RegExp(subject,'gi'))){
+     const at=from+cue.index
+     const first=Math.min(match.index,at),last=Math.max(match.index+match[0].length,at+cue[0].length)
      if(last-first>220)continue
+     // Do not carry a brand into an unrelated sentence. A labelled business
+     // update may introduce first-party statistics in the following lines.
+     const span=masked.slice(first,last)
+     if(/[.!?]\s|[。！？]/.test(span)&&!(first===match.index&&
+        /\b(?:updates?|highlights?|report|results?|recap)\b/i.test(span.split(/[.!?]/)[0])&&
+        /\b(?:our|we|\d+)\b/i.test(span)))continue
+     if(/\b(?:never|did not|does not|do not|not a|no longer|unrelated to|unaffiliated with)\b/i.test(span))continue
      const start=Math.max(0,Math.min(first,Math.max(last-220,first-55),body.length-220))
-     return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(start,start+220)}
+     return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(start,start+220),...(p.source?{source:p.source}:{})}
     }
-   }))
-   if(replies.every(r=>r.status==='rejected'))throw replies[0].reason
-   return replies.map(r=>r.value).filter(Boolean)
-  },[])
-  return accepted[0]
+   }
+  }
+  const checked=new Set()
+  let unavailable=false
+  async function check(links){
+   const posts=[]
+   for(const p of links){
+    if(checked.size>=3)break
+    if(checked.has(p.id))continue
+    checked.add(p.id)
+    posts.push(p)
+   }
+   if(!posts.length||!eligible())return
+   const accepted=await o.tool('x','X · @'+handle+' · original post',async()=>{
+    const replies=await Promise.allSettled(posts.map(confirm))
+    const errors=replies.filter(r=>r.status==='rejected')
+    unavailable=errors.length===posts.length||errors.some(r=>r.reason?.message==='429')
+    if(errors.length===posts.length)throw errors[0].reason
+    return replies.map(r=>r.value).filter(Boolean)
+   },[])
+   if(eligible())return accepted[0]
+  }
+  const sources=[...(x.operator.live||[]),...(x.operator.socialProof||[]),...rows]
+  const linked=await check(linkedPosts(o,handle,sources))
+  if(linked||unavailable||checked.size>=3||!eligible())return linked
+  const hinted=x.confirmed===true?await check(threadHints(hints,handle)):undefined
+  if(hinted||!index||!o.exa||unavailable||checked.size>=3||!eligible())return hinted
+  return check(await marketIndex(o,x,market,handle))
  }
  return {required,verify,relevant,discover,productTerms,marketPost}
 })()

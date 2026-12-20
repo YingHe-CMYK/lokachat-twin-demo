@@ -204,7 +204,37 @@ const ScoutIntent=(()=>{
    ['出租场地，找商业地产经纪人','Rent it out through a commercial property agent','commercial property leasing',/出租场地|场地租赁|商业地产|commercial (?:property|real estate|leasing)|venue rental/i]
   ]
  }
+ // A source the asker received or read need not be something the requested
+ // person built. Split only at an independent request with its own task.
+ // Keep dependencies ("someone who can fix this"), restrictions and places.
+ function focusRequest(input){
+  const clauses=input.split(/(?<=[，,。;；！？!?\n])|(?<=\.)(?=\s|$)/)
+  if(clauses.length<2)return input
+  const ask=/^(?:(?:所以|现在|但|其实|接下来|然后)?(?:我们|我)?(?:现在|真正|只|更)?(?:想|要|希望|需要|打算)?(?:请|麻烦)?(?:帮我|帮我们)?(?:找|寻找|请教|认识|联系|聘请|招聘|推荐|约一|约个|咨询)|(?:please |can you |help me |now )?(?:find|recommend|introduce|connect|show|suggest|who (?:has|built|can)|(?:i|we)(?:['’]m|['’]re| am| are| would|['’]d)? (?:need|want|like|looking|seek|hope))\b)/i
+  const start=clauses.findIndex(part=>ask.test(part.trim()))
+  if(start<1)return input
+  const task=clauses.slice(start).join('').trim()
+  const taskHead=clauses[start].trim()
+  if(/(?:这|那)(?:个|位|家|款|项|套|类|种|些|份|样|方面)|上述|前述|同样|当地|本地(?:的|人)|同城|刚才|(?:他|她|它)(?:们|的)|\b(?:this|that(?! (?:built|created|ran))|these|those|same|such|their(?! (?:X|Twitter|email|contact|profile|LinkedIn)\b)|it|them|above|local(?:ly)?|there)\b/i.test(taskHead))return input
+  const concrete=/(?:做过|负责(?!人)|处理过|经手过?|运营过|搭建|开发(?!者)|设计过|研究(?!员|者)|主导|擅长|熟悉|实现|上线).{2,}|\b(?:built|build|managed|ran|handled|developed|designed|studied|led|implemented|speciali[sz](?:es?|ing) in|experienced in)\s+\S+/i.test(taskHead)
+  // If the entire ask is just "someone suitable", let the normal one-step
+  // clarification run instead of treating the received item as a product.
+  const broad=/^(?:我|我们)?(?:想|希望|需要)?(?:请教|找|认识|联系)(?:一?[个位名])?(?:(?:靠谱|合适|懂行|厉害)的)?人(?:聊聊)?[。！？?! ]*$|^(?:please )?(?:find|recommend)(?: me)? someone(?: great| suitable)?[.?! ]*$/i.test(task)
+  if(!concrete&&!broad)return input
+  const reported=/(?:收到|拿到|看到|看过|读到|听到|得知|获悉|发来|发给|(?<!开|研|触)发了|寄来|转给|递给|给(?:我|我们)?的|提供的|手头只有|手上只有)|\b(?:received|sent|shared|forwarded|gave|showed|attached|i (?:saw|read|heard|only have|was given)|we (?:saw|read|heard|only have|were given))\b/i
+  const constraint=/[@%％]|https?:|必须|需要|限定|要求|排除|除去|不(?:要|找|考虑|包括|能)|只能|只要|至少|最多|仅限|时间|地点|最好|优先|推特|领英|账号|联系方式|邮箱|过去.{0,4}年|20\d\d|\b(?:must|only(?! have)|exclud(?:e|ing)|except|without|no|not|require\w*|at least|within|ideally|prefer\w*|before|after|since|twitter|linkedin|X)\b/i
+  const keep=clauses.slice(0,start).filter(part=>!reported.test(part)||constraint.test(part)||
+   places.some(([cue])=>cue.test(part))||requiredText(part.trim())!==part.trim())
+  return keep.length===start?input:(keep.join('')+(keep.length?' ':'')+task).trim()
+ }
+ // Preserve a concrete piece of past work even if its subject is outside
+ // the product vocabulary. A generic profession picker adds no information.
+ function experienceObject(s){
+  const work=s.match(/(?:请教|找|认识|推荐|联系)(?:[一二两三几\d]?[个位名])?(?:亲自|真正|实际)?(?:做过|经手过|处理过|负责过|主导过|运营过)([\u3400-\u9fff]{4,22}?)(?=的(?:人|同行|专家|团队)|、)/)?.[1]
+  return work&&!/^(?:不同|类似|相关|这个|这种|大型|很多|一些|多个|各种|各种各样|同样|这类|这些|那类|一样)+(?:的)?(?:项目|事情|工作|产品|业务|生意)$/.test(work)?work:''
+ }
  function infer(input){
+  input=focusRequest(input)
   const required=requiredText(input)
   // A rejected plan is context, not a request for an investor. Keep the
   // original requirements for exclusion checks, and scope negation to the
@@ -272,7 +302,7 @@ const ScoutIntent=(()=>{
   }
   if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&/播客|podcasts?/i.test(input)&&/想.*聊聊|找人聊|认识一些|find someone to talk to|talk to someone/i.test(input)&&!/(?:剪辑|音频|录制|降噪|嘉宾|主持人|营销|投放|增长|后期|audio|marketing|advertising|host|guest)/i.test(input))
    clarify=question(t('你希望通过播客达成什么？','What would you like a podcast to help with?'),[t('找合适的主持人谈合作','Partner with a host'),t('找懂这行的嘉宾','Interview an industry expert'),t('请教做过播客营销的增长负责人','Learn from a podcast marketer')])
-  if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
+  if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&!experienceObject(required)&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
    /^(?:想|帮我|我想|我需要|请|我)?(?:认识|请教|找|推荐|联系).{1,28}(?:领域|方向|相关|行业|这块|方面|的|做).{0,10}(?:人|专家|高手|大牛|朋友|同行|团队|牛人)[？。！? ]*$|^(?:i want to |help me )?(?:meet|find|talk to|connect with) (?:someone|people|an? expert) (?:in|working in|who knows|for) .{2,60}$/i.test(target))
    clarify=question(t('你最想和对方聊什么？','What would you like to discuss?'),[t('了解产品，找创始人','The product, with a founder'),t('请教技术实现，找开发者','Implementation, with a developer'),t('聊融资，找投资人','Funding, with an investor')])
   // Reconnecting with a specific person requires an identity clue, even
@@ -361,11 +391,12 @@ const ScoutIntent=(()=>{
   return null
  }
  function portrait(input,p,norm,terms){
+  input=focusRequest(input)
   const {inferRole,target,cn,workIntent,required,operated,advisor,service}=infer(input)
   const has=(str,k)=>!!k&&(' '+norm(str)+' ').includes(' '+norm(k)+' ')||!!k&&cn&&str.toLowerCase().includes(k.toLowerCase())
   const specific=route(input)
   if(specific){
-   const ctx={topic:input,preferences:[],excluded:[],name:'',org:'',region:'',must:'',minimum:1,...specific}
+   const ctx={topic:input,preferences:[],excluded:[],name:'',org:'',region:'',must:'',minimum:1,dimensionKeys:specific.dimensions,...specific}
    const query=[ctx.org,ctx.role,...ctx.dimensions].filter(Boolean).join(' ')
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
@@ -485,8 +516,11 @@ const ScoutIntent=(()=>{
    }
   }
   if(!facets.length&&!org&&!person&&!social.handle&&cn){
-   const subject=target.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
-   for(const k of subject.match(/[\u4e00-\u9fff]{2,16}/g)?.slice(0,3)||[])facets.push({label:k,en:k,test:s=>s.includes(k)})
+   const object=experienceObject(required)
+   const selected=object?target.slice(Math.max(0,target.lastIndexOf('请教',target.indexOf(object)))):target
+   const subject=selected.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请教|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|一名|一个|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
+   if(object)facets.push({label:object,en:object,test:s=>s.includes(object)})
+   for(const k of subject.match(/[\u4e00-\u9fff]{2,16}/g)?.slice(0,3)||[])if(!object||!object.includes(k))facets.push({label:k,en:k,test:s=>s.includes(k)})
   }
   const coreWords=wanted.map(x=>x[1])
   const hasTopic=v=>coreWords.includes(v)
@@ -537,5 +571,5 @@ const ScoutIntent=(()=>{
   const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[cn?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query,...(investment?{sectorOK,stageOK:s=>stageMatches(s,stage)}:{})}
  }
- return {infer,portrait,route,requiredText}
+ return {infer,portrait,route,requiredText,focus:focusRequest}
 })()

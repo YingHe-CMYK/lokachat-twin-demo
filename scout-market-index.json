@@ -1,0 +1,213 @@
+{
+  "asOf": "2026-12-20",
+  "tasks": [
+    {
+      "name": "Dave Slutzkin",
+      "org": "Flippa.com",
+      "role": "Founder and CEO",
+      "source": {
+        "title": "How the Largest Website Marketplace Can Help Sell Domain Names – With Dave Slutzkin",
+        "url": "https://domainsherpa.com/dave-slutzkin-flippa-interview/"
+      },
+      "credit": {
+        "title": "Dave Slutzkin - Founder and CEO of Flippa.com",
+        "url": "https://ideamensch.com/dave-slutzkin/"
+      },
+      "skill": {
+        "key": "vet",
+        "ad": true,
+        "capital": false,
+        "billing": false,
+        "year": "2013",
+        "software": false,
+        "personal": false,
+        "speaker": "Dave Slutzkin"
+      },
+      "account": {
+        "handle": "daveslutzkin",
+        "sources": [
+          {
+            "title": "Dave Slutzkin - Founder and CEO of Flippa.com",
+            "url": "https://ideamensch.com/dave-slutzkin/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Dave Slutzkin",
+      "org": "Flippa.com",
+      "role": "CEO",
+      "source": {
+        "title": "How the Largest Website Marketplace Can Help Sell Domain Names – With Dave Slutzkin",
+        "url": "https://domainsherpa.com/dave-slutzkin-flippa-interview/"
+      },
+      "credit": {
+        "title": "On our way to $100 Million: Exclusive interview with Flippa CEO, Dave Slutzkin — DomainGang",
+        "url": "https://domaingang.com/domain-news/on-our-way-to-100-million-exclusive-interview-with-flippa-ceo-dave-slutzkin/"
+      },
+      "skill": {
+        "key": "vet",
+        "ad": true,
+        "capital": false,
+        "billing": false,
+        "year": "2013",
+        "software": false,
+        "personal": false,
+        "speaker": "Dave Slutzkin"
+      },
+      "account": {
+        "handle": "daveslutzkin",
+        "sources": [
+          {
+            "title": "Dave Slutzkin - Founder and CEO of Flippa.com",
+            "url": "https://ideamensch.com/dave-slutzkin/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Andrew Gazdecki",
+      "org": "MicroAcquire",
+      "role": "founder",
+      "source": {
+        "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+      },
+      "credit": {
+        "title": "Episode 559 | Bootstrapping a Two-Sided Marketplace with MicroAquire",
+        "url": "https://www.startupsfortherestofus.com/episodes/episode-559-bootstrapping-a-two-sided-marketplace-with-microaquire"
+      },
+      "skill": {
+        "key": "funds",
+        "ad": false,
+        "capital": true,
+        "billing": false,
+        "software": false,
+        "personal": false,
+        "speaker": "Andrew Gazdecki"
+      }
+    },
+    {
+      "name": "Andrew Gazdecki",
+      "org": "MicroAcquire",
+      "role": "founder",
+      "source": {
+        "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+      },
+      "credit": {
+        "title": "Episode 559 | Bootstrapping a Two-Sided Marketplace with MicroAquire",
+        "url": "https://www.startupsfortherestofus.com/episodes/episode-559-bootstrapping-a-two-sided-marketplace-with-microaquire"
+      },
+      "skill": {
+        "key": "vet",
+        "ad": false,
+        "capital": false,
+        "billing": true,
+        "software": false,
+        "personal": false,
+        "speaker": "Andrew Gazdecki"
+      }
+    },
+    {
+      "name": "Andrew Gazdecki",
+      "org": "MicroAcquire",
+      "role": "CEO",
+      "source": {
+        "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+      },
+      "credit": {
+        "title": "Online Brokerage and Marketplace Reviews: MicroAcquire | Rapid Diligence",
+        "url": "https://rapiddiligence.com/blog/online-brokerage-and-marketplace-reviews-microacquire/"
+      },
+      "skill": {
+        "key": "funds",
+        "ad": false,
+        "capital": true,
+        "billing": false,
+        "software": false,
+        "personal": false,
+        "speaker": "Andrew Gazdecki"
+      }
+    },
+    {
+      "name": "Andrew Gazdecki",
+      "org": "MicroAcquire",
+      "role": "CEO",
+      "source": {
+        "title": "Having fun building your business is a competitive advantage - Andrew Gazdecki (MicroAcquire)",
+        "url": "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/"
+      },
+      "credit": {
+        "title": "Online Brokerage and Marketplace Reviews: MicroAcquire | Rapid Diligence",
+        "url": "https://rapiddiligence.com/blog/online-brokerage-and-marketplace-reviews-microacquire/"
+      },
+      "skill": {
+        "key": "vet",
+        "ad": false,
+        "capital": false,
+        "billing": true,
+        "software": false,
+        "personal": false,
+        "speaker": "Andrew Gazdecki"
+      }
+    }
+  ],
+  "deals": [
+    {
+      "name": "Joe Burrill",
+      "org": "Just Website Brokerage",
+      "count": 208,
+      "direct": false,
+      "plus": false,
+      "year": "2023",
+      "title": "From Buying Small Businesses to $5M in Transactions Value: Flippa’s Most Successful Broker Unveils Secret fo",
+      "url": "https://flippa.com/blog/from-buying-small-businesses-to-5m-in-transactions-value-flippas-most-successful-broker-unveils-secret-for-success/",
+      "checks": [
+        {
+          "title": "ABOUT - Just Website Brokerage .com",
+          "url": "https://www.justwebsitebrokerage.com/about/",
+          "personal": false,
+          "contact": false
+        },
+        {
+          "title": "CONTACT - Just Website Brokerage .com",
+          "url": "https://www.justwebsitebrokerage.com/contact/",
+          "personal": false,
+          "contact": true
+        }
+      ]
+    },
+    {
+      "name": "Tom Howard",
+      "org": "Website Closers",
+      "count": 130,
+      "direct": true,
+      "plus": true,
+      "year": "2023",
+      "title": "Meet the Broker: Tom Howard at The Cornerstone Team",
+      "url": "https://theygotacquired.com/resources/cornerstone-team/",
+      "checks": [
+        {
+          "title": "Tom Howard Business Broker - Your Local Sarasota Business Advisor | Website Closers",
+          "url": "https://www.websiteclosers.com/broker/tom-howard/",
+          "personal": true,
+          "contact": false
+        }
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "source": "https://threadreaderapp.com/thread/1280165358255538179",
+      "handle": "harryhur5t",
+      "id": "1280165358255538179"
+    },
+    {
+      "source": "https://threadreaderapp.com/thread/1443624165907439622",
+      "handle": "agazdecki",
+      "id": "1443624165907439622"
+    }
+  ]
+}

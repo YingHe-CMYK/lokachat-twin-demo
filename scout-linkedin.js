@@ -87,22 +87,27 @@ async function search(o){
  const input=b.topic,ms=()=>Math.round(performance.now()-started)
  const baseData=(reason,extra={})=>({mode:'people',b,reason,ctx:{},candidates:[],stats:{profiles:0,reviewed:0,confirmed:0,baseline:[]},log,evidence:[],ms:ms(),...extra})
  if(b.verify||b.letter)return baseData('invitation')
- const operator=typeof ScoutExchange!=='undefined'&&ScoutExchange.plan(input)
+ let operator=typeof ScoutExchange!=='undefined'&&ScoutExchange.plan(input)
+ if(!operator&&typeof ScoutExchange!=='undefined'&&typeof ScoutMarketGoal!=='undefined'){
+  const interpretation=await ScoutMarketGoal.interpret(o,input)
+  if(interpretation)operator=ScoutExchange.plan(input,interpretation)
+ }
  if(operator)return ScoutExchange.search(o,operator,baseData)
- const scoped=typeof ScoutChanges!=='undefined'&&ScoutChanges.plan(input)
- const inferred=ScoutIntent.infer(input),specific=scoped||ScoutIntent.route?.(input)
+ const request=ScoutIntent.focus?.(input)||input
+ const scoped=typeof ScoutChanges!=='undefined'&&ScoutChanges.plan(request)
+ const inferred=ScoutIntent.infer(request),specific=scoped||ScoutIntent.route?.(request)
  if(inferred.clarify&&(!specific||inferred.clarify.identity)||!input)return baseData('clarify',{clarify:inferred.clarify})
  const profiles='Individual professional profiles with the requested responsibilities and specific work. Exclude job openings, unrelated industries and company accounts.'
  // Use one targeted people query. A raw-text baseline consumed a verification
  // slot, sent unnecessary context and could promote people from excluded terms.
  const onePass={pages:[],ms:0}
- const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(input)
+ const profileHint=typeof ScoutX==='undefined'?{}:ScoutX.intent(request)
  const explicitWork=typeof ScoutLandscape!=='undefined'&&ScoutLandscape.plan({},inferred.required)?.mode==='creator'&&/创作者|设计师|插画师|\b(?:designer|illustrator|artist)\b/i.test(inferred.required)
- const plan=specific||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(input)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:input})
- let portrait=ScoutIntent.portrait(input,plan,norm,terms)
- if(!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,input)
- const initial=scoped?ScoutChanges.brief(scoped,portrait,input,norm):portrait
- const adapted=scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,input)
+ const plan=specific||explicitWork||typeof ScoutGuests!=='undefined'&&ScoutGuests.plan(request)?.interview||profileHint.requireX&&(profileHint.name||profileHint.handle)&&!inferred.inferRole?{}:await decide('plan','criteria',{topic:request})
+ let portrait=ScoutIntent.portrait(request,plan,norm,terms)
+ if(!specific&&typeof ScoutTopics!=='undefined')portrait=await ScoutTopics.adapt(o,portrait,request)
+ const initial=scoped?ScoutChanges.brief(scoped,portrait,request,norm):portrait
+ const adapted=scoped||typeof ScoutDiscovery==='undefined'?initial:await ScoutDiscovery.adapt(o,initial,request)
  const joined=typeof ScoutGuests==='undefined'?adapted:ScoutGuests.adapt(adapted,inferred.required)
  const refined=typeof ScoutScope==='undefined'?joined:ScoutScope.adapt(joined,inferred.required)
  let brief=typeof ScoutBranches==='undefined'?refined:ScoutBranches.adapt(refined,inferred.required)
@@ -125,14 +130,15 @@ async function search(o){
  const phases={},mark=key=>{phases[key]=ms()-Object.values(phases).reduce((a,b)=>a+b,0)}
  mark('interpret')
  const {role,org,region,name,topic,must}=ctx
+ const dimensions=ctx.dimensionKeys??ctx.dimensions??[]
  const exactRole=!!org&&!/developer|maintainer|founder/.test(role)&&!/几位|所有|多人|一批|多位|高管|团队成员|executives|researchers|employees|scientists|founders|members|list all/i.test(input)
  const employerKey=s=>norm(s).replace(/ (?:llc|ltd|gmbh|inc|corp|limited|plc|co|com)$/,'').replace(/\s/g,'')
  const same=(a,b)=>!!a&&!!b&&employerKey(a)===employerKey(b)
  const domainOK=s=>!!s.url&&!blocked.test(host(s.url))&&!ScoutSocial.mirror(s.url)&&!/(?:email.{0,12}phone|phone.{0,12}email|email address|contact info|email finder|phone number|email and contact)/i.test(s.title)
- const target=(ctx.requireDemoPost&&ctx.topic&&!/[@<>]|https?:/.test(ctx.topic)?[ctx.topic,query].filter(Boolean).join(' '):ctx.practitioner?['product creators engineers founders',...ctx.dimensionKeys].join(' '):query||input).slice(0,144)
+ const target=(ctx.requireDemoPost&&ctx.topic&&!/[@<>]|https?:/.test(ctx.topic)?[ctx.topic,query].filter(Boolean).join(' '):ctx.practitioner?['product creators engineers founders',...dimensions].join(' '):query||request).slice(0,144)
  progress(log,ctx)
  const open=!ctx.route
- const socialFocus=[...new Set([ctx.region,...ctx.dimensionKeys,ctx.role].filter(Boolean))].join(' ')||target
+ const socialFocus=[...new Set([ctx.region,...dimensions,ctx.role].filter(Boolean))].join(' ')||target
  const dateFilter=since||ctx.preferredSince
  const socialQuery=dateFilter||ctx.requireDemoPost||ctx.preferOriginal?'site:x.com inurl:status '+socialFocus+(dateFilter?' after:'+dateFilter:''):'site:x.com '+target+' bio'
  const posts=open&&ctx.requireX?exa('x',socialQuery,'Find original posts by individuals about the requested work, including status URLs, names and project details. Exclude company profiles and reposts.'):[]
@@ -470,7 +476,7 @@ async function search(o){
   },[]))
  }
  if(since)await pool(shown.filter(x=>x.social&&!x.accountConflict),2,async x=>{
-  const rows=await exa('x','site:x.com/'+x.social.handle+'/status/ '+ctx.dimensionKeys.join(' ')+' after:'+since,'Find dated original posts from this account, including exact status URLs and date. Exclude reposts.')
+  const rows=await exa('x','site:x.com/'+x.social.handle+'/status/ '+dimensions.join(' ')+' after:'+since,'Find dated original posts from this account, including exact status URLs and date. Exclude reposts.')
   const post=[...social,...rows].map(r=>ScoutPosts.recent(r,x,brief,since)).find(Boolean)
   if(post){x.recentPost=post;x.evidence.push(post)}
  })

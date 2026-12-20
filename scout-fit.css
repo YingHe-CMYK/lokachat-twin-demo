@@ -1,5 +1,3 @@
-.social .li-label{font-size:14px;letter-spacing:.01em;font-weight:520}
-.social .li-label svg{width:18px;height:18px}
 .social .finder h1{letter-spacing:-.04em}
 .social .trials button{min-height:150px}
 .social .trials svg{flex:0 0 auto}
@@ -54,7 +52,6 @@
  .portrait>div{display:block}
  .portrait b{display:block;margin:5px 72px 12px 0}
  .social .net-layout aside{grid-row:auto}
- .social .finder:not(.compact) h1{font-size:30px}
  #net .net-id{align-items:flex-start}
  .net-mark{flex-basis:40px;height:40px;border-radius:13px;font-size:14px}
  #net .net-heading h2{font-size:20px}
@@ -110,16 +107,6 @@
 
 /* One conversation starter. Keep room for the keyboard on short screens. */
 .social .finder{max-width:748px}
-.social .finder:not(.compact){margin-top:clamp(30px,calc(25svh - 95px),172px)}
-.social .finder:not(.compact) h1{font-size:clamp(28px,4vw,42px);line-height:1.25;letter-spacing:-.035em;font-weight:550;margin:0 0 12px}
-.social .finder>p{font-size:16px;line-height:1.6;color:#5e7187;margin-bottom:30px}
-.social .li-label{flex-direction:column;gap:11px;margin:0 0 22px;color:#416181;font-size:13px;letter-spacing:.025em}
-.twin-pearl{display:grid;place-items:center;width:76px;aspect-ratio:1;border-radius:50%;
- background:radial-gradient(ellipse at 30% 16%,#fffd 0%,transparent 32%),
- radial-gradient(ellipse at 53% 48%,#f7d2e6 2%,#e7bee0 30%,transparent 60%),
- conic-gradient(from 154deg,#bccdf6,#f9e4c6,#efd2ed,#e7effe,#f4c9df,#c6d7ff,#bccdf6);
- box-shadow:inset 2px 2px 5px #fff,inset 0 -3px 7px #fff9,0 0 0 1px #91a6c142,0 12px 26px -10px #758fb74a}
-.twin-pearl:after{content:"";display:block;width:4px;height:9px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px #69537f47,14px 0 white,14px 0 0 1px #69537f47;transform:translateX(-7px)}
 .social #brief{padding:18px 18px 14px 22px;border-radius:23px;margin-bottom:24px;box-shadow:0 1px 3px #2443690a,0 16px 46px -19px #425e822b,0 0 0 1px #284d7012}
 .social #brief:focus-within{outline:2px solid #9bbdd8;outline-offset:2px}
 .social #brief textarea{display:block;font-size:17px;min-height:75px;max-height:225px;height:auto;field-sizing:content;resize:none;line-height:1.55;padding:3px 0;margin-bottom:10px}
@@ -137,18 +124,9 @@
 .social #net .net-limit{margin-top:18px}
 .social .fit-more .fit-proof{margin:12px 0}
 @media(max-width:600px){
- .social .finder:not(.compact){margin-top:clamp(20px,calc(19svh - 70px),90px)}
- .social .finder>p{font-size:15px;margin-bottom:24px}
  .social #brief{padding:14px 14px 12px 16px;border-radius:20px}
  .social #brief textarea{font-size:16px}
  .social #net .net-question{padding:16px}
- .social .li-label{margin-bottom:16px}
- .twin-pearl{width:66px}
-}
-@media(max-height:540px){
- .social .finder:not(.compact){margin-top:0}
- .social .li-label{display:none}
- .social .finder>p{margin-bottom:16px}
 }
 
 .exchange-redirect,.counterparty>div{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
@@ -172,3 +150,58 @@
 #net .exchange-links a{font-size:13px;line-height:1.6;color:#395f82;text-decoration:none;overflow-wrap:anywhere;padding:2px 0}
 #net .exchange-links b{font-weight:550}
 #net .exchange-links a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+
+/* The discovery page widens for topics. Search results keep the reading column. */
+.social header b{font-size:21px;letter-spacing:-.045em;font-weight:600}
+.social header b svg{display:block;width:24px;height:24px}
+.social main{max-width:1120px}
+body.social:has(.finder:not(.compact)){background-attachment:scroll}
+.social .finder:not(.compact){max-width:none;margin-top:clamp(2px,calc(18svh - 103px),102px)}
+.social .finder:not(.compact) h1{font-weight:510;font-size:clamp(36px,3.65vw,54px);line-height:1.08;letter-spacing:-.055em;margin:0 auto 30px}
+.social .finder:not(.compact):lang(zh) h1{font-size:clamp(32px,3.35vw,49px);font-weight:500;letter-spacing:-.025em;line-height:1.22}
+.social .finder h1 em{display:block;color:#326c9e}
+.social .finder:not(.compact) #brief{max-width:615px;margin:0 auto 38px;padding:16px 16px 13px 20px;border-radius:26px}
+.social .finder:not(.compact) #brief textarea{font-size:16px;min-height:54px;margin-bottom:6px}
+.social .finder:not(.compact) #brief button{height:36px;font-size:13px}
+.social button:focus-visible{outline:2px solid #557fa4;outline-offset:2px}
+.search-examples{text-align:left}
+.compact .search-examples{display:none}
+.topic-filter{display:flex;flex-wrap:wrap;gap:8px}
+.topic-filter button{font-size:14px;color:#486078;padding:9px 17px;background:#ffffffb3}
+.topic-filter button:is(:hover,:focus-visible){background:#d7e7f4}
+.topic-filter button[aria-pressed=true]{background:#234766;color:white}
+.search-examples h2{margin:29px 0 15px;letter-spacing:-.02em;font-weight:550;font-size:18px}
+.topic-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.topic-cards button{display:flex;align-items:stretch;flex-direction:column;gap:6px;position:relative;isolation:isolate;overflow:hidden;border-radius:21px;padding:18px;text-align:left;background:linear-gradient(165deg,#e3f0fb,transparent 64%),linear-gradient(#f4f9fe,#fff 73%);box-shadow:0 5px 13px #30557a0b,0 0 0 1px #4771990a;min-height:178px}
+.topic-cards button:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#75a6d4a3 .8px,transparent 1px) top right / 5px 5px;mask-image:radial-gradient(ellipse 58% 72% at 98% 0%,#000,transparent);opacity:.55}
+.topic-cards strong{flex:1;font-size:20px;font-weight:450;line-height:1.48;letter-spacing:-.015em;text-wrap:balance}
+.topic-cards span{flex:none;display:flex;gap:8px;align-items:center;font-size:14px;color:#354f69;font-weight:460}
+.topic-cards span svg:first-child{color:#386b95;padding:5px;background:#edf4fa;width:28px;height:28px;border-radius:9px}
+.topic-cards span svg:last-child{margin-left:auto;border-radius:50%;width:30px;height:30px;padding:6px;border:1px solid #dbe6ef;transform:rotate(45deg)}
+.search-examples button[data-example]:is(:hover,:focus-visible){background:#dfeefb;box-shadow:0 0 0 1px #b4cde1}
+@media(max-width:920px){
+ .topic-cards strong{font-size:18px}
+ .topic-cards button{padding:15px}
+ .topic-cards span{font-size:13px}
+}
+@media(max-width:760px){
+ .social header{height:54px;padding-inline:16px}
+ .social header b{font-size:18px;gap:7px}
+ .social header b svg{width:22px;height:22px}
+ .social .finder:not(.compact){margin-top:clamp(4px,calc(10svh - 55px),36px)}
+ .social .finder:not(.compact) h1{font-size:clamp(30px,7.8vw,38px);margin-bottom:24px}
+ .social .finder:not(.compact):lang(zh) h1{font-size:clamp(28px,8vw,35px);line-height:1.26}
+ .social .finder:not(.compact) #brief{padding:14px 14px 12px 16px;margin-bottom:24px;border-radius:21px}
+ .social #brief small{max-width:none}
+ .topic-filter{gap:6px;flex-wrap:nowrap;overflow:auto;scrollbar-width:none;padding:3px;margin:-3px}
+ .topic-filter button{flex:none}
+ .topic-filter:lang(zh) button{flex:1 0 auto;padding-inline:7px}
+ .topic-filter:lang(zh){gap:4px}
+ .topic-filter button{padding:8px 12px;font-size:13px}
+ .search-examples h2{margin:23px 0 11px;font-size:17px}
+ .topic-cards{grid-template-columns:minmax(0,1fr);gap:10px}
+ .topic-cards button{min-height:0;padding:14px 16px;gap:10px;border-radius:16px}
+ .topic-cards span svg:first-child{width:23px;height:23px;padding:3px;border-radius:6px}
+ .topic-cards span svg:last-child{width:25px;height:25px;padding:4px}
+}
+@media(max-width:360px){.social #brief small{max-width:12em}.topic-filter:lang(zh) button{font-size:12px;padding-inline:3px}}
