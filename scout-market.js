@@ -144,8 +144,8 @@ const ScoutMarket=(()=>{
  const en=new Intl.DisplayNames(['en'],{type:'region'}),zh=new Intl.DisplayNames(['zh'],{type:'region'})
  const label=code=>code==='002'?'Africa':en.of(code)
  const matchRegion=code=>code==='002'?/\bAfrica\b|非洲/i:new RegExp('\\b'+label(code)+'\\b|'+zh.of(code),'i')
- function markets(input){
-  if(!/市场|门店|开店|退杯|归还|跨店|网点|落地|交付|部署|服务|客户|当地|配送|支付|收款|商户|产品|market|deliver|payment|launch|deployed|businesses|customers|serving/i.test(input))return []
+ function markets(input,product=false){
+  if(!product&&!/市场|门店|开店|退杯|归还|跨店|网点|落地|交付|部署|服务|客户|当地|配送|支付|收款|商户|产品|market|deliver|payment|launch|deployed|businesses|customers|serving/i.test(input))return []
   const codes=countries.filter(code=>matchRegion(code).test(input))
   const group=!codes.length&&/\bAfrica\b|非洲/i.test(input)
   return (group?['002']:codes).map(code=>{
@@ -336,5 +336,5 @@ const ScoutMarket=(()=>{
   }).sort((a,b)=>b.points-a.points||Math.abs(a.v.length-155)-Math.abs(b.v.length-155))
   return ranked[0]||null
  }
- return {identify,needs,search,shortlist,relevantRole,genericTerms,passage}
+ return {identify,needs,search,shortlist,relevantRole,genericTerms,passage,markets}
 })()

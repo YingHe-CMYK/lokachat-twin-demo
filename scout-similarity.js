@@ -14,7 +14,9 @@ const ScoutSimilarity=(()=>{
  const strict=/https?:\/\/|@|\b(?:researchers?|professors?|scientists?|investors?|angel|venture capital|paper|employees? (?:from|of|at|who)|maintainers?|personally|exclusively|only|must|before 20\d\d|after 20\d\d|since|excluding|exclude|not (?:include|acquired|be |an? |from |the |in |yet |sold|funded|based|hired|backed|employed|owned|part |working)|never (?:been |raised|acquired|sold|worked|funded)|except|independent(?:ly)?|unacquired|unfunded|non-acquired|inurl|based (?:in|out of)|original posts?|tweets?|posted|currently|personal (?:website|site|homepage|blog)|own (?:website|site|homepage|blog)|no (?!code\b)|without (?:any |an? )?(?:acquisitions?|investors?|funding|revenue|customers?)|phone number|C[ET]O|VP|founded (?:in|before|after)|hiring|headhunter)\b|发过帖|发过推|发过论文|原帖|原推|本人亲自|独立做|亲手|亲自|必须|限定|只要|位于|常驻|在职|不要|排除|主导|投资人|投资者|研究者|研究员|学者|教授|招聘(?:一|到|位)|本人(?:的)?(?:网站|站点|主页)|个人(?:网站|官网)|未(?:曾|被)?(?:并购|收购|融资)|没(?:有)?被|不得|不曾|不能|不含|不包括|电话号|融资额|营收超过/i
  function need(input,ctx={}){
   const raw=String(input||'').trim()
-  if(raw.length>360||!build.test(raw)||strict.test(raw)||
+  // A usage constraint on a participant does not restrict the founder.
+  const constraints=raw.replace(/\b((?:customers|participants|clients|students|members|users|guests|friends|families|employees|passengers|patients) )only (?=[a-z]+ )/gi,'$1')
+  if(raw.length>360||!build.test(raw)||strict.test(constraints)||
    (typeof PeopleScout!=='undefined'&&PeopleScout.emailRequired?.(raw))||ctx.name||ctx.handle||ctx.org||ctx.profession||ctx.route||ctx.region||
    ctx.investment||ctx.technical||ctx.requireGitHub||ctx.verifiedAction||ctx.salesTargets||ctx.foundedYear||ctx.leadRound||ctx.compareParts||ctx.excluded?.length||
    ctx.visualInput||ctx.fieldStudy||ctx.assistive||ctx.practice||ctx.guestPlan?.interview||ctx.requireDemoPost||ctx.requireOriginalPost||
@@ -85,9 +87,18 @@ const ScoutSimilarity=(()=>{
   return body.length>620?body.slice(0,615).replace(/\s+\S*$/,'')+'…':body
  }
  const send=(o,path,body)=>o.get(o.api+'/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},8000).then(r=>r.json())
+ // Keep explicit market names from the original brief, even when an
+ // English paraphrase drops them. A local team alone is at most a lead.
+ function localFit(row,markets){
+  if(!markets.length)return true
+  const place=String(row.p?.all_locations||'')
+  return markets.every(([,label,,,serves])=>serves(row.passage)||place.split(/[,;]/).some(s=>s.trim().toLowerCase()===label.toLowerCase()))
+ }
  async function search(o,brief,input){
   const c=brief.ctx,topic=need(input,c)
   if(!topic||!o.api)return []
+  const markets=typeof ScoutMarket!=='undefined'&&ScoutMarket.markets?ScoutMarket.markets(input,true):[]
+  const places=markets.map(m=>m[1])
   const indexed=o.tool('work','Multilingual product index',async()=>{
    const index=await ScoutDiscovery.corpus(o)
    if(!matrix)matrix=decode(await (await o.get('scout-vectors.bin?v=29',{},12000)).arrayBuffer(),index)
@@ -123,12 +134,15 @@ const ScoutSimilarity=(()=>{
     row.rank=.53+Math.min(.14,.26*row.support)
    }
   }
-  const valid=[...publicRows,...active].slice(0,12)
+  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)).slice(0,12)
   if(!valid.length)return []
-  const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic:plan?.goal||topic,records:valid.map(x=>x.passage)}),null)
+  // Compare what the product does only after filtering by market. Repeating
+  // the place in the reranker can make an unrelated local project outrank it.
+  const rankingQuery=plan?.goal||topic
+  const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic:rankingQuery,records:valid.map(x=>x.passage)}),null)
   if(!Array.isArray(scored?.scores)||scored.scores.length!==valid.length)return []
   const results=prioritize(valid,scored.scores,plan)
-  c.semantic={focus:plan?.labels,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,shortlisted:results.length}
+  c.semantic={focus:plan?.labels,markets:places,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,shortlisted:results.length}
   const people=ScoutProducts.related(o,brief,results.filter(x=>x.p))
   if(!plan)return people
   const combined=[...people,...results.filter(x=>x.person).map(ScoutOpenProducts.adapt)]
@@ -150,5 +164,5 @@ const ScoutSimilarity=(()=>{
    .sort((a,b)=>b.fit-a.fit||(b.cos||0)-(a.cos||0))
   return ranked.filter(r=>ranked[0].fit-r.fit<.115)
  }
- return {need,coarse,decode,nearest,evidence,prioritize,search}
+ return {need,coarse,decode,nearest,evidence,prioritize,localFit,search}
 })()

@@ -90,6 +90,23 @@ test('search suppresses company-owned X and shared personal profiles across the 
  for(const ctx of [{requireX:true},{contactNeed:'linkedin'},{contactNeed:'route'}])
   assert.equal((await P.search(offline,plan,ctx)).length,0)
 })
+test('the market survives paraphrasing and filters unrelated locations',()=>{
+ const M=vm.runInContext('ScoutMarket',env)
+ const m=M.markets('A founder whose app lets people in Brazil schedule deliveries',true)
+ assert.equal(m[0][1],'Brazil')
+ assert(S.localFit({passage:'Customers across Brazil use the service.'},m))
+ assert(!S.localFit({passage:'The service delivers daily.',p:{all_locations:'London, UK'}},m))
+ assert(!S.localFit({passage:'Headquartered in Brazil, we only serve Germany.'},m))
+ assert(S.localFit({passage:'Tools for deliveries.',p:{all_locations:'São Paulo, Brazil'}},m))
+ assert(S.localFit({passage:'We work with farms in Brazil.'},M.markets('巴西农场使用的工具',true)))
+ assert(S.need('Guests only visit occasionally. Who built an app to help with restaurant queue times?'))
+ assert(!S.need('Only founders who built an app to help with restaurant queue times.'))
+})
+test('former entities cannot be presented as living founders or active businesses',()=>{
+ const date=claim({time:'+2012-01-01T00:00:00Z'})
+ assert(!join(body,{...org,claims:{...org.claims,P576:date}}))
+ assert(!join(body,org,{...alice,claims:{...alice.claims,P570:date}}))
+})
 test('negated acquisition criteria bypass the unrestricted similarity path',()=>{
  const base='Find founders who built software for tracking employee share grants'
  const need=q=>S.need(q,I.portrait(q,{},O.norm,O.terms).ctx)
