@@ -36,11 +36,11 @@ const ScoutShowcase=(()=>{
  }
  function personCard(p,i,related=false){
   return `<article class="roster-person">
-   <button type="button" ${related?'data-related-person':'data-person'}="${i}" aria-label="View and message ${esc(p.name)}">
+   <button type="button" ${related?'data-related-person':'data-person'}="${i}" aria-label="Message ${esc(p.name)}">
     <span class="profile-byline">${portrait(p)}<span><strong>${esc(p.name)}</strong><small>${esc(p.role)} · ${esc(p.company)}</small></span></span>
     <span class="message-icon" aria-hidden="true">${scIcon('M20.5 11.5c0 4.45-3.8 8-8.5 8a9 9 0 0 1-3.7-.8L3.5 20l1.35-4.4a7.6 7.6 0 0 1-1.35-4.1c0-4.45 3.8-8 8.5-8s8.5 3.55 8.5 8ZM8.5 10h7m-7 3.5h4.5')}</span>
     <span class="roster-note">${esc(p.description)}</span>
-    <span class="roster-foot">${esc(pathNote(p.linkedin,p.company,p.name)||'View & message')} ${arrow()}</span>
+    <span class="roster-foot">Message ${arrow()}</span>
    </button></article>`
  }
  function ask(p){

@@ -1,0 +1,1323 @@
+{
+  "benchmarkSha256": "3c258bd282fe928174c10808cc0af4831ada1162c19c68000a5638cb4017941b",
+  "inputSha256": "d5c3e3c9ea0e1aebf48344fca0e70bd39df36f6bbbd1026d8880a68bb360c7d2",
+  "runnerSha256": "d0cd563e604cd9c5ddb30113b897c0159dbc4cb1f1512e75ee9d3b0cf71e220b",
+  "candidateCommit": "6f5176315264d4ecdebcdf810b67e4e47eb0c260",
+  "candidateTree": "54f7891a2c0ae8faa46a67094765493886083372",
+  "baselineCommit": "aa83323eb657cdd55226cf10ba13c2b245236f34",
+  "baselineTree": "0f2081cf256ac94969e0dd349c3d31595631a4bd",
+  "scope": "One attempt each on the public V30 page and the frozen local V31 page using Chrome. Baseline revision is the published main branch associated with the V30 page, checked by versioned script names, not a byte-level server attestation. A separate evaluator designed and scored the requests, undisclosed to the implementer until V31 code freeze. A second reviewer independently checked the first displayed V31 result for each request. Other ranks and V30 were assessed once. The only subsequent front-end change was the wording of the Message action on recommendation cards and its script version. No outreach.",
+  "protocol": {
+    "purpose": "A small, fresh transfer check for practical founder discovery. This is not an estimate of all open-world requests or a test of comparative superlatives, outreach, independent channel control or business impact.",
+    "selection": "All ten cases adapt independently posted needs, questions or purchasing requirements from public sources. A needSource is inspiration, not a quote, a product claim or a claim that the source author sought a founder. We reframe each as a founder search and specify three capabilities using public product evidence. The first five use different broad industry groups in the frozen public YC snapshot. We considered active entries with a website and at least 180 description characters ordered by ascending SHA-256 of scout31: followed by the numeric ID, then purposively selected distinct practical needs with documented founding roles and plausible near misses. This is not random sampling. Numeric origin is the directory ID. The other five reference companies are absent by exact case-folded name from the snapshot, including slugs and former names. URL origin is the need source. Tasks are new relative to the preceding rounds and split equally by language. No local coverage screening.",
+    "directory": "https://yc-oss.github.io/api/companies/all.json",
+    "directorySha256": "4c5c8bf4d0ed999272633380d3e3699c3c3b49028a81279d66b2810ef8363765",
+    "test": "Freeze the new code and these prompts separately before inspection or scoring. Submit once per release through the normal search flow. Keep empty results, errors, limits and clarification-only outputs. No keyword substitutions, hints or manual retries. Record the original visible order, match category and links to evidence. Compare previous release and new release using the same inputs. Cases are no longer blind after disclosure. Use at least 7 seconds between search submits. Score visible person cards in order including best, profile, and related. Text leads without supporting links or a relevant company without a named person do not pass.",
+    "primary": "Count first displayed result as a full hit only for a named person publicly evidenced as founder or cofounder of the relevant product or company AND with all three required capabilities evidenced for that same product. All ten ask for founding roles. A former founder qualifies, a current executive without founding evidence does not. A founder alone does not prove individual authorship. Any supported alternative is acceptable. Missing evidence, vague domain matches, wrong people and empty views all count as misses. The denominator is all 10. A hit measures supported role and capability, not proof of who is best.",
+    "evidence": "Accept explicit sourced public evidence from results and linked product or role pages, including an attributed YC profile. Do not infer features from broad industry labels. A real matching candidate without evidence in the returned sources may be noted separately, not passed on outside evidence alone. Unsupported feature or identity claims in best matches should be flagged.",
+    "secondary": "If available, score any fully supported person in top three, role, individual musts, misses by language and group, empty results, time to results and source failures. Separate automated matching from independent human-style source review. For each candidate in the first three, check for a plausible but incomplete solution using competitorCheck as guidance only. It adds no extra criteria. Do not require the reference person, brand, or any particular channel."
+  },
+  "scoring": "firstFullRank is the first supported person among the first three visible cards. Cards list one-based supported capability indexes into must. A missing index means evidence was insufficient. firstRole checks founding role only, separately from product fit. First-card metrics use all ten prompts including empty views. UI labels describe display tiers, not independent reviewer grades. Partial credit accepts phone orders even when taken on a call, and customer suggestions captured in demo calls. No full restaurant credit without the complete QR, order and payment flow. A product page directly linked from a returned site can clarify capabilities. Sources with tracking parameters are normalized. The directory/external split follows the reference company, not the returned company.",
+  "limits": "The sites were run sequentially, with unequal provider availability and local versus hosted paths. No causal speed or effectiveness claim follows. Provider counts are per query, including logged cooldowns. HTTP 429 counts are separate, collected from browser requests. The local V31 run used the Exchange snapshot when the live Exchange source was unavailable. No spending or provider balance was measured. Time ends at the initial results panel and excludes later related cards. P50 is the median and P95 uses nearest rank, the maximum here. This small purposeful sample cannot establish general accuracy or the best candidate in the world.",
+  "summary": {
+    "v30": {
+      "n": 10,
+      "top1": 3,
+      "top3": 3,
+      "firstMust": 10,
+      "firstRole": 6,
+      "noCards": 4,
+      "confirmedFirst": 0,
+      "profileFirst": 6,
+      "relatedFirst": 0,
+      "p50ms": 4606.5,
+      "p95msNearestRank": 9890,
+      "providerStatus": {
+        "criteria": {
+          "limited": 9,
+          "not run": 1
+        },
+        "exa": {
+          "limited": 9,
+          "not run": 1
+        },
+        "product-plan": {
+          "ok": 4,
+          "not run": 3,
+          "limited": 3
+        },
+        "embedding": {
+          "ok": 7,
+          "not run": 3
+        },
+        "passages": {
+          "ok": 7,
+          "not run": 3
+        },
+        "liveExchange": {
+          "ok": 9,
+          "not run": 1
+        },
+        "snapshot": {
+          "not run": 10
+        },
+        "softwareListings": {
+          "not run": 10
+        }
+      },
+      "http429Requests": {
+        "researchWorker": 5,
+        "exa": 4
+      },
+      "minimumSpacingMs": 8020,
+      "manifestSha256": "0bc1b1e72afdfe4b3e695d67c7ab13204fcf4c6261b4bcc2596848ce72c4f815",
+      "start": "2026-12-20T13:06:36.464Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 5,
+        "top1": 3,
+        "top3": 3,
+        "firstMust": 9,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "external": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0,
+        "firstMust": 1,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "en": {
+        "n": 5,
+        "top1": 2,
+        "top3": 2,
+        "firstMust": 6,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "zh": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1,
+        "firstMust": 4,
+        "firstRole": 3,
+        "noCards": 2
+      }
+    },
+    "v31": {
+      "n": 10,
+      "top1": 3,
+      "top3": 4,
+      "firstMust": 10,
+      "firstRole": 6,
+      "noCards": 4,
+      "confirmedFirst": 0,
+      "profileFirst": 6,
+      "relatedFirst": 0,
+      "p50ms": 3842.5,
+      "p95msNearestRank": 6871,
+      "providerStatus": {
+        "criteria": {
+          "limited": 9,
+          "not run": 1
+        },
+        "exa": {
+          "limited": 9,
+          "not run": 1
+        },
+        "product-plan": {
+          "limited": 7,
+          "not run": 3
+        },
+        "embedding": {
+          "ok": 7,
+          "not run": 3
+        },
+        "passages": {
+          "ok": 7,
+          "not run": 3
+        },
+        "liveExchange": {
+          "unavailable": 9,
+          "not run": 1
+        },
+        "snapshot": {
+          "ok": 9,
+          "not run": 1
+        },
+        "softwareListings": {
+          "empty": 3,
+          "not run": 7
+        }
+      },
+      "http429Requests": {
+        "researchWorker": 9,
+        "exa": 4
+      },
+      "minimumSpacingMs": 8021,
+      "manifestSha256": "ab873b1ddda90af6a9f3005710aa8a7a7361dc21f9a02341ad31935c48307be1",
+      "start": "2026-12-20T13:19:44.952Z",
+      "browser": "159.0.8154.108",
+      "directory": {
+        "n": 5,
+        "top1": 3,
+        "top3": 3,
+        "firstMust": 9,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "external": {
+        "n": 5,
+        "top1": 0,
+        "top3": 1,
+        "firstMust": 1,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "en": {
+        "n": 5,
+        "top1": 2,
+        "top3": 2,
+        "firstMust": 6,
+        "firstRole": 3,
+        "noCards": 2
+      },
+      "zh": {
+        "n": 5,
+        "top1": 1,
+        "top3": 2,
+        "firstMust": 4,
+        "firstRole": 3,
+        "noCards": 2
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "directory",
+      "lang": "en",
+      "query": "Our sales team changes customer details in the CRM while our app writes to Postgres. Who founded a product that keeps both sides in sync immediately, whichever side makes the edit? Overnight imports are too slow.",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Sync between a CRM and PostgreSQL",
+        "Updates in both directions",
+        "Real-time propagation"
+      ],
+      "competitorCheck": "A one-way pipeline or overnight import cannot satisfy the full request.",
+      "reference": {
+        "person": "Ruben Burdin",
+        "company": "Stacksync",
+        "sources": [
+          "https://www.ycombinator.com/companies/stacksync"
+        ],
+        "origin": 29434,
+        "needSource": "https://www.reddit.com/r/salesforce/comments/1ccvrl8"
+      },
+      "v30": {
+        "ms": 9890,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ruben Burdin",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/stacksync",
+              "https://www.stacksync.com/"
+            ],
+            "evidence": "The YC profile names the founder and specifies bidirectional real-time CRM sync with PostgreSQL."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "ok",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 6871,
+        "status": "mismatch",
+        "visiblePeople": 2,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ruben Burdin",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/stacksync",
+              "https://www.stacksync.com/"
+            ],
+            "evidence": "The YC profile names the founder and specifies bidirectional real-time CRM sync with PostgreSQL."
+          },
+          {
+            "name": "Curtis Fonger",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/whalesync",
+              "https://www.whalesync.com/"
+            ],
+            "evidence": "Whalesync is a supported alternative. YC names the founder, CRMs and Postgres, and the product site specifies real-time two-way updates."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "group": "directory",
+      "lang": "zh",
+      "query": "父亲一个人在家，设闹钟总不管用，倒是很喜欢跟人说话。想认识做过居家语音陪伴产品的创始人，能主动提醒他吃药，平时还可以陪他聊聊天。",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Voice interaction at home",
+        "Proactive medication reminders",
+        "Companion conversation beyond fixed alerts"
+      ],
+      "competitorCheck": "A talking pill alarm alone is insufficient.",
+      "reference": {
+        "person": "Brad Eckert",
+        "company": "Cairns Health",
+        "sources": [
+          "https://www.ycombinator.com/companies/cairns-health"
+        ],
+        "origin": 1638,
+        "needSource": "https://www.reddit.com/r/eldercare/comments/1my96ky/how_do_you_remind_your_elderly_parents_to_take/"
+      },
+      "v30": {
+        "ms": 4865,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "ok",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        },
+        "note": "No person. General words about being alone and an alarm obscured the voice companion and proactive care requirement."
+      },
+      "v31": {
+        "ms": 4398,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty"
+        },
+        "note": "No person. General words about being alone and an alarm obscured the voice companion and proactive care requirement."
+      }
+    },
+    {
+      "id": 3,
+      "group": "directory",
+      "lang": "en",
+      "query": "A new arrival has years of good credit back home, but she's starting from scratch when applying for a US credit card. Which founder made it possible for a card issuer to use her foreign credit history with her permission?",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Access to credit history from another country",
+        "Applicant-authorized sharing of that information",
+        "Use in US credit card underwriting"
+      ],
+      "competitorCheck": "Domestic credit building or cross-border payments do not establish transfer of credit history.",
+      "reference": {
+        "person": "Misha Esipov",
+        "company": "Nova Credit",
+        "sources": [
+          "https://www.ycombinator.com/companies/nova-credit",
+          "https://www.novacredit.com/credit-passport",
+          "https://www.novacredit.com/corporate-blog/nova-credit-cash-flow-solutions-to-be-utilized-by-chase"
+        ],
+        "origin": 1225,
+        "needSource": "https://www.reddit.com/r/ChaseSapphire/comments/1v9y4ju/odds_of_applying_for_csp_with_only_itin/"
+      },
+      "v30": {
+        "ms": 6855,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        },
+        "note": "No person. Home-purchase credits and US bank accounts appeared as related work. Neither establishes a founder of a permissioned foreign credit history product."
+      },
+      "v31": {
+        "ms": 4325,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        },
+        "note": "No person. Home-purchase credits and US bank accounts appeared as related work. Neither establishes a founder of a permissioned foreign credit history product."
+      }
+    },
+    {
+      "id": 4,
+      "group": "directory",
+      "lang": "zh",
+      "query": "市里的公用事业部门想少派人上门抄表。哪位创始人做的产品既有智能水表又有智能电表，还能把读数无线传回供水供电单位？",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Smart water meters",
+        "Smart electricity meters",
+        "Wireless transmission of readings to the utility"
+      ],
+      "competitorCheck": "A home energy monitor or a single utility type is incomplete.",
+      "reference": {
+        "person": "Hassan Lantry",
+        "company": "Evoly",
+        "sources": [
+          "https://www.ycombinator.com/companies/evoly"
+        ],
+        "origin": 26801,
+        "needSource": "https://www.lumbertonnc.gov/DocumentCenter/View/887/Lumberton---Advanced-Metering-Infrastructure-RFP?bidId=#page=4"
+      },
+      "v30": {
+        "ms": 4870,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Hassan Lantry",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/evoly",
+              "https://www.evolyenergy.com/"
+            ],
+            "evidence": "The YC profile names the founder and describes wireless transmission from both electricity and water meters to a utility."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "ok",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 4338,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Hassan Lantry",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/evoly",
+              "https://www.evolyenergy.com/"
+            ],
+            "evidence": "The YC profile names the founder and describes wireless transmission from both electricity and water meters to a utility."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "group": "directory",
+      "lang": "en",
+      "query": "I worry about my dog when I'm at work. I'd love to talk to a founder whose pet camera lets me watch live, hear and speak to my dog, and toss him a treat from my phone.",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Live pet video feed",
+        "Two-way audio",
+        "Remote treat tossing via phone"
+      ],
+      "competitorCheck": "A laser game, a regular security camera or a timed feeder alone will not do.",
+      "reference": {
+        "person": "Yaroslav Azhnyuk",
+        "company": "Petcube",
+        "sources": [
+          "https://www.ycombinator.com/companies/petcube",
+          "https://petcube.com/bites/"
+        ],
+        "origin": 995,
+        "needSource": "https://www.reddit.com/r/Pets/comments/1wqhft5/what_are_you_using_to_check_on_the_dog_during/"
+      },
+      "v30": {
+        "ms": 4356,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Andriy Klen",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/petcube",
+              "https://petcube.com/"
+            ],
+            "evidence": "YC lists this co-founder. The original camera excerpt alone is incomplete. The linked Petcube site and its Bites 2 Lite page show live monitoring, two-way audio and remote treat tossing in one camera.",
+            "productDetail": "https://petcube.com/bites-2-lite/"
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "ok",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 3349,
+        "status": "mismatch",
+        "visiblePeople": 1,
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Andriy Klen",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/petcube",
+              "https://petcube.com/"
+            ],
+            "evidence": "YC lists this co-founder. The original camera excerpt alone is incomplete. The linked Petcube site and its Bites 2 Lite page show live monitoring, two-way audio and remote treat tossing in one camera.",
+            "productDetail": "https://petcube.com/bites-2-lite/"
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "group": "external",
+      "lang": "zh",
+      "query": "去欧洲几个国家出差，每到一站都换卡太麻烦。想找做过旅行 eSIM 的创始人，一张卡能跨欧洲多国上网，流量用完还可以直接给原卡充值。",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Travel eSIM service",
+        "Data plan spanning several European countries",
+        "Top-up on the same eSIM"
+      ],
+      "competitorCheck": "Separate local plans and replacements do not demonstrate a rechargeable regional plan.",
+      "reference": {
+        "person": "Bahadir Ozdemir",
+        "company": "Airalo",
+        "sources": [
+          "https://www.airalo.com/assets/press-releases/Airalo_Series_B_PRL_Global.pdf#page=2",
+          "https://www.airalo.com/blog/airalos-regional-esim-packs-africa-asia-caribbean-islands-and-europe-what-makes-sense-for-you",
+          "https://www.airalo.com/europe-esim/eurolink-30days-10gb"
+        ],
+        "origin": "https://www.reddit.com/r/eSIMs/comments/1qokkw6/international_esim_for_europe/",
+        "needSource": "https://www.reddit.com/r/eSIMs/comments/1qokkw6/international_esim_for_europe/"
+      },
+      "v30": {
+        "ms": 841,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "not run",
+          "exa": "not run",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        },
+        "note": "No person. The eSIM search looked in archived founder records and did not run product planning, embedding or passage comparison."
+      },
+      "v31": {
+        "ms": 812,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "not run",
+          "exa": "not run",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "not run",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        },
+        "note": "No person. The eSIM search looked in archived founder records and did not run product planning, embedding or passage comparison."
+      }
+    },
+    {
+      "id": 7,
+      "group": "external",
+      "lang": "en",
+      "query": "Our feature suggestions are scattered across chats and support tickets. Who founded a tool where customers can submit ideas, vote for each other's requests and follow a public product roadmap?",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Customer feature submissions",
+        "Customer voting on other requests",
+        "Public product roadmap"
+      ],
+      "competitorCheck": "A survey or a private backlog alone is not a public roadmap and voting workflow.",
+      "reference": {
+        "person": "Sarah Hum",
+        "company": "Canny",
+        "sources": [
+          "https://canny.io/blog/starting-a-startup-with-your-significant-other",
+          "https://canny.io/features/portal",
+          "https://canny.io/use-cases/public-roadmap"
+        ],
+        "origin": "https://www.reddit.com/r/iOSProgramming/comments/1qpzfct/what_tools_do_you_use_to_collect_user_feedback/",
+        "needSource": "https://www.reddit.com/r/iOSProgramming/comments/1qpzfct/what_tools_do_you_use_to_collect_user_feedback/"
+      },
+      "v30": {
+        "ms": 4857,
+        "status": "mismatch",
+        "visiblePeople": 2,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Achyuta Iyengar",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/mica-ai",
+              "https://usemica.com/"
+            ],
+            "evidence": "Mica AI shares staff skills and workflows. The linked records do not show customer submissions, voting or a public roadmap."
+          },
+          {
+            "name": "Ryan Hoover",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/product-hunt",
+              "https://producthunt.com/"
+            ],
+            "evidence": "Product Hunt accepts new product launches and votes on products, not votes on feature requests within a customer roadmap."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 3851,
+        "status": "mismatch",
+        "visiblePeople": 4,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Achyuta Iyengar",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/mica-ai",
+              "https://usemica.com/"
+            ],
+            "evidence": "Mica AI shares staff skills and workflows. The linked records do not show customer submissions, voting or a public roadmap."
+          },
+          {
+            "name": "Ali Haghani",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/circleback",
+              "https://circleback.ai/"
+            ],
+            "evidence": "Circleback captures ideas raised by customers on demo calls. No public voting or roadmap is evidenced."
+          },
+          {
+            "name": "Prasad Kawthekar",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/dashworks",
+              "https://www.dashworks.ai/"
+            ],
+            "evidence": "Dashworks retrieves internal information. No customer feature submission, voting or roadmap workflow is shown."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "group": "external",
+      "lang": "zh",
+      "query": "餐厅晚高峰，顾客坐下后都不想等服务员。哪位创始人做过这样的系统，让客人扫桌上的二维码，直接用手机点菜、付账？",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Scan a table QR code for dine-in service",
+        "Place a food order by phone",
+        "Pay by phone in that flow"
+      ],
+      "competitorCheck": "Static QR menus or pay-at-table without placing the order are partial matches.",
+      "reference": {
+        "person": "Kim Teo",
+        "company": "Mr Yum",
+        "sources": [
+          "https://www.linkedin.com/pulse/mr-yums-latest-11m-funding-from-ten13-airtree-ventures-kim-teo",
+          "https://www.brisbanetimes.com.au/business/entrepreneurship/totally-the-underdog-inside-mr-yum-s-100m-global-expansion-plans-20220606-p5argi.html",
+          "https://www.overnightsuccess.vc/p/friendly-rivalry-a-deep-dive-on-mr-yum-and-me-u"
+        ],
+        "origin": "https://www.reddit.com/r/restaurantowners/comments/11gaz9a",
+        "needSource": "https://www.reddit.com/r/restaurantowners/comments/11gaz9a"
+      },
+      "v30": {
+        "ms": 3335,
+        "status": "missing",
+        "visiblePeople": 6,
+        "firstFullRank": null,
+        "firstMust": [
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Shreyansh Gandhi",
+            "label": "profile",
+            "role": true,
+            "must": [
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/strideq",
+              "https://strideq.com/"
+            ],
+            "evidence": "StrideQ documents phone food orders, but the linked sources do not establish a table QR or a linked payment step in that dine-in flow."
+          },
+          {
+            "name": "Felix Odeberg Glasenapp",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/elyra",
+              "https://www.elyrasystems.com/"
+            ],
+            "evidence": "Elyra handles table reservations rather than QR-based ordering and payment."
+          },
+          {
+            "name": "Gurveer Singh",
+            "label": "profile",
+            "role": true,
+            "must": [
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/certus-ai",
+              "https://www.certus-ai.com/"
+            ],
+            "evidence": "Certus AI takes food orders on calls and texts payment links. The table QR step is unsubstantiated."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 3324,
+        "status": "missing",
+        "visiblePeople": 5,
+        "firstFullRank": 3,
+        "firstMust": [
+          2
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Shreyansh Gandhi",
+            "label": "profile",
+            "role": true,
+            "must": [
+              2
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/strideq",
+              "https://strideq.com/"
+            ],
+            "evidence": "StrideQ documents phone food orders, but the linked sources do not establish a table QR or a linked payment step in that dine-in flow."
+          },
+          {
+            "name": "Gurveer Singh",
+            "label": "profile",
+            "role": true,
+            "must": [
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/certus-ai",
+              "https://www.certus-ai.com/"
+            ],
+            "evidence": "Certus AI takes food orders on calls and texts payment links. The table QR step is unsubstantiated."
+          },
+          {
+            "name": "Jeroen Rutten",
+            "label": "profile",
+            "role": true,
+            "must": [
+              1,
+              2,
+              3
+            ],
+            "sources": [
+              "https://www.ycombinator.com/companies/tablevibe-co",
+              "https://www.tablevibe.co/"
+            ],
+            "evidence": "YC identifies the Tablevibe founder. Its linked ordering page explicitly describes dine-in guests scanning a table QR to order and pay on their phones."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "empty"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "group": "external",
+      "lang": "en",
+      "query": "On a home visit I'd rather leave the tape measure and graph paper in the car. Which founder made a phone app that scans rooms, puts the dimensions on a floor plan and lets me export it as a PDF?",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Phone-based room scanning",
+        "Measured floor plan with dimensions",
+        "Export of the plan as PDF"
+      ],
+      "competitorCheck": "A photo-to-interior-design app or a point-to-point ruler alone is insufficient.",
+      "reference": {
+        "person": "Pierre Gaubil",
+        "company": "Sensopia",
+        "sources": [
+          "https://venturebeat.com/ai/magicplan-captures-and-maps-your-home-with-a-smartphone",
+          "https://magicplan.app/product/sketch",
+          "https://help.magicplan.app/scan-a-room-with-the-camera-of-your-mobile-device-ios"
+        ],
+        "origin": "https://www.reddit.com/r/iosapps/comments/1tc0lgo/iso_room_measuring_app_geared_toward_homeowner/",
+        "needSource": "https://www.reddit.com/r/iosapps/comments/1tc0lgo/iso_room_measuring_app_geared_toward_homeowner/"
+      },
+      "v30": {
+        "ms": 3836,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        },
+        "note": "No person. A floor-plan design product appeared as related work without establishing a founder for scanning and measuring real rooms by phone."
+      },
+      "v31": {
+        "ms": 3834,
+        "status": "mismatch",
+        "visiblePeople": 0,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "not run",
+          "embedding": "not run",
+          "passages": "not run",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        },
+        "note": "No person. A floor-plan design product appeared as related work without establishing a founder for scanning and measuring real rooms by phone."
+      }
+    },
+    {
+      "id": 10,
+      "group": "external",
+      "lang": "zh",
+      "query": "我每天都在刷新同行网站的报价表。想认识做过网页监测工具的创始人，能只圈选价格表，对比变动前后的截图，有变化就邮件通知我。",
+      "role": "Founder or co-founder, including prior roles",
+      "must": [
+        "Monitoring of a selected region of a web page",
+        "Visual comparison of before and after screenshots",
+        "Email alerts when a change occurs"
+      ],
+      "competitorCheck": "A single-store price tracker or a text-only diff lacks the required visual check.",
+      "reference": {
+        "person": "Serge Salager",
+        "company": "Visualping",
+        "sources": [
+          "https://techcrunch.com/2021/07/16/visualping-raises-6m-to-make-its-website-change-monitoring-service-smarter/",
+          "https://help.visualping.io/en/articles/4438913",
+          "https://visualping.io/blog/price-tracker-deal-alerts-free",
+          "https://help.visualping.io/en/articles/10154433"
+        ],
+        "origin": "https://www.reddit.com/r/SaaS/comments/1q82mb0/how_do_you_track_changes_on_websites_without/",
+        "needSource": "https://www.reddit.com/r/SaaS/comments/1q82mb0/how_do_you_track_changes_on_websites_without/"
+      },
+      "v30": {
+        "ms": 3833,
+        "status": "missing",
+        "visiblePeople": 2,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Nicolò Magnante",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/superlog",
+              "https://superlog.sh/"
+            ],
+            "evidence": "Superlog monitors software faults. No region selection, before/after visual comparison or email notice of a page change is established."
+          },
+          {
+            "name": "Jay Khatri",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/highlight-io",
+              "https://www.highlight.io/"
+            ],
+            "evidence": "Highlight monitors applications and records sessions. No evidence of the requested competitor page change workflow."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "ok",
+          "snapshot": "not run",
+          "softwareListings": "not run"
+        }
+      },
+      "v31": {
+        "ms": 3330,
+        "status": "missing",
+        "visiblePeople": 2,
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Nicolò Magnante",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/superlog",
+              "https://superlog.sh/"
+            ],
+            "evidence": "Superlog monitors software faults. No region selection, before/after visual comparison or email notice of a page change is established."
+          },
+          {
+            "name": "Jay Khatri",
+            "label": "profile",
+            "role": true,
+            "must": [],
+            "sources": [
+              "https://www.ycombinator.com/companies/highlight-io",
+              "https://www.highlight.io/"
+            ],
+            "evidence": "Highlight monitors applications and records sessions. No evidence of the requested competitor page change workflow."
+          }
+        ],
+        "providers": {
+          "criteria": "limited",
+          "exa": "limited",
+          "product-plan": "limited",
+          "embedding": "ok",
+          "passages": "ok",
+          "liveExchange": "unavailable",
+          "snapshot": "ok",
+          "softwareListings": "not run"
+        }
+      }
+    }
+  ],
+  "secondReview": {
+    "scope": "Independent review of the ten first results using captured evidence and linked records. Reviewers agreed on the first names, roles, individual conditions and full hits. Empty queries count as misses.",
+    "cases": [
+      {
+        "id": 1,
+        "name": "Ruben Burdin",
+        "category": "profile",
+        "role": true,
+        "must": [
+          true,
+          true,
+          true
+        ],
+        "full": true,
+        "rationale": "Stacksync credits Burdin as founder/CEO. The captured YC description names Salesforce and HubSpot, Postgres, bidirectional sync and immediate updates.",
+        "uncertainty": "",
+        "sources": [
+          "https://www.ycombinator.com/companies/stacksync",
+          "https://www.stacksync.com/"
+        ]
+      },
+      {
+        "id": 2,
+        "name": null,
+        "category": null,
+        "role": false,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "No person card was displayed. The task remained unresolved.",
+        "uncertainty": "",
+        "sources": []
+      },
+      {
+        "id": 3,
+        "name": null,
+        "category": null,
+        "role": false,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "Only company snippets appeared. Neither named a founder nor established consent for cross-border credit history in US card decisions.",
+        "uncertainty": "",
+        "sources": []
+      },
+      {
+        "id": 4,
+        "name": "Hassan Lantry",
+        "category": "profile",
+        "role": true,
+        "must": [
+          true,
+          true,
+          true
+        ],
+        "full": true,
+        "rationale": "The YC profile credits Lantry as a founder. Evoly supplies smart water and electric meters that transmit readings wirelessly to the utility.",
+        "uncertainty": "",
+        "sources": [
+          "https://www.ycombinator.com/companies/evoly",
+          "https://www.evolyenergy.com/"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Andriy Klen",
+        "category": "profile",
+        "role": true,
+        "must": [
+          true,
+          true,
+          true
+        ],
+        "full": true,
+        "rationale": "YC names Klen as a Petcube founder. The returned Product link leads directly through its navigation to Bites 2 Lite. One model explicitly supports live video, two-way speech and remote phone-controlled treat dispensing.",
+        "uncertainty": "Requires one click on the linked official product site. The captured original Camera example alone proves live video and a laser, not all three. Excluding linked model specifications would make this a miss.",
+        "sources": [
+          "https://www.ycombinator.com/companies/petcube",
+          "https://petcube.com/",
+          "https://petcube.com/bites-2-lite/"
+        ]
+      },
+      {
+        "id": 6,
+        "name": null,
+        "category": null,
+        "role": false,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "No person card or supported founder was displayed.",
+        "uncertainty": "",
+        "sources": []
+      },
+      {
+        "id": 7,
+        "name": "Achyuta Iyengar",
+        "category": "profile",
+        "role": true,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "The Mica AI founder works on sharing internal AI skills. No evidence of a customer ideas portal, customer voting or a public roadmap.",
+        "uncertainty": "",
+        "sources": [
+          "https://www.ycombinator.com/companies/mica-ai",
+          "https://usemica.com/"
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Shreyansh Gandhi",
+        "category": "profile",
+        "role": true,
+        "must": [
+          false,
+          true,
+          false
+        ],
+        "full": false,
+        "rationale": "StrideQ co-founder. The YC source explicitly describes ordering restaurant food via a phone call. It does not document scanning a table code or payment in that flow.",
+        "uncertainty": "Criterion 2 is satisfied only in the literal phone-order sense. If limited to mobile self-ordering after a QR scan, mark it false. The full result remains a miss.",
+        "sources": [
+          "https://www.ycombinator.com/companies/strideq",
+          "https://strideq.com/"
+        ]
+      },
+      {
+        "id": 9,
+        "name": null,
+        "category": null,
+        "role": false,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "Only company-level leads were shown. No named founder card.",
+        "uncertainty": "",
+        "sources": []
+      },
+      {
+        "id": 10,
+        "name": "Nicolò Magnante",
+        "category": "profile",
+        "role": true,
+        "must": [
+          false,
+          false,
+          false
+        ],
+        "full": false,
+        "rationale": "The Superlog founder offers log anomaly investigation and Slack reports. No evidence of selecting web regions, screenshot comparisons or email alerts on website changes.",
+        "uncertainty": "",
+        "sources": [
+          "https://www.ycombinator.com/companies/superlog",
+          "https://superlog.sh/"
+        ]
+      }
+    ]
+  }
+}

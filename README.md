@@ -2,8 +2,8 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people30)
-- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people30)
+- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people31)
+- [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people31)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
@@ -12,6 +12,8 @@ LokaChat Twin is a browser prototype for finding people, managing outreach, and 
 ## Finding someone by the problem they solved
 
 Try “We need separate audio tracks for each remote podcast guest. Who built this?” or “Who built a service to recover failed subscription payments? Include their personal X account.” Open **Why this match** to see the product and the founder’s role. **Message** opens an editable introduction. Only **Send** creates a conversation.
+
+Release 31 adds a product-to-founder check and personal X lookup. Try “Which founder built an app to split expenses among friends on a group trip?” A **Product listing** describes the work. A **Founding record** identifies the person. Both are required for this new route. Evidence of a founding role alone cannot establish current employment, account ownership, or personal implementation. [Review the new search trial](scout-service/field31.json).
 
 Release 30 looks for the work behind a request across public product descriptions, company records, and founder profiles. Try a short description of a business problem or a public X handle. You can review the suggested criteria and refine them. A shared X account or a company account cannot serve as a personal contact. The first result met every condition for 5 of 10 new requests in both releases 29 and 30. A follow-up fix keeps the requested market in the search. [Inspect the original scores](scout-service/field30.json) or [read the evaluation protocol and follow-up](MATCHING.md).
 
