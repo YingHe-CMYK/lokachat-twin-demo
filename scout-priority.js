@@ -95,12 +95,12 @@ const ScoutPriority=(()=>{
   const action=x.verifiedAction??namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
-  const credit=x.guests?.verified?'guests':x.discussions?.verified?'discussions':x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
+  const credit=x.landscape?.verified?'landscape':x.guests?.verified?'guests':x.discussions?.verified?'discussions':x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
    x.fixes?.verified||x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
   const direct=['discussions','maintenance','guides','answers','builder','paper','commit','action','implementation'].includes(credit)
-  const project=credit==='guests'||credit==='interview'||credit==='founder'||credit==='deal'
+  const project=credit==='landscape'||credit==='guests'||credit==='interview'||credit==='founder'||credit==='deal'
   const personTask=ctx.route==='leader'||ctx.handle||ctx.name&&!groups.length
   const track=direct?3:credit==='deal'||credit==='interview'?2:personTask||project?1:0
   const concrete=passages.filter(({text,r})=>text&&(!groups.length||hits(text+' '+r.title)>=expected||r===x.proof&&(direct||credit==='deal')))
@@ -148,6 +148,7 @@ const ScoutPriority=(()=>{
    x.attribution?.proof?.title||x.contribution?.excerpt||x.githubEvidence?.title||x.builder?.proof?.excerpt||x.catalog?.summary||x.proof?.excerpt||x.proof?.title||x.org)
   const [contribution,caveat]=({
    discussions:[x.cli?t('核对了项目文档和本人的两条提交记录','Checked project documentation and two authored commits'):t('核对了本人提交的实现文件','Checked the implementation in an authored commit'),t('公开提问由项目团队处理','Public questions go to the project team')],
+   landscape:[t('项目资料和访谈均有相关记录','Work and interview records agree'),t('历史经历，当前职责需另行确认','Past contribution. Confirm current responsibility.')],
    guests:[t('不同节目均提到本人及其创办的公司','Distinct shows credit the same founder and company'),t('职务以访谈时为准','Role at time of interview')],
    interview:[t('访谈记录了具体做法','Actions documented in an interview'),t('业绩为访谈自述，现职待确认','Self-reported outcomes. Current role unconfirmed.')],
    action:[t('原文写明本人做过这项工作','Named in the work description')],

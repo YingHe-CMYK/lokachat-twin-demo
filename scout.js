@@ -10,6 +10,9 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  trace:['我想关注一位把自己每周的生活数据手绘成明信片、寄给另一位设计师的创作者，给我作品和她个人的 X 账号。','Find a designer who exchanged weekly hand-drawn postcards about everyday data with another designer. Show the work and her personal X account.'],
+  distribution:['我们想在美国用室内垂直农场种高端草莓，找一位已经把草莓卖进当地超市的业务负责人，给我能谈合作的入口。','Find the founder of an indoor vertical farming company in the United States that sold strawberries to supermarkets. Include a contact route for partnerships.'],
+  comparework:['我们想减少餐厅食物浪费。找两位创始人对比，一位做剩餐销售平台，一位做厨房垃圾称重工具。我们想在开餐前减少备餐过量，应该先找谁？','We want to cut food waste in restaurants. Compare two founders, one who built a marketplace for selling surplus meals and one who built tools to weigh kitchen waste. We need to prevent overproduction before service. Who should I speak to first?'],
   interview:['找一位做开发者工具的创始人，附上公开访谈和本人的 X 账号。','Find one founder building developer tools. Include public podcast interviews and X.'],
   founders:['帮我找两位做碳移除的创始人，附上公开访谈。','Find two carbon removal founders with public podcast interviews.'],
   methods:['想用手机拍摄物体下落，分析重力加速度。找一位做过这种实验的论文作者，给我原文和作者资料。','Who published an experiment on falling motion and gravitational acceleration using smartphone video? Show the paper and author profile.'],
@@ -55,7 +58,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap','founders','methods','storage','interview'].includes(quick)){
+  if(['trace','distribution','comparework','work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap','founders','methods','storage','interview'].includes(quick)){
    startWorkTrial(quick)
    return
   }

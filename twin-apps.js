@@ -256,7 +256,7 @@
             const link = document.createElement('a');
             const chinese = new URLSearchParams(location.search).get('lang') === 'zh' || navigator.language.startsWith('zh');
             link.textContent = chinese ? '智能找人 ↗' : 'Find people ↗';
-            link.href = chinese ? 'scout.html?lang=zh&v=people14' : 'scout.html?v=people14';
+            link.href = chinese ? 'scout.html?lang=zh&v=people15' : 'scout.html?v=people15';
             link.style.cssText = 'display:inline-block;margin-left:.5em;color:#245577;text-underline-offset:3px';
             link.target = '_blank';
             link.rel = 'noopener noreferrer';

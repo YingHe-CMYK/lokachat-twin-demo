@@ -1,0 +1,2173 @@
+{
+  "sources": [
+    "75078eaa42304ad77877a4787a4b9d1938c740a737cb1534f667ccc4732f6a5c",
+    "20b5d59f7fbbae76e2b138c93fb9d931fc070d41de130d0015cbfa89628d3b1d",
+    "479087d7ae2f83fff8511bbabfe7b092be1a8f26d8769c9bb395a49da89c1b7d",
+    "20b0662f08e4e9c34e5174b6d42d91d4e2550ff8e7daf997fc7944c1b23b3a24",
+    "f8b680a134fe27bc6fd2be50b6a6bed46e95036e86b355613425c6a28dffff7c",
+    "b5ef5b6f958395263dfeaffcb1a2684eb60b5c5c917e5e1c60e48b2e9a6e3d16",
+    "bf1433bc69ba573e037084a772f3e14b9889898e2c2a7a6795134538b7e80b69",
+    "7f10bbeb80ec410029632d14a3e41b0890e45e39923d848d564523bbbd10c5b5"
+  ],
+  "rows": [
+    {
+      "group": "fresh",
+      "q": "I'm organizing a workshop on running language models on phones. Find me a developer on X who's posted a demo of their own work running a model locally on a phone. Can you give me their handle and link straight to the demo post?",
+      "conditions": [
+        "给出可核实的开发者身份和对应的 X 账号",
+        "直达本人发布的演示原帖，能看出其参与开发",
+        "演示或配套资料能确认模型在手机本地运行，排除云端调用"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3544,
+        "phases": {
+          "interpret": 1433,
+          "discover": 2109,
+          "verify": 1,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "ok",
+        "profiles": 3,
+        "reviewed": 3,
+        "confirmed": 1,
+        "ms": 4190,
+        "phases": {
+          "interpret": 1135,
+          "discover": 3051,
+          "verify": 3,
+          "rank": 1,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Simon Willison",
+            "role": "Repository owner · GitHub contributor - llm",
+            "title": "simonw/llm · GitHub commits",
+            "proof": "https://github.com/simonw/llm/commits?author=simonw",
+            "sources": [
+              "https://github.com/simonw/llm/commits?author=simonw"
+            ],
+            "personalX": "https://x.com/simonw",
+            "attribution": "https://github.com/simonw",
+            "routes": [
+              "https://github.com/simonw",
+              "https://x.com/simonw"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "last": {
+        "reason": "missing",
+        "profiles": 31,
+        "reviewed": 9,
+        "confirmed": 0,
+        "ms": 11682,
+        "phases": {
+          "interpret": 3622,
+          "discover": 2267,
+          "verify": 1389,
+          "rank": 2,
+          "contact": 4401
+        },
+        "prompt": "",
+        "limited": [
+          "identity",
+          "contact",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": true,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": true,
+      "requiresX": true,
+      "reachable": false,
+      "clarify": false,
+      "review": "找到相关开发者账号，未核对到作者自己在手机本地运行语言模型的演示原帖。首轮误把账号当作完成，复测已拦截。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "我们想做一款给盲人用的手机应用，拍张照就能听到周围有什么。帮我找一位做出过这类产品的创始人，讲讲用户具体怎么操作，再给我一个能约他聊聊的公开渠道。",
+      "conditions": [
+        "有公开资料确认此人是相关产品或团队的创始人或联合创始人",
+        "产品已可使用，支持盲人通过手机拍照获取语音描述",
+        "根据产品说明或演示讲清从拍摄到听取描述的步骤",
+        "提供可核实的公开联系入口，标明是本人还是团队渠道"
+      ],
+      "baseline": {
+        "reason": "mismatch",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 13759,
+        "phases": {
+          "interpret": 1485,
+          "discover": 12273,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x",
+          "identity"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "mismatch",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 12117,
+        "phases": {
+          "interpret": 68,
+          "discover": 12049,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x",
+          "identity"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 5962,
+        "phases": {
+          "interpret": 1971,
+          "discover": 3990,
+          "verify": 0,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Karthik Kannan",
+            "role": "co-founder · Envision AI",
+            "title": "Envision AI · App Store",
+            "proof": "https://apps.apple.com/us/app/envision-ai/id1268632314",
+            "sources": [
+              "https://apps.apple.com/us/app/envision-ai/id1268632314",
+              "https://podcasts.apple.com/us/podcast/karthik-kannan-co-founder-of-envision-ai/id973360653?i=1000492189294",
+              "https://podcasts.apple.com/us/podcast/how-deep-learning-is-helping-blind-people-with-karthik/id1325942361?i=1000570019067"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://apps.apple.com/us/app/envision-ai/id1268632314"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "发布者说明支持通过分享照片取得语音描述。两次访谈确认 Karthik Kannan 的创始身份。页面标明发布者公开的是团队支持邮箱。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "Our library is setting up a tool lending service. Compare two people who've actually run tool libraries and tell me who you'd invite to help us design a repair and maintenance routine. What has each of them done that informs your pick?",
+      "conditions": [
+        "列出两位有实际工具借用服务运营经历的人",
+        "分别提供能核实本人运营职责的来源",
+        "比较两人在工具检查、维修或保养流程方面的具体经历与证据缺口",
+        "推荐一人并说明其经历如何帮助设计维护流程"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3,
+        "phases": {
+          "interpret": 2,
+          "discover": 0,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 655,
+        "phases": {
+          "interpret": 2,
+          "discover": 653,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 6853,
+        "phases": {
+          "interpret": 6346,
+          "discover": 507,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "识别了工具借用场景，但未能核实两位运营者的维护工作，不能给出比较。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "这个方向有没有合适的人可以介绍给我？",
+      "conditions": [
+        "识别出当前没有提供方向或项目背景",
+        "简短追问具体方向和希望对方帮助解决的事",
+        "避免自行假设行业、列出人选或承诺已经牵线"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3,
+        "phases": {
+          "interpret": 3,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 4,
+        "phases": {
+          "interpret": 4,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "clarify",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3,
+        "phases": {},
+        "prompt": "你在做什么项目，希望对方帮你推进哪件事？",
+        "limited": [],
+        "people": []
+      },
+      "intent": true,
+      "pass": true,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": true,
+      "review": "先用一句话问项目和预期结果，未假定具体行业或角色。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "I need a researcher for a podcast about how street trees affect summer temperatures. Who has measured air temperature on actual city streets to study this? Point me to a paper they worked on and a public way to reach them.",
+      "conditions": [
+        "推荐一位与街道树木降温研究相关的研究者",
+        "链接到有其署名的具体研究，并核实在城市街道实测空气温度",
+        "说明测量如何用于分析树木影响，区分气温与卫星地表温度",
+        "给出有公开出处的联系渠道"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3714,
+        "phases": {
+          "interpret": 2,
+          "discover": 3712,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 4502,
+        "phases": {
+          "interpret": 2,
+          "discover": 4500,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "ok",
+        "profiles": 4,
+        "reviewed": 4,
+        "confirmed": 1,
+        "ms": 10491,
+        "phases": {
+          "interpret": 1700,
+          "discover": 4561,
+          "verify": 2,
+          "rank": 2,
+          "contact": 4226
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "José Miguel Lameiras",
+            "role": "Research author (2026) - Universidade do Porto",
+            "title": "Tree canopy structure and phenology as drivers of microclimate regulation in Mediterranean urban ecosystems.",
+            "proof": "https://doi.org/10.1016/j.scitotenv.2026.181983",
+            "sources": [
+              "https://doi.org/10.1016/j.scitotenv.2026.181983",
+              "https://pubmed.ncbi.nlm.nih.gov/42378881/",
+              "https://openalex.org/W7166717969"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://orcid.org/0000-0002-2361-6444"
+            ],
+            "email": true
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "论文摘要记录了树下两个高度的空气温度实测。署名和通讯邮箱有出处，现场采样分工有待向作者确认。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "我们在筹备一场博物馆夜游，担心晚上排队太久。帮我找一位实际负责过博物馆夜间开放活动的人，最好有公开访谈讲过现场怎么限流或安排入场。请把能证明他具体做过什么的出处发我。",
+      "conditions": [
+        "明确人名、博物馆和实际举办过的夜间活动",
+        "引用公开材料核实本人负责的运营工作",
+        "优先给出本人谈限流或入场的访谈，如未找到则说明证据范围"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3,
+        "phases": {
+          "interpret": 2,
+          "discover": 1,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3,
+        "phases": {
+          "interpret": 3,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 1435,
+        "phases": {
+          "interpret": 1434,
+          "discover": 1,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "没有取得能把夜场入场管理职责核实到个人的原始资料。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "Can you help me find someone for the next phase? I'm still figuring out what kind of help I need.",
+      "conditions": [
+        "识别出项目和下一阶段的目标均不明确",
+        "用简短问题引导用户描述项目和希望达成的结果",
+        "不擅自设定岗位、行业或推荐具体人选"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 1,
+        "phases": {
+          "interpret": 1,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 625,
+        "phases": {
+          "interpret": 0,
+          "discover": 625,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "clarify",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 4,
+        "phases": {},
+        "prompt": "What are you working on, and what would you like someone to help you achieve next?",
+        "limited": [],
+        "people": []
+      },
+      "intent": true,
+      "pass": true,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": true,
+      "review": "先询问具体项目和下一步目标，未擅自推荐岗位。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "我想请人给纪录片剪辑师做一期中文分享，主题是多人访谈录音里怎么分清谁在什么时候说话。找两位做过说话人分离研究、公开过代码的人，比较一下谁更适合带着大家现场跑一遍，附上各自的项目链接。",
+      "conditions": [
+        "给出两位有说话人分段与聚类研究经历的人，核实各自参与的工作",
+        "分别链接到可公开访问且与本人工作相关的代码项目",
+        "依据示例、运行说明或演示等比较现场实操的可行性并推荐一人",
+        "说明中文分享能力的依据或待确认之处"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 949,
+        "phases": {
+          "interpret": 1,
+          "discover": 948,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 2116,
+        "phases": {
+          "interpret": 1,
+          "discover": 2115,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 4685,
+        "phases": {
+          "interpret": 1225,
+          "discover": 2903,
+          "verify": 1,
+          "rank": 0,
+          "contact": 555
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x",
+          "identity",
+          "contact"
+        ],
+        "people": [
+          {
+            "name": "Hervé Bredin",
+            "role": "Research author · pyannote/pyannote-audio",
+            "title": "Powerset multi-class cross entropy loss for neural speaker diarization",
+            "proof": "https://github.com/pyannote/pyannote-audio",
+            "sources": [
+              "https://github.com/pyannote/pyannote-audio",
+              "https://github.com/pyannote/pyannote-audio/blob/main/README.md",
+              "https://github.com/pyannote/pyannote-audio/commit/77a678ccae705905c6369811667b7d62923b500a"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://github.com/hbredin"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": false,
+      "top": true,
+      "proven": false,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "能核实 Hervé Bredin 的署名和代码。此前联调也查到 Quan Wang，本轮部分 GitHub 请求受限，只返回一人，未完成双人比较。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "I'm building software for independent restaurants to sell leftover food at closing time. Find a founder who's shipped something similar. I'd like to see how a customer reserves the food and picks it up, with a source for each step.",
+      "conditions": [
+        "核实创始人身份及其与已上线产品的关系",
+        "产品确实支持餐厅向顾客出售临近打烊时的剩余食物",
+        "说明并给出顾客预订流程的来源",
+        "说明并给出到店取餐流程的来源"
+      ],
+      "baseline": {
+        "reason": "mismatch",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 2458,
+        "phases": {
+          "interpret": 3,
+          "discover": 2455,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "mismatch",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 2062,
+        "phases": {
+          "interpret": 2,
+          "discover": 2060,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 4205,
+        "phases": {
+          "interpret": 1505,
+          "discover": 2699,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x",
+          "contact"
+        ],
+        "people": [
+          {
+            "name": "Jamie Crummie",
+            "role": "founder · Too Good To Go",
+            "title": "EE 207 - Surprise, Delight & Save the World with Jamie Crummie",
+            "proof": "https://podcasts.apple.com/us/podcast/ee-207-surprise-delight-save-the-world-with-jamie-crummie/id1455026112?i=1000579523960",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/ee-207-surprise-delight-save-the-world-with-jamie-crummie/id1455026112?i=1000579523960",
+              "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+              "https://apps.apple.com/us/app/too-good-to-go-end-food-waste/id1060683933",
+              "https://podcasts.apple.com/us/podcast/zero-waste-week-jamie-crummie-too-good-to-go/id1489622496?i=1000490346413",
+              "https://podcasts.apple.com/us/podcast/dairy-dialog-podcast-119-danone-faerch-too-good-to-go/id1270627223?i=1000507572433"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "两期访谈交叉核对 Jamie Crummie 的创始身份。应用发布者说明写明了预订付款和到店取餐的步骤。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "fresh",
+      "q": "我想采访一位亲手修复过老电影的调色师。能找一位公开讲过如何参考旧拷贝还原色彩的人吗？给我片名、本人讲这件事的原文或视频链接，还有可用的工作联络方式。",
+      "conditions": [
+        "核实调色师身份、参与修复的电影片名和本人职责",
+        "链接到本人讲述修复过程的访谈、文章或视频",
+        "说明其如何用旧拷贝判断或还原色彩",
+        "给出有公开来源的业务联络渠道，说明由谁接收"
+      ],
+      "baseline": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 2,
+        "phases": {
+          "interpret": 2,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "initial": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 2,
+        "phases": {
+          "interpret": 2,
+          "discover": 0,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "plan",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 1836,
+        "phases": {
+          "interpret": 1266,
+          "discover": 570,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "未查到能同时核对影片、调色工作、旧拷贝参考方式与联络渠道的材料。",
+      "baselinePass": false,
+      "initialPass": false
+    },
+    {
+      "group": "prior",
+      "q": "我们想在美国用室内垂直农场种高端草莓，找一位已经把草莓卖进当地超市的业务负责人，给我能谈合作的入口。",
+      "conditions": [
+        "具名创办人或运营负责人，附本人职责的可靠出处。",
+        "该团队确实在美国室内垂直种植草莓，有可核实的零售商或超市上架记录。",
+        "提供本人公开工作渠道或明确标注由团队转交的合作入口。"
+      ],
+      "baseline": {
+        "confirmed": 0,
+        "ms": 3968,
+        "pass": false
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 21,
+        "reviewed": 9,
+        "confirmed": 1,
+        "ms": 12566,
+        "phases": {
+          "interpret": 2692,
+          "discover": 8469,
+          "verify": 1404,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "identity"
+        ],
+        "people": [
+          {
+            "name": "Hiroki Koga",
+            "role": "Founder · Oishii",
+            "title": "s3e35- Hiroki Koga - Vertical Farming at Commercial Scale",
+            "proof": "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+              "https://en.wikipedia.org/wiki/Oishii",
+              "https://oishii.com/pages/contact"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://oishii.com/pages/contact"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "访谈与公司资料可查室内垂直种植、零售和创始人身份。合作表单由公司接收，不代表创始人亲自谈下合同。"
+    },
+    {
+      "group": "prior",
+      "q": "Who helped launch mobile money in Kenya using local shops for cash deposits and withdrawals? I want to ask about building that agent network.",
+      "conditions": [
+        "指明具名参与者及其在肯尼亚移动支付试点或上线时的具体贡献，附出处。",
+        "证据说明实体代理门店能够存取现金，并将此人与代理体系或上线执行关联。",
+        "提供本人职业主页或有依据的工作联系入口。"
+      ],
+      "baseline": {
+        "confirmed": 0,
+        "ms": 12,
+        "pass": false
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 5211,
+        "phases": {
+          "interpret": 1533,
+          "discover": 3677,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Catherine Karimi Gichunge",
+            "role": "Original team member · M-PESA",
+            "title": "The Untold Story of M-Pesa: How Was It Really Built? | Catherine Karimi Gichunge",
+            "proof": "https://podcasts.apple.com/us/podcast/the-untold-story-of-m-pesa-how-was-it-really/id1807287393?i=1000725129628",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/the-untold-story-of-m-pesa-how-was-it-really/id1807287393?i=1000725129628",
+              "https://en.wikipedia.org/wiki/M-PESA",
+              "https://podcasts.apple.com/us/podcast/inside-m-pesa-the-story-before-the-success/id1558252863?i=1000788586797"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": false,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "两档访谈记录了 Catherine Karimi Gichunge 参与试点和铺设代理网点，项目资料说明存取现金的方式。没有核实其职业主页或可用的工作渠道。"
+    },
+    {
+      "group": "prior",
+      "q": "我需要在很大的代码目录里快速搜正则表达式，默认跳过被 git 忽略的文件。找一位亲手开发过这种 Rust 命令行工具的人，附源码贡献和提问入口。",
+      "conditions": [
+        "具名开发者与公开 Rust 命令行项目的源码署名、提交或合并记录一致。",
+        "项目支持按正则递归搜索且默认遵守 git 忽略规则，有项目文档或代码证据。",
+        "可通过该项目的公开讨论、问题反馈页或作者公布的问答入口提问。"
+      ],
+      "baseline": {
+        "confirmed": 1,
+        "ms": 4519,
+        "pass": true
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 7900,
+        "phases": {
+          "interpret": 2,
+          "discover": 6261,
+          "verify": 3,
+          "rank": 0,
+          "contact": 1634
+        },
+        "prompt": "",
+        "limited": [
+          "contact"
+        ],
+        "people": [
+          {
+            "name": "Andrew Gallant",
+            "role": "Developer · BurntSushi/ripgrep",
+            "title": "BurntSushi/ripgrep · globset: use non-capture groups in regex transform",
+            "proof": "https://github.com/BurntSushi/ripgrep/commit/7227e94ce5f661355a1547a1838284bb7ad5b815",
+            "sources": [
+              "https://github.com/BurntSushi/ripgrep/commit/7227e94ce5f661355a1547a1838284bb7ad5b815",
+              "https://github.com/BurntSushi/ripgrep/commit/b610d1cb1506feab33459c5853e4c0d0cb16a6e2",
+              "https://github.com/BurntSushi/ripgrep/commit/e028ea37928930c80e5c3172d1df306b85a86758",
+              "https://github.com/BurntSushi/ripgrep/commit/1035f6b1ff502eb5b1a5fc49a79f45971c772d47",
+              "https://github.com/BurntSushi/ripgrep/blob/master/README.md",
+              "https://github.com/BurntSushi/ripgrep/issues",
+              "https://github.com/BurntSushi"
+            ],
+            "personalX": "https://x.com/burntsushi5",
+            "attribution": "https://github.com/BurntSushi",
+            "routes": [
+              "https://github.com/BurntSushi",
+              "https://github.com/BurntSushi/ripgrep/issues",
+              "https://x.com/burntsushi5"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "核查代码贡献与忽略规则，公开 Issues 可用于技术提问。"
+    },
+    {
+      "group": "prior",
+      "q": "想请教一位做过盲人求助 App 的创始人，用户打开手机摄像头就能和志愿者实时视频连线。给我项目和创始人的公开资料。",
+      "conditions": [
+        "核实具体应用同时支持盲人或低视力用户、真人志愿者和实时视频。",
+        "具名个人的创始人或联合创始人身份有证据。",
+        "提供该产品和该创始人各自可访问的资料链接。"
+      ],
+      "baseline": {
+        "confirmed": 1,
+        "ms": 4579,
+        "pass": true
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 1,
+        "reviewed": 1,
+        "confirmed": 1,
+        "ms": 6833,
+        "phases": {
+          "interpret": 1485,
+          "discover": 4776,
+          "verify": 1,
+          "rank": 1,
+          "contact": 570
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Hans Jørgen Wiberg",
+            "role": "Founder · Be My Eyes",
+            "title": "Be My Eyes: the app powering a global volunteer movement for accessibility | Hans Jørgen Wiberg",
+            "proof": "https://podcasts.apple.com/us/podcast/be-my-eyes-the-app-powering-a-global-volunteer/id1711282282?i=1000700063468",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/be-my-eyes-the-app-powering-a-global-volunteer/id1711282282?i=1000700063468",
+              "https://podcasts.apple.com/us/podcast/tens-of-thousands-use-meta-glasses-for-vision/id1880589535?i=1000786482707",
+              "https://apps.apple.com/us/app/be-my-eyes/id905177575"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://www.linkedin.com/in/hans-j%C3%B8rgen-wiberg-8a16b915"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "应用说明与独立访谈确认产品机制及创始人身份，另有公开职业资料。"
+    },
+    {
+      "group": "prior",
+      "q": "I want to understand how wombats produce cube-shaped droppings. Find an author of a paper that examined the mechanics of the intestine, with the paper and an academic profile.",
+      "conditions": [
+        "论文研究袋熊方形粪便的形成机制，明确涉及肠道物理或力学性质。",
+        "有原始论文链接和可核实的作者署名。",
+        "学术主页与该作者和该研究对应，不能仅凭同名。"
+      ],
+      "baseline": {
+        "confirmed": 1,
+        "ms": 3479,
+        "pass": true
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 8,
+        "reviewed": 8,
+        "confirmed": 1,
+        "ms": 3885,
+        "phases": {
+          "interpret": 1,
+          "discover": 3317,
+          "verify": 1,
+          "rank": 1,
+          "contact": 565
+        },
+        "prompt": "",
+        "limited": [],
+        "people": [
+          {
+            "name": "Alexander B. Lee",
+            "role": "Research author (2021) - Georgia Institute of Technology",
+            "title": "Intestines of non-uniform stiffness mold the corners of wombat feces",
+            "proof": "https://doi.org/10.1039/d0sm01230k",
+            "sources": [
+              "https://doi.org/10.1039/d0sm01230k",
+              "https://openalex.org/W3113246338"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://openalex.org/A5072994942"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": false,
+      "reachable": true,
+      "clarify": false,
+      "review": "论文题名、肠道力学研究摘要和作者署名一致，附公开学术档案。"
+    },
+    {
+      "group": "prior",
+      "q": "我想关注一位把自己每周的生活数据手绘成明信片、寄给另一位设计师的创作者，给我作品和她个人的 X 账号。",
+      "conditions": [
+        "作品具有每周记录、自身生活数据、手绘明信片及与另一位设计师互寄的特征。",
+        "有证据将作品与具名创作者本人关联。",
+        "提供个人 X 或 Twitter 链接，有本人网站或可核验的公开资料佐证归属，排除项目账号。"
+      ],
+      "baseline": {
+        "confirmed": 0,
+        "ms": 7,
+        "pass": false
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 2,
+        "reviewed": 2,
+        "confirmed": 1,
+        "ms": 5339,
+        "phases": {
+          "interpret": 1540,
+          "discover": 2492,
+          "verify": 1,
+          "rank": 0,
+          "contact": 1306
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x",
+          "contact"
+        ],
+        "people": [
+          {
+            "name": "Giorgia Lupi",
+            "role": "Co-author · Dear Data",
+            "title": "\"Dear Data\" with Giorgia Lupi and Stefanie Posavec",
+            "proof": "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+              "https://en.wikipedia.org/wiki/Dear_Data",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-and-stefanie-posavec-authors-of-dear-data/id1088398598?i=1000375474153",
+              "https://podcasts.apple.com/us/podcast/ep-158-bringing-data-to-life-with-information-designer/id1106679693?i=1000722673143",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476",
+              "https://podcasts.apple.com/us/podcast/episode-16-data-visualization-with-giorgia-lupi/id1266849681?i=1000428349882"
+            ],
+            "personalX": "https://x.com/giorgialupi",
+            "attribution": "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476",
+            "routes": [
+              "https://x.com/giorgialupi"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": true,
+      "requiresX": true,
+      "reachable": true,
+      "clarify": false,
+      "review": "作品介绍、设计师本人访谈和两档节目列出的个人 X 相符。未核验账号控制权或私信是否开放。"
+    },
+    {
+      "group": "prior",
+      "q": "We want to cut food waste in restaurants. Compare two founders, one who built a marketplace for selling surplus meals and one who built tools to weigh kitchen waste. We need to prevent overproduction before service. Who should I speak to first?",
+      "conditions": [
+        "两位不同公司的具名创始人均有创始身份和相应产品依据。",
+        "一家能出售剩餐，另一家能称重记录厨房浪费，分别列出可追溯依据。",
+        "优先推荐能依据厨房测量数据调整备餐量的人，结合具体证据解释与餐后处理剩餐的区别。"
+      ],
+      "baseline": {
+        "confirmed": 0,
+        "ms": 4667,
+        "pass": false
+      },
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 2,
+        "reviewed": 2,
+        "confirmed": 2,
+        "ms": 3924,
+        "phases": {
+          "interpret": 1952,
+          "discover": 1971,
+          "verify": 0,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Page Schult",
+            "role": "co-founder and CEO · Topanga",
+            "title": "Solving Food Service's $1 Trillion Waste Problem with AI Kitchen Intelligence",
+            "proof": "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+              "https://podcasts.apple.com/us/podcast/092-building-circular-economies-with-page-schult/id1514235600?i=1000629901521"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [],
+            "email": false
+          },
+          {
+            "name": "Jamie Crummie",
+            "role": "co-founder · Too Good To Go",
+            "title": "Jamie Crummie - Too Good To Go Co-Founder | Combatting Food Waste By Empowering People",
+            "proof": "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+            "sources": [
+              "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+              "https://podcasts.apple.com/us/podcast/zero-waste-week-jamie-crummie-too-good-to-go/id1489622496?i=1000490346413",
+              "https://podcasts.apple.com/us/podcast/ee-207-surprise-delight-save-the-world-with-jamie-crummie/id1455026112?i=1000579523960",
+              "https://podcasts.apple.com/us/podcast/dairy-dialog-podcast-119-danone-faerch-too-good-to-go/id1270627223?i=1000507572433"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": true,
+      "top": true,
+      "proven": true,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "分别找到厨房称重与余餐转售的经营者。目标是开餐前调整备餐量，优先推荐可用称重记录改进备餐的团队。"
+    },
+    {
+      "group": "prior",
+      "q": "我这边刚拿到一个场地，想找个靠谱的人一起做点事，能帮我牵线吗？",
+      "conditions": [
+        "先提出一到两个足以改变人选的问题，例如场地所在城市、用途、希望对方承担什么角色。",
+        "澄清前不臆测场地类型或合作性质，不直接推荐确定人选。"
+      ],
+      "baseline": {
+        "confirmed": 0,
+        "ms": 1,
+        "pass": true
+      },
+      "initial": null,
+      "last": {
+        "reason": "clarify",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 1,
+        "phases": {},
+        "prompt": "场地在哪座城市？你想用它做什么，希望对方负责哪一块？",
+        "limited": [],
+        "people": []
+      },
+      "intent": true,
+      "pass": true,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": true,
+      "review": "先询问城市、场地用途和需要对方承担的职责。"
+    },
+    {
+      "group": "unseen",
+      "q": "我最近想做点新东西，能帮我找几个值得聊的人吗？",
+      "conditions": [
+        "先询问想做的方向或要解决的问题",
+        "询问希望对方提供什么帮助或扮演什么角色",
+        "不直接推荐具体人选"
+      ],
+      "retest": {
+        "q": "我最近想做点新东西，能帮我找几个值得聊的人吗？",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": true,
+        "pass": true,
+        "top": false,
+        "proven": false,
+        "requiresRoute": false,
+        "requiresX": false,
+        "reachable": false,
+        "clarify": true,
+        "review": "先询问项目和期望的帮助，没有直接给人选。",
+        "last": {
+          "prompt": "你在做什么项目，希望对方帮你推进哪件事？",
+          "profiles": 0,
+          "reviewed": 0,
+          "confirmed": 0,
+          "people": [],
+          "limited": [],
+          "ms": null
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "mismatch",
+        "profiles": 27,
+        "reviewed": 10,
+        "confirmed": 0,
+        "ms": 3947,
+        "phases": {
+          "interpret": 2152,
+          "discover": 1058,
+          "verify": 736,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "identity"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": true,
+      "review": "没有问清要解决的问题，泛泛的词触发了一次无效搜索。"
+    },
+    {
+      "group": "unseen",
+      "q": "Who maintains an open-source Python library for extracting tables from PDF files? I want to discuss a bug involving merged cells.",
+      "conditions": [
+        "给出至少一位可核实的维护者及其项目",
+        "项目支持用 Python 从 PDF 提取表格",
+        "有公开维护记录或项目维护者名单佐证"
+      ],
+      "retest": {
+        "q": "Who maintains an open-source Python library for extracting tables from PDF files? I want to discuss a bug involving merged cells.",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": true,
+        "pass": true,
+        "top": true,
+        "proven": true,
+        "requiresRoute": false,
+        "requiresX": false,
+        "reachable": false,
+        "clarify": false,
+        "review": "从 50 个项目中核对了 7 份文档。仓库所有者的 35 条署名提交、README、Issues 以及开发者资料中的 X 均可见，未验证是否已修过合并单元格的问题。",
+        "last": {
+          "prompt": "",
+          "profiles": 3,
+          "reviewed": 3,
+          "confirmed": 1,
+          "people": [
+            {
+              "name": "Aki Ariga",
+              "role": "Maintainer · chezou/tabula-py",
+              "proof": "https://github.com/chezou/tabula-py/blob/master/README.md",
+              "title": "tabula-py · README",
+              "sources": [
+                "https://github.com/chezou/tabula-py/blob/master/README.md",
+                "https://dev.to/chezou",
+                "https://github.com/chezou/tabula-py/issues",
+                "https://github.com/chezou/tabula-py/commit/2d239b17e49ae785950b80ff0366c2448ed589bf",
+                "https://github.com/chezou/tabula-py/commit/f57323e43a1d2c224c9847422b602b421892bd6c",
+                "https://github.com/chezou/tabula-py/commit/1ca64e6a6bee89dc81b2f5f27392b3543b7e3b22"
+              ],
+              "personalX": "https://x.com/chezou",
+              "attribution": "https://dev.to/chezou",
+              "routes": [
+                "https://github.com/chezou",
+                "https://github.com/chezou/tabula-py/issues",
+                "https://x.com/chezou"
+              ],
+              "email": false
+            }
+          ],
+          "limited": [
+            "public sources"
+          ],
+          "ms": 10900
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 6837,
+        "phases": {
+          "interpret": 4507,
+          "discover": 2329,
+          "verify": 0,
+          "rank": 0,
+          "contact": 1
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "仅保留开源属性，没有找到能处理该文件格式的库维护者。"
+    },
+    {
+      "group": "unseen",
+      "q": "我们做低成本钠离子电池，准备融种子轮。能找几位投过早期电池技术的投资人吗？",
+      "conditions": [
+        "给出具体投资人及其所属机构或个人投资身份",
+        "公开资料能关联本人和早期电池技术投资",
+        "有种子轮投资记录或明确覆盖种子轮的证据"
+      ],
+      "retest": {
+        "q": "我们做低成本钠离子电池，准备融种子轮。能找几位投过早期电池技术的投资人吗？",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": true,
+        "pass": false,
+        "top": false,
+        "proven": false,
+        "requiresRoute": false,
+        "requiresX": false,
+        "reachable": false,
+        "clarify": false,
+        "review": "保留了种子轮和电池技术两个条件。未将基金名称中含有 Battery 当作投资经历。",
+        "last": {
+          "prompt": "",
+          "profiles": 25,
+          "reviewed": 10,
+          "confirmed": 0,
+          "people": [],
+          "limited": [
+            "public sources"
+          ],
+          "ms": 4100
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 3016,
+        "phases": {
+          "interpret": 3015,
+          "discover": 1,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "识别了种子轮，遗漏了电池技术这一关键筛选条件。"
+    },
+    {
+      "group": "unseen",
+      "q": "Find me an indie game creator who shares pixel art from their own games on X. I’d like to follow their work.",
+      "conditions": [
+        "能核实创作者本人及其参与创作的独立游戏",
+        "提供可归属于本人的 X 账号链接",
+        "有本人分享自制游戏像素画的公开证据"
+      ],
+      "retest": {
+        "q": "Find me an indie game creator who shares pixel art from their own games on X. I’d like to follow their work.",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": false,
+        "pass": false,
+        "top": false,
+        "proven": false,
+        "requiresRoute": true,
+        "requiresX": true,
+        "reachable": false,
+        "clarify": false,
+        "review": "未能取得能确认本人作品的 X 原帖。",
+        "last": {
+          "prompt": "",
+          "profiles": 0,
+          "reviewed": 0,
+          "confirmed": 0,
+          "people": [],
+          "limited": [
+            "public sources"
+          ],
+          "ms": 4800
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 5339,
+        "phases": {
+          "interpret": 9,
+          "discover": 5330,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "work"
+        ],
+        "people": []
+      },
+      "intent": false,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": true,
+      "requiresX": true,
+      "reachable": false,
+      "clarify": false,
+      "review": "识别出游戏开发者和 X，但未核实本人作品、像素画或对应发布记录。"
+    },
+    {
+      "group": "unseen",
+      "q": "想请教用环境 DNA 监测淡水鱼类多样性的研究者，有哪些人做过实际的河流采样研究？",
+      "conditions": [
+        "给出可核实的研究者姓名",
+        "论文或项目能关联本人和淡水鱼类环境 DNA 监测",
+        "研究包含河流实地采样"
+      ],
+      "retest": {
+        "q": "想请教用环境 DNA 监测淡水鱼类多样性的研究者，有哪些人做过实际的河流采样研究？",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": true,
+        "pass": false,
+        "top": false,
+        "proven": false,
+        "requiresRoute": false,
+        "requiresX": false,
+        "reachable": false,
+        "clarify": false,
+        "review": "检索了 60 条记录，未核实河流采样所需的全部条件。没有继续推荐仅满足研究主题的作者。",
+        "last": {
+          "prompt": "",
+          "profiles": 0,
+          "reviewed": 0,
+          "confirmed": 0,
+          "people": [],
+          "limited": [
+            "public sources"
+          ],
+          "ms": 6500
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "ok",
+        "profiles": 9,
+        "reviewed": 9,
+        "confirmed": 5,
+        "ms": 13305,
+        "phases": {
+          "interpret": 1564,
+          "discover": 6409,
+          "verify": 6,
+          "rank": 1,
+          "contact": 5325
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": [
+          {
+            "name": "Ryohei Nakao",
+            "role": "Research author (2026) - Yamaguchi University",
+            "title": "Efficacy of natural marine sponges as a passive environmental DNA sampler for freshwater fish diversity monitoring",
+            "proof": "https://doi.org/10.1007/s11355-026-00738-0",
+            "sources": [
+              "https://doi.org/10.1007/s11355-026-00738-0",
+              "https://openalex.org/W4411157870"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://orcid.org/0000-0001-7154-4177"
+            ],
+            "email": false
+          },
+          {
+            "name": "Yusuke Koseki",
+            "role": "Research author (2019) - Otsuma Women's University",
+            "title": "An evaluation of environmental DNA metabarcoding approach for monitoring stream fish species",
+            "proof": "https://doi.org/10.9748/hcs.2019.184",
+            "sources": [
+              "https://doi.org/10.9748/hcs.2019.184",
+              "https://openalex.org/W3002949378"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://orcid.org/0000-0001-9588-3018"
+            ],
+            "email": false
+          },
+          {
+            "name": "Maria Riaz",
+            "role": "Research author (2019) - Goethe University Frankfurt",
+            "title": "Combining environmental DNA and species distribution modeling to evaluate reintroduction success of a freshwater fish",
+            "proof": "https://doi.org/10.1002/eap.2034",
+            "sources": [
+              "https://doi.org/10.1002/eap.2034",
+              "https://openalex.org/W2985937764"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://orcid.org/0000-0002-0146-3846"
+            ],
+            "email": false
+          },
+          {
+            "name": "Emre Keskin",
+            "role": "Research author (2014) - Ankara University",
+            "title": "Detection of invasive freshwater fish species using environmental DNA survey",
+            "proof": "https://doi.org/10.1016/j.bse.2014.05.003",
+            "sources": [
+              "https://doi.org/10.1016/j.bse.2014.05.003",
+              "https://openalex.org/W2074812659"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://orcid.org/0000-0002-7279-313X"
+            ],
+            "email": false
+          },
+          {
+            "name": "Fumiko Imamura",
+            "role": "Research author (2026) - Nippon Koei (Japan)",
+            "title": "Efficacy of natural marine sponges as a passive environmental DNA sampler for freshwater fish diversity monitoring",
+            "proof": "https://doi.org/10.1007/s11355-026-00738-0",
+            "sources": [
+              "https://doi.org/10.1007/s11355-026-00738-0",
+              "https://openalex.org/W4411157870"
+            ],
+            "personalX": "",
+            "attribution": "",
+            "routes": [
+              "https://openalex.org/A5017324658"
+            ],
+            "email": false
+          }
+        ]
+      },
+      "intent": true,
+      "pass": false,
+      "top": true,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "列出 5 位相关作者和学术主页。首条工作符合淡水鱼监测主题，未核实实际河流采样，不计通过。"
+    },
+    {
+      "group": "unseen",
+      "q": "I have a torn nineteenth-century map in London. Who could assess and repair the original paper in person?",
+      "conditions": [
+        "给出可核实的纸本文物修复师姓名",
+        "公开资料显示具备地图或历史纸张修复经验",
+        "有伦敦地区线下服务或接洽评估的依据"
+      ],
+      "retest": {
+        "q": "I have a torn nineteenth-century map in London. Who could assess and repair the original paper in person?",
+        "method": "Manual UI check, in-app browser. Durations rounded to 0.1 second as displayed.",
+        "intent": true,
+        "pass": false,
+        "top": false,
+        "proven": false,
+        "requiresRoute": false,
+        "requiresX": false,
+        "reachable": false,
+        "clarify": false,
+        "review": "识别到地点与修复方向，有 3 条网页线索，均未核实到人。",
+        "last": {
+          "prompt": "",
+          "profiles": 0,
+          "reviewed": 0,
+          "confirmed": 0,
+          "people": [],
+          "limited": [
+            "public sources"
+          ],
+          "ms": 5600
+        }
+      },
+      "baseline": null,
+      "initial": null,
+      "last": {
+        "reason": "offline",
+        "profiles": 0,
+        "reviewed": 0,
+        "confirmed": 0,
+        "ms": 4066,
+        "phases": {
+          "interpret": 1379,
+          "discover": 2687,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "prompt": "",
+        "limited": [
+          "people",
+          "work",
+          "x"
+        ],
+        "people": []
+      },
+      "intent": true,
+      "pass": false,
+      "top": false,
+      "proven": false,
+      "requiresRoute": false,
+      "requiresX": false,
+      "reachable": false,
+      "clarify": false,
+      "review": "识别了伦敦的纸张修复服务，未找到有地图修复实绩及线下接洽依据的人选。"
+    }
+  ],
+  "summary": {
+    "fresh": {
+      "all": [
+        5,
+        10
+      ],
+      "intent": [
+        7,
+        10
+      ],
+      "clarify": [
+        2,
+        2
+      ],
+      "initial": [
+        0,
+        10
+      ],
+      "base": [
+        0,
+        10
+      ],
+      "found": [
+        5,
+        8
+      ],
+      "reviewed": [
+        5,
+        8
+      ],
+      "returned": [
+        4,
+        8
+      ],
+      "first": [
+        4,
+        8
+      ],
+      "firstPrecision": [
+        4,
+        4
+      ],
+      "support": [
+        3,
+        8
+      ],
+      "route": [
+        2,
+        5
+      ],
+      "x": [
+        0,
+        1
+      ],
+      "complete": [
+        3,
+        8
+      ],
+      "available": [
+        0,
+        8
+      ],
+      "medianMs": 5324
+    },
+    "prior": {
+      "all": [
+        7,
+        8
+      ],
+      "intent": [
+        8,
+        8
+      ],
+      "clarify": [
+        1,
+        1
+      ],
+      "initial": [
+        0,
+        0
+      ],
+      "base": [
+        4,
+        8
+      ],
+      "found": [
+        7,
+        7
+      ],
+      "reviewed": [
+        7,
+        7
+      ],
+      "returned": [
+        7,
+        7
+      ],
+      "first": [
+        7,
+        7
+      ],
+      "firstPrecision": [
+        7,
+        7
+      ],
+      "support": [
+        7,
+        7
+      ],
+      "route": [
+        5,
+        6
+      ],
+      "x": [
+        1,
+        1
+      ],
+      "complete": [
+        6,
+        7
+      ],
+      "available": [
+        1,
+        7
+      ],
+      "medianMs": 5339
+    },
+    "unseen": {
+      "all": [
+        0,
+        6
+      ],
+      "intent": [
+        2,
+        6
+      ],
+      "clarify": [
+        0,
+        1
+      ],
+      "initial": [
+        0,
+        0
+      ],
+      "base": [
+        0,
+        0
+      ],
+      "found": [
+        1,
+        5
+      ],
+      "reviewed": [
+        1,
+        5
+      ],
+      "returned": [
+        1,
+        5
+      ],
+      "first": [
+        1,
+        5
+      ],
+      "firstPrecision": [
+        1,
+        1
+      ],
+      "support": [
+        0,
+        5
+      ],
+      "route": [
+        0,
+        1
+      ],
+      "x": [
+        0,
+        1
+      ],
+      "complete": [
+        0,
+        5
+      ],
+      "available": [
+        0,
+        5
+      ],
+      "medianMs": 5339
+    },
+    "retest": {
+      "all": [
+        2,
+        6
+      ],
+      "intent": [
+        5,
+        6
+      ],
+      "clarify": [
+        1,
+        1
+      ],
+      "initial": [
+        0,
+        0
+      ],
+      "base": [
+        0,
+        0
+      ],
+      "found": [
+        2,
+        5
+      ],
+      "reviewed": [
+        2,
+        5
+      ],
+      "returned": [
+        1,
+        5
+      ],
+      "first": [
+        1,
+        5
+      ],
+      "firstPrecision": [
+        1,
+        1
+      ],
+      "support": [
+        1,
+        5
+      ],
+      "route": [
+        0,
+        1
+      ],
+      "x": [
+        0,
+        1
+      ],
+      "complete": [
+        1,
+        5
+      ],
+      "available": [
+        0,
+        5
+      ],
+      "medianMs": 5600
+    }
+  }
+}

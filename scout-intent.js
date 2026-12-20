@@ -22,6 +22,7 @@ const ScoutIntent=(()=>{
   ['教程','tutorials',/设计教程|tutorials? on design/i,/\b(?:tutorials?|guides?|lessons?|workshops?|how to)\b|教程/i],
   ['色觉障碍','color blindness',/色盲|色觉障碍|colou?r[- ]?blind/i],
   ['数据可视化','data visualization',/数据图|数据可视化|data (?:visuali[sz]ation|charts?)/i],
+  ['电池技术','battery',/电池|电芯|\bbatter(?:y|ies)\b/i],
   ['种子轮','seed',/种子轮|种子期|种子投资|早期投资|早期基金|pre[ -]?seed|\bseed\b|early[ -]?stage|earliest[ -]stage/i],
   ['企业软件','enterprise software',/企业软件|企业服务|企业团队|\bb2b\b|enterprise|vertical saas|business software/i],
   ['协作工具','collaboration',/协作|效率软件|collaborati(?:on|ng)|collaborative (?:design|tools|software|apps)|productivity|workflow automation|document workspace/i],
@@ -196,6 +197,12 @@ const ScoutIntent=(()=>{
    !/运营|策划|主办|装修|租赁|快闪|策展|展览|工作坊|开店|市集|演出|餐厅|workshop|organizer|retail|restaurant|operator/i.test(input)){
    clarify=question(t('场地在哪座城市？你想用它做什么，希望对方负责哪一块？','Which city is the space in? What do you want to do there, and what would a partner take on?'),[])
   }
+  if(!clarify&&!input.includes(' · ')&&!/@\w|https?:|\b(?:author|paper|creator|founder|engineer|hire|investor)\b|作者|论文|创始人|工程师|招聘|投资人/i.test(input)){
+   const uncertain=/不知道(?:该|要)?找谁|不确定.{0,6}(?:人选|应该找谁|谁合适)|还没想好|没有具体方向|不知道从哪|not sure (?:who|what)|no idea (?:who|where)|not yet sure|somebody good|someone great/i.test(input)
+   const unspecified=cn&&!explicit&&!inferRole&&!vague.replace(/(?:我们|我|最近|这阵子|在|想|在考虑|想要|打算|准备|试试|做|搞|干|试|开始|点|一些|个|什么|有点|新|东西|项目|事情|事|方向|想法|能|可以|否|不|请教|请|帮|找|寻找|介绍|认识|推荐|来|给|联系|几个|几位|聊聊|值得|一|聊|说说|交流|下|的|人选|人|谁|吗|呢|啊|有|都|[，。？！、,?!. ])/gu,'')||/^(?:i(?:'m| am)? |we(?:'re| are)? )?(?:want to |looking to |thinking (?:of|about) )?(?:start|try|do|build)(?:ing)? something (?:new|different)(?:[,.?! ]+(?:who|can you|anyone|someone|could you|find|suggest|help me).*)?$/i.test(vague)&&!/\b(?:in|about|with|for|expert|using|around)\b/i.test(vague)
+   const generic=unspecified||/^(?:这个|这类|该|那个)(?:方向|项目|领域|行业)|下一阶段.*(?:不知道|还没定)|\b(?:for the next phase|figuring out what kind of help|in this field|in this area)\b|拓展人脉|找点机会|找点事情|认识.{0,5}(?:厉害|有意思|靠谱|合适)的?人|找.{0,4}(?:厉害|靠谱|合适)的?人[，。？?! ]*$|扩大圈子|expand (?:my|our) network|connect (?:me )?with (?:great|interesting|the right) people|explore opportunities/i.test(input)
+   if((uncertain||generic)&&input.length<(cn?64:145)&&!/(?:增长|获客|留存|转化|成本|融资|产品上线|技术|销售|付费|推出|合作伙伴|[0-9]+%|\b(?:sales|fundraising|raise|retention|churn|build|growth|launch|acquisition|revenue|conversion)\b)/i.test(input))clarify=question(t('你在做什么项目，希望对方帮你推进哪件事？','What are you working on, and what would you like someone to help you achieve next?'),[])
+  }
   return {inferRole,clarify,target,cn,workIntent,required}
  }
  // For named works prefer explicit authorship and dates over topical similarity.
@@ -326,6 +333,7 @@ const ScoutIntent=(()=>{
   const alternatives=/或(?:者)?|\bor\b/i.test(core)?wanted.filter(v=>['noise reduction','loudness','speech editing'].includes(v[1])):[]
   const facets=wanted.filter(v=>alternatives.length<2||!alternatives.includes(v)).map(v=>({label:v[cn?0:1],en:v[1],test:s=>(v[3]||v[2]).test(s)}))
   if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[cn?0:1]).join(cn?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
+  const explicitFacets=facets.length
   if(applyProduct&&!facets.length&&!social.handle){
    const generic=ScoutMarket.genericTerms(must||core).slice(0,6)
    for(const term of generic){
@@ -361,7 +369,7 @@ const ScoutIntent=(()=>{
   const sectors=facets.map(f=>f.en).filter(k=>k!==stage)
   const scopedCompany=/(?:我们|我司|公司|团队|项目).{0,15}(?:在做|正在做|产品是|研发|研制|开发|专注|主营|做的是|做好了|做了|刚完成|样机|原型|推出|上线)|(?:专注|关注|专投|投过|投资过|投资方向|擅长投).{2,25}|(?:做|开发|面向|推出).{2,30}(?:产品|工具|设备|平台|软件|服务|项目)|\b(?:building|developing|built|prototype|launched|speciali[zs](?:e|es|ing) in|focused on|invest(?:s|ing|ed)? in|backed)\b|\b(?:investors?|capital|funding|raising|seed round) (?:in|for) (?:our |a |an )?[a-z]{3,}/i.test(core)
   const investment=investmentRole?{stage,sectors,unresolved:!!(stage&&!sectors.length&&scopedCompany)}:null
-  const ctx={practitioner,workIntent,core,...(investment?{investment}:{}),distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
+  const ctx={fallbackTerms:!explicitFacets&&!!facets.length,practitioner,workIntent,core,...(investment?{investment}:{}),distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
   const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|github contributor|maintainer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='North America'&&/\b(?:United States|USA|Canada|Mexico)\b/i.test(s))||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)

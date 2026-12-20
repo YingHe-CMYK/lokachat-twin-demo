@@ -12,7 +12,7 @@ const ScoutBuilders=(()=>{
  function descriptive(input,product,tail=''){
   const quoted=[...input.matchAll(/[`“"《「]([\w. -]{2,82})[`”"》」]/g)].some(m=>m[1]===product)
   if(quoted||input.includes('named '+product)||input.includes('called '+product))return false
-  if(/^(?:its|our|my|your|their|those|these|that|this|for|from|with|using|in|on|to|by|both|any|many|multiple|several|new|similar|tools?|applications?|apps?|platforms?|systems?|products?|services?|agents?|self[- ]hosted|cloud[- ]native|real[- ]time|AI[- ]powered|(?:ai|ml|llms?|rag|api|sdk|saas|b2b|b2c|nlp|pdf|ocr)(?: (?:voice |model )?(?:gateways?|routers?|agents?|tools?|assistants?|applications?|platforms?|systems?))?)$/i.test(product))return true
+  if(/^(?:games?|comics?|songs?|documentaries|podcasts?|websites?|artworks?|artists?|its|our|my|your|their|those|these|that|this|for|from|with|using|in|on|to|by|both|any|many|multiple|several|new|similar|tools?|applications?|apps?|platforms?|systems?|products?|services?|agents?|self[- ]hosted|cloud[- ]native|real[- ]time|AI[- ]powered|(?:ai|ml|llms?|rag|api|sdk|saas|b2b|b2c|nlp|pdf|ocr)(?: (?:voice |model )?(?:gateways?|routers?|agents?|tools?|assistants?|applications?|platforms?|systems?))?)$/i.test(product))return true
   if(/^\s*(?:网关|路由|推理|方向|服务|开发|相关|技术|领域|工具|系统|应用|自动化|助手|语音|智能体)/.test(tail))return true
   const word=tail.match(/^\s+([a-z][\w-]*)\b/i)?.[1]
   if(!word||/^(?:of|at|to|on|by|in|with|from|for|as|and|or|through|back|using|before|after|during|while|who|whose|which|the|it|was|is|has|originally|first|project|library|framework|package|module|plugin|kernel|software|app|application|language|repo|repository|itself|please|can|could)$/i.test(word))return false

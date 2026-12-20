@@ -115,7 +115,7 @@ const ScoutSocial=(()=>{
   const {exa,norm,tool,get}=o,org=organization(x.org,norm)
   if(!x.confirmed||x.conflict||!full(x.name)||org.length<2||/^(?:ai|vc|inc|company|unknown|self employed|university|fund|stealth|independent|founder)$/.test(org))return null
   const cached=references(x,all,norm)
-  if(cached.length&&!combine(cached))return null
+  if(cached.length&&!combine(cached)){x.accountConflict=true;return null}
   const deadline=Date.now()+6000
   async function read(url){
    const budget=deadline-Date.now()
@@ -129,7 +129,9 @@ const ScoutSocial=(()=>{
    tool('contact','GitHub',()=>github(x,o,read,org,all),[]),
    tool('contact','Wikidata',()=>wikidata(x,o,read,org),[])
   ])
-  const social=combine([...cached,...references(x,pages,norm),...gh,...wd])
+  const votes=[...cached,...references(x,pages,norm),...gh,...wd].filter(Boolean)
+  const social=combine(votes)
+  if(votes.length&&!social)x.accountConflict=true
   // Preserve the checked developer profile independently of vote ordering.
   const author=social&&gh.find(g=>g?.method==='github'&&g.handle===social.handle)
   if(author)x.developerProof=author.source

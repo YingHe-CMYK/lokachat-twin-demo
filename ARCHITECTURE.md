@@ -1,5 +1,27 @@
 # LokaChat Twin 功能与架构文档
 
+## 从工作成果反查本人（第 15 轮）
+
+[找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people15) · [查看逐题证据](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people15#field15)
+
+找人入口只要求一个目标。选机构、填研究者主页、挑搜索平台都不是前置条件。没有目标时先问项目和想解决的问题。已知机构或姓名仍可作为限定条件。模型和公开检索接口各有使用额度，限流时保留已核对的结果，并在页面标出覆盖不全。
+
+### 检索与核验
+
+- `scout-linkedin.js` 负责调度。根据条件调用通用公开网页搜索、职业资料、项目、论文、代码及公开社交账号查询。每项任务独立记录耗时和失败状态，取消时共享中止信号。部分任务依赖模型，其他任务直接读取公开接口并执行规则。来源固定，机构和人选由当次需求发现。覆盖面取决于索引、语言、来源开放性和已有核验方法。
+- `scout-landscape.js` 并行查通用网页线索和作品记录。网页摘要仅作线索。对能解析的作品，再核对作者署名、创办或上线经历和访谈。企业合作表单必须指向与企业名称一致的官方域名，核对导航链接和实际表单。未核实个人联系方式时不将团队入口称为本人渠道。
+- `scout-branches.js` 分别查两种经历，再把不同公司的两个人按目标比较。缺少一组时不输出相对名次。也能从发布者的产品说明和创始人访谈核对使用步骤。`scout-assistive.js` 对照用户操作和预期输出，区分拍照朗读、视频求助和文字识别。
+- `scout-fieldstudy.js` 从测量变量、环境和方法出发，用 Europe PMC 和 OpenAlex 复核论文、署名和通讯身份。数据库可能收录同一篇文章，不算两项独立研究。`scout-practice.js` 要求论文署名与仓库实际提交可对应。演示条件依据文档与示例判断，没有执行第三方代码，也不据此推断授课语言。
+- `scout-package.js` 根据用户描述的操作和文件类型搜索开源项目，检查文档、维护者提交记录和 Issues。对现场采样研究，`scout-fieldstudy.js` 需同时找到采样动作与指定环境，再检查研究方法和目标。作者身份只代表署名，无法证明本人亲自采样。
+- `scout-channels.js` 根据已核实标识补查个人 X。多个账号相互冲突时停止推荐该账号。`scout-demopost.js` 进一步核对指定的本人演示原帖。没有原帖证据时，仅有主页也不通过。不读取非公开消息，不发信，不提交表单。
+- 真实查询示例使用 `?try=distribution`、`?try=trace`、`?try=comparework` 填入可编辑需求并走正常的提交路径。每次重新检索，不读取测试报告当作候选库。
+
+### 复现与评估
+
+`node scout-service/benchmark15.cjs` 从脱敏记录重算各阶段计数，`node scout-service/report15-check.cjs` 校验展示。安装 Playwright 且有 Chrome 时，启动本地静态服务后运行 `OUTPUT=/tmp/scout- node scout-service/observe15.cjs`，默认使用 127.0.0.1 的 8994 端口。也可以通过 SCOUT_URL 指定已发布的找人页。脚本点击三个入口、核对证据与渠道、试开草稿，检查 1280、390、320 像素布局。原始结果可能随来源可用性变化。
+
+冻结检索逻辑后，另一个未接触本次代码的 Agent 拟定了 6 道题。按首测、针对这 6 题补强后的复测、本轮 10 题修复对照和上轮回归分别记录。首测保留原结果，复测均为已知题。统计单位是完整需求。只命中部分条件、人数不足、只有团队资料却明确要求本人渠道，均不计为完整通过。每题人工判定跟随该次记录，后续跑次须重新审阅。此前各轮记录保留以便核对。
+
 ## 从业务需求到可查证的人选（第 14 轮）
 
 [打开找人页](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people14) · [流程与逐题记录](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people14#field14)
