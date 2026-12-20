@@ -439,7 +439,9 @@ async function search(o){
  if(typeof ScoutTask!=='undefined'&&typeof ScoutSimilarity!=='undefined'&&ScoutSimilarity.need(request,ctx)){
   for(const x of checked){
    if(!x.supported||x.verifiedAction||x.track?.verified||x.contribution?.url)continue
-   const gaps=ScoutTask.missedMechanisms(request,[x.catalog?.summary,x.proof?.excerpt,x.proof?.near].filter(Boolean).join(' · '))
+   const proof=[x.catalog?.summary,x.proof?.excerpt,x.proof?.near].filter(Boolean).join(' · ')
+   const gaps=ScoutTask.missedMechanisms(request,proof)
+   if(!ScoutTask.aligned(request,proof))gaps.push('Specific product workflow')
    if(gaps.length){
     x.supported=x.confirmed=false
     x.missing=[...new Set([...(x.missing||[]),...gaps])]

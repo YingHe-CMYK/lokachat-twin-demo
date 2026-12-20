@@ -23,7 +23,7 @@ const ScoutTask=(()=>{
   ['recording','recording recordings recorder recorded','录制|录屏|录音'],
   ['transcription','transcribe transcription transcripts transcript transcribes','转写|转录|转文字|字幕'],
   ['monitoring','monitor monitoring monitors monitored tracker tracking','监控|监测|追踪|盯着|跟踪'],
-  ['alerts','alert alerts notify notification notifications notifies notified','通知|预警|告警|报警'],
+  ['alerts','alert alerts notify notification notifications notifies notified callouts','通知|预警|告警|报警'],
   ['reminder','reminder reminders remind reminds','提醒|闹钟'],
   ['medication','medication medicine medications pills prescriptions','吃药|药物|服药|用药|处方'],
   ['voice','voice speech spoken conversational','语音|说话|声控'],
@@ -45,7 +45,7 @@ const ScoutTask=(()=>{
   ['Postgres','postgres postgresql',''],
   ['data sync','sync synced syncs syncing synchronization synchronise synchronize','同步'],
   ['two-way','bidirectional','双向','two[- ]way|bi-directional|both (?:ways|directions|sides)'],
-  ['real time','realtime instantly immediately','实时|即时','real[- ]time|edit[^.]{0,42} live|live collaboration'],
+  ['real time','realtime instantly immediately','实时|即时','real[- ]time|edit[^.]{0,42} live(?! in (?:one|the same|a single|your) (?:project|folder|place))|live collaboration'],
   ['integration','integrations integration integrate integrates','集成|对接|打通'],
   ['billing','bill bills billing','账单|收款'],
   ['invoices','invoices invoice invoicing','发票|开票'],
@@ -122,6 +122,21 @@ const ScoutTask=(()=>{
   return firstPerson&&action.test(text)&&(groups.some(g=>g.match.test(text))||text.replace(/\s/g,'').length>32)
  }
  const mechanism=/^(?:qr code|ocr|pdf|two-way|esim|wireless|voting|roadmap|top up|screenshot|no-shows|transcription|credit history|floor plan|data sync)$/i
+ // A named workflow needs an action on the right object. Integrations,
+ // customer categories and co-occurring words do not establish that link.
+ const relationships=[
+  [/\b(?:source )?code editors?\b|代码编辑器/i,/\b(?:(?:source )?code editors?|(?:edit|editing|write|writing) (?:the |your |source )?code|programming environments?|IDEs?)\b|代码编辑器|编辑代码/i],
+  ...[['photo|image','照片|图片'],['video','视频'],['audio','音频'],['PDF','PDF']].map(([object,cn])=>[
+   new RegExp('\\b(?:'+object+') editors?\\b|(?:'+cn+')编辑器','i'),
+   new RegExp('\\b(?:'+object+') edit(?:ing|ors?)\\b|\\bedit (?:your )?(?:'+object+')s?\\b|(?:'+cn+')编辑','i')
+  ]),
+  [/\b(?:send|push|deliver|text)(?:s|ing)?\b.{0,55}\b(?:alerts?|notifications?|callouts?|reminders?)\b.{0,70}\b(?:phones?|customers?|volunteers?|patients?|members?|staff|workers?)\b|(?:发送|推送).{0,12}(?:提醒|警报|通知)/i,
+    /\b(?:alerts?|notifications?|notify|notifies|notified|push messages?|text messages?|SMS|reminders?|paging|pagers?|callouts?)\b|通知|提醒|警报/i]
+ ]
+ function aligned(text,passage){
+  return relationships.every(([ask,source])=>!ask.test(text)||String(passage).split(/(?<=[.!?])\s+|…|\n/).some(line=>
+   !/\b(?:not|no longer|competitors?|plans? to|coming soon|unlike|used to|previously)\b/i.test(line)&&source.test(line)))
+ }
  function analyze(text,hints=[],index){
   const hits=groups.filter(t=>t.match.test(text))
   // A protocol, file format or data direction is more discriminating than the broad industry.
@@ -149,6 +164,7 @@ const ScoutTask=(()=>{
  }
  function measure(task,passage){
   const safe=String(passage||'').replace(/\bwithout (?:having to )?(?:installing|downloading|using) (?:an? |the )?app,/gi,',').split(/(?:\n|…|(?<=[.!?])\s+)/)
+   .map(s=>s.replace(/\b(?:Claude Code|Visual Studio Code|VS Code|no[- ]code|low[- ]code|QR code|promo code|discount code|zip code)\b/gi,m=>/^QR/i.test(m)?'QR':' '))
    .filter(s=>!/\b(?:unlike|not yet|competitors?|coming soon|do(?:es)? not|doesn.t|don.t|won.t|cannot|can't|no longer|without|previously|former(?:ly)?|plans? to|will soon|not supported|shut down|used to|merely|lack of|unable to|doesn’t)\b/i.test(s))
   const hits=[],gaps=[]
   let mass=0,total=0
@@ -209,5 +225,5 @@ const ScoutTask=(()=>{
    }
   }
  }
- return {situation,analyze,measure,missedMechanisms,lexical,reading}
+ return {situation,analyze,aligned,measure,missedMechanisms,lexical,reading}
 })()

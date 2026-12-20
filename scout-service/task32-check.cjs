@@ -33,6 +33,13 @@ assert.equal(row.passage,plain)
 apply('https://www.demo.org/features')
 assert.equal(row.passage,proof)
 assert.equal(row.website,'https://www.demo.org/features')
+assert(!K.aligned('Find an audio editor','A PDF editor.'))
+assert(K.aligned('Find a photo editor','Edit your images on the go.'))
+assert(!K.aligned('Find a code editor','A video editor that works with VS Code.'))
+assert(K.aligned('Find a code editor','Developers can edit code together in a browser.'))
+assert(!K.aligned('Send emergency alerts to staff phones','A dispatch system sends a drone to the scene.'))
+assert(K.aligned('Send emergency alerts to staff phones','Send instant SMS alerts to team members.'))
+assert.deepEqual(Array.from(K.measure(K.analyze('live collaboration on code'),'The edits live in one project and connect to VS Code.').hits),[])
 const weak={rank:.69,match:K.measure(task,'Pay now for a ticket.')}
 const strong={rank:.59,match:K.measure(task,proof)}
 assert.equal(S.prioritize([weak,strong],[null,null]).length,1)

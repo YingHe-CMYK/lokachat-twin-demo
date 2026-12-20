@@ -172,10 +172,13 @@ const ScoutSimilarity=(()=>{
     row.rank=(row.credit ? .59 : .53)+Math.min(.14,.26*row.support)
    }
   }
-  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)&&ScoutIntent.customerMarketsOK?.(c,r.passage)!==false&&
+  const valid=[...publicRows,...active].filter(r=>ScoutTask.aligned(input,r.passage)&&localFit(r,markets)&&ScoutIntent.customerMarketsOK?.(c,r.passage)!==false&&
    (!query||apps.covers(query,r.passage))).sort((a,b)=>relevance(b)-relevance(a)).slice(0,12)
   for(const r of valid)r.match={...ScoutTask.measure(task,r.passage),criteria:terms.length}
-  if(!valid.length)return []
+  if(!valid.length){
+   if(terms.length)c.semantic={focus:terms,markets:places,projects:data?.index.items.length||0,read:0,shortlisted:0,publicRecords:publicRows.length}
+   return []
+  }
   // Compare what the product does only after filtering by market. Repeating
   // the place in the reranker can make an unrelated local project outrank it.
   const rankingQuery=(specific&&plan?.local?query+' '+topic:plan?.goal||topic).slice(0,350)

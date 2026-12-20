@@ -168,7 +168,7 @@ function renderPeople(d){
   else if(ctx.dealLeads?.length)note[reason]=ctx.dealLeads.some(v=>v.missingRevenue)?t('找到了融资报道，但无法确认投资时的收入情况。','I found funding reports, but could not verify revenue at the time of investment.'):t('找到了相关融资报道，还没同时核实本人职责和联系入口。','I found relevant deals, but could not verify both personal responsibility and a contact route.')
   else if(inv?.unresolved)note[reason]=t('只识别出了融资阶段。你的产品做什么？','Only the funding stage is clear. What does your product do?')
   else if(inv?.stage&&inv.sectors?.length)note[reason]=t('暂时没有资料能把「'+ctx.dimensions.join('、')+'」和当前负责投资的本人同时对上。只投过相同轮次，还不足以推荐。','No current investor profile was corroborated for '+ctx.dimensions.join(' and ')+'. Stage alone is insufficient.')
-  else if(ctx.practitioner&&ctx.dimensions?.length>1)note[reason]=t('需要确认同一个产品满足「'+ctx.dimensions.join('、')+'」，还要找到本人参与的记录。目前没有查全。','I could not verify both personal involvement and all of these capabilities in one product: '+ctx.dimensions.join(', ')+'.')
+  else if(ctx.practitioner&&!ctx.semantic?.focus?.length&&ctx.dimensions?.length>1)note[reason]=t('需要确认同一个产品满足「'+ctx.dimensions.join('、')+'」，还要找到本人参与的记录。目前没有查全。','I could not verify both personal involvement and all of these capabilities in one product: '+ctx.dimensions.join(', ')+'.')
  }
  const market=ctx.exchange
  if(market&&reason==='offline'){
@@ -494,7 +494,9 @@ function renderPeople(d){
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
  if(profiles.length&&!confirmed.length)note[reason]=''
  const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length&&!profiles.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
- const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.appLeads||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])].slice(0,2)
+ const projectClues=ctx.semantic?.focus?.length&&typeof ScoutTask!=='undefined'?ScoutTask.analyze(ctx.semantic.focus.join(' ')):null
+ const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.appLeads||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])]
+  .filter(p=>!projectClues||projectClues.groups.length<2||ScoutTask.measure(projectClues,p.excerpt).hits.length>=2).slice(0,2)
  const related=!confirmed.length&&!ctx.similarCount&&projects.length?`<section class="project-trail"><h3>${t('查到相关项目，暂未确认合适的人','Related work · no confirmed match')}</h3>
   ${projects.map(p=>`<article>${link(p.url,p.name)}<p>${esc(p.excerpt)}</p>${/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/commit\/[a-f0-9]{40}$/.test(p.change)?link(p.change,t('查看对应提交','Check the commit')):''}<small>${t('这条记录还缺','Still missing')} · ${p.missing?esc(p.missing.join(' · ')):t('个人职责与本人渠道','Personal role and contact')}</small></article>`).join('')}</section>`:''
  const trails=!confirmed.length&&ctx.indexLeads?.length?`<details class="unconfirmed"><summary>${t('相关网页，尚未核实个人贡献','Related pages · individual contribution unverified')} · ${ctx.indexLeads.length}</summary>${ctx.indexLeads.map(r=>`<div>${link(r.url,r.name)}<p>${esc(r.excerpt)}</p></div>`).join('')}</details>`:''
