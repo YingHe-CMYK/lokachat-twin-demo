@@ -537,5 +537,5 @@ const ScoutIntent=(()=>{
   const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[cn?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query,...(investment?{sectorOK,stageOK:s=>stageMatches(s,stage)}:{})}
  }
- return {infer,portrait,route}
+ return {infer,portrait,route,requiredText}
 })()

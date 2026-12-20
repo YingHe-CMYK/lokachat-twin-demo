@@ -63,7 +63,10 @@
         "Which receivables did you review but decide against bidding on?"
       ],
       "proof": "https://www.institutionalinvestor.com/article/2bstlvcy8lgwuff6rbx8g/corner-office/how-a-new-asset-class-is-growing-out-of-subscription-revenue",
-      "team": "https://www.ksd.capital/"
+      "team": "https://www.ksd.capital/",
+      "aliases": [
+        "William Davis"
+      ]
     }
   },
   {
@@ -117,7 +120,28 @@
     ],
     "x": "agazdecki",
     "li": "https://www.linkedin.com/in/agazdecki",
-    "contactRef": 2
+    "contactRef": 2,
+    "cases": {
+      "funds": {
+        "topic": [
+          "先看买家的资金证明",
+          "Check funds before an introduction"
+        ],
+        "why": [
+          "Gazdecki 在给卖家的指南中建议，先看买家是否已验证资金。缺少验证时，签意向书前要看融资条款书等文件。",
+          "In his seller guide, Gazdecki recommends checking verified funds before a call and asking for financing documentation before an LOI if needed."
+        ],
+        "limit": [
+          "这是他公开署名的操作建议。没有证据表明每笔验资都由他本人经手。",
+          "His published advice is documented. Personal review of each buyer is not established."
+        ],
+        "source": [
+          "Andrew Gazdecki · 买家资金证明与融资文件",
+          "Andrew Gazdecki · verified funds and financing evidence",
+          "https://blog.acquire.com/acquired-webinar-recap-sellers-playbook-navigating-deal-complexities-in-2024/"
+        ]
+      }
+    }
   },
   {
     "org": "Empire Flippers",
@@ -163,9 +187,15 @@
         "访谈 · 公开联系入口",
         "Interview · public profile",
         "https://morganandwestfield.com/podcast/challenges-and-opportunities-in-buying-and-selling-online-businesses/"
+      ],
+      [
+        "本人节目 · 如何核对实际入账",
+        "Operator discussion · checking deposits",
+        "https://empireflippers.com/dd/"
       ]
     ],
-    "li": "https://www.linkedin.com/in/justinwcooke"
+    "li": "https://www.linkedin.com/in/justinwcooke",
+    "earningsCheck": true
   },
   {
     "org": "Royalty Exchange",

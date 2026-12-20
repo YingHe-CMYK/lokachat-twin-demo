@@ -10,6 +10,7 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  qualified:['平台上架的生意很多，但联系后才发现买家根本买不起','Our listings attract buyers who cannot afford the deal.'],
   exchange:['我要找到做交易所最牛的人','Find the best exchange operators'],
   seed:['我做 AI 基础设施，准备融种子轮，该先和谁聊？','We build AI infrastructure and are raising a seed round. Who should we meet?'],
   partner:['想和做大模型 API 网关、模型路由产品的创始人聊技术合作。','Find founders building LLM API gateways and model routing products for a technical partnership.'],

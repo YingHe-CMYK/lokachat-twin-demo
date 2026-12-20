@@ -159,3 +159,11 @@
 #net .counterparty summary{color:inherit;font-size:inherit}
 #net .counterparty p{color:#324b62;font-size:14px;line-height:1.6;margin:8px 0}
 #net .counterparty a{font-size:13px}
+
+.route-gaps p {margin: 10px 0; font-size: 14px; overflow-wrap: anywhere}
+.route-gaps small {display: block; margin-top: 4px; color: #526981}
+.route-gaps a {color: #295a80; text-underline-offset: 3px}
+.operator-source {font-size: 12px; line-height: 1.55; margin: -2px 0 11px; overflow-wrap: anywhere}
+.operator-source a {color: #345d82; text-underline-offset: 3px; text-decoration-color: #b1c6db}
+.operator-source a:hover {color: #163957; text-decoration-color: currentColor}
+.operator-source span {color: #60758a; white-space: nowrap}
