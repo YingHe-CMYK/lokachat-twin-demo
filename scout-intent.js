@@ -160,6 +160,13 @@ const ScoutIntent=(()=>{
   if(!soft.test(input)&&!parts.some(trailing))return input
   return parts.map((part,i)=>trailing(part,i)?part[0]:part.split(soft)[0]).join('').replace(/[，,;； ]+(?=[，,;；。！？!?]|$)/g,'').replace(/\.\s*\.(?=\s|$)/g,'.').replace(/。\s*。/g,'。').trim()
  }
+ // A product's users and their group size do not constrain the shortlist.
+ // Keep these words in the task description, masking them only for roles/counts.
+ const audienceScope=s=>s
+  .replace(/\b(?:where|in which|so that|lets?|allows?|enables?|designed for|made for) (?:our |the |up to )?(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}|several|multiple) )?(?:different |remote |software )?(?:developers?|engineers?|researchers?|investors?|founders?|entrepreneurs?|teams?|people)\b/gi,' ')
+  .replace(/(?:允许|供|让|支持|面向)(?:最多|至少)?(?:[一二两三四五六七八九十几多]|\d{1,2})?(?:个|位|名)?(?:开发者|工程师|研究员|创始人|投资人|人)(?=一起|同时|可以|能够|协作|共同|在线|实时|使用)/g,' ')
+ const releaseWorkflow=s=>/(?:不(?:用|必|想|需要)?|无需|免去|避免)(?:再|每次|重新|反复)?(?:发(?:布)?|提交|上线|打包|提审|上传|等待?|经过)(?:一个|应用|商店|App Store)?(?:新版本?|版本更新|新版应用|审核|发版)|\b(?:without|avoid(?:ing)?|no need (?:for|to)) (?:having to )?(?:(?:shipp?ing|ship|push(?:ing)?|releas(?:e|ing)|submit(?:ting)?|deploy(?:ing)?|wait(?:ing)? for) )?(?:another |an? |the )?(?:new )?(?:app |software |store |app store )?(?:version|release|update|review|approval|build)\b/i.test(s)
+ const conversionGoal=/转付费|付费转化|试用.{0,18}付费|转化率|提升.{0,6}收入|增长|trial.to.paid|\btrials?\b.{0,38}\b(?:paid|paying|upgrades?|convert)\b|conversion rate|\b(?:increase|improve|boost|grow|raise)\b.{0,30}\b(?:conversions?|revenue|subscriptions?)\b/i
  // "Who built this?" describes a contribution. A job title is optional.
  // Require a concrete object before bypassing a broad-topic follow-up.
  function workRequest(s){
@@ -173,6 +180,9 @@ const ScoutIntent=(()=>{
  function collectionService(s,cn){
   if(/@\w|https?:|开源|论文|创始人|开发者|工程师|软件|工具|应用|产品|设计师|摄影师|\b(?:software|apps?|tools?|open[- ]source|authors?|researchers?|engineers?|founders?|photographers?|designers?)\b/i.test(s))return
   const photos=/照片|相片|相册|底片|胶片|幻灯片|\b(?:photos?|photographs?|photo albums?|film negatives?|slides?)\b/i
+  // Capturing a photo as evidence is different from caring for the photo.
+  if(photos.test(s)&&/诊断|识别|辨认|鉴定|判断|检测|查出|查明|看(?:出|看)?(?:是|有|哪|什么)|\b(?:identif\w*|diagnos\w*|recogniz\w*|detect\w*|tell what|find out what|figure out what)\b/i.test(s)&&
+   !/归档|整理|修复|保管|老照片|旧照片|家人|相册|\b(?:albums?|archives?|digitiz\w*|organi[sz]\w*|restor\w*|family photos?|old photos?)\b/i.test(s))return
   const papers=/老信件|旧信件|手稿|家书|家庭档案|剪报|日记本|\b(?:family (?:documents|letters|papers|archives)|old letters|diaries|scrapbooks|manuscripts)\b/i
   const material=photos.test(s)?['照片','photographs',photos]:papers.test(s)?['纸本资料','paper records',papers]:null
   const local=/上门|到店|本地|当地|线下|当面|附近|现场|\b(?:in[- ]person|on[- ]site|near me|local(?:ly)?|come to (?:my|our))\b/i.test(s)
@@ -333,12 +343,15 @@ const ScoutIntent=(()=>{
   const direct=/亲自|本人|实际|自己|操盘|\b(?:personally|actually|themselves|who (?:has )?(?:ran|run|managed|operated))\b/i.test(target)
   const operated=program&&(!consultancy||direct)&&operating.test(target)&&!/没有(?:实际|亲自)?(?:做过|运营过|管理过)|未曾(?:做过|运营过)|\b(?:never|has not|hasn['’]t|did not|didn['’]t) (?:actually )?(?:run|ran|managed?|operated?)\b/i.test(target)
   const advisor=consultancy&&!operated
-  const workIntent=!operated&&!advisor&&workRequest(goal)
-  const explicit=jobs.some(j=>j[1].test(target))
+  const scopedTarget=audienceScope(target)
+  const workIntent=!operated&&!advisor&&(workRequest(goal)||releaseWorkflow(required)&&!conversionGoal.test(required)||
+   scopedTarget!==target&&/\b(?:built|developed|created|shipped|launched)\b|做过|开发过|谁做/.test(goal.toLowerCase()))
+  const explicit=jobs.some(j=>j[1].test(scopedTarget))
   const dealRequest=/(?:投过|投资过|领投过|出资过)[^，。？！,;]{1,32}(?:的(?:人|有谁)|的是谁)|(?:谁|哪些人)(?:曾经)?(?:投资过|投过|领投过)|\bwho (?:has |personally )?(?:invested in|backed)\b/i.test(target)&&!/(?:没|未|没(?:有|怎么)|不曾)(?:投过|投资过)|投过(?:简历|稿|票|广告|放)/.test(target)
   const seekingLead=/(?:谁|找|寻求|需要).{0,15}(?:领投|跟投)|\b(?:who|investor|fund|someone|looking for|need|seeking)\b[^.!?]{0,46}\b(?:lead|anchor|join|back|participate in|co-lead) (?:a |an |our |my |this |the )?(?:next )?(?:seed|pre[- ]?seed|series [a-d]|funding )\b/i.test(goal)
   const fundraising=dealRequest||seekingLead||/融\s*(?:首轮|一笔|第[一二三]笔|\d[\d,.]*\s*(?:万|亿|[mMkK])?(?:美元|欧元|人民币|元)?)?.{0,7}(?:种子轮|pre[- ]?seed|[A-D]\s*轮)|融资|筹资|筹款|融(?:一轮|天使|种子|[ABC]轮|pre[- ]?seed)|募资|rais(?:e|ing) (?:a |our |my )?(?:pre.seed|seed|capital|funding|series)|fundrais/i.test(goal)
-  const paying=/付费墙|转付费|付费转化|试用.{0,18}付费|转化率|paywall|trial.to.paid|\btrials?\b.{0,38}\b(?:paid|paying|upgrades?|convert)\b|conversion rate/i.test(required)
+  const paying=/转付费|付费转化|试用.{0,18}付费|转化率|trial.to.paid|\btrials?\b.{0,38}\b(?:paid|paying|upgrades?|convert)\b|conversion rate/i.test(required)||
+   /付费墙|paywall/i.test(required)&&(!releaseWorkflow(required)||conversionGoal.test(required))
   const sales=typeof ScoutPurpose!=='undefined'&&ScoutPurpose.sales(goal)
   const leads=/获客成本|投放成本|用户留存|用户流失|客户流失|内容营销|自然搜索流量|SEO.{0,10}增长|user acquisition|churn rate|retention rate|\bchurn\b|improv(?:e|ing) retention|\bSEO (?:growth|specialist|strategist)/i.test(required)
   const implementation=/接入|调试|排障|排查|超时|集成|对接|debug|integrat(?:ing|ion)|timeouts?/i.test(required)
@@ -498,7 +511,7 @@ const ScoutIntent=(()=>{
   // Do not intersect the requested job with the requester's job or a team
   // mentioned in the setup. Retain combined roles in the actual request.
   const asked=req.match(/(?:^|[.!?;，,。！？]\s*|\b(?:so|and|but|need to|want to|would like to) )((?:which|find|meet|recommend|introduce me to|connect me with|(?:i|we) (?:need|want)|looking for)\b[^.!?]{0,96}?\b(?:(?:co[- ]?)?founders?|engineers?|developers?|researchers?|investors?|partners?|ceo|cto)\b.*)$/i)?.[1]
-  const jobScope=targetClause?.[1]||asked||req
+  const jobScope=audienceScope(targetClause?.[1]||asked||req)
   const targetJob=jobScope.replace(/(?:\b(?:designed |made |software |tools? |products? |platforms? )for (?:our |the |other )?(?:engineers|developers|investors|researchers|founders)\b|(?:为|帮|面向|服务于)(?:工程师|开发者|投资人|研究员|创始人)(?=做|开发|打造|提供|使用))/gi,' ')
   let constraints=jobs.filter(j=>j[1].test(targetJob))
   if(social.handle&&/账号.{0,15}(?:姓名|是谁|叫什么)|公开使用的姓名|(?:name|who).{0,28}(?:handle|account)/i.test(input))constraints=[]
@@ -534,6 +547,11 @@ const ScoutIntent=(()=>{
   const allTopics=market.length?[...lexicon,...market.filter(v=>!separateAreas.has(v[1])&&!lexicon.some(j=>j[1]===v[1]))]:role==='researcher'&&cn?[...lexicon,...research]:lexicon
   const excluded=allTopics.filter(v=>negatives.some(n=>v[2].test(n)))
   const demand=allTopics.filter(v=>v[2].test(core)&&!excluded.includes(v)&&!(v[1]==='AI'&&/基础设施|生成式|gateway|AI infra|语言模型|大模型|open[- ]source|网关|code.completion/i.test(core)))
+  if(releaseWorkflow(required)&&!conversionGoal.test(required)&&role!=='growth'){
+   const at=demand.findIndex(v=>v[1]==='paywall conversion')
+   if(at>=0)demand[at]=['付费墙','paywalls',/付费墙|\bpaywalls?\b/i]
+   demand.push(['无需重新发版','updates without app releases',/无需发版|远程配置|热更新|remote config|over.the.air|without (?:an? )?(?:new )?(?:app )?(?:release|update|build)/i,{test:text=>releaseWorkflow(text)||/远程配置|热更新|remote config|over.the.air/i.test(text)}])
+  }
   if(investmentRole&&demand.some(v=>v[1]==='API monitoring')){
    const parent=demand.findIndex(v=>v[1]==='observability')
    if(parent>=0)demand.splice(parent,1)
@@ -646,7 +664,7 @@ const ScoutIntent=(()=>{
   const requireX=!!social.requireX||!!handle||/(?:附上?|要有|给出|给我|提供|本人的?|个人的?|及其|和他的?|和她的?).{0,15}(?:推特|\bX\s*(?:账号|帐号|账户|主页|链接))|\b(?:include|with|and|their|personal) (?:their |a |personal )?(?:Twitter|X) (?:account|handle|profile)/i.test(required)||role==='growth'&&/(?:附上|要有|给出|以及|和|提供).{0,15}(?:推特|\bX\b)|\b(?:include|with|and|their|personal) (?:their |a |personal )?(?:Twitter|X)\b/i.test(input)||/(?:必须|需要|一定要|只要).{0,7}(?:推特|X\s*(?:账号|帐号))|must (?:have|be on) (?:an? )?(?:X\b|Twitter)/i.test(input)
   const technical=/技术合作|工程实现|technical partnership|engineering partner/i.test(required)
   // Household size and the size of an existing team are not shortlist limits.
-  const countScope=required.replace(/(?<!找|约|推荐|认识|请教|联系|采访|需要|给我)(?:[一二两三四五六七八九十]|\d{1,2})个?人(?=在家|独居|居住|生活|住|上班|出差|带娃|出门|照顾|照料|值班|负责|维护|运营|处理|管理)|(?:我们|团队|公司|家里)(?:有|只有|共|一共)\s*(?:[一二两三四五六七八九十]|\d{1,2})(?:个|名|位)?(?:员工|工程师|同事|开发者|人)/g,' ')
+  const countScope=audienceScope(required).replace(/(?<!找|约|推荐|认识|请教|联系|采访|需要|给我)(?:[一二两三四五六七八九十]|\d{1,2})个?人(?=在家|独居|居住|生活|住|上班|出差|带娃|出门|照顾|照料|值班|负责|维护|运营|处理|管理)|(?:我们|团队|公司|家里)(?:有|只有|共|一共)\s*(?:[一二两三四五六七八九十]|\d{1,2})(?:个|名|位)?(?:员工|工程师|同事|开发者|人)/g,' ')
    .replace(/\b(?:(?:we|i) (?:already )?have(?: a team of)?|our (?:team of|company (?:has|employs))) (?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) (?:engineers|developers|researchers|founders|people|employees|colleagues)\b/gi,' ')
   const count=countScope.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=不同|创始人|开发者|人选|团队|项目|人\b))|\b(?:at least |top |find (?:me )?|list |recommend (?:me )?|show (?:me )?|suggest |introduce me to |give me |meet |compare |identify |speak (?:to|with) |talk (?:to|with) )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
   const quantity=(count?.[1]||count?.[2]||countScope.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:different |distinct |qualified |technical )?(?:co-?)?(?:founders?|practitioners?|researchers?|people|experts?|developers?|engineers?|teams?|entrepreneurs?|investors?)\b/i)?.[1]||'').toLowerCase().replace('两','二')

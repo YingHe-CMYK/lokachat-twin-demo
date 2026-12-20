@@ -97,7 +97,7 @@ const ScoutShowcase=(()=>{
   body.innerHTML=`<h2>Who should you meet?</h2>
    <p>Choose your role for a first shortlist, or describe what you’re working on.</p>
    <div class="role-choices">${Object.entries(R.roles).map(([k,v])=>`<button data-role="${k}" aria-pressed="${R.profile.role===k}">${v}</button>`).join('')}</div>
-   <div class="brief-entry"><input aria-label="Headline or goal" maxlength="320" placeholder="LinkedIn headline or goal"><button aria-label="Match people" disabled>${arrow()}</button></div>
+   <div class="brief-entry"><input aria-label="Headline or goal" maxlength="320" placeholder="Your role or what you’re working on"><button aria-label="Match people" disabled>${arrow()}</button></div>
    <div class="import-zone"><h3>${inMark} Use LinkedIn data</h3>
    <p>Choose a Profile.csv to match your work, or Connections.csv to spot people you know at the same company.</p>
    <input type="file" accept=".csv,text/csv" hidden multiple><button data-file>Choose LinkedIn export</button>

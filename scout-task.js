@@ -45,7 +45,7 @@ const ScoutTask=(()=>{
   ['Postgres','postgres postgresql',''],
   ['data sync','sync synced syncs syncing synchronization synchronise synchronize','同步'],
   ['two-way','bidirectional','双向','two[- ]way|bi-directional|both (?:ways|directions|sides)'],
-  ['real time','realtime instantly immediately','实时|即时','real[- ]time'],
+  ['real time','realtime instantly immediately','实时|即时','real[- ]time|edit[^.]{0,42} live|live collaboration'],
   ['integration','integrations integration integrate integrates','集成|对接|打通'],
   ['billing','bill bills billing','账单|收款'],
   ['invoices','invoices invoice invoicing','发票|开票'],
@@ -81,6 +81,25 @@ const ScoutTask=(()=>{
   ['expense reports','reimbursement reimbursements','报销|费用报告','expense reports?'],
   ['subscription','subscription subscriptions','订阅|续订'],
   ['refunds','refund refunds','退款|退钱'],
+  ['assessment','grading grade graded grades assessment marking','评分|批改|阅卷|考核'],
+  ['writing','essays essay writing written','作文|写作'],
+  ['rubric','rubrics rubric','评分标准|评分细则'],
+  ['paywall','paywall paywalls','付费墙'],
+  ['experiment','experiments experimentation testing tests test','实验|测试|试验','a\/b(?: test)?'],
+  ['editing','editor editors edit editing edits','编辑|修改器'],
+  ['browser','browser browsers','浏览器','browser[- ]based'],
+  ['code','code coding programming','代码|编程'],
+  ['collaboration','collaboration collaborative collaborate multiplayer','协作|多人同时|协同|一起编辑'],
+  ['photo','photo photograph photographs image photos images photography photographers photographer','相片|照片|摄影|拍照|拍张|拍一张|照相|拍摄|图片'],
+  ['gallery','gallery galleries portfolios portfolio','图库|相册|作品集'],
+  ['privacy','private privacy confidential','私密|隐私|保密'],
+  ['music','music songs musicians song melodies melody','曲子|音乐|乐谱|歌曲|旋律|琴谱'],
+  ['playback','playback play plays playing','回放|播放|演奏|弹奏'],
+  ['crops','plant plants crop crops farms farmer agricultural','作物|庄稼|农田|农作物|农业|种植'],
+  ['diagnosis','diagnosis diagnose diagnosing diagnoses disease diseases diagnostic','诊断|确诊|病虫害|什么病|患病|病害|生病'],
+  ['emergency response','emergency emergencies responders dispatch incidents','应急|急救|出警|救援|抢险','emergency response|fire callouts?'],
+  ['volunteers','volunteers volunteer volunteering','志愿者|志愿服务|义工'],
+  ['firefighting','firefighters firefighter firefighting','消防|火警|火灾|灭火','fire calls?|fire callouts?|fire stations?|fire departments?|fire services?'],
   ['translation','translate translates translation translations translator','翻译|同传'],
   ['meetings','meetings meeting','会议|开会'],
   ['fraud','fraud fraudulent scams','诈骗|欺诈|反诈'],
@@ -94,12 +113,13 @@ const ScoutTask=(()=>{
   const phrase=typeof extra==='string'&&['credit history','credit cards','data entry','language learning'].includes(label)
   return {label,words,match:phrase?new RegExp('\\b(?:'+extra+')\\b|'+cn,'i'):match,w:typeof extra==='number'?extra:1}
  })
- const narrative=/^(?:starting|scratch|know|whenever|enough|changes|need|good|place|details|which|doing|where|whose|anything|build|built|person|looking|users?|customer|help|tries|stuck|talk|find|want|keep|takes|daily|hour|work|task|trying|still|done|really|only|able|people|meet|rather|every|love|days|worry|home|would|should|could|business|working|founders?|team|today|before|someone|engineers?|hours|week|much|manual|often|development|developers?|time|company|tools?|helped|start|change|tired|sometimes|faster|back|instead|look|from|using|solution|together|best|keeps|used|ideas?|products?|features?|anymore|access|experience|making|better|running|other|single|anyone|biggest|main|again|website|having|service|software|when|different|thing|he|she|they|many|pain|world|each|posts?|clients?|businesses|manually|helping|hard|sides|waiting|long|several|any|possible|first|hours?|most|makes|constantly|lots|automatically|designed|finds|china|canada|india|united|states|europe|germany|england|australia|america|france)$/i
+ const narrative=/^(?:sends|shows|reduce|which|where|every|rather|given|along|come|month|asks|pass|seems|able|starting|scratch|know|whenever|enough|changes|need|good|place|details|which|doing|where|whose|anything|build|built|person|looking|users?|customer|help|tries|stuck|talk|find|want|keep|takes|daily|hour|work|task|trying|still|done|really|only|able|people|meet|rather|every|love|days|worry|home|would|should|could|business|working|founders?|team|today|before|someone|engineers?|hours|week|much|manual|often|development|developers?|time|company|tools?|helped|start|change|tired|sometimes|faster|back|instead|look|from|using|solution|together|best|keeps|used|ideas?|products?|features?|anymore|access|experience|making|better|running|other|single|anyone|biggest|main|again|website|having|service|software|when|different|thing|he|she|they|many|pain|world|each|posts?|clients?|businesses|manually|helping|hard|sides|waiting|long|several|any|possible|first|hours?|most|makes|constantly|lots|automatically|designed|finds|china|canada|india|united|states|europe|germany|england|australia|america|france)$/i
  function situation(text){
   if(/\b(?:best|top|hire|candidate|engineer|analyst|expert|doctor|nurse|attorney|lawyer|consultant|coach|mentor|designer|leader|director|head of|broker|architect|recruit)\b|专家|经理|最强|最好|最牛|工程师|招聘|顾问|总监|设计师|律师|医生|负责人/i.test(text))return false
   const pain=/\b(?:we|our|my|I|customers|users|when|every|anyone|someone|how can|how do|who could)\b|我们|公司|每天|总是|每到|每次|经常|老是|总要|我|怎么|怎样|客户|用户/i
   const action=/\b(?:how do|how can|would like|need|want|can't|can’t|wish|manually|hard|spend|takes?|keep|always|hours?|automate|losing|fix|reduce|strugg\w+|trying|forgot|missing|improve|slow|stuck|tired|help|problem|costs?|avoid|instead)\b|希望|需要|想|太慢|麻烦|自动|手动|很难|怎么办|耗时|时间|效率|总要|经常|解决|减少|不想|有没有|能不能|提高|帮忙|困难|找不到/i
-  return pain.test(text)&&action.test(text)&&(groups.some(g=>g.match.test(text))||text.replace(/\s/g,'').length>32)
+  const firstPerson=pain.test(text)||/(?:想|希望|打算|需要).{2,40}(?:如何|怎么|解决|处理|提醒|识别|保存|核对|提取|自动|转换|判断|知道|分析|检查|验证|生成)/.test(text)
+  return firstPerson&&action.test(text)&&(groups.some(g=>g.match.test(text))||text.replace(/\s/g,'').length>32)
  }
  const mechanism=/^(?:qr code|ocr|pdf|two-way|esim|wireless|voting|roadmap|top up|screenshot|no-shows|transcription|credit history|floor plan|data sync)$/i
  function analyze(text,hints=[],index){

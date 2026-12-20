@@ -126,7 +126,9 @@ const ScoutSimilarity=(()=>{
   const software=query&&!markets.length&&!c.requireX&&!c.contactNeed?
    o.tool('work','Software listings by capability',()=>apps.search(o,c,query,plan),[]):[]
   const outside=plan&&(proposed||plan.search)?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
-  const hints=task.groups.length>=2?task.groups:c.searchHints
+  // Do not let background vocabulary displace a semantic neighbour when
+  // the parser has little operational evidence about an unfamiliar domain.
+  const hints=strong.length>=2?task.groups:c.searchHints
   const shortlist=data?.matrix&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
   const identified=new Set(shortlist.map(r=>r.row[0]))
   if(data)for(const r of ScoutTask.lexical(task,data.index)){
@@ -219,7 +221,7 @@ const ScoutSimilarity=(()=>{
    const fit=r.rank+semantic-shortfall+(plan?.groups?.length ? .12*r.support : 0)+.31*(r.match?.ratio||0)
    return {...r,relevance,fit}
   }).filter(r=>r&&(r.relevance===null||Number.isFinite(r.relevance)&&r.relevance>=.003&&r.relevance<=1)&&r.rank>=.48&&r.fit>=.405&&
-    (!r.match||r.match.ratio>=.2||r.relevance>=.29)&&
+    (!r.match||r.match.criteria<2||r.match.ratio>=.2||r.relevance>=.29)&&
     (!(r.match?.criteria>=3)||r.match.main>=2||r.relevance>=.65)&&
     (!(r.match?.criteria>=5)||r.match.ratio>=.34||r.relevance>=.65))
    .sort((a,b)=>b.fit-a.fit||(b.cos||0)-(a.cos||0))
