@@ -8,14 +8,22 @@ const body='I built this app! Demo running a local LLM offline on my phone.'
 const candidate={confirmed:true,supported:true,proof:{url:'https://example.org/work'},social:{handle:'dev_example',url:profile,source:'https://example.org/profile'}}
 const html=(t,link=url)=>'<blockquote><p lang="en">'+t+'</p> <a href="'+link+'">June</a></blockquote>'
 const api={url,author_url:profile,html:html(body)}
-async function run({query=q,replace={},record={url},result=api,ctx={}}={}){
+async function run({query=q,replace={},record={url},result=api,ctx={},records=[record]}={}){
  const x={...candidate,...replace}
  const o={b:{topic:query},tool:async(l,n,fn,f)=>{try{return await fn()}catch(e){if(e.message==='429')return f;throw e}},
-  get:async u=>{
-   assert.equal(new URL(u).hostname,'publish.twitter.com')
+  get:async (u,options,timeout)=>{
+   const endpoint=new URL(u)
+   assert.equal(endpoint.origin+endpoint.pathname,'https://publish.x.com/oembed')
+   assert.equal(options.redirect,'error')
+   assert.equal(timeout,3400)
+   assert.equal(endpoint.searchParams.get('hide_thread'),'true')
+   assert.equal(endpoint.searchParams.get('omit_script'),'true')
+   const post=endpoint.searchParams.get('url')
+   assert(post.startsWith('https://twitter.com/dev_example/status/'))
    if(!result)throw Error('429')
+   if(typeof result==='function')return result(post.replace('twitter.com','x.com'))
    return {json:async()=>result}
-  },exa:async()=>[record]}
+  },exa:async()=>records}
  await check.verify(o,{dimensionKeys:['LLM'],...ctx},[x])
  return x
 }
@@ -45,7 +53,10 @@ async function run({query=q,replace={},record={url},result=api,ctx={}}={}){
   assert.equal((await run({result})).demoPost,undefined)
  }
  assert.equal((await run({ctx:{since:'2099-01-01'}})).demoPost,undefined)
- console.log('Original demo status binding, attribution, offline execution, subject and unavailable-provider checks passed.')
+ assert.equal((await run({result:()=>{throw Error('404')}})).demoPost,undefined)
+ assert.equal((await run({result:()=>({status:404,json(){throw Error('404 HTML was parsed')}})})).demoPost,undefined)
+ await processChecks()
+ console.log('Original X status, direct oEmbed, attribution, topic, firsthand process and multi-date checks passed.')
 })().catch(e=>{console.error(e);process.exitCode=1})
 
 const firsthand='Who has been posting firsthand accounts of running a community radio station on X?'
@@ -54,3 +65,41 @@ assert(check.required(firsthand))
 assert(check.relevant('I manage the community radio outlet and train our volunteers.',firsthand,focus))
 for(const message of ['The community radio team is hiring.','I manage a studio. A friend runs the community radio station.','I hope to run a community radio station.','RT @someone I run a community radio station.'])
  assert(!check.relevant(message,firsthand,focus))
+
+async function processChecks(){
+ const request='Can you find someone on X who regularly shows how they restore old furniture, including the mistakes they make along the way?'
+ const zh='找一位在 X 上经常分享自己翻新旧家具过程的作者，包括失误和返工。'
+ const one='Who personally shares their furniture restoration process on Twitter?'
+ const scenes='Find a creator sharing behind-the-scenes posts about their pottery on X.'
+ const ctx={dimensionKeys:['furniture restoration','mistakes','process']}
+ const first='I restored this antique chair. First I stripped the old finish.'
+ const second='I refinished a vintage dresser. I made a mistake and had to sand it again.'
+ for(const q of [request,zh,one,scenes,'在推特上分享自己拍摄幕后花絮的摄影师','Who on X documents how they restore vintage clocks?'])assert(check.required(q),q)
+ for(const q of ['Find a furniture restorer with an X account.','Find a pottery instructor who shares their process.','Find a maker on X who shares their process, no need for a post.','Find a creator with an X profile for my hiring process.'])assert(!check.required(q),q)
+ assert(check.relevant('Behind the scenes of my pottery: I glazed the pottery twice.',scenes,{dimensionKeys:['pottery']}))
+ assert(!check.relevant('Behind the scenes of a pottery class I watched.',scenes,{dimensionKeys:['pottery']}))
+ for(const text of ['She restored an antique desk. First I watched.','I restored an antique chair.','I restored a vintage clock. First I stripped the paint.','I restored a new chair. First I sanded it.','I restored an old car. Someone else stripped an antique chair.','RT @maker '+first,'I plan to restore an old chair. First I need tools.'])assert(!check.relevant(text,request,ctx),text)
+ const later=profile+'/status/'+(BigInt(id)+(86400000n<<22n)),sameDay=profile+'/status/'+(BigInt(id)+1n)
+ const make=(values,opts={})=>run({query:request,ctx,records:values.map(([url])=>({url})),result:post=>{
+  const [,body,author=profile]=values.find(([u])=>u===post)
+  return {json:async()=>({url:post,html:html(body,post+'?ref_src=twsrc%5Etfw'),author_url:author})}
+ },...opts})
+ const a=[url,first],b=[later,second]
+ assert.equal((await make([a],{query:one})).demoPost.url,url)
+ for(const pair of [[b],[a,a],[a,[sameDay,second]],[a,[later,first]],[a,[later,'I restored an antique table. First I stripped the paint.']],[a,[later,second,'https://x.com/wrong']],[a,[later,'I watched a friend refinish an old desk and make a mistake.']]]){
+  assert.equal((await make(pair,{replace:{demoPost:{url}}})).demoPost,undefined)
+ }
+ const valid=await make([a,b],{replace:{all:[{url}]}})
+ assert.equal(valid.demoPost.url,later)
+ assert.deepEqual(valid.evidence.map(v=>v.url).sort(),[url,later].sort())
+ assert(!check.required('Who posts on X about process automation?'))
+ assert(!check.required('Who shares their studio process on X? No need for original posts.'))
+ assert.equal((await make([a,b],{query:request.replace('regularly','weekly')})).demoPost,undefined)
+ assert.equal((await make([a,b],{query:request+' Give me three original posts.'})).demoPost,undefined)
+ assert.equal((await make([a,[later,'I restored a vintage dresser. First I stripped it. No mistakes.']])).demoPost,undefined)
+ assert.equal((await make([[url,second+' pic.twitter.com/a'],[later,second+' pic.twitter.com/b']])).demoPost,undefined)
+ const third=profile+'/status/'+(BigInt(id)+(172800000n<<22n))
+ assert.equal((await make([a,b,[third,'I restored an antique table. First I sanded it.']],{query:request+' Give me three original posts.'})).evidence.length,3)
+ const chinese=await make([[url,'我亲自修复了一把老木椅，第一步先打磨。'],[later,'我翻新了旧家具，中途失误只好返工。']],{query:zh})
+ assert.equal(chinese.evidence.length,2)
+}

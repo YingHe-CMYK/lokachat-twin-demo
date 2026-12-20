@@ -1,5 +1,15 @@
 # LokaChat Twin 功能与架构文档
 
+## 一句话找人（第 17 轮，本机预览）
+
+在 [Twin](./index.html?demo=workspace&module=people-app&lang=zh) 说一个目标或点一条建议，即可进入[找人页](./scout.html?lang=zh)。这两个入口都不要求选择平台、机构或主页。Twin 通过当前标签页的临时存储传递需求，读取后即清除。用户输入不会放在地址栏里。发起检索时，系统会向公开检索服务提交相关查询，请勿填写机密信息。
+
+- scout-intent.js 和 scout-market.js 从问题中识别任务与角色。方向不明确时，页面只问一个影响人选的问题，点选后自动检索。遇到同名或缺失地点等情况，只追问一条不能推断的事实。
+- scout-linkedin.js 协调并行查询。scout-branches.js 可从过量备餐等具体问题反查相关产品和具名负责人。scout-maintainer.js 核对实际提交，scout-academic-links.js 用公开作者标识核对资料，scout-demopost.js 区分本人发帖和账号线索。scout-net.js 对相同请求去重，控制同时发出的请求，在来源限流时暂停重试。
+- scout-people-ui.js 优先展示人选、理由和可核实的联系入口。匹配依据与检索记录按需展开。草稿可编辑和复制，检索不会发信。
+- [内部复盘](./workflow.html#field17)与用户入口分开。简化入口前，两轮相同请求的原组分别通过 12/19 和 10/19，新增组均为 1/6。第二轮的 21 次找人请求有 7 次返回通过核对的人选，4 次澄清均符合预期。两项开源任务因文档无法读取而未能复现。公开来源受限，X 原帖和公开联系方式覆盖仍不完整。原始口径见 scout-service/field17.json。这些数据不代表简化入口后的总体成功率。
+- 改版后用未登录的本地 Chrome 验证了两条路径。Twin 中点“试用的人多，付费的人少”可看到人选、公开 LinkedIn 与 X。输入“我想做增长”并点“提升试用转付费”可直接检索。还验证了过量备餐场景，其中个人联系渠道未核实。
+
 ## 从目标找人并核对联系入口（第 16 轮）
 
 [找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people16) · [逐题复盘](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people16#field16)

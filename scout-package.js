@@ -74,9 +74,10 @@ const ScoutPackage=(()=>{
   stats.read=list.length
   const pool=list.filter(eligible).sort((a,b)=>Number(b.description?.toLowerCase().includes(c.action)||false)-Number(a.description?.toLowerCase().includes(c.action)||false)).slice(0,7)
   const records=await Promise.all(pool.map(r=>o.tool('work',r.full_name+' · README',async()=>{
-   const response=await o.get('https://raw.githubusercontent.com/'+r.full_name+'/'+r.default_branch+'/README.md',{redirect:'error'},7400)
+   const body=await ScoutMaintainer.readme(o,r,stats)
+   if(!body)return
    stats.checked++
-   const note=describe(await response.text(),c)
+   const note=describe(body,c)
    if(!note)return
    return o.tool('identity',r.owner.login+' · GitHub',async()=>{
     let commits

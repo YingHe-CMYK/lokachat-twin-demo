@@ -129,6 +129,10 @@ const ScoutMarket=(()=>{
  ]
  const relevantRole=role=>/founder|technical lead|executive|ceo|cto/i.test(role)
  function needs(input){
+  // Recognize symptoms in ordinary speech without requiring “find a founder”.
+  // Require both a known capability and a concrete signal of a problem.
+  const symptom=/漏接|接不过来|排队太久|总是?出错|费时|耗时|太慢|没法|很难|太麻烦|重复录入|keep missing|takes too long|too slow|struggle (?:with|to)|manually re-?enter/i.test(input)
+  if(symptom&&concepts.some(([, ,cue])=>cue.test(input)))return true
   return concepts.some(([, ,cue])=>cue.test(input))&&/怎么做|如何(?:实现|落地)|已有产品|解决方案|类似产品|同行|想请教|谁做过|想借鉴|谁能帮|找人|谁能做|谁可以|who (?:has |can |built)|how (?:can|do)|learn from|similar products?|product team/i.test(input)
  }
  // Match the product's market from evidence, independently of office or founder location.

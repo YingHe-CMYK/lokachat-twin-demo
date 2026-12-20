@@ -52,6 +52,23 @@ const ScoutPriority=(()=>{
    return unique([label,ctx.dimensionKeys?.[i],...hints].map(norm))
   })
  }
+ const actionStart=/^(?:(?:has |personally |co |jointly ){0,2}(?:built|developed|implemented|shipped|maintains|maintained|authored|designed|launched|created|wrote|published|deployed|ran|invested in|led (?:the )?(?:investment|development|design|implementation|launch) of|backed)\b|(?:亲自|直接|曾|共同|独立)?(?:开发了?|实现了?|设计了?|主导了?|负责开发|维护了?|创建了?|撰写了?|发布了?|投资了|领投了?|完成了?))/
+ // Keep coordinated work by one person together ("built X and shipped Y").
+ // A new subject starts a separate claim, even without a sentence boundary.
+ function actionClauses(sentence){
+  const pieces=sentence.split(/([，,]\s*(?:(?:while|whereas|and|but)\s+|而(?!且)|但(?:是)?)?|\s+(?:while|whereas|and|but)\s+|而(?!且)|但(?:是)?)/i)
+  const clauses=[pieces[0]]
+  for(let i=1;i<pieces.length;i+=2){
+   const join=pieces[i],next=pieces[i+1]
+   const predicate=norm(next).replace(/^(?:并且|并|还|又|随后|同时|也|also |later |then )/,'')
+   const newActor=/while|whereas|but|而|但/i.test(join)||
+    /^(?:[\p{L}\d]+ ){1,6}(?:built|developed|implemented|shipped|maintains?|maintained|authored|designed|launched|created|wrote|published|deployed|ran|invested|led|backed|was|were|is|are|owns?|handled|took)\b/iu.test(predicate)||
+    /^[\u3400-\u9fffA-Za-z ]{1,16}(?:开发|实现|设计|主导|负责|维护|创建|撰写|发布|投资|领投|完成|打造|由)/.test(predicate)
+   if(newActor&&!actionStart.test(predicate))clauses.push(next)
+   else clauses[clauses.length-1]+=join+next
+  }
+  return clauses
+ }
  function namedAction(x,passages,hits,needed){
   // An organization's site is first-party evidence, not evidence that the
   // person implemented the product. Require the person as the acting subject.
@@ -59,11 +76,11 @@ const ScoutPriority=(()=>{
   if(!person)return ''
   for(const {r} of passages){
    for(const raw of [r.near,r.excerpt].filter(Boolean)){
-    for(const sentence of raw.split(/(?:[.!?]\s+|[。！？;；])/)){
+    for(const sentence of raw.split(/(?:[.!?]\s+|[。！？;；])/).flatMap(actionClauses)){
      const text=norm(sentence),part=text.split(person)
      if(part.length!==2||part[0].trim()&&!/^(?:dr|prof|professor|engineer|developer|founder|co founder|ceo|cto)$/.test(part[0].trim()))continue
      const after=part[1].trim()
-     if(!/^(?:(?:has |personally |co |jointly ){0,2}(?:built|developed|implemented|shipped|maintains|maintained|authored|designed|launched|created|wrote|published|deployed|ran|invested in|led (?:the )?(?:investment|development|design|implementation|launch) of|backed)\b|(?:亲自|直接|曾|共同|独立)?(?:开发了?|实现了?|设计了?|主导了?|负责开发|维护了?|创建了?|撰写了?|发布了?|投资了|领投了?|完成了?))/.test(after))continue
+     if(!actionStart.test(after))continue
      if(/\b(?:not|never|no longer|without|instead of|unlike|planned|plans to)\b|并非|没有|未曾|未能|不含/.test(after))continue
      if(needed&&hits(after)<needed)continue
      return sentence.trim()
@@ -177,6 +194,9 @@ const ScoutPriority=(()=>{
   const [a,b]=rows
   if(!a||!b||!usable(a)||!usable(b))return ''
   const p=assess(a,ctx),q=assess(b,ctx),i=p.key.findIndex((v,k)=>v!==q.key[k])
+  // A comparative task may deliberately reorder candidates by the user's
+  // outcome. Never describe a lower score as a higher one.
+  if(ctx.branchSummary||i>=0&&p.key[i]<q.key[i])return ''
   const t=ctx.t||((zh,en)=>ctx.cn?zh:en)
   const reason=[
    t('覆盖更多必要条件','covers more required criteria'),

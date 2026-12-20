@@ -10,6 +10,15 @@ const trials=[
 const scIcon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 function startWorkTrial(kind='work'){
  const byProblem={
+  seed:['我做 AI 基础设施，准备融种子轮，该先和谁聊？','We build AI infrastructure and are raising a seed round. Who should we meet?'],
+  partner:['想和做大模型 API 网关、模型路由产品的创始人聊技术合作。','Find founders building LLM API gateways and model routing products for a technical partnership.'],
+  code:['找做过开源大模型网关的开发者，想请教接入经验。','Find developers building open source LLM gateways.'],
+  deals:['我在做面向企业团队的协作和效率软件，准备融种子轮。找至少三位亲自投过这类早期产品的基金合伙人，分别说明他们投过什么，以及适合从哪个业务问题聊起。','Find three venture partners who backed enterprise productivity software at seed. Which deals would you discuss?'],
+  creator:['想请教 Python 接口和命令行工具的设计，帮我找同时创建 FastAPI 和 Typer 的开发者，附上他自己公开的 X 账号与依据。','Find the creator of FastAPI and Typer, with sources for their X account.'],
+  byline:['想请教稀疏射电观测的图像重建，帮我找在 2016 年 CVPR 上提出 CHIRP 方法的 VLBI 成像论文第一作者。','Find the first author of the 2016 CVPR paper that introduced the CHIRP method for VLBI.'],
+  scenario:['餐厅高峰期总漏接电话，想请教做过类似产品的人。帮我找三位，比较一下各自的产品。','Our restaurants keep missing phone calls. Who has built a solution? Find three people and compare their products.'],
+  compare:['想了解独立创作者怎样获得支持。Kickstarter、Patreon 和 Substack 各找一位创始人，比较支持者分别为什么付费，我想为一个一次性项目筹款。','Find one founder each from Kickstarter, Patreon and Substack. Compare what supporters pay for on each platform. I need funding for a one-off project.'],
+  identity:['想请教独立创业的经验。@levelsio 公开使用的姓名是什么？请用本人的网站核对。','Who uses @levelsio on X? Check the public name against their own website.'],
   trace:['我想关注一位把自己每周的生活数据手绘成明信片、寄给另一位设计师的创作者，给我作品和她个人的 X 账号。','Find a designer who exchanged weekly hand-drawn postcards about everyday data with another designer. Show the work and her personal X account.'],
   distribution:['我们想在美国用室内垂直农场种高端草莓，找一位已经把草莓卖进当地超市的业务负责人，给我能谈合作的入口。','Find the founder of an indoor vertical farming company in the United States that sold strawberries to supermarkets. Include a contact route for partnerships.'],
   comparework:['我们想减少餐厅食物浪费。找两位创始人对比，一位做剩餐销售平台，一位做厨房垃圾称重工具。我们想在开餐前减少备餐过量，应该先找谁？','We want to cut food waste in restaurants. Compare two founders, one who built a marketplace for selling surplus meals and one who built tools to weigh kitchen waste. We need to prevent overproduction before service. Who should I speak to first?'],
@@ -30,11 +39,12 @@ function startWorkTrial(kind='work'){
   editions:['想请教一位做过电子刊软件的人。要能同时发布到网站和邮箱，让大家先试读，付费读者才能看后半篇。怎么操作？','Who built newsletter software to publish on the web and by email with a paywall preview? How do I do both?'],
   cutout:['我想找一位做过开源图片去背景工具的开发者，图片要在浏览器里处理。给我个人主页和具体贡献。','Find a developer of open source image background removal with client-side processing, and link their work.']
  }
- if(byProblem[kind]){
+ if(Object.hasOwn(byProblem,kind)){
   $('#brief textarea').value=byProblem[kind][localCN?0:1]
   $('#brief').requestSubmit()
   return
  }
+ if(!['practice','growth','research','work'].includes(kind))return
  const practice=localCN?'我们的应用调用 Anthropic 成本很高，想请教两位亲自实现过提示词缓存的开发者。给出具体代码和个人主页。':'Find two developers who implemented prompt caching for Anthropic. Show the changes and their public profiles.'
  const growth=localCN?'我们的订阅产品试用人数很多，付费的人却很少，想请教真正做过订阅增长的人。':'Our subscription product gets many trials but few users convert. Find someone who has improved trial-to-paid conversion.'
  const researcher=localCN?'我在做研究，想找研究视网膜血管和视神经内皮干细胞的论文通讯作者和公开邮箱。':'Find corresponding authors researching retinal vasculature and optic nerve endothelial stem cells. Include published email addresses.'
@@ -58,12 +68,7 @@ function startScout(){
    return
   }
   const quick=new URLSearchParams(location.search).get('try')
-  if(['trace','distribution','comparework','work','research','growth','practice','keyboard','interaction','editions','cutout','capital','climate','fields','correspondence','guide','advice','reconnect','overlap','founders','methods','storage','interview'].includes(quick)){
-   startWorkTrial(quick)
-   return
-  }
-  const trial=['seed','partner','code','deals','creator','byline','scenario','compare','identity'].indexOf(new URLSearchParams(location.search).get('try'))
-  if(trial>=0)view.querySelector('[data-try="'+trial+'"]').click()
+  if(quick)startWorkTrial(quick)
   return
  }
  state.index=Research.index(teams)

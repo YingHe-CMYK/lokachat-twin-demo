@@ -19,7 +19,14 @@ async function startWeb(q,id,append,mode=directoryMode?'web':'people'){
   const box=researchRoot(append)
   if(!box)return
   const lanes=[...new Set(log.map(x=>x.lane))]
-  box.innerHTML=`${portrait?overview(portrait,t):''}<div class="net-progress"><div class="net-running">${t('正在查找公开证据','Checking public sources')}</div><div class="net-lanes">${lanes.map(k=>{
+  if(mode==='people'){
+   const line=lanes.includes('contact')?t('正在核对公开联系方式','Checking public contact details'):
+    lanes.includes('identity')?t('正在核对人选和相关经历','Checking names and work history'):
+    lanes.some(k=>k!=='plan')?t('正在找做过类似工作的人','Finding people with relevant experience'):t('正在梳理你的需求','Understanding your goal')
+   if(!box.querySelector('#stopNet'))box.innerHTML='<div class="net-progress"><div class="net-running"></div><button type="button" id="stopNet">'+t('停止','Stop')+'</button></div>'
+   const status=box.querySelector('.net-running')
+   if(status.textContent!==line)status.textContent=line
+  }else box.innerHTML=`${portrait?overview(portrait,t):''}<div class="net-progress"><div class="net-running">${t('正在查找公开证据','Checking public sources')}</div><div class="net-lanes">${lanes.map(k=>{
    const items=log.filter(x=>x.lane===k)
    return `<span>${items.some(x=>x.status==='working')?'◌':items.some(x=>x.status==='ok')?'✓':'–'} ${netNames[k][cn?0:1]}</span>`
   }).join('')}</div><button type="button" id="stopNet">${t('停止','Stop')}</button></div>`

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
-const mod=vm.runInThisContext(['scout-social','scout-maintainers','scout-package'].map(f=>fs.readFileSync(path.join(__dirname,'..',f+'.js'),'utf8')).join('\n')+'\nScoutPackage')
+const mod=vm.runInThisContext(['scout-social','scout-maintainers','scout-maintainer','scout-package'].map(f=>fs.readFileSync(path.join(__dirname,'..',f+'.js'),'utf8')).join('\n')+'\nScoutPackage')
 const text='Who maintains an open-source Python library for extracting tables from PDF files? I want to discuss a bug involving merged cells.'
 const plan=mod.plan(text)
 assert.equal(plan.route,'packageWork')

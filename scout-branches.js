@@ -46,8 +46,22 @@ const ScoutBranches=(()=>{
   tests.push([cn?'顾客预订':'Customer reservation',s=>reserve.test(s)],[cn?'到店取餐':'In-store pickup',s=>pickup.test(s)])
   return tests
  }
+ // A short operational symptom can identify a useful line of work.
+ // No named targets or fabricated user constraints. Do not turn an inferred
+ // approach into a requirement to find two people.
+ function kitchenProblem(c,input){
+  if(!dining.test(input)||input.length>110||c.role&&c.role!=='founder'||c.requirements?.length||c.minimum>1)return
+  if(/(?:限定|只要|只找|不想|不需要|不要|拒绝|融资|研究|求职|招聘|捐|回收|预订|自提|外卖|食品安全|[0-9]|https?:|@)|\b(?:only|not|without|donate|funding|investor|hire|recycle|research)\b/i.test(input))return
+  const cn=/[\u3400-\u9fff]/.test(input)
+  const prep=before.test(input)||/备餐.{0,5}(?:太多|过多|偏多|超量)|(?:饭|菜|餐|食物).{0,4}做.{0,3}太多|(?:make|makes|cook|cooks|prepares?|prepping|preparing) too much food/i.test(input)
+  const excess=surplus.test(input)||/剩菜|剩.{0,4}(?:菜|饭)|剩下.{0,4}食物|剩.{0,4}太多|leftovers?/i.test(input)
+  const resale=excess&&sale.test(input)
+  if(!resale&&(!prep||sale.test(input)))return
+  const label=resale?(cn?'剩餐转售平台':'marketplace for selling surplus meals'):(cn?'厨房厨余称重':'weighing kitchen food waste')
+  return {goal:input,cn,parts:[label],branches:[facet(label)],inferred:true}
+ }
  function adapt(brief,input){
-  const c=brief.ctx,p=plan(input)
+  const c=brief.ctx,p=plan(input)||kitchenProblem(c,input)
   if(c.route||c.name||c.org||c.region||c.handle||c.investment||c.excluded?.length||c.foundedYear)return brief
   const tests=!p&&pickupPlan(input)
   if(tests){
@@ -59,7 +73,7 @@ const ScoutBranches=(()=>{
   }
   if(!p)return brief
   const branchPlan={...p,branches:p.branches.map(({kind,label,queries})=>({kind,label,queries}))}
-  const ctx={...c,branchPlan,compareParts:p.parts,minimum:2,role:'founder',scope:false,guestPlan:undefined,practitioner:false,
+  const ctx={...c,branchPlan,compareParts:p.inferred?undefined:p.parts,minimum:p.inferred?1:2,inferred:!!p.inferred||c.inferred,role:'founder',scope:false,guestPlan:undefined,practitioner:false,
    dimensions:p.branches.map(b=>b.label),dimensionKeys:p.branches.map(b=>b.queries[0]),requirements:[]}
   const features=s=>p.branches.filter(b=>b.fits(s)).map(b=>b.label)
   return {...brief,ctx,features,scopeOK:s=>features(s).length>0,taskOK:s=>features(s).length>0,roleOK:s=>/创始人|创办人|\b(?:co[- ]?)?founder\b/i.test(s)}
@@ -133,6 +147,12 @@ const ScoutBranches=(()=>{
     const proof=[a,...more.flatMap(ScoutGuests.owners)].find(v=>v.name===a.name&&company(v)===org&&credited(v,b))
     if(!proof)return
     const x=corroborate(proof,all)
+    if(x&&p.inferred){
+     x.branchLabel=b.label
+     x.branchReason=b.kind==='measurement'?
+      (p.cn?'这个团队用称重记录追踪哪些食物被浪费，能帮你判断备餐量该从哪里减。':'Their team tracks kitchen waste by weight to identify where to cut back on prep.'):
+      (p.cn?'团队做过剩餐转售，可以请教如何在打烊前卖掉多余的餐食。':'Their team built a surplus marketplace. Ask how they sell extra meals before closing.')
+    }
     if(x)x.org=org
     if(x&&x.org!==proof.org)x.headline=x.jobs[0]=proof.title+' · '+org
     return x?{...x,branchEvidence:{index:i,label:b.label,url:x.guests.proof.url}}:null

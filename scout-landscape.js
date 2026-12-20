@@ -51,7 +51,8 @@ const ScoutLandscape=(()=>{
   const place=input.match(/\b(?:in|near|across|from) ([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?)(?:\b|$)/)?.[1]
   const topics=(c.dimensionKeys||[]).filter(x=>/^[a-z][a-z -]{1,34}$/i.test(x)&&!/^open source$|^founder$|^app$|^platform$|^software$/i.test(x))
   const words=unique((input.match(/\b[a-z][a-z-]{3,}\b/ig)||[]).filter(x=>!/^(help(?:ed)?|from|about|need|could|with|give|find|made|looking|wants?|like|best|contact|their|worked|work|really|please|founders?|some(?:one)?|launched?|understand|person|where|what|have|before|that|which|this|should|would|built|created|experience|started|project|using|public|account|first|original|local|email|developer|author|paper|talk|recommend|speak|want|enough|expert|team|real|link|name|designer|engineer|company|working|into|around|related)$/i.test(x)))
-  const query=unique([...signals.map(v=>v[1]),place,...topics,...words].map(v=>v?.toLowerCase())).slice(0,signals.length>1||place?2:3).join(' ')
+  const localTerms=place&&!signals.length?words.filter(s=>!/^(getting|married|locally|assist|possible|without|need)$/i.test(s)):[]
+  const query=unique([...signals.map(v=>v[1]),place,...localTerms,...topics,...words].map(v=>v?.toLowerCase())).slice(0,localTerms.length?6:signals.length>1||place?2:3).join(' ')
   if(query.length<5||!query.includes(' '))return
   const extra=details.filter(([rx])=>rx.test(input))
   const creator=/作者|创作|设计师|artist|designer|illustrator|author|creat(?:or|ed)/i.test(input)

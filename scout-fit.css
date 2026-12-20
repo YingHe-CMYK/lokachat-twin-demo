@@ -107,3 +107,46 @@
 .social .case-drawer summary:hover{color:#183854}
 .social .visible-tests{margin-bottom:6px}
 .social .case-drawer .more-cases{margin:10px 0}
+
+/* One conversation starter. Keep room for the keyboard on short screens. */
+.social .finder{max-width:748px}
+.social .finder:not(.compact){margin-top:clamp(30px,calc(25svh - 95px),172px)}
+.social .finder:not(.compact) h1{font-size:clamp(28px,4vw,42px);line-height:1.25;letter-spacing:-.035em;font-weight:550;margin:0 0 12px}
+.social .finder>p{font-size:16px;line-height:1.6;color:#5e7187;margin-bottom:30px}
+.social .li-label{flex-direction:column;gap:11px;margin:0 0 22px;color:#416181;font-size:13px;letter-spacing:.025em}
+.twin-pearl{display:grid;place-items:center;width:76px;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(ellipse at 30% 16%,#fffd 0%,transparent 32%),
+ radial-gradient(ellipse at 53% 48%,#f7d2e6 2%,#e7bee0 30%,transparent 60%),
+ conic-gradient(from 154deg,#bccdf6,#f9e4c6,#efd2ed,#e7effe,#f4c9df,#c6d7ff,#bccdf6);
+ box-shadow:inset 2px 2px 5px #fff,inset 0 -3px 7px #fff9,0 0 0 1px #91a6c142,0 12px 26px -10px #758fb74a}
+.twin-pearl:after{content:"";display:block;width:4px;height:9px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px #69537f47,14px 0 white,14px 0 0 1px #69537f47;transform:translateX(-7px)}
+.social #brief{padding:18px 18px 14px 22px;border-radius:23px;margin-bottom:24px;box-shadow:0 1px 3px #2443690a,0 16px 46px -19px #425e822b,0 0 0 1px #284d7012}
+.social #brief:focus-within{outline:2px solid #9bbdd8;outline-offset:2px}
+.social #brief textarea{display:block;font-size:17px;min-height:75px;max-height:225px;height:auto;field-sizing:content;resize:none;line-height:1.55;padding:3px 0;margin-bottom:10px}
+.social #brief textarea::placeholder{color:#748497}
+.social .compact #brief textarea{min-height:34px;max-height:136px}
+.social .net-layout{grid-template-columns:minmax(0,1fr)}
+.social .search-context{margin-top:20px}
+.social .search-context>summary{font-size:13px;color:#516982;cursor:pointer;padding:8px 0}
+.social .search-context aside{margin-top:8px}
+.social #net .net-question .net-links{justify-content:flex-start;gap:8px}
+.social #net .net-question .net-heading{align-items:flex-start}
+.social #net .net-question h2{font-size:19px;line-height:1.5}
+.social #net .net-question .net-heading button{padding:5px 10px;background:none}
+.social #net .net-question .net-links button{white-space:normal;text-align:left}
+.social #net .net-limit{margin-top:18px}
+.social .fit-more .fit-proof{margin:12px 0}
+@media(max-width:600px){
+ .social .finder:not(.compact){margin-top:clamp(20px,calc(19svh - 70px),90px)}
+ .social .finder>p{font-size:15px;margin-bottom:24px}
+ .social #brief{padding:14px 14px 12px 16px;border-radius:20px}
+ .social #brief textarea{font-size:16px}
+ .social #net .net-question{padding:16px}
+ .social .li-label{margin-bottom:16px}
+ .twin-pearl{width:66px}
+}
+@media(max-height:540px){
+ .social .finder:not(.compact){margin-top:0}
+ .social .li-label{display:none}
+ .social .finder>p{margin-bottom:16px}
+}

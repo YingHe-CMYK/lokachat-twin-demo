@@ -69,8 +69,11 @@ const ScoutWorkFirst=(()=>{
   if(!subject||!/\p{L}/u.test(subject))return []
   const scan=c.creditScan={interviewCredits:0,read:0,credited:0,checked:0,verified:0}
   const safe=r=>domainOK(r)&&o.valid(r.url)&&!badHost.test(o.host(r.url))&&!/\b(?:press release|sponsored content|job openings?)\b/i.test(r.title)
-  const [articles,other,episodes]=await Promise.all([o.exa('work',subject+' '+(c.role||'')+' built launched led case study',
-   'Find detailed accounts that credit a named person with doing this work. Include the sentences with the person’s full name, role, organization and specific actions. Exclude job ads and directories.'),primary,interviews(o,brief,subject,'work')])
+  // Reuse the work search. Reserve the final web call for an independent
+  // byline, an author account or a professional contact.
+  const [other,episodes]=await Promise.all([primary,interviews(o,brief,subject,'work')])
+  const articles=other.some(safe)||c.requireX?[]:await o.exa('work',subject+' '+(c.role||'')+' built launched led case study',
+   'Find first-hand accounts identifying a person, their role, employer and work. Exclude jobs and directories.')
   const seen=new Set()
   async function read(pages){
    const links=[...new Set(pages.filter(safe).map(r=>r.url))].filter(u=>!seen.has(u)).slice(0,3)

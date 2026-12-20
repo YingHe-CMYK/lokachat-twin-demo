@@ -23,7 +23,7 @@ const ScoutScope=(()=>{
   const add=(label,en,re)=>{if(!rows.some(v=>v.en===en))rows.push({label,en,test:s=>re.test(s)})}
   const cn=/[\u3400-\u9fff]/.test(input)
   const event=/召集人|主办人|组织者|本地.{0,12}活动|(?:community|local) (?:organi[sz]ers?|events?)|run (?:a |the )?local|led a local/i.test(input)
-  const local=event||/线下|本地(?:团队|门店)|当地|local (?:stores?|shops?|venues?)|pop.up store/i.test(input)
+  const local=event||/\blocally\b|\bin person\b|线下|本地(?:团队|门店)|当地|local (?:stores?|shops?|venues?)|pop.up store/i.test(input)
   const build=/(?:开源|开发者|实现过|维护过|\b(?:open.source|developer|built|implement\w*|personally worked)\b)/i.test(input)
   if(local){
    const city=localCities.find(([c,e])=>input.includes(c)||input.includes(c.replace('台','臺'))||new RegExp('\\b'+e+'\\b','i').test(input))
@@ -54,6 +54,15 @@ const ScoutScope=(()=>{
   }
   if(/从一.{0,8}多.{0,2}店|从单店.{0,9}多店|from (?:a |one |1 )?(?:single )?(?:store|shop|location) to (?:many|multiple|\d+)/i.test(input)){
    add(cn?'本人负责单店扩张':'Led multi-store expansion','store expansion',/(?:负责|主导|带领).{0,32}(?:从|由)(?:一|1|单).{0,8}(?:至|到|扩).{0,8}店|\b(?:led|oversaw|grew|scaled|expanded)\b[^.!?]{0,70}\bfrom (?:a single|one|1) (?:stores?|shops?|bakeries|bakery|locations?)?[^.!?]{0,28}\bto (?:[2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten|multiple|many)\b/i)
+  }
+  if(/(?:who|that|has|have|already) (?:actually |already )?launched (?:a |an |the )?|实际(?:上线|推出)|上线过|已经上线/i.test(input)&&!event){
+   add(cn?'已对外推出':'Already launched','launched',/(?:已(?:经)?上线|正式上线|对外提供|正式发布)|\b(?:launched|rolled out|went live|now serves?|available (?:now|since|in)|has been operating)\b(?![^.!?]{0,36}\b(?:pilot|trial|prototype|beta|test)\b)/i)
+  }
+  if(/(?:vintage|antique|old).{0,35}(?:dress|gown|garment)|(?:礼服|婚纱).{0,16}(?:改|修复)/i.test(input)){
+   add(cn?'衣物改制':'Garment alterations','alterations',/\b(?:alterations?|alter(?:ed|ing)?|tailor(?:ing)?|restor(?:e|ation))\b|改制|修改|修复/i)
+   add(cn?'复古服装':'Vintage garments','vintage garments',/\b(?:vintage|antique|heirloom|historic|period)\b|复古|古董|传家/i)
+   if(/bridal|wedding|婚纱/i.test(input))add(cn?'婚纱':'Bridal wear','bridal',/婚纱|\b(?:bridal|wedding (?:dresses|dress|gowns?))\b/i)
+   if(/original lace|原有蕾丝/i.test(input))add(cn?'保留蕾丝':'Preserve original lace','preserve lace',/(?:preserv|retain|keep|kept|reus|sav(?:e|ing))[^.!?]{0,35}\blace\b|保留.{0,10}蕾丝/i)
   }
   if(event)add(cn?'组织或主办':'Organized the activity','organizer',/组织者|主办|策划|召集人|籌辦|主辦|organis(?:ed|er)|organiz(?:ed|er)|hosted|project lead|\bled\b|coordinator/i)
   // For "turn A into B" both sides matter. Don't let an unrelated open-source

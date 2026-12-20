@@ -1053,3 +1053,17 @@
   color: #315576;
   font-size: .78rem;
 }
+
+#workspace.people-app-active .people-directions { margin: 0 auto 18px; }
+#workspace.people-app-active .people-directions summary {
+  width: fit-content;
+  margin: 0 auto;
+  color: #516982;
+  cursor: pointer;
+  font-size: .84rem;
+  line-height: 1.9;
+}
+#workspace.people-app-active .people-directions[open] summary { margin-bottom: 14px; }
+#workspace.people-app-active .people-directions .app-skill-options { margin: 14px 0; }
+#workspace.people-app-active .app-capability-description { margin-bottom: 8px; }
+#workspace.people-app-active .app-capability-description a { font-size: .8rem; white-space: nowrap; }

@@ -12,7 +12,7 @@ assert(/^https:\/\/yinghe-cmyk\.github\.io\/lokachat-twin-demo\/scout\.html\?|^h
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base,{waitUntil:'domcontentloaded'})
   for(const id of process.env.REVIEW_SCOPES?[0,1,2,5,6,7]:[2,3,4,18]){
-   if(id===18)await page.locator('#try-interview').click()
+   if(id===18)await page.goto(base+'&try=interview',{waitUntil:'domcontentloaded'})
    else{
     await page.fill('#brief textarea',rows[id].q)
     await page.click('#brief button')

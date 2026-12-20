@@ -16,8 +16,9 @@ assert(ids.every(k=>['trace','distribution','comparework','methods','interview',
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base,{waitUntil:'domcontentloaded'})
   for(const id of ids){
-   if(!await page.locator('#try-'+id).isVisible())await page.locator('details.case-drawer summary').click()
-   await page.locator('#try-'+id).click()
+   const url=new URL(base)
+   url.searchParams.set('try',id)
+   await page.goto(url.href,{waitUntil:'domcontentloaded'})
    await page.waitForSelector('.net-done',{timeout:85000})
    const data=await page.evaluate(()=>{
     const {reason,ctx,stats,candidates,ms}=scoutState.online

@@ -16,6 +16,10 @@ const ScoutIntent=(()=>{
   return true
  }
  const lexicon=[
+  ['独立游戏','indie game',/独立游戏|\bindie[ -]?games?\b/i,/独立游戏|\b(?:indie[ -]?games?|independent game\w*|indiedev)\b/i],
+  ['游戏美术','game artist',/游戏.{0,6}(?:美术|原画师)|\bgame (?:artists?|illustrators?)\b/i,/美术师|原画师|\b(?:artist|illustrator|game art)\b/i],
+  ['像素画','pixel art',/像素画|像素美术|\bpixel[ -]?art\b/i],
+  ['家具翻新','furniture restoration',/家具.{0,5}(?:修复|翻新)|(?:restor\w*|refinish\w*).{0,24}furniture|furniture restoration/i,/(?:家具.{0,5}(?:修复|翻新)|(?:restor\w*|refinish\w*).{0,36}(?:furniture|chairs?|tables?|cabinets?)|furniture restoration)/i],
   ['社区电台','community radio',/社区电台|社区广播|\bcommunity radio\b/i],
   ['烘焙门店','bakery',/面包店|烘焙店|面包门店|\bbaker(?:y|ies)\b/i,/\bbaker(?:y|ies)\b|面包店|烘焙店/i],
   ['线下快闪店','pop-up retail',/快闪店|快闪活动|pop[- ]?up (?:store|shop|retail)/i],
@@ -41,7 +45,7 @@ const ScoutIntent=(()=>{
   ['人声剪辑','speech editing',/人声剪辑|speech editing|edit(?:s|ing)? (?:your )?(?:voice|speech|audio|podcasts?)|(?:podcast|speech|voice|audio) edit(?:or|ing)|remove (?:filler|silence)|studio sound/i],
   ['自动后期','automatic post-production',/自动后期|自动剪辑|(?:automatic|automat(?:e|es|ed|ically|ion)|AI[- ](?:powered|assisted)?).{0,65}(?:podcast|post.production|audio|editing|speech)|(?:podcast|post.production|audio).{0,45}(?:automati|AI (?:edit|enhanc))/i],
   ['订阅产品','subscriptions',/订阅|subscription|recurring revenue|\bmrr\b/i],
-  ['付费转化','paywall conversion',/试用.{0,18}付费|转付费|付费墙|付费转化|付费的人却很少|paywall|moneti[sz]ation|trial.to.paid|conversion rate/i],
+  ['付费转化','paywall conversion',/试用.{0,18}付费|转付费|付费墙|付费转化|付费的人却很少|paywall|moneti[sz]ation|trial.to.paid|\btrials?\b.{0,38}\b(?:paid|paying|upgrades?|convert)\b|conversion rate/i],
   ['搜索引擎优化','SEO',/\bSEO\b|搜索引擎优化|自然搜索流量|organic search|search engine optimi[zs]ation/i],
   ['内容营销','content marketing',/内容(?:营销|增长|获客)|(?:靠|通过|做)内容.{0,8}(?:SEO|增长|获客)|content (?:marketing|growth|strategy|distribution)/i],
   ['用户留存','retention',/留存|续费|流失率|用户流失|客户流失|retention|churn|renewal/i],
@@ -97,7 +101,7 @@ const ScoutIntent=(()=>{
   ['founder',/品牌主理人|创始人|创业者|创办人|创立者|founded|founder/i,/founder|founded|brand owner|创始人|创办人|主理人/i],
   ['technical lead',/技术.{0,5}(?:负责|联合创始|合伙)|负责技术|technical (?:co-?founder|strategy|lead)|head of engineering/i,/\bcto\b|chief tech|technical|engineering|architect|技术/i],
   ['executive',/管理团队|高管|决策层|\bexecutives?\b/i,/\b(?:ceo|cto|cfo|coo|cpo|chief|president|vp|executive)\b/i],
-  ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|\binvestors?\b|\bvc\b|venture capitalists?|venture partners?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
+  ['investor',/投资人|投资者|基金合伙人|风投|投资合伙人|谁(?:曾经)?投过|\bwho (?:has |personally )?(?:invested in|backed)\b|\binvestors?\b|\bvc\b|venture capitalists?|venture partners?/i,/\binvest(?:or|ing|ment|ments|s)?\b|partner|venture|capital|投资人/i],
   ['partner',/(?:基金|投资)合伙人|(?:general|venture|managing) partners?\b/i,/\bpartner\b|合伙人/i],
   ['researcher',/研究员|研究者|学者|教授|论文作者|通讯作者|通信作者|corresponding authors?|research (?:scientist|engineer)|researcher|professor/i,/research|scientist|professor|ph[. ]?d|研究|教授/i],
   ['growth',/增长负责人|增长专家|增长操盘手|增长的?操盘手|growth (?:lead|operators?|expert)|head of growth/i,/growth|marketing|monetization|retention|\bseo\b|customer success|growth product|增长/i],
@@ -109,13 +113,15 @@ const ScoutIntent=(()=>{
   [/北美|north america/i,'North America'],[/芝加哥|\bChicago\b/i,'Chicago'],[/多伦多|\bToronto\b/i,'Toronto'],[/柏林|\bBerlin\b/i,'Berlin'],
   [/奥地利|austri(?:a|an)\b/i,'Austria'],[/美国|united states|\busa\b/i,'United States'],[/\bU\.?S\b\.?/,'United States'],[/英国|united kingdom|\buk\b/i,'United Kingdom'],
   [/湾区|bay area|san francisco/i,'San Francisco'],[/纽约|new york/i,'New York'],[/新加坡|singapore/i,'Singapore'],
-  [/德国|germany|german\b/i,'Germany'],[/伦敦|london/i,'London'],[/加拿大|canada/i,'Canada'],[/巴黎|paris\b/i,'Paris']
+  [/德国|germany|german\b/i,'Germany'],[/东京|\btokyo\b/i,'Tokyo'],[/伦敦|london/i,'London'],[/加拿大|canada/i,'Canada'],[/巴黎|paris\b/i,'Paris']
  ]
  const trim=v=>typeof v==='string'&&!/^(none|yes|no|n\/a|unknown|not specified|undefined|null|[{}])$/i.test(v)?v.replace(/[<>{}@]/g,' ').trim().slice(0,128):''
  const lead=v=>v.replace(/(?:想聊|讨论|想请教|想了解|方便交流|to discuss|to talk about|to learn about|to help me with).{1,120}$/i,'').trim()
  // Treat preferences as ranking hints, even if they contain a job or location.
  // A superlative about the person is part of the request, not a preference.
  function requiredText(input){
+  // A clicked answer starts a new requirement, even after "preferably …".
+  if(input.includes(' · '))return input.split(' · ').map(requiredText).join(' · ')
   const soft=/最好(?!的|人选|不过|谁|[？?。！!]|$)|优先(?:考虑)?|加分项?|如果还能|如果有|可选项?(?:为|是|[：:])|\b(?:optionally|preferably|(?:(?:i|we)(?:['’]d| would)? )?prefer|ideally|(?:a )?bonus if|nice to have|(?:it would be )?a plus if)\b/i
   const after=/(?:会更好|(?:就|则)?更佳|更好|可加分|加分项?|非必需|非必选|可选|\b(?:is|are|would be|would also be) (?:a (?:bonus|plus)|optional|nice to have|a nice[- ]to[- ]have))\s*$/i
   // End a preference at the next clause. In particular, a following English
@@ -133,43 +139,138 @@ const ScoutIntent=(()=>{
   if(typeof ScoutMarket!=='undefined'&&ScoutMarket.identify(s).length)return true
   return /(?:开发过|搭建过|上线过|实现过|做(?:出|成)?过).{2,32}(?:产品|软件|应用|工具|系统)|\b(?:built|shipped|developed|implemented|deployed)\b.{1,55}\b(?:tool|software|system|service|app|product)s?\b/i.test(s)
  }
+ // Personal collections can call for different trades. Ask about the
+ // desired result first, and only ask for a city for an on-site service.
+ function collectionService(s,cn){
+  if(/@\w|https?:|开源|论文|创始人|开发者|工程师|软件|工具|应用|产品|设计师|摄影师|\b(?:software|apps?|tools?|open[- ]source|authors?|researchers?|engineers?|founders?|photographers?|designers?)\b/i.test(s))return
+  const photos=/照片|相片|相册|底片|胶片|幻灯片|\b(?:photos?|photographs?|photo albums?|film negatives?|slides?)\b/i
+  const papers=/老信件|旧信件|手稿|家书|家庭档案|剪报|日记本|\b(?:family (?:documents|letters|papers|archives)|old letters|diaries|scrapbooks|manuscripts)\b/i
+  const material=photos.test(s)?['照片','photographs',photos]:papers.test(s)?['纸本资料','paper records',papers]:null
+  const local=/上门|到店|本地|当地|线下|当面|附近|现场|\b(?:in[- ]person|on[- ]site|near me|local(?:ly)?|come to (?:my|our))\b/i.test(s)
+  const repair=/修理|维修|修复|修补|修好|修缮|\b(?:repair\w*|restor\w*|mend\w*|fix(?:ing|ed)?)\b/i
+  if(!material&&!(local&&repair.test(s)&&/家电|手表|钟表|相机|家具|自行车|缝纫机|\b(?:appliance|watch|clock|camera|furniture|bicycle|bike|sewing machine)s?\b/i.test(s)))return
+  if(!/找|请人|谁能|谁会|帮|推荐|处理|怎么办|如何|我有|家里|\b(?:someone|somebody|anyone|who|help|looking for|i have|i inherited|need|recommend)\b/i.test(s))return
+  const options=[
+   ['扫描成电子版','Digitize the originals',/扫描|数字化|数码化|电子化|电子版|翻拍|\b(?:scan(?:ned|ning|s)?|digiti[sz]\w*|digital (?:files|copies))\b/i],
+   ['分类整理归档','Organize the collection',/整理|分类|归档|编目|去重|按年代|\b(?:organi[sz]\w*|catalog\w*|sort(?:ing)? (?:my|the|our|by|them)|deduplicat\w*|indexing)\b/i],
+   ['修复受损原件','Repair damaged originals',repair]
+  ]
+  const positive=s.replace(/(?:不需要|不用|不要|不想|无需)(?:扫描|归档|整理|修复|数字化)|\b(?:not|no|without) (?:scanning|digitizing|sorting|organizing|restoration|repair\w*)\b/gi,' ')
+  const selected=s.includes(' · ')&&options.find(row=>row[cn?0:1]===s.split(' · ').at(-1).trim())
+  const tasks=selected?[selected]:options.filter(row=>row[2].test(positive))
+  if(!tasks.length&&!/处理|保管|保存|家里|家人|家中|老照片|旧照片|旧相册|一[箱盒堆批]|遗留|我有|\b(?:my|our|family|old|boxes?|inherited|deal with|sort out|preserve|collection|archives?)\b/i.test(s))return
+  const vagueSorting=!selected&&tasks.length===1&&tasks[0]===options[1]&&/整理一下|收拾一下|\bsort out\b/i.test(positive)&&!/分类|归档|按年代|编目|去重|电子版|扫描|数字化|修复|相簿|\b(?:deduplicate|catalog|by date|digital)\b/i.test(positive)
+  const ambiguous=material&&(vagueSorting||!tasks.length||tasks.length>1&&/还是|或者|不确定|\bor\b|not sure/i.test(positive))
+  const city=local&&(places.find(([cue,label])=>cue.test(s)&&!['North America','United States','United Kingdom','Germany','Canada','Austria'].includes(label))?.[1]||
+   s.match(/北京|上海|深圳|杭州|广州|成都|重庆|武汉|南京|苏州|台北|香港|东京/)?.[0]||
+   s.match(/(?:^|住在|位于|在|到|[，,。 ])([\u3400-\u9fff]{2,5}(?:市|区|县))|\b(?:in|near|around|from) ([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?)(?![a-z])/)?.slice(1).find(Boolean))
+  if(ambiguous)return {prompt:cn?'你想把这些资料扫描成电子版、整理归档，还是修复受损的原件？':'Would you like to digitize the originals, organize the collection, or repair damaged originals?',choices:options.map(o=>o[cn?0:1])}
+  if(local&&!city)return {prompt:cn?'你希望在哪座城市或哪个地区安排当面服务？':'In which city or area do you need in-person help?',choices:[]}
+  return {facets:material?[material,...tasks]:[],city}
+ }
+ const loyalty=/会员(?:积分|复购|卡|体系|制|项目|计划|运营|权益|奖励|方案|忠诚)|积分(?:兑换|奖励|计划|体系|制度|项目|活动|卡)|集点卡|集章卡|顾客忠诚|客户忠诚|\b(?:(?:customer |retail )?(?:loyalty|rewards?|frequent[- ]buyer|membership|points?)[ -](?:programmes?|programs?|schemes?|cards?|clubs?|systems?)|customer loyalty|punch cards?|repeat purchases? (?:for|by|among) members|member repeat purchases?)\b/i
+ const operating=/运营|操盘|跑过|跑了|经营过|管理过?|做过|负责过?|推行|落地|执行|上线过|搭建过|\b(?:ran|run|runs|running|manage[ds]?|managing|led|operat(?:e[ds]?|ing)|oversaw|oversee\w*|administer\w*|roll(?:ed|ing) out|implement(?:ed|ing)|launched|in charge of|responsible for)\b/i
+ const advising=/咨询|顾问|建议|提供指导|辅导|\b(?:advis(?:e[ds]?|ing|[oe]rs?|ory)|consult(?:ed|ing|ants?)|advice|recommendations?)\b/i
+ function loyaltyEvidence(text){
+  return text.split(/[。！？;；，]|\.\s+|,\s+|\b(?:whereas|while|but)\b/i).some(part=>{
+   if(!loyalty.test(part)||!operating.test(part)||advising.test(part))return false
+   if(/没有|没做过|从没|从未|并未|不是|未曾|并非|计划要|打算|准备|拟启动|软件|卖给|供应商|\b(?:not|never|no|without|didn['’]t|hasn['’]t|plans? to|planning to|wants? to|will|software|vendor|(?:tool|app|platform) for)\b/i.test(part))return false
+   const phrase=part.match(loyalty),at=phrase.index,verb=part.search(operating)
+   return !(verb>=at&&verb<at+phrase[0].length)&&Math.abs(at-verb)<75&&!/\b(?:how|who|that|about|whose)\b|的团队|的公司|的门店/i.test(part.slice(Math.min(at,verb),Math.max(at,verb)))
+  })
+ }
+ // A click supplies a concrete search criterion. Keep it with its labels
+ // so generic wording in the opening request cannot crowd it out.
+ const goals={
+  project:[
+   ['验证需求，找做过用户访谈的产品负责人','Validate demand with a product lead','customer discovery',/用户访谈|需求验证|验证需求|customer (?:discovery|interviews?)|user interviews?|market validation/i],
+   ['做出原型，找开发者','Build a prototype with a developer','prototyping',/原型|样机|prototyp\w*/i],
+   ['找到首批客户，找增长负责人','Find first customers with a growth lead','first customers',/首批客户|早期客户|(?:first|early|initial) (?:paying )?customers?/i]
+  ],
+  business:[
+   ['验证市场需求','Test market demand','market validation',/验证市场|市场需求|市场验证|market (?:validation|demand|research)|validat\w* (?:market )?demand/i],
+   ['测算启动成本','Estimate startup costs','startup costs',/启动成本|创业成本|开办费|(?:startup|start-up|launch|initial) (?:costs?|expenses?)/i],
+   ['找到首批客户','Find my first customers','first customers',/首批客户|早期客户|(?:first|early|initial) (?:paying )?customers?/i]
+  ],
+  food:[
+   ['了解食品经营许可','Understand food business permits','food business licensing',/食品经营许可|餐饮许可|food (?:business |service |safety )?(?:permits?|licen[cs]\w*)/i],
+   ['请教食品定价和成本核算','Set food prices and calculate costs','food costing and pricing',/食品定价|餐饮成本|菜品定价|food (?:cost\w*|pric\w*)|menu pricing/i],
+   ['找到首批食品买家','Reach the first customers for my food business','food customer acquisition',/食品买家|餐饮获客|(?:food|restaurant|catering).{0,50}(?:customer acquisition|first customers|buyers)|(?:first customers|buyers|customer acquisition).{0,50}(?:food|restaurant|catering)/i]
+  ],
+  venue:[
+   ['办活动，找活动策划人','Host events with an event organizer','event planning',/活动策划|策划活动|活动组织|event (?:plann\w*|organi[sz]\w*)|hosted events?/i],
+   ['开快闪店，找零售运营负责人','Run a pop-up shop with a retail operations lead','pop-up retail',/快闪店|快闪活动|pop[- ]?up (?:store|shop|retail)/i],
+   ['出租场地，找商业地产经纪人','Rent it out through a commercial property agent','commercial property leasing',/出租场地|场地租赁|商业地产|commercial (?:property|real estate|leasing)|venue rental/i]
+  ]
+ }
  function infer(input){
   const required=requiredText(input)
-  const workIntent=workRequest(required)
+  // A rejected plan is context, not a request for an investor. Keep the
+  // original requirements for exclusion checks, and scope negation to the
+  // object of the verb so a subsequent, positive request still counts.
+  const active=required
+   .replace(/(?:不(?:是(?:在|为了|要)?|想|要|需要|打算|考虑|准备|用|再|会)?|没有(?:在|打算|计划)?|要不要|是否)(?:去|做|进行|找|寻找|接触|联系)?(?:融资|募资|筹资|筹款|投资人|投资者|融(?:一轮|种子轮?|天使轮?|[a-d]轮))/gi,' ')
+   .replace(/\b(?:not|no(?: longer)?|don['’]t|do not|aren['’]t|isn['’]t|won['’]t|whether to) (?:(?:currently|planning on|planning to|looking to|looking for|seeking|want to|want|need to|need) )?(?:fundrais(?:e|ing)|rais(?:e|ing) (?:an? |our |my )?(?:(?:pre[- ]?)?seed(?: round)?|series [a-d]|money|capital|funds?|funding)|(?:an? )?(?:investors?|investment|funding))\b/gi,' ')
+  const declinedFunding=active!==required
+  const goal=active.replace(/不(?:打算|需要|准备|想|在)?招聘|\b(?:not|aren['’]t|isn['’]t) (?:currently )?(?:hiring|recruiting)\b/gi,' ')
   const cn=/[\u3400-\u9fff]/.test(input)
   const t=(a,b)=>cn?a:b
-  const target=required.split(/(?:帮我找|想找|找几位|希望认识|looking for|help me find|find me|connect me with)\s*/i).at(-1)
+  const service=collectionService(goal,cn)
+  // Separate the asker's own business from the experience being requested.
+  // Looking for advice from an operator does not make the operator a consultant.
+  const program=loyalty.test(goal)
+  const request=program?goal
+   .replace(/^(?:(?:我|我们)(?:是|创办|开了?|经营|有|在)[^，。！？,;]{1,55}[，。！？,;]|(?:i|we) (?:run|own|founded|started|operate|am|are|have) [^,.;!?]{1,80}?(?:[,.;!?]|\s+and\s+(?=(?:want|need|would like|am looking|are looking))))\s*/i,
+    prefix=>/找|请教|认识|联系|推荐|需要|\b(?:looking|seeking|find|want|need|meet|connect|talk)\b/i.test(prefix)?prefix:'')
+   .replace(/(?:不找|不要|排除|不是|不需要|别(?:给我)?(?:推荐|找))(?:只做|只会|做)?(?:咨询|顾问|创始人|创业者)|\b(?:no|not|excluding|exclude) (?:an? )?(?:founders?|advis[oe]rs?|consultants?)\b/gi,' '):goal
+  const target=request.split(/(?:帮我找|想找|找几位|希望认识|looking for|help me find|find me|connect me with)\s*/i).at(-1)
    .replace(/^(?:我是|作为|我是一名|i am |i['’]m |as a )[^\n，。,.]{0,40}(?:投资人|创业者|创始人|研究员|工程师|founder|investor|developer|researcher)\s*[，。,.]\s*/i,'')
+  const consultancy=program&&/顾问|咨询师|只做咨询|\b(?:advis[oe]rs?|consultants?)\b/i.test(target)
+  const direct=/亲自|本人|实际|自己|操盘|\b(?:personally|actually|themselves|who (?:has )?(?:ran|run|managed|operated))\b/i.test(target)
+  const operated=program&&(!consultancy||direct)&&operating.test(target)&&!/没有(?:实际|亲自)?(?:做过|运营过|管理过)|未曾(?:做过|运营过)|\b(?:never|has not|hasn['’]t|did not|didn['’]t) (?:actually )?(?:run|ran|managed?|operated?)\b/i.test(target)
+  const advisor=consultancy&&!operated
+  const workIntent=!operated&&!advisor&&workRequest(goal)
   const explicit=jobs.some(j=>j[1].test(target))
-  const fundraising=/融\s*(?:首轮|一笔|第[一二三]笔|\d[\d,.]*\s*(?:万|亿|[mMkK])?(?:美元|欧元|人民币|元)?)?.{0,7}(?:种子轮|pre[- ]?seed|[A-D]\s*轮)|融资|筹资|筹款|融(?:一轮|天使|种子|[ABC]轮|pre[- ]?seed)|募资|rais(?:e|ing) (?:a |our |my )?(?:pre.seed|seed|capital|funding|series)|fundrais/i.test(required)
-  const paying=/付费墙|转付费|付费转化|试用.{0,18}付费|转化率|paywall|trial.to.paid|conversion rate/i.test(required)
+  const fundraising=/融\s*(?:首轮|一笔|第[一二三]笔|\d[\d,.]*\s*(?:万|亿|[mMkK])?(?:美元|欧元|人民币|元)?)?.{0,7}(?:种子轮|pre[- ]?seed|[A-D]\s*轮)|融资|筹资|筹款|融(?:一轮|天使|种子|[ABC]轮|pre[- ]?seed)|募资|rais(?:e|ing) (?:a |our |my )?(?:pre.seed|seed|capital|funding|series)|fundrais/i.test(goal)
+  const paying=/付费墙|转付费|付费转化|试用.{0,18}付费|转化率|paywall|trial.to.paid|\btrials?\b.{0,38}\b(?:paid|paying|upgrades?|convert)\b|conversion rate/i.test(required)
   const leads=/获客成本|投放成本|用户留存|用户流失|客户流失|内容营销|自然搜索流量|SEO.{0,10}增长|user acquisition|churn rate|retention rate|\bchurn\b|improv(?:e|ing) retention|\bSEO (?:growth|specialist|strategist)/i.test(required)
   const implementation=/接入|调试|排障|排查|超时|集成|对接|debug|integrat(?:ing|ion)|timeouts?/i.test(required)
   const engineering=/网关|路由|推理部署|开源|开发套件|API|\bSDK\b|open.source|inference|gateway/i.test(required)
   const partner=/技术合作|联合开发|technical partnership/i.test(required)
-  const productRequest=workIntent||typeof ScoutMarket!=='undefined'&&(ScoutMarket.needs(required)||/谁做过.{3,28}(?:产品|服务)|(?:有过|做过|上线过|发布过).{1,32}(?:产品|软件|应用).{0,8}(?:人|团队)|who (?:built|launched|shipped) (?:an? |the )?(?:product|service|software|app) (?:for|to)/i.test(required))
-  const inferRole=explicit?'':fundraising?'investor':paying||leads?'growth':partner&&engineering?'founder':implementation&&engineering?'developer':/论文作者|发表.{0,20}论文|wrote (?:the |a )?paper/i.test(required)?'researcher':productRequest?'founder':''
-  const vague=required.replace(/(?:[一二两三四五六七八九十几多\d]+\s*(?:个|名|位)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b)\s*/gi,'').replace(/\s+/g,' ').trim()
+  const productRequest=workIntent||typeof ScoutMarket!=='undefined'&&(ScoutMarket.needs(goal)||/谁做过.{3,28}(?:产品|服务)|(?:有过|做过|上线过|发布过).{1,32}(?:产品|软件|应用).{0,8}(?:人|团队)|who (?:built|launched|shipped) (?:an? |the )?(?:product|service|software|app) (?:for|to)/i.test(goal))
+  const inferRole=explicit?'':operated?'operations':advisor?'advisor':fundraising?'investor':paying||leads?'growth':partner&&engineering?'founder':implementation&&engineering?'developer':/论文作者|发表.{0,20}论文|wrote (?:the |a )?paper/i.test(required)?'researcher':productRequest?'founder':''
+  const vague=goal.replace(/(?:[一二两三四五六七八九十几多\d]+\s*(?:个|名|位)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b)\s*/gi,'').replace(/\s+/g,' ').trim()
   const question=(prompt,choices)=>({prompt,choices})
+  const ask=(prompt,kind)=>question(prompt,goals[kind].map(([zh,en])=>t(zh,en)))
+  const nextStep=()=>ask(t('你最希望对方帮你推进哪件事？','What would you like help with first?'),'project')
   let clarify=null
-  if(!explicit&&!inferRole&&!/[A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:公司|团队)|\b(?:at|of) [A-Z]\w+/.test(input)){
+  const collaboration=/合作伙伴|合作者|找人合作|\b(?:partners?|collaborators?|someone to collaborate with)\b/i.test(goal)
+  const unsettled=/没(?:有)?(?:想好|想清楚|定好|确定|决定)|还没定|不确定|不知道|没方向|怎么分工|谁来做什么|\b(?:not (?:yet )?sure|unsure|undecided|no idea|haven['’]t (?:decided|figured out)|how to split (?:the )?work)\b/i.test(goal)
+  // Unsure whom to ask is different from being unsure what they would do.
+  const assigned=collaboration&&(/(?:负责|擅长|承接|承担|主导|协助|开发|搭建|设计|运营|帮忙|帮我们|帮我(?!们))(?!什么|哪|谁|分工|比较好|[做干]什么|找|联系|推荐|介绍|看看|想想)[\u3400-\u9fffA-Za-z]{2,}|销售|获客|选址|投放|联合开发|做推广/.test(goal)||
+   /\b(?:sales|marketing|distribution|recruiting|design|engineering|fundraising|acquisition|retention|conversion|to (?:help (?:us |me )?)?(?:run|lead|build|design|develop|implement|market|sell|manage|organize|recruit|produce|expand|launch))\b/i.test(goal))
+  const barePartner=/(?:^|[。！？.!?;；，,]\s*)(?:想找人合作|找人合作|(?:(?:i|we) (?:am |are )?|i['’]m |we['’]re )?(?:just )?(?:looking for|find|need) (?:an? )?(?:good |suitable |business )?(?:partner|someone to collaborate with))[。！？.?! ]*$/i.test(goal.trim())
+  if(!input.includes(' · ')&&!explicit&&!inferRole&&!/[A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:公司|团队)|\b(?:at|of) [A-Z]\w+/.test(input)){
    if(/增长|growth|增加收入/.test(input)&&!paying&&!leads)
     clarify=question(t('你最想先改善哪一步？','Which part of growth matters most?'),[t('降低获客成本','Reduce user acquisition cost'),t('提升试用转付费','Improve trial-to-paid conversion'),t('提高用户留存','Raise the retention rate')])
-   else if(/^(?:想|打算|我想|我们想|请帮我|希望|找人|想找人|需要|要)?(?:找|认识|聊聊|请教|对接)?.{0,14}(?:合作者|合作伙伴|合适的人聊聊|有人脉的人|认识点人|找个方向|从哪入手)[？。！? ]*$|^(?:i'm |i am )?(?:looking for|find|i need) (?:a |an )?(?:good |suitable )?(?:partner|someone to collaborate with)[.? ]*$/i.test(input))
+   else if(!input.includes(' · ')&&!assigned&&(barePartner||collaboration&&unsettled||/^(?:想|打算|我想|我们想|请帮我|希望|找人|想找人|需要|要)?(?:找|认识|聊聊|请教|对接)?.{0,14}(?:合作者|合作伙伴|合适的人聊聊|有人脉的人|认识点人|找个方向|从哪入手)[？。！? ]*$/.test(goal.trim())))
     clarify=question(t('这次合作最需要对方带来什么？','What do you need from a partner?'),[t('一起开发产品，找技术合伙人','Build a product with a technical founder'),t('打开销售渠道，找增长负责人','Reach new customers with a growth lead'),t('为项目融资，找投资人','Raise capital from investors')])
    else if(/^(?:想|我|给|帮|请|能否|一下|认识|找到?|联系|推荐|需要|最|高手|大咖|不确定|没想好|不知道|应该|该|和|要|先|谁合适|合适|牛人|厉害|好|合适|的|人|专家|顶尖|优秀|选|谁|是|找出|大牛|位|合作|做|个|聊聊|很|靠谱|牛|AI|方向|懂|擅长|[？?。！,\s，])+$/i.test(vague)||
     /^(?:(?:who (?:is|are)|who['’]s|(?:help me |can you )?find(?: me)?|show me|recommend|suggest|i need) )?(?:the )?(?:very )?(?:best |top |most qualified |good |great |right |ideal )?(?:person|someone|people|experts?|practitioners?|candidates?|talent|contacts?)(?: (?:to (?:ask|contact|talk to|speak to)|(?:for|in|at) ai))?[.?! ]*$/i.test(vague))
-    clarify=question(t('你希望这个人帮你解决什么问题？','What would you like this person to help with?'),[t('为 AI 产品找种子轮投资人','Find seed investors for AI products'),t('找做过大模型网关的创始人','Find founders building LLM gateways'),t('请教订阅产品的付费转化','Improve subscription paywall conversion')])
+    clarify=nextStep()
   }
   // For a broad venture request, choosing a specialist before knowing the
   // operation and the bottleneck can send the user to the wrong profession.
   if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&
     /(?:生意|创业|开店|business|startup|venture)/i.test(input)&&/(?:做起来|迈出第一步|起步|从哪开始|帮.{0,3}创业|off the ground|get started|where to start|starting (?:out|a business)|start my)/i.test(input)&&
-    !/融资|投放|开第二|选址|找客户|许可|推广|fundraising|raising|permit|licen[cs]ing|marketing|location|finding customers/i.test(input))
-   clarify=question(t('你打算在哪里做哪种生意，眼下最需要对方帮你做什么？','What kind of business are you starting, where will you operate, and what do you need help with first?'),[])
+    !/融资|投放|开第二|选址|找客户|许可|推广|fundraising|raising|permit|licen[cs]ing|marketing|location|finding customers/i.test(goal)){
+   const food=/食品|餐饮|餐馆|食物|\b(?:food|restaurant|catering)\b/i.test(goal)
+   clarify=food?ask(t('做餐饮或食品生意，你最需要先解决什么？','What do you need help with first for your food business?'),'food'):
+    ask(t('生意起步时，你最想先解决什么？','What do you need help with first to start the business?'),'business')
+  }
   if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&/播客|podcasts?/i.test(input)&&/想.*聊聊|找人聊|认识一些|find someone to talk to|talk to someone/i.test(input)&&!/(?:剪辑|音频|录制|降噪|嘉宾|主持人|营销|投放|增长|后期|audio|marketing|advertising|host|guest)/i.test(input))
    clarify=question(t('你希望通过播客达成什么？','What would you like a podcast to help with?'),[t('找合适的主持人谈合作','Partner with a host'),t('找懂这行的嘉宾','Interview an industry expert'),t('请教做过播客营销的增长负责人','Learn from a podcast marketer')])
-  if(!inferRole&&!explicit&&!clarify&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
+  if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
    /^(?:想|帮我|我想|我需要|请|我)?(?:认识|请教|找|推荐|联系).{1,28}(?:领域|方向|相关|行业|这块|方面|的|做).{0,10}(?:人|专家|高手|大牛|朋友|同行|团队|牛人)[？。！? ]*$|^(?:i want to |help me )?(?:meet|find|talk to|connect with) (?:someone|people|an? expert) (?:in|working in|who knows|for) .{2,60}$/i.test(target))
    clarify=question(t('你最想和对方聊什么？','What would you like to discuss?'),[t('了解产品，找创始人','The product, with a founder'),t('请教技术实现，找开发者','Implementation, with a developer'),t('聊融资，找投资人','Funding, with an investor')])
   // Reconnecting with a specific person requires an identity clue, even
@@ -190,28 +291,34 @@ const ScoutIntent=(()=>{
    const unnamedEvent=/(?:that |the |yesterday.s |last (?:week|month|night).?s |recent )(?:product )?(?:launch|demo|meetup|event|talk|panel|conference)\b|(?:上次|上周|昨天|前天|那个|那次|那场).{0,8}(?:路演|发布会|见面会|演示|大会)/i.test(input)
    const singleName=/(?:[Ff]ind|[Ll]ocate|[Rr]each|[Cc]ontact|[Ii]ntroduce me to|[Ww]ho (?:is|was)|[Aa]sk|找|联系|认识)\s+([A-Z][a-z'-]{1,30})\s+(?:from|at|who|that|in|on|after)\b/.test(input)||/(?:找|联系|认识|叫|见过).{0,18}(?:那位|那个人|[A-Z][a-z'-]{1,30})(?! [A-Z])/.test(input)
    if(!similar&&unnamedEvent&&singleName&&!/[“"「《][^”"」》]{3,}|(?:demoed|demonstrated|presented|launched|展示了|发布了)\s*(?:an? |the )?[\p{L}\d]{4}/iu.test(input)){
-    clarify=question(t('仅凭名字和大致时间还无法确认是哪位。还记得发布的产品名、活动链接，或现场演示了什么吗？','A name and an approximate date could match multiple people. Do you remember the product, an event link, or what was demonstrated?'),[])
+    clarify=question(t('那次现场演示的产品叫什么？','What was the name of the product they demonstrated?'),[])
     clarify.identity=true
    }else if(unknownEncounter){
-    clarify=question(t('这些线索还无法确认你见过的是哪一位。还记得见面的日期和场地、活动主办方，或对方提过的作品名称吗？','Those clues could fit more than one person. Do you remember the date and venue, an organizer, or a project they mentioned?'),[])
+    clarify=question(t('你们当时见面的场地叫什么？','What was the name of the venue where you met?'),[])
     clarify.identity=true
    }else if(sharedBackground||(remembered&&/应该找谁|哪位|哪一个|who should|which founder|which person/i.test(input))||partial||sameName||vagueIdentity||/同名.{0,30}(?:不确定|分不清|无法确认|不知道|哪位|是谁)|不确定.{0,28}(?:哪一?位|同名)|(?:several|two|multiple) (?:people|profiles|users).{0,24}(?:same name|named|called)/i.test(input)){
-    clarify=question(sharedBackground?t('多位联合创始人可能有相同的学习经历。还记得名字、具体职责或参与的项目吗？','More than one cofounder may share that background. Do you recall a first name, responsibility or specific project?'):surname?t('仅凭姓氏还不能确定是哪一位。还记得对方的名字、具体职责，或介绍人提过的一件事吗？','A surname alone may refer to more than one person. Do you remember a first name, responsibility, or specific contribution?'):vagueIdentity?t('这位嘉宾可能有同名者。还记得活动名称、演讲主题或当时代表的机构吗？','Which event, talk topic or affiliation would identify this guest? A name alone may be ambiguous.'):partial?t('同名的人可能有好几位。还记得对方做的项目、所在团队，或你们聊过的一个细节吗？','Do you remember a project, team, or something you discussed? A first name alone could match several people.'):remembered?t('还记得他们做的产品或当时聊的业务吗？同名公司可能有不同的创始人。','What product or industry did you discuss? Companies with the same name may have different founders.'):t('同名的人可能不止一位。你记得对方的机构、职务或代表作吗？','Which organization, role or work do you associate with this name?'),[])
+    // Names and locations are facts the user must supply, never preset guesses.
+    clarify=question(sharedBackground?t('这位联合创始人具体负责什么？','What did this cofounder work on?'):
+     vagueIdentity?t('这位嘉宾参加的是哪场活动？','Which event did this guest attend?'):
+     remembered?t('你们当时聊到的产品叫什么？','What was the name of the product you discussed?'):
+     t('对方当时在哪个机构工作？','Which organization did this person work for?'),[])
     clarify.identity=true
    }
   }
-  if(!clarify&&/场地|铺面|空地|\b(?:venue|empty space)\b/i.test(input)&&
+  if(!input.includes(' · ')&&!clarify&&/场地|铺面|空地|\b(?:venue|empty space)\b/i.test(input)&&
    /做点事|靠谱的人|干点什么|一起做点|谁合适|找个人|someone to (?:partner|work) with|do something/i.test(input)&&
    !/运营|策划|主办|装修|租赁|快闪|策展|展览|工作坊|开店|市集|演出|餐厅|workshop|organizer|retail|restaurant|operator/i.test(input)){
-   clarify=question(t('场地在哪座城市？你想用它做什么，希望对方负责哪一块？','Which city is the space in? What do you want to do there, and what would a partner take on?'),[])
+   clarify=ask(t('你希望这处场地的主要用途是什么？','How would you like to use the space?'),'venue')
   }
-  if(!clarify&&!input.includes(' · ')&&!/@\w|https?:|\b(?:author|paper|creator|founder|engineer|hire|investor)\b|作者|论文|创始人|工程师|招聘|投资人/i.test(input)){
-   const uncertain=/不知道(?:该|要)?找谁|不确定.{0,6}(?:人选|应该找谁|谁合适)|还没想好|没有具体方向|不知道从哪|not sure (?:who|what)|no idea (?:who|where)|not yet sure|somebody good|someone great/i.test(input)
+  if(!clarify&&!explicit&&!inferRole&&!assigned&&!input.includes(' · ')&&!/@\w|https?:|\b(?:author|paper|creator|founder|engineer|hire|investor)\b|作者|论文|创始人|工程师|招聘|投资人/i.test(goal)){
+   const uncertain=/不知道(?:该|要)?找谁|不确定.{0,6}(?:人选|应该找谁|谁合适)|还没想好|没有具体方向|不知道从哪|not sure (?:who|what)|no idea (?:who|where)|not yet sure|somebody good|someone great/i.test(goal)||declinedFunding&&(unsettled||/应该找谁|谁合适|谁能帮忙|找人聊聊|who should (?:we|i) (?:talk to|ask|contact)/i.test(goal))
    const unspecified=cn&&!explicit&&!inferRole&&!vague.replace(/(?:我们|我|最近|这阵子|在|想|在考虑|想要|打算|准备|试试|做|搞|干|试|开始|点|一些|个|什么|有点|新|东西|项目|事情|事|方向|想法|能|可以|否|不|请教|请|帮|找|寻找|介绍|认识|推荐|来|给|联系|几个|几位|聊聊|值得|一|聊|说说|交流|下|的|人选|人|谁|吗|呢|啊|有|都|[，。？！、,?!. ])/gu,'')||/^(?:i(?:'m| am)? |we(?:'re| are)? )?(?:want to |looking to |thinking (?:of|about) )?(?:start|try|do|build)(?:ing)? something (?:new|different)(?:[,.?! ]+(?:who|can you|anyone|someone|could you|find|suggest|help me).*)?$/i.test(vague)&&!/\b(?:in|about|with|for|expert|using|around)\b/i.test(vague)
    const generic=unspecified||/^(?:这个|这类|该|那个)(?:方向|项目|领域|行业)|下一阶段.*(?:不知道|还没定)|\b(?:for the next phase|figuring out what kind of help|in this field|in this area)\b|拓展人脉|找点机会|找点事情|认识.{0,5}(?:厉害|有意思|靠谱|合适)的?人|找.{0,4}(?:厉害|靠谱|合适)的?人[，。？?! ]*$|扩大圈子|expand (?:my|our) network|connect (?:me )?with (?:great|interesting|the right) people|explore opportunities/i.test(input)
-   if((uncertain||generic)&&input.length<(cn?64:145)&&!/(?:增长|获客|留存|转化|成本|融资|产品上线|技术|销售|付费|推出|合作伙伴|[0-9]+%|\b(?:sales|fundraising|raise|retention|churn|build|growth|launch|acquisition|revenue|conversion)\b)/i.test(input))clarify=question(t('你在做什么项目，希望对方帮你推进哪件事？','What are you working on, and what would you like someone to help you achieve next?'),[])
+   if((uncertain||generic)&&input.length<(cn?64:145)&&!/(?:增长|获客|留存|转化|成本|融资|产品上线|技术|销售|付费|推出|合作伙伴|[0-9]+%|\b(?:sales|fundraising|raise|retention|churn|build|growth|launch|acquisition|revenue|conversion)\b)/i.test(goal))clarify=nextStep()
   }
-  return {inferRole,clarify,target,cn,workIntent,required}
+  if(clarify&&declinedFunding)clarify.choices=clarify.choices.filter(s=>!/融资|投资人|\b(?:investors?|funding|capital)\b/i.test(s))
+  if(service&&!explicit&&!clarify?.identity)clarify=service.prompt&&!input.includes(' · ')?{prompt:service.prompt,choices:service.choices}:null
+  return {inferRole,clarify,target,cn,workIntent,required,operated,advisor,service}
  }
  // For named works prefer explicit authorship and dates over topical similarity.
  function route(input){
@@ -229,6 +336,8 @@ const ScoutIntent=(()=>{
   if(fix)return fix
   const special=(typeof ScoutEngineering!=='undefined'&&ScoutEngineering.intent(input))||(typeof ScoutExamples!=='undefined'&&ScoutExamples.intent(input))
   if(special)return special
+  const contribution=typeof ScoutMaintainer!=='undefined'&&ScoutMaintainer.intent(input)
+  if(contribution)return contribution
   const invention=typeof ScoutOrigin!=='undefined'&&ScoutOrigin.intent(input)
   if(invention)return invention
   const book=typeof ScoutBook!=='undefined'&&ScoutBook.intent(input)
@@ -250,7 +359,7 @@ const ScoutIntent=(()=>{
   return null
  }
  function portrait(input,p,norm,terms){
-  const {inferRole,target,cn,workIntent,required}=infer(input)
+  const {inferRole,target,cn,workIntent,required,operated,advisor,service}=infer(input)
   const has=(str,k)=>!!k&&(' '+norm(str)+' ').includes(' '+norm(k)+' ')||!!k&&cn&&str.toLowerCase().includes(k.toLowerCase())
   const specific=route(input)
   if(specific){
@@ -259,7 +368,7 @@ const ScoutIntent=(()=>{
    ctx.query=query
    ctx.requireX=ctx.requireX||/必须.{0,8}(?:推特|X)|must have (?:an? )?(?:Twitter|X)\b/i.test(input)
    const features=s=>ctx.dimensions.filter(k=>has(s,k))
-   const roleOK=s=>ctx.route==='maintenance'?/^Maintainer · /.test(s):ctx.route==='guides'?/ · DEV$/.test(s):ctx.route==='answers'?/Stack Overflow/.test(s):['engineering','fixes','discussions','cli'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
+   const roleOK=s=>ctx.route==='maintenance'?/^Maintainer · /.test(s):ctx.route==='guides'?/ · DEV$/.test(s):ctx.route==='answers'?/Stack Overflow/.test(s):['engineering','maintainer','fixes','discussions','cli'].includes(ctx.route)?/^Developer\b/.test(s):ctx.route==='examples'?/author|creator/i.test(s):['company','book'].includes(ctx.route)?/founder/i.test(s):ctx.route==='leader'?ScoutLeaders.roleOK(s,ctx.role):['builder','creator','origin'].includes(ctx.route)?/developer|creator|inventor|original proposal/i.test(s):/research|author/i.test(s)
    return {ctx,features,roleOK,taskOK:s=>features(s).length===ctx.dimensions.length,preference:()=>[],placeOK:()=>true,has,query}
   }
   const literal=key=>has(required,trim(p[key]))?trim(p[key]):''
@@ -278,14 +387,16 @@ const ScoutIntent=(()=>{
   if(social.handle&&/账号.{0,15}(?:姓名|是谁|叫什么)|公开使用的姓名|(?:name|who).{0,28}(?:handle|account)/i.test(input))constraints=[]
   if(entity&&/\bwho (?:started|created|founded)\b/i.test(input))constraints=jobs.filter(j=>j[0]==='founder')
   if(inferRole&&!entity)constraints=jobs.filter(j=>j[0]===inferRole)
+  if(inferRole==='advisor')constraints=[['advisor',null,/顾问|咨询师|\b(?:advis[oe]r|consultant)\b/i]]
+  if(operated&&constraints.some(v=>v[0]==='operations'))constraints=[['operations',null,/运营|负责人|经理|店长|总监|主理人|店主|\b(?:operator|operations|manager|director|head|lead|owner|coordinator|supervisor)\b/i]]
   if(!constraints.length&&!social.handle&&trim(p.role))constraints=jobs.filter(j=>j[1].test(p.role))
   let role=constraints.map(j=>j[0]).join(' + ')||trim(p.role)
   if(!constraints.length&&/^(?:expert|specialist|professional|someone|person|employee|entrepreneur|team|unknown)s?$/i.test(role))role=''
-  const region=places.find(([r])=>r.test(/investor|partner/.test(role)?required:req))?.[1]||(required===input||has(required,trim(p.region))?trim(p.region):'')
+  const region=service?.city||places.find(([r])=>r.test(/investor|partner/.test(role)?required:req))?.[1]||(required===input||has(required,trim(p.region))?trim(p.region):'')
   // A topic the user wants to discuss is not necessarily a qualification
   // when asking for the holder of a specific office or a named founder.
   const namedScope=org?req.split(/[。！？?]|\.\s+(?=(?:who|which|find|what)\b)/i).find(part=>has(part,org)&&jobs.some(j=>j[1].test(part))):''
-  const core=namedScope||(org?req:required)
+  const core=namedScope||(org||operated||advisor?req:required)
   const negatives=[...input.matchAll(/(?:不(?:要|找|考虑|包括)|排除|除去|exclude |excluding |not |no )([^，。,.！;\n]{1,55})/ig)].map(m=>m[1])
   const applyProduct=typeof ScoutMarket!=='undefined'&&(ScoutMarket.relevantRole(role)||workIntent&&/^(?:developer|maintainer|product)$/.test(role))&&!org&&!person
   const investmentRole=/investor|partner/.test(role)
@@ -294,6 +405,14 @@ const ScoutIntent=(()=>{
   const allTopics=market.length?[...lexicon,...market.filter(v=>!lexicon.some(j=>j[1]===v[1]))]:role==='researcher'&&cn?[...lexicon,...research]:lexicon
   const excluded=allTopics.filter(v=>negatives.some(n=>v[2].test(n)))
   const demand=allTopics.filter(v=>v[2].test(core)&&!excluded.includes(v)&&!(v[1]==='AI'&&/基础设施|生成式|gateway|AI infra|语言模型|大模型|open[- ]source|网关|code.completion/i.test(core)))
+  if(required.includes(' · ')){
+   const answer=required.split(' · ').at(-1).trim()
+   const selected=Object.values(goals).flat().find(([zh,en])=>answer===zh||answer===en)
+   if(selected&&!demand.some(row=>row[1]===selected[2]))demand.push([selected[0].split('，')[0],selected[2],selected[3]])
+  }
+  if(operated)demand.push(['亲自运营会员计划','managed a customer loyalty program',loyalty,{test:loyaltyEvidence}])
+  else if(advisor)demand.push(['会员计划咨询','loyalty program consulting',loyalty,{test:s=>loyalty.test(s)&&advising.test(s)}])
+  if(service?.facets)for(const row of service.facets)demand.push(row)
   if(demand.some(v=>v[1]==='direct air capture')){
    const broad=demand.findIndex(v=>v[1]==='carbon capture')
    if(broad>=0)demand.splice(broad,1)
@@ -334,7 +453,7 @@ const ScoutIntent=(()=>{
   const must=required===input||has(required,trim(p.must))?trim(p.must):''
   const topic=trim(p.topic)||input
   const precisely=!!org&&!!role&&!(demand.length||/必须|亲自|做过|主导|responsible for|experience (?:in|with)/i.test(req))
-  const stop=new Set(terms([role,org,region,person,'founders cofounder scientist research founder manager leads top best people three current please need who entrepreneur experienced companies startup company firm software building technology technology product country business product engineer professional work early world compare one great working help related highly global relevant across from technical founder expert find public expertise strong experience successful currently investment members executives based real world contact look identify direct directly active person engineer hands best building leadership senior leading named recommend team'].join(' ')))
+  const stop=new Set(terms([role,org,region,person,'founders cofounder scientist research founder manager leads top best people three current please need who entrepreneur experienced companies startup company firm software building technology technology product country business product engineer professional work early world compare one great working help related highly global relevant across from technical founder expert find public expertise strong experience successful currently investment members executives based real world contact look identify direct directly active person engineer hands best building leadership senior leading named recommend team have could should would myself their someone also been seeking thing tell might talk interested like chat'].join(' ')))
   const skills=terms((must||(required===input?topic:required)).replace(/[^\x00-\x7f]/g,' ')).filter(w=>w.length>2&&!stop.has(w)&&!lexicon.some(v=>demand.includes(v)&&v[2].test(w))).slice(0,6)
   const wanted=precisely?[]:demand
   if(wanted.some(v=>v[1]==='open source')&&wanted.some(v=>['open source publishing','open weights'].includes(v[1])))wanted.splice(wanted.findIndex(v=>v[1]==='open source'),1)

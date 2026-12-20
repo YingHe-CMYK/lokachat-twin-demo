@@ -11,12 +11,11 @@ const assert=require('node:assert/strict')
   page.on('pageerror',e=>errors.push(e.message))
   for(const kind of ['growth','work','research']){
    const url=new URL(base)
-   if(kind!=='work')url.searchParams.set('try',kind)
+   url.searchParams.set('try',kind)
    await page.goto(url.href,{waitUntil:'domcontentloaded'})
    if(kind==='work'){
     assert.equal(await page.locator('#brief input:not([type=hidden]),#brief select').count(),0)
-    await page.locator('.case-drawer summary').click()
-    await page.locator('#try-work').click()
+    assert.equal(await page.locator('.case-drawer,.visible-tests').count(),0)
    }
    await page.waitForSelector('.net-done',{timeout:82000})
    const n=await page.locator('.net-person').count()

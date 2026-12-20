@@ -50,16 +50,39 @@ function unpack(body){
 const cooldown=new Map()
 function create(q,signal,progress,mode='people'){
  const b=signals(q),log=[],pending=new Map(),started=performance.now()
- let providerLimited=Date.now()<(cooldown.get('web')||0)
+ const discovery=mode==='people'||mode==='linkedin'
+ let running=0,sent=0,discoveryCalls=0,reserveContact=false
+ const queue=[]
+ // Keep a verification slot free for evidence, identity or a contact.
+ // The cap belongs to this data source, not to parallel independent sources.
+ async function indexed(lane,urls,fn){
+  if(!discovery)return fn()
+  if(running>=2)await new Promise(resolve=>queue.push(resolve))
+  running++
+  try{
+   if(signal.aborted)throw signal.reason
+   if(Date.now()<(cooldown.get('web')||0))throw Error('429')
+   const first=lane==='people'||lane==='work'
+   if(sent>=4||first&&(discoveryCalls>=3||sent>=3)||reserveContact&&sent>=3&&lane!=='contact')throw Error('deferred')
+   sent++
+   if(first)discoveryCalls++
+   return await fn()
+  }finally{running--;queue.shift()?.()}
+ }
  async function tool(lane,name,fn,fallback){
   const item={lane,name,status:'working'},t=performance.now();log.push(item);progress(log)
   try{const out=await fn();item.status=Array.isArray(out)&&!out.length?'empty':'ok';return out}
-  catch(e){if(signal.aborted)throw e;item.status=e.message==='429'?'limited':'unavailable';return fallback}
+  catch(e){if(signal.aborted)throw e;item.status=e.message==='429'?'limited':e.message==='deferred'?'deferred':'unavailable';return fallback}
   finally{item.ms=Math.round(performance.now()-t);progress(log)}
  }
  const get=async(url,opt={},timeout=12500)=>{
   const r=await fetch(url,{...opt,signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),credentials:'omit',referrerPolicy:'no-referrer'})
-  if(!r.ok)throw Error(String(r.status))
+  if(!r.ok){
+   const err=Error(String(r.status))
+   const retry=r.headers?.get?.('Retry-After')
+   if(r.status===429&&retry)err.retryAt=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry)
+   throw err
+  }
   return r
  }
  async function decide(lane,task,context,records=[]){
@@ -73,13 +96,13 @@ function create(q,signal,progress,mode='people'){
   },{})
  }
  function exa(lane,query,objective,urls){
-  const name=urls?'web_fetch_exa':'web_search_exa',key=JSON.stringify(urls||query)
-  if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':lane==='x'?'X · public index':'Exa · web',async()=>{
-   if(providerLimited)throw Error('429')
+  const name=urls?'web_fetch_exa':'web_search_exa',key=JSON.stringify(urls||query.slice(0,200).trim().replace(/\s+/g,' '))
+  if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':lane==='x'?'X · public index':'Exa · web',()=>indexed(lane,urls,async()=>{
+   if(Date.now()<(cooldown.get('web')||0))throw Error('429')
    const args=urls?{urls:urls.filter(valid).slice(0,3),maxCharacters:13000}:{query:query.slice(0,200),objective,numResults:lane==='people'?10:6}
-   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429'){providerLimited=true;cooldown.set('web',Date.now()+60000)}throw e})
+   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429'){cooldown.set('web',Math.max(cooldown.get('web')||0,e.retryAt||0,Date.now()+60000))}throw e})
    return unpack(await r.text())
-  },[]))
+  }),[]))
   return pending.get(key)
  }
  async function plan(){
@@ -257,7 +280,7 @@ function create(q,signal,progress,mode='people'){
   candidates.sort((a,b)=>rank(b)-rank(a))
   return {ctx,b,org,candidates,evidence,log,ms:Math.round(performance.now()-started)}
  }
- if(mode==='people'||mode==='linkedin')return PeopleScout.search({api,b,q,get,tool,publications,log,signal,exa,decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
+ if(mode==='people'||mode==='linkedin')return PeopleScout.search({api,b,q,get,tool,publications,log,signal,exa,reserveContact:()=>{reserveContact=true},decide,organization,valid,norm,tidy,hits,match,terms,host,root,progress,started})
  return run()
 }
 return {create,signals,unpack,valid,norm,terms}
