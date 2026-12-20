@@ -101,7 +101,7 @@ function overview(ctx,t){
 }
 // Show the decision in the search column, without needing to open the log.
 function selectionFocus(ctx,suggested){
- const role=({investor:'Investors',operations:'Marketplace operators',founder:'Founders',researcher:'Researchers',maintainer:'Maintainers',developer:'Developers',sales:'Sales experience',growth:'Growth leads',partner:'Fund partners',product:'Product leads'})[ctx.role]||ctx.role
+ const role=ctx.practitioner&&!ctx.scope?'Product builders':({investor:'Investors',operations:'Marketplace operators',founder:'Founders',researcher:'Researchers',maintainer:'Maintainers',developer:'Developers',sales:'Sales experience',growth:'Growth leads',partner:'Fund partners',product:'Product leads'})[ctx.role]||ctx.role
  const parts=ctx.profession?[ctx.profession.title,ctx.profession.region,...ctx.dimensions||[]]:
   [ctx.exchange?.need==='buyer'?'Buyers':role,ctx.org,...(ctx.companies||[]),ctx.region,...(ctx.fallbackTerms?[]:ctx.dimensions||[]),...ctx.requirements||[]]
  if(ctx.exchange?.need==='vet'&&ctx.exchange.earnings&&ctx.exchange.software)parts.push('SaaS revenue verification')
@@ -233,7 +233,9 @@ function renderPeople(d){
  }
  const confirmed=candidates.filter(x=>x.confirmed)
  const profiles=candidates.filter(x=>x.profileOnly&&!x.confirmed)
- const rest=candidates.filter(x=>!x.profileOnly&&!x.confirmed&&!x.supported&&!(ctx.derived&&x.venture&&!x.venture.verified)||reason==='multiple')
+ const rest=candidates.filter(x=>reason==='multiple'||(!x.profileOnly&&!x.confirmed&&!x.supported&&
+  !(ctx.derived&&x.venture&&!x.venture.verified)&&(!ctx.capability||
+   ScoutAppProducts.covers(ctx.capability,x.catalog?.summary||x.proof?.excerpt||x.proof?.near||''))))
  // The proceedings confirm byline order. Indexer affiliation labels can
  // identify a geographic subsidiary that is absent from the original work.
  const work=x=>x.attribution?.verified&&x.via==='paper'?x.occupation.split(' - ')[0]:x.kind==='x'&&x.demoPost?x.demoPost.title:x.occupation||x.headline||x.org
@@ -472,6 +474,7 @@ function renderPeople(d){
  }
  const sourcesFor=x=>{
   const social=x.social?' '+link(x.social.url,'@'+x.social.handle):''
+  if(x.storeProof)return '<p>'+esc(x.storeProof.quote)+'</p>'+link(x.proof.url,'Product listing')+' '+link(x.storeProof.source,'Founding record')
   if(!x.encyclopedia)return link(x.proof.url,'Founding team')+' '+link(x.catalog.site,'Product')+social
   const {identity,reference}=x.encyclopedia
   const extra=identity||reference
@@ -489,7 +492,7 @@ function renderPeople(d){
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
  if(profiles.length&&!confirmed.length)note[reason]=''
  const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length&&!profiles.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
- const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])].slice(0,2)
+ const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.appLeads||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])].slice(0,2)
  const related=!confirmed.length&&!ctx.similarCount&&projects.length?`<section class="project-trail"><h3>${t('查到相关项目，暂未确认合适的人','Related work · no confirmed match')}</h3>
   ${projects.map(p=>`<article>${link(p.url,p.name)}<p>${esc(p.excerpt)}</p>${/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/commit\/[a-f0-9]{40}$/.test(p.change)?link(p.change,t('查看对应提交','Check the commit')):''}<small>${t('这条记录还缺','Still missing')} · ${p.missing?esc(p.missing.join(' · ')):t('个人职责与本人渠道','Personal role and contact')}</small></article>`).join('')}</section>`:''
  const trails=!confirmed.length&&ctx.indexLeads?.length?`<details class="unconfirmed"><summary>${t('相关网页，尚未核实个人贡献','Related pages · individual contribution unverified')} · ${ctx.indexLeads.length}</summary>${ctx.indexLeads.map(r=>`<div>${link(r.url,r.name)}<p>${esc(r.excerpt)}</p></div>`).join('')}</details>`:''
@@ -510,7 +513,7 @@ function renderPeople(d){
   ${d.missingRoutes.map(x=>`<p>${link(x.url,x.name)} · ${esc(x.topic)}<small>${t('还缺','Missing ')}${esc(x.missing.map(k=>k==='X post'?t('本人 X 原帖','original X post'):k).join(cn?'、':', ')||t('公开联系方式','public contact details'))}</small></p>`).join('')}</details>`:''
  const redirect=market&&!market.implicit&&!market.need&&!market.venue?`<div class="exchange-redirect"><span>${t('换个方向','Other markets')}</span>${Object.entries(ScoutExchange.markets).filter(([k])=>k!==market.market).map(([k,v])=>`<button type="button" data-market="${k}">${esc(v.label[cn?0:1])} ↗</button>`).join('')}</div>`:''
  const focus=ctx.similarCount&&!confirmed.length?
-  selectionFocus({...ctx,role:'founder',dimensions:[...ctx.semantic?.markets||[],...ctx.semantic?.focus||[]],fallbackTerms:false,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
+  selectionFocus({...ctx,role:'founder',practitioner:false,dimensions:[...ctx.semantic?.markets||[],...ctx.semantic?.focus||[]],fallbackTerms:false,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
  box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
  <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
  </div>${marketLimited&&confirmed.length?'':warning}${coverage}

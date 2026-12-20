@@ -264,45 +264,53 @@ const ScoutX=(()=>{
   item.github={url:user.html_url,login:user.login,source:user.html_url}
   return [item]
  }
- // Reverse lookup is deliberately narrower than product search. Use the
- // local snapshot only as a pointer, then read back the selected project.
- // Both public records must bind the exact same person, profile and handle.
+ const link=v=>typeof v==='string'?v.trim().replace(/^http:\/\//i,'https://'):''
+ const social=v=>ScoutSocial.xAccount(link(v)).toLowerCase()
+ const profile=f=>PeopleScout.profileURL(link(f.linkedin_url)).toLowerCase()
+ // A handle or an already credited founder can point to a public roster.
+ // In either direction, require one exact website, project, person and profile.
+ async function roster({host,name,org:employer,source:credit,li,h},read,norm){
+  const entries=(await read('scout-projects.json?v=projects2')).items.filter(r=>r[3]===host)
+  if(entries.length!==1)return []
+  const [id,batch,slug]=entries[0]
+  if(!Number.isSafeInteger(id)||!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))return []
+  const source='https://www.ycombinator.com/companies/'+slug
+  if(credit&&credit!==source)return []
+  const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
+  const p=await read(url),org=safeText(p.name)
+  let site
+  try{site=new URL(link(p.website))}catch{return []}
+  if(p.id!==id||p.slug!==slug||p.url!==source||!['Active','Public'].includes(p.status)||!org||
+    site.protocol!=='https:'||site.hostname.replace(/^www\./,'')!==host||site.username||site.password||site.port||
+    employer&&orgKey(org,norm)!==orgKey(employer,norm)||!Array.isArray(p.founders))return []
+  const fields=f=>[f.x_url,f.twitter_url].filter(v=>v!=null&&v!=='').map(social)
+  const people=p.founders.filter(f=>f&&norm(f.full_name)===norm(name))
+  if(people.length!==1)return []
+  const f=people[0],role=safeText(f.title),handles=fields(f)
+  h=h||account(handles[0])
+  li=li||profile(f)
+  if(!h||!li||f.is_active!==true||profile(f)!==li||!handles.includes(h)||handles.some(v=>v!==h)||
+    !/\b(?:co[- ]?)?founder\b/i.test(role)||/\b(?:past|former|previous|ex|advisor|investor|retired)\b/i.test(role)||
+    ScoutCatalog.brandAccount(h,org,site.href,source,norm,name)||
+    [p.x_url,p.twitter_url].some(v=>social(v)===h||account(tidy(v).replace(/^@/,''))===h)||
+    p.founders.some(v=>v&&v!==f&&(profile(v)===li||fields(v).includes(h))))return []
+  const occupation=role+' - '+org,summary=name+' · '+occupation+' · @'+h
+  const catalog={kind:'yc',summary,site:site.href,source,
+   social:{handle:h,url:'https://x.com/'+h,method:'catalog',source}}
+  return [{name,org,via:'catalog',catalog,url:PeopleScout.profileURL(link(f.linkedin_url)),occupation,
+   headline:occupation,jobs:[occupation],place:'',about:'',text:summary}]
+ }
+ // For a reverse lookup, use the snapshot only as a pointer. Both public
+ // records must bind the exact same person, profile and handle.
  async function founder(ctx,read,norm){
   const h=account(ctx.handle)
-  const link=v=>typeof v==='string'?v.trim().replace(/^http:\/\//i,'https://'):''
-  const social=v=>ScoutSocial.xAccount(link(v)).toLowerCase()
-  const profile=f=>PeopleScout.profileURL(link(f.linkedin_url)).toLowerCase()
   const profiles=Object.entries(await read('profiles.json'))
   const hits=profiles.filter(([,v])=>social(v?.twitter_url)===h)
   if(hits.length!==1)return []
   const [key,ref]=hits[0],[host,name]=key.split('|'),li=profile(ref)
   if(!host||!validName(name||'')||!li||ctx.name&&norm(name)!==norm(ctx.name)||
     profiles.some(([k,v])=>k!==key&&v?.twitter_url&&profile(v)===li))return []
-  const entries=(await read('scout-projects.json?v=projects2')).items.filter(r=>r[3]===host)
-  if(entries.length!==1)return []
-  const [id,batch,slug]=entries[0]
-  if(!Number.isSafeInteger(id)||!/^[a-z]+-\d{4}$/.test(batch)||!/^[a-z0-9-]{1,149}$/.test(slug))return []
-  const url='https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json'
-  const p=await read(url),org=safeText(p.name)
-  let site
-  try{site=new URL(link(p.website))}catch{return []}
-  const source='https://www.ycombinator.com/companies/'+slug
-  if(p.id!==id||p.slug!==slug||p.url!==source||!['Active','Public'].includes(p.status)||!org||
-    site.protocol!=='https:'||site.hostname.replace(/^www\./,'')!==host||site.username||site.password||site.port||
-    ctx.org&&orgKey(org,norm)!==orgKey(ctx.org,norm)||ScoutCatalog.brandAccount(h,org,site.href,source,norm,name)||
-    [p.x_url,p.twitter_url].some(v=>social(v)===h||account(tidy(v).replace(/^@/,''))===h))return []
-  const fields=f=>[f.x_url,f.twitter_url].filter(v=>v!=null&&v!=='').map(social)
-  const people=p.founders.filter(f=>f&&(norm(f.full_name)===norm(name)||profile(f)===li||fields(f).includes(h)))
-  if(people.length!==1)return []
-  const f=people[0],role=safeText(f.title)
-  if(f.is_active!==true||norm(f.full_name)!==norm(name)||profile(f)!==li||
-    !fields(f).includes(h)||fields(f).some(v=>v!==h)||!/(?:^|\b)founder\b/i.test(role)||
-    /\b(?:past|former|ex|advisor|investor|retired)\b/i.test(role))return []
-  const occupation=role+' - '+org,summary=name+' · '+occupation+' · @'+h
-  const catalog={kind:'yc',summary,site:site.href,source,
-   social:{handle:h,url:'https://x.com/'+h,method:'catalog',source}}
-  return [{name,org,via:'catalog',catalog,url:PeopleScout.profileURL(link(f.linkedin_url)),occupation,
-   headline:occupation,jobs:[occupation],place:'',about:'',text:summary}]
+  return roster({host,name,org:ctx.org,li,h},read,norm)
  }
  // A directly named author need not discuss every post topic in a profile.
  // Add contribution evidence only after identity is established separately.
@@ -400,7 +408,52 @@ const ScoutX=(()=>{
   return withPost(o,brief,wd.length?wd:gh)
  }
  // Resolve only an identifier already tied to this person, never a name-only hit.
- async function resolve({tool,get,norm,valid},rows){
+ async function resolve(o,rows){
+  await Promise.all([identifiers(o,rows),founderAccounts(o,rows)])
+ }
+ // Only enrich an existing work match. A company link, a different founder
+ // on the team or an X spelling similar to the name is never a contact.
+ async function founderAccounts(o,rows){
+  if(o.signal?.aborted||typeof ScoutCatalog==='undefined'||!ScoutCatalog.brandAccount||typeof PeopleScout==='undefined')return
+  const missing=x=>x.confirmed&&x.supported&&!x.accountConflict&&!x.conflict&&!x.linkedinConflict&&
+   !x.social&&!x.xAccount&&!x.catalog?.social&&!x.personId&&x.proof?.url&&validName(x.name||'')&&x.org
+  const pending=rows.filter(missing).flatMap(x=>{
+   const c=x.catalog
+   if(!c||!o.valid(c.site)||!o.valid(c.source)||!(/\b(?:co[- ]?)?founder\b/i.test(x.occupation)))return []
+   const host=new URL(c.site).hostname.replace(/^www\./,'')
+   const roleHost=new URL(c.source).hostname.replace(/^www\./,'')
+   const source=roleHost==='ycombinator.com'?c.source:''
+   if(c.kind==='documentation'){
+    if(typeof ScoutWorkLibrary==='undefined'||!ScoutWorkLibrary.credited(x)||!source&&roleHost!==host)return []
+   }else if(!['exchange','snapshot'].includes(c.kind)||!source||!PeopleScout.profileURL(x.url))return []
+   const links=single([x.url,x.li,...(x.also||[])].map(v=>PeopleScout.profileURL(v).toLowerCase()))
+   return links.length>1?[]:[{x,query:{host,source,name:x.name,org:x.org,li:links[0]}}]
+  }).slice(0,4)
+  if(!pending.length)return
+  const end=Date.now()+4200,cache=new Map()
+  const read=url=>{
+   const left=end-Date.now()
+   if(left<100||o.signal?.aborted)throw Error('timeout')
+   if(!cache.has(url))cache.set(url,url==='scout-projects.json?v=projects2'&&typeof ScoutDiscovery!=='undefined'&&ScoutDiscovery.corpus?
+    ScoutDiscovery.corpus({get:u=>o.get(u,{redirect:'error'},left)}):o.get(url,{redirect:'error'},left).then(r=>r.json()))
+   return cache.get(url)
+  }
+  const results=await Promise.all(pending.map(({query})=>o.tool('contact','YC · '+query.org,()=>roster(query,read,o.norm),[])))
+  if(o.signal?.aborted)return
+  for(const [i,{x}] of pending.entries()){
+   const ref=results[i][0],s=ref?.catalog.social
+   if(!s||!missing(x))continue
+   if(results.some(([r])=>r&&r!==ref&&(r.catalog.social.handle===s.handle||r.url.toLowerCase()===ref.url.toLowerCase()))||
+    rows.some(y=>y!==x&&y.social?.handle?.toLowerCase()===s.handle)){
+    x.accountConflict=true
+    continue
+   }
+   x.social=s
+   x.evidence??=[]
+   if(!x.evidence.some(v=>v.url===s.source))x.evidence.push({title:x.name+' · X @'+s.handle,url:s.source})
+  }
+ }
+ async function identifiers({tool,get,norm,valid},rows){
   for(const x of rows){
    if(x.website&&x.github&&valid(x.website)&&!ScoutSocial.xAccount(x.website)&&
     !/(^|\.)(?:github|twitter|x|linkedin)\.com$/.test(new URL(x.website).hostname)){

@@ -10,7 +10,7 @@ const ScoutSimilarity=(()=>{
   return specific.length>=3&&(/[\u3400-\u9fff]/.test(input)?input.length>=21:input.split(/\s+/).length>=9)
  }
  const channel=/\b(?:show|return|provide|include|give me|with|including|also|need|and)(?: me)? (?:a |an |the |their |his |her |own |personal )*(?:X|Twitter|LinkedIn)\b(?: (?:profile|account|handle|link)s?)?|(?:附上|带上|提供|需要|给我|希望有|最好有)(?:他|她|他们)?的?(?:本人|个人)?(?:的)?(?:推特|领英|X)(?:账号|主页|账户)?/gi
- const build=/\b(?:co[- ]?)?founders?\b|\b(?:who(?:['’]s)?|someone who|anyone who|person who|team (?:that|who)) (?:has |have |actually |already |ever |successfully )*(?:[a-z-]+ ){0,2}(?:started|created|launched|built|solved|developed|founded|made|shipped|automated|runs|makes|builds)\b|创始人|创业者|创办[者人]|创立.{0,10}的人|(?:谁|有人|哪些人|想找|找个|找一[个位家]|找一批|想认识|找做|请教).{0,22}(?:做过|做出|做了|在做|造过|落地|解决|开发|产品|平台|软件|工具|创办|创立|团队)|(?:做过|解决过|开发过|打造).{1,35}的[人团队]/i
+ const build=/\b(?:who (?:is |are )?behind (?:the |an? )?(?:app|tool|software|product|platform|service|company)|(?:builders?|creators?|makers?) of (?:the |an? )?(?:app|tool|software|product|platform|service))\b|(?:谁|哪家团队|哪个团队).{0,28}(?:研发|上线|推出|创办|创立|开发)[了过]|(?:做出|推出|研发|搭建)过.{1,38}的(?:人|团队)|\b(?:co[- ]?)?founders?\b|\b(?:who(?:['’]s)?|someone who|anyone who|person who|team (?:that|who)) (?:has |have |actually |already |ever |successfully )*(?:[a-z-]+ ){0,2}(?:started|created|launched|built|solved|developed|founded|made|shipped|automated|runs|makes|builds)\b|创始人|创业者|创办[者人]|创立.{0,10}的人|(?:谁|有人|哪些人|想找|找个|找一[个位家]|找一批|想认识|找做|请教).{0,22}(?:做过|做出|做了|在做|造过|落地|解决|开发|产品|平台|软件|工具|创办|创立|团队)|(?:做过|解决过|开发过|打造).{1,35}的[人团队]/i
  const strict=/https?:\/\/|@|\b(?:researchers?|professors?|scientists?|investors?|angel|venture capital|paper|employees? (?:from|of|at|who)|maintainers?|personally|exclusively|only|must|before 20\d\d|after 20\d\d|since|excluding|exclude|not (?:include|acquired|be |an? |from |the |in |yet |sold|funded|based|hired|backed|employed|owned|part |working)|never (?:been |raised|acquired|sold|worked|funded)|except|independent(?:ly)?|unacquired|unfunded|non-acquired|inurl|based (?:in|out of)|original posts?|tweets?|posted|currently|personal (?:website|site|homepage|blog)|own (?:website|site|homepage|blog)|no (?!code\b)|without (?:any |an? )?(?:acquisitions?|investors?|funding|revenue|customers?)|phone number|C[ET]O|VP|founded (?:in|before|after)|hiring|headhunter)\b|发过帖|发过推|发过论文|原帖|原推|本人亲自|独立做|亲手|亲自|必须|限定|只要|位于|常驻|在职|不要|排除|主导|投资人|投资者|研究者|研究员|学者|教授|招聘(?:一|到|位)|本人(?:的)?(?:网站|站点|主页)|个人(?:网站|官网)|未(?:曾|被)?(?:并购|收购|融资)|没(?:有)?被|不得|不曾|不能|不含|不包括|电话号|融资额|营收超过/i
  function need(input,ctx={}){
   const raw=String(input||'').trim()
@@ -107,8 +107,14 @@ const ScoutSimilarity=(()=>{
   const planning=typeof ScoutOpenProducts!=='undefined'&&topic.length>=7?
    o.tool('plan','Interpret product requirements',async()=>ScoutOpenProducts.details(input,await send(o,'product-plan',{topic:input})),null):null
   const vector=o.tool('plan','Product meaning',()=>send(o,'embedding',{topic}),null)
-  const [data,q,plan]=await Promise.all([indexed,vector,planning])
-  const outside=plan?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
+  const [data,q,proposed]=await Promise.all([indexed,vector,planning])
+  const apps=typeof ScoutAppProducts==='undefined'?null:ScoutAppProducts
+  const query=apps?.interpret(input,c)
+  if(apps?.recognized(query))c.capability=query
+  const plan=proposed||apps?.outline(topic,c,query)
+  const software=query&&!markets.length&&!c.requireX&&!c.contactNeed?
+   o.tool('work','Software listings by capability',()=>apps.search(o,c,query,plan),[]):[]
+  const outside=proposed?o.tool('work','Published company and founder records',()=>ScoutOpenProducts.search(o,plan,c),[]):[]
   const hints=plan?[...(c.searchHints||[]),...ScoutOpenProducts.hints(plan)]:c.searchHints
   const shortlist=data&&q?nearest(data.index,data.matrix,q.values,hints,plan):[]
   const rows=await Promise.all(shortlist.map(async s=>{
@@ -124,28 +130,37 @@ const ScoutSimilarity=(()=>{
    const passage=evidence(p)
    return passage.length>=32?{...s,p,passage}:null
   }))
-  const publicRows=await outside
+  const publicRows=[...await software,...await outside]
   const active=rows.filter(Boolean)
   if(plan){
    for(const row of active)row.support=ScoutOpenProducts.coverage(row.passage,plan)
    active.sort((a,b)=>(b.rank+.19*b.support)-(a.rank+.19*a.support))
    for(const row of publicRows){
     row.support=ScoutOpenProducts.coverage(row.passage,plan)
-    row.rank=.53+Math.min(.14,.26*row.support)
+    row.rank=(row.credit ? .59 : .53)+Math.min(.14,.26*row.support)
    }
   }
-  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)).slice(0,12)
+  const valid=[...publicRows,...active].filter(r=>localFit(r,markets)&&(!query||apps.covers(query,r.passage))).slice(0,12)
   if(!valid.length)return []
   // Compare what the product does only after filtering by market. Repeating
   // the place in the reranker can make an unrelated local project outrank it.
-  const rankingQuery=plan?.goal||topic
+  const rankingQuery=(query&&plan?.local?query+' '+topic:plan?.goal||topic).slice(0,350)
   const scored=await o.tool('work','Compare product descriptions',()=>send(o,'passages',{topic:rankingQuery,records:valid.map(x=>x.passage)}),null)
   if(!Array.isArray(scored?.scores)||scored.scores.length!==valid.length)return []
-  const results=prioritize(valid,scored.scores,plan)
+  // An ineligible roster must not set the cutoff for everyone else.
+  const eligible=ScoutProducts.related(o,brief,valid.filter(r=>r.p))
+  const bySource=new Map(eligible.map(x=>[x.catalog.source,x]))
+  const filtered=valid.map((r,i)=>({...r,score:scored.scores[i]}))
+   .filter(r=>!r.p||bySource.has(r.p.url))
+  const results=prioritize(filtered,filtered.map(r=>r.score),plan)
   c.semantic={focus:plan?.labels,markets:places,projects:data?.index.items.length||0,read:valid.length,publicRecords:publicRows.length,shortlisted:results.length}
-  const people=ScoutProducts.related(o,brief,results.filter(x=>x.p))
+  const people=results.filter(r=>r.p).map(r=>{
+   const person=bySource.get(r.p.url)
+   return {...person,similar:{...person.similar,fit:r.fit,relevance:r.relevance}}
+  })
   if(!plan)return people
   const combined=[...people,...results.filter(x=>x.person).map(ScoutOpenProducts.adapt)]
+  if(apps)combined.push(...results.filter(x=>x.credit).map(apps.adapt))
   const seen=new Set(),seenOrg=new Set()
   return combined.sort((a,b)=>b.similar.fit-a.similar.fit).filter(p=>{
    const name=o.norm(p.name),org=o.norm(p.org)
