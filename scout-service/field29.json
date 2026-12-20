@@ -1,0 +1,1152 @@
+{
+  "benchmarkSha256": "0ed97688f2bc2d2d06236841daf500c223cf07a06c59772dba96197f9fec8445",
+  "inputSha256": "58dfd245fc9ab55f205ef10b0ad9415cb7ad3bb22aead0abc0a8f9daefbcbde8",
+  "runnerSha256": "a1f6b1ce205c364f92685c49b19d610341e407a52e98637c0a4a8be9df2ebdf5",
+  "candidateTree": "517356eac2558a9c9eb9ea9cdce69b8936a3360e",
+  "baselineCommit": "796c235aefa78d548b3e8669a8d0b31b067c277c",
+  "scope": "Chrome first submissions in fixed order, public V28 and local V29. Same capture script. One reviewing agent distinct from the implementation agent authored the prompts and checked linked sources. No independent double annotation. There was no outreach.",
+  "scoring": "firstFullRank counts the first publicly supported person among the first three visible person cards, including provisional and related cards. Any qualifying founder counts. A product alone or a text-only unconfirmed lead without role and capability links cannot pass. firstMust gives supported one-based indexes into must for the first card, zero credit without a card. firstRole means the role could be substantiated from the returned links. best, profile and related are UI classifications, not adjudications. A founder plus company features does not establish personal authorship, expertise ranking or delivery.",
+  "limits": "Limited or unavailable providers and time/order effects mean this is an observed paired comparison, not an isolated estimate of algorithmic uplift. Source availability differs by group. No claims about other requests.",
+  "summary": {
+    "v28": {
+      "n": 12,
+      "top1": 0,
+      "top3": 0,
+      "firstMust": 2,
+      "firstRole": 2,
+      "noCards": 9,
+      "confirmedFirst": 2,
+      "p50ms": 7377.0,
+      "p95msNearestRank": 35071,
+      "providerLimitCounts": {
+        "AI · criteria": 12,
+        "Exa · web": 3,
+        "Loka Exchange": 0,
+        "Product meaning": 0
+      },
+      "firstSubmitGroupCount": {
+        "directory": 0,
+        "external": 0
+      },
+      "manifestSha256": "37e7804ba33072dbd79980396c03ebb466fed3f3b88dbb01e4820d5dd57b3553",
+      "start": "2026-12-20T12:13:19.891Z",
+      "browser": "159.0.8154.108"
+    },
+    "v29": {
+      "n": 12,
+      "top1": 3,
+      "top3": 4,
+      "firstMust": 11,
+      "firstRole": 4,
+      "noCards": 7,
+      "confirmedFirst": 0,
+      "p50ms": 3604.5,
+      "p95msNearestRank": 6902,
+      "providerLimitCounts": {
+        "AI · criteria": 12,
+        "Exa · web": 5,
+        "Loka Exchange": 10,
+        "Product meaning": 5
+      },
+      "firstSubmitGroupCount": {
+        "directory": 3,
+        "external": 0
+      },
+      "manifestSha256": "3f1d8ef91777e1422bfcfcce1a9dc246bd1a7e6f6777e8ac6bd90b41f37a381d",
+      "start": "2026-12-20T12:25:01.445Z",
+      "browser": "159.0.8154.108"
+    },
+    "replay29": {
+      "n": 12,
+      "top1": 5,
+      "top3": 7,
+      "firstMust": 17,
+      "firstRole": 7,
+      "noCards": 4,
+      "confirmedFirst": 0,
+      "p50ms": 3599.5,
+      "p95msNearestRank": 5419,
+      "providerLimitCounts": {
+        "AI · criteria": 12,
+        "Exa · web": 8,
+        "Loka Exchange": 10,
+        "Product meaning": 0
+      },
+      "firstSubmitGroupCount": {
+        "directory": 4,
+        "external": 1
+      },
+      "rawManifestSha256": "11341e5f2ab37db7497ad310c55ac45d5da42a21253875eba2f1b7d5c98313a0",
+      "start": "2026-12-20T12:28:55.322Z",
+      "browser": "159.0.8154.108"
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "group": "directory",
+      "lang": "en",
+      "query": "By evening some of our hotel rooms still haven't sold. Who started a company that helps hotels make money on that unused inventory and also automates day-to-day operations?",
+      "must": [
+        "Hotel operators",
+        "Generating revenue from unsold room inventory",
+        "Automation of hotel operations"
+      ],
+      "reference": {
+        "person": "Preetam Shetty",
+        "company": "Stayflexi",
+        "sources": [
+          "https://www.ycombinator.com/companies/stayflexi"
+        ],
+        "origin": 23236
+      },
+      "v28": {
+        "ms": 7391,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Only unsupported names. The search interpreted filler such as evening and some as constraints.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 6902,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [
+          {
+            "name": "Juan José Orrego",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/cuboh",
+              "https://www.cuboh.com/"
+            ]
+          },
+          {
+            "name": "Caleb Chan",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/lance",
+              "https://www.lance.live/"
+            ]
+          },
+          {
+            "name": "Stefan Schaff",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/codyco",
+              "https://www.codyco.ai/en"
+            ]
+          }
+        ],
+        "note": "The first card is about restaurants. Hotel phone agents at ranks two and three automate booking calls but do not establish monetization of unsold room inventory.",
+        "limited": [
+          "AI · criteria"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "note": "The first card is about restaurants. Hotel phone agents at ranks two and three automate booking calls but do not establish monetization of unsold room inventory.",
+        "ms": 5419,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Juan José Orrego",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/cuboh",
+              "https://www.cuboh.com/"
+            ]
+          },
+          {
+            "name": "Caleb Chan",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/lance",
+              "https://www.lance.live/"
+            ]
+          },
+          {
+            "name": "Stefan Schaff",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/codyco",
+              "https://www.codyco.ai/en"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 2,
+      "group": "directory",
+      "lang": "zh",
+      "query": "护理院的轮椅经常找不着，结果明明还有好几把又买新的。哪位创始人做过帮护理机构盘点设备、查设备去向的系统？",
+      "must": [
+        "Nursing facilities",
+        "Inventory of physical care equipment such as wheelchairs",
+        "Locating or tracking where the equipment is"
+      ],
+      "reference": {
+        "person": "Ben Rubin",
+        "company": "Norra",
+        "sources": [
+          "https://www.ycombinator.com/companies/norra"
+        ],
+        "origin": 30868
+      },
+      "v28": {
+        "ms": 9890,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Unverified equipment leads only. The system treated unable, bear and remain as criteria.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 5413,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ben Rubin",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/norra",
+              "https://www.norra.io/"
+            ]
+          }
+        ],
+        "note": "Ben Rubin founded Norra. Its inventory and room-level equipment tracking explicitly cover wheelchairs in skilled nursing facilities.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "note": "Ben Rubin founded Norra. Its inventory and room-level equipment tracking explicitly cover wheelchairs in skilled nursing facilities.",
+        "ms": 4905,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Ben Rubin",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/norra",
+              "https://www.norra.io/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 3,
+      "group": "directory",
+      "lang": "en",
+      "query": "We want to reach ordinary people in French-speaking Africa who have never had a bank account. I'd like to meet a founder who's built a consumer banking product for that market.",
+      "must": [
+        "Personal banking for consumers rather than merchant-only payment processing",
+        "Francophone African market",
+        "Service for people underserved by traditional banking"
+      ],
+      "reference": {
+        "person": "Hassan Bourgi",
+        "company": "Djamo",
+        "sources": [
+          "https://www.ycombinator.com/companies/djamo"
+        ],
+        "origin": 23458
+      },
+      "v28": {
+        "ms": 8364,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [
+          {
+            "name": "Charu Sharma",
+            "label": "related",
+            "sources": []
+          },
+          {
+            "name": "Emmanuel Gbolade",
+            "label": "related",
+            "sources": []
+          },
+          {
+            "name": "Ari Malik",
+            "label": "related",
+            "sources": []
+          }
+        ],
+        "note": "The related cards cover banking operations, message delivery and collections. They lack proof of consumer banking for the underserved in francophone Africa.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 6386,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Hassan Bourgi",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/djamo",
+              "https://www.djamo.com/"
+            ]
+          }
+        ],
+        "note": "Hassan Bourgi co-founded Djamo. Its consumer banking service targets financial inclusion in francophone Africa.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "note": "Hassan Bourgi co-founded Djamo. Its consumer banking service targets financial inclusion in francophone Africa.",
+        "ms": 4869,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Hassan Bourgi",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/djamo",
+              "https://www.djamo.com/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 4,
+      "group": "directory",
+      "lang": "zh",
+      "query": "卫星没油就得提前退役。想请教一位正在做自动化空间站、给在轨航天器补加燃料的创业者。",
+      "must": [
+        "Spacecraft already in space",
+        "Automated station or depot in development",
+        "In-space refueling of spacecraft"
+      ],
+      "reference": {
+        "person": "Ashi Dissanayake",
+        "company": "Spaceium Inc",
+        "sources": [
+          "https://www.ycombinator.com/companies/spaceium-inc"
+        ],
+        "origin": 29597
+      },
+      "v28": {
+        "ms": 6358,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The related project is present, but no supported person card.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 3349,
+        "status": "mismatch",
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ashi Dissanayake",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/spaceium-inc",
+              "https://spaceium.com/"
+            ]
+          }
+        ],
+        "note": "Ashi Dissanayake co-founded Spaceium. It develops automated stations for refueling spacecraft in orbit. This is development, not an assertion of deployment. UI also showed a contradictory zero count.",
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "note": "Ashi Dissanayake co-founded Spaceium. It develops automated stations for refueling spacecraft in orbit. This is development, not an assertion of deployment. The UI notes possible verification gaps without a contradictory zero count.",
+        "ms": 2839,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Ashi Dissanayake",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/spaceium-inc",
+              "https://spaceium.com/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 5,
+      "group": "directory",
+      "lang": "en",
+      "query": "I switch between email and documents all day. Who's built a tool that lets me dictate a draft and make edits by voice across apps without moving text back and forth?",
+      "must": [
+        "Speech-to-text dictation",
+        "Voice-based editing of text",
+        "Works across applications"
+      ],
+      "reference": {
+        "person": "Jonah Daian",
+        "company": "VoiceOS",
+        "sources": [
+          "https://www.ycombinator.com/companies/voiceos"
+        ],
+        "origin": 30460
+      },
+      "v28": {
+        "ms": 7363,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "VoiceOS appeared as a project only. Email as a writing context was misread as a required contact channel.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 3367,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "VoiceOS appeared as a project only. Email as a writing context was misread as a required contact channel.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ]
+      },
+      "replay29": {
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "note": "Jonah Daian founded VoiceOS. Its own YC profile documents dictation and voice editing across apps including email and documents. The UI no longer misreads email as a required contact method.",
+        "ms": 4874,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Jonah Daian",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/voiceos",
+              "https://voiceos.com/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 6,
+      "group": "directory",
+      "lang": "zh",
+      "query": "房产销售团队得从好几个地方拼出客户资料，才能找出下一批商机。想认识做过整合地产数据、用 AI 帮销售找客户的产品创始人。",
+      "must": [
+        "Real estate industry data consolidation",
+        "Sales prospecting or customer acquisition rather than a consumer property search",
+        "AI assistance for sales teams"
+      ],
+      "reference": {
+        "person": "Or Preiss",
+        "company": "Zorba",
+        "sources": [
+          "https://www.ycombinator.com/companies/zorba"
+        ],
+        "origin": 25573
+      },
+      "v28": {
+        "ms": 35071,
+        "status": "ok",
+        "firstFullRank": null,
+        "firstMust": [
+          1,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ranvir Deshmukh",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/realpact",
+              "https://realpact.ai/"
+            ]
+          },
+          {
+            "name": "Erik Peterson",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/realpact",
+              "https://realpact.ai/"
+            ]
+          },
+          {
+            "name": "Radu Mazilu",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/launches/MF1-permitportal-ai-operating-system-for-pre-construction",
+              "https://www.ycombinator.com/companies/permitportal"
+            ]
+          }
+        ],
+        "note": "RealPact combines property data and uses AI to process deals, not find new clients. PermitPortal addresses construction sites.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ]
+      },
+      "v29": {
+        "ms": 2836,
+        "status": "missing",
+        "firstFullRank": 3,
+        "firstMust": [
+          1,
+          3
+        ],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Ranvir Deshmukh",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/realpact",
+              "https://realpact.ai/"
+            ]
+          },
+          {
+            "name": "Sammy Greenwall",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/henry-2",
+              "https://www.henry.ai/"
+            ]
+          },
+          {
+            "name": "Vincent Wilson",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/terrakotta",
+              "https://www.terrakotta.ai/"
+            ]
+          }
+        ],
+        "note": "RealPact and Henry address transactions or deal decks. Third-ranked Vincent Wilson founded Terrakotta, which combines records to identify property owners and uses AI to prospect for brokers.",
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": 3,
+        "firstMust": [
+          1,
+          3
+        ],
+        "firstRole": true,
+        "note": "RealPact and Henry address transactions or deal decks. Third-ranked Vincent Wilson founded Terrakotta, which combines records to identify property owners and uses AI to prospect for brokers.",
+        "ms": 3358,
+        "status": "missing",
+        "cards": [
+          {
+            "name": "Ranvir Deshmukh",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/realpact",
+              "https://realpact.ai/"
+            ]
+          },
+          {
+            "name": "Sammy Greenwall",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/henry-2",
+              "https://www.henry.ai/"
+            ]
+          },
+          {
+            "name": "Vincent Wilson",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/terrakotta",
+              "https://www.terrakotta.ai/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 7,
+      "group": "external",
+      "lang": "zh",
+      "query": "十几个朋友约个周末聚会，群里回了几十条还是不知道哪天大家都有空。谁做过让大家给几个备选时间投票、找出共同空档的工具？",
+      "must": [
+        "Scheduling a group event",
+        "Several proposed dates or time slots",
+        "Collecting participant availability to compare options"
+      ],
+      "reference": {
+        "person": "Michael Näf",
+        "company": "Doodle",
+        "sources": [
+          "https://doodle.com/en/resources/blog/the-history-of-doodle/",
+          "https://help.doodle.com/en/articles/9457279-how-do-i-participate-in-a-group-poll",
+          "https://help.doodle.com/en/articles/10295132-group-poll-troubleshooting-and-faq"
+        ],
+        "origin": "https://www.reddit.com/r/NoStupidQuestions/comments/15b9d5u/"
+      },
+      "v28": {
+        "ms": 16416,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The weekend, size of group and other incidental terms displaced the request for a poll of shared availability.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ]
+      },
+      "v29": {
+        "ms": 5855,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The weekend, size of group and other incidental terms displaced the request for a poll of shared availability.",
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange",
+          "Product meaning"
+        ],
+        "meaning": "limited"
+      },
+      "replay29": {
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "note": "The weekend, size of group and other incidental terms displaced the request for a poll of shared availability.",
+        "ms": 3841,
+        "status": "mismatch",
+        "cards": [],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 8,
+      "group": "external",
+      "lang": "en",
+      "query": "A blind shopper can't always tell two boxes apart. Which founder built a phone app that lets them show the labels to a sighted volunteer over a live video call?",
+      "must": [
+        "App designed for blind or low-vision users",
+        "Connection to sighted human volunteers",
+        "Real-time video for visual assistance"
+      ],
+      "reference": {
+        "person": "Hans Jørgen Wiberg",
+        "company": "Be My Eyes",
+        "sources": [
+          "https://www.youtube.com/watch?v=IfeLJxCSLC0",
+          "https://news.microsoft.com/europe/2018/11/27/microsoft-scaleup-berlin-meet-danish-startup-be-my-eyes/",
+          "https://www.bemyeyes.com/business/about/"
+        ],
+        "origin": "https://www.reddit.com/r/Blind/comments/cuejkn/"
+      },
+      "v28": {
+        "ms": 5362,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported founder matched assistance for blind users by live video with a sighted volunteer.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 2335,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "No supported founder matched assistance for blind users by live video with a sighted volunteer.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange",
+          "Product meaning"
+        ],
+        "meaning": "limited"
+      },
+      "replay29": {
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "note": "No supported founder matched assistance for blind users by live video with a sighted volunteer.",
+        "ms": 1841,
+        "status": "mismatch",
+        "cards": [],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 9,
+      "group": "external",
+      "lang": "zh",
+      "query": "每次演示操作，客户都得和我约视频会议。哪位创业者做出了能同时录下屏幕和我的摄像头画面、录完发个链接就能看的工具？",
+      "must": [
+        "Screen recording",
+        "Simultaneous webcam capture",
+        "Share finished recording with a link"
+      ],
+      "reference": {
+        "person": "Joe Thomas",
+        "company": "Loom",
+        "sources": [
+          "https://articles.sequoiacap.com/2020-10-14-joe-thomas",
+          "https://www.loom.com/screen-recorder",
+          "https://www.loom.com/products/android-screen-recorder"
+        ],
+        "origin": "https://www.reddit.com/r/finalcutpro/comments/1h91zvm/"
+      },
+      "v28": {
+        "ms": 8370,
+        "status": "ok",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": true,
+        "cards": [
+          {
+            "name": "Sarthak Shrivastava",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/floworks"
+            ]
+          },
+          {
+            "name": "Allen Naliath",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/freestyle-ai"
+            ]
+          },
+          {
+            "name": "John Jeong",
+            "label": "best",
+            "sources": [
+              "https://www.ycombinator.com/companies/char"
+            ]
+          }
+        ],
+        "note": "The first three products concern sales meetings, email and meeting notes, with no evidence of all recording and sharing requirements.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 4878,
+        "status": "missing",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The UI no longer lists meeting tools as best matches but returns no founder card for the actual screen-and-camera recording task.",
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange",
+          "Product meaning"
+        ],
+        "meaning": "limited"
+      },
+      "replay29": {
+        "firstFullRank": 1,
+        "firstMust": [
+          1,
+          2,
+          3
+        ],
+        "firstRole": true,
+        "note": "Grant Shaddick co-founded Tella. The linked product FAQ explicitly confirms simultaneous screen and camera recording and sharing via a link. An alternative to the reference product qualifies.",
+        "ms": 4872,
+        "status": "missing",
+        "cards": [
+          {
+            "name": "Grant Shaddick",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/tella",
+              "https://tella.com/"
+            ]
+          },
+          {
+            "name": "David Gu",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/recall-ai",
+              "https://www.recall.ai/"
+            ]
+          },
+          {
+            "name": "Akash Anand",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/clueso",
+              "https://clueso.io/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 10,
+      "group": "external",
+      "lang": "en",
+      "query": "There isn't a karaoke version of the song I need to rehearse. Who built an app that can take the singer out of an existing recording so I can practice over the original instruments?",
+      "must": [
+        "Existing mixed song as input",
+        "Vocal removal or isolation",
+        "Retaining instrumental accompaniment for practice"
+      ],
+      "reference": {
+        "person": "Geraldo Ramos",
+        "company": "Moises",
+        "sources": [
+          "https://developer.apple.com/articles/moises/",
+          "https://moises.ai/about/"
+        ],
+        "origin": "https://www.reddit.com/r/musicians/comments/ml66xj/"
+      },
+      "v28": {
+        "ms": 6347,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Audio projects only. Mixing tracks is insufficient evidence of isolating and removing vocals for practice.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 3842,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Audio projects only. Mixing tracks is insufficient evidence of isolating and removing vocals for practice.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange",
+          "Product meaning"
+        ],
+        "meaning": "limited"
+      },
+      "replay29": {
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "note": "Audio projects only. Mixing tracks is insufficient evidence of isolating and removing vocals for practice.",
+        "ms": 2843,
+        "status": "mismatch",
+        "cards": [],
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 11,
+      "group": "external",
+      "lang": "zh",
+      "query": "网店用几家不同的快递，买家查物流总被送去不同网站。谁创办的服务能把多家承运商的包裹进度放在统一的店铺品牌查询页上？",
+      "must": [
+        "Customer-facing parcel tracking for online stores",
+        "Multiple shipping carriers supported",
+        "Merchant-branded tracking page"
+      ],
+      "reference": {
+        "person": "Teddy Chan",
+        "company": "AfterShip",
+        "sources": [
+          "https://teddy.aftership.com/about/",
+          "https://support.aftership.com/en/platform/articles/18541308-set-up-your-tracking-pages",
+          "https://www.aftership.com/blog/best-branded-tracking-page-software"
+        ],
+        "origin": "https://www.reddit.com/r/woocommerce_USA/comments/1yl8q22/managing_woocommerce_order_tracking_across_ups/",
+        "additionalOrigin": "https://community.shopify.com/t/how-can-i-add-a-track-order-button-to-my-website-header/246597"
+      },
+      "v28": {
+        "ms": 1830,
+        "status": "conflict",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The UI reported conflicting records. Several shipping founders appeared as text leads without linked evidence of role and branded multi-carrier tracking.",
+        "limited": [
+          "AI · criteria"
+        ]
+      },
+      "v29": {
+        "ms": 2341,
+        "status": "conflict",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "The UI reported conflicting records. Several shipping founders appeared as text leads without linked evidence of role and branded multi-carrier tracking.",
+        "limited": [
+          "AI · criteria",
+          "Product meaning"
+        ],
+        "meaning": "limited"
+      },
+      "replay29": {
+        "firstFullRank": 2,
+        "firstMust": [],
+        "firstRole": true,
+        "note": "First-ranked Lumi supplies packaging. Second-ranked Jack Considine founded Getcho. Its YC record names multiple couriers and online stores. The linked home page documents merchant-branded tracking pages for shoppers.",
+        "ms": 1326,
+        "status": "mismatch",
+        "cards": [
+          {
+            "name": "Jesse Genet",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/lumi",
+              "https://www.lumi.com/"
+            ]
+          },
+          {
+            "name": "Jack Considine",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/getcho",
+              "https://getcho.app/"
+            ]
+          },
+          {
+            "name": "Divey Gulati",
+            "label": "profile",
+            "sources": [
+              "https://www.ycombinator.com/companies/shipbob",
+              "https://shipbob.com/"
+            ]
+          }
+        ],
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ],
+        "meaning": "ok"
+      }
+    },
+    {
+      "id": 12,
+      "group": "external",
+      "lang": "en",
+      "query": "The customer has to sign the contract before our director can countersign. I'd like to talk to a founder who built software that automatically passes the same document to the next signer in the right order.",
+      "must": [
+        "Electronic signatures on one document",
+        "Multiple recipients",
+        "Sequential routing triggered by the previous signature"
+      ],
+      "reference": {
+        "person": "Tom Gonser",
+        "company": "DocuSign",
+        "sources": [
+          "https://www.sfgate.com/technology/article/DocuSign-corners-the-e-signature-market-4115875.php",
+          "https://community.docusign.com/tips-from-docusign-155/how-to-set-esignature-signing-order-26299",
+          "https://support.docusign.com/s/document-item?_LANG=enus&bundleId=ulp1643236876813&language=en_US&rsc_301=&topicId=kcb1578456479440.html"
+        ],
+        "origin": "https://community.adobe.com/questions-35/multiple-signatures-23065"
+      },
+      "v28": {
+        "ms": 5848,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Director was treated as a target role. A live signing project neither establishes sequential routing nor identifies a supported founder.",
+        "limited": [
+          "AI · criteria",
+          "Exa · web"
+        ]
+      },
+      "v29": {
+        "ms": 3345,
+        "status": "mismatch",
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "cards": [],
+        "note": "Director was treated as a target role. A live signing project neither establishes sequential routing nor identifies a supported founder.",
+        "limited": [
+          "AI · criteria",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      },
+      "replay29": {
+        "firstFullRank": null,
+        "firstMust": [],
+        "firstRole": false,
+        "note": "Director was treated as a target role. A live signing project neither establishes sequential routing nor identifies a supported founder.",
+        "ms": 2831,
+        "status": "mismatch",
+        "cards": [],
+        "limited": [
+          "AI · criteria",
+          "Exa · web",
+          "Loka Exchange"
+        ],
+        "meaning": "ok"
+      }
+    }
+  ],
+  "candidateCommit": "4407f520d99409ae6e2868b82237bdc431d93ffe",
+  "replayCommit": "3852fa97c423dc7d9e2d07fbb723e866f4b9051e",
+  "replayScope": "Development replay after prompt disclosure, shared request limit and email-context changes. Same inputs and judgments as original blind review, retained separately. Descriptive results only.",
+  "protocol": {
+    "purpose": "A small, fresh transfer check for practical founder discovery. This is not an estimate of all open-world requests or a test of comparative superlatives, outreach, independent channel control or business impact.",
+    "selection": "The first six use the leading eligible company per industry in a seeded permutation of the six most populous active industry categories. Active entries with an HTTP website and long_description at least 180 characters qualify. Sort by ascending hex SHA-256 of UTF-8 scout29: followed by the numeric company id, with no whitespace. No replacements. Numeric origin is the public directory id. Role and capabilities were checked on public YC pages. These are realistic prompts derived from publicly documented capabilities, not observed user demand. The other six are purposive adaptations of public user problems or discussions with separately sourced founders and product evidence. URL origin is the need inspiration, not a quote. No coverage check against local search was used. Excluded prior round cases and prior curated evidence library subjects. Prompts omit product and reference names.",
+    "directory": "https://yc-oss.github.io/api/companies/all.json",
+    "directorySha256": "4c5c8bf4d0ed999272633380d3e3699c3c3b49028a81279d66b2810ef8363765",
+    "test": "Freeze the new code and these prompts separately before inspection or scoring. Submit once per release through the normal search flow. Keep empty results, errors, limits and clarification-only outputs. No keyword substitutions, hints or manual retries. Record the original visible order, match category and links to evidence. Compare previous release and new release using the same inputs. Cases are no longer blind after disclosure.",
+    "primary": "Count first displayed result as a full hit only for a named person publicly evidenced as founder or cofounder of the relevant product or company AND with all three required capabilities evidenced for that same product. For indirect who-built prompts, an independently documented lead builder of the actual product also qualifies. A founder alone does not prove individual authorship. Any supported alternative is acceptable. Missing evidence, vague domain matches, wrong people and empty views all count as misses. The denominator is all 12. A hit measures supported role and capability, not proof of who is best.",
+    "evidence": "Accept explicit sourced public evidence from results and linked product or role pages, including an attributed YC profile. Do not infer features from broad industry labels. A real matching candidate without evidence in the returned sources may be noted separately, not passed on outside evidence alone. Unsupported feature or identity claims in best matches should be flagged.",
+    "secondary": "If available, score any fully supported person in top three, role, individual musts, misses by language and group, empty results, time to results and source failures. Separate automated matching from independent human-style source review."
+  }
+}

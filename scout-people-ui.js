@@ -116,6 +116,23 @@ function selectionFocus(ctx,suggested){
  const action=suggested?'<button type="button" data-without-profile>Ignore profile</button>':'<button type="button" onclick="editBrief()">Refine</button>'
  return `<div class="selection-focus"><div><b>${label}</b> ${esc(text)}${ctx.productNeed?'<small>Product capabilities and founding roles are checked separately.</small>':''}${prefs?.length?`<small>Preferred · ${esc(prefs.join(' · '))}</small>`:''}</div>${action}</div>`
 }
+// Keep the most relevant complete sentence visible on narrow cards. The
+// untouched product excerpt is available in place without leaving the search.
+function productExcerpt(text,ctx){
+ if(text.length<=220)return text
+ const groups=(ctx.searchHints||[]).map(h=>h.words||[h.label])
+ const sentences=text.split(/(?<=[.?!])\s+(?=[A-Z0-9])/)
+ let best=-Infinity,pick=text
+ for(const sentence of sentences){
+  if(sentence.length<26)continue
+  const words=' '+sentence.toLowerCase().replace(/[^\p{L}\d]+/gu,' ')+' '
+  const hits=groups.filter(group=>group.some(w=>w&&words.includes(' '+w.toLowerCase()+' '))).length
+  const pitch=/\b(?:check out|jobs page|we.re hiring|apply now|book a demo|sign up|join us)\b/i.test(sentence)
+  const score=hits*5+Math.min(1,sentence.length/90)-(pitch?10:0)
+  if(score>best){best=score;pick=sentence}
+ }
+ return pick.length>280?pick.slice(0,275).replace(/\s+\S*$/,'')+'…':pick
+}
 function renderPeople(d){
  const box=researchRoot(false),{b,stats,ctx,log,candidates,reason}=d
  if(!box)return
@@ -447,12 +464,17 @@ function renderPeople(d){
    <div class="net-links">${x.paperContact?`<a class="li-open" title="${esc(x.paperContact.affiliation)}" href="mailto:${esc(x.paperContact.email)}">${t('论文通讯邮箱','Correspondence email')} · ${esc(x.paperContact.email)}</a>`:''}${x.operator?.email?link(x.proof.url,t('公开工作邮箱','Public work email')):''}${x.operator?.team&&!x.operator.personalPage?link(x.operator.team,t('请团队转交','Ask the team')):''}${x.assistive?.teamContact?link(x.assistive.teamContact,t('团队联系出处','Team contact source')):''}${x.landscape?.teamContact?link(x.landscape.teamContact,x.landscape.business?t('团队合作表单','Team partnerships'):t('联系团队','Contact team')):x.landscape?.teamSite?link(x.landscape.teamSite,t('团队官网','Team website')):''}${(x.discussions||x.maintenance)?link((x.discussions||x.maintenance).issues,t('公开提问','Public issues')):''}${x.capital?.orgRoute?link(x.capital.orgRoute,t('向基金提交项目','Submit to the fund')):''}${x.demoPost&&(!x.operator?.post||proof.url===x.demoPost.url)?link(x.demoPost.url,t('查看原帖','Original post')):''}<button class="net-action" data-intro="${i}" aria-controls="intro${i}" aria-expanded="false">Message</button></div>
    <div class="li-note" id="intro${i}"></div></article>`
  }).join('')
+ const evidenceText=(text,i)=>{
+  const excerpt=productExcerpt(text,ctx)
+  if(excerpt===text)return '<p>'+esc(text)+'</p>'
+  return `<p><span id="excerpt${i}">${esc(excerpt)}</span> <button class="show-context" type="button" data-context="${i}" aria-expanded="false" aria-controls="excerpt${i}">Read more</button></p>`
+ }
  const profileList=profiles.length?`<section class="profile-leads">
   ${ctx.similarCount?`${confirmed.length?'<h3>Related founders</h3>':''}<p>Ranked by what their products do. The profiles below show related work, with some requirements still to verify.</p>`:
    `<h3>Profile matches <small>${profiles.length}</small></h3><p>These details come from one public profile each. I couldn’t confirm them independently.</p>`}
   ${profiles.map((x,i)=>`<article>
    <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span>${x.place?`<small>${esc(x.place)}</small>`:''}</div>
-   ${x.similar?`<div class="lead-evidence"><p>${esc(x.proof.excerpt)}</p>
+   ${x.similar?`<div class="lead-evidence">${evidenceText(x.proof.excerpt,i)}
     ${link(x.proof.url,'Founding team')} ${link(x.catalog.site,'Product')}${x.social?' '+link(x.social.url,'@'+x.social.handle):''}</div>`:''}
    <button class="net-action" type="button" data-profile-lead="${i}" aria-controls="profileLead${i}" aria-expanded="false">Message</button>
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
@@ -519,6 +541,13 @@ function renderPeople(d){
  const ignore=box.querySelector('[data-without-profile]')
  if(ignore)ignore.onclick=()=>{scoutState.ignoreProfile=true;$('#brief').requestSubmit()}
  if(!ctx.profession&&!ctx.similarCount)ScoutShowcase.related(box.querySelector('.more-people'),d)
+ box.querySelectorAll('[data-context]').forEach(btn=>btn.onclick=()=>{
+  const i=Number(btn.dataset.context),text=profiles[i].proof.excerpt
+  const open=btn.getAttribute('aria-expanded')!=='true'
+  box.querySelector('#excerpt'+i).textContent=open?text:productExcerpt(text,ctx)
+  btn.setAttribute('aria-expanded',String(open))
+  btn.textContent=open?'Show less':'Read more'
+ })
  // Without a professional URL or email, never reuse a generic subject across namesakes.
  const recipientContext=x=>x.catalog?.source||x.social?.url||x.org||x.url
  box.querySelectorAll('[data-profile-lead]').forEach(btn=>btn.onclick=()=>{
