@@ -46,7 +46,7 @@ const ScoutPair=(()=>{
     goal.maintainer&&!/^(OWNER|MEMBER)$/.test(p.author_association))return
   const title=neat(p.title)
   if(title.length<15||title.length>150||skip.test(title)||title.split(' ').length<3||goal.focus&&!(' '+title+' ').includes(' '+goal.focus+' '))return
-  return {repo:r,n:p.number,url:p.html_url,title,merged:p.pull_request.merged_at,user:p.user}
+  return {repo:r,n:p.number,url:p.html_url,title,merged:p.pull_request.merged_at,user:p.user,node:p.node_id,updated:p.updated_at,association:p.author_association}
  }
  function detail(l,p,goal){
   // Membership alone does not prove who maintains a repository.
@@ -72,15 +72,50 @@ const ScoutPair=(()=>{
   }
   return changes
  }
+ function eligible(a,title){
+  const significant=title.split(' ').filter(s=>s.length>=4&&!/^(?:this|that|from|when|with|into|change|update|also|using|uses|support|allow|ensure|enable|remove|files?|only|make)$/.test(s))
+  return [...a].filter(([,l])=>significant.some(t=>l.tokens.includes(t)))
+ }
  function intersection(a,b,title){
   const shared=[]
-  const significant=title.split(' ').filter(s=>s.length>=4&&!/^(?:this|that|from|when|with|into|change|update|also|using|uses|support|allow|ensure|enable|remove|files?|only|make)$/.test(s))
-  for(const [key,l] of a){
+  for(const [key,l] of eligible(a,title)){
    const r=b.get(key)
-   if(!r||!significant.some(t=>l.tokens.includes(t)&&r.tokens.includes(t)))continue
-   shared.push([l.path,r.path])
+   if(r)shared.push([l.path,r.path])
   }
   return shared
+ }
+ // Archive only facts about public merges and digests of qualifying lines.
+ // The generator supplies SHA-256. No source text or profile payload is saved.
+ function archiveEntry(pr,files,profile,hash){
+  const repo=pr.base.repo
+  const l=lead(repo,{...pr,pull_request:{html_url:pr.html_url,merged_at:pr.merged_at}}, {})
+  if(!l||!repository(repo.full_name,[repo])||!same(profile,pr.user)||!detail(l,pr,{})||!pr.node_id||!pr.head?.sha)throw Error('Invalid public PR')
+  const usable=files.filter(f=>f.blob_url?.startsWith(repo.html_url+'/blob/'+pr.head.sha+'/'))
+  const lines=eligible(edits(usable),l.title).map(([key,l])=>[hash(key),l.path])
+  return {node:l.node,url:l.url,repoId:repo.id,title:pr.title,updated:l.updated,merged:l.merged,head:pr.head.sha,
+   merge:pr.merge_commit_sha,authorId:pr.user.id,login:pr.user.login,name:profile.name,association:l.association,
+   mergedByAuthor:same(pr.user,pr.merged_by),lines}
+ }
+ function historical(data,pair,goal,profile,meta){
+  // Never discover a person from a snapshot. Require fresh search hits
+  // including repository, immutable PR and author IDs, title and both dates.
+  const date=data?.archivedAt
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(Date.parse(date)<=Date.now())||!Array.isArray(data.records))return
+  const rows=pair.map(l=>data.records.find(x=>x?.node===l.node&&x.url===l.url))
+  for(const [i,r] of rows.entries()){
+   const l=pair[i],p=meta[i]
+   if(!r||!r.node||r.repoId!==l.repo.id||r.authorId!==l.user.id||r.login!==l.user.login||
+      r.merged!==l.merged||r.updated!==l.updated||r.association!==l.association||neat(r.title)!==l.title||
+      !Number.isFinite(Date.parse(r.updated))||Date.parse(r.updated)>Date.parse(date)+86400000||
+      ![r.head,r.merge].every(s=>/^[0-9a-f]{40}$/.test(s))||!Array.isArray(r.lines)||
+      !r.lines.every(v=>Array.isArray(v)&&v.length===2&&/^[0-9a-f]{64}$/.test(v[0])&&typeof v[1]==='string'&&v[1])||
+      goal.maintainer&&!(r.association==='OWNER'&&l.repo.owner.id===r.authorId||r.mergedByAuthor===true)||
+      p&&(!detail(l,p,goal)||p.node_id!==r.node||p.head?.sha!==r.head||p.merge_commit_sha!==r.merge))return
+  }
+  if(!ScoutSocial.full(rows[0].name||'')||rows[0].name!==rows[1].name||profile&&!same(profile,pair[0].user))return
+  const lines=new Map(rows[1].lines)
+  const hit=rows[0].lines.find(([hash])=>lines.has(hash))
+  if(hit)return {date,name:rows[0].name,title:rows[0].title,shared:[[hit[1],lines.get(hit[0])]]}
  }
  async function search(o,goal,baseData){
   const now=performance.now(),stats={profiles:0,reviewed:0,confirmed:0,baseline:[],phases:{}}
@@ -97,8 +132,13 @@ const ScoutPair=(()=>{
   }
   o.progress(o.log,ctx)
   if(goal.unsupported)return done([],'I could not verify both merged changes with all the extra conditions in this request.')
+  let archive
+  const transient=new Set()
   const read=(path,lane,label)=>o.tool(lane,label,async()=>{
-   const r=await o.get('https://api.github.com/'+path,{redirect:'error'},9600)
+   const r=await o.get('https://api.github.com/'+path,{redirect:'error'},9600).catch(e=>{
+    if(/^(403|429|5\d\d)$/.test(e.message))transient.add(path)
+    throw e
+   })
    return r.json()
   },null)
   const repos=await Promise.all(goal.projects.map(async name=>{
@@ -126,28 +166,52 @@ const ScoutPair=(()=>{
    if(!profiles.has(u.id))profiles.set(u.id,read('users/'+u.login,'identity','GitHub · @'+u.login))
    stats.reviewed=profiles.size
    scan.checked++
-   const meta=await Promise.all(pair.map(l=>read('repos/'+l.repo.full_name+'/pulls/'+l.n,'identity',l.repo.full_name+' #'+l.n)))
-   const p=await profiles.get(u.id)
-   if(!same(u,p)||!ScoutSocial.full(p.name||'')||!pair.every((l,i)=>detail(l,meta[i],goal)))continue
-   const files=await Promise.all(pair.map(l=>read('repos/'+l.repo.full_name+'/pulls/'+l.n+'/files?per_page=100','work',l.repo.full_name+' · changed files')))
-   if(!files.every(Array.isArray))continue
-   const shared=intersection(edits(files[0]),edits(files[1]),pair[0].title)
-   if(!shared.length)continue
+   const paths=pair.map(l=>'repos/'+l.repo.full_name+'/pulls/'+l.n)
+   const meta=await Promise.all(pair.map((l,i)=>read(paths[i],'identity',l.repo.full_name+' #'+l.n)))
+   let p=await profiles.get(u.id),shared,archivedAt='',title
+   const missing=[]
+   if(!p)missing.push('users/'+u.login)
+   meta.forEach((m,i)=>{if(!m)missing.push(paths[i])})
+   if(!missing.length){
+    if(!same(u,p)||!pair.every((l,i)=>detail(l,meta[i],goal)))continue
+    const filePaths=paths.map(path=>path+'/files?per_page=100')
+    const files=await Promise.all(pair.map((l,i)=>read(filePaths[i],'work',l.repo.full_name+' · changed files')))
+    if(files.every(Array.isArray)){
+     shared=intersection(edits(files[0]),edits(files[1]),pair[0].title)
+     title=meta[0].title
+    }else if(files.every(f=>!f))missing.push(...filePaths)
+    else continue
+   }
+   if(missing.length){
+    if(!missing.every(path=>transient.has(path)))continue
+    archive??=o.tool('work','GitHub · archived patch fingerprints',async()=>{
+     const r=await o.get('./scout-pair-archive.json?v=27',{redirect:'error'},2200)
+     return r.json()
+    },null)
+    const cached=historical(await archive,pair,goal,p,meta)
+    if(!cached)continue
+    p??={...u,name:cached.name}
+    shared=cached.shared
+    archivedAt=cached.date
+    title=cached.title
+   }
+   if(!shared?.length||!ScoutSocial.full(p.name||''))continue
    const social=ScoutGitHub.account(p,pair[0].repo.owner.login,o.norm)
    if(goal.requireX&&!social)continue
-   const title=meta[0].title.replace(/^[^\p{L}\d]+/u,'').trim()
+   title=title.replace(/^[^\p{L}\d]+/u,'').trim()
    const pulls=pair.map((l,i)=>({title:l.repo.full_name+' #'+l.n,url:l.url,merged:l.merged.slice(0,10),file:shared[0][i]}))
    const proof=pulls.map(pr=>({title:pr.title,url:pr.url,excerpt:title+' · '+pr.merged}))
    const evidence=[...proof,...pulls.map(pr=>({title:pr.file,url:pr.url+'/files',excerpt:pr.file})),{title:p.name,url:u.html_url}]
    const occupation=(goal.maintainer?'Maintainer':'Contributor')+' · '+goal.projects.join(' & ')
-   const branchReason=title+'. The same account authored both merged changes'+(goal.maintainer?' and had merge access in each project':'')+'. The patches share an implementation change.'
+   const branchReason=title+'. The same account authored both merged changes'+(goal.maintainer?' and had merge access in each project':'')+'. The patches share an implementation change.'+(archivedAt?' GitHub search checked both merges. Patch and author records archived '+archivedAt+'.':'')
    const x={name:p.name,org:goal.projects.join(' & '),occupation,headline:occupation,via:'github',kind:'github',url:p.html_url,github:{url:p.html_url,login:u.login,source:pulls[0].url},
-    social,proof:proof[0],evidence,branchReason,pair:{title,pulls},changes:{verified:true,count:2,depth:2},confirmed:true,supported:true,outcomeOk:true,productOk:true,
+    social,proof:proof[0],evidence,branchReason,pair:{title,pulls,archivedAt},changes:{verified:true,count:2,depth:2},confirmed:true,supported:true,outcomeOk:true,productOk:true,
     score:[2,1],missing:[],pref:[],relevant:ctx.dimensions}
+   if(archivedAt)scan.archivedAt=archivedAt
    scan.verified++
    return done([x])
   }
   return done([],'Matching titles alone are insufficient. I could not verify the same author, required role and substantive changes in both repositories'+(goal.requireX?' together with a personal X account':'')+'.')
  }
- return {plan,search}
+ return {plan,search,archiveEntry}
 })()

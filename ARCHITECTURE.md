@@ -1,8 +1,19 @@
 # LokaChat Twin 功能与架构文档
 
+## 按个人经历找人（第 27 轮）
+
+[验证方法和结果](./MATCHING.md) · [检索页面](./scout.html?v=people27) · [完整的实测记录](./scout-service/field27.json)
+
+- `scout-intent.js`、`scout-purpose.js`、`scout-market-goal.js` 从一段自然语言区分公司背景、需要的动作、行业、客户和阶段。买卖双方、医院与诊所、产品开发与个人销售分开识别。
+- `scout-track.js` 并行读取 `scout-track-records.json` 的历史记录。每条记录绑定具体人物、项目、动作、时间、依据和可选个人账号。单笔投资必须同时符合轮次和行业。记录需要两个不同域名的公开出处，两个域名可能引用同一份公告。实时网页检索和记录合并后仍要通过角色、原帖及联系要求。数据按版本人工更新，不代表当前投资意向。
+- `scout-companies.js` 优先读取公开的创始团队。按公司找到唯一对应项目后，可用同一域名下的历史资料补充。无法确定公司或有账号冲突时不猜测，明确索要 X 时只保留有依据的账号。
+- `scout-posts.js` 核对作者、时间和原帖正文。`scout-pair.js` 只在 GitHub 详情受限且实时合并记录通过核对后使用 `scout-pair-archive.json` 中带日期的变更摘要。前端注明资料日期。
+- `scout-priority.js` 按必要条件、个人贡献、证据和偏好排序。`scout-related.js` 在单独区域呈现相关经历。`scout-people-ui.js` 把建议问题带入对话框，`scout-inbox.js` 通过独立的消息服务收发。未入会的联系人需要先取得邀请，公开资料无法自动验证来宾身份。
+- `scout-service/field27.json` 只用于复核。检索不会加载测试答案。前一轮的 700 条数据只测职业和地区识别。
+
 ## 找人首页与匹配验证（第 26 轮）
 
-[找人流程、实测与各环节验收标准](./MATCHING.md) · [实测页面](./workflow.html?v=people26)
+[找人流程、实测与各环节验收标准](./MATCHING.md) · [实测页面](./workflow.html?v=people27)
 
 `scout-results.js` 只在需求很泛且用户主动保存过画像时补足搜索目标。`scout-intent.js` 与 `scout-purpose.js` 分离背景、目标、硬条件及偏好。`scout-profession.js` 匹配职位和地区，`scout-exchange.js` 核实交易平台案例，`scout-attribution.js` 核对文献署名，`scout-pair.js` 比较两个仓库的合并证据。`scout-linkedin.js` 汇总各来源，并对个人成交、署名及领投责任再核实。
 

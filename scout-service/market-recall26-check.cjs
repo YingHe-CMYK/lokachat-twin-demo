@@ -16,6 +16,7 @@ const vet='找一位亲自核对过 Stripe 原始支付流水的交易平台负�
 const recent='Which marketplace founder posted their own account of bringing in first buyers on X within the last 30 days?'
 const prove="Someone keeps asking my cofounder for proof of revenue. We're selling our SaaS. Who knows how to do this properly?"
 const variants=[
+ ['Find marketplace founders who brought in the first sellers, not the first buyers.','business','sellers'],
  ['We have sellers on our marketplace, but no buyers yet. Who’s solved this?','business','buyers'],
  [recent,'business','buyers'],
  [prove,'business','vet'],
@@ -53,7 +54,6 @@ assert(!E.plan(home+' Ideally with a personal X account.').requireX)
 const unrelated=[
  'Find NFT marketplace founders who brought in their first buyers.',
  'Find the real estate marketplace founder who recruited the first buyers.',
- 'Find marketplace founders who brought in the first sellers, not the first buyers.',
  'Find founders who signed up the first buyers of their software.',
  'Find the first buyers on this marketplace.',
  'We have listed businesses for sale and no bids. Find buyers ready to make us an offer.',

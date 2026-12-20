@@ -1,0 +1,759 @@
+{
+  "date": "2026-12-20",
+  "baseline": "a83a997",
+  "scope": "Desktop Chrome. Development requests used to improve rules and source coverage. Manually assessed first result only. No independent end-to-end relevance labels. Includes historical public records. No outbound messages.",
+  "items": [
+    {
+      "id": 1,
+      "query": "We have 30 SaaS businesses for sale but no one is placing offers. Who has solved the demand side?",
+      "criterion": "The named operator recruited initial buyers before liquidity.",
+      "previousReview": "supported",
+      "review": "supported",
+      "note": "First buyer introduction requests and a sale after launch. No claim of conversion from all requests.",
+      "status": "ok",
+      "ms": 3451,
+      "limited": false,
+      "returned": 2,
+      "related": 0,
+      "first": "Ilya Novohatskyi",
+      "references": [
+        "https://newsletter.microns.io/p/microns-new-apps-for-sale-how-to-sell-your-website-747743",
+        "https://solopreneurgrind.com/solopreneur-grind-podcast-episode-118-starting-buying-and-selling-tech-businesses-with-ilya-novohatskyi/"
+      ]
+    },
+    {
+      "id": 2,
+      "query": "我不卖公司，只想把未来的年付订阅回款提前拿到，谁真正出过钱？",
+      "criterion": "An actual subscription-receivables buyer. Annual eligibility requires separate evidence.",
+      "previousReview": "partial",
+      "review": "partial",
+      "note": "Short-term subscription receivables. Eligibility for annual contracts unconfirmed.",
+      "status": "ok",
+      "ms": 1775,
+      "limited": false,
+      "returned": 1,
+      "related": 0,
+      "first": "Will Davis",
+      "references": [
+        "https://www.institutionalinvestor.com/article/2bstlvcy8lgwuff6rbx8g/corner-office/how-a-new-asset-class-is-growing-out-of-subscription-revenue",
+        "https://www.ksd.capital/"
+      ]
+    },
+    {
+      "id": 3,
+      "query": "We're bootstrapped. We need customers for our voice AI, not investors. Who has sold into hospitals?",
+      "criterion": "A personal sale of voice AI to a hospital.",
+      "previousReview": "no verified answer",
+      "review": "supported",
+      "note": "Personal pilot pitch to a hospital system for clinical speech documentation. No phone reception claim.",
+      "status": "ok",
+      "ms": 5046,
+      "limited": true,
+      "returned": 1,
+      "related": 0,
+      "first": "Shiv Rao",
+      "references": [
+        "https://www.linkedin.com/pulse/yolo-move-flight-kansas-how-abridge-landed-its-first-n0yoe",
+        "https://www.abridge.com/press-release/abridge-announces-partnership-in-the-university-of-kansas-health-systems-140-locations-the-first-major-rollout-of-generative-ai-in-healthcare",
+        "https://medcitynews.com/2023/03/abridge-begins-the-largest-deployment-of-its-medical-documentation-ai/"
+      ]
+    },
+    {
+      "id": 4,
+      "query": "Our startup sells observability tools. Who could lead our pre-seed round, preferably with an X profile?",
+      "criterion": "A named lead in a pre-seed observability round. Personal X preferred.",
+      "previousReview": "no verified answer",
+      "review": "supported",
+      "note": "Named historical lead through a fund. Current ability to lead a new round unconfirmed.",
+      "status": "ok",
+      "ms": 2824,
+      "limited": true,
+      "returned": 1,
+      "related": 0,
+      "first": "Konstantin Vinogradov",
+      "references": [
+        "https://runacap.com/companies/keep/",
+        "https://t.me/s/rusven/7236",
+        "https://kvinogradov.com/keep/",
+        "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+        "https://varion.vc/"
+      ],
+      "accountSource": "https://kvinogradov.com/"
+    },
+    {
+      "id": 5,
+      "query": "找一位亲自核对过 Stripe 原始支付流水的交易平台负责人，不要只看截图的。",
+      "criterion": "An operator personally checked individual Stripe payments.",
+      "previousReview": "no verified answer",
+      "review": "no verified answer",
+      "note": "No proof of hands-on verification of individual Stripe payments.",
+      "status": "mismatch",
+      "ms": 643,
+      "limited": false,
+      "returned": 0,
+      "related": 0
+    },
+    {
+      "id": 6,
+      "query": "Who wrote the original paper introducing retrieval-augmented generation? I need the first author’s own X account.",
+      "criterion": "First author in the original published byline and matching personal X account.",
+      "previousReview": "supported",
+      "review": "supported",
+      "note": "Published byline, matched author and personal X record.",
+      "status": "ok",
+      "ms": 5542,
+      "limited": false,
+      "returned": 1,
+      "related": 0,
+      "first": "Patrick Lewis",
+      "references": [
+        "https://proceedings.neurips.cc/paper_files/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+        "https://openalex.org/W3098425262",
+        "https://www.wikidata.org/wiki/Q91250365#P496"
+      ],
+      "accountSource": "https://www.wikidata.org/wiki/Q91250365#P2002"
+    },
+    {
+      "id": 7,
+      "query": "Find the maintainer who made the same change in both FastAPI and Typer, with links to both merged pull requests.",
+      "criterion": "Same material change authored and merged in both named projects by one maintainer.",
+      "previousReview": "supported",
+      "review": "supported",
+      "note": "Two merged changes by the same maintainer and matching implementation.",
+      "status": "ok",
+      "ms": 5917,
+      "limited": false,
+      "returned": 1,
+      "related": 0,
+      "first": "Sebastián Ramírez",
+      "references": [
+        "https://github.com/fastapi/fastapi/pull/16880",
+        "https://github.com/fastapi/typer/pull/2042",
+        "https://github.com/fastapi/fastapi/pull/16880/files",
+        "https://github.com/fastapi/typer/pull/2042/files",
+        "https://github.com/tiangolo"
+      ],
+      "accountSource": "https://github.com/tiangolo"
+    },
+    {
+      "id": 8,
+      "query": "Which marketplace founder posted their own account of bringing in first buyers on X within the last 30 days?",
+      "criterion": "A marketplace founder’s own relevant X post within 30 days.",
+      "previousReview": "no verified answer",
+      "review": "no verified answer",
+      "note": "No original post meeting the complete brief verified within 30 days.",
+      "status": "offline",
+      "ms": 2140,
+      "limited": true,
+      "returned": 0,
+      "related": 0
+    },
+    {
+      "id": 9,
+      "query": "Find marketplace founders who brought in the first buyers.",
+      "criterion": "A founder recruited the first buyers.",
+      "previousReview": "supported",
+      "review": "supported",
+      "note": "First buyer requests and one project sold, per founder report.",
+      "status": "ok",
+      "ms": 37,
+      "limited": true,
+      "returned": 7,
+      "related": 2,
+      "first": "Ilya Novohatskyi",
+      "references": [
+        "https://newsletter.microns.io/p/microns-new-apps-for-sale-how-to-sell-your-website-747743",
+        "https://solopreneurgrind.com/solopreneur-grind-podcast-episode-118-starting-buying-and-selling-tech-businesses-with-ilya-novohatskyi/"
+      ]
+    },
+    {
+      "id": 10,
+      "query": "I need the best person to help with our launch.",
+      "criterion": "One decision about the launch bottleneck.",
+      "previousReview": "clarification",
+      "review": "clarification",
+      "note": "A single clarification asked before searching.",
+      "status": "clarify",
+      "ms": 1,
+      "limited": false,
+      "returned": 0,
+      "related": 0
+    },
+    {
+      "id": 11,
+      "query": "Someone keeps asking my cofounder for proof of revenue. We're selling our SaaS. Who knows how to do this properly?",
+      "criterion": "A marketplace operator explained how SaaS sellers can substantiate revenue.",
+      "previousReview": "supported",
+      "review": "supported",
+      "note": "Payment platform access as a revenue check. No individual payment audit claim.",
+      "status": "ok",
+      "ms": 55,
+      "limited": true,
+      "returned": 1,
+      "related": 0,
+      "first": "Andrew Gazdecki",
+      "references": [
+        "https://www.sharetribe.com/twosided/s2e06-having-fun-competitive-advantage-andrew-gazdecki-microacquire/",
+        "https://www.startupsfortherestofus.com/episodes/episode-559-bootstrapping-a-two-sided-marketplace-with-microaquire"
+      ],
+      "accountSource": "https://podcasts.apple.com/ca/podcast/andrew-gazdecki-ceo-founder-acquire-com-episode-1-category/id1624744633?i=1000614290965"
+    },
+    {
+      "id": 12,
+      "query": "We've built API monitoring software. Who has invested in seed rounds for similar products?",
+      "criterion": "An investor tied to a seed financing for an API monitoring product.",
+      "previousReview": "no verified answer",
+      "review": "supported",
+      "note": "Named seed investor in API monitoring. All nine names relate to the same round.",
+      "status": "ok",
+      "ms": 2244,
+      "limited": true,
+      "returned": 9,
+      "related": 0,
+      "first": "Guillermo Rauch",
+      "references": [
+        "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+        "https://www.openapis.org/blog/2021/04/27/checkly-api-monitoring-and-automation-joins-openapi-initiative",
+        "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly"
+      ],
+      "accountSource": "https://rauchg.com/"
+    }
+  ],
+  "controls": [
+    {
+      "query": "I'm a bootstrapped founder. Voice AI for hospital reception. Who could help us find our first hospital customer?",
+      "status": "mismatch",
+      "ms": 3651,
+      "criteria": [
+        "voice AI",
+        "voice calls",
+        "hospitals"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "Find Simon Willison's X post about AI-generated replies within the last 365 days.",
+      "status": "ok",
+      "ms": 7206,
+      "criteria": [
+        "AI"
+      ],
+      "confirmed": [
+        "Simon Willison"
+      ],
+      "related": 0,
+      "original": "https://x.com/simonw/status/2025909963445707171"
+    },
+    {
+      "query": "Find Simon Willison's X post about AI-generated replies within the last 30 days.",
+      "status": "mismatch",
+      "ms": 2926,
+      "criteria": [
+        "AI"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "Find Simon Willison's X post about AI-powered underwater hotels within the last 365 days.",
+      "status": "mismatch",
+      "ms": 2726,
+      "criteria": [
+        "AI"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "Find founders who made voice AI tools for hospitals.",
+      "status": "ok",
+      "ms": 6255,
+      "criteria": [
+        "voice AI",
+        "hospitals"
+      ],
+      "confirmed": [
+        "Brogan McPartland",
+        "Ritu Ranjna",
+        "Domenic Donato"
+      ],
+      "related": 3
+    },
+    {
+      "query": "我们做了一个交易平台，买家不少，没人愿意把自己的公司挂上来，找谁帮忙？",
+      "status": "ok",
+      "ms": 1624,
+      "criteria": [
+        "Cash-flow marketplaces",
+        "First marketplace sellers"
+      ],
+      "confirmed": [
+        "Justin Cooke",
+        "Laurits Just"
+      ],
+      "related": 0
+    },
+    {
+      "query": "Who are the founders of AquaShield?",
+      "status": "ok",
+      "ms": 1064,
+      "criteria": [],
+      "confirmed": [
+        "Paul Beckers",
+        "Marguerite Benoist"
+      ],
+      "related": 0
+    },
+    {
+      "query": "Find angel investors in API monitoring at pre-seed.",
+      "status": "conflict",
+      "ms": 5376,
+      "criteria": [
+        "pre-seed",
+        "API monitoring"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "Find me a doctor who sold dental scheduling software to hospitals.",
+      "status": "mismatch",
+      "ms": 1643,
+      "criteria": [
+        "appointment scheduling",
+        "dental care",
+        "hospitals"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "I have a marketplace full of sellers, but no buyers. I need someone who solved this.",
+      "status": "ok",
+      "ms": 1089,
+      "criteria": [
+        "Cash-flow marketplaces",
+        "First committed buyers"
+      ],
+      "confirmed": [
+        "Ilya Novohatskyi",
+        "Jan-Philipp Peters",
+        "Justin Cooke",
+        "Charles Armitage",
+        "Connor Gillivan",
+        "Joe Gebbia",
+        "Andrew Gazdecki"
+      ],
+      "related": 2
+    },
+    {
+      "query": "Find investors who led seed rounds in API monitoring. I need the individual, not the fund.",
+      "status": "offline",
+      "ms": 2565,
+      "criteria": [
+        "seed",
+        "API monitoring"
+      ],
+      "confirmed": [],
+      "related": 0
+    },
+    {
+      "query": "Who are the founders of AquaShield? Include their personal X accounts.",
+      "status": "missing",
+      "ms": 2791,
+      "criteria": [],
+      "confirmed": [],
+      "related": 0
+    }
+  ],
+  "sample": {
+    "method": "Published YC URL SHA-256 order, first 100 for development, next 50 reserved. Score only against separately retrieved active names and personal X fields. The browser engine has only local public files in this experiment. Common upstream source. See MATCHING.md for limits.",
+    "development": {
+      "v26": {
+        "sample": 100,
+        "missing": [
+          9
+        ],
+        "teams": {
+          "tasks": 99,
+          "first": 2,
+          "complete": 2,
+          "expected": 190,
+          "returned": 4,
+          "correct": 4,
+          "missed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99
+          ],
+          "wrong": []
+        },
+        "accounts": {
+          "tasks": 65,
+          "first": 0,
+          "complete": 0,
+          "expected": 89,
+          "returned": 0,
+          "correct": 0,
+          "missed": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            21,
+            22,
+            23,
+            26,
+            28,
+            29,
+            33,
+            35,
+            36,
+            38,
+            39,
+            43,
+            44,
+            45,
+            47,
+            48,
+            50,
+            51,
+            52,
+            54,
+            55,
+            57,
+            58,
+            61,
+            62,
+            63,
+            66,
+            68,
+            69,
+            70,
+            71,
+            73,
+            74,
+            75,
+            77,
+            78,
+            79,
+            81,
+            82,
+            84,
+            85,
+            87,
+            88,
+            92,
+            93,
+            94,
+            95,
+            97
+          ],
+          "wrong": []
+        }
+      },
+      "v27": {
+        "sample": 100,
+        "missing": [
+          9
+        ],
+        "teams": {
+          "tasks": 99,
+          "first": 98,
+          "complete": 96,
+          "expected": 190,
+          "returned": 188,
+          "correct": 187,
+          "missed": [
+            44,
+            59,
+            90
+          ],
+          "wrong": [
+            44
+          ]
+        },
+        "accounts": {
+          "tasks": 65,
+          "first": 65,
+          "complete": 64,
+          "expected": 89,
+          "returned": 90,
+          "correct": 89,
+          "missed": [
+            44
+          ],
+          "wrong": [
+            44
+          ]
+        }
+      }
+    },
+    "holdout": {
+      "v26": {
+        "sample": 50,
+        "missing": [],
+        "teams": {
+          "tasks": 50,
+          "first": 3,
+          "complete": 2,
+          "expected": 99,
+          "returned": 4,
+          "correct": 4,
+          "missed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49
+          ],
+          "wrong": []
+        },
+        "accounts": {
+          "tasks": 31,
+          "first": 1,
+          "complete": 1,
+          "expected": 51,
+          "returned": 1,
+          "correct": 1,
+          "missed": [
+            0,
+            1,
+            2,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            18,
+            19,
+            20,
+            21,
+            23,
+            24,
+            25,
+            26,
+            29,
+            32,
+            35,
+            36,
+            37,
+            39,
+            40,
+            43,
+            44,
+            45,
+            47
+          ],
+          "wrong": []
+        }
+      },
+      "v27First": {
+        "sample": 50,
+        "missing": [],
+        "teams": {
+          "tasks": 50,
+          "first": 49,
+          "complete": 49,
+          "expected": 99,
+          "returned": 97,
+          "correct": 97,
+          "missed": [
+            45
+          ],
+          "wrong": []
+        },
+        "accounts": {
+          "tasks": 31,
+          "first": 30,
+          "complete": 30,
+          "expected": 51,
+          "returned": 50,
+          "correct": 50,
+          "missed": [
+            45
+          ],
+          "wrong": []
+        }
+      },
+      "v27Retest": {
+        "sample": 50,
+        "missing": [],
+        "teams": {
+          "tasks": 50,
+          "first": 50,
+          "complete": 50,
+          "expected": 99,
+          "returned": 99,
+          "correct": 99,
+          "missed": [],
+          "wrong": []
+        },
+        "accounts": {
+          "tasks": 31,
+          "first": 31,
+          "complete": 31,
+          "expected": 51,
+          "returned": 51,
+          "correct": 51,
+          "missed": [],
+          "wrong": []
+        }
+      }
+    }
+  }
+}

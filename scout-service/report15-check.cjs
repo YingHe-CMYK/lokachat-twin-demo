@@ -14,6 +14,6 @@ for(const helper of ['esc','link','time','refs'])vm.runInContext(workflow.split(
  assert(!/mailto:|javascript:|undefined|NaN/.test(panel.innerHTML))
  assert(workflow.includes('id="field15"')&&workflow.includes('scout-report15.js?v=people17'))
  for(const file of [app,workflow])for(const [,name] of file.matchAll(/<(?:script src|link rel="stylesheet" href)="([\w-]+\.(?:js|css))/g))assert(src(name))
- for(const file of ['branches','landscape','channels','practice','fieldstudy','assistive','demopost'])assert(app.includes('scout-'+file+'.js?v=people17'))
+ for(const file of ['branches','landscape','channels','practice','fieldstudy','assistive','demopost'])assert(new RegExp('scout-'+file+'\\.js\\?v=people\\d+').test(app))
  console.log('PASS report render, recorded queries, required assets, source links')
 })().catch(err=>{console.error(err);process.exitCode=1})

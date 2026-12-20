@@ -38,6 +38,10 @@ const ScoutExchange=(()=>{
    search:'online business marketplace operator interview screening listings verifying earnings vetting sellers'},
   auction:{label:['收益权拍卖','Income rights auctions'],signal:/拍卖|竞拍|版税|auction|royalt(y|ies)/i,proof:/royalt(?:y|ies).{0,50}auction|auction.{0,50}royalt(?:y|ies)/i,
    question:['没有同类成交记录时，你们如何设定第一次竞拍的底价？','How did you set a reserve without comparable sales?'],search:'marketplace auction income rights music royalties operators first bidders'},
+  sellers:{label:['招募首批卖家','First marketplace sellers'],
+   proof:/\b(?:recruited|signed up|onboarded|brought in|found|attracted|added|secured) (?:the |our |their )?(?:first |earliest |initial |early )(?:few |\d+ )?(?:business owners|sellers|listings|suppliers|vendors)\b/i,
+   question:['最早哪批卖家愿意挂牌？你当时怎么说服他们的？','Which owners listed first, and what convinced them to trust a new marketplace?'],
+   search:'business acquisition marketplace recruited the first sellers founders interview first listings'},
   buyers:{label:['第一批真实买家','First committed buyers'],signal:/(?:第一批|首批|最早|第一波|引入|怎么拉来|招到|哪里找|去哪找|找到|吸引).{0,8}(?:买方|买家|收购方|机构订单)|找买家|买方冷启动|没人买|没(?:有)?(?:真|实际|愿意掏钱的)?买家|买家从哪|没人(?:出价|接盘|询价)|first (?:buyers|acquirers|orders)|no (?:serious |real )?(?:acquirers|buyers|bids)/i,
    proof:/(?:found|signed up|brought in|recruited|onboarded|attracted|sourced|secured|landed|got) (?:(?:the|our|my|their) )?(?:first|initial|earliest|early) (?:(?:[0-9]+|paying|few|ten|committed) )?(?:buyers?|acquirers?|institutional clients?)\b|(?:first|initial|earliest) (?:[0-9]+ )?(?:buyers?|acquirers?|institutional clients?) (?:came from|were recruited|were sourced|were found)\b|(?:found|recruit(?:ed|ing)|attract(?:ed|ing)) [^.!?]{0,32}(?:buyers|acquirers) (?:before|first|early)/i,
    question:['第一批买家从哪来？你怎么判断他们真的愿意出价？','Where did the first buyers come from, and what showed they would bid?'],search:'first buyers before sellers how acquisition marketplace got started founder interview'},
@@ -108,6 +112,7 @@ const ScoutExchange=(()=>{
    }
   }
   if(!exchangeWord.test(q)&&((!found.length&&!buyerSide)||!businessSale.test(q)&&!inferred.scope))return
+  if(inferred.action==='sellers'&&/(?:both|同时|既|还要|又要)/i.test(required)&&/买[方家]|\bbuyers?\b/i.test(required)&&!found.includes('buyers'))found.push('buyers')
   const need=buyerSide||proof==='current'&&type==='receivables'?'buyer':found[0]||''
   // A founder's own billing cycle is context. Requesting someone who has
   // already funded that exact cycle requires it in the purchase evidence.
@@ -115,7 +120,7 @@ const ScoutExchange=(()=>{
   const annualFunding=subscriptionBuyer&&/年付|年费|按年|\b(?:annual(?:ly)?|yearly)\b/i.test(required)
   const requireAnnual=annualFunding&&/(?:买过|买入|出资过|购买过|投过|只找|必须|要有)[^，。！？,;]{0,14}(?:年付|年费|按年)|\b(?:purchased|bought|funded|must|only)\b[^.!?;]{0,32}\b(?:annual(?:ly)?|yearly)\b/i.test(required)
   const joint=found.length>1&&/(?:同时|两(?:个|项)条件|既.{0,25}又|并且|还要|又亲自|\bboth\b)/i.test(required)
-  const needs=joint?found.filter(k=>!(k==='launch'&&found.includes('buyers'))):need?[need]:[]
+  const needs=joint?found.filter(k=>!(k==='launch'&&found.some(v=>['buyers','sellers'].includes(v)))):need?[need]:[]
   const either=xAccount.test(required)&&linkedin.test(required)&&/(或|二选一|有一个|\bor\b)/i.test(required)
   const x=xAccount.test(required)&&!/(?:X|推特).{0,5}(?:不强求|非必需|可选|也行|也可以)/i.test(required)
   const li=linkedin.test(required)
@@ -350,6 +355,7 @@ const ScoutExchange=(()=>{
    const occupation=g.asOf?org+' · '+(hit?.year?hit.year+' ':'')+t('受访人','Interviewee'):org+' · '+(ref?local(ref.role):g.role+(hit?.year?t('（'+hit.year+' 年受访时）',' (interviewed in '+hit.year+')'):t('（资料所载）',' (as reported)')))
    const model=ref?.model||(/(?:trade|trading|buy|sell|asset class).{0,60}(?:recurring revenue|receivables|revenue streams)|(?:recurring revenue|receivables).{0,52}(?:trading|asset class)/i.test(discussion)?'receivables':/royalt(?:ies|y) (?:rights|auction|marketplace)/i.test(discussion)?'rights':'business')
    if(p.type&&p.type!==model)return
+   if(p.software&&['sellers','buyers','launch'].includes(p.need)&&!/\b(?:saas|subscription software)\b/i.test(discussion)&&!ref?.software)return
    const direct=p.need==='funds'&&directFunds(hit)
    const priority=p.need?(hit?.personal?5:firstHand?4:record?3:1+Number(!!direct||!!annotated||!!evidence)):0
    const proximity=p.need||p.market!=='cash'?1:model==='receivables'?3:model==='rights'?2:1
@@ -628,6 +634,7 @@ const ScoutExchange=(()=>{
    x.operator.scope+=cn?' 年付合同是否符合条件还需确认。':' Eligibility of annually billed contracts still needs checking.'
    x.operator.ask=cn?'你们如何决定是否承接年付订阅的未来回款？需要哪些付款记录？':'Would you consider receivables from annual subscriptions, and which payment records would you need?'
   }
+  if(typeof ScoutTrackRecord!=='undefined')await ScoutTrackRecord.operators(o,p,initial,tasks)
   mark('verify')
   if(typeof ScoutOperatorSocial!=='undefined'&&initial.candidates.length){
    const ordered=initial.candidates

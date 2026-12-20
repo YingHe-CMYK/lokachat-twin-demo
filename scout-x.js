@@ -246,7 +246,23 @@ const ScoutX=(()=>{
   item.github={url:user.html_url,login:user.login,source:user.html_url}
   return [item]
  }
- async function search({get,norm,tool,signal,b},brief){
+ // A directly named author need not discuss every post topic in a profile.
+ // Add contribution evidence only after identity is established separately.
+ // The later contact pass checks the account again, reusing the read-back.
+ async function withPost(o,brief,rows){
+  const c=brief.ctx
+  if(rows.length!==1||!c.requireOriginalPost||!c.name&&!c.handle||c.org||c.role||c.region||
+     c.workIntent||c.investment||c.business||brief.taskOK(rows[0].text))return rows
+  const x=rows[0]
+  if(!x.xEvidence?.url||!x.xRecord?.url||x.xEvidence.url===x.xRecord.url||!x.xAccount)return rows
+  const records=[x.xEvidence,x.xRecord,...(x.xRecords||[])]
+  const posts=await ScoutPosts.verify(o,brief,{...x,confirmed:true,social:x.xAccount},records)
+  if(!posts.length)return rows
+  return [{...x,xEvidence:posts[0],xRecords:[x.xEvidence,...(x.xRecords||[]),...posts.slice(1)],
+   text:[x.text,...posts.map(p=>p.excerpt)].join(' ')}]
+ }
+ async function search(o,brief){
+  const {get,norm,tool,signal,b}=o
   const {name='',handle='',org=''}=brief.ctx
   const writer=brief.ctx.writer||brief.ctx.requireX&&writers(b?.topic||brief.ctx.topic||'').some(n=>norm(n)===norm(name))
   const coOwner=brief.ctx.coOwner||ownershipQuery(b?.topic||brief.ctx.topic)
@@ -309,10 +325,10 @@ const ScoutX=(()=>{
    if(a.github&&a.github.login.toLowerCase()!==g.github.login.toLowerCase())return []
    const chosen=brief.features?.(g.text).length>brief.features?.(a.text).length?g:a
    const place=a.place&&g.place&&norm(a.place).split(' ')[0]!==norm(g.place).split(' ')[0]?'':g.place||a.place
-   return [{...chosen,place,github:g.github,website:g.website,personId:a.personId,homepage:a.homepage,
-    developerProof:g.developerProof,xRecords:[...(a.xRecords||[]),...(chosen===a?[g.xEvidence,g.xRecord]:[a.xEvidence,a.xRecord])]}]
+   return withPost(o,brief,[{...chosen,place,github:g.github,website:g.website,personId:a.personId,homepage:a.homepage,
+    developerProof:g.developerProof,xRecords:[...(a.xRecords||[]),...(chosen===a?[g.xEvidence,g.xRecord]:[a.xEvidence,a.xRecord])]}])
   }
-  return wd.length?wd:gh
+  return withPost(o,brief,wd.length?wd:gh)
  }
  // Resolve only an identifier already tied to this person, never a name-only hit.
  async function resolve({tool,get,norm,valid},rows){

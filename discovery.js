@@ -38,6 +38,7 @@ const safe=u=>/^https:\/\//i.test(u||'')?esc(u):''
 const scoutProfileLink=u=>{
  try{
   const url=new URL(u),host=url.hostname.replace(/\.$/,'')
+  if(/^(?:www\.)?linkedin\.com$/.test(host)&&/^\/pulse\/[a-z0-9-]+\/?$/i.test(url.pathname))return false
   if(/(?:^|\.)(?:linkedin\.com|lnkd\.in)$/.test(host))return true
   if(/(?:^|\.)(?:twitter\.com|x\.com)$/.test(host))return !/\/status(?:es)?\/\d+/.test(url.pathname)
   return /^(?:www\.)?github\.com$/.test(host)&&/^\/[\w-]+\/?$/.test(url.pathname)

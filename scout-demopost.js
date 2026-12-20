@@ -147,9 +147,12 @@ const ScoutDemoPost=(()=>{
  async function discussionLinks(o,term,handle=''){
   if(!term||o.signal?.aborted)return []
   const query=[term,handle,'status'].filter(Boolean).join(' ')
-  const u='https://hn.algolia.com/api/v1/search?'+new URLSearchParams({query,hitsPerPage:'40'})
+  // Only retrieve the fields needed for candidate permalinks. Full
+  // highlighted comment bodies duplicate the largest part of the payload.
+  const u='https://hn.algolia.com/api/v1/search?'+new URLSearchParams({query,hitsPerPage:'40',
+   attributesToRetrieve:'objectID,url,title,story_title,author,story_text,comment_text',attributesToHighlight:'none',attributesToSnippet:'none'})
   return o.tool('x','Hacker News · public project links',async()=>{
-   const result=await (await o.get(u,{redirect:'error'},4200)).json()
+   const result=await (await o.get(u,{redirect:'error'},5400)).json()
    const links=[]
    for(const h of (result.hits||[]).slice(0,40)){
     if(!/^\d+$/.test(h.objectID)||h.title==='[dead]'||h.title==='[deleted]')continue
@@ -476,8 +479,13 @@ const ScoutDemoPost=(()=>{
   const linked=await check(linkedPosts(o,handle,sources))
   if(linked||unavailable||checked.size>=3||!eligible())return linked
   const hinted=x.confirmed===true?await check(threadHints(hints,handle)):undefined
-  if(hinted||!index||!o.exa||unavailable||checked.size>=3||!eligible())return hinted
-  return check(await marketIndex(o,x,market,handle,since,topic))
+  if(hinted||unavailable||checked.size>=3||!eligible())return hinted
+  const indexed=index&&o.exa?await check(await marketIndex(o,x,market,handle,since,topic)):undefined
+  if(indexed||!since||unavailable||checked.size>=3||!eligible())return indexed
+  // A time-bound query can still surface public permalinks during a web
+  // outage. Only the independently verified handle leaves this search.
+  const links=await discussionLinks(o,handle)
+  return check(links.filter(p=>p.handle===handle))
  }
- return {required,verify,relevant,discover,productTerms,marketPost}
+ return {required,verify,relevant,discover,productTerms,marketPost,status,original,independent,linkedPosts,minimumPosts,discussionLinks}
 })()

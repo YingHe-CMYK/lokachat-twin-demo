@@ -471,7 +471,7 @@ const ScoutIntent=(()=>{
    if(old>=0)demand.splice(old,1)
    demand.unshift([({'seed':'种子轮','pre-seed':'种子前轮','Series A':'A 轮','Series B':'B 轮','early stage':'早期投资'})[stage],stage,{test:s=>stageMatches(s,stage)}])
   }
-  if(demand.some(v=>v[1]==='AI image descriptions')){
+  if(demand.some(v=>v[1]==='AI image descriptions'||v[1]==='voice AI')){
    const broad=demand.findIndex(v=>v[1]==='AI')
    if(broad>=0)demand.splice(broad,1)
   }
@@ -484,7 +484,7 @@ const ScoutIntent=(()=>{
    if(actor>=0)demand.splice(actor,1)
   }
   // A specific specialty implies the broader clinical sector.
-  if(applyProduct&&demand.some(v=>v[1]==='dental'||v[0]==='牙科'||v[1]==='outpatient clinics')){
+  if(applyProduct&&demand.some(v=>v[1]==='hospitals'||v[1]==='health systems'||v[1]==='dental'||v[0]==='牙科'||v[1]==='outpatient clinics')){
    const broad=demand.findIndex(v=>v[1]==='healthcare')
    if(broad>=0)demand.splice(broad,1)
   }
@@ -515,7 +515,10 @@ const ScoutIntent=(()=>{
    for(const k of terms('twitter tweet posted post posting original share sharing shared personally their they own built made demo demonstration show showed regularly creator author developer'))stop.add(k)
    if(/\b(?:first[- ]?hand|personal) (?:accounts?|experiences?)\b/i.test(required))for(const k of terms('first firsthand account experience'))stop.add(k)
   }
-  const skills=terms((must||(required===input?topic:required)).replace(/[^\x00-\x7f]/g,' ')).filter(w=>w.length>2&&!stop.has(w)&&!lexicon.some(v=>demand.includes(v)&&v[2].test(w))).slice(0,6)
+  // Date and publishing instructions are checked against the original
+  // status. They do not describe the work to look for in a person's bio.
+  const postTopic=typeof ScoutPosts!=='undefined'&&ScoutPosts.requested?.(required)?ScoutPosts.subject:s=>s
+  const skills=terms(postTopic(must||(required===input?topic:required)).replace(/[^\x00-\x7f]/g,' ')).filter(w=>w.length>2&&!stop.has(w)&&!lexicon.some(v=>demand.includes(v)&&v[2].test(w))).slice(0,6)
   const wanted=precisely?[]:demand
   if(wanted.some(v=>v[1]==='open source')&&wanted.some(v=>['open source publishing','open weights'].includes(v[1])))wanted.splice(wanted.findIndex(v=>v[1]==='open source'),1)
   const alternatives=/或(?:者)?|\bor\b/i.test(core)?wanted.filter(v=>['noise reduction','loudness','speech editing'].includes(v[1])):[]
@@ -523,7 +526,7 @@ const ScoutIntent=(()=>{
   if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[displayCN?0:1]).join(displayCN?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
   const explicitFacets=facets.length
   if(applyProduct&&!facets.length&&!social.handle){
-   const generic=ScoutMarket.genericTerms(must||core).filter(w=>!channelWords.has(w.replace(/s$/,''))).slice(0,6)
+   const generic=ScoutMarket.genericTerms(postTopic(must||core)).filter(w=>!channelWords.has(w.replace(/s$/,''))).slice(0,6)
    for(const term of generic){
     const key=term.replace(/s$/,'')
     facets.push({label:term,en:term,test:s=>terms(s).includes(key)})
@@ -539,7 +542,7 @@ const ScoutIntent=(()=>{
    const object=experienceObject(required)
    const selected=object?target.slice(Math.max(0,target.lastIndexOf('请教',target.indexOf(object)))):target
    const experience=linked?selected.replace(/(?:附上?|请?提供|给出|要有|带上|给我|列出|必须有|需要)?(?:个人|本人|公开)?的?\s*(?:领英|\blinkedin\b)\s*(?:账号|账户|链接|网址|主页|资料|联系方式)?/gi,' '):selected
-   const subject=experience.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请教|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|一名|一个|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
+   const subject=postTopic(experience).replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请教|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|一名|一个|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
    if(object)facets.push({label:object,en:object,test:s=>s.includes(object)})
    for(const k of subject.match(/[\u4e00-\u9fff]{2,16}/g)?.slice(0,3)||[])if(!object||!object.includes(k))facets.push({label:k,en:k,test:s=>s.includes(k)})
   }
@@ -570,7 +573,7 @@ const ScoutIntent=(()=>{
   const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|github contributor|maintainer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='North America'&&/\b(?:United States|USA|Canada|Mexico)\b/i.test(s))||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)
-  const hard=facets.filter(f=>/LLM gateway|trusted execution|paywall conversion|code completion|SDK|podcast|model inference|seed|user acquisition|retention/.test(f.en)||/必须|一定要|must (?:have|be)/i.test(core))
+  const hard=facets.filter(f=>/hospitals|health systems|outpatient clinics|voice AI|voice calls|LLM gateway|trusted execution|paywall conversion|code completion|SDK|podcast|model inference|seed|user acquisition|retention/.test(f.en)||/必须|一定要|must (?:have|be)/i.test(core))
   const disclaimed=s=>/(?:\b(?:never|not|no longer|excluding|excludes?|does not|do not|don['’]t|avoid|except|unrelated|instead of|unlike|without)\b|不再|不投|不考虑|排除|并非|没有)/i.test(s)
   // Evaluate only the source text. A fund's mandate cannot fill in a missing deal stage.
   function sectorOK(s,coreOnly=false){

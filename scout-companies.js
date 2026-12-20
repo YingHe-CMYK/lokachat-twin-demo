@@ -6,10 +6,13 @@ const ScoutCompanies=(()=>{
   .replace(/\s*\((?:company|organization|corporation|business|software|app)\)$/,'')
   .replace(/,?\s+(?:incorporated|inc|corporation|corp|llc|ltd|limited|gmbh|plc|pty ltd)\.?$/,'')
   .replace(/[^\p{L}\d]/gu,'')
+ const brand=s=>tidy(s).replace(/\s+\((?:formerly(?: known as)?|previously|fka) [^()]{2,60}\)$/i,'')
+ const matchesBrand=(record,requested)=>key(record)===key(requested)||key(brand(record))===key(requested)
  const founder=/创始人|创办人|创办者|创办了|创立了|谁创立|谁创办|谁成立|谁创建|谁建立|哪位创立|哪位创办|\b(?:co[- ]?)?found(?:ers?|ed)\b/i
  const skip=/^(?:App|Apps|Platform|Website|CEO|CTO|COO|CFO|AI|ML|B2B|B2C|API|SaaS|X|USA|UK|US|VC|LLM|I|I'm|Find|Who|What|Which|She|Please|Compare|List|For|From|The|A|Founder|Company|Co-Founder|Companies|Team|Interview|Invite|Give|Help|One|Two|Three|Female|Male|Women|Female Founders|Search|Tell|Can|Get|Looking|Need|Open Source|Software|Developers?|Startups?|LinkedIn|Twitter|GitHub|Email)$/i
  function intent(input){
   const text=tidy(input).replace(/https?:\/\/\S+|\S*@\S+/ig,' ').replace(/[’‘]/g,"'").replace(/[“”"「」]/g,'')
+   .replace(/\bfounding team\b/ig,'founders').replace(/创始团队/g,'联合创始人')
    .replace(/[,，]\s*(?=(?:Inc|Ltd|Corp|LLC|GmbH|PLC)\b)/g,' ')
    .replace(/\b(Inc|Ltd|Corp)\./g,'$1')
   if(!founder.test(text))return null
@@ -17,6 +20,13 @@ const ScoutCompanies=(()=>{
   // checks in their own providers. A founding record alone cannot satisfy them.
   if(/\b(?:chief (?:executive|technology|financial) officer|CEO|CTO|CFO|chairman|personally built|technical co[- ]?founder)\b|现任|董事长|技术(?:联合)?创始人|亲自开发/i.test(text))return null
   const pieces=[]
+  // Allow a lowercase brand in a direct question. Do not interpret an
+  // industry, a role, or a phrase describing work as a company name.
+  const lower=text.match(/^(?:[Ww]ho (?:are the (?:co[- ]?)?founders of|is the (?:co[- ]?)?founder of|(?:co[- ]?)?founded) |谁(?:创办|创立|成立|创建|建立)了?\s*)([a-z][a-z\d-]{2,39})(?=\s*(?:[?？。!！]|\.(?: |$)|$))/)
+  if(lower&&!skip.test(lower[1])&&!/^(?:businesses|marketplaces?|healthcare|fintech|banks?|ecommerce|education|investors?|funds?|firms?|organizations?|developers?|tools?|products?|games?|teams?|companies|it|this|that|them)$/.test(lower[1])){
+   const end=lower[0].length
+   pieces.push({raw:lower[1],start:end-lower[1].length,end})
+  }
   // Parse names, not arbitrary capital letters in a narrative. Keep a company
   // list together even when the leading or trailing role is on only one item.
   const pattern=/(?:[A-Z]|[a-z](?=[A-Z])|\d+(?=[A-Za-z]))(?:[a-zA-Z\d&+-]|\.(?=[a-zA-Z\d])){1,40}(?:\s+(?:(?:the|of|for|in|by|to)\s+)?[A-Z](?:[a-zA-Z\d&+-]|\.(?=[a-zA-Z\d])){1,35}){0,4}/g
@@ -24,7 +34,9 @@ const ScoutCompanies=(()=>{
    const raw=m[0].replace(/^(?:(?:Find|Invite|List|Compare|At|From|For|Who|The|Please|Contact|Meet|Interview)\s+)+/,'').replace(/\.+$/,'')
    if(!raw||skip.test(raw)||/[a-zA-Z\d_-]/.test(text[m.index-1]||'')||raw.length>75)continue
    const start=m.index+m[0].indexOf(raw),end=start+raw.length
-   pieces.push({raw,start,end})
+   if(start<pieces.at(-1)?.end)continue
+   const suffix=text.slice(end).match(/^\s+\((?:formerly(?: known as)?|previously|fka) [^()]{2,60}\)/i)?.[0]||''
+   pieces.push({raw:raw+suffix,start,end:end+suffix.length})
   }
   const join=s=>/^\s*(?:[,，、/;&]|和|及|与|以及|还有|and|or|[,，、]\s*(?:and|以及|和|与))\s*$/i.test(s)
   const groups=[]
@@ -44,7 +56,11 @@ const ScoutCompanies=(()=>{
    if(!named)continue
    const companies=[...new Map(group.map(p=>[key(p.raw),p.raw])).values()]
    if(companies.length>6)return null
-   return {companies,minimum:companies.length}
+   // One founder per company is useful for comparisons. A team request
+   // should retain the other people with a documented founding role.
+   const team=companies.length===1&&/(?:\b(?:co[- ]?)?founders\b|联合创始人|所有创始人|创始人(?:都)?有哪些)/i.test(text)&&
+    !/\b(?:one|each)\b|一位|一人|一名/i.test(before+' '+after)
+   return team?{companies,minimum:0,foundingTeam:true}:{companies,minimum:companies.length}
   }
   return null
  }
@@ -84,10 +100,24 @@ const ScoutCompanies=(()=>{
   }catch{}
   return ''
  }
- const linked=url=>/^https:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w.~-]+\/?$/i.test(url||'')?url.replace(/\/$/,''):''
+ const secure=v=>String(v||'').trim().replace(/^http:\/\//i,'https://')
+ function linked(url){
+  const raw=secure(url)
+  if(typeof PeopleScout!=='undefined'&&PeopleScout.profileURL)return PeopleScout.profileURL(raw)
+  const m=raw.match(/^https:\/\/(?:www\.|[a-z]{2}\.)?linkedin\.com\/in\/([\w.~-]+)\/?(?:[?#][^\s\\]*)?$/i)
+  return m&&/[\w]/.test(m[1])?'https://www.linkedin.com/in/'+m[1]:''
+ }
+ // Apply punctuation cleanup only after matching the exact directory key.
+ // Retain the spelling of initials and nicknames without inventing a surname.
+ function founderName(raw){
+  const name=tidy(raw).replace(/ (?:\(([\p{Lu}][\p{L}'’-]{1,24})\)|["“]([\p{Lu}][\p{L}'’-]{1,24})["”])(?= \p{Lu})/gu,(_,a,b)=>' '+(a||b))
+   .replace(/(^| )(\p{Lu})(?= |$)/gu,'$1$2.')
+  return /\p{L}{2}/u.test(name)&&!/(?:^| )(?:CTO|CFO|COO|MBA|PhD|MD|VP)(?: |$)/.test(name)&&ScoutSocial.full(name)?name:''
+ }
+ const founderTitle=s=>/^(?:co[- ]?)?founder\b/i.test(tidy(s))&&!/advisor|investor|former|retired/i.test(s)
  function account(raw,source,method,org,companyHandle){
-  const handle=ScoutSocial.xAccount(raw)
-  if(!handle||key(handle)===key(org)||key(handle)===key(companyHandle))return
+  const handle=ScoutSocial.xAccount(secure(raw))
+  if(!handle||key(handle)===key(brand(org))||key(handle)===key(companyHandle))return
   return {handle,url:'https://x.com/'+handle,source,method}
  }
  // Require both a dated actor/action statement and an attached, structured
@@ -341,10 +371,10 @@ const ScoutCompanies=(()=>{
    })
   })
  }
- async function directory(companies,read,tool,filter){
+ async function directory(companies,read,tool,filter,live){
   const index=await read('scout-projects.json?v=projects2')
   const lists=companies.map(org=>{
-   const found=(index.items||[]).filter(row=>key(row[2])===key(org))
+   const found=(index.items||[]).filter(row=>key(row[2])===key(brand(org)))
    return found.length===1?[org,...found[0]]:null
   }).filter(Boolean)
   const rows=await Promise.all(lists.map(([org,id,batch,slug,domain])=>tool('work','YC · '+org,async()=>{
@@ -352,22 +382,22 @@ const ScoutCompanies=(()=>{
    const source='https://www.ycombinator.com/companies/'+slug
    const entry=await read('https://devasheeshg.github.io/yc-api/batches/'+batch+'/'+slug+'.json')
    const website=valid(entry.website)
-   if(entry.id!==id||entry.slug!==slug||entry.url!==source||key(entry.name)!==key(org)||!website||
+   if(entry.id!==id||entry.slug!==slug||entry.url!==source||!matchesBrand(entry.name,org)||!website||
     new URL(website).hostname.replace(/^www\./,'')!==domain.replace(/^www\./,''))return []
+   live.add(key(org))
    const about=tidy(entry.long_description||entry.one_liner)
    const product=paymentModel(about,filter)||about
    if(!product)return []
    return (entry.founders||[]).flatMap(f=>{
-    const name=tidy(f.full_name)
-    // Some public directory rows still store an HTTP link. Upgrade the
-    // scheme before validating the exact platform host and profile path.
-    const secure=v=>String(v||'').replace(/^http:\/\//i,'https://')
-    const linkedin=linked(secure(f.linkedin_url))
-    const xAccount=account(secure(f.x_url),source,'catalog',org,ScoutSocial.xAccount(secure(entry.x_url)))
-    if(!ScoutSocial.full(name)||f.is_active!==true||!linkedin&&!xAccount||/advisor|investor|former|retired/i.test(f.title))return []
+    const name=founderName(f.full_name)
+    const linkedin=linked(f.linkedin_url)
+    const xAccount=account(f.x_url||f.twitter_url,source,'catalog',org,ScoutSocial.xAccount(secure(entry.x_url||entry.twitter_url)))
+    if(!name||f.is_active!==true||/advisor|investor|former|retired/i.test(f.title))return []
+    if(!linkedin&&!xAccount&&!founderTitle(f.title))return []
     const records=[{url:website,title:entry.name+' · Product'}]
-    const url=linkedin||xAccount.url
+    const url=linkedin||xAccount?.url||website
     const row=make(name,entry.name,product,url,{title:entry.name+' · Y Combinator',url:source},records,{xAccount})
+    row.foundingRole=tidy(f.title)
     row.about=product
     row.orgSites=[website]
     row.place=tidy(entry.all_locations)
@@ -375,6 +405,36 @@ const ScoutCompanies=(()=>{
    })
   },[])))
   return rows.flat()
+ }
+ // A directory entry identifies a founder of a particular business. It
+ // cannot corroborate a current job or an event from a different company.
+ // A fresh registry response, even one with departures, supersedes the archive.
+ async function localFounders(o,read,companies,filter,live){
+  if(filter.gender||filter.event||filter.demo||filter.original||filter.payment||!companies.length)return []
+  const entries=(await read('directory.json')).projects||[]
+  const list=companies.flatMap(name=>{
+   const matches=entries.filter(p=>p.founder&&matchesBrand(p.name,name)&&/^https:\/\/www\.ycombinator\.com\/companies\/[a-z0-9-]+$/.test(p.founder_source))
+   return matches.length===1?matches:[]
+  })
+  if(!list.length)return []
+  const profiles=await read('profiles.json')
+  return list.flatMap(p=>{
+   const site=valid(secure(p.url))
+   if(!site||typeof p.domain!=='string'||new URL(site).hostname.replace(/^www\./,'')!==p.domain.replace(/^www\./,'')||live.has(key(p.name)))return []
+   return p.founder.split(',').flatMap(n=>{
+    const name=founderName(n),bio=profiles[p.domain+'|'+tidy(n)],source=p.founder_source
+    if(!bio||!name||!founderTitle(bio.title))return []
+    const linkedin=linked(bio.linkedin_url),xAccount=account(bio.twitter_url,source,'catalog',p.name)
+    // A public founder credit can stand without a personal contact. Keep
+    // the product URL as evidence only; channel checks require a real profile.
+    const row=make(name,p.name,tidy(p.description),linkedin||xAccount?.url||site,
+     {title:p.name+' · Y Combinator (archived)',url:source},[{title:p.name+' · Product',url:site}],{xAccount})
+    row.company.archived=true
+    row.foundingRole=tidy(bio.title)
+    row.orgSites=[site]
+    return [row]
+   })
+  })
  }
  async function search(o,brief,discovered){
   const topic=o.b?.topic||brief.ctx.topic,request=discovered?{companies:discovered.slice(0,5)}:intent(topic)
@@ -390,10 +450,10 @@ const ScoutCompanies=(()=>{
    return data
   }
   const {companies}=request
-  const documentation=new Map()
+  const documentation=new Map(),live=new Set()
   const batches=await Promise.all([
    o.tool('work','Wikipedia + Wikidata · founders',()=>wiki(companies,filter,read,documentation),[]),
-   filter.gender||filter.event?[]:o.tool('work','YC · named companies',()=>directory(companies,read,o.tool,filter),[])
+   filter.gender||filter.event?[]:o.tool('work','YC · named companies',()=>directory(companies,read,o.tool,filter,live),[])
   ])
   // A directory can establish authorship even when Wikidata lacks P112.
   // Attach business facts only on an exact company AND person match, and
@@ -406,16 +466,41 @@ const ScoutCompanies=(()=>{
    const update=make(row.name,row.org,doc.model||row.company.product,row.url,proof,records,{xAccount:row.xAccount},null,doc.original)
    Object.assign(row,{text:update.text,about:update.about,company:update.company})
   }
+  if(!discovered&&!filter.gender&&!filter.event&&!/\b(?:active|current|currently|today|still (?:working|at|with))\b|目前|当前|仍在|在职/i.test(topic)){
+   const missing=companies.filter(org=>!live.has(key(org))&&!batches[0].some(row=>key(row.org)===key(org)))
+   if(missing.length)batches.push(await o.tool('work','Exchange · archived founder records',()=>localFounders(o,read,missing,filter,live),[]))
+  }
   const people=batches.flat()
   const score=x=>32*Number(filter.ownSite&&!!x.homepage)+8*Number(!!x.xAccount)+6*Number(!!linked(x.url))+3*Number(!!x.homepage)+Number(!!x.personId)
   const chosen=[]
   for(const org of companies){
-   const matches=people.filter(x=>key(x.org)===key(org)&&!chosen.some(y=>key(y.name)===key(x.name)))
+   const matches=people.filter(x=>matchesBrand(x.org,org)&&!chosen.some(y=>key(y.name)===key(x.name)))
    if(!matches.length)continue
-   const winner=matches.sort((a,b)=>Number(!!b.company.original)-Number(!!a.company.original)||score(b)-score(a))[0]
-   winner.company.originalRequested=filter.original
-   if(matches.some(p=>key(p.name)===key(winner.name)&&p.xAccount&&winner.xAccount&&key(p.xAccount.handle)!==key(winner.xAccount.handle)))continue
-   chosen.push(winner)
+   const ranked=matches.sort((a,b)=>Number(!!b.company.original)-Number(!!a.company.original)||score(b)-score(a))
+   for(const candidate of ranked){
+    // Never edit the rows used for collision checks. Removing a shared
+    // handle from the first row must not make it look unique on the next.
+    const winner={...candidate}
+    if(chosen.some(p=>key(p.name)===key(winner.name)))continue
+    const peers=matches.filter(p=>key(p.name)===key(winner.name))
+    const handles=new Set(peers.map(p=>p.xAccount?.handle?.toLowerCase()).filter(Boolean))
+    if(handles.size>1)continue
+    const profile=linked(winner.url)
+    if(profile&&matches.some(p=>key(p.name)!==key(winner.name)&&linked(p.url).toLowerCase()===profile.toLowerCase())){
+     winner.url=winner.xAccount?.url||winner.orgSites?.[0]
+     if(!winner.url)continue
+    }
+    // One handle cannot verify two different people on the same team.
+    if(winner.xAccount&&matches.some(p=>key(p.name)!==key(winner.name)&&
+      p.xAccount?.handle?.toLowerCase()===winner.xAccount.handle.toLowerCase())){
+     if(!linked(winner.url))continue
+     winner.accountConflict=true
+     delete winner.xAccount
+    }
+    winner.company.originalRequested=filter.original
+    chosen.push(winner)
+    if(!request.foundingTeam)break
+   }
   }
   return chosen
  }

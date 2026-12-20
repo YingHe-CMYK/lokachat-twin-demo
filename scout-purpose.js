@@ -13,6 +13,11 @@ const ScoutPurpose=(()=>{
  ]
  const verb=/\b(?:sell(?:ing|s)?|sold)(?: (?:[\w-]+ ){0,5}(?:to|into))\b|\b(?:land(?:ed|ing)?|clos(?:ed|ing|e)|signed|won|acquir(?:ed|ing))\b.{0,42}\b(?:deals?|customers?|contracts?|accounts?|clients?)\b|(?:卖给|销售给|签下|卖进|卖入|打进|签约)|(?:向|给).{1,14}(?:销售|卖出|卖过)/i
  const sales=s=>{
+  // "Our first hospital customer" is a sales problem even if the user
+  // never names the job title. Keep it distinct from building a product.
+  const early=s.match(/\b(?:win|land|find|sign|close|get|acquire|secure)(?:ning|ing)? (?:us |me )?(?:our |my |the |a )?first (hospital|clinic|bank|school|university|insurer|retailer) (?:customer|client|account|contract|sale|deal)s?\b/i)
+  if(early&&!/\b(?:avoid|not|never|don.t)\b[^.?!]{0,34}\bfirst\b/i.test(s))return groups.filter(([,test])=>test.test(early[1])).map(([label])=>label)
+  if(/(?:拿下|找到|签下|谈下|争取|获得|拓展|开拓)(?:我们的|我的)?(?:第一家|首家|第一批|首批|第一个|首个)医院(?:客户|订单|合同)/.test(s)&&!/(?:不想|不要|无需|没有).{0,22}医院/.test(s))return ['hospitals']
   if(!verb.test(s))return null
   const targets=groups.filter(([,test])=>test.test(s))
   if(!targets.length||/^(?:we|our (?:company|team|startup)|I) (?:sell|sold|are selling)\b/i.test(s.trim())&&!/\b(?:who|someone|people|operator|sales lead)\b.{0,70}(?:sold|sell|closed|landed|won)/i.test(s))return null

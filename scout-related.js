@@ -57,16 +57,17 @@ const ScoutRelated=(()=>{
   const slots=9-confirmed
   if(slots<=0||!q||b.letter||b.verify||!['ok','missing','mismatch','offline'].includes(d.reason)||
      ctx.minimum>0&&ctx.minimum<9||ctx.name||ctx.org||ctx.companies?.length||ctx.handle||ctx.region||ctx.staff||ctx.compareParts||
-     ctx.salesTargets?.length||ctx.role==='sales'||ctx.requireDemoPost||ctx.pair||ctx.profession||p?.requirePost||
+     ctx.salesTargets?.length||ctx.role==='sales'||ctx.requireDemoPost||ctx.requireOriginalPost||ctx.pair||ctx.profession||p?.requirePost||
      ctx.excluded?.length||ctx.requireX||ctx.requireGitHub||ctx.contactNeed==='email'||ctx.route&&ctx.route!=='exchange'||
-     p&&(p.person||p.job||p.proof||p.tooSpecific||p.venue||p.count||p.market!=='cash'||p.need&&!['buyers','launch'].includes(p.need))||
+     p&&(p.person||p.job||p.proof||p.tooSpecific||p.venue||p.count||p.market!=='cash'||p.need&&!['buyers','sellers','launch'].includes(p.need))||
      /@\w|https?:|邮箱|最近|亲自|现任|必须|排除|不要|只找|学者|论文|加密货币|证券交易所|\b(?:personally|exclude|only|current|must|email|crypto|securities|stock exchange|author|professor|paper|patent)\b/i.test(q))return none
   if(/\b(?:at|from|employed by|worked for|currently with)\s+[A-Z][\w.-]+|(?:在|来自|就职于|任职于)\s*[A-Z][\w.-]+|币安|纳斯达克|纽交所|上交所/.test(q))return none
   const fund=/investor|partner/.test(ctx.role)||!p&&!ctx.role&&/融资|融种子轮|募资|\b(?:fundrais\w*|raising (?:a |our )?(?:seed|capital)|seed round|investors?)\b/i.test(q)
   const topic=topicFor(q,ctx,fund)
   if(!topic)return none
   const [field,label,,evidence]=topic
-  const buyers=field==='marketplace'&&(p?.need==='buyers'||/买家|买方|\bbuyers?\b/i.test(q))
+  const sellers=field==='marketplace'&&p?.need==='sellers'
+  const buyers=!sellers&&field==='marketplace'&&(p?.need==='buyers'||/买家|买方|\bbuyers?\b/i.test(q))
   // A company's industry does not identify who closed a sale. The public
   // snapshots have no attributed sales records, so leave this to discovery.
   if(typeof ScoutPurpose!=='undefined'&&ScoutPurpose.sales(q))return none
@@ -88,6 +89,12 @@ const ScoutRelated=(()=>{
   for(const person of pool){
    if(!!person.investor!==fund||!person.source||!PeopleScout.profileURL(person.linkedin))continue
    const text=person.description||''
+   // Do not fill a specific search with people who only share a broad theme.
+   if(field==='voice'&&/医院|医疗集团|\b(?:hospitals?|health systems?)\b/i.test(q)&&
+     !/\b(?:clinical|medical|healthcare|hospitals?|health systems?|physicians?|patients?)\b/i.test(text))continue
+   if(field==='marketplace'&&p?.software&&!/\b(?:saas|software|apps?)\b/i.test(text))continue
+   if(field==='marketplace'&&/公司挂|出售公司|企业买卖|买卖公司|\b(?:acquisition marketplaces?|business(?:es)? for sale|buy and sell (?:companies|businesses))\b/i.test(q)&&
+     !/\b(?:acquisition marketplaces?|buy(?:ing)? and sell(?:ing)? (?:businesses|companies)|business brokers?|marketplace for (?:buying|selling) (?:businesses|companies))\b/i.test(text))continue
    const work=supported(text),theme=(person.focus||[]).some(supported)
    const catalogMatch=person.field===field&&!fund&&!['api-monitoring','observability'].includes(field)
    if(!(catalogMatch||work||theme||field==='capital'&&fund))continue
@@ -101,7 +108,9 @@ const ScoutRelated=(()=>{
    const why=fund?(field==='capital'?'The fund is listed for pre-seed or seed investing.':work?'The public profile mentions '+label+'.':'The fund’s published focus includes '+label+'.'):
     person.prior?'The founder’s public bio describes work in '+label+'.':'The company’s public record describes work in '+label+' and lists '+person.name+' as a founder.'
    let ask=''
-   if(buyers){
+   if(sellers){
+    ask='What persuaded the first owners to list on a marketplace before it had a track record?'
+   }else if(buyers){
     const project=person.prior&&/^[A-Z][a-z]+$/.test(person.prior)?person.prior:person.company
     ask=person.prior&&/trading|exchange|coinbase|auction|insurance/i.test(person.prior)?
      'From your experience with marketplaces, what would convince you that a prospective buyer is ready to transact?':
@@ -118,6 +127,7 @@ const ScoutRelated=(()=>{
   }
   if(!people.length)return none
   const note=fund?'These fund profiles show related interests. The individual partner’s deals, round stages and current mandate still need checking.':
+   sellers?'These profiles show marketplace work. Their early seller recruitment is unconfirmed.':
    buyers?'These founders have marketplace experience. Their public profiles don’t establish who brought in the first buyers.':
    'These public profiles show related work in '+label+'. They don’t establish every detail of your request.'
   return {people,note}

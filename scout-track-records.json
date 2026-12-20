@@ -1,0 +1,1009 @@
+{
+  "asOf": "2026-12-20",
+  "entries": [
+    {
+      "person": "Ilya Novohatskyi",
+      "role": "Founder",
+      "company": "Microns",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "micro SaaS",
+        "side projects",
+        "Product Hunt",
+        "newsletter"
+      ],
+      "action": "recruited buyers",
+      "date": "2021-09-09",
+      "sources": [
+        {
+          "url": "https://newsletter.microns.io/p/microns-new-apps-for-sale-how-to-sell-your-website-747743",
+          "title": "Microns · Launch report",
+          "proof": "Novohatskyi reported 37 buyer requests for founder introductions and one project sold in the week after he launched Microns on Product Hunt."
+        },
+        {
+          "url": "https://solopreneurgrind.com/solopreneur-grind-podcast-episode-118-starting-buying-and-selling-tech-businesses-with-ilya-novohatskyi/",
+          "title": "Solopreneur Grind · Founder interview",
+          "proof": "He described recruiting the first 20 users through personal contacts and mobilizing 200 newsletter subscribers for the launch. The early user count covers both sides."
+        }
+      ]
+    },
+    {
+      "person": "Jan-Philipp Peters",
+      "role": "Co-founder",
+      "company": "BitsForDigits",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "private equity",
+        "family offices",
+        "profitable internet businesses",
+        "partial buyouts"
+      ],
+      "action": "recruited buyers",
+      "date": "2022-11-01",
+      "sources": [
+        {
+          "url": "https://www.upsilonit.com/blog/from-0-to-award-winning-fintech-startup-startup-stories-with-jan-philipp-peters",
+          "title": "Upsilon · Founder interview",
+          "proof": "Peters and his co-founder approached private equity funds and family offices before the product existed, interviewed potential buyers and invited them to sign up."
+        },
+        {
+          "url": "https://www.starterstory.com/stories/bitsfordigits",
+          "title": "Starter Story · BitsForDigits launch",
+          "proof": "The founders report that both buyers and business owners from those interviews joined the first beta. The account does not establish a closed deal."
+        }
+      ]
+    },
+    {
+      "person": "Justin Cooke",
+      "role": "Co-founder",
+      "company": "Empire Flippers",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "content sites",
+        "email marketing",
+        "website brokerage"
+      ],
+      "action": "recruited buyers",
+      "date": "2017-01-13",
+      "sources": [
+        {
+          "url": "https://mixergy.com/interviews/empire-flippers-with-justin-cooke/",
+          "title": "Mixergy · Justin Cooke interview",
+          "proof": "Cooke explains how previous buyers from Flippa joined the founders’ email list and bought privately. Publishing content attracted more website buyers."
+        },
+        {
+          "url": "https://empireflippers.com/ama-buying-selling-online-businesses/",
+          "title": "Empire Flippers · Founders’ Q&A",
+          "proof": "Cooke traces the marketplace back to selling the founders’ own AdSense sites and documenting those sales publicly."
+        }
+      ]
+    },
+    {
+      "person": "Justin Cooke",
+      "role": "Co-founder",
+      "company": "Empire Flippers",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "website brokerage",
+        "content sites"
+      ],
+      "action": "recruited sellers",
+      "date": "2020-02-29",
+      "sources": [
+        {
+          "url": "https://empireflippers.com/ama-buying-selling-online-businesses/",
+          "title": "Empire Flippers · Founders’ Q&A",
+          "proof": "Cooke describes turning readers of the founders’ blog into sellers who paid them to broker website sales."
+        },
+        {
+          "url": "https://mixergy.com/interviews/empire-flippers-with-justin-cooke/",
+          "title": "Mixergy · Justin Cooke interview",
+          "proof": "The founders took on higher-priced third-party listings to avoid competing directly with their own inventory."
+        }
+      ]
+    },
+    {
+      "person": "Stephen Campbell",
+      "role": "Founder",
+      "company": "Tiny Acquisitions",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "micro SaaS",
+        "side projects",
+        "no-code"
+      ],
+      "action": "launch",
+      "date": "2023-09-01",
+      "sources": [
+        {
+          "url": "https://medium.com/%40katt_72306/an-acquisition-marketplace-built-with-no-code-with-3-000-mrr-e77395138990",
+          "title": "NoCode Exits · Tiny Acquisitions launch",
+          "proof": "Campbell listed his own software project, sold it shortly after launch and saw 88 projects listed after exposure on Hacker News. Listings are not distinct sellers."
+        },
+        {
+          "url": "https://mercury.com/blog/sell-a-business-for-under-1m",
+          "title": "Mercury · Interview with Stephen Campbell",
+          "proof": "Campbell described starting Tiny Acquisitions to help developers sell their smaller projects."
+        }
+      ]
+    },
+    {
+      "person": "Laurits Just",
+      "role": "Co-founder",
+      "company": "BitsForDigits",
+      "topics": [
+        "marketplace",
+        "business acquisitions",
+        "profitable internet businesses",
+        "partial buyouts",
+        "private equity"
+      ],
+      "action": "recruited sellers",
+      "date": "2022-06-10",
+      "sources": [
+        {
+          "url": "https://www.starterstory.com/stories/bitsfordigits",
+          "title": "Starter Story · BitsForDigits founder account",
+          "proof": "Just and Peters interviewed founders and investors, invited both sides into their beta and attracted additional listings with their Product Hunt launch."
+        },
+        {
+          "url": "https://www.upsilonit.com/blog/from-0-to-award-winning-fintech-startup-startup-stories-with-jan-philipp-peters",
+          "title": "Upsilon · Co-founder’s account",
+          "proof": "Peters identifies Just as his co-founder and describes how the team recruited business owners through its launch and founder communities."
+        }
+      ]
+    },
+    {
+      "person": "Anthony Collias",
+      "role": "Co-founder",
+      "company": "Stasher",
+      "topics": [
+        "marketplace",
+        "local services",
+        "travel",
+        "luggage storage",
+        "local hosts"
+      ],
+      "action": "recruited sellers",
+      "date": "2018-09-18",
+      "sources": [
+        {
+          "url": "https://www.sharetribe.com/academy/validate-as-you-go/",
+          "title": "Sharetribe · Stasher interview",
+          "proof": "Collias and Wedderburn-Day tested luggage storage themselves, then visited local businesses door to door to sign them up as hosts."
+        },
+        {
+          "url": "https://www.founderat.com/jacob-wedderburn-day-anthony-collias/",
+          "title": "FounderAt · Anthony Collias interview",
+          "proof": "Collias describes the founders’ early in-person outreach and turning it into a repeatable sales process."
+        }
+      ]
+    },
+    {
+      "person": "Jacob Wedderburn-Day",
+      "role": "Co-founder",
+      "company": "Stasher",
+      "topics": [
+        "marketplace",
+        "local services",
+        "travel",
+        "luggage storage",
+        "local hosts"
+      ],
+      "action": "recruited sellers",
+      "date": "2020-07-23",
+      "sources": [
+        {
+          "url": "https://medium.com/authority-magazine/jacob-wedderburn-day-of-stasher-how-to-be-great-at-sales-without-being-salesy-42855ff63a69",
+          "title": "Authority Magazine · Stasher sales",
+          "proof": "Wedderburn-Day recalls personally pitching potential partners door to door when he co-founded Stasher, then training the team on that method."
+        },
+        {
+          "url": "https://www.sharetribe.com/academy/validate-as-you-go/",
+          "title": "Sharetribe · Stasher interview",
+          "proof": "His co-founder describes how they signed local businesses as storage hosts after testing the service in their own accommodation."
+        }
+      ]
+    },
+    {
+      "person": "Shiv Rao",
+      "role": "Co-founder and CEO",
+      "company": "Abridge",
+      "topics": [
+        "voice AI",
+        "clinical speech recognition",
+        "ambient clinical documentation",
+        "healthcare",
+        "hospital sales",
+        "health systems"
+      ],
+      "action": "sold to hospitals",
+      "date": "2026-09-22",
+      "sources": [
+        {
+          "url": "https://www.linkedin.com/pulse/yolo-move-flight-kansas-how-abridge-landed-its-first-n0yoe",
+          "title": "The Infinite Loop · How Abridge landed its first customer",
+          "proof": "Rao described personally flying to Kansas City in 2023 and winning the University of Kansas Health System as a customer by proposing a pilot for AI clinical notes."
+        },
+        {
+          "url": "https://www.abridge.com/press-release/abridge-announces-partnership-in-the-university-of-kansas-health-systems-140-locations-the-first-major-rollout-of-generative-ai-in-healthcare",
+          "title": "Abridge · University of Kansas Health System partnership",
+          "proof": "The 2023 announcement confirms a rollout of AI that turns spoken clinical encounters into notes. This is ambient voice AI, not an automated phone service."
+        },
+        {
+          "url": "https://medcitynews.com/2023/03/abridge-begins-the-largest-deployment-of-its-medical-documentation-ai/",
+          "title": "MedCity News · Kansas deployment",
+          "proof": "The publication identified Rao as a co-founder and reported adoption plans for more than 1,500 physicians across 140 locations."
+        }
+      ]
+    },
+    {
+      "person": "Charles Armitage",
+      "role": "Co-founder",
+      "company": "Florence",
+      "topics": [
+        "marketplace",
+        "healthcare staffing",
+        "care homes",
+        "nursing shifts",
+        "cold calling"
+      ],
+      "action": "recruited buyers",
+      "date": "2020-06-16",
+      "sources": [
+        {
+          "url": "https://www.sharetribe.com/twosided/ep4-charles-armitage-florence-talk-users-before-building/",
+          "title": "Sharetribe · Florence founder interview",
+          "proof": "Armitage called London care homes himself to find the first staffing customers. He recounts getting the first nursing shift filled after cancellations."
+        },
+        {
+          "url": "https://www.florence.co.uk/resources/blog/charles-armitage-interview",
+          "title": "Florence · Meet Charles Armitage",
+          "proof": "Armitage describes co-founding a staffing service after working extra shifts as a doctor."
+        }
+      ]
+    },
+    {
+      "person": "Connor Gillivan",
+      "role": "Co-founder",
+      "company": "FreeUp",
+      "topics": [
+        "marketplace",
+        "ecommerce",
+        "freelance services",
+        "virtual assistants",
+        "consulting"
+      ],
+      "action": "recruited buyers",
+      "date": "2019-01-09",
+      "sources": [
+        {
+          "url": "https://www.sharetribe.com/academy/competing-with-giants/",
+          "title": "Sharetribe · Connor Gillivan interview",
+          "proof": "Gillivan and Hirsch converted existing consulting clients and Amazon course participants into the first buyers of freelance services."
+        },
+        {
+          "url": "https://freeup.net/blog/podcast/what-inspired-outsourcing-and-scaling-with-freeeup-co-founder-connor-gillivan/",
+          "title": "FreeUp · Founders’ podcast",
+          "proof": "The co-founders describe offering the first clients access to 20 virtual assistants they had previously worked with."
+        }
+      ]
+    },
+    {
+      "person": "Joe Gebbia",
+      "role": "Co-founder",
+      "company": "Airbnb",
+      "topics": [
+        "marketplace",
+        "travel",
+        "lodging",
+        "short-term rentals",
+        "event marketing"
+      ],
+      "action": "recruited buyers",
+      "date": "2010-01-28",
+      "sources": [
+        {
+          "url": "https://mixergy.com/interviews/airbnb-chesky-gebbia/",
+          "title": "Mixergy · Airbnb founders",
+          "proof": "Gebbia and Chesky emailed design blogs to reach conference attendees and brought three early guests into their own apartment."
+        },
+        {
+          "url": "https://www.penguin.co.uk/discover/articles/the-air-bnb-story",
+          "title": "Penguin · The Airbnb Story",
+          "proof": "Leigh Gallagher reports that the founders asked conference organizers and design bloggers to publicize their site."
+        },
+        {
+          "url": "https://news.airbnb.com/an-important-announcement-from-airbnb",
+          "title": "Airbnb · Brian Chesky’s account",
+          "proof": "Chesky identifies Gebbia as his co-host for Airbnb’s first three guests in San Francisco in 2007."
+        }
+      ]
+    },
+    {
+      "person": "Konstantin Vinogradov",
+      "role": "Former general partner",
+      "firm": "Runa Capital",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "led",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://runacap.com/companies/keep/",
+          "title": "Runa Capital · Keep investment",
+          "proof": "Runa led Keep’s $2.7M pre-seed and lists Vinogradov as its only team member on the deal. This was a fund investment in 2024."
+        },
+        {
+          "url": "https://t.me/s/rusven/7236",
+          "title": "Rusven · Vinogradov’s investments at Runa",
+          "proof": "Rusven identifies Keep among nine investments Vinogradov directed at Runa before leaving the firm."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Vinogradov · Why we backed Keep",
+          "proof": "Vinogradov describes leading the round as a team, interviewing enterprises and assessing how Keep connects observability tools and correlates alerts."
+        },
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep confirms the date, round size and Runa’s lead role in funding its open-source alert management platform."
+        },
+        {
+          "url": "https://varion.vc/",
+          "title": "Varion Ventures · Investor history",
+          "proof": "Varion lists Keep among Vinogradov’s past investments and identifies him as a former Runa GP. A new funding commitment is unconfirmed."
+        }
+      ],
+      "x": {
+        "handle": "vinogradovk",
+        "source": "https://kvinogradov.com/"
+      }
+    },
+    {
+      "person": "Guillermo Rauch",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Guillermo Rauch, then Vercel CEO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.openapis.org/blog/2021/04/27/checkly-api-monitoring-and-automation-joins-openapi-initiative",
+          "title": "OpenAPI Initiative · Checkly",
+          "proof": "The industry group identifies Rauch as an early angel in Checkly and describes its API monitoring product."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ],
+      "x": {
+        "handle": "rauchg",
+        "source": "https://rauchg.com/"
+      }
+    },
+    {
+      "person": "Mirko Novakovic",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Mirko Novakovic, then Instana CEO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.openapis.org/blog/2021/04/27/checkly-api-monitoring-and-automation-joins-openapi-initiative",
+          "title": "OpenAPI Initiative · Checkly",
+          "proof": "The industry group identifies Novakovic as an early angel in Checkly and describes its API monitoring product."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Ott Kaukver",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Ott Kaukver, then former Twilio CTO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.openapis.org/blog/2021/04/27/checkly-api-monitoring-and-automation-joins-openapi-initiative",
+          "title": "OpenAPI Initiative · Checkly",
+          "proof": "The industry group identifies Kaukver as an early angel in Checkly and describes its API monitoring product."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Christian Henschel",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Christian Henschel, then Adjust CEO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.checklyhq.com/about/",
+          "title": "Checkly · Investors",
+          "proof": "Checkly’s investor list identifies Henschel as an angel with this affiliation."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Paul Müller",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Paul Müller, then Adjust CTO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.checklyhq.com/about/",
+          "title": "Checkly · Investors",
+          "proof": "Checkly’s investor list identifies Müller as an angel with this affiliation."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Charles Ramsey",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Charles Ramsey, then former Sauce Labs CEO, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.checklyhq.com/about/",
+          "title": "Checkly · Investors",
+          "proof": "Checkly’s investor list identifies Ramsey as an angel with this affiliation."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Robin Vasan",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly names Robin Vasan, then Mango Capital founder, among the investors in its 2020 seed round for monitoring and testing software."
+        },
+        {
+          "url": "https://www.checklyhq.com/blog/from-bootstrapped-to-venture-backed-in-3-months/",
+          "title": "Tim Nolet · Checkly’s financing",
+          "proof": "The founder names Robin of Mango Capital among the angels in this financing and describes Checkly’s API monitoring service."
+        },
+        {
+          "url": "https://app.dealroom.co/companies/checkly",
+          "title": "Dealroom · Checkly",
+          "proof": "The investor directory also associates Robin Vasan with Checkly. It does not independently establish his entry date."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ]
+    },
+    {
+      "person": "Andrei Brasoveanu",
+      "role": "Partner",
+      "firm": "Accel",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Andrei Brasoveanu · Accel’s investment in Checkly",
+          "proof": "Brasoveanu describes checking with an early customer before Accel led Checkly’s $2.25M seed round for developer monitoring software."
+        },
+        {
+          "url": "https://www.accel.com/companies/checkly",
+          "title": "Accel · Checkly",
+          "proof": "Accel identifies Brasoveanu as its partner on Checkly and dates the first investment to the 2020 seed."
+        },
+        {
+          "url": "https://www.checklyhq.com/blog/from-bootstrapped-to-venture-backed-in-3-months/",
+          "title": "Tim Nolet · Checkly’s financing",
+          "proof": "Checkly’s founder describes funding talks with Andrei at Accel and the API monitoring service his team was building."
+        },
+        {
+          "url": "https://www.checklyhq.com/about/",
+          "title": "Checkly · Investors",
+          "proof": "The company identifies Andrei Brasoveanu as its partner at Accel. The investment was through the fund."
+        }
+      ],
+      "x": {
+        "handle": "algovc",
+        "source": "https://www.accel.com/team/andrei-brasoveanu"
+      }
+    },
+    {
+      "person": "Guy Podjarny",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Dash0",
+      "stage": "seed",
+      "topics": [
+        "observability",
+        "OpenTelemetry",
+        "developer tools",
+        "cloud infrastructure"
+      ],
+      "action": "invested",
+      "date": "2024-11-04",
+      "sources": [
+        {
+          "url": "https://www.dash0.com/blog/dash0-seed-financing",
+          "title": "Dash0 · Seed announcement",
+          "proof": "Dash0 names Guy Podjarny, Snyk co-founder, as an angel in a $9.5M seed for its OpenTelemetry-based observability platform."
+        },
+        {
+          "url": "https://www.citybiz.co/article/623829/dash0-secures-9-5-million-to-further-develop-observability-tools/",
+          "title": "Citybiz · Dash0 fundraising",
+          "proof": "Citybiz also names Guy Podjarny among the angels in the Accel-led seed round."
+        }
+      ],
+      "x": {
+        "handle": "GuyPod",
+        "source": "https://snyk.io/podcasts/the-secure-developer/a-year-in-review-with-simon-maple/"
+      }
+    },
+    {
+      "person": "Guillermo Rauch",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Dash0",
+      "stage": "seed",
+      "topics": [
+        "observability",
+        "OpenTelemetry",
+        "developer tools",
+        "cloud infrastructure"
+      ],
+      "action": "invested",
+      "date": "2024-11-04",
+      "sources": [
+        {
+          "url": "https://www.dash0.com/blog/dash0-seed-financing",
+          "title": "Dash0 · Seed announcement",
+          "proof": "Dash0 names Guillermo Rauch, Vercel CEO, as an angel in a $9.5M seed for its OpenTelemetry-based observability platform."
+        },
+        {
+          "url": "https://www.citybiz.co/article/623829/dash0-secures-9-5-million-to-further-develop-observability-tools/",
+          "title": "Citybiz · Dash0 fundraising",
+          "proof": "Citybiz also names Guillermo Rauch among the angels in the Accel-led seed round."
+        }
+      ],
+      "x": {
+        "handle": "rauchg",
+        "source": "https://rauchg.com/"
+      }
+    },
+    {
+      "person": "David Cramer",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "invested",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep names David Cramer of Sentry among investors in its $2.7M pre-seed for an open-source alert management platform."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Konstantin Vinogradov · The Keep investment",
+          "proof": "A partner from the lead fund independently names David Cramer of Sentry as a co-investor and explains how Keep unifies observability alerts."
+        }
+      ],
+      "x": {
+        "handle": "zeeg",
+        "source": "https://github.com/dcramer"
+      }
+    },
+    {
+      "person": "Andrew Miklas",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "invested",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep names Andrew Miklas of PagerDuty among investors in its $2.7M pre-seed for an open-source alert management platform."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Konstantin Vinogradov · The Keep investment",
+          "proof": "A partner from the lead fund independently names Andrew Miklas of PagerDuty as a co-investor and explains how Keep unifies observability alerts."
+        }
+      ]
+    },
+    {
+      "person": "Shay Banon",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "invested",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep names Shay Banon of Elastic among investors in its $2.7M pre-seed for an open-source alert management platform."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Konstantin Vinogradov · The Keep investment",
+          "proof": "A partner from the lead fund independently names Shay Banon of Elastic as a co-investor and explains how Keep unifies observability alerts."
+        }
+      ]
+    },
+    {
+      "person": "Maxim Konovalov",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "invested",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep names Maxim Konovalov of NGINX among investors in its $2.7M pre-seed for an open-source alert management platform."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Konstantin Vinogradov · The Keep investment",
+          "proof": "A partner from the lead fund independently names Maxim Konovalov of NGINX as a co-investor and explains how Keep unifies observability alerts."
+        }
+      ]
+    },
+    {
+      "person": "Nitzan Shapira",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Keep",
+      "stage": "pre-seed",
+      "topics": [
+        "observability",
+        "alert management",
+        "AIOps",
+        "open source",
+        "DevOps",
+        "developer tools"
+      ],
+      "action": "invested",
+      "date": "2024-10-15",
+      "sources": [
+        {
+          "url": "https://www.keephq.dev/blog/keep-raises-2-7m-to-crush-alert-fatigue-with-ai-powered-aiops",
+          "title": "Keep · Pre-seed announcement",
+          "proof": "Keep names Nitzan Shapira of Epsagon among investors in its $2.7M pre-seed for an open-source alert management platform."
+        },
+        {
+          "url": "https://kvinogradov.com/keep/",
+          "title": "Konstantin Vinogradov · The Keep investment",
+          "proof": "A partner from the lead fund independently names Nitzan Shapira of Epsagon as a co-investor and explains how Keep unifies observability alerts."
+        }
+      ]
+    },
+    {
+      "person": "Konstantin Vinogradov",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Archestra",
+      "stage": "pre-seed",
+      "topics": [
+        "AI agents",
+        "AI infrastructure",
+        "enterprise security",
+        "MCP",
+        "open source"
+      ],
+      "action": "invested",
+      "date": "2025-08-14",
+      "sources": [
+        {
+          "url": "https://archestra.ai/blog/archestra-unveils-open-source-solution-announces-vc-backing",
+          "title": "Archestra · Pre-seed announcement",
+          "proof": "Archestra names Konstantin Vinogradov among the angels in its $3.3M pre-seed for secure enterprise AI agents and MCP. Concept Ventures led."
+        },
+        {
+          "url": "https://kvinogradov.com/",
+          "title": "Konstantin Vinogradov · Early investments",
+          "proof": "His own portfolio names Archestra among his seed and pre-seed investments and records his previous role at Runa."
+        }
+      ],
+      "x": {
+        "handle": "vinogradovk",
+        "source": "https://kvinogradov.com/"
+      }
+    },
+    {
+      "person": "Nat Friedman",
+      "role": "Co-lead investor",
+      "firm": "Independent",
+      "company": "ElevenLabs",
+      "stage": "Series B",
+      "topics": [
+        "voice AI",
+        "speech synthesis",
+        "text to speech",
+        "voice cloning",
+        "AI audio"
+      ],
+      "action": "led",
+      "date": "2024-01-22",
+      "sources": [
+        {
+          "url": "https://elevenlabs.io/blog/series-b",
+          "title": "ElevenLabs · Series B announcement",
+          "proof": "ElevenLabs identifies Nat Friedman as one of three co-leads of the $80M Series B for its voice AI platform."
+        },
+        {
+          "url": "https://news.crunchbase.com/ai/elevenlabs-voices-unicorn-a16z/",
+          "title": "Crunchbase News · ElevenLabs Series B",
+          "proof": "The round coverage credits Nat Friedman as a co-lead alongside a16z and Daniel Gross."
+        }
+      ]
+    },
+    {
+      "person": "Daniel Gross",
+      "role": "Co-lead investor",
+      "firm": "Independent",
+      "company": "ElevenLabs",
+      "stage": "Series B",
+      "topics": [
+        "voice AI",
+        "speech synthesis",
+        "text to speech",
+        "voice cloning",
+        "AI audio"
+      ],
+      "action": "led",
+      "date": "2024-01-22",
+      "sources": [
+        {
+          "url": "https://elevenlabs.io/blog/series-b",
+          "title": "ElevenLabs · Series B announcement",
+          "proof": "ElevenLabs identifies Daniel Gross as one of three co-leads of the $80M Series B for its voice AI platform."
+        },
+        {
+          "url": "https://news.crunchbase.com/ai/elevenlabs-voices-unicorn-a16z/",
+          "title": "Crunchbase News · ElevenLabs Series B",
+          "proof": "The round coverage credits Daniel Gross as a co-lead alongside a16z and Nat Friedman."
+        }
+      ]
+    },
+    {
+      "person": "Philipp Moehring",
+      "role": "Angel investor",
+      "firm": "Independent",
+      "company": "Checkly",
+      "stage": "seed",
+      "topics": [
+        "API monitoring",
+        "end-to-end testing",
+        "developer tools",
+        "DevOps",
+        "observability",
+        "SaaS"
+      ],
+      "action": "invested",
+      "date": "2020-04-28",
+      "sources": [
+        {
+          "url": "https://www.checklyhq.com/blog/checkly-raises-2-25m-to-push-active-reliability/",
+          "title": "Checkly · $2.25M seed announcement",
+          "proof": "Checkly credits its 2020 seed backer as Philip Moehring of Tiny VC and AngelList Europe in the announcement for the monitoring platform."
+        },
+        {
+          "url": "https://www.philippmoehring.de/",
+          "title": "Philipp Moehring · Biography",
+          "proof": "His biography spells his name Philipp and confirms both identifying roles in 2020, co-founding Tiny and covering Europe for AngelList."
+        },
+        {
+          "url": "https://www.checklyhq.com/about/",
+          "title": "Checkly · Angel investors",
+          "proof": "Checkly lists Moehring as an angel and identifies API monitoring as a founding purpose."
+        },
+        {
+          "url": "https://www.accel.com/news/enabling-engineers-to-detect-and-resolve-issues-10x-faster-our-investment-in-checkly",
+          "title": "Accel · Checkly investment history",
+          "proof": "The lead fund corroborates the 2020 seed round and describes Checkly’s approach to monitoring applications and APIs."
+        }
+      ],
+      "x": {
+        "handle": "pmoe",
+        "source": "https://www.philippmoehring.de/"
+      }
+    }
+  ]
+}

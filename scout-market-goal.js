@@ -87,6 +87,17 @@ const ScoutMarketGoal=(()=>{
   const shortage=/没人.{0,6}(?:出价|报价|买|下单)|(?:缺|没有|招不到|没).{0,7}买[方家]|\b(?:no|zero|few|hardly any) (?:(?:serious|real|committed|paying) )?(?:offers?|bids?|buyers?|acquirers?)\b|\b(?:nobody|no one|none|nobody['’]s)\b[^.!?]{0,30}\b(?:bid(?:s|ding)?|offers?|buying|buy)\b/i.test(s)
   return operator&&(shortage||early&&recruit)||shortage&&(inventory||/卖[方家]|挂牌|\b(?:listings?|sellers?|inventory|supply)\b/i.test(s))
  }
+ // Decide which side is missing before searching for an operator. A
+ // waitlist of buyers is context, not a request for more buyer acquisition.
+ function startup(s){
+  if(!/交易所|交易平台|撮合平台|双边市场|买卖平台|挂牌平台|\b(?:marketplaces?|two.sided market)\b/i.test(s))return ''
+  if(/房产|证券|加密|期货|币圈|股票|电商|二手车|招聘|零售|外卖|物流|房东|民宿|\b(?:crypto|equity trading|stock|commodities|rentals?|retail|real estate|vehicle|cars?|travel|e-?commerce|etsy|amazon|jobs?|hiring|talent|recruiters?|freight|food|hotels?|physical goods)\b/i.test(s))return ''
+  const supply=/(?:没有?|找不到|缺少?|招不到|缺乏|未能吸引|等不到|拉不到|招募|引入|吸引|签下|拉来|带来|最早|首批|第一批|第一波|怎么找|怎么拉)(?:合适的|愿意挂牌的|到|任何|新的|真正的|足够的?)?(?:卖方|卖家|供给|项目方|供给方|挂牌项目|挂牌方)|(?:卖家|卖方|项目方|挂牌项目|供给)(?:还是|一直|根本|却|都)?(?:太少|找不到|招不到|不来|怎么来|哪里找|不愿意|不够|为零|没跟上)|(?:没人|没有人|没人愿意|没人肯|不愿意|没人想).{0,14}(?:挂牌|上架|挂上来|挂出来)|\b(?:no|few|zero|no new|can.t (?:get|find|attract|recruit)|recruit(?:ed|ing)?|bring in|sign(?:ing|ed)? up|first|earliest|initial|early|missing|lack of|onboard(?:ed|ing)?) (?:the |our |any |enough |business |few |\d+ |willing |new )*(?:sellers?|supply|vendors?|suppliers?|listings?)\b|\b(?:no one|nobody|owners? (?:won.t|will not|refuse to))\s+(?:(?:wants to|will|is willing to|is) )?(?:list|listing)\b|\b(?:supply.side|seller) (?:cold.start|acquisition|shortage|recruitment)\b/i.test(s)
+  if(supply&&!/不(?:用|需|找|缺|愁|要).{0,6}(?:卖家|卖方|挂牌|供给)|\b(?:not|avoid|exclude|no need for) (?:the |more |new |any )?(?:first )?(?:sellers?|listings?|supply|vendors?)\b/i.test(s))return 'sellers'
+  if(/\b(?:get|getting|got) (?:a |the |our |my )?(?:two.sided )?marketplace off the ground\b|\b(?:cold.start|chicken.and.egg|bootstrapp?ing)\b|冷启动|从零搭建|从零启动/i.test(s)&&
+    !/买[家方]|出价|收购方|卖[家方]|审核|核实|验资|风控|\b(?:buyers?|sellers?|liquidity|diligence|verification|pricing|underwriting)\b/i.test(s))return 'launch'
+  return ''
+ }
  function read(s){
   const count=counted(s)
   // A founder retaining the business and selling future payments is not
@@ -104,14 +115,14 @@ const ScoutMarketGoal=(()=>{
   const trading=monetise.test(asset)||/\b(?:up ?front|cash now|financ(?:ed|ing)|funded)\b/i.test(asset)||/卖|售出|转给|换钱|变成现金|折现|出让|贴现|变现|交易市场|换成|盘活|打折|提前.{0,4}(?:拿|收|取)|转售|marketplace/i.test(asset)
   const receivables=income&&trading&&!originals&&!rights&&!/(?:卖|收购|转让|买)(?:掉)?(?:一家|我的|这家)?(?:公司|网站|SaaS|软件|企业)|(?:核实|核对|夸大|虚报|造假|真假|审核|核验|验证|查账|有水分|尽调|实际赚)/i.test(asset)
   const buyer=receivables&&/(?:掏钱|出钱|付款|出资)(?:的|方)(?:那边|一方|角度|那方).{0,26}(?:当初|最初|当时|以前|之前)|(?:谁|哪[些家位个]|找|有没[有人]|资金方).{0,18}(?:出过钱|出过资|出资过|垫过款|垫付过|付过款|买下过|买过)|(?:出过钱|出过资|出资过|垫过款|垫付过|付过款)的(?:人|资金方|机构|买方)|\b(?:who|(?:what|which) (?:firms?|buyers?|funds?)|(?:firms?|buyers?|funds?) (?:that|who)) (?:has |have )?(?:actually |already |directly )?(?:bought|purchased|acquired|funded|paid for|advanced)\b/i.test(s)&&!/(?:没|未|不曾).{0,4}(?:出过钱|出过资|出资过|买过)|(?:怎么|如何|怎样|招募|招到|引入|找来|带来).{0,12}(?:出过钱|出过资|出资过|买过)/.test(s)
-  const demandGap=demand(s)
+  const starting=startup(s),demandGap=demand(s)
   const platformCheck=originals&&/交易平台|撮合平台|买卖平台|交易市场|\b(?:acquisition |startup |business )?marketplace (?:founders?|operators?|executives?)\b/i.test(s)&&/原始|流水|账单|核对|查账|核验|验证|验证过|\b(?:raw|original|verif\w*|reconcile\w*|checked)\b/i.test(s)&&!/证券|股票|加密|数字货币|房产|二手车|电商|crypto|real estate|stock exchange/i.test(s)
   // Qualification of a marketplace buyer differs from finding a buyer,
   // fundraising, or a seller providing income records.
   const fundsCheck=shortfall&&/\bmarketplace\b|交易平台|撮合平台/i.test(s)&&/\b(?:acquirers?|buyers?)\b|买家|买方|收购方/i.test(s)&&
    /\b(?:show|ask\w*|check\w*|qualif\w*|verif\w*|screen\w*|request\w*)\b|核实|核对|查验|验资|验证|筛选/i.test(s)&&
    !/房产|二手车|电商|证券|加密|租房|招聘|\b(?:real estate|housing|rental|retail|vehicles?|cars?|e-?commerce|crypto|jobs?|hiring|bank loans?)\b/i.test(s)
-  const business=sale.test(asset)||both.test(s)||listing||demandGap||platformCheck||fundsCheck
+  const business=sale.test(asset)||both.test(s)||listing||!!starting||demandGap||platformCheck||fundsCheck
   const intermediary=broker.test(s)||/经纪人|中介|中间人|撮合人/.test(s)&&business
   const scope=business||intermediary||receivables||(rights&&trading)||(rights&&/竞拍|拍卖/.test(s))
   const risk=/风控|逾期|欠款|回款率|违约|坏账|不良率|呆账|坏帐|underwrit|delinquen|default rate/i.test(s)
@@ -136,6 +147,7 @@ const ScoutMarketGoal=(()=>{
   else if(billing)action='vet'
   else if(originals)action='vet'
   else if(shortfall)action='funds'
+  else if(starting)action=starting
   else if(/(?:卖方|卖家|收入|营收|回款|流水|财报|财务|赚|账单|账本|数据|数字|利润|业绩|MRR).{0,14}(?:虚报|造假|瞎报|注水|美化|夸大|掺水|作假|真不真|水分|真假|靠谱吗|怎么查|不可信|查证|准不准|吹牛|真的假的|不对|对不上)|(?:辨别|分辨|查证|怀疑|不相信|核对|核实|查清|识别|查验|审核|验证|核验|分清|怎么查|判断).{0,12}(?:利润|营收|销售额|真实收入|账目|流水|卖方|卖家|回款|账本|账单|MRR)|财务尽调|虚报.{0,8}(?:收入|数据|利润|流水)|假(?:账|数据)|收入.{0,8}(?:真实吗|可信吗|靠不靠谱)|利润.{0,8}(?:虚高|真实性)|数字造假|(?:fake|inflated|verify|check|overstat\w*) (?:the |seller.s )?(?:numbers|mrr|revenue|profits)/i.test(s))action='vet'
   else if(/(?:买家|买方|对方|收购方|看的人|询价|问价|来问|出价|咨询).{0,30}(?:付不出|付不了|付得起|实力|出不起|资金|掏钱|没钱|真有钱|预算|买得起|没能力|买不起|没实力|支付能力|没能力|钱不够|拿不出|没那么多|白嫖|凑不齐|只是看看|光问|问问而已)|(?:验资|出资能力|资金实力|看热闹|无效询盘|资金到位|证明资金|支付能力|没钱的|没预算的|有钱的|真假买家|假买家|不靠谱的买家|购买力|proof of funds)|(?:筛|过滤|甄别|排除).{0,10}(?:买家|买方|询盘)|(?:buyers?|bidders?).{0,25}(?:can.t pay|can.t afford|waste time|wasting time|no money)/i.test(s))action='funds'
   else if(/(?:版税|版权|音乐|收益权).{0,20}(?:拍卖|竞拍|竞价)|(?:竞拍|拍卖).{0,10}(?:版税|版权)/.test(s))action='auction'

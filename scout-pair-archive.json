@@ -1,0 +1,84 @@
+{
+  "archivedAt": "2026-12-20",
+  "records": [
+    {
+      "node": "PR_kwDOCZduT88AAAABO6phaw",
+      "url": "https://github.com/fastapi/fastapi/pull/16737",
+      "repoId": 160919119,
+      "title": "💥 Drop support for Python 3.10",
+      "updated": "2026-11-23T13:43:26Z",
+      "merged": "2026-11-13T13:17:32Z",
+      "head": "1d3b3256763f28742731cb4e4bb4edaa50737547",
+      "merge": "28eaf6a22c4e70f415868132d5ca948d21821360",
+      "authorId": 1326112,
+      "login": "tiangolo",
+      "name": "Sebastián Ramírez",
+      "association": "MEMBER",
+      "mergedByAuthor": true,
+      "lines": [
+        [
+          "7cd10e1312e494c8c43c884fce716c177ac93c743083023797de7250d7b1f854",
+          "pyproject.toml"
+        ]
+      ]
+    },
+    {
+      "node": "PR_kwDOCZduT88AAAABUSzRXQ",
+      "url": "https://github.com/fastapi/fastapi/pull/16880",
+      "repoId": 160919119,
+      "title": "🔧 Publish coverage reports with Artifact Viewer",
+      "updated": "2026-12-05T01:07:56Z",
+      "merged": "2026-12-05T01:07:53Z",
+      "head": "34f95e93d0ed43dc1463cd1905a23782df47afe5",
+      "merge": "26236510996a0101ac2f164a40ee1c35cf68d6e0",
+      "authorId": 1326112,
+      "login": "tiangolo",
+      "name": "Sebastián Ramírez",
+      "association": "MEMBER",
+      "mergedByAuthor": true,
+      "lines": [
+        [
+          "3783185f353e79bff4264116e3ce073c78a0ae26f8b9fda8b901702d06866e5a",
+          ".github/artifact-viewer.yml"
+        ],
+        [
+          "ec61404322b70291130bd1d83bd2df3bfc5744b5b0dd4f9245dd6c6a5c9d360e",
+          ".github/artifact-viewer.yml"
+        ],
+        [
+          "000669d8ca8be7610f33d5f70190a6475c474165e8f1fd8e1039546b7180d650",
+          ".github/workflows/coverage-status.yml"
+        ]
+      ]
+    },
+    {
+      "node": "PR_kwDODbSQ_c8AAAABUXvkaw",
+      "url": "https://github.com/fastapi/typer/pull/2042",
+      "repoId": 229937405,
+      "title": "🔧 Publish coverage reports with Artifact Viewer",
+      "updated": "2026-12-05T11:27:39Z",
+      "merged": "2026-12-05T11:27:36Z",
+      "head": "a8341ee1a98f9bc3d14564383d00338efb6f8af6",
+      "merge": "dd850b9a0b2facb4e63ceab9e87dd58be711cd9d",
+      "authorId": 1326112,
+      "login": "tiangolo",
+      "name": "Sebastián Ramírez",
+      "association": "MEMBER",
+      "mergedByAuthor": true,
+      "lines": [
+        [
+          "3783185f353e79bff4264116e3ce073c78a0ae26f8b9fda8b901702d06866e5a",
+          ".github/artifact-viewer.yml"
+        ],
+        [
+          "ec61404322b70291130bd1d83bd2df3bfc5744b5b0dd4f9245dd6c6a5c9d360e",
+          ".github/artifact-viewer.yml"
+        ],
+        [
+          "000669d8ca8be7610f33d5f70190a6475c474165e8f1fd8e1039546b7180d650",
+          ".github/workflows/coverage-status.yml"
+        ]
+      ]
+    }
+  ]
+}

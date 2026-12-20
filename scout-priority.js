@@ -109,10 +109,10 @@ const ScoutPriority=(()=>{
   const relevant=unique((x.relevant||[]).map(norm)),requested=unique((ctx.dimensions||[]).map(norm))
   const coverage=requested.filter(k=>relevant.includes(k)).length
   const expected=Math.max(coverage,Number(!!groups.length))
-  const action=x.verifiedAction??namedAction(x,passages,hits,expected)
+  const action=x.track?.summary??x.verifiedAction??namedAction(x,passages,hits,expected)
   const kind=x.kind||x.catalog?.kind
   const historical=x.catalog?.historical||x.history
-  const credit=x.landscape?.verified?'landscape':x.guests?.verified?'guests':x.discussions?.verified?'discussions':x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
+  const credit=x.track?.verified?'action':x.landscape?.verified?'landscape':x.guests?.verified?'guests':x.discussions?.verified?'discussions':x.maintenance?.verified?'maintenance':x.guides?.verified?'guides':x.answers?.verified?'answers':x.store&&x.interview?.verified?'founder':x.interview?.verified?'interview':x.builder?.verified?'builder':x.attribution?.verified||x.paperEvidence&&x.paperRecord?'paper':
    x.fixes?.verified||x.changes?.verified?'implementation':x.githubEvidence&&x.contribution?.url?'commit':x.githubEvidence?'repository':x.deal?.company&&x.deal?.proof?'deal':action?'action':
    x.leader?.verified?'leader':kind==='fund'?'fund':x.company?.verified||x.venture?.verified||historical||x.catalog&&/founder|创始人/i.test(x.occupation||x.headline)?'founder':
    kind==='x'?'account':'role'
@@ -206,7 +206,7 @@ const ScoutPriority=(()=>{
    t('同一份材料覆盖了更多条件','has more criteria documented in one record'),
    a.guests?t('有更多不同节目佐证','is credited by more distinct shows'):a.paperCount?t('有更多相关署名论文','has more matching publications'):a.answers?t('有更多获采纳的回答','has more matching accepted answers'):t('功能实现能在代码里直接核对','has a closer match in the code itself'),
    t('标题与需求更吻合','has a closer title match'),
-   t('有更多不同来源佐证','has more distinct sources'),
+   t('有更多来源直接提到这项工作','has more sources describing this specific work'),
    t('另有公开记录佐证','has additional corroboration'),
    t('有更近期的任职依据','has more recent role evidence'),
    t('更符合你的偏好「'+p.pref.join('、')+'」','matches your preference for '+p.pref.join(', ')),
