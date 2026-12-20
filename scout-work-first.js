@@ -22,7 +22,7 @@ const ScoutWorkFirst=(()=>{
    if(!at||rejected.test(prefix+' '+at[0])||!job.test(at[1])||!brief.roleOK(at[1])||/^(?:The|A|An|Dr|His|Her|Their|Our|New|This)$/.test(at[2]))continue
    const org=at[2],role=clean(at[1])
    const next=tail.slice(at[0].length).replace(/^\)?(?:[.]\s+(?=(?:She|He|They) )|[, ]+)/,'')
-   const action=next.split(/(?<=[.!?])\s+/)[0]
+   const action=ScoutSocial.creditClause(next)
    const excerpt=s.slice(start,start+name.length+at[0].length+Math.max(0,tail.indexOf(next,at[0].length)-at[0].length)+action.length)
    if(rejected.test(excerpt)||/\b(?:currently|now)\b|目前|现任|当前|最近|今年|去[年]|这[个]?月|近[一二三\d]+年|\b20\d\d\b|\b(?:last|this) (?:month|year)\b/i.test(brief.ctx.core||'')||/^(?:[A-Z][a-z]+ [A-Z][a-z]+) /.test(action)&&!did.test(action))continue
    const credit=did.test(action)&&!(/\b(?:article|interview|book|review|report|talk|panel|conference|news story|podcast|tutorial|blog post|survey) (?:about|on|discussing|covering)\b/i.test(action)||/\b(?:how|while|although|but|whereas|unlike|instead of|without|according to)\b|[;“”]/i.test(action))&&action.length>=14&&action.length<=320&&

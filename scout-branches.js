@@ -75,7 +75,7 @@ const ScoutBranches=(()=>{
  function extended(a,b){
   if(b.kind!=='measurement'||b.fits(a.excerpt))return a
   const start=a.r.intro.indexOf(a.name)
-  const quote=a.r.intro.slice(start,start+710).split(/(?<=[.!?])\s+/).slice(0,3).join(' ')
+  const quote=ScoutGuests.bound(a.r.intro.slice(start,start+710),a.name,a.org).split(/(?<=[.!?])\s+/).slice(0,3).join(' ')
   if(!quote.startsWith(a.excerpt.slice(0,65))||!b.fits(quote)||deny.test(quote)||/another (?:founder|guest|company)|joined by|also (?:featuring|joined)/i.test(quote))return a
   return {...a,excerpt:quote}
  }

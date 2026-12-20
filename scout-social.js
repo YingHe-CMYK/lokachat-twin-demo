@@ -137,5 +137,10 @@ const ScoutSocial=(()=>{
   if(author)x.developerProof=author.source
   return social
  }
- return {xAccount,mirror,attached,seed,enrich,full}
+ // Bound evidence to one actor before testing the task. A related title or
+ // another guest's clause can nominate a page, but cannot establish credit.
+ function creditClause(text){
+  return text.split(/(?<=[.!?])\s+|[;•]|\s+(?:while|whereas|but|although|with help from|alongside|together with|in contrast to)\s+|(?:,\s*|\s+(?:and|or|as|that|when|then|with)\s+)(?=(?:(?:and|or)\s+)?(?:\p{Lu}[\p{L}’'-]+\s+(?:\p{Lu}[\p{L}’'-]+|is\b|was\b|built\b|has\b|created\b|developed\b|launched\b|runs\b|led\b|makes\b)|(?:he|she|they|another|someone|a different|the other|his colleague|her colleague|their colleague)\b))/u)[0].trimEnd()
+ }
+ return {xAccount,mirror,attached,seed,enrich,full,creditClause}
 })()

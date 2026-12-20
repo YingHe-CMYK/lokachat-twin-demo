@@ -37,13 +37,32 @@ const ScoutGuests=(()=>{
   if(!p)return brief
   // Interview queries can discover extra candidates, but a bag of words
   // must never replace an already resolved product or engineering brief.
-  if(!p.interview&&!c.fallbackTerms&&c.dimensions.length&&(c.business||c.dimensionKeys.some(k=>k.includes(' ')))){
-   const query=c.dimensionKeys.join(' ')
+  if(!c.fallbackTerms&&c.dimensions?.length&&(p.interview||c.business||c.dimensionKeys?.some(k=>k.includes(' ')))){
+   const query=c.dimensionKeys?.join(' ')||p.topic
    return {...brief,ctx:{...c,guestPlan:{...p,topic:query,keepBrief:true},requireX:c.requireX||p.needsX,minimum:c.minimum||p.minimum}}
   }
   const ctx={...c,guestPlan:p,requireX:c.requireX||p.needsX,minimum:p.minimum||c.minimum,role:'founder',practitioner:false,
    inferred:false,query:p.topic+' founders',dimensions:[p.topic],dimensionKeys:[p.topic],requirements:p.interview?[/[\u3400-\u9fff]/.test(input)?'公开访谈':'Public interviews']:[]}
   return {...brief,ctx,query:ctx.query,features:s=>match(s,p)?ctx.dimensions:[],taskOK:s=>match(s,p),roleOK:s=>/\b(?:co[- ]?)?founder\b|创始人/i.test(s)}
+ }
+ function bound(text,name,org){
+  const sentences=text.split(/(?<=[.!?])\s+/)
+  const result=[]
+  const named=s=>s.startsWith(name+' ')||s.startsWith(name.split(' ')[0]+' ')&&!/^\p{Lu}[\p{L}’-]+ \p{Lu}[\p{L}’-]+/u.test(s)
+  const tied=s=>(' '+fold(s)+' ').startsWith(' '+fold(org)+' ')||named(s)
+  const nameIntro=/^If you don['’]t know who ([^,]+?) is, (?=they['’]re |it['’]s )/
+  for(const sentence of sentences){
+   // An explicit company definition or a connected account of its evolution
+   // can span the clauses that describe the product and its founder.
+   const intro=sentence.match(nameIntro)
+   const prefix=intro&&tied(intro[1])?intro[0]:''
+   const part=prefix+ScoutSocial.creditClause(sentence.slice(prefix.length))
+   const evolution=/^(?:What (?:started|began) as (?:a|an) [a-z -]{1,60}|The|This) (?:business|company|startup|product|platform) (?:has )?(?:evolved|grew|grown|expanded|pivoted|turned) (?:from|to|into) /.test(part)&&named(sentences[result.length+1]||'')
+   if(result.length&&!prefix&&!tied(part)&&!evolution)break
+   result.push(part)
+   if(part!==sentence.trimEnd())break
+  }
+  return result.join(' ')
  }
  function owners(r){
   if(!r)return []
@@ -57,7 +76,8 @@ const ScoutGuests=(()=>{
    if(!who&&!spanish)continue
    const org=lead.slice((who||spanish)[0].length).match(/^[A-Z][A-Za-z0-9&-]{1,38}(?:\.[a-z]{2,8})?(?: [A-Z][\w&-]+){0,2}\b/)?.[0]
    if(!org||has(name,org)||/^(?:The|Their|Her|His|This|That|An|CEO|AI|New York|My|Our|Its|Open Source|A |Founder|Software|Technology)\b/i.test(org))continue
-   const excerpt=r.intro.slice(at,at+405).split(/https?:|(?:Follow|Find|Connect with) \w+/)[0].split(/(?<=[.!?])\s+(?=(?:On this|This episode|Today|We |Join |Host |Our |For more|You |Listen |Topics ))/)[0].trim()
+   const raw=r.intro.slice(at,at+405).split(/https?:|(?:Follow|Find|Connect with) \w+/)[0].split(/(?<=[.!?])\s+(?=(?:On this|This episode|Today|We |Join |Host |Our |For more|You |Listen |Topics ))/)[0].trim()
+   const excerpt=bound(raw,name,org)
    if(/\b(?:not|never|fictional|falsely|unrelated|mistaken|no longer)\b/i.test(excerpt))continue
    out.push({name,title:who?.[1]||"Founder",org,excerpt,r})
   }
@@ -65,11 +85,9 @@ const ScoutGuests=(()=>{
  }
  function extract(r,p){
   return owners(r).filter(a=>{
-   // Topic must appear near the attributed company, or in the title naming
-   // that guest or company. An episode's unrelated segment isn't evidence.
-   const title=has(r.title,a.name)||has(r.title,a.org)?r.title:''
+   // The show title is a discovery hint, not a guest's work record.
    if(/\b(?:other (?:company|business)|new company|previously|also founded|before (?:joining|founding)|unrelated|used to work)\b/i.test(a.excerpt))return match(a.excerpt.split(/(?<=[.!?])\s/)[0],p)
-   return match(a.excerpt,p)||match(title,p)
+   return match(a.excerpt,p)
   })
  }
  // First-name-only references must agree across two different credited
@@ -171,6 +189,7 @@ const ScoutGuests=(()=>{
     const [ref]=await o.tool('x','GitHub · '+a.name,()=>ScoutX.github({name:a.name,org:a.org,coOwner:true},read,o.norm),[])
     if(ref){
      if(candidate.xAccount&&candidate.xAccount.handle!==ref.xAccount.handle){
+      if(candidate.url===candidate.xAccount.url)candidate.url=candidate.guests.proof.url
       candidate.accountConflict=true
       candidate.xAccount=null
      }else{
@@ -181,11 +200,12 @@ const ScoutGuests=(()=>{
      }
     }
    }
+   if((p.needsX||c.requireX)&&candidate.accountConflict)return
    return candidate
   }))
   const valid=results.filter(Boolean)
   stats.verified=valid.length
   return valid
  }
- return {plan,adapt,owners,extract,corroborate,search}
+ return {plan,adapt,bound,owners,extract,corroborate,search}
 })()

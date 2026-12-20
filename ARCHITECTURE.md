@@ -8,6 +8,8 @@
 
 在 scout-service/field16.json 里保存了三组题目、逐题判定和取证摘要。用 node scout-service/benchmark16.cjs 复核记录，node scout-service/report16-check.cjs 检查报告。复测同一组题，从 7/19 变为 11/19，其中 3 题正确追问，16 个检索任务有 8 个达标。9 位达标人选中的 5 位找到个人或团队公开渠道，4 个 X 任务通过 1 个。每次检索都有部分来源不可用或限流。新增的网页回读分支在本轮没有独立补齐身份验证。复测结果仅描述这批题目的表现，不能推算陌生需求的准确率。
 
+补充核验采用 node scout-service/credit-check.cjs。11 项合成测试分别检查不同主语、同公司不同员工、访谈主题与直接贡献、相互冲突的 X 账号和正向对照。上面的 19 题记录保留当时的实测值。收紧归因后，另在本地界面重跑了减餐损、手绘数据作品、直接空气捕集、候鸟迁徙四个真实请求，不重复计入原先的分母。
+
 ## 从工作成果反查本人（第 15 轮）
 
 [找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people16) · [查看逐题证据](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people16#field15)
