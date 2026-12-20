@@ -221,7 +221,10 @@ const ScoutSimilarity=(()=>{
   const ranked=rows.map((r,i)=>{
    const relevance=scores[i]
    const shortfall=r.passage?.length<60?.065:0
-   const direct=r.match&&r.match.mass>=1.9&&r.match.ratio>=.55
+   // A checked software listing has both the capability and an attributed
+   // founder on the publisher's site. Keep secondary missing facts visible.
+   const direct=r.match&&r.match.mass>=1.9&&(r.match.ratio>=.55||
+    r.credit&&r.match.main>=2&&r.match.ratio>=.5)
    if(relevance===null&&!direct)return null
    const semantic=relevance===null?-.08:.065*Math.log10(.0001+relevance)
    const fit=r.rank+semantic-shortfall+(plan?.groups?.length ? .12*r.support : 0)+.31*(r.match?.ratio||0)

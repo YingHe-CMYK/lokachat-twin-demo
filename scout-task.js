@@ -134,6 +134,11 @@ const ScoutTask=(()=>{
  // A named workflow needs an action on the right object. Integrations,
  // customer categories and co-occurring words do not establish that link.
  const relationships=[
+  // An explicit domain must agree with the source, even if the mechanism
+  // (e.g. image analysis) transfers readily between different industries.
+  [/作物|农田|农场|种植|庄稼|农作物|\b(?:crops?|agricultural|agriculture|farmland|farmers?)\b/i,
+   /\b(?:crops?|agricultur\w*|farming|farmers?|farms?|agronom\w*|orchards?|plant diseases?|plant health)\b|作物|农业|农田|种植/i],
+  [/牙科|牙医|口腔诊所|\b(?:dental|dentists?|dentistry)\b/i,/\b(?:dental|dentists?|dentistry|orthodont\w+)\b|牙科|牙医|正畸/i],
   [/\b(?:source )?code editors?\b|代码编辑器/i,/\b(?:(?:source )?code editors?|(?:edit|editing|write|writing) (?:the |your |source )?code|programming environments?|IDEs?)\b|代码编辑器|编辑代码/i],
   ...[['photo|image','照片|图片'],['video','视频'],['audio','音频'],['PDF','PDF']].map(([object,cn])=>[
    new RegExp('\\b(?:'+object+') editors?\\b|(?:'+cn+')编辑器','i'),

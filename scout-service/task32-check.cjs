@@ -41,7 +41,12 @@ assert(!K.aligned('Send emergency alerts to staff phones','A dispatch system sen
 assert(K.aligned('Send emergency alerts to staff phones','Send instant SMS alerts to team members.'))
 assert.deepEqual(Array.from(K.measure(K.analyze('live collaboration on code'),'The edits live in one project and connect to VS Code.').hits),[])
 assert(!K.aligned('Identify a crop disease from a photo','We design more resilient crops.'))
-assert(K.aligned('Identify a crop disease from a photo','Identify disease by uploading a plant picture.'))
+assert(K.aligned('Identify a crop disease from a photo','Identify plant diseases by uploading a plant picture.'))
+assert(!K.aligned('Identify a crop disease from a photo','Diagnosis of patient infections using images of rapid tests.'))
+assert(K.aligned('Identify a crop disease from a photo','Identify crop diseases on farms by uploading photos.'))
+const partial={rank:.6,credit:{name:'Founder'},passage:'Split expenses among your friends',match:{criteria:4,main:2,mass:2,ratio:.5}}
+assert.equal(S.prioritize([partial],[null]).length,1)
+assert.equal(S.prioritize([{...partial,credit:null}],[null]).length,0)
 const transport=K.analyze('需要一个海运和进口清关服务商')
 assert(K.measure(transport,'Shipping by sea, including the customs process for importers.').main>=3)
 const weak={rank:.69,match:K.measure(task,'Pay now for a ticket.')}
