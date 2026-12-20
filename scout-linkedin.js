@@ -87,6 +87,8 @@ async function search(o){
  const input=b.topic,ms=()=>Math.round(performance.now()-started)
  const baseData=(reason,extra={})=>({mode:'people',b,reason,ctx:{},candidates:[],stats:{profiles:0,reviewed:0,confirmed:0,baseline:[]},log,evidence:[],ms:ms(),...extra})
  if(b.verify||b.letter)return baseData('invitation')
+ const operator=typeof ScoutExchange!=='undefined'&&ScoutExchange.plan(input)
+ if(operator)return ScoutExchange.search(o,operator,baseData)
  const scoped=typeof ScoutChanges!=='undefined'&&ScoutChanges.plan(input)
  const inferred=ScoutIntent.infer(input),specific=scoped||ScoutIntent.route?.(input)
  if(inferred.clarify&&(!specific||inferred.clarify.identity)||!input)return baseData('clarify',{clarify:inferred.clarify})

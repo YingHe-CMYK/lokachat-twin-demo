@@ -1,0 +1,308 @@
+[
+  {
+    "org": "Pipe",
+    "name": "Harry Hurst",
+    "role": [
+      "联合创始人、前联席 CEO",
+      "Co-founder and former co-CEO"
+    ],
+    "market": "cash",
+    "model": "receivables",
+    "work": [
+      "bids",
+      "risk"
+    ],
+    "topic": [
+      "机构如何为未来收入出价",
+      "Getting bids for future revenue"
+    ],
+    "why": [
+      "Pipe 把企业的银行、支付和会计数据接在一起，评估订阅回款，供机构买家竞价。Hurst 在早期访谈中解释了这套机制。",
+      "Hurst described how Pipe assessed recurring payments. Pipe connected banking, accounting and payment data so institutions could bid on the cash flows."
+    ],
+    "ask": [
+      "第一笔机构报价前，买家要求看哪些原始记录？哪笔收入看起来很好，却没能成交？",
+      "What records unlocked your first institutional bid? Which promising receivable failed to trade, and why?"
+    ],
+    "limit": [
+      "2021 年报道中的可交易年化收入并非成交额。后续团队还提到直客获客成本高、风险较高的企业更愿意申请。",
+      "Eligible recurring revenue was not traded volume. The later team described high acquisition costs and adverse selection."
+    ],
+    "refs": [
+      [
+        "本人访谈 · 评估回款",
+        "Founder interview",
+        "https://alexdanco.com/2020/07/28/its-not-debt-its-better-an-interview-with-harry-hurst-of-pipe/"
+      ],
+      [
+        "TechCrunch · 数据核验与竞价",
+        "TechCrunch · verification and bids",
+        "https://techcrunch.com/2021/05/19/pipe-raises-250m-at-a-2b-valuation/"
+      ],
+      [
+        "Sacra · 后续团队复盘增长瓶颈",
+        "Sacra · limits of the model",
+        "https://sacra.com/research/amy-loh-pipe-next-act-embedded-fintech/"
+      ],
+      [
+        "Pipe · 管理层交接",
+        "Pipe · leadership transition",
+        "https://pipe.com/resources/press-releases/pipe-technologies-announces-strategy-to-drive-business-into-next-phase-of-growth"
+      ]
+    ],
+    "x": "harryhurst",
+    "buyer": {
+      "name": "Will Davis",
+      "org": "KSD Capital",
+      "why": [
+        "他以买方身份解释了为何通过 Pipe 分散买入多家公司的短期应收款。",
+        "He described buying short-duration receivables across companies through Pipe."
+      ],
+      "ask": [
+        "你看过哪些真实回款记录，最终还是决定不报价？",
+        "Which receivables did you review but decide against bidding on?"
+      ],
+      "proof": "https://www.institutionalinvestor.com/article/2bstlvcy8lgwuff6rbx8g/corner-office/how-a-new-asset-class-is-growing-out-of-subscription-revenue",
+      "team": "https://www.ksd.capital/"
+    }
+  },
+  {
+    "org": "Acquire.com",
+    "aliases": [
+      "MicroAcquire"
+    ],
+    "name": "Andrew Gazdecki",
+    "role": [
+      "创始人",
+      "Founder"
+    ],
+    "market": "cash",
+    "model": "business",
+    "work": [
+      "launch",
+      "buyers"
+    ],
+    "topic": [
+      "冷启动，找到第一批买家",
+      "Finding the first buyers"
+    ],
+    "why": [
+      "他在 MicroAcquire 早期先找有收购意愿的买家，接着邀请卖家，再对外发布。适合问怎样在挂牌量很少时拿到真实需求。",
+      "He recruited prospective acquirers before sellers and the public launch of MicroAcquire. Ask how he validated demand with little inventory."
+    ],
+    "ask": [
+      "最早那批买家做出了什么承诺，让你相信他们真的会买？",
+      "What did your first buyers commit to before you knew they would actually buy?"
+    ],
+    "limit": [
+      "这里成交的是企业。平台公布的累计收购数不能说明首批买家的成交率。",
+      "These were company acquisitions. Cumulative platform totals cannot establish conversion among the first buyers."
+    ],
+    "refs": [
+      [
+        "本人答问 · 买卖双方的入场顺序",
+        "Founder AMA · sequence of launch",
+        "https://www.producthunt.com/p/ama/ama-andrew-from-microacquire-startup-acquisition-marketplace-2"
+      ],
+      [
+        "Acquire.com · 成交披露",
+        "Acquire.com · reported acquisitions",
+        "https://blog.acquire.com/acquire-com-inc-5000-2026/"
+      ],
+      [
+        "播客 · 公开账号",
+        "Podcast · public profiles",
+        "https://podcasts.apple.com/ca/podcast/andrew-gazdecki-ceo-founder-acquire-com-episode-1-category/id1624744633?i=1000614290965"
+      ]
+    ],
+    "x": "agazdecki",
+    "li": "https://www.linkedin.com/in/agazdecki",
+    "contactRef": 2
+  },
+  {
+    "org": "Empire Flippers",
+    "name": "Justin Cooke",
+    "role": [
+      "联合创始人",
+      "Co-founder"
+    ],
+    "market": "cash",
+    "model": "business",
+    "work": [
+      "vet",
+      "risk"
+    ],
+    "topic": [
+      "核验收入，筛掉问题项目",
+      "Screening unreliable listings"
+    ],
+    "why": [
+      "Cooke 在访谈中解释了团队如何在挂牌前核实网站收入和流量。可以请他拆解一笔没通过审核的项目。",
+      "Cooke explained how his team checked website earnings and traffic before listing. Ask about a deal that did not pass."
+    ],
+    "ask": [
+      "最近一次拒绝挂牌，是哪两份数据对不上？你们怎么发现的？",
+      "In a listing you rejected, which two records disagreed and how did you spot it?"
+    ],
+    "limit": [
+      "可核实平台审核流程，个人审了多少笔未知。买方仍需自行尽调。",
+      "This verifies the team process. His personal case count is unknown. Buyer diligence is still needed."
+    ],
+    "refs": [
+      [
+        "本人访谈 · 如何验真",
+        "Founder interview · screening",
+        "https://www.smartpassiveincome.com/podcasts/how-to-buy-and-sell-websites-with-empire-flippers-founder-justin-cooke/"
+      ],
+      [
+        "平台审核流程",
+        "Marketplace screening process",
+        "https://empireflippers.com/oba/vetting-process/"
+      ],
+      [
+        "访谈 · 公开联系入口",
+        "Interview · public profile",
+        "https://morganandwestfield.com/podcast/challenges-and-opportunities-in-buying-and-selling-online-businesses/"
+      ]
+    ],
+    "li": "https://www.linkedin.com/in/justinwcooke"
+  },
+  {
+    "org": "Royalty Exchange",
+    "name": "Jeff Schneider",
+    "role": [
+      "收购重启时的总裁、CFO",
+      "President and CFO at relaunch"
+    ],
+    "market": "cash",
+    "model": "rights",
+    "work": [
+      "auction",
+      "bids"
+    ],
+    "topic": [
+      "让收益权从私下交易走向竞拍",
+      "Auctioning income rights"
+    ],
+    "why": [
+      "他原本想买音乐版税，后来和团队收购了平台，改造了收益权的拍卖流程。适合讨论非标准资产如何让多个买家报价。",
+      "A potential royalty buyer, he co-acquired the platform and helped move royalty rights into auctions."
+    ],
+    "ask": [
+      "哪些收益权值得公开拍卖？如果只来一个买家，怎么定价？",
+      "Which income rights merit an auction? How would you price one with a single bidder?"
+    ],
+    "limit": [
+      "音乐版权和软件订阅的回款风险不同，无法直接套用成交价格。",
+      "Royalties carry different risks from software subscriptions. Their pricing is not directly comparable."
+    ],
+    "refs": [
+      [
+        "Built In · 从买家到经营者",
+        "Built In · buyer to operator",
+        "https://www.builtincolorado.com/articles/royalty-exchange-musicians-investors-auctions"
+      ],
+      [
+        "平台公告 · 职责与拍卖机制",
+        "Relaunch announcement",
+        "https://royaltyexchange.com/blog/new-leadership-new-direction-for-royalty-exchange"
+      ]
+    ],
+    "team": "https://royaltyexchange.com/partners"
+  },
+  {
+    "org": "IEX",
+    "aliases": [
+      "Investors Exchange"
+    ],
+    "name": "Brad Katsuyama",
+    "market": "stock",
+    "model": "stock",
+    "work": [
+      "launch",
+      "buyers"
+    ],
+    "role": [
+      "联合创始人",
+      "Co-founder"
+    ],
+    "topic": [
+      "让机构愿意先下单",
+      "Getting institutions to send orders"
+    ],
+    "why": [
+      "IEX 让机构买方参与持股，并用交易延迟机制处理速度差异。Katsuyama 讲过如何争取买方支持。",
+      "Katsuyama described recruiting buy-side investors. IEX introduced a short delay to address speed disparities."
+    ],
+    "ask": [
+      "一开始没有交易量，怎样把买方的支持变成实际订单？",
+      "Before you had volume, what turned buy-side support into real orders?"
+    ],
+    "limit": [
+      "早期份额来自成为证券交易所之前的交易场所。",
+      "Early market share predates formal exchange status."
+    ],
+    "refs": [
+      [
+        "早期访谈",
+        "Early interview",
+        "https://www.marketsmedia.com/innovators-year-iex-group/"
+      ],
+      [
+        "Institutional Investor · 早期交易份额",
+        "Institutional Investor · early share",
+        "https://www.institutionalinvestor.com/article/2bsy31cusl3fra5if5xj4/portfolio/iex-groups-bradley-katsuyama-crusades-for-fairer-markets"
+      ]
+    ],
+    "li": "https://www.linkedin.com/in/bradley-katsuyama"
+  },
+  {
+    "org": "Uniswap",
+    "name": "Hayden Adams",
+    "market": "crypto",
+    "model": "crypto",
+    "work": [
+      "launch",
+      "liquidity"
+    ],
+    "role": [
+      "创始人",
+      "Founder"
+    ],
+    "topic": [
+      "第一笔流动性从哪里来",
+      "Bootstrapping liquidity"
+    ],
+    "why": [
+      "他在上线复盘中写到，首日只有一位流动性提供者，约三万美元分在三种代币上。",
+      "His launch retrospective describes one liquidity provider and about $30,000 split across three tokens."
+    ],
+    "ask": [
+      "只有一位提供者时，怎样选首批交易对和最小可成交额度？",
+      "With a single provider, how did you pick the first pairs and a viable trade size?"
+    ],
+    "limit": [
+      "这是自动做市协议的启动经验，不能直接外推到中心化交易所。",
+      "This was an automated market maker. Results may differ at centralized venues."
+    ],
+    "refs": [
+      [
+        "本人复盘 · 上线首日",
+        "First-person launch notes",
+        "https://blog.uniswap.org/uniswap-history"
+      ],
+      [
+        "Bankless · 创始人访谈",
+        "Bankless interview",
+        "https://www.bankless.com/-uniswap-hayden-adams"
+      ],
+      [
+        "署名及账号",
+        "Byline and profile",
+        "https://blog.uniswap.org/bringing-web3-to-everyone"
+      ]
+    ],
+    "x": "haydenzadams",
+    "contactRef": 2
+  }
+]

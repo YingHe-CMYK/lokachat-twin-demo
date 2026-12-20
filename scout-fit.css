@@ -150,3 +150,12 @@
  .social .li-label{display:none}
  .social .finder>p{margin-bottom:16px}
 }
+
+.exchange-redirect,.counterparty>div{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#net .exchange-redirect{color:#66798a;font-size:13px;margin:0 0 14px}
+#net .exchange-redirect button{padding:4px 0;background:none;color:#305479;font-size:inherit;border:0;font-weight:500}
+#net .exchange-redirect button:hover{text-decoration:underline;text-underline-offset:3px}
+#net .counterparty{margin:12px 0 0;border-left:2px solid #98b8ce;padding-left:12px;color:#365c78;font-size:13px}
+#net .counterparty summary{color:inherit;font-size:inherit}
+#net .counterparty p{color:#324b62;font-size:14px;line-height:1.6;margin:8px 0}
+#net .counterparty a{font-size:13px}
