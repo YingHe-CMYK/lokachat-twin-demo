@@ -95,12 +95,12 @@ function create(q,signal,progress,mode='people'){
    return decision
   },{})
  }
- function exa(lane,query,objective,urls){
+ function exa(lane,query,objective,urls,timeout=17500){
   const name=urls?'web_fetch_exa':'web_search_exa',key=JSON.stringify(urls||query.slice(0,200).trim().replace(/\s+/g,' '))
   if(!pending.has(key))pending.set(key,tool(lane,urls?'Exa · pages':lane==='x'?'X · public index':'Exa · web',()=>indexed(lane,urls,async()=>{
    if(Date.now()<(cooldown.get('web')||0))throw Error('429')
    const args=urls?{urls:urls.filter(valid).slice(0,3),maxCharacters:13000}:{query:query.slice(0,200),objective,numResults:lane==='people'?10:6}
-   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},17500).catch(e=>{if(e.message==='429'){cooldown.set('web',Math.max(cooldown.get('web')||0,e.retryAt||0,Date.now()+60000))}throw e})
+   const r=await get('https://mcp.exa.ai/mcp',{method:'POST',headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})},timeout).catch(e=>{if(e.message==='429'){cooldown.set('web',Math.max(cooldown.get('web')||0,e.retryAt||0,Date.now()+60000))}throw e})
    return unpack(await r.text())
   }),[]))
   return pending.get(key)

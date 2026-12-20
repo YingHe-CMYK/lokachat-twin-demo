@@ -317,5 +317,36 @@ const ScoutDemoPost=(()=>{
    x.evidence=[...(x.evidence||[]).filter(v=>!verified.some(p=>p.url===v.url)),...verified]
   }))
  }
- return {required,verify,relevant,discover,productTerms}
+ // A search index or a quoted URL only nominates a post. Read it back
+ // from the platform and check its author, status ID and trading content.
+ async function marketPost(o,x,market){
+  const handle=x.social?.handle?.toLowerCase()
+  if(!handle||x.accountConflict||!x.social.source||ScoutSocial.xAccount(x.social.url).toLowerCase()!==handle)return
+  const topic=market==='stock'?'stock exchange trading':market==='crypto'?'crypto exchange liquidity':x.operator.model==='receivables'?'recurring revenue trading marketplace':'marketplace buyers sellers'
+  const query='site:x.com/'+handle+'/status/ '+x.org+' '+topic
+  const pages=await o.exa('x',query,'Find original posts on the marketplace, with direct status links by @'+handle+' only.',undefined,5200)
+  const links=pages.flatMap(r=>{
+   // Public excerpts sometimes expose only a thread ID. It may be
+   // submitted to X for a read-back, never cited as evidence by itself.
+   const thread=r.url.match(/^https:\/\/threadreaderapp\.com\/thread\/([1-9]\d{14,19})(?:\.html)?\/?$/i)
+   const attributed=thread&&new RegExp('^Thread by @'+handle+'\\b','i').test(r.title)
+   const hint=attributed?status('https://x.com/'+handle+'/status/'+thread[1]):null
+   return [status(r.url),...embedded(r.text),hint]
+  }).filter(p=>p?.handle===handle)
+  const posts=[...new Map(links.map(p=>[p.id,p])).values()].slice(0,3)
+  if(!posts.length||o.signal?.aborted)return
+  const mentions=new RegExp('(?:^|[^a-z0-9])'+x.org.replace(/\.com$/i,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])','i')
+  const subject=market==='stock'?/\b(?:exchange|stock trading|order flow|equities)\b/i:market==='crypto'?/\b(?:exchange|dex|liquidity|token swaps?)\b/i:/\b(?:marketplace|buyers?|sellers?|trad(?:e|ing|able)|acquisitions?|cash flows?|recurring revenue|receivables)\b/i
+  const accepted=await o.tool('x','X · @'+handle+' · original post',async()=>{
+   const replies=await Promise.allSettled(posts.map(async p=>{
+    const {body,name}=await original(o,p)||{}
+    if(!body||body.length>1000||o.norm(name)!==o.norm(x.name)||!mentions.test(body)||!subject.test(body)||/^RT @/i.test(body))return
+    return {title:'X · @'+handle+' · '+p.date,url:p.url,excerpt:body.slice(0,220)}
+   }))
+   if(replies.every(r=>r.status==='rejected'))throw replies[0].reason
+   return replies.map(r=>r.value).filter(Boolean)
+  },[])
+  return accepted[0]
+ }
+ return {required,verify,relevant,discover,productTerms,marketPost}
 })()

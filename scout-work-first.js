@@ -5,13 +5,41 @@ const ScoutWorkFirst=(()=>{
  const fold=s=>clean(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
  const has=(s,n)=>!!fold(n)&&(' '+fold(s)+' ').includes(' '+fold(n)+' ')
  const rejected=/\b(?:never|not|no longer|didn.t|doesn.t|hasn.t|former|previously|left|plans? to|looking for|would like|hopes? to|seeking|job opening|will be|alleged|rumou?red|fictional|hypothetical)\b/i
- const job=/\b(?:co[- ]?founder|founder|CTO|CEO|chief|head|director|manager|lead|engineer|scientist|professor|developer|designer|researcher|creator|president|inventor|architect|operator|coordinator)\b/i
- const did=/^(?:,?\s*(?:who |also |personally |has |had |helped |she |he |they |successfully |jointly |first |co[- ])*)?(?:creat(?:ed|es)|buil[dt]s?|designed|implemented|developed|shipped|led|leads|managed|deployed|introduced|founded|invented|piloted|launched|wrote|operated|conducted|pioneered|directed|reduced|increased|scaled|delivered|tested|engineered|oversaw|runs?)\b/i
- const roleOrg=/^(?:, | is | serves as | — | - | \()(?:(?:the |a |an ))?([a-zA-Z& .-]{2,55}?) (?:at|of|for|@|with) ([A-Z][\w.-]{1,33}(?: [A-Z][\w-]+){0,3})\b/
+ const job=/\b(?:co[- ]?founder|founder|CTO|CEO|chief|head|director|manager|lead|engineer|scientist|professor|developer|designer|researcher|creator|president|VP|inventor|architect|operator|coordinator|supervisor)\b/i
+ const did=/^,?\s*(?:who |also |personally |has |had |helped |she |he |they |successfully |jointly |first |co[- ])*(creat(?:ed|es)|buil[dt]s?|designed|implemented|developed|shipped|led|leads|managed|deployed|introduced|founded|invented|piloted|launched|wrote|operated|conducted|pioneered|directed|reduced|increased|scaled|delivered|tested|engineered|oversaw|runs?|ran|grew|expanded|administered|rolled out)\b/i
+ // Keep "of Operations" in a title when an explicit employer follows.
+ const roleOrg=/^(?:, | is | serves as | — | - | \()(?:(?:the |a |an ))?([a-zA-Z& .-]{2,55}?) (?:at|of(?! (?:[A-Z][\w-]* ){1,4}(?:at|for|with|@) [A-Z])|for|@|with) ([A-Z][\w.-]{1,33}(?: [A-Z][\w-]+){0,3})\b/
  const sameOrg=(a,b)=>fold(a).replace(/ (?:inc|ltd|llc)$/,'')===fold(b).replace(/ (?:inc|ltd|llc)$/,'')
  const badHost=/^(?:[\w-]+\.)*(?:linkedin\.com|x\.com|twitter\.com|facebook\.com|rocketreach\.co|zoominfo\.com|signalhire\.com|pinterest\.com|reddit\.com|quora\.com|medium\.com|scribd\.com|crunchbase\.com|yahoo\.com|prnewswire\.com|globenewswire\.com|businesswire\.com)$/i
+ const ownership=/^(?:(?:co[- ]?)?owner(?:[- ]operator)?|proprietor)$/i
+ // A business owner can be an operator. Require the actual object of the
+ // verb to be the requested work, not a report, a client or a colleague.
+ function operated(action,org,expansion,loyalty,requireBakery){
+  const verb=action.match(did)
+  if(!verb||/\bhelped\b/i.test(verb[0]))return false
+  const object=action.slice(verb[0].length).trim()
+  if(/\b(?:advis\w+|consult\w+|agenc(?:y|ies)|client\w*|vendor\w*|software|competitor\w*|workshop\w*|webinar\w*|train(?:ing|ed)|hiring|recruit\w*|instead|would|could|planned|might|aims?|hopes?|another|other)\b/i.test(object))return false
+  if(expansion){
+   if(!/^(?:led|oversaw|grew|scaled|expanded)$/i.test(verb[1]))return false
+   // Both endpoints refer to sites. "One store to six employees" and
+   // "grew revenue from one to six million" are not store openings.
+   const sites=object.match(/^(.*?)\bfrom (?:a single|one|1)(?: (store|shop|bakery|location|branch|outlet|site))? to (?:[2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten|multiple|many)\b(?: (stores|shops|bakeries|locations|branches|outlets|sites)\b|(?=[.,!?:]|$| (?:in|over|across|within|by|during|and)\b))/i)
+   if(!sites||!(sites[2]||sites[3])||requireBakery&&!/\bbaker(?:y|ies)\b/i.test(sites[0]))return false
+   const target=sites[1].trim().replace(/['’]s (?:growth|expansion)$/i,'')
+   if(target&&!sameOrg(target,org)&&!/^(?:(?:the|its|her|his|their|our|a) )?(?:(?:family(?:-owned)?|retail|store|bakery|shop|local|regional) )?(?:business|chain|company|operations?|stores?|shops?|baker(?:y|ies)|locations?|branches|outlets?|sites?|expansion|footprint|store count|network)$/i.test(target))return false
+  }
+  if(loyalty){
+   if(!/^(?:ran|runs?|managed|led|implemented|operated|oversaw|administered|rolled out|launched)$/i.test(verb[1]))return false
+   const before=object.split(/\b(?:loyalty|rewards?|membership|points?|frequent[- ]buyer|punch cards?|repeat purchases?)\b/i)[0]
+   if(requireBakery&&!/\bbaker(?:y|ies)\b/i.test(before))return false
+   const qualifier=before.replace(/\b(?:new|first|digital|mobile|in-store|national|regional|retail|customer|member|storewide) /ig,'').trim()
+   if(qualifier&&!sameOrg(qualifier.replace(/['’]s$/,''),org)&&!/^(?:the|a|its|her|his|their|our)(?: (?:company|chain|shop|store|bakery)['’]s)?$/i.test(qualifier))return false
+  }
+  return true
+ }
  function rows(text,brief){
   const out=[],s=clean(text).slice(0,18000)
+  const keys=brief.ctx.dimensionKeys||[],expansion=keys.includes('store expansion'),loyalty=keys.includes('managed a customer loyalty program')
   for(const m of s.matchAll(/\b(\p{Lu}[\p{Ll}’'-]{1,25}(?: (?:van |de |von )?\p{Lu}[\p{Ll}’'-]{1,25}){1,2})(?=, | is | serves as | — | - | \()/gu)){
    const name=m[1].replace(/^(?:Meet|With|Featuring|By|How|When|Today|And|About|From|For|Dr|Join) /,'')
    if(!ScoutSocial.full(name)||/\b(?:Team|Studio|Group|University|Department|Digital|Director|Marketing|Research|Institute|Ventures|School|Lab|News|Interview|Design|Product|Chief|Officer|Engineering|Founder|Technology|Solutions|Company|About|Project|The|Executive|Development|Software|Services|Manager|Business)\b/.test(name))continue
@@ -19,23 +47,29 @@ const ScoutWorkFirst=(()=>{
    const prefix=s.slice(Math.max(0,start-50),start).split(/[.!?]/).at(-1)
    const tail=s.slice(start+name.length,start+name.length+420)
    const at=tail.match(roleOrg)
-   if(!at||rejected.test(prefix+' '+at[0])||!job.test(at[1])||!brief.roleOK(at[1])||/^(?:The|A|An|Dr|His|Her|Their|Our|New|This)$/.test(at[2]))continue
+   if(!at||rejected.test(prefix+' '+at[0])||/^(?:The|A|An|Dr|His|Her|Their|Our|New|This)$/.test(at[2]))continue
    const org=at[2],role=clean(at[1])
+   const owner=brief.ctx.role==='operations'&&(expansion||loyalty)&&ownership.test(role)
+   if(!owner&&(!job.test(role)||!brief.roleOK(role)))continue
    const next=tail.slice(at[0].length).replace(/^\)?(?:[.]\s+(?=(?:She|He|They) )|[, ]+)/,'')
    const action=ScoutSocial.creditClause(next)
    const excerpt=s.slice(start,start+name.length+at[0].length+Math.max(0,tail.indexOf(next,at[0].length)-at[0].length)+action.length)
    if(rejected.test(excerpt)||/\b(?:currently|now)\b|目前|现任|当前|最近|今年|去[年]|这[个]?月|近[一二三\d]+年|\b20\d\d\b|\b(?:last|this) (?:month|year)\b/i.test(brief.ctx.core||'')||/^(?:[A-Z][a-z]+ [A-Z][a-z]+) /.test(action)&&!did.test(action))continue
+   // The named employer can establish the sector of its own stores only.
+   // Keep the action and its quantities in the same attributed clause.
+   const sector=(expansion||loyalty)&&keys.includes('bakery')&&org.match(/\bbaker(?:y|ies)$/i)?.[0]
+   const evidence=sector?sector+' · '+action:action
    const credit=did.test(action)&&!(/\b(?:article|interview|book|review|report|talk|panel|conference|news story|podcast|tutorial|blog post|survey) (?:about|on|discussing|covering)\b/i.test(action)||/\b(?:how|while|although|but|whereas|unlike|instead of|without|according to)\b|[;“”]/i.test(action))&&action.length>=14&&action.length<=320&&
      !/\b(?:how|that|when|whether|if) (?:[A-Z][\w-]+|another|the (?:team|company)) (?:built|created|implemented|launched|led)\b/.test(action)&&
-     brief.taskOK(action)&&brief.features(action).length===brief.ctx.dimensions.length
-   out.push({name,org,role,action,excerpt,credit})
+     (!(expansion||loyalty)||operated(action,org,expansion,loyalty,!sector&&keys.includes('bakery')))&&brief.taskOK(evidence)&&brief.features(evidence).length===brief.ctx.dimensions.length
+   out.push({name,org,role,action,excerpt,credit,ownerOperated:owner&&credit})
   }
   return out
  }
  function distinct(a,b){
   if(a.show&&b.show&&a.show===b.show||a.site===b.site||!a.site||!b.site||a.url===b.url||fold(a.name)!==fold(b.name)||!sameOrg(a.org,b.org)||fold(a.excerpt)===fold(b.excerpt))return false
   const words=fold(a.action).split(' '),other=fold(b.action)
-  if(words.length>=6&&words.some((_,i)=>i+6<=words.length&&has(other,words.slice(i,i+6).join(' '))))return false
+  if(fold(a.action)===other||words.length>=6&&words.some((_,i)=>i+6<=words.length&&has(other,words.slice(i,i+6).join(' '))))return false
   const tokens=s=>fold(s).replace(/\bco /g,'').split(' ').filter(t=>job.test(t)&&!/^(?:lead|chief|head)$/.test(t))
   if(fold(a.role)===fold(b.role))return true
   return tokens(a.role).some(t=>tokens(b.role).includes(t))
@@ -79,7 +113,9 @@ const ScoutWorkFirst=(()=>{
    const links=[...new Set(pages.filter(safe).map(r=>r.url))].filter(u=>!seen.has(u)).slice(0,3)
    if(!links.length)return []
    links.forEach(u=>seen.add(u))
-   const fetched=await o.exa('work','','',links)
+   // A required X search already occupied a discovery slot. Reading the
+   // named sources is verification and still shares the overall call cap.
+   const fetched=await o.exa(c.requireX?'identity':'work','','',links)
    return fetched.filter(r=>safe(r)&&links.includes(r.url)&&r.text.length>140).flatMap(r=>{
     scan.read++
     const body=r.text.replace(/^Title: .*?(?:Text: |Content: |Published Date: [^ ]+ )/,'')
@@ -105,7 +141,7 @@ const ScoutWorkFirst=(()=>{
    const {xAccount,profile,accountConflict}=routes([a,check],a.org)
    scan.verified++
    return {via:'web',name:a.name,org:a.org,jobs:[a.role+' - '+a.org],headline:a.role+' · '+a.org,place:'',about:a.excerpt,
-    url:profile||check.url,xAccount,accountConflict,text:a.excerpt+' '+check.excerpt,workFirst:{verified:true,proof:cite(a),records:[cite(check)],shows:!!(a.show&&check.show)}}
+    url:profile||check.url,xAccount,accountConflict,text:a.excerpt+' '+check.excerpt,workFirst:{verified:true,ownerOperated:a.ownerOperated,proof:cite(a),records:[cite(check)],shows:!!(a.show&&check.show)}}
   }))
   return result.filter(Boolean)
  }

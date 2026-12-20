@@ -6,7 +6,7 @@ const ScoutExchange=(()=>{
    label:['现金流交易所','Cash-flow marketplaces'],
    queries:['recurring revenue trading platform founder','acquisition marketplace startups','online business brokerage','selling royalties marketplace music CEO','marketplace acquiring online business buyers'],
    web:['recurring revenue marketplace institutional buyers bidding subscription cash flows founder interview','online business marketplace co-founder vetting earnings marketplace first buyers interview'],
-   business:/recurring revenue|revenue streams?|royalt(?:y|ies)|business brokerage|business broker|buy(?:ing)? and sell(?:ing)? (?:online |digital |internet )?(?:business|compan|website)|(?:startups?|acquisition|online business|M&A) marketplace|marketplace (?:for|to) (?:digital businesses|buyers and sellers of (?:operating |online )*businesses|buy(?:ing)? (?:and|&) sell(?:ing)? (?:(?:online |digital )?businesses|websites))|sell(?:ing)? (?:online |digital )?businesses|business acquisitions?|revenue[- ]based financing/i
+   business:/recurring revenue|revenue streams?|royalt(?:y|ies)|business brokerage|business broker|buy(?:ing)? and sell(?:ing)? (?:online |digital |internet )?(?:business|compan|website)|(?:startups?|acquisition|online business|M&A) marketplace|website marketplace|buying (?:and|&) selling websites|marketplace (?:for|to) (?:digital businesses|buyers and sellers of (?:operating |online )*businesses|buy(?:ing)? (?:and|&) sell(?:ing)? (?:(?:online |digital )?businesses|websites))|sell(?:ing)? (?:online |digital )?businesses|business acquisitions?|revenue[- ]based financing/i
   },
   stock:{
    label:['证券交易所','Stock exchanges'],
@@ -24,15 +24,15 @@ const ScoutExchange=(()=>{
  // Treat the user's problem as the search target. Having many unfunded
  // inquiries and having no prospective acquirers call for different people.
  const tasks={
-  tradable:{label:['把未来收入做成可交易的资产','Trading recurring revenue'],proof:/trading (?:their |the )?(?:recurring )?revenue streams|trading platform [^.!?]{0,60}recurring revenue|trad(?:es?|ing) [^.!?]{0,45}receivables/i,
+  tradable:{signal:/(?:订阅|经常性)(?:收入|营收|回款)(?:的)?(?:交易|买卖|转让)|trad(?:ing|e) (?:future |subscription |recurring )+(?:revenue|receivables)/i,label:['把未来收入做成可交易的资产','Trading recurring revenue'],proof:/trading (?:their |the )?(?:recurring )?revenue streams|trading platform [^.!?]{0,60}recurring revenue|trad(?:es?|ing) [^.!?]{0,45}receivables/i,
    question:['你们如何判断哪一笔回款适合拿出来交易？','How did you decide which cash flows could be traded?']},
   buyer:{label:['真实出资的买方','Actual buyers'],search:'institutional buyer purchased subscription revenue receivables marketplace investor interview'},
-  funds:{label:['核实买家购买力','Buyer qualification'],signal:/买(?:家|方).{0,18}(?:买不起|付不起|掏不出|拿不出|没钱|没预算|钱不够|资金不足|预算不够|实力|资质|真有钱|出得起|付得起|支付能力|核资|才知道没|证明资金)|(?:筛|过滤|验证|核实|核对|甄别|鉴别).{0,12}(?:买家|买方)|验资|资金证明|无效询盘|proof of funds|verified funds|(?:buyers?|acquirers?).{0,30}(?:can't afford|can’t afford|cannot afford|without funds|no money|no budget|lack funds|not qualified)|(?:verify|screen|qualify|vet|unqualified) (?:potential |prospective )?(?:buyers?|acquirers?)/i,
-   proof:/(?:verified |reviewed |checked )?(?:proof of funds|funds verification)|verified funds|(?:verif(?:y|ies|ied|ying)|qualif(?:y|ies|ied|ying)|screen(?:s|ing)?|vet(?:s|ting)?) (?:every |the |potential |prospective |all )?(?:buyers?|acquirers?)\b|buyer (?:verification|qualification|screening|purchasing power)/i,
+  funds:{label:['核实买家购买力','Buyer qualification'],signal:/对方.{0,9}(?:买不起|没钱|钱不够|资金不足|付不起)|买(?:家|方).{0,18}(?:买不起|付不起|掏不出|拿不出|没钱|没预算|钱不够|资金不足|预算不够|实力|资质|真有钱|出得起|付得起|支付能力|核资|才知道没|证明资金)|(?:筛|过滤|验证|核实|核对|甄别|鉴别).{0,12}(?:买家|买方)|验资|资金证明|无效询盘|proof of funds|verified funds|(?:buyers?|acquirers?).{0,30}(?:can't afford|can’t afford|cannot afford|without funds|no money|no budget|lack funds|not qualified)|(?:verify|screen|qualify|vet|unqualified) (?:potential |prospective )?(?:buyers?|acquirers?)/i,
+   proof:/verify funds for buyers|(?:verified |reviewed |checked )?(?:proof of funds|funds verification)|verified funds|(?:verif(?:y|ies|ied|ying)|qualif(?:y|ies|ied|ying)|screen(?:s|ing)?|vet(?:s|ting)?) (?:every |the |potential |prospective |all )?(?:buyers?|acquirers?)\b|buyer (?:verification|qualification|screening|purchasing power)/i,
    question:['买家接触卖家之前，你们先看什么证据，确认他付得起？','Before introducing a buyer, what evidence shows they can afford the deal?'],
    search:'online business marketplace buyer verification proof of funds screening buyers interview'},
-  vet:{label:['核实卖家和项目','Seller and listing checks'],signal:/验真|核[查实验对](?:卖方|卖家|项目|资产|收入|流水|回款)|(?:项目|卖家|卖方|资产|收入|流水|回款).{0,6}(?:核验|验真|审核|真实性|不可信|不真实|有水分|真假|虚高|作假|虚报)|(?:骗子|虚假|不靠谱的?)卖家|尽调|造假|筛项目|due diligence|vetting|fake sellers|seller fraud|verify (?:seller|earnings|revenue)/i,
-   proof:/vet(?:s|ting)? (?:every |the |prospective |all )?(?:online |digital )?(?:sellers?|listings?|businesses)|screens? (?:each |every )?listings?|seller (?:screening|verification)|(?:verif(?:y|ies|ied|ying)|check(?:s|ing)?) (?:the |their |seller )?(?:financials|earnings|traffic|profits|revenue)|listing (?:standards|criteria)/i,
+  vet:{label:['核实卖家和项目','Seller and listing checks'],signal:/(?:核实|判断|核查|验证|证实|审核).{0,20}(?:挣|赚)(?:了)?多少|验真|核[查实验对](?:卖方|卖家|项目|资产|收入|流水|回款)|(?:项目|卖家|卖方|资产|收入|流水|回款).{0,6}(?:核验|验真|审核|真实性|不可信|不真实|有水分|真假|虚高|作假|虚报)|(?:骗子|虚假|不靠谱的?)卖家|尽调|造假|筛项目|due diligence|vetting|fake sellers|seller fraud|verif(?:y|ied|ying) (?:seller|earnings|revenue)/i,
+   proof:/connect(?:ed|ing)? (?:through )?(?:your |their |our )?(?:real )?(?:financial metrics through (?:Stripe|Profit ?well)|(?:Stripe|QuickBooks?) (?:metrics|revenue|MRR))|integrated (?:strongly |directly |tightly )?with (?:Google )?AdSense[^.!?]{0,110}(?:verify|verified)|ad[ -]?sense data.{0,25}verif\w+|vet(?:s|ting)? (?:every |the |prospective |all )?(?:online |digital )?(?:sellers?|listings?|businesses)|screens? (?:each |every )?listings?|seller (?:screening|verification)|(?:verif(?:y|ies|ied|ying)|check(?:s|ing)?) (?:the |their |seller )?(?:financials|earnings|traffic|profits|revenue)|listing (?:standards|criteria)/i,
    question:['你们怎么发现卖家虚报收入？能举一个被拒绝挂牌的例子吗？','What exposed overstated earnings in a listing you rejected?'],
    search:'online business marketplace operator interview screening listings verifying earnings vetting sellers'},
   auction:{label:['收益权拍卖','Income rights auctions'],signal:/拍卖|竞拍|版税|auction|royalt(y|ies)/i,proof:/royalt(?:y|ies).{0,50}auction|auction.{0,50}royalt(?:y|ies)/i,
@@ -46,14 +46,15 @@ const ScoutExchange=(()=>{
   risk:{label:['收入风险评估','Revenue underwriting'],signal:/风控|风险控制|underwriting/i,proof:/assess(?:es|ing)? (?:credit |repayment )?risk|underwrit(?:ing|e) (?:revenue|receivables|cash flows)/i,question:['什么情况会让你们调低可交易额度？','What would cause you to lower a trading limit?'],search:'trading receivables revenue marketplace underwriting founder interview'}
  }
  const xAccount=/(?:推特|\b(?:X|twitter)\b)/i,linkedin=/(?:领英|\blinkedin\b)/i
- const exchangeWord=/交易所|(?:现金流|收益权|收入分成)交易平台|(?:cash[- ]flow|recurring revenue|crypto|stock|securities|digital asset|royalty) (?:exchange|marketplace)|(?:best|leading|top) exchange (?:builder|founder|operator)/i
- const businessSale=/卖公司|公司买卖|买卖公司|收购公司|(?:网站|应用|线上生意|网络生意|互联网生意|网店|企业|公司|项目|软件|现金流|SaaS|生意).{0,8}(?:买卖|撮合|挂牌|出售|上架|交易平台|收购)|(?:平台|挂牌|上架).{0,11}(?:公司|生意|资产|项目|卖家|收购方)|business listings|(?:selling|buying|sell|buy) (?:a |an |online )?(?:compan(?:ies|y)|business(?:es)?)|(?:acquisition|online business|startup|M&A) marketplace/i
+ const exchangeWord=/(?:订阅|经常性)(?:收入|营收|回款)(?:的)?(?:交易|买卖|转让)|trad(?:ing|e) (?:future |subscription |recurring )+(?:revenue|receivables)|交易所|(?:现金流|收益权|收入分成)交易平台|(?:cash[- ]flow|recurring revenue|crypto|stock|securities|digital asset|royalty) (?:exchange|marketplace)|(?:best|leading|top) exchange (?:builder|founder|operator)/i
+ const businessSale=/(?:公司|生意|项目|店铺|网站|软件|SaaS).{0,5}(?:挂出|挂上|挂在|挂牌)|(?:挂出|挂牌).{0,8}(?:公司|生意|项目|店铺|网站|软件|SaaS)|卖公司|公司买卖|买卖公司|收购公司|(?:网站|应用|线上生意|网络生意|互联网生意|网店|企业|公司|项目|软件|现金流|SaaS|生意).{0,8}(?:买卖|撮合|挂牌|出售|上架|交易平台|收购)|(?:平台|挂牌|上架).{0,11}(?:公司|生意|资产|项目|卖家|收购方)|business listings|(?:selling|buying|sell|buy) (?:a |an |online )?(?:compan(?:ies|y)|business(?:es)?)|(?:acquisition|online business|startup|M&A) marketplace/i
  function plan(input){
   const original=input.trim()
   if(!exchangeWord.test(original)&&!businessSale.test(original))return
   const q=original.replace(/(?:排除|不要|不想找|不是|不考虑|别推荐|不看|不找|exclude |not |no )\s*(?:数字货币|加密(?:货币)?|证券|股票|数字资产|虚拟币|币圈|crypto|stock|securities)(?:交易所|方向|领域| exchange)?/gi,'').trim()
   const required=ScoutIntent.requiredText(q)
   if(/发过|原帖|发帖|推文|发布过|账号最近|帖子|original (?:post|tweet)|posted on|tweets? about/i.test(required))return
+  const preferPost=/(?:原帖|推文|original (?:post|tweet)|tweets? about)/i.test(q)&&xAccount.test(q)&&!/(?:不用|不需要|无需|不要).{0,6}(?:原帖|推文)/.test(q)
   const exactName=required.match(/\b([A-Z][a-z]{2,22}(?: [A-Z][a-z'-]{2,22}){1,2})\b/)?.[1]
   const person=exactName&&!/^(?:[A-Z][a-z]+ )?(?:Stock|Cash|Crypto|Exchange|Flow|Digital|Marketplace|Who|First|Find|Buyers|Investor)\b/.test(exactName)?exactName:''
   const buyerSide=/(?:亲自|真的|实际|真正|曾经|直接)?.{0,2}(?:买过|买入过|收购过|投资过|投过).{0,12}(?:收入|软件|现金流|应收|订阅|SaaS)|(?:找|认识|请教|对接).{0,12}(?:真实买方|真实买家|资金方本人|实际买家|买入方|机构买家)(?!怎么|如何|从哪)|\b(?:bought|purchased) (?:subscription |saas )?(?:receivables|cash flows|recurring revenue)/i.test(required)
@@ -66,7 +67,8 @@ const ScoutExchange=(()=>{
   const job=/财务负责人|首席财务官|财务总监|\bcfo\b/i.test(required)?'CFO':/首席执行官|执行总裁|\bceo\b/i.test(required)?'CEO':/首席运营官|\bcoo\b/i.test(required)?'COO':''
   const handsOn=/(?:亲自|本人直接|亲手|personally )/i.test(required)
   const capital=/买不起|付不起|付得起|没钱|没预算|掏不出|拿不出|资金|购买力|支付能力|出得起|验资|钱不够|预算不够|核资|proof of funds|afford|verified funds|purchasing power/i.test(required)
-  const earnings=/收入|营收|流水|回款|financials|revenue|earnings/i.test(required)
+  const software=/\bsaas\b|软件订阅|订阅软件/i.test(required)
+  const earnings=/(?:赚|挣)(?:了)?多少|收入|营收|流水|回款|financials|revenue|earnings/i.test(required)
   const found=Object.keys(tasks).filter(k=>tasks[k].signal?.test(required))
   if(!exchangeWord.test(q)&&((!found.length&&!buyerSide)||!businessSale.test(q)))return
   const need=buyerSide?'buyer':found[0]||''
@@ -77,8 +79,8 @@ const ScoutExchange=(()=>{
   const li=linkedin.test(required)
   const quantity=q.match(/([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名)(?:人|有|做|来|合适|创始人|专家|操盘手|$|[，。])/i)?.[1]
   const minimum=quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity.replace('两','二'))+1):0
-  return {market,venue,person,job,handsOn,capital,earnings,need,needs,minimum,implicit:!exchangeWord.test(q),founder:/创始人|创办人|\bfounders?\b/i.test(required),
-   requireX:x&&!either,requireLi:li&&!either,either,preferX:!x&&xAccount.test(q),preferLi:!li&&linkedin.test(q),
+  return {market,venue,person,job,handsOn,capital,earnings,software,need,needs,minimum,implicit:!exchangeWord.test(q),founder:/创始人|创办人|\bfounders?\b/i.test(required),
+   preferPost,requireX:x&&!either,requireLi:li&&!either,either,preferX:!x&&xAccount.test(q),preferLi:!li&&linkedin.test(q),
    requireContact:/联系方式|联系渠道|能联系到|contact (?:info|details)/i.test(required)}
  }
  const role=/\b(?:(?:co[- ]?)?founder|co[- ]?founded|ceo|president|chief executive|cfo|coo|managing director)\b/i
@@ -93,6 +95,18 @@ const ScoutExchange=(()=>{
   const groups=new Map(),mentions=new Map()
   for(const r of rows){
    const body=r.title+' '+r.intro
+   if(r.page){
+    for(const credit of r.credits){
+     const {name,role,org}=credit
+     if(!markets[p.market].business.test(body))continue
+     const id=key(name)+'/'+key(org)
+     if(!groups.has(id))groups.set(id,{name,role,org,records:[]})
+     groups.get(id).records.push(r)
+     if(!mentions.has(key(name)))mentions.set(key(name),[])
+     mentions.get(key(name)).push(r)
+    }
+    continue
+   }
    if(/originally (?:featured|aired|published)|rebroadcast|encore episode|previously aired/i.test(r.intro.slice(0,200))||!role.test(body)||!markets[p.market].business.test(body))continue
    for(const n of ScoutInterviews.names(r)){
     if(!mentions.has(key(n)))mentions.set(key(n),[])
@@ -158,6 +172,8 @@ const ScoutExchange=(()=>{
   for(const [k,task] of Object.entries(tasks)){
    const m=task.proof?.exec(text)
    if(!m)continue
+   const sentence=text.slice(0,m.index).split(/[.!?]/).at(-1)+text.slice(m.index).split(/[.!?]/)[0]
+   if(typeof ScoutMarketEvidence!=='undefined'&&ScoutMarketEvidence.opposite(sentence,k))continue
    if(/(?:not|never|without|failed to|doesn.t|didn.t)\s+(?:actually |manage to )?$/i.test(text.slice(0,m.index)))continue
    const start=Math.max(0,m.index-92)
    const quote=(start?'…':'')+text.slice(start,m.index+m[0].length+98).trim()+(m.index+m[0].length+98<text.length?'…':'')
@@ -197,13 +213,21 @@ const ScoutExchange=(()=>{
    const {name,org,records}=g
    const id=key(name)
    if(!records.length||admitted.has(id))return
+   const companies=[org,...(ref?.aliases||[])]
+   const attached=new Map()
+   // Join a speaker to a separately sourced job, never to a moderator's question.
+   for(const r of rows){
+    if(!r.page)continue
+    const skills=ScoutMarketEvidence.work(r,name,companies,tasks)
+    if(skills.length||companies.some(c=>ties(r,name,c)))attached.set(r,skills)
+   }
    reviewed.add(id)
    if(p.person&&key(p.person)!==id)return
    const title=ref?.role[1]||g.role
    if(p.founder&&!/founder/i.test(title))return
    if(p.job&&!new RegExp('\\b'+p.job+'\\b','i').test(title))return
    const seen=new Set(),shows=new Set(),texts=new Set(),urls=new Set(),distinct=[]
-   for(const r of records){
+   for(const r of new Set([...records,...attached.keys()])){
     const signature=key(r.intro.slice(0,280))
     if(shows.has(r.guest)||seen.has(key(r.title))||texts.has(signature)||urls.has(r.url))continue
     shows.add(r.guest);seen.add(key(r.title));texts.add(signature);urls.add(r.url)
@@ -213,29 +237,34 @@ const ScoutExchange=(()=>{
    const discussion=distinct.map(r=>r.title+' '+r.intro).join(' ')
    if(p.venue==='dex'&&!/\bDEX\b|decentrali[sz]ed exchange|automated market maker/i.test(discussion))return
    if(p.venue==='cex'&&(!/\bCEX\b|\bcentrali[sz]ed (?:crypto )?exchange/i.test(discussion)||/\bDEX\b|decentrali[sz]ed exchange/i.test(discussion)))return
-   const skills=distinct.flatMap(r=>recordSkills(r,name))
+   if(p.software&&p.need==='vet'&&!/\bsaas\b|subscription software/i.test(discussion))return
+   const skills=distinct.flatMap(r=>r.page?attached.get(r)||[]:recordSkills(r,name))
+   if(p.software&&p.need==='vet'&&!skills.some(k=>k.key==='vet'&&k.software&&k.billing))return
    // An operator's own published instructions can support a procedure.
    // A product feature or an employer's screening policy cannot prove personal execution.
    const cases=ref?.cases||{}
    const work=[...new Set([...(ref?.work||[]),...Object.keys(cases),...skills.map(k=>k.key)])]
-   if(!ref&&!skills.length&&!distinct.some(r=>action.test(r.intro)))return
+   if(!ref&&!skills.length&&!distinct.some(r=>!r.page&&action.test(r.intro)))return
    corroborated++
    // Never substitute a different job because a higher-profile operator has X.
    if(!p.needs.every(k=>work.includes(k)))return
    const taskKey=p.need||(!ref&&skills[0]?.key)
    const record=cases[taskKey]
-   const task=tasks[taskKey],hit=record?null:skills.find(k=>k.key===taskKey)
-   if(p.capital&&p.needs.includes('funds')&&!cases.funds&&!skills.some(k=>k.key==='funds'&&/proof of funds|funds verification|verified funds|purchasing power/i.test(k.quote)))return
-   if(p.earnings&&p.needs.includes('vet')&&!ref?.earningsCheck&&!skills.some(k=>k.key==='vet'&&/(?:verif(?:y|ies|ied|ying)|check(?:s|ing)?) (?:the |their |seller )?(?:financials|earnings|profits|revenue)/i.test(k.quote)))return
+   const task=tasks[taskKey]
+   const strongest=k=>Number(k.personal)*8+Number(!!(k.capital||k.ad||k.billing))*4+Number(!!(k.speaker||k.author))*2+Number(directFunds(k))
+   const hit=skills.filter(k=>k.key===taskKey&&(!p.software||taskKey!=='vet'||k.software&&k.billing)).sort((a,b)=>strongest(b)-strongest(a))[0]
+   if(p.capital&&p.needs.includes('funds')&&!cases.funds&&!skills.some(k=>k.key==='funds'&&(k.capital||/proof of funds|funds verification|verified funds|purchasing power/i.test(k.quote))))return
+   if(p.earnings&&p.needs.includes('vet')&&!ref?.earningsCheck&&!skills.some(k=>k.key==='vet'&&(k.ad||k.billing||/(?:verif(?:y|ies|ied|ying)|check(?:s|ing)?) (?:the |their |seller )?(?:financials|earnings|profits|revenue)/i.test(k.quote))))return
    if(p.handsOn&&(!p.needs.length||!p.needs.every(k=>skills.some(s=>s.key===k&&s.personal))))return
    const focus=hit?.url||distinct.find(r=>action.test(r.intro))?.url
    distinct.sort((a,b)=>Number(b.url===focus)-Number(a.url===focus))
    const live=distinct.slice(0,2).map(r=>cite(r,name))
    const refs=[...(record?[record.source]:[]),...(ref?.refs||[])].filter(pair=>!live.some(r=>r.url===pair[2])).map(pair=>({url:pair[2],title:local(pair)}))
    if(!refs.length&&live.length<2)return
-   const reach=contacts(distinct.slice(0,2),name,ref)
+   const reach=contacts(distinct,name,ref)
+   const evidence=hit?.speaker||hit?.author
    const annotated=!!(ref&&(!p.need||ref.work.includes(p.need)))
-   const topic=record?local(record.topic):annotated?local(ref.topic):taskKey==='funds'&&!p.capital?t('筛选有意向的买家','Qualifying buyers'):task?local(task.label):t('平台运营访谈','Marketplace operations')
+   const topic=hit?.billing?t('核对 SaaS 真实回款','Verify SaaS payments'):hit?.ad?t('核对卖家广告收入','Verify seller ad revenue'):record?local(record.topic):annotated?local(ref.topic):taskKey==='funds'&&!p.capital?t('筛选有意向的买家','Qualifying buyers'):task?local(task.label):t('平台运营访谈','Marketplace operations')
    const examples={
     tradable:t('受访者参与创办的交易平台把未来的经常性收入变成可交易资产。适合问回款审查和买方出价机制。','The interview documents the trading of recurring revenue. Ask which cash flows qualified and how buyers placed bids.'),
     funds:directFunds(hit)?
@@ -244,13 +273,16 @@ const ScoutExchange=(()=>{
     vet:t('访谈介绍了团队如何筛选挂牌项目。可以让对方用一次拒绝挂牌的案例解释标准。','The interview covers screening listings. Ask for an example of a listing they turned away.'),
     buyers:t('访谈提到平台早期如何吸引买家。可以问哪些渠道带来了真正的报价。','The interview covers first buyers. Ask which channels produced real bids.')
    }
-   const why=record?local(record.why):annotated?local(ref.why):examples[taskKey]||t('两条公开记录都提到了这段任职经历。可从有记录的交易流程问起，个人负责的环节仍需确认。','Two public sources name the same operator and business. The exact personal remit is still unclear.')
-   const ask=taskKey==='funds'&&!p.capital&&!directFunds(hit)&&!record?t('你们如何区分随便看看的访客和真正准备出价的买家？','How do you distinguish a casual browser from someone ready to bid?'):annotated?local(ref.ask):task?.question?local(task.question):t('能用一笔成交和一笔流失的交易，讲讲你当时亲自改变了哪一步吗？','Compare a completed deal with a lost one. What step did you personally change?')
-   const scope=record?local(record.limit):annotated?local(ref.limit):t('两份记录只核对任职与话题，没有独立的个人成交记录。','Two records corroborate the role and topic, not individual deal volume.')
-   const occupation=org+' · '+(ref?local(ref.role):g.role)
+   const firstHand=hit?.billing?t('他讲过如何让卖家接入支付系统，核对 SaaS 的实际回款。计算净利润还要核对成本、退款和一次性收入。','He described connecting billing records to check payments. Net profit also requires costs, refunds and one-off revenue.'):
+    hit?.ad?t('受访者讲到接入广告账户核对经营数据，可以请教怎样分开标注平台核实的收入和卖家申报值。','This operator described connecting ad accounts to check reported income. Ask how verified and self-reported figures were distinguished.'):
+    hit?.capital?t('受访者明确提到向买家核查资金。适合请教在买卖双方接触前，怎样确认对方有能力成交。','The operator described checking buyer funds. Ask what financial evidence was required before an introduction.'):''
+   const why=firstHand|| (record?local(record.why):annotated?local(ref.why):examples[taskKey]||t('两条公开记录都提到了这段任职经历。可从有记录的交易流程问起，个人负责的环节仍需确认。','Two public sources name the same operator and business. The exact personal remit is still unclear.'))
+   const ask=hit?.billing?t('怎样从账单里扣掉退款和一次性订单，确认每个月能留下多少钱？','How do you reconcile refunds and one-off sales to see what the business keeps each month?'):taskKey==='funds'&&!p.capital&&!directFunds(hit)&&!record?t('你们如何区分随便看看的访客和真正准备出价的买家？','How do you distinguish a casual browser from someone ready to bid?'):annotated?local(ref.ask):task?.question?local(task.question):t('能用一笔成交和一笔流失的交易，讲讲你当时亲自改变了哪一步吗？','Compare a completed deal with a lost one. What step did you personally change?')
+   const scope=evidence?t('本轮查到本人对流程的说明。访谈反映当时的职责，未核实当前任职或个人成交量。','The interview documents the process at the time. Current employment and personal deal volume remain unverified.'):record?local(record.limit):annotated?local(ref.limit):t('两份记录只核对任职与话题，没有独立的个人成交记录。','Two records corroborate the role and topic, not individual deal volume.')
+   const occupation=org+' · '+(ref?local(ref.role):g.role+(hit?.year?t('（'+hit.year+' 年受访时）',' (interviewed in '+hit.year+')'):t('（资料所载）',' (as reported)')))
    const model=ref?.model||(/(?:trade|trading|buy|sell|asset class).{0,60}(?:recurring revenue|receivables|revenue streams)|(?:recurring revenue|receivables).{0,52}(?:trading|asset class)/i.test(discussion)?'receivables':/royalt(?:ies|y) (?:rights|auction|marketplace)/i.test(discussion)?'rights':'business')
    const direct=p.need==='funds'&&directFunds(hit)
-   const priority=p.need?(record?3:1+Number(!!direct||!!annotated)):0
+   const priority=p.need?(firstHand?4:record?3:1+Number(!!direct||!!annotated)):0
    const proximity=p.need?1:model==='receivables'?3:model==='rights'?2:1
    const buyer=ref?.buyer
    const counterparty=buyer?{...buyer,why:local(buyer.why),ask:local(buyer.ask)}:null
@@ -316,7 +348,17 @@ const ScoutExchange=(()=>{
    const data=await (await o.get('https://itunes.apple.com/search?'+query,{},9000)).json()
    return data.results.map(ScoutInterviews.episode).filter(Boolean)
   },[])
-  const articles=async term=>(await o.exa('work',term,'Find interviews naming the founder, their marketplace, and its actual trading mechanism.')).map(r=>({title:r.title,intro:r.text.slice(0,1600),url:r.url,guest:'web:'+o.root(r.url)}))
+  const articles=async (term,i)=>{
+   const prompt=p.need==='vet'&&p.earnings&&p.software?
+    i===0?'Find firsthand interviews discussing how software companies connect billing data when listed for sale, with exact statements on verifying revenue.':
+    'Find a transcript of an acquisition marketplace operator explaining actual seller and buyer verification and Stripe financial metrics.':
+    p.need==='vet'&&p.earnings?
+    i===0?'Find long interviews where a marketplace executive explains verifying revenue using original sources. Include speaker, business, identity, evidence and any Twitter contact.':
+    i===1?'Find firsthand transcripts about checking how much money a website really earns. Show who says this and any direct quotes.':
+    'Find long-form written interviews with a CEO explaining verified traffic and AdSense data, including speaker names and how to reach them on Twitter.':
+    'Find interviews naming the founder, their marketplace, and its actual trading mechanism.'
+   return (await o.exa('work',term,prompt,undefined,i===2?7000:9500)).map(r=>ScoutMarketEvidence.article(o,r)).filter(Boolean)
+  }
   const cue=tasks[p.need]
   const terms=market.queries.slice()
   if(p.market==='cash'&&['funds','vet'].includes(p.need)){
@@ -324,20 +366,61 @@ const ScoutExchange=(()=>{
    terms[0]='online business marketplace proof of funds buyers'
   }
   const queries=market.web.slice()
-  if(cue&&p.market==='cash')queries[1]=cue.search
-  if(p.need==='vet'&&p.earnings)queries[0]='online business marketplace CEO interview sellers verify traffic revenue AdSense verify listings'
+  if(cue?.search&&p.market==='cash')queries[1]=cue.search
+  if(p.need==='vet'&&p.earnings){
+   queries[0]=p.software?'SaaS acquisition marketplace founder CEO sellers verify stripe MRR profitwell connected financial metrics interview':'website marketplace CEO interview "AdSense" verify seller earnings "Google Analytics" transcript fraud'
+   queries[1]=p.software?'interview selling startups SaaS sellers "connect" "Stripe" verify metrics listing platform':'online business marketplace CEO interview "verify the earnings" sellers revenue vetting listings real bank deposits'
+  }
   if(p.need==='funds'&&p.capital)queries[0]='founder acquisition marketplace verified funds proof of financing before contacting buyers'
   const [feeds,web,notes]=await Promise.all([
    Promise.all(terms.map(episodes)),Promise.all(queries.map(articles)),
-   o.tool('identity','Published interviews · reference notes',async()=>(await o.get('./scout-exchange-sources.json?v=people20',{},3500)).json(),[])
+   o.tool('identity','Published interviews · reference notes',async()=>(await o.get('./scout-exchange-sources.json?v=people21',{},3500)).json(),[])
   ])
   const rows=[...new Map([...feeds.flat(),...web.flat()].map(r=>[r.url,r])).values()]
   mark('discover')
+  const hop=typeof ScoutMarketEvidence==='undefined'?null:ScoutMarketEvidence.followup(rows,p)
+  let extra=0
+  if(hop){
+   const more=await articles(hop.query,2)
+   const known=new Set(rows.map(r=>r.url))
+   for(const r of more)if(!known.has(r.url)){known.add(r.url);rows.push(r)}
+   const subject=more.flatMap(r=>r.credits.filter(c=>key(c.org)===key(hop.org)&&
+    ScoutMarketEvidence.work(r,c.name,[c.org],tasks).some(s=>s.key===p.need&&s.ad)))[0]
+   if(subject){
+    const pages=await ScoutOperatorSocial.lookup(o,subject)
+    extra=1
+    for(const page of pages){
+     const r=ScoutMarketEvidence.article(o,page)
+     if(r&&!known.has(r.url)){known.add(r.url);rows.push(r)}
+    }
+   }
+   mark('followup')
+  }
   const initial=p.need==='buyer'?await checkBuyers(o,p,cn,rows,notes):rank(rows,notes,p,cn,true)
   mark('verify')
   if(typeof ScoutOperatorSocial!=='undefined'&&initial.candidates.length){
    const ordered=initial.candidates
-   const contacts=await ScoutOperatorSocial.enrich(o,ordered,{required:p.requireX})
+   const articles=rows.filter(r=>r.page).map(r=>r.page)
+   for(const x of ordered){
+    const cross=typeof ScoutBylineSocial!=='undefined'&&ScoutBylineSocial.resolve(o,x,articles,()=>{
+     x.accountConflict=true
+     x.social=null
+    })
+    if(cross&&!x.social&&!x.accountConflict){
+     x.social=cross.social
+     x.operator.socialProof=cross.evidence
+     x.evidence.push(...cross.evidence.filter(e=>!x.evidence.some(v=>v.url===e.url)))
+    }
+   }
+   const remaining=2-Number(!!hop)-extra
+   const posts=p.preferPost?ordered.filter(x=>accepts(x,p)&&x.social).slice(0,remaining):[]
+   const [contacts]=await Promise.all([
+    ScoutOperatorSocial.enrich(o,ordered,{required:p.requireX,limit:remaining-posts.length}),
+    ...posts.map(async x=>{
+     const post=await ScoutDemoPost.marketPost(o,x,p.market)
+     if(post){x.demoPost=post;x.operator.post=post}
+    })
+   ])
    for(const x of initial.candidates){
     const found=contacts.get(x.name)
     if(!found)continue
@@ -350,8 +433,9 @@ const ScoutExchange=(()=>{
   const result=finish(initial,p)
   mark('rank')
   result.stats.phases=phases
-  ctx.exchange={...p,requested,read:rows.length,web:web.flat().length,annotated:result.candidates.filter(r=>r.operator.refs.length).length}
-  return base(result.candidates.length?'ok':rows.length?'mismatch':'offline',{ctx,...result})
+  ctx.exchange={...p,requested,read:rows.length,web:rows.filter(r=>r.page).length,followup:hop?{org:hop.org,url:hop.source}:null,annotated:result.candidates.filter(r=>r.operator.refs.length).length}
+  const incomplete=!result.candidates.length&&o.log.some(v=>v.name==='Exa · web'&&['limited','unavailable'].includes(v.status))
+  return base(result.candidates.length?'ok':rows.length&&!incomplete?'mismatch':'offline',{ctx,...result})
  }
  return {plan,search,rank,markets}
 })()

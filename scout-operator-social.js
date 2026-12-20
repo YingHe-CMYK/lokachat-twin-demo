@@ -41,7 +41,11 @@ const ScoutOperatorSocial=(()=>{
   const evidence=items.slice(0,2).map(({title,url,excerpt})=>({title,url,excerpt}))
   return {social:{url:'https://x.com/'+handle,handle,source:evidence[0].url},evidence}
  }
- async function enrich(o,people,{required=false}={}){
+ function lookup(o,x){
+  return o.exa('contact','"'+x.name+'" "'+x.org+'" "Twitter" ("twitter.com" OR "x.com" OR "follow") podcast interview -site:x.com -site:twitter.com',
+    'Find a bio or interview naming this guest and employer, and explicitly linking to their personal X or Twitter account. Include exact profile links and nearby text.',undefined,6500)
+ }
+ async function enrich(o,people,{required=false,limit=2}={}){
   const out=new Map()
   if(!o.exa||o.signal?.aborted)return out
   const shortlist=people.filter(x=>!x.social&&!x.conflict&&!x.accountConflict&&x.confirmed!==false&&x.eligible!==false&&
@@ -50,14 +54,19 @@ const ScoutOperatorSocial=(()=>{
   // Retain query budget for the most relevant matches. When X is optional,
   // look first for direct access where a team hand-off isn't already available.
   if(!required)shortlist.sort((a,b)=>Number(!!a.operator?.team)-Number(!!b.operator?.team))
-  await Promise.all(shortlist.slice(0,2).map(async x=>{
-   const pages=await o.exa('contact','"'+x.name+'" "'+x.org+'" "Twitter" ("twitter.com" OR "x.com" OR "follow") podcast interview -site:x.com -site:twitter.com',
-    'Find a bio or interview naming this guest and employer, and explicitly linking to their personal X or Twitter account. Include exact profile links and nearby text.')
+  await Promise.all(shortlist.slice(0,Math.min(2,Math.max(0,limit))).map(async x=>{
+   const pages=await lookup(o,x)
    if(o.signal?.aborted)return
-   const result=resolve(o,x,pages)
+   const ref=resolve(o,x,pages)
+   const credit=typeof ScoutBylineSocial!=='undefined'&&ScoutBylineSocial.resolve(o,x,pages,()=>{x.accountConflict=true})
+   if(x.accountConflict||ref&&credit&&ref.social.handle.toLowerCase()!==credit.social.handle.toLowerCase()){
+    x.accountConflict=true
+    return
+   }
+   const result=ref||credit
    if(result)out.set(x.name,result)
   }))
   return out
  }
- return {enrich}
+ return {enrich,lookup}
 })()

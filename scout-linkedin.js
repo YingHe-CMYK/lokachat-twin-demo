@@ -186,7 +186,8 @@ async function search(o){
   const occupation=jobs[0]||x.headline||''
   const current=org&&jobs.length?jobs.find(j=>same(j.split(' - ').at(-1),org)&&roleOK(j)):null
   const orgOk=!org||!!current||!jobs.length&&has(occupation,org)
-  const roleOk=x.landscape?.verified&&!org&&(!role||roleOK(occupation)||role==='operations'&&['exec','launch'].includes(x.landscape.mode)||/^(?:creator|designer|author|artist)$/i.test(role)&&x.landscape.mode==='creator')||x.interview?.verified&&ctx.inferred|| (org&&jobs.length?!!current:roleOK(occupation)||!org&&jobs.some(roleOK))&&!stale.test(occupation)
+  const operatorOwner=!org&&role==='operations'&&x.workFirst?.verified&&x.workFirst.ownerOperated
+  const roleOk=x.landscape?.verified&&!org&&(!role||roleOK(occupation)||role==='operations'&&['exec','launch'].includes(x.landscape.mode)||/^(?:creator|designer|author|artist)$/i.test(role)&&x.landscape.mode==='creator')||x.interview?.verified&&ctx.inferred|| (org&&jobs.length?!!current:roleOK(occupation)||!org&&jobs.some(roleOK)||operatorOwner)&&!stale.test(occupation)
   const regionOk=placeOK(x.place||x.headline)
   const personal=[occupation,x.headline,x.about].join(' ')
   const foundOnWeb=sources.some(s=>has(s.text,x.name)&&has(s.text,x.org||org))
