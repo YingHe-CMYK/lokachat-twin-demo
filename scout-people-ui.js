@@ -190,7 +190,7 @@ function renderPeople(d){
  }
  if(reason==='offline'&&ctx.profession)note[reason]='The profile search is temporarily unavailable. Your role and location are saved for this retry.'
  if(reason==='offline'&&market?.requirePost&&market.since)note[reason]='I couldn’t check recent X posts. No post since '+market.since+' has been verified.'
- if(!stats.confirmed&&candidates.some(x=>x.profileOnly))labels[reason]='Profiles to check'
+ if(!stats.confirmed&&candidates.some(x=>x.profileOnly))labels[reason]=ctx.similarCount?'Founders to consider':'Profiles to check'
  const header=`<div class="net-heading"><h2>${esc(labels[reason])}${reason==='ok'?`<small>${t('按任务匹配度排序','Ranked by relevance')} · ${stats.confirmed} ${t('人',stats.confirmed===1?'person':'people')}</small>`:''}</h2><button onclick="resetScout()">${t('重新查找','New search')}</button></div>`
  if(reason==='clarify'){
   box.innerHTML=`<section class="net-done net-question">${header}<div class="net-links">${(d.clarify?.choices||[]).map(k=>`<button type="button" data-choice>${esc(k)}</button>`).join('')}</div><small>${d.clarify?.choices?.length?t('点一下就能继续，也可以直接改上面的内容。','Pick one to search, or edit your request above.'):t('在上方补充这条线索就好。','Just add this detail above.')}</small></section>`
@@ -448,14 +448,16 @@ function renderPeople(d){
    <div class="li-note" id="intro${i}"></div></article>`
  }).join('')
  const profileList=profiles.length?`<section class="profile-leads">
-  <h3>Profile matches <small>${profiles.length}</small></h3>
-  <p>These details come from one public profile each. I couldn’t confirm them independently.</p>
+  ${ctx.similarCount?`${confirmed.length?'<h3>Related founders</h3>':''}<p>Ranked by what their products do. The profiles below show related work, with some requirements still to verify.</p>`:
+   `<h3>Profile matches <small>${profiles.length}</small></h3><p>These details come from one public profile each. I couldn’t confirm them independently.</p>`}
   ${profiles.map((x,i)=>`<article>
-   <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span><small>${esc(x.place)}</small></div>
+   <div class="profile-lead-info"><b>${esc(x.name)}</b><span>${esc(work(x))}</span>${x.place?`<small>${esc(x.place)}</small>`:''}</div>
+   ${x.similar?`<div class="lead-evidence"><p>${esc(x.proof.excerpt)}</p>
+    ${link(x.proof.url,'Founding team')} ${link(x.catalog.site,'Product')}${x.social?' '+link(x.social.url,'@'+x.social.handle):''}</div>`:''}
    <button class="net-action" type="button" data-profile-lead="${i}" aria-controls="profileLead${i}" aria-expanded="false">Message</button>
    <div class="li-note" id="profileLead${i}"></div></article>`).join('')}</section>`:''
  if(profiles.length&&!confirmed.length)note[reason]=''
- const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
+ const leads=rest.length?`<details class="unconfirmed" ${!confirmed.length&&!profiles.length?'open':''}><summary>${t('待核实线索','Unconfirmed leads')} · ${rest.length}</summary>${rest.map(x=>`<div><b>${esc(x.name)}</b>　${esc(work(x))}<small>${esc(gap(x))}</small>${(x.specs||[]).map(e=>link(e.url,e.title)).join(" ")}</div>`).join('')}</details>`:''
  const projects=[...(ctx.softwareLeads||[]),...(ctx.storeRecords||[]),...(ctx.productRecords||[]),...(ctx.projectLeads||[])].slice(0,2)
  const related=!confirmed.length&&projects.length?`<section class="project-trail"><h3>${t('查到相关项目，暂未确认合适的人','Related work · no confirmed match')}</h3>
   ${projects.map(p=>`<article>${link(p.url,p.name)}<p>${esc(p.excerpt)}</p>${/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/commit\/[a-f0-9]{40}$/.test(p.change)?link(p.change,t('查看对应提交','Check the commit')):''}<small>${t('这条记录还缺','Still missing')} · ${p.missing?esc(p.missing.join(' · ')):t('个人职责与本人渠道','Personal role and contact')}</small></article>`).join('')}</section>`:''
@@ -474,7 +476,8 @@ function renderPeople(d){
  const unconfirmed=d.missingRoutes?.length?`<details class="fit-compare route-gaps"><summary>${t('暂未推荐 · 联系渠道待核实','Unverified contact channels')} (${d.missingRoutes.length})</summary>
   ${d.missingRoutes.map(x=>`<p>${link(x.url,x.name)} · ${esc(x.topic)}<small>${t('还缺','Missing ')}${esc(x.missing.map(k=>k==='X post'?t('本人 X 原帖','original X post'):k).join(cn?'、':', ')||t('公开联系方式','public contact details'))}</small></p>`).join('')}</details>`:''
  const redirect=market&&!market.implicit&&!market.need&&!market.venue?`<div class="exchange-redirect"><span>${t('换个方向','Other markets')}</span>${Object.entries(ScoutExchange.markets).filter(([k])=>k!==market.market).map(([k,v])=>`<button type="button" data-market="${k}">${esc(v.label[cn?0:1])} ↗</button>`).join('')}</div>`:''
- const focus=selectionFocus(ctx,d.suggested)
+ const focus=ctx.similarCount&&!confirmed.length?
+  selectionFocus({...ctx,role:'founder',dimensions:[],fallbackTerms:true,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
  box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
  <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
  </div>${marketLimited&&confirmed.length?'':warning}${coverage}
@@ -513,14 +516,15 @@ function renderPeople(d){
  </aside></details></section>`
  const ignore=box.querySelector('[data-without-profile]')
  if(ignore)ignore.onclick=()=>{scoutState.ignoreProfile=true;$('#brief').requestSubmit()}
- if(!ctx.profession)ScoutShowcase.related(box.querySelector('.more-people'),d)
+ if(!ctx.profession&&!ctx.similarCount)ScoutShowcase.related(box.querySelector('.more-people'),d)
  box.querySelectorAll('[data-profile-lead]').forEach(btn=>btn.onclick=()=>{
   const i=Number(btn.dataset.profileLead),x=profiles[i],dest=box.querySelector('#profileLead'+i)
   if(dest.firstChild){dest.hidden=!dest.hidden;btn.setAttribute('aria-expanded',String(!dest.hidden));return}
   btn.setAttribute('aria-expanded','true')
-  const topic=ctx.profession.title
+  const topic=ctx.profession?.title
   const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,subject:'A question about your work',
-   text:'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
+   text:x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
+    'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'})
  })
  ScoutShowcase.photos(box,window.ScoutRoster.flatMap(l=>l.people))

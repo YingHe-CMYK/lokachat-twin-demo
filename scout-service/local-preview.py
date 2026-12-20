@@ -24,6 +24,7 @@ META = (b'<meta name="scout-local-market" content="/api/scout/market">'
 PUBLIC = re.compile(
     r'(?:[A-Za-z0-9_-]+\.(?:html|js|css)'
     r'|(?:directory|profiles|scout-(?:examples|exchange-sources|language|market-index|track-records|pair-archive|portfolio|projects|capabilities|work-sources))\.json'
+    r'|scout-vectors\.bin'
     r'|(?:portraits|contact-portraits)/[A-Za-z0-9_.-]+\.(?:jpg|png)'
     r'|source-icons/[A-Za-z0-9_-]+\.svg'
     r'|rive-face/(?:chat-face\.riv|chat-(?:face|orb)\.js|runtime/(?:canvas_advanced\.mjs|rive(?:_fallback)?\.wasm))'

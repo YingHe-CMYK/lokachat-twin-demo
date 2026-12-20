@@ -202,3 +202,9 @@ body.social .scout-compose textarea,body.social #net .scout-compose textarea{dis
 .profile-leads button[data-profile-lead] {border:0;border-radius:20px;background:#e1edf9;color:#254c73;font-size:13px;font-weight:550;padding:8px 13px;cursor:pointer}
 .profile-leads button[data-profile-lead]:hover {background:#c9e0f7}
 @media(max-width:480px) {.profile-leads article{padding:14px;column-gap:8px}.profile-leads button[data-profile-lead]{padding:8px 10px}}
+
+/* Give the work record a full line on narrow screens. */
+.profile-leads .lead-evidence{grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere;font-size:12px;color:#456789}
+.profile-leads .lead-evidence p{max-width:76ch;margin:12px 0 8px;color:#314963;font-size:14px;line-height:1.55}
+.profile-leads .lead-evidence a{display:inline-block;margin:2px 16px 1px 0;text-underline-offset:3px}
+.profile-leads .lead-evidence + button{grid-column:2;grid-row:1}

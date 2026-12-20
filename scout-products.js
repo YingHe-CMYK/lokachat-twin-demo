@@ -193,8 +193,12 @@ const ScoutProducts=(()=>{
   }
   return {register,unique,person}
  }
- function matches(project,brief,o,roster){
+ function matches(project,brief,o,roster,lead){
   const {ctx}=brief,{norm,valid}=o
+  // Older records used a plain HTTP homepage. Keep the host fixed and
+  // never offer a plain HTTP link or relax the URL validator.
+  if(typeof project.website==='string'&&/^http:\/\/[a-z0-9.-]+(?:\/|$)/i.test(project.website))
+   project={...project,website:project.website.replace(/^http:/i,'https:')}
   const org=clean(project.name),slug=project.slug
   const historical=project.status==='Acquired'
   if(historical&&(!ctx.business||ctx.role!=='founder'||/现任|目前|至今|在任|仍在|currently|today|still at/i.test(ctx.topic)))return []
@@ -203,13 +207,13 @@ const ScoutProducts=(()=>{
   if(valid(project.url)!==source||!valid(project.website)||ctx.org&&norm(ctx.org)!==norm(org))return []
   if(!Array.isArray(project.founders))return []
   roster.register(project,source)
-  const doc=evidence(project,brief,o)
+  const doc=lead?{summary:lead,text:lead}:evidence(project,brief,o)
   if(!doc)return []
   const location=[...new Set(clean(project.all_locations).split(/[,;] */).filter(Boolean))].join(', ')
   if(ctx.region&&!brief.placeOK(location))return []
   return project.founders.flatMap(founder=>{
    if(!founder)return []
-   const name=clean(founder.full_name),title=clean(founder.title)
+   const name=clean(founder.full_name),title=clean(founder.title).replace(/^(?:co[- ]?)?founder\s*\/\s*title$/i,'Founder')
    const role=historical&&/^(?:co[- ]?)?founder\b/i.test(title)?'Founder':title&&!/founder/i.test(title)&&!/(?:ex|former|previous|advisor|retired|investor)\b/i.test(title)?'Founder & '+title:title
    const profile=typeof founder.linkedin_url==='string'?founder.linkedin_url.trim().replace(/^http:\/\//i,'https://'):founder.linkedin_url
    const li=PeopleScout.profileURL(profile)
@@ -220,11 +224,12 @@ const ScoutProducts=(()=>{
    const occupation=role+' - '+org
    const bio=clean(founder.founder_bio).slice(0,650)
    const [handle]=handles(founder)
-   const social=roster.unique(source,name,handle)?{handle,url:'https://x.com/'+handle,source,method:'catalog'}:null
+   const brand=typeof ScoutCatalog!=='undefined'&&ScoutCatalog.brandAccount?.(handle,org,project.website,source,norm,name)
+   const social=!brand&&roster.unique(source,name,handle)?{handle,url:'https://x.com/'+handle,source,method:'catalog'}:null
    if(!li&&!social)return []
    const url=li||source
    const catalog={kind:'yc',historical,joint:doc.joint,news:doc.news,website:doc.website,quality:doc.quality,summary:doc.summary,launch:doc.launch,source,site:valid(project.website),social}
-   return [{name,org,via:'catalog',catalog,url,occupation,headline:occupation,jobs:[occupation],place:location,
+   return [{name,org,via:'catalog',catalog,url,occupation,headline:occupation,jobs:[occupation],place:location,accountConflict:!!brand,
     text:[occupation,doc.text,bio].join(' '),about:bio}]
   })
  }
@@ -273,5 +278,42 @@ const ScoutProducts=(()=>{
    return [x]
   }).sort((a,b)=>Number(/\bcto\b|head of engineering/i.test(b.headline))-Number(/\bcto\b|head of engineering/i.test(a.headline))).slice(0,24)
  }
- return {search,personalX}
+ // The same project, name, active role, profile and attribution gates also
+ // apply to leads. Relevance never substitutes for evidence of a full fit.
+ function related(o,brief,items){
+  const {ctx}=brief,roster=rosterIndex(o.norm)
+  const b={...brief,ctx:{...ctx,business:true,role:'founder'},roleOK:s=>/\b(?:co[- ]?)?founder\b/i.test(s)}
+  const rows=items.map(r=>({...r,people:matches(r.p,b,o,roster,r.passage)}))
+  const profiles=new Map(),seen=new Set(),out=[]
+  for(const {people} of rows)for(const x of people){
+   const profile=PeopleScout.profileURL(x.url)?.toLowerCase()
+   if(!profile)continue
+   const key=o.norm(x.name)
+   profiles.set(profile,profiles.has(profile)&&profiles.get(profile)!==key?'conflict':key)
+  }
+  for(const {people,fit,cos,relevance,passage} of rows){
+   const eligible=[]
+   for(const x of people){
+    const {source,site}=x.catalog,li=PeopleScout.profileURL(x.url)
+    let social=x.catalog.social
+    if(social&&!roster.unique(source,x.name,social.handle))social=x.catalog.social=null
+    if(!li&&!social||li&&profiles.get(li.toLowerCase())==='conflict'||ctx.requireX&&!social)continue
+    if(ctx.contactNeed==='linkedin'&&!li&&!(social&&ctx.linkedinRoutes?.includes('X')))continue
+    const name=o.norm(x.name)
+    if(seen.has(name)||name===o.norm(x.org))continue
+    const proof={title:x.org+' · Product & founding team',url:source,excerpt:passage}
+    const involvement=ScoutDiscovery.fit(x.about,ctx)
+    eligible.push({...x,kind:'yc',li,social,proof,profileOnly:true,confirmed:false,supported:false,missing:[],
+     evidence:[proof,{title:x.org,url:site}],relevant:[],pref:[],similar:{fit,cos,relevance,involvement}})
+   }
+   const lead=eligible.sort((a,b)=>b.similar.involvement-a.similar.involvement||
+    (ctx.preferences?.includes('Personal X')?Number(!!b.social)-Number(!!a.social):0))[0]
+   if(!lead)continue
+   seen.add(o.norm(lead.name))
+   delete lead.text
+   out.push(lead)
+  }
+  return out.slice(0,9)
+ }
+ return {search,personalX,related}
 })()

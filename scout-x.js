@@ -4,7 +4,7 @@ const ScoutX=(()=>{
  let githubPausedUntil=0
  const tidy=s=>String(s||'').replace(/\s+/g,' ').trim()
  const safeText=s=>tidy(s).replace(/https?:\/\/\S+|\S+@\S+\.\S+/ig,'').trim()
- const validName=s=>s.length<80&&ScoutSocial.full(s)&&!/^(?:Find|Show|Search|Who|What|Please|Twitter|Help|Tell|Which|Where|Get|Identify|Locate|Public|Looking|Official|Open|Check|Verify|LinkedIn|GitHub|Investor|Real|Send|Give) /i.test(s)&&
+ const validName=s=>s.length<80&&ScoutSocial.full(s)&&!/[\p{L}]{2,}\. (?:Who|What|Where|How|Please|Can|Include|Send|Show|Give|Share|Add)\b/u.test(s)&&!/^(?:Find|Show|Search|Who|What|Please|Twitter|Help|Tell|Which|Where|Get|Identify|Locate|Public|Looking|Official|Open|Check|Verify|LinkedIn|GitHub|Investor|Real|Send|Give) /i.test(s)&&
   !/\b(?:AI|LLM|API|SDK|VC|CEO|CTO|Software|Developer|Research|Researcher|Engineering|Engineer|Account|Profile)\b/.test(s)
  const account=s=>typeof s==='string'&&/^[a-z\d_]{1,15}$/i.test(s)&&ScoutSocial.xAccount('https://x.com/'+s)&&!/^(?:team_|support|careers|helpdesk|official_)|(?:support|careers|helpdesk)$/i.test(s)?s.toLowerCase():''
  const orgKey=(s,norm)=>norm(s).replace(/(?: (?:inc|llc|ltd|limited|corp|corporation|gmbh|plc|co))+$/,'').replace(/ /g,'')
@@ -21,8 +21,20 @@ const ScoutX=(()=>{
  // Do not mistake where someone heard about a problem for a requirement.
  function asksForAccount(s){
   const required=typeof ScoutIntent!=='undefined'&&ScoutIntent.requiredText?ScoutIntent.requiredText(s):s
-  return required.split(/[.!?。！？,，;；]/).some(part=>{
-   if(/\b(?:optional(?:ly)?|preferably|ideally|unnecessary|not|without|no need|if possible|if available|or (?:an? )?(?:email|linkedin))\b|最好|可能的话|如果有|可选|不(?:需要|必|用|要)|无须|无需|或(?:者)?(?:领英|邮件|邮箱)/i.test(part))return false
+  // Keep a short optional qualifier attached across an adjacent comma.
+  const text=required.replace(/(if possible|if available|如果可以|方便的话|可能的话)\s*[,，]/ig,'$1 ')
+   .replace(/[,，]\s*(?=if possible|if available|(?:但)?没有也|有的话|可选)/ig,' ')
+  return text.split(/[.!?。！？,，;；]/).some(part=>{
+   if(/\b(?:optional(?:ly)?|preferably|ideally|unnecessary|not|without|no need|if possible|if available|don['’]t|or (?:an? )?(?:email|linkedin))\b|最好|可能的话|如果有|如果可以|方便的话|没有也|有的话|可选|不(?:需要|必|用|要|想)|无须|无需|或(?:者)?(?:领英|邮件|邮箱)/i.test(part))return false
+   // “Include their X” is a contact requirement. Anchor it to the end of
+   // the clause so a product that manages X posts or ads stays a work query.
+   const clause=part.trim()
+   if(/\b(?:include|give me|add|want|need|send me|provide|show me|what['’]s|what is|share|link me to) (?:(?:a )?link to |their name and )?(?:their|his|her|the (?:co-?)?founder['’]s) (?:(?:own|personal|public) )?(?:X|Twitter)(?: (?:link|url))?(?: please)?$/i.test(clause)||
+      /\b(?:only if they have|must have) (?:a )?personal (?:X|Twitter)$/i.test(clause))return true
+   if(!/\b(?:already|used to|currently|still|regularly)\b/i.test(clause)&&
+      /\b(?:reach|follow|message|contact|dm) (?:them|her|him|the (?:co-?)?founder) (?:on|via|through) (?:X|Twitter)$/i.test(clause))return true
+   const zh=clause.replace(/\s+/g,'')
+   if(/(?:附上?|带上|给我|需要|想要|要|提供|发我|给出)(?:这位|那个)?(?:他|她|TA|创始人|作者|负责人|开发者|创业者)(?:本人)?的?(?:个人)?(?:X|推特|Twitter)(?:链接|主页|账号)?$|(?:他|她|TA|创始人|负责人)的?(?:X|推特|Twitter)(?:在哪[里儿]?|是什么|给我)$|(?:想|需要|能|可以|希望|要)在(?:X|推特|Twitter)上?(?:关注|私信|联系|联络)(?:到|一下)?(?:他|她|TA|创始人|负责人)(?:本人)?$/i.test(zh))return true
    return /(?:['’]s|their|her|his|with|must have|need|provide|include|share|give me) (?:(?:their|his|her|an?|own|personal|verified|public) ){0,3}(?:twitter|x) (?:accounts?|handles?|profiles?|usernames?)\b|\b(?:developers?|founders?|creators?|authors?|engineers?|researchers?|investors?|someone|people|experts?|designers?|operators?|builders?) (?:active )?on (?:Twitter|X)\b|(?:本人|个人|自己|创始人|作者|开发者|研究员|工程师|投资人|他|她)的?\s*(?:推特|Twitter|X)\s*(?:账号|帐号|主页|账户|链接)|(?:找|位|名|个|推荐)\s*在\s*(?:推特|Twitter|X)\s*上(?:发|分|写|活跃)/i.test(part)
   })
  }

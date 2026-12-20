@@ -187,12 +187,14 @@ async function search(o){
  const target=(ctx.requireDemoPost&&ctx.topic&&!/[@<>]|https?:/.test(ctx.topic)?[ctx.topic,query].filter(Boolean).join(' '):ctx.practitioner?['product creators engineers founders',...dimensions].join(' '):query||request).slice(0,144)
  progress(log,ctx)
  const open=!ctx.route
+ const neighbours=open&&typeof ScoutSimilarity!=='undefined'&&typeof ScoutProducts!=='undefined'&&ScoutSimilarity.need(request,ctx)?
+  o.tool('work','Related founding teams',()=>ScoutSimilarity.search(o,brief,request),[]):Promise.resolve([])
  const socialFocus=[...new Set([ctx.region,...dimensions,ctx.role].filter(Boolean))].join(' ')||target
  const dateFilter=since||ctx.preferredSince
  const socialQuery=dateFilter||ctx.requireDemoPost||ctx.requireOriginalPost||ctx.preferOriginal?'site:x.com inurl:status '+socialFocus+(dateFilter?' after:'+dateFilter:''):'site:x.com '+target+' bio'
  const posts=open&&ctx.requireX?exa('x',socialQuery,'Find original posts by individuals about the requested work, including status URLs, names and project details. Exclude company profiles and reposts.'):[]
  const primaryWork=open?exa('work',target+(profession?' official leadership team bio':ctx.salesTargets?' first customers sales interview':' projects interviews case study'),'Find official team pages and reports that credit individuals with doing this work. Include the exact sentences with names, roles, actions, organizations and linked personal profiles. Exclude job ads and directories.'):[]
- const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital,guests,encyclopedia,landscape,branches,studies,accessible,practical,,workFirst,rounds,caseRecords]=await Promise.all([
+ const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital,guests,encyclopedia,landscape,branches,studies,accessible,practical,,workFirst,rounds,caseRecords,leads]=await Promise.all([
   onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
   primaryWork,
   posts,
@@ -226,7 +228,7 @@ async function search(o){
   open&&typeof ScoutWork!=='undefined'?ScoutWork.software(o,brief):[],
   open&&typeof ScoutWorkFirst!=='undefined'?ScoutWorkFirst.search(o,brief,primaryWork,domainOK):[],
   open&&typeof ScoutFinancing!=='undefined'?ScoutFinancing.search(o,brief,profileURL):[],
-  open&&typeof ScoutTrackRecord!=='undefined'?ScoutTrackRecord.search(o,brief):[]
+  open&&typeof ScoutTrackRecord!=='undefined'?ScoutTrackRecord.search(o,brief):[],neighbours
  ])
  if(signal.aborted)throw signal.reason
  const sources=[...web,...social,...(works?.pages||[])].filter(domainOK)
@@ -423,6 +425,18 @@ async function search(o){
     evidence,li,relevant,pref,missing:ctx.dimensions.filter(v=>!relevant.includes(v)),all:[...all,...baseline.pages,...focused,...social]}
  }
  const checked=await pool(seek,3,check)
+ if(typeof ScoutSimilarity!=='undefined'&&ScoutSimilarity.coarse(ctx,request)){
+  // Industry membership alone cannot establish the requested work. A
+  // separately ranked product can still appear with the original excerpt.
+  for(const x of checked){
+   if(!x.supported||x.verifiedAction||x.track?.verified||x.contribution?.url)continue
+   const text=x.catalog?.summary||x.proof?.excerpt||x.proof?.near||''
+   if(ScoutDiscovery.fit(text,ctx)<3){
+    x.supported=x.confirmed=false
+    x.missing.push('Specific product capability')
+   }
+  }
+ }
  // Apply person-level conditions after all discovery routes, including
  // snapshots. Finding a company that serves a client is not a sales credit.
  if(ctx.salesTargets||ctx.profession)for(const x of checked){
@@ -651,6 +665,18 @@ async function search(o){
  }
  if(ctx.profession)for(const x of candidates){
   if(!x.confirmed&&ScoutProfession.profile(ctx.profession,x))x.profileOnly=true
+ }
+ if(signal.aborted)throw signal.reason
+ if(leads.length&&!multiple){
+  const names=new Set(shown.map(x=>norm(x.name)))
+  const blocked=new Set(candidates.filter(x=>x.conflict||x.linkedinConflict||x.contactMissing||x.accountConflict&&ctx.requireX).map(x=>norm(x.name)))
+  const fresh=leads.filter(x=>!names.has(norm(x.name))&&!blocked.has(norm(x.name)))
+  if(fresh.length){
+   const display=new Set(fresh.map(x=>norm(x.name)))
+   const others=candidates.filter(x=>!display.has(norm(x.name))&&!x.confirmed)
+   candidates.splice(0,candidates.length,...shown,...fresh,...others)
+   ctx.similarCount=fresh.length
+  }
  }
  for(const x of candidates){delete x.all;delete x.text}
  const sourcesTried=log.filter(v=>['people','work','identity','x'].includes(v.lane))
