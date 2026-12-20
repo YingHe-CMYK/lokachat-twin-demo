@@ -35,6 +35,12 @@ const ScoutGuests=(()=>{
   if(c.route||c.excluded?.length||c.handle||c.foundedYear||c.investment||c.region||c.name||c.org)return brief
   const p=plan(input)
   if(!p)return brief
+  // Interview queries can discover extra candidates, but a bag of words
+  // must never replace an already resolved product or engineering brief.
+  if(!p.interview&&!c.fallbackTerms&&c.dimensions.length&&(c.business||c.dimensionKeys.some(k=>k.includes(' ')))){
+   const query=c.dimensionKeys.join(' ')
+   return {...brief,ctx:{...c,guestPlan:{...p,topic:query,keepBrief:true},requireX:c.requireX||p.needsX,minimum:c.minimum||p.minimum}}
+  }
   const ctx={...c,guestPlan:p,requireX:c.requireX||p.needsX,minimum:p.minimum||c.minimum,role:'founder',practitioner:false,
    inferred:false,query:p.topic+' founders',dimensions:[p.topic],dimensionKeys:[p.topic],requirements:p.interview?[/[\u3400-\u9fff]/.test(input)?'公开访谈':'Public interviews']:[]}
   return {...brief,ctx,query:ctx.query,features:s=>match(s,p)?ctx.dimensions:[],taskOK:s=>match(s,p),roleOK:s=>/\b(?:co[- ]?)?founder\b|创始人/i.test(s)}
@@ -92,6 +98,23 @@ const ScoutGuests=(()=>{
   if(sources.length<2)return
   const cite=b=>({title:b.r.title,url:b.r.url,excerpt:b.excerpt})
   const handles=new Map(),profiles=new Map(),partial=new Map()
+  // A show may credit the work in prose but put the person's link in a
+  // separate footer. Accept only a full-name label, an individual profile
+  // path and the exact company in the same guest description.
+  const profileRefs=new Map()
+  for(const r of rows){
+   if(!r.body||!has(r.intro,a.org)||!has(r.intro,a.name)||has(r.guest,a.name))continue
+   for(const line of r.body.replace(/<br\s*\/?>|<\/p>/gi,'\n').split(/\r?\n/)){
+    const m=line.trim().match(/^(?:[-•]\s*)?([\p{L}'’ .-]{5,72}?)\s*[-–—:|]\s*(https:\/\/(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+\/?)\s*$/u)
+    if(!m||fold(m[1])!==fold(a.name))continue
+    const profile=PeopleScout.profileURL(m[2])
+    const slug=fold(profile.split('/').at(-1)).replace(/ /g,'')
+    if(profile&&slug.startsWith(fold(a.name).replace(/ /g,''))){
+     profiles.set(profile,r.url)
+     profileRefs.set(profile,{url:r.url,title:r.title,excerpt:m[0].trim()})
+    }
+   }
+  }
   for(const b of sources){
    const links=ScoutInterviews.routes(b.r,b.name)
    for(const h of guestLinks(b)){
@@ -108,7 +131,7 @@ const ScoutGuests=(()=>{
   const job=a.title+' · '+a.org
   const relevant=sources.slice(1).sort((a,b)=>Number(!!partial.get(handle)?.has(b.r.url))-Number(!!partial.get(handle)?.has(a.r.url)))
   return {via:'interview',name:a.name,org:a.org,jobs:[job],headline:job,text:a.excerpt,about:a.excerpt,
-   guests:{verified:true,count:sources.length,proof:cite(a),records:relevant.slice(0,6).map(cite)},
+   guests:{verified:true,count:sources.length,proof:cite(a),records:[...relevant.slice(0,6).map(cite),...(li&&profileRefs.has(li)&&!sources.some(v=>v.r.url===profileRefs.get(li).url)?[profileRefs.get(li)]:[])]},
    url:li||xAccount?.url||sources[1].r.url,xAccount,accountConflict:handles.size>1}
  }
  async function search(o,brief){
@@ -127,7 +150,9 @@ const ScoutGuests=(()=>{
   const rows=await episodes(p.topic+' founders','work')
   const byName=new Map()
   stats.episodes=rows.length
-  for(const r of rows)for(const a of extract(r,p)){
+  const personCredit=r=>p.keepBrief?owners(r).filter(a=>brief.taskOK(a.excerpt)&&
+   !/\b(?:mission|plan|aim|hopes?|goal|wants?|intends?) to |\b(?:coalition|association|nonprofit|alliance|think tank|consortium)\b/i.test(a.excerpt)):extract(r,p)
+  for(const r of rows)for(const a of personCredit(r)){
    const key=fold(a.name)+'|'+fold(a.org)
    if(!byName.has(key))byName.set(key,a)
   }
@@ -136,6 +161,7 @@ const ScoutGuests=(()=>{
    const more=await episodes(a.name+' '+a.org,'identity')
    const candidate=corroborate(a,rows.concat(more))
    if(!candidate)return
+   if(p.keepBrief&&(!brief.taskOK(a.excerpt)||!brief.roleOK(candidate.headline)))return
    if(typeof ScoutX!=='undefined'&&ScoutX.github&&(!candidate.xAccount||p.needsX)&&!candidate.accountConflict){
     const read=async url=>{
      const left=until-Date.now()

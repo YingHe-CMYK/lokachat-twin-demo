@@ -70,3 +70,11 @@ for(const change of [{id:'invalid'}, {is_retracted:true}, {doi:'10.1234/other'},
  assert(!S.corresponding(rows[0],rec,work,provider.norm))
  console.log('Field measurements, researcher byline, exclusions and abstract matching passed.')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+const relation=S.plan('我想请一位研究城市夜间照明对候鸟迁徙影响的论文作者来做分享。')
+const light='We assessed the effect of light pollution on migrating birds in urban centers.'
+assert(relation.relationship&&S.qualify({...rec,abstractText:light},relation))
+for(const s of [light.replace('birds','insects'),light.replace('light pollution','heat'),light.replace('urban centers','forests')+' These effects are not limited to urban areas.',light.replace('We assessed','We propose to study')])
+ assert(!S.qualify({...rec,abstractText:s},relation))
+assert(!S.plan('谁研究了城市夜间照明对儿童睡眠质量的影响？请找论文作者'))
+assert(S.qualify({...rec,title:'Diversity of riverine fish species.',abstractText:'We collected environmental DNA samples across 48 riverine sites. Our results showed freshwater fish diversity.'},river))

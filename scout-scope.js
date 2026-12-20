@@ -48,6 +48,13 @@ const ScoutScope=(()=>{
    add('Cash deposits and withdrawals','cash deposits and withdrawals',/(?=.*(?:deposit|cash.in|存款))(?=.*(?:withdraw|cash.out|取款))/i)
    add('Agent network','agent network',/agents?|retail outlets?|代理网点/i)
   }
+  if(/(?:(?:paper|book|map|art|document|print|parchment)s?.{0,130}(?:repair|conserv|restor)|(?:repair|conserv|restor).{0,100}(?:paper|book|map|document|print|parchment)s?)\b|纸本修复|纸张修复|文物修复|地图修复/i.test(input)){
+   if(/地图|\bmaps?\b/i.test(input))add(cn?'地图或历史纸张':'Maps or historical paper','historical paper',/地图|古籍|古代纸张|\b(?:maps?|cartograph\w*|atlases|historic(?:al)? (?:documents?|papers?)|antique (?:documents?|prints?))\b/i)
+   if(/线下|当面|\bin person\b/i.test(input))add(cn?'线下评估':'In-person assessment','in-person assessment',/到店|面谈|线下|当面|\b(?:in[- ]person|on[- ]site|by appointment|visit (?:our|my) studio|book (?:a |an )?(?:visit|appointment)|studio visits?)\b/i)
+  }
+  if(/从一.{0,8}多.{0,2}店|从单店.{0,9}多店|from (?:a |one |1 )?(?:single )?(?:store|shop|location) to (?:many|multiple|\d+)/i.test(input)){
+   add(cn?'本人负责单店扩张':'Led multi-store expansion','store expansion',/(?:负责|主导|带领).{0,32}(?:从|由)(?:一|1|单).{0,8}(?:至|到|扩).{0,8}店|\b(?:led|oversaw|grew|scaled|expanded)\b[^.!?]{0,70}\bfrom (?:a single|one|1) (?:stores?|shops?|bakeries|bakery|locations?)?[^.!?]{0,28}\bto (?:[2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten|multiple|many)\b/i)
+  }
   if(event)add(cn?'组织或主办':'Organized the activity','organizer',/组织者|主办|策划|召集人|籌辦|主辦|organis(?:ed|er)|organiz(?:ed|er)|hosted|project lead|\bled\b|coordinator/i)
   // For "turn A into B" both sides matter. Don't let an unrelated open-source
   // product pass on the strength of its license. Keep novel phrases as typed.

@@ -10,7 +10,8 @@ const ScoutDemoPost=(()=>{
  const cloud=/\b(?:remote (?:API|server|GPU|inference)|cloud[- ](?:API|based|hosted|inference)|via (?:an? |the )?(?:API|server|cloud)|uses? (?:an? |the )?(?:[a-z]+ )?API|server[- ]side|streamed from|not (?:running )?(?:locally|on[- ]device|offline)|requires? (?:an? )?(?:server|internet))\b|云端(?:推理|运行|调用)|调用.{0,8}接口|非本地|并非离线/i
  const pixelArt=/像素(?:画|艺术|美术)|\bpixel[ -]?art\b/i
  const artPost=s=>pixelArt.test(s)&&/游戏|\bgames?\b/i.test(s)&&/本人|自己的|\b(?:own|their|original)\b/i.test(s)
- const required=s=>/(?:\b(?:X|twitter|tweets?)\b|推特|推文)/i.test(s)&&(demo.test(s)||artPost(s))&&
+ const firstHand=s=>/\b(?:first[- ]?hand (?:accounts?|experiences?)|personal experiences?|their own experiences?|what they personally)\b|亲身经历|亲历|实操经验|亲自负责/i.test(s)
+ const required=s=>/(?:\b(?:X|twitter|tweets?)\b|推特|推文)/i.test(s)&&(demo.test(s)||artPost(s)||firstHand(s))&&
    /\b(?:post(?:ed|s|ing)?|tweet(?:ed|s|ing)?|share[ds]?|publish(?:ed|es)?|permalink|status)\b|原帖|推文|发过|发帖|发布|发了|分享|链接/i.test(s)&&
    !/(?:不用|不要|无需|不需要).{0,6}(?:原帖|演示|推文|推特|链接)|\b(?:no need for|without needing) (?:the |a )?(?:demo|post|tweet)\b/i.test(s)
  const status=s=>{
@@ -22,6 +23,14 @@ const ScoutDemoPost=(()=>{
  }
  const text=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/&(?:#39|apos);/g,"'").replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim()
  function relevant(body,request,ctx){
+  if(firstHand(request)&&!demo.test(request)&&!artPost(request)){
+   if(!body||body.length>1000||negative.test(body)||/\b(?:never|would|could|hope to|planning to|used to hear|did not|not my)\b|并非|没有|计划|希望/i.test(body))return false
+   const topics=(ctx.dimensionKeys||[]).filter(v=>!/^(?:personal|firsthand|account|experience|work|help|operat(?:e|ions?))s?$/i.test(v))
+   if(!topics.length)return false
+   const active=/(?:\bI (?:personally |currently |also |regularly |have |just )*(?:run|ran|manage[d]?|operate[d]?|built|founded|led|launch(?:ed)?|start(?:ed)?|host(?:ed)?|produce[d]?|schedule[d]?|train(?:ed)?|hire[d]?|fix(?:ed)?|book(?:ed)?|set up|work(?:ed)?)\b|我(?:个人|自己|亲自)?(?:在|曾|刚)?(?:创办|负责|管理|开办|经营|主持|运营|排班|制作|组织|维护))/i
+   const normalized=s=>s.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim()
+   return body.split(/[。！？]|(?<=[.!?])\s+/).some(line=>active.test(line)&&topics.every(t=>normalized(line).includes(normalized(t))))
+  }
   if(artPost(request))return !!body&&body.length<1000&&!negative.test(body)&&pixelArt.test(body)&&
    /\b(?:my|our) (?:own )?(?:indie )?game\b|我(?:们)?(?:自己的|的|开发的|制作的)游戏/i.test(body)&&
    (!/独立|\bindie\b/i.test(request)||/独立游戏|\bindie[ -]?game\b/i.test(body))&&
@@ -54,7 +63,7 @@ const ScoutDemoPost=(()=>{
     x.social?.handle&&x.social.source&&ScoutSocial.xAccount(x.social.url).toLowerCase()===x.social.handle.toLowerCase()).slice(0,5)
   await Promise.all(valid.map(async x=>{
    const h=x.social.handle.toLowerCase()
-   const query=artPost(request)?'pixel art game': [...new Set([...(ctx.dimensionKeys||[]),phone.test(request)?'phone':'',local.test(request)?'on-device':'','demo'])].filter(Boolean).join(' ')
+   const query=firstHand(request)&&!demo.test(request)&&!artPost(request)?(ctx.dimensionKeys||[]).join(' '):artPost(request)?'pixel art game': [...new Set([...(ctx.dimensionKeys||[]),phone.test(request)?'phone':'',local.test(request)?'on-device':'','demo'])].filter(Boolean).join(' ')
    const records=[...(x.all||[]),...(x.evidence||[]),x.recentPost,x.proof]
    const collect=()=>[...new Map(records.map(r=>status(r?.url)).filter(p=>p?.handle===h&&(!ctx.since||p.date>=ctx.since)).map(p=>[p.id,p])).values()]
    if(!collect().length&&o.exa)records.push(...await o.exa('x','site:x.com/'+h+'/status/ '+query,'Original posts about '+query+' by @'+h+' only. Include exact status URLs, no retweets, articles or profiles.'))
@@ -74,5 +83,5 @@ const ScoutDemoPost=(()=>{
    x.evidence=[...(x.evidence||[]).filter(v=>v.url!==x.demoPost.url),x.demoPost]
   }))
  }
- return {required,verify}
+ return {required,verify,relevant}
 })()

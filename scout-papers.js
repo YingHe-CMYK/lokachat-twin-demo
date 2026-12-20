@@ -96,7 +96,7 @@ const ScoutPapers=(()=>{
    const profileConflict=new Set(group.map(x=>x.authorId).filter(Boolean)).size>1
    if(profileConflict)continue
    const ranked=group.filter(x=>(!first||x.position===1)&&(!direct||x.paperContact))
-    .sort((a,b)=>Number(!!b.paperContact)-Number(!!a.paperContact)||Number(b.position===1)-Number(a.position===1)||b.year-a.year)
+    .sort((a,b)=>(b.titleFit||0)-(a.titleFit||0)||Number(!!b.paperContact)-Number(!!a.paperContact)||Number(b.position===1)-Number(a.position===1)||b.year-a.year)
    if(!ranked.length)continue
    const top=ranked[0],other=[]
    const titles=new Set([norm(top.paperEvidence.title)]),links=new Set([top.paperEvidence.url])

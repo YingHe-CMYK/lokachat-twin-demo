@@ -84,6 +84,9 @@ const ScoutDiscovery=(()=>{
   // technical constraint must never disappear when a secondary term is absent.
   c.searchHints=plan.map(r=>({label:r.label,words:r.words}))
   if(c.excluded?.length||c.foundedYear||c.technical||plan.length<2)return brief
+  // A known multiword mechanism may be expressed with different verbs in
+  // supporting material. Its synonym test already enforces source and target.
+  if(c.dimensionKeys?.includes('direct air capture'))return brief
   // One recognized industry can otherwise swallow the entire use case. Keep
   // specific actions and objects as constraints. Do not relax existing rules.
   const extra=plan.filter(r=>!brief.features([r.label,...r.words].join(' ')).length&&

@@ -1,8 +1,16 @@
 # LokaChat Twin 功能与架构文档
 
+## 从目标找人并核对联系入口（第 16 轮）
+
+[找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people16) · [逐题复盘](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people16#field16)
+
+用户直接说要解决的问题。信息不足、可能找向不同人群时先问一个关键问题。条件足够时，系统按任务并行查询公开网页、访谈、项目、代码或论文记录，从产出反查人名、角色和团队，再核对第二来源。研究类要求核查具体场景和研究对象，署名不能直接证明本人做了现场工作。个人 X 账号、本人发帖、团队入口和作者标识分别处理。系统会提示来源受限，不能保证全网覆盖。
+
+在 scout-service/field16.json 里保存了三组题目、逐题判定和取证摘要。用 node scout-service/benchmark16.cjs 复核记录，node scout-service/report16-check.cjs 检查报告。复测同一组题，从 7/19 变为 11/19，其中 3 题正确追问，16 个检索任务有 8 个达标。9 位达标人选中的 5 位找到个人或团队公开渠道，4 个 X 任务通过 1 个。每次检索都有部分来源不可用或限流。新增的网页回读分支在本轮没有独立补齐身份验证。复测结果仅描述这批题目的表现，不能推算陌生需求的准确率。
+
 ## 从工作成果反查本人（第 15 轮）
 
-[找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people15) · [查看逐题证据](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people15#field15)
+[找人入口](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people16) · [查看逐题证据](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people16#field15)
 
 找人入口只要求一个目标。选机构、填研究者主页、挑搜索平台都不是前置条件。没有目标时先问项目和想解决的问题。已知机构或姓名仍可作为限定条件。模型和公开检索接口各有使用额度，限流时保留已核对的结果，并在页面标出覆盖不全。
 

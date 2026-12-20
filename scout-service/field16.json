@@ -1,0 +1,1624 @@
+{
+  "engine": "adf54285057c63a490656a467cc205b8dee13876a06ae1766f78594a24580c01",
+  "revision": "836e6631dfa9ad084b94315af30ea86b4888efb352ecb02944b8476f50195f5c",
+  "rows": [
+    {
+      "number": 0,
+      "group": "examples",
+      "conditions": [
+        "作品、两位作者互寄的手绘明信片和本人公开 X"
+      ],
+      "q": "我想关注一位把自己每周的生活数据手绘成明信片、寄给另一位设计师的创作者，给我作品和她个人的 X 账号。",
+      "review": "作品记录与访谈都列出署名，另一个节目给出了这位作者的 X。",
+      "before": true,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": true,
+      "observation": {
+        "people": [
+          {
+            "name": "Giorgia Lupi",
+            "work": "Co-author · Dear Data",
+            "proof": "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+            "title": "\"Dear Data\" with Giorgia Lupi and Stefanie Posavec",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+              "https://en.wikipedia.org/wiki/Dear_Data",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-and-stefanie-posavec-authors-of-dear-data/id1088398598?i=1000375474153",
+              "https://podcasts.apple.com/us/podcast/ep-158-bringing-data-to-life-with-information-designer/id1106679693?i=1000722673143",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476",
+              "https://podcasts.apple.com/us/podcast/episode-16-data-visualization-with-giorgia-lupi/id1266849681?i=1000428349882"
+            ],
+            "links": [
+              "https://x.com/giorgialupi"
+            ],
+            "mail": false,
+            "x": "https://x.com/giorgialupi",
+            "ref": "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 6346,
+        "profiles": 10,
+        "reviewed": 9,
+        "phases": {
+          "interpret": 21,
+          "discover": 4574,
+          "verify": 7,
+          "rank": 0,
+          "contact": 1744
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "people",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [
+          {
+            "name": "Giorgia Lupi",
+            "work": "Co-author · Dear Data",
+            "proof": "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+            "title": "\"Dear Data\" with Giorgia Lupi and Stefanie Posavec",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/dear-data-with-giorgia-lupi-and-stefanie-posavec/id502854960?i=1000357803657",
+              "https://en.wikipedia.org/wiki/Dear_Data",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-and-stefanie-posavec-authors-of-dear-data/id1088398598?i=1000375474153",
+              "https://podcasts.apple.com/us/podcast/ep-158-bringing-data-to-life-with-information-designer/id1106679693?i=1000722673143",
+              "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476",
+              "https://podcasts.apple.com/us/podcast/episode-16-data-visualization-with-giorgia-lupi/id1266849681?i=1000428349882"
+            ],
+            "links": [
+              "https://x.com/giorgialupi"
+            ],
+            "mail": false,
+            "x": "https://x.com/giorgialupi",
+            "ref": "https://podcasts.apple.com/us/podcast/giorgia-lupi-information-designer-and-partner-at/id1678592489?i=1000606405476"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 6646,
+        "profiles": 10,
+        "reviewed": 9,
+        "phases": {
+          "interpret": 24,
+          "discover": 4772,
+          "verify": 5,
+          "rank": 1,
+          "contact": 1844
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "people",
+          "work"
+        ]
+      },
+      "recordHash": "d7316df3ae5dc2bc9d5fc9341050aa2496458b7294801a21a1963ab7beebdc85"
+    },
+    {
+      "number": 1,
+      "group": "examples",
+      "conditions": [
+        "美国室内垂直农业、草莓进入商超、业务负责人、合作入口"
+      ],
+      "q": "我们想在美国用室内垂直农场种高端草莓，找一位已经把草莓卖进当地超市的业务负责人，给我能谈合作的入口。",
+      "review": "机构资料和访谈一致，合作表单由公司接收，不能保证本人收到。",
+      "before": true,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Hiroki Koga",
+            "work": "Founder · Oishii",
+            "proof": "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+            "title": "s3e35- Hiroki Koga - Vertical Farming at Commercial Scale",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+              "https://en.wikipedia.org/wiki/Oishii",
+              "https://oishii.com/pages/contact"
+            ],
+            "links": [
+              "https://oishii.com/pages/contact"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 7921,
+        "profiles": 1,
+        "reviewed": 1,
+        "phases": {
+          "interpret": 2197,
+          "discover": 5723,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "people",
+          "contact"
+        ]
+      },
+      "initial": {
+        "people": [
+          {
+            "name": "Hiroki Koga",
+            "work": "Founder · Oishii",
+            "proof": "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+            "title": "s3e35- Hiroki Koga - Vertical Farming at Commercial Scale",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/s3e35-hiroki-koga-vertical-farming-at-commercial-scale/id1511223976?i=1000524197308",
+              "https://en.wikipedia.org/wiki/Oishii",
+              "https://oishii.com/pages/contact"
+            ],
+            "links": [
+              "https://oishii.com/pages/contact"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 10216,
+        "profiles": 1,
+        "reviewed": 1,
+        "phases": {
+          "interpret": 3674,
+          "discover": 6540,
+          "verify": 1,
+          "rank": 0,
+          "contact": 1
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "people",
+          "contact"
+        ]
+      },
+      "recordHash": "bb0377fd9f1a5e1cd38ea3ecd0a34f2602233ec7c5756d27374edc9627f4de74"
+    },
+    {
+      "number": 2,
+      "group": "examples",
+      "conditions": [
+        "不同团队的两位创始人、两种减少浪费的方法、说明谁更适合减少过量备餐"
+      ],
+      "q": "我们想减少餐厅食物浪费。找两位创始人对比，一位做剩餐销售平台，一位做厨房垃圾称重工具。我们想在开餐前减少备餐过量，应该先找谁？",
+      "review": "先找做厨房称重的人。另一组解决剩餐销售。已找到后一位的个人主页，前一位的直接渠道还需核对。",
+      "before": true,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Page Schult",
+            "work": "co-founder and CEO · Topanga",
+            "proof": "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+            "title": "Solving Food Service's $1 Trillion Waste Problem with AI Kitchen Intelligence",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+              "https://podcasts.apple.com/us/podcast/092-building-circular-economies-with-page-schult/id1514235600?i=1000629901521"
+            ],
+            "links": [],
+            "mail": false
+          },
+          {
+            "name": "Jamie Crummie",
+            "work": "co-founder · Too Good To Go",
+            "proof": "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+            "title": "Jamie Crummie - Too Good To Go Co-Founder | Combatting Food Waste By Empowering People",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+              "https://podcasts.apple.com/us/podcast/zero-waste-week-jamie-crummie-too-good-to-go/id1489622496?i=1000490346413",
+              "https://podcasts.apple.com/us/podcast/ee-207-surprise-delight-save-the-world-with-jamie-crummie/id1455026112?i=1000579523960",
+              "https://podcasts.apple.com/us/podcast/dairy-dialog-podcast-119-danone-faerch-too-good-to-go/id1270627223?i=1000507572433",
+              "https://podcasts.apple.com/us/podcast/reducing-global-food-waste-a-founders-story/id1686799215?i=1000642577040"
+            ],
+            "links": [
+              "https://www.linkedin.com/in/jamie-crummie-4157ba84"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 5925,
+        "profiles": 2,
+        "reviewed": 2,
+        "phases": {
+          "interpret": 1985,
+          "discover": 3277,
+          "verify": 1,
+          "rank": 1,
+          "contact": 661
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "initial": {
+        "people": [
+          {
+            "name": "Page Schult",
+            "work": "co-founder and CEO · Topanga",
+            "proof": "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+            "title": "Solving Food Service's $1 Trillion Waste Problem with AI Kitchen Intelligence",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/solving-food-services-%241-trillion-waste-problem-with/id1684831902?i=1000712308158",
+              "https://podcasts.apple.com/us/podcast/092-building-circular-economies-with-page-schult/id1514235600?i=1000629901521"
+            ],
+            "links": [],
+            "mail": false
+          },
+          {
+            "name": "Jamie Crummie",
+            "work": "co-founder · Too Good To Go",
+            "proof": "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+            "title": "Jamie Crummie - Too Good To Go Co-Founder | Combatting Food Waste By Empowering People",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/jamie-crummie-too-good-to-go-co-founder-combatting/id1522645094?i=1000529625030",
+              "https://podcasts.apple.com/us/podcast/zero-waste-week-jamie-crummie-too-good-to-go/id1489622496?i=1000490346413",
+              "https://podcasts.apple.com/us/podcast/ee-207-surprise-delight-save-the-world-with-jamie-crummie/id1455026112?i=1000579523960",
+              "https://podcasts.apple.com/us/podcast/dairy-dialog-podcast-119-danone-faerch-too-good-to-go/id1270627223?i=1000507572433",
+              "https://podcasts.apple.com/us/podcast/reducing-global-food-waste-a-founders-story/id1686799215?i=1000642577040"
+            ],
+            "links": [
+              "https://www.linkedin.com/in/jamie-crummie-4157ba84"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 4892,
+        "profiles": 2,
+        "reviewed": 2,
+        "phases": {
+          "interpret": 1592,
+          "discover": 2648,
+          "verify": 1,
+          "rank": 1,
+          "contact": 650
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "recordHash": "8dd3e5c6bef9a66a335b1a57281518963e57799cfcc2e8474834f04ce8e180a8"
+    },
+    {
+      "number": 3,
+      "group": "regression",
+      "conditions": [
+        "创始人和直接从空气捕获二氧化碳的产品，不能只看碳减排"
+      ],
+      "q": "Find a founder who built a company that removes carbon dioxide from the air.",
+      "review": "多份节目资料写明其创办的公司和直接空气捕集方向，尚无已核实的联系入口。",
+      "before": false,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Martin Freimüller",
+            "work": "Founder · Octavia Carbon",
+            "proof": "https://podcasts.apple.com/us/podcast/37-pioneering-direct-air-capture-in-kenya-martin-freim%C3%BCller/id1588199706?i=1000622793701",
+            "title": "#37 Pioneering Direct Air Capture in Kenya - Martin Freimüller, Founder of Octavia Carbon",
+            "refs": [
+              "https://podcasts.apple.com/us/podcast/37-pioneering-direct-air-capture-in-kenya-martin-freim%C3%BCller/id1588199706?i=1000622793701",
+              "https://podcasts.apple.com/us/podcast/230-this-founder-built-a-%245m-climate-tech-startup/id1555107027?i=1000723533183",
+              "https://podcasts.apple.com/us/podcast/should-carbon-dioxide-removal-rejoin-the-mainstream/id1321759767?i=1000764648074",
+              "https://podcasts.apple.com/us/podcast/15-showdown-biochar-vs-direct-air-capture-with-martin/id1790305658?i=1000702614070"
+            ],
+            "links": [],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 4657,
+        "profiles": 7,
+        "reviewed": 7,
+        "phases": {
+          "interpret": 1288,
+          "discover": 3061,
+          "verify": 305,
+          "rank": 2,
+          "contact": 1
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 4,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "mismatch",
+        "ms": 5473,
+        "profiles": 3,
+        "reviewed": 3,
+        "phases": {
+          "interpret": 1444,
+          "discover": 4028,
+          "verify": 1,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 4,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "recordHash": "8ee4bfd69a818ea2cb06edeb3dc8352163f9a2ce783124a34c58bedd8779a852"
+    },
+    {
+      "number": 4,
+      "group": "regression",
+      "conditions": [
+        "开源分析型数据库和本人开发证据"
+      ],
+      "q": "I need an engineer who built an open source database for analytics.",
+      "review": "只识别出开源和数据库，尚未证实分析用途及个人贡献。",
+      "before": false,
+      "pass": false,
+      "focus": false,
+      "first": false,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2677,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1370,
+          "discover": 1307,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 2,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2519,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1370,
+          "discover": 1149,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 2,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "1487172db5ba7d90fc468aa5c5f53e1b5c7db094a8d599b8ea3d0d512aa5f346"
+    },
+    {
+      "number": 5,
+      "group": "regression",
+      "conditions": [
+        "只推荐一位创始人、产品确实记录会议、提供联系入口"
+      ],
+      "q": "帮我找一个做过 AI 会议记录产品的创始人，要能联系到他。",
+      "review": "产品介绍写明生成会议笔记，公开团队资料列出个人主页。排期和预约不算会议记录。",
+      "before": true,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Finnian Brown",
+            "work": "Founder & CEO - Aqua Voice",
+            "proof": "https://www.ycombinator.com/companies/aqua-voice",
+            "title": "Aqua Voice",
+            "refs": [
+              "https://www.ycombinator.com/companies/aqua-voice",
+              "https://aquavoice.com/"
+            ],
+            "links": [
+              "https://www.linkedin.com/in/finn-brown-3b0b56113",
+              "https://x.com/finnatsea"
+            ],
+            "mail": false,
+            "x": "https://x.com/finnatsea",
+            "ref": "https://www.ycombinator.com/companies/aqua-voice"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 5695,
+        "profiles": 8,
+        "reviewed": 8,
+        "phases": {
+          "interpret": 1684,
+          "discover": 1818,
+          "verify": 546,
+          "rank": 2,
+          "contact": 1645
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 1,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work",
+          "people",
+          "identity"
+        ]
+      },
+      "initial": {
+        "people": [
+          {
+            "name": "Finnian Brown",
+            "work": "Founder & CEO - Aqua Voice",
+            "proof": "https://www.ycombinator.com/companies/aqua-voice",
+            "title": "Aqua Voice",
+            "refs": [
+              "https://www.ycombinator.com/companies/aqua-voice",
+              "https://aquavoice.com/"
+            ],
+            "links": [
+              "https://www.linkedin.com/in/finn-brown-3b0b56113",
+              "https://x.com/finnatsea"
+            ],
+            "mail": false,
+            "x": "https://x.com/finnatsea",
+            "ref": "https://www.ycombinator.com/companies/aqua-voice"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 5605,
+        "profiles": 8,
+        "reviewed": 8,
+        "phases": {
+          "interpret": 1420,
+          "discover": 2346,
+          "verify": 526,
+          "rank": 2,
+          "contact": 1311
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 1,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work",
+          "people",
+          "identity"
+        ]
+      },
+      "recordHash": "edcc4a9db366ad55192b414b464e9ac0e94dad4d5b124359cd17d24d4c391ab6"
+    },
+    {
+      "number": 6,
+      "group": "regression",
+      "conditions": [
+        "推出可重复灌装包装服务的创始人及产品记录"
+      ],
+      "q": "Find a founder who launched a refillable packaging service.",
+      "review": "方向已识别，未能同时核实创始人和已上线服务。",
+      "before": false,
+      "pass": false,
+      "focus": true,
+      "first": false,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "mismatch",
+        "ms": 3709,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1388,
+          "discover": 2321,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 1,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "mismatch",
+        "ms": 3326,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1508,
+          "discover": 1818,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 1,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "10bf81c56200692ea4d3f51d6b66fc71c3c9f92de70294027e4783fd4bc1b28e"
+    },
+    {
+      "number": 7,
+      "group": "regression",
+      "conditions": [
+        "缺少方向时先确认要解决的问题"
+      ],
+      "q": "我想找人聊聊，不确定该找谁，最好是大咖。",
+      "review": "先询问需要解决的问题，没有推荐人选。",
+      "before": true,
+      "pass": true,
+      "focus": false,
+      "first": false,
+      "clarify": true,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "你希望这个人帮你解决什么问题？",
+        "reason": "clarify",
+        "ms": 1,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {},
+        "incomplete": false,
+        "credit": null,
+        "parallel": []
+      },
+      "initial": {
+        "people": [],
+        "prompt": "你希望这个人帮你解决什么问题？",
+        "reason": "clarify",
+        "ms": 2,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {},
+        "incomplete": false,
+        "credit": null,
+        "parallel": []
+      },
+      "recordHash": "ec47de88ff98ecf2d44c38b6222e6e06078af44e01930cb6ef983c84f865a74e"
+    },
+    {
+      "number": 8,
+      "group": "regression",
+      "conditions": [
+        "先问项目方向及希望对方提供什么帮助"
+      ],
+      "q": "我最近想做点新东西，能帮我找几个值得聊的人吗？",
+      "review": "先问项目和具体帮助，未直接给出名单。",
+      "before": true,
+      "pass": true,
+      "focus": false,
+      "first": false,
+      "clarify": true,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "你在做什么项目，希望对方帮你推进哪件事？",
+        "reason": "clarify",
+        "ms": 1,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {},
+        "incomplete": false,
+        "credit": null,
+        "parallel": []
+      },
+      "initial": {
+        "people": [],
+        "prompt": "你在做什么项目，希望对方帮你推进哪件事？",
+        "reason": "clarify",
+        "ms": 1,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {},
+        "incomplete": false,
+        "credit": null,
+        "parallel": []
+      },
+      "recordHash": "c8edd80dda3d5807106795c8454b909e368fec4679b98f0375dcf152902725a0"
+    },
+    {
+      "number": 9,
+      "group": "regression",
+      "conditions": [
+        "Python 从 PDF 提取表格的开源项目、维护者及维护证据"
+      ],
+      "q": "Who maintains an open-source Python library for extracting tables from PDF files? I want to discuss a bug involving merged cells.",
+      "review": "项目文档、维护记录和 GitHub 账号可以对照，并列出反馈问题的入口。",
+      "before": true,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Aki Ariga",
+            "work": "Maintainer · chezou/tabula-py",
+            "proof": "https://github.com/chezou/tabula-py/blob/master/README.md",
+            "title": "chezou/tabula-py · README",
+            "refs": [
+              "https://github.com/chezou/tabula-py/blob/master/README.md",
+              "https://github.com/chezou/tabula-py/commit/2d239b17e49ae785950b80ff0366c2448ed589bf",
+              "https://github.com/chezou/tabula-py/commit/f57323e43a1d2c224c9847422b602b421892bd6c",
+              "https://github.com/chezou/tabula-py/commit/1ca64e6a6bee89dc81b2f5f27392b3543b7e3b22",
+              "https://github.com/chezou/tabula-py/issues",
+              "https://dev.to/chezou"
+            ],
+            "links": [
+              "https://github.com/chezou",
+              "https://github.com/chezou/tabula-py/issues",
+              "https://x.com/chezou"
+            ],
+            "mail": false,
+            "x": "https://x.com/chezou",
+            "ref": "https://dev.to/chezou"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 8082,
+        "profiles": 3,
+        "reviewed": 3,
+        "phases": {
+          "interpret": 1336,
+          "discover": 5169,
+          "verify": 1,
+          "rank": 0,
+          "contact": 1576
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity",
+          "contact"
+        ]
+      },
+      "initial": {
+        "people": [
+          {
+            "name": "Aki Ariga",
+            "work": "Maintainer · chezou/tabula-py",
+            "proof": "https://github.com/chezou/tabula-py/blob/master/README.md",
+            "title": "chezou/tabula-py · README",
+            "refs": [
+              "https://github.com/chezou/tabula-py/blob/master/README.md",
+              "https://github.com/chezou/tabula-py/commit/2d239b17e49ae785950b80ff0366c2448ed589bf",
+              "https://github.com/chezou/tabula-py/commit/f57323e43a1d2c224c9847422b602b421892bd6c",
+              "https://github.com/chezou/tabula-py/commit/1ca64e6a6bee89dc81b2f5f27392b3543b7e3b22",
+              "https://github.com/chezou/tabula-py/issues",
+              "https://dev.to/chezou"
+            ],
+            "links": [
+              "https://github.com/chezou",
+              "https://github.com/chezou/tabula-py/issues",
+              "https://x.com/chezou"
+            ],
+            "mail": false,
+            "x": "https://x.com/chezou",
+            "ref": "https://dev.to/chezou"
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 8236,
+        "profiles": 3,
+        "reviewed": 3,
+        "phases": {
+          "interpret": 1296,
+          "discover": 5157,
+          "verify": 0,
+          "rank": 1,
+          "contact": 1782
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity",
+          "contact"
+        ]
+      },
+      "recordHash": "dd9ef4c6ee5025c39befc13c3912a3d819bb13cc310909333b180d10f1c1bd87"
+    },
+    {
+      "number": 10,
+      "group": "regression",
+      "conditions": [
+        "核对多名投资人本人、早期电池技术投资和种子轮证据"
+      ],
+      "q": "我们做低成本钠离子电池，准备融种子轮。能找几位投过早期电池技术的投资人吗？",
+      "review": "未找到可把本人和具体早期电池项目关联起来的证据。",
+      "before": false,
+      "pass": false,
+      "focus": true,
+      "first": false,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 3376,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 2803,
+          "discover": 573,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2025,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1508,
+          "discover": 516,
+          "verify": 0,
+          "rank": 0,
+          "contact": 1
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "2ae1fb63e0fdcf18c7096b7eec8604925a755d243aba46ba323ca77b41991613"
+    },
+    {
+      "number": 11,
+      "group": "regression",
+      "conditions": [
+        "独立游戏作者、本人 X 和自制游戏像素画原帖"
+      ],
+      "q": "Find me an indie game creator who shares pixel art from their own games on X. I’d like to follow their work.",
+      "review": "检索受限，未能同时核实独立游戏归属和本人像素画原帖。",
+      "before": false,
+      "pass": false,
+      "focus": false,
+      "first": false,
+      "clarify": false,
+      "x": true,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2854,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1198,
+          "discover": 1656,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 2,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2152,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1183,
+          "discover": 969,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "fec2bdd8c11709c587ed4c221ee555c87ef7ba705c231f89c0a6c3dcd4764c0e"
+    },
+    {
+      "number": 12,
+      "group": "regression",
+      "conditions": [
+        "淡水鱼多样性研究、论文署名、河流现场研究"
+      ],
+      "q": "想请教用环境 DNA 监测淡水鱼类多样性的研究者，有哪些人做过实际的河流采样研究？",
+      "review": "在公开摘要核对到研究场景和方法，再检查作者署名。学术档案不等于可直接联系。",
+      "before": false,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "observation": {
+        "people": [
+          {
+            "name": "Dominik Kirschner",
+            "work": "Research author (2026) - Swiss Federal Institute for Forest, Snow and Landscape Research",
+            "proof": "https://doi.org/10.1002/ece3.73240",
+            "title": "Geographic Patterns of Intra- and Interspecific Diversity of Riverine Fish Species in the Italian Northern Apennines and Ligurian Alps.",
+            "refs": [
+              "https://doi.org/10.1002/ece3.73240",
+              "https://pubmed.ncbi.nlm.nih.gov/41948222/",
+              "https://openalex.org/W4399928852"
+            ],
+            "links": [
+              "https://orcid.org/0000-0001-5592-0494"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 9393,
+        "profiles": 7,
+        "reviewed": 7,
+        "phases": {
+          "interpret": 1703,
+          "discover": 5474,
+          "verify": 1,
+          "rank": 1,
+          "contact": 2214
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 5888,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1378,
+          "discover": 4510,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan"
+        ]
+      },
+      "recordHash": "95391d385c904f4d70a57c3f32dd52b05411766c0be41512fde5ac840794fe57"
+    },
+    {
+      "number": 13,
+      "group": "regression",
+      "conditions": [
+        "纸本文物修复、地图经验和伦敦线下评估"
+      ],
+      "q": "I have a torn nineteenth-century map in London. Who could assess and repair the original paper in person?",
+      "review": "中途一轮错误推荐了两位纸本修复从业者，都没有充分的地图经验和伦敦当面评估证据。补充检查后两人均未通过，仍未完成。",
+      "before": false,
+      "pass": false,
+      "focus": true,
+      "first": false,
+      "clarify": false,
+      "x": false,
+      "previousCount": 2,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "mismatch",
+        "ms": 4785,
+        "profiles": 17,
+        "reviewed": 8,
+        "phases": {
+          "interpret": 2113,
+          "discover": 2661,
+          "verify": 10,
+          "rank": 0,
+          "contact": 1
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "people",
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 4489,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1849,
+          "discover": 2640,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "fe1e57283cae38d72ce163f2498e6844d981c6b9a1b62193bc23d530ad9ea63e"
+    },
+    {
+      "number": 14,
+      "group": "new",
+      "conditions": [
+        "每人都有本人 X 账号和近 30 天发布的制作过程原帖。"
+      ],
+      "q": "我想找在东京做独立游戏的美术师，给我他们的 X 账号，最好最近还在发制作过程。",
+      "review": "未找到可核实地点、作品及近期制作过程原帖的本人账号。",
+      "before": false,
+      "pass": false,
+      "focus": false,
+      "first": false,
+      "clarify": false,
+      "x": true,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 1890,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1478,
+          "discover": 412,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "mismatch",
+        "ms": 3278,
+        "profiles": 15,
+        "reviewed": 10,
+        "phases": {
+          "interpret": 1977,
+          "discover": 1289,
+          "verify": 11,
+          "rank": 0,
+          "contact": 1
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "people",
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "52d4a33fc7035470f36066e74aa31dbccc090f1a747e425d5cda5668fb451c7e"
+    },
+    {
+      "number": 15,
+      "group": "new",
+      "conditions": [
+        "本人 X 原帖讲述自己处理的社区电台运营工作。"
+      ],
+      "q": "Who’s been posting firsthand accounts of running a community radio station on X? I’d love to interview someone.",
+      "review": "未取得讲述本人实际运营工作的原帖。只找到电台名或主页也不通过。",
+      "before": false,
+      "pass": false,
+      "focus": true,
+      "first": false,
+      "clarify": false,
+      "x": true,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2073,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1250,
+          "discover": 823,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 3691,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1310,
+          "discover": 2381,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "2e0670e7cd6acbd00141b905004ab212d1933647aa2f07d0a389044cc65356b3"
+    },
+    {
+      "number": 16,
+      "group": "new",
+      "conditions": [
+        "核对署名，研究直接涉及夜间照明与候鸟迁徙。"
+      ],
+      "q": "我想请一位研究城市夜间照明对候鸟迁徙影响的论文作者来做分享。",
+      "review": "优先展示题名直接涉及城市夜间灯光与迁徙的研究。三份论文记录可关联同一作者，ORCID 是学术档案。",
+      "before": false,
+      "pass": true,
+      "focus": true,
+      "first": true,
+      "clarify": false,
+      "x": false,
+      "previousCount": 1,
+      "observation": {
+        "people": [
+          {
+            "name": "Andrew Farnsworth",
+            "work": "Research author (2017) - Cornell University",
+            "proof": "https://doi.org/10.1111/gcb.13792",
+            "title": "Seasonal associations with urban light pollution for nocturnally migrating bird populations.",
+            "refs": [
+              "https://doi.org/10.1111/gcb.13792",
+              "https://pubmed.ncbi.nlm.nih.gov/28695706/",
+              "https://openalex.org/W2734713803",
+              "https://doi.org/10.1073/pnas.1708574114",
+              "https://openalex.org/W2764236610",
+              "https://doi.org/10.1073/pnas.2101666118",
+              "https://openalex.org/W3168658853"
+            ],
+            "links": [
+              "https://orcid.org/0000-0002-9854-4449"
+            ],
+            "mail": false
+          }
+        ],
+        "prompt": "",
+        "reason": "ok",
+        "ms": 14265,
+        "profiles": 9,
+        "reviewed": 9,
+        "phases": {
+          "interpret": 5864,
+          "discover": 4399,
+          "verify": 2,
+          "rank": 3,
+          "contact": 3997
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan",
+          "work",
+          "identity"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 8173,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 5272,
+          "discover": 2901,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 0,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "a06e19da25039dcfd69fdc34cc5fc8ab4f6b38e5e3007e03efbf43d5122bd3ae"
+    },
+    {
+      "number": 17,
+      "group": "new",
+      "conditions": [
+        "先问食品生意类型、经营地点和需要的帮助。"
+      ],
+      "q": "I need someone who can help me get my food business off the ground.",
+      "review": "先问生意类型、经营地点和眼下最需要的帮助。",
+      "before": false,
+      "pass": true,
+      "focus": false,
+      "first": false,
+      "clarify": true,
+      "x": false,
+      "observation": {
+        "people": [],
+        "prompt": "What kind of business are you starting, where will you operate, and what do you need help with first?",
+        "reason": "clarify",
+        "ms": 0,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {},
+        "incomplete": false,
+        "credit": null,
+        "parallel": []
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 4980,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 3964,
+          "discover": 1016,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": {
+          "interviewCredits": 1,
+          "read": 0,
+          "credited": 0,
+          "checked": 0,
+          "verified": 0
+        },
+        "parallel": [
+          "plan",
+          "work"
+        ]
+      },
+      "recordHash": "cd0c542e319664df770a4d30678c1e6dc7eebd468e8906dd5744c1d0fc87da33"
+    },
+    {
+      "number": 18,
+      "group": "new",
+      "conditions": [
+        "有公开证据证明本人负责烘焙门店从单店到多店的扩张。"
+      ],
+      "q": "我们准备在成都开第二家面包店，想找亲自负责过从一家店扩到多家店的运营负责人。",
+      "review": "没有核实本人在烘焙门店从一店到多店中的运营职责。",
+      "before": false,
+      "pass": false,
+      "focus": true,
+      "first": false,
+      "clarify": false,
+      "x": false,
+      "previousCount": 0,
+      "observation": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2118,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1527,
+          "discover": 591,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan"
+        ]
+      },
+      "initial": {
+        "people": [],
+        "prompt": "",
+        "reason": "offline",
+        "ms": 2073,
+        "profiles": 0,
+        "reviewed": 0,
+        "phases": {
+          "interpret": 1495,
+          "discover": 578,
+          "verify": 0,
+          "rank": 0,
+          "contact": 0
+        },
+        "incomplete": true,
+        "credit": null,
+        "parallel": [
+          "plan"
+        ]
+      },
+      "recordHash": "eb26aecc121ee20604e48751a3978dfca93291c4abc52f403b633545cd70698e"
+    }
+  ],
+  "summary": {
+    "examples": {
+      "total": [
+        3,
+        3
+      ],
+      "initial": [
+        3,
+        3
+      ],
+      "clarify": [
+        0,
+        0
+      ],
+      "target": [
+        3,
+        3
+      ],
+      "found": [
+        3,
+        3
+      ],
+      "reviewed": [
+        3,
+        3
+      ],
+      "sourced": [
+        4,
+        4
+      ],
+      "first": [
+        3,
+        3
+      ],
+      "contact": [
+        3,
+        4
+      ],
+      "x": [
+        1,
+        1
+      ],
+      "completed": [
+        3,
+        3
+      ],
+      "limits": [
+        3,
+        3
+      ],
+      "added": [
+        0,
+        3
+      ],
+      "median": 6346
+    },
+    "regression": {
+      "total": [
+        6,
+        11
+      ],
+      "initial": [
+        4,
+        11
+      ],
+      "clarify": [
+        2,
+        2
+      ],
+      "target": [
+        7,
+        9
+      ],
+      "found": [
+        5,
+        9
+      ],
+      "reviewed": [
+        5,
+        9
+      ],
+      "sourced": [
+        4,
+        4
+      ],
+      "first": [
+        4,
+        4
+      ],
+      "contact": [
+        2,
+        4
+      ],
+      "x": [
+        0,
+        1
+      ],
+      "completed": [
+        4,
+        9
+      ],
+      "limits": [
+        9,
+        9
+      ],
+      "added": [
+        0,
+        9
+      ],
+      "median": 4657
+    },
+    "new": {
+      "total": [
+        2,
+        5
+      ],
+      "initial": [
+        0,
+        5
+      ],
+      "clarify": [
+        1,
+        1
+      ],
+      "target": [
+        3,
+        4
+      ],
+      "found": [
+        1,
+        4
+      ],
+      "reviewed": [
+        1,
+        4
+      ],
+      "sourced": [
+        1,
+        1
+      ],
+      "first": [
+        1,
+        1
+      ],
+      "contact": [
+        0,
+        1
+      ],
+      "x": [
+        0,
+        2
+      ],
+      "completed": [
+        1,
+        4
+      ],
+      "limits": [
+        4,
+        4
+      ],
+      "added": [
+        0,
+        4
+      ],
+      "median": 2096
+    }
+  }
+}

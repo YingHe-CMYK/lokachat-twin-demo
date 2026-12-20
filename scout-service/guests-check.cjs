@@ -19,6 +19,13 @@ for(const other of [a,sample(3,a.body),sample(4,b.body,a.guest),sample(5,b.body.
 const x=G.corroborate(lead,[b])
 assert.equal(x.guests.count,2)
 assert.equal(x.xAccount.url,'https://x.com/ellenexample')
+const signature='Ellen Jones at Oak Systems shares climate research.\nEllen Jones - https://www.linkedin.com/in/ellen-jones-12/'
+const fromFooter=G.corroborate(lead,[b,sample(11,signature)])
+assert.equal(fromFooter.url,'https://www.linkedin.com/in/ellen-jones-12')
+assert(fromFooter.guests.records.some(s=>s.url.includes('id11?')))
+for(const footer of [signature.replace('Oak Systems','Oak SystemsPlus'),signature.replace('Jones -','Jonas -'),signature.replace('ellen-jones','ellen-johnson'),signature.replace('/in/','/company/'),signature.replace('www.linkedin.com','www.linkedin.com.redirect.com')])
+ assert(!G.corroborate(lead,[b,sample(11,footer)]).url.includes('linkedin.com'))
+assert(!G.corroborate(lead,[b,sample(11,signature),sample(12,signature.replace('12/','34/'))]).url.includes('linkedin.com'))
 const conflict=G.corroborate(lead,[b,sample(8,'In the studio Ellen Jones, co-founder of Oak Systems, shares a lesson.\nEllen Jones on Twitter: https://x.com/mismatch')])
 assert(!conflict.xAccount&&conflict.accountConflict)
 assert(!G.corroborate(lead,[sample(9,b.body.replace('Ellen Jones on','Someone Else on'))]).xAccount)

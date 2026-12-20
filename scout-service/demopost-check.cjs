@@ -47,3 +47,10 @@ async function run({query=q,replace={},record={url},result=api,ctx={}}={}){
  assert.equal((await run({ctx:{since:'2099-01-01'}})).demoPost,undefined)
  console.log('Original demo status binding, attribution, offline execution, subject and unavailable-provider checks passed.')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+const firsthand='Who has been posting firsthand accounts of running a community radio station on X?'
+const focus={dimensionKeys:['community radio']}
+assert(check.required(firsthand))
+assert(check.relevant('I manage the community radio outlet and train our volunteers.',firsthand,focus))
+for(const message of ['The community radio team is hiring.','I manage a studio. A friend runs the community radio station.','I hope to run a community radio station.','RT @someone I run a community radio station.'])
+ assert(!check.relevant(message,firsthand,focus))

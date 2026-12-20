@@ -16,6 +16,8 @@ const ScoutIntent=(()=>{
   return true
  }
  const lexicon=[
+  ['社区电台','community radio',/社区电台|社区广播|\bcommunity radio\b/i],
+  ['烘焙门店','bakery',/面包店|烘焙店|面包门店|\bbaker(?:y|ies)\b/i,/\bbaker(?:y|ies)\b|面包店|烘焙店/i],
   ['线下快闪店','pop-up retail',/快闪店|快闪活动|pop[- ]?up (?:store|shop|retail)/i],
   ['独立品牌','independent brand',/独立品牌|independent brand|indie brand/i],
   ['无障碍设计','accessible design',/无障碍设计|accessible design|design accessibility|accessibility design|inclusive design/i],
@@ -58,7 +60,7 @@ const ScoutIntent=(()=>{
   ['仓储物流','warehousing',/仓储|仓库物流|物流仓|warehous|order fulfillment/i],
   ['医疗影像','medical imaging',/医疗影像|医学影像|放射影像|medical imaging|radiology|diagnostic imaging/i],
   ['光伏','solar energy',/光伏|太阳能|photovoltaic|solar (?:panels?|energy|power)/i],
-  ['直接空气碳捕集','direct air capture',airCapture],
+  ['直接空气碳捕集','direct air capture',airCapture,airCapture],
   ['碳捕集','carbon capture',/碳捕(?:集|获|捉)|碳移除|捕(?:集|获|捉)(?:二氧化碳|CO[2₂])|(?:carbon(?: dioxide)?|co[2₂])[- ](?:capture|removal)|direct[- ]air[- ]capture/i],
   ['跨境支付','cross-border payments',/跨境支付|跨国支付|cross.border payments?|international payments/i],
   ['教育科技','edtech',/教育科技|在线教育|\bedtech\b|education technology/i],
@@ -155,10 +157,16 @@ const ScoutIntent=(()=>{
     clarify=question(t('你最想先改善哪一步？','Which part of growth matters most?'),[t('降低获客成本','Reduce user acquisition cost'),t('提升试用转付费','Improve trial-to-paid conversion'),t('提高用户留存','Raise the retention rate')])
    else if(/^(?:想|打算|我想|我们想|请帮我|希望|找人|想找人|需要|要)?(?:找|认识|聊聊|请教|对接)?.{0,14}(?:合作者|合作伙伴|合适的人聊聊|有人脉的人|认识点人|找个方向|从哪入手)[？。！? ]*$|^(?:i'm |i am )?(?:looking for|find|i need) (?:a |an )?(?:good |suitable )?(?:partner|someone to collaborate with)[.? ]*$/i.test(input))
     clarify=question(t('这次合作最需要对方带来什么？','What do you need from a partner?'),[t('一起开发产品，找技术合伙人','Build a product with a technical founder'),t('打开销售渠道，找增长负责人','Reach new customers with a growth lead'),t('为项目融资，找投资人','Raise capital from investors')])
-   else if(/^(?:想|我|给|帮|请|能否|一下|认识|找到?|联系|推荐|需要|最|高手|牛人|厉害|好|合适|的|人|专家|顶尖|优秀|选|谁|是|找出|大牛|位|合作|做|个|聊聊|很|靠谱|牛|AI|方向|懂|擅长|[？?。！,\s，])+$/i.test(vague)||
+   else if(/^(?:想|我|给|帮|请|能否|一下|认识|找到?|联系|推荐|需要|最|高手|大咖|不确定|没想好|不知道|应该|该|和|要|先|谁合适|合适|牛人|厉害|好|合适|的|人|专家|顶尖|优秀|选|谁|是|找出|大牛|位|合作|做|个|聊聊|很|靠谱|牛|AI|方向|懂|擅长|[？?。！,\s，])+$/i.test(vague)||
     /^(?:(?:who (?:is|are)|who['’]s|(?:help me |can you )?find(?: me)?|show me|recommend|suggest|i need) )?(?:the )?(?:very )?(?:best |top |most qualified |good |great |right |ideal )?(?:person|someone|people|experts?|practitioners?|candidates?|talent|contacts?)(?: (?:to (?:ask|contact|talk to|speak to)|(?:for|in|at) ai))?[.?! ]*$/i.test(vague))
     clarify=question(t('你希望这个人帮你解决什么问题？','What would you like this person to help with?'),[t('为 AI 产品找种子轮投资人','Find seed investors for AI products'),t('找做过大模型网关的创始人','Find founders building LLM gateways'),t('请教订阅产品的付费转化','Improve subscription paywall conversion')])
   }
+  // For a broad venture request, choosing a specialist before knowing the
+  // operation and the bottleneck can send the user to the wrong profession.
+  if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&
+    /(?:生意|创业|开店|business|startup|venture)/i.test(input)&&/(?:做起来|迈出第一步|起步|从哪开始|帮.{0,3}创业|off the ground|get started|where to start|starting (?:out|a business)|start my)/i.test(input)&&
+    !/融资|投放|开第二|选址|找客户|许可|推广|fundraising|raising|permit|licen[cs]ing|marketing|location|finding customers/i.test(input))
+   clarify=question(t('你打算在哪里做哪种生意，眼下最需要对方帮你做什么？','What kind of business are you starting, where will you operate, and what do you need help with first?'),[])
   if(!input.includes(' · ')&&!inferRole&&!explicit&&!clarify&&/播客|podcasts?/i.test(input)&&/想.*聊聊|找人聊|认识一些|find someone to talk to|talk to someone/i.test(input)&&!/(?:剪辑|音频|录制|降噪|嘉宾|主持人|营销|投放|增长|后期|audio|marketing|advertising|host|guest)/i.test(input))
    clarify=question(t('你希望通过播客达成什么？','What would you like a podcast to help with?'),[t('找合适的主持人谈合作','Partner with a host'),t('找懂这行的嘉宾','Interview an industry expert'),t('请教做过播客营销的增长负责人','Learn from a podcast marketer')])
   if(!inferRole&&!explicit&&!clarify&&!/@|(?:作者|论文|现任|CEO|CTO|账号|创立|邮箱)|\b(?:authored|accounts?|authors?|paper|profile|created)\b/i.test(target)&&
@@ -360,7 +368,7 @@ const ScoutIntent=(()=>{
   const technical=/技术合作|工程实现|technical partnership|engineering partner/i.test(required)
   const count=input.match(/(?:至少|找|列出|推荐|需要|给我)?\s*([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=不同|创始人|开发者|人选|团队|项目|人\b))|\b(?:at least |top |find (?:me )?|list |recommend (?:me )?|show (?:me )?|suggest |introduce me to |give me |meet |compare |identify |speak (?:to|with) |talk (?:to|with) )(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b/i)
   const quantity=(count?.[1]||count?.[2]||input.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:different |distinct |qualified |technical )?(?:co-?)?(?:founders?|practitioners?|researchers?|people|experts?|developers?|engineers?|teams?|entrepreneurs?|investors?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
-  const oneIntro=/(?:只(?:能|有|够|安排)?|仅(?:能|有)?|就)(?:约|见|安排|打|接|留出|接触|聊|做|开)?(?:一|1)(?:场|通|次)(?:简短的?|介绍|初次|线上|引荐|沟通|视频|电话|会面|会议|交流)|(?:一|1)个(?:具体的?|合适的?|最合适的?)?(?:人选|人(?!工|才|力)|投资人)|\b(?:only |just |for )?(?:one|1|a single) (?:intro(?:ductory)? |short |video |phone )?(?:call|meeting|introduction|intro|conversation|person)\b/i.test(required)
+  const oneIntro=/(?:找|约|推荐|认识|请教|联系|采访)(?:一|1)个[^，。！？,!?]{0,28}(?:工程师|创始人|研究员|作者|负责人|开发者|设计师|投资人|合伙人|专家)|(?:只(?:能|有|够|安排)?|仅(?:能|有)?|就)(?:约|见|安排|打|接|留出|接触|聊|做|开)?(?:一|1)(?:场|通|次)(?:简短的?|介绍|初次|线上|引荐|沟通|视频|电话|会面|会议|交流)|(?:一|1)个(?:具体的?|合适的?|最合适的?)?(?:人选|人(?!工|才|力)|投资人)|\b(?:only |just |for )?(?:one|1|a single) (?:intro(?:ductory)? |short |video |phone )?(?:call|meeting|introduction|intro|conversation|person)\b/i.test(required)
   const minimum=oneIntro&&!quantity?1:quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1):/\b(?:find|show me|recommend|suggest|identify) (?:me )?an? (?:[a-z-]+ ){0,2}(?:founder|co-founder|developer|engineer|investor)\b/i.test(input)?1:0
   const foundedYear=org&&constraints.some(j=>j[0]==='founder')?input.match(/((?:19|20)\d{2})\s*年.{0,7}(?:创办|创立|成立)|(?:found(?:ed|ing)|start(?:ed|ing)).{0,60}\bin ((?:19|20)\d{2})\b/i)?.slice(1).find(Boolean):''
   if(foundedYear)facets.push({label:foundedYear,en:'year',test:s=>s.includes(foundedYear)})

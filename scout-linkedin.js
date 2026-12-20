@@ -112,7 +112,7 @@ async function search(o){
  if(typeof ScoutDemoPost!=='undefined'&&ScoutDemoPost.required(inferred.required)){ctx.requireX=true;ctx.requireDemoPost=true}
  ctx.staff=!!ctx.org&&/\bemployees?\b|\bcurrently working at\b|现任员工|在职员工|目前在职/i.test(inferred.required)&&!/\b(?:former|past|previous)\b|离职|前员工/i.test(inferred.required)
  const requiresMail=/邮箱|电子邮件|\be-?mail(?:s| addresses)?\b/i.test(inferred.required)&&!/不要(?:.*?)(?:邮箱|邮件)|(?:邮箱|邮件).{0,6}(?:不需要|也行|即可|或)|不需要(?:邮箱|邮件)|without (?:an? )?e-?mail|(?:\bor\b|或).{0,15}(?:e-?mail|邮箱)|e-?mail.{0,12}\bor\b/i.test(inferred.required)
- const requiresRoute=/联系方式|公开渠道|如何联系|怎么联系|联系渠道|联系入口|合作的入口|约.{0,4}聊.{0,6}公开渠道|(?:工作)?联络方式|(?:public )?way to reach|提问入口|公开提问|how can I reach|\b(?:contact details?|how (?:can|do) I (?:reach|contact)|where can I ask|contact route|way to (?:reach|contact))\b/i.test(inferred.required)
+ const requiresRoute=/能联系到|能联络到|可以直接联系|能找到本人的|联系方式|公开渠道|如何联系|怎么联系|联系渠道|联系入口|合作的入口|约.{0,4}聊.{0,6}公开渠道|(?:工作)?联络方式|(?:public )?way to reach|提问入口|公开提问|how can I reach|\b(?:contact details?|i can contact|can get in touch|how (?:can|do) I (?:reach|contact)|where can I ask|contact route|way to (?:reach|contact))\b/i.test(inferred.required)
  if(requiresMail||requiresRoute)ctx.contactNeed=requiresMail?'email':'route'
  const since=typeof ScoutPosts!=='undefined'&&ScoutPosts.period(inferred.required)
  if(since){ctx.requireX=true;ctx.since=since}
@@ -126,9 +126,10 @@ async function search(o){
  const target=(ctx.practitioner?['product creators engineers founders',...ctx.dimensionKeys].join(' '):query||input).slice(0,144)
  progress(log,ctx)
  const open=!ctx.route
- const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital,guests,encyclopedia,landscape,branches,studies,accessible,practical]=await Promise.all([
+ const primaryWork=open?exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'):[]
+ const [baseline,focused,web,social,works,catalog,github,wiki,authors,partners,products,profilesX,ventures,historical,recorded,firms,apps,interviews,manuals,makers,capital,guests,encyclopedia,landscape,branches,studies,accessible,practical,,workFirst]=await Promise.all([
   onePass,open?exa('people',(org?'site:linkedin.com/in/ ':'category:people ')+target,profiles):[],
-  open?exa('work',target+' team bio projects interview','Find personal profiles, official team pages and interviews that identify who did the requested work. Include first and last names, responsibilities, linked personal sites and project details.'):[],
+  primaryWork,
   open?exa('x',since?'site:x.com inurl:status '+target+' after:'+since:'site:x.com '+target+' bio','Find relevant public X profiles and original posts by the person about this work. Prioritize full names, current employment and projects.'):[],
   b.academic&&typeof ScoutPapers==='undefined'?publications({...ctx,topic:must||topic}):null,
   !open||ctx.foundedYear||typeof ScoutCatalog==='undefined'?[]:ScoutCatalog.search(o,brief),
@@ -154,7 +155,8 @@ async function search(o){
   open&&ctx.fieldStudy?ScoutFieldStudy.search(o,brief):[],
   open&&ctx.assistive?ScoutAssistive.search(o,brief):[],
   open&&ctx.practice?ScoutPractice.search(o,brief):[],
-  open&&typeof ScoutWork!=='undefined'?ScoutWork.software(o,brief):[]
+  open&&typeof ScoutWork!=='undefined'?ScoutWork.software(o,brief):[],
+  open&&typeof ScoutWorkFirst!=='undefined'?ScoutWorkFirst.search(o,brief,primaryWork,domainOK):[]
  ])
  if(signal.aborted)throw signal.reason
  const sources=[...web,...social,...(works?.pages||[])].filter(domainOK)
@@ -177,7 +179,7 @@ async function search(o){
   const regionOk=placeOK(x.place||x.headline)
   const personal=[occupation,x.headline,x.about].join(' ')
   const foundOnWeb=sources.some(s=>has(s.text,x.name)&&has(s.text,x.org||org))
-  const value=100*Number(!!x.branchEvidence)+80*Number(!!x.landscape)+60*Number(!!x.guests)+12*(x.paperCount||0)+3*Number(!!x.paperContact)+Number(x.position===1)+44*Number(!!x.capital)+75*Number(!!x.handbook)+55*Number(!!(x.company?.verified||x.venture?.verified||x.interview?.verified))+(x.catalog?.quality||0)*4+45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
+  const value=70*Number(!!x.workFirst)+100*Number(!!x.branchEvidence)+80*Number(!!x.landscape)+60*Number(!!x.guests)+12*(x.paperCount||0)+3*Number(!!x.paperContact)+Number(x.position===1)+44*Number(!!x.capital)+75*Number(!!x.handbook)+55*Number(!!(x.company?.verified||x.venture?.verified||x.interview?.verified))+(x.catalog?.quality||0)*4+45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
   const prev=people.get(key)
   const person={...x,org:org||x.org,occupation:current||occupation,jobs,orgOk,roleOk,regionOk,value,eligible:!!(orgOk&&roleOk&&regionOk)}
   if(prev){
@@ -193,7 +195,7 @@ async function search(o){
  }
  const base=baseline.pages.map(parse).filter(Boolean)
  base.forEach(add);focused.map(parse).forEach(add)
- studies.forEach(add);accessible.forEach(add);practical.forEach(add);landscape.forEach(add);branches.forEach(add);encyclopedia.forEach(add);guests.forEach(add);capital.forEach(add);makers.forEach(add);manuals.forEach(add);interviews.forEach(add);apps.forEach(add);historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
+ workFirst.forEach(add);studies.forEach(add);accessible.forEach(add);practical.forEach(add);landscape.forEach(add);branches.forEach(add);encyclopedia.forEach(add);guests.forEach(add);capital.forEach(add);makers.forEach(add);manuals.forEach(add);interviews.forEach(add);apps.forEach(add);historical.forEach(add);recorded.forEach(add);firms.forEach(add);ventures.forEach(add);partners.forEach(add);products.forEach(add);profilesX.forEach(add);catalog.forEach(add);wiki.forEach(add);authors.forEach(add);github?.people.forEach(add)
  for(const page of [...web,...social])if(domainOK(page)||ScoutSocial.mirror(page.url)||ScoutSocial.xAccount(page.url))add(ScoutSocial.seed(page))
  for(const item of (works?.list||[]).slice(0,5)){
   if(!item.name||!item.url||!item.org)continue
@@ -218,12 +220,12 @@ async function search(o){
  mark('discover')
  const check=async x=>{
   if(x.capital)return ScoutCapital.check(x,brief,profileURL)
-  const record=x.assistive||x.practice||x.landscape||x.discussions||x.methods||x.guests||x.maintenance||x.guides||x.answers||x.fixes||x.changes||x.interview||x.company||x.history||x.venture||x.leader||x.builder||x.attribution
+  const record=x.workFirst||x.assistive||x.practice||x.landscape||x.discussions||x.methods||x.guests||x.maintenance||x.guides||x.answers||x.fixes||x.changes||x.interview||x.company||x.history||x.venture||x.leader||x.builder||x.attribution
   if(record){
    const proof=record.proof
    const evidence=[proof,...(record.records||[record.record])].filter(v=>v?.url)
    const supported=!!(record.verified&&(!ctx.requireGitHub||x.github?.url||/^https:\/\/github\.com\/[\w-]+$/.test(x.url))&&proof?.url&&proof.url!==x.url&&evidence.length>=2)
-   const kind=x.assistive?'assistive':x.practice?'practice':x.landscape?'landscape':x.discussions?'discussions':x.methods?'paper':x.guests?'guests':x.maintenance?'maintenance':x.guides?'guides':x.answers?'answers':x.fixes?'fixes':x.changes?'changes':x.interview?'interview':x.company?'company':x.history?'history':x.venture?'venture':x.leader?'leader':x.builder?'builder':'attribution'
+   const kind=x.workFirst?'workFirst':x.assistive?'assistive':x.practice?'practice':x.landscape?'landscape':x.discussions?'discussions':x.methods?'paper':x.guests?'guests':x.maintenance?'maintenance':x.guides?'guides':x.answers?'answers':x.fixes?'fixes':x.changes?'changes':x.interview?'interview':x.company?'company':x.history?'history':x.venture?'venture':x.leader?'leader':x.builder?'builder':'attribution'
    const relevant=supported?ctx.dimensions:features(x.text)
    return {...x,evidence,proof,productOk:supported,supported,outcomeOk:supported,relevant,confirmed:supported,kind,li:profileURL(x.url),
     pref:brief.preference(x.text),missing:ctx.dimensions.filter(k=>!relevant.includes(k)),
@@ -402,12 +404,12 @@ async function search(o){
   typeof ScoutX!=='undefined'&&ScoutX.resolve?ScoutX.resolve(o,shown):null,
   pool(shown.filter(x=>(x.attribution||x.paperEvidence&&!x.paperContact)&&!x.personId&&/^https:\/\/orcid\.org\//.test(x.url)),2,async x=>{await authorLinks(o,x);await authorIdentity(o,x)})
  ])
- await pool(shown.filter(x=>!x.social&&!x.accountConflict&&(!x.kind||x.kind==='wiki'||ctx.requireX&&!['builder','changes','guests'].includes(x.kind))),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
+ await pool(shown.filter(x=>!x.social&&!x.accountConflict&&(!x.kind||x.kind==='wiki'||x.workFirst||ctx.requireX&&!['builder','changes','guests'].includes(x.kind))),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
  if(signal.aborted)throw signal.reason
  // Use names obtained from the work to resolve missing professional channels.
  // A similarly named account or search snippet alone cannot be promoted.
  await pool(shown.filter(x=>!x.li&&!x.social&&!x.github&&!x.homepage&&!x.paperContact&&!x.landscape?.teamContact&&!x.assistive?.teamContact&&
-   (x.landscape||x.guests||x.assistive)&&x.org?.length>=3).slice(0,3),2,async x=>{
+   (x.landscape||x.guests||x.assistive||x.workFirst)&&x.org?.length>=3).slice(0,3),2,async x=>{
   const pages=await exa('contact','site:linkedin.com/in/ "'+x.name+'" "'+x.org+'"','Individual profiles only. Include this person’s name and work for the named project or employer.')
   const matches=pages.map(parse).filter(p=>p&&norm(p.name)===norm(x.name)&&
    (p.jobs.some(j=>same(j.split(' - ').at(-1),x.org))||has(p.headline,x.org)&&has(p.about,x.org)))
