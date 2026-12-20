@@ -28,7 +28,7 @@ PUBLIC = re.compile(
     r'|(?:portraits|contact-portraits)/[A-Za-z0-9_.-]+\.(?:jpg|png)'
     r'|source-icons/[A-Za-z0-9_-]+\.svg'
     r'|rive-face/(?:chat-face\.riv|chat-(?:face|orb)\.js|runtime/(?:canvas_advanced\.mjs|rive(?:_fallback)?\.wasm))'
-    r'|scout-service/(?:benchmark|(?:field|people|scenario)-check|field(?:[6-9]|1[0-7]|26|27|28)'
+    r'|scout-service/(?:benchmark|(?:field|people|scenario)-check|field(?:[6-9]|1[0-7]|26|27|28|29)'
     r'|interview-topics|merged-evidence|proceedings(?:-modern)?|public-evidence)\.json)'
 )
 

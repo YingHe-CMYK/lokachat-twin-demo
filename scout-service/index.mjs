@@ -55,7 +55,10 @@ export default {
    if(!length||length>16000||!request.headers.get('content-type')?.startsWith('application/json'))return answer({},400)
    const data=await request.json().catch(()=>null)
    if(!data||!reference&&!clean(data.topic))return answer({},400)
-   const {success}=await env.LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'anonymous'})
+   // Ranking needs two requests. Keep it separate from document lookups and
+   // generation so a burst of fallback lookups cannot starve the next search.
+   const ip=request.headers.get('CF-Connecting-IP')||'anonymous'
+   const {success}=await env.LIMIT.limit({key:retrieval?'ranking:'+ip:ip})
    if(!success)return answer({error:'rate'},429)
    if(retrieval)return similarity(task,data,env,answer)
    if(task==='capital'){

@@ -1,5 +1,14 @@
 // Public index only. No cookies, LinkedIn account access or direct scraping.
 const PeopleScout=(()=>{
+// Keep email as a work surface when it describes a product, unless a
+// separate part of the request asks for the person's address.
+function emailRequired(query){
+ const explicit=/\b(?:address(?:es)? +for|(?:his|her|their|personal|verified|published|public|work|direct|business|contact) +e-?mails?|e-?mail +address(?:es)?|(?:with|include|find|give|provide|want|need|via|by|reach|contact) +(?:an? |me )?e-?mail)\b|(?:本人|个人|工作|公开|商务|他的|她的|他们的|提供|给我|附上|带上|联系|需要)(?:的)?(?:电子邮件|邮箱)|(?:电子邮件|邮箱)地址/i
+ if(!explicit.test(query)){
+  query=query.replace(/\b(?:between|across|in|into|from|for|managing|manage|automate|writing|write|draft|send|sync|read|incoming|outgoing|triage|process|classify|filter|parse|search|summarize|sort|compose|organize|translate) +(?:my |your |the )?e-?mails?\b|\be-?mail (?:(?:and|or) (?:calendars?|documents?|chat|files?|text)|clients?|apps?|marketing|automation|tools?|inbox|providers?|campaigns?|security|filtering|processing|triage|management|platform|delivery|software)\b|(?:整理|收发|处理|管理|编写|发送|撰写|回复|归类|同步|自动化|切换|在)(?:我的)?(?:邮箱|电子邮件)|(?:邮箱|电子邮件)(?:客户端|应用|助手|工具|软件|营销|系统|平台|内容|自动化|和文档)/gi,' ')
+ }
+ return /邮箱|电子邮件|\be-?mail(?:s| addresses)?\b/i.test(query)&&!/不要(?:.*?)(?:邮箱|邮件)|(?:邮箱|邮件).{0,6}(?:不需要|也行|即可|或)|不需要(?:邮箱|邮件)|without (?:an? )?e-?mail|(?:\bor\b|或).{0,15}(?:e-?mail|邮箱)|e-?mail.{0,12}\bor\b/i.test(query)
+}
 function profileURL(url){
  try{
   if(typeof url!=='string'||/[\s\\]/.test(url)||!/^https:\/\/(?:www\.|[a-z]{2}\.)?linkedin\.com\/in\/[^/?#]+\/?(?:[?#].*)?$/i.test(url))return ''
@@ -160,7 +169,7 @@ async function search(o){
   if(/最近|近期|\brecent(?:ly)?\b/i.test(input))ctx.preferredSince=new Date(Date.now()-30*86400000).toISOString().slice(0,10)
  }
  ctx.staff=!!ctx.org&&/\bemployees?\b|\bcurrently working at\b|现任员工|在职员工|目前在职/i.test(inferred.required)&&!/\b(?:former|past|previous)\b|离职|前员工/i.test(inferred.required)
- const requiresMail=/邮箱|电子邮件|\be-?mail(?:s| addresses)?\b/i.test(inferred.required)&&!/不要(?:.*?)(?:邮箱|邮件)|(?:邮箱|邮件).{0,6}(?:不需要|也行|即可|或)|不需要(?:邮箱|邮件)|without (?:an? )?e-?mail|(?:\bor\b|或).{0,15}(?:e-?mail|邮箱)|e-?mail.{0,12}\bor\b/i.test(inferred.required)
+ const requiresMail=emailRequired(inferred.required)
  const requiresRoute=/\bpitch my (?:idea|company|business) to\b|能联系到|能联络到|可以直接联系|能找到本人的|联系方式|公开渠道|如何联系|怎么联系|联系渠道|联系入口|合作的入口|约.{0,4}聊.{0,6}公开渠道|(?:工作)?联络方式|(?:public )?way to reach|提问入口|公开提问|how can I reach|\b(?:contact details?|i can contact|who (?:could|can|should) i contact|can get in touch|how (?:can|do) I (?:reach|contact)|where can I ask|contact route|way to (?:reach|contact))\b/i.test(inferred.required)
  if(requiresMail||requiresRoute)ctx.contactNeed=requiresMail?'email':'route'
  const routes=linkedinRoutes(inferred.required)
@@ -667,9 +676,9 @@ async function search(o){
   if(!x.confirmed&&ScoutProfession.profile(ctx.profession,x))x.profileOnly=true
  }
  if(signal.aborted)throw signal.reason
- if(leads.length&&!multiple){
+ if(leads.length&&!multiple&&!needsWebsite){
   const names=new Set(shown.map(x=>norm(x.name)))
-  const blocked=new Set(candidates.filter(x=>x.conflict||x.linkedinConflict||x.contactMissing||x.accountConflict&&ctx.requireX).map(x=>norm(x.name)))
+  const blocked=new Set(candidates.filter(x=>x.conflict||x.linkedinConflict||x.contactMissing||x.siteMissing||x.accountConflict&&ctx.requireX).map(x=>norm(x.name)))
   const fresh=leads.filter(x=>!names.has(norm(x.name))&&!blocked.has(norm(x.name)))
   if(fresh.length){
    const display=new Set(fresh.map(x=>norm(x.name)))
@@ -690,5 +699,5 @@ async function search(o){
   social:shown.filter(x=>x.social).length,web:sources.length,posts:social.filter(v=>ScoutSocial.xAccount(v.url)||ScoutSocial.mirror(v.url)).length}
  return baseData(reason,{ctx,candidates,stats})
 }
-return {search,profileURL,parse,authorLinks,linkedinRoutes}
+return {search,profileURL,parse,authorLinks,linkedinRoutes,emailRequired}
 })()

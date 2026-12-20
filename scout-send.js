@@ -38,7 +38,7 @@ const ScoutSend=(()=>{
   const live=!!(gmail.configured&&to)
   const route=to||PeopleScout.profileURL(p.linkedin)||''
   const subject=(p.subject||'A quick question about your work').replace(/[\r\n]+/g,' ').slice(0,175)
-  const key=JSON.stringify([live?'gmail':'demo',route||p.name,route?'':subject])
+  const key=JSON.stringify([live?'gmail':'demo',route||p.name,route?'':p.company||subject])
   root.innerHTML=`<div class="scout-compose">
    <div class="compose-to"><b>To ${esc(p.name)}</b>${to?`<small>${esc(to)} ${source?link(source,'Source'):''}</small>`:''}</div>
    ${live?`<small>${esc(subject)}</small>`:''}

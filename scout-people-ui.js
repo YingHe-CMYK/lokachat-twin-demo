@@ -470,7 +470,9 @@ function renderPeople(d){
  const limited=log.filter(a=>['limited','unavailable'].includes(a.status))
  const deferred=log.filter(a=>a.status==='deferred')
  const coverage=deferred.length&&!limited.length?'<p class="fit-ranking">'+t('本轮网页查询已达上限。未核验的线索不计入推荐。','Web query budget reached. Unverified leads are excluded.')+'</p>':''
- const shortage=ctx.minimum>confirmed.length?'<p class="fit-shortage">'+t('目标 '+ctx.minimum+' 人，符合条件 '+confirmed.length+' 人。还缺 '+(ctx.minimum-confirmed.length)+' 人，保留原条件。','Requested '+ctx.minimum+'. Found '+confirmed.length+'. Short by '+(ctx.minimum-confirmed.length)+'. Requirements unchanged.')+'</p>':''
+ const shortage=ctx.minimum>confirmed.length&&ctx.similarCount?
+  '<p class="fit-shortage">'+t('达到全部要求的人数尚未核实，以下是相关人选。','I couldn’t verify every requirement for the requested number of people.')+'</p>':
+  ctx.minimum>confirmed.length?'<p class="fit-shortage">'+t('目标 '+ctx.minimum+' 人，符合条件 '+confirmed.length+' 人。还缺 '+(ctx.minimum-confirmed.length)+' 人，保留原条件。','Requested '+ctx.minimum+'. Found '+confirmed.length+'. Short by '+(ctx.minimum-confirmed.length)+'. Requirements unchanged.')+'</p>':''
  const marketLimited=market&&limited.some(x=>['Exa · web','Exa · pages'].includes(x.name))
  const warning=limited.length&&(!confirmed.length||limited.some(a=>a.lane!=='plan'))?`<div class="net-limit">${marketLimited&&confirmed.some(x=>x.operator?.asOf)?t('实时检索受限。带日期的历史资料只能证明过去的经历，现职和联系方式待复核。','Search is limited. Dated records show past work only. Current roles and contact details need checking.'):marketLimited&&!market.web&&confirmed.length?t('本轮网页检索受限，人选依据公开访谈和已整理资料，可能有遗漏。','Web search is limited. Matches rely on interviews and previously reviewed material.'):limited.some(a=>a.lane!=='plan')?limited.some(a=>a.name==='Exa · web')?t('部分网页暂时查不到，可能遗漏人选。','Some web results are unavailable. Matches may be incomplete.'):t('部分公开来源暂时不可用，可能遗漏人选。','Some sources are unavailable. Coverage is incomplete.'):''}${limited.every(a=>a.lane==='plan')?t('本次用本地规则理解需求。','Local intent rules applied.'):''}<button onclick="document.querySelector('#brief').requestSubmit()">${t('重试','Retry')}</button></div>`:''
  const unconfirmed=d.missingRoutes?.length?`<details class="fit-compare route-gaps"><summary>${t('暂未推荐 · 联系渠道待核实','Unverified contact channels')} (${d.missingRoutes.length})</summary>
@@ -517,12 +519,14 @@ function renderPeople(d){
  const ignore=box.querySelector('[data-without-profile]')
  if(ignore)ignore.onclick=()=>{scoutState.ignoreProfile=true;$('#brief').requestSubmit()}
  if(!ctx.profession&&!ctx.similarCount)ScoutShowcase.related(box.querySelector('.more-people'),d)
+ // Without a professional URL or email, never reuse a generic subject across namesakes.
+ const recipientContext=x=>x.catalog?.source||x.social?.url||x.org||x.url
  box.querySelectorAll('[data-profile-lead]').forEach(btn=>btn.onclick=()=>{
   const i=Number(btn.dataset.profileLead),x=profiles[i],dest=box.querySelector('#profileLead'+i)
   if(dest.firstChild){dest.hidden=!dest.hidden;btn.setAttribute('aria-expanded',String(!dest.hidden));return}
   btn.setAttribute('aria-expanded','true')
   const topic=ctx.profession?.title
-  const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,subject:'A question about your work',
+  const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,company:recipientContext(x),subject:'A question about your work',
    text:x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
     'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'})
@@ -554,7 +558,7 @@ function renderPeople(d){
   if(x.track&&!x.operator)text=`Hi ${x.name.split(' ')[0]}, I read about your ${x.track.action==='sold to hospitals'?'first hospital pilot at':'work on the investment in'} ${x.track.company}. ${angle(x)}`
   if(x.operator?.record)text=cn?`${x.name} 您好，我在了解线上企业交易，读到了您在 ${x.org} 的经纪经历。想请教您，${angle(x)}`:`Hi ${x.name.split(' ')[0]}, I read about your work brokering online business sales at ${x.org}. ${angle(x)}`
   else if(x.operator)text=cn?`${x.name} 您好，我在研究${ScoutExchange.markets[market.market].label[0]}，读到了您在 ${x.org} 的经历。想请教您，${angle(x)}`:`Hi ${x.name.split(' ')[0]}, I read about your work at ${x.org}. ${angle(x)}`
-  const field=ScoutSend.mount(dest,{name:x.name,text,subject:'A question about '+(x.org||work(x)||'your work'),
+  const field=ScoutSend.mount(dest,{name:x.name,company:recipientContext(x),text,subject:'A question about '+(x.org||work(x)||'your work'),
    email:x.paperContact?.email||x.operator?.email,emailSource:x.paperContact?.source||x.proof?.url,
    linkedin:!x.linkedinConflict?x.li:''})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'})
