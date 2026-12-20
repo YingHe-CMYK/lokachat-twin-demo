@@ -1,10 +1,22 @@
 # LokaChat Twin 功能与架构文档
 
-## 找人首页与经历核实（第 23 轮，本地预览）
+## 找人首页与经历核实（第 25 轮，站内联系）
 
-[打开找人首页](./scout.html?lang=zh&v=people23) · [查询交易平台经营者](./scout.html?lang=zh&v=people23&try=exchange) · [核实机构买方](./scout.html?lang=zh&v=people23&try=purchaser)
+[打开找人首页](./scout.html?lang=en&v=people25) · [查询交易平台经营者](./scout.html?lang=en&v=people25&try=exchange) · [核实机构买方](./scout.html?lang=en&v=people25&try=purchaser)
 
 首屏只提供找人功能。用户说一句需求即可开始。角色标签只切换示例，点卡片直接用卡片原文检索。搜索服务不会读取示例对应的人名或预设排序。清空输入或点「重新查找」回到首屏。分身和名录不再出现在这个页面的导航里。
+
+### 从推荐到站内联系
+
+[在线找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people25) · [站内消息服务](./scout-messages/index.mjs)
+
+- 首页用英文展示 9 人一页的推荐。6 份名单含 48 位创业者和 50 位早期投资人。`scout-service/build-roster.cjs` 从公开项目记录按姓名和域名还原创业者身份。`scout-recommend.js` 根据用户选择的职业、目标和最近一次检索的领域排序。头像和个人链接由资料记录提供，排名不代表身份核验或本人已注册。
+- `Personalize` 可选。`scout-connections.js` 在当前标签页解析用户主动选择的 LinkedIn 导出文件。完整个人网址一致才识别为已有联系人，同公司只能提示可能认识。只持久化归类后的偏好。浏览器不上传导入文件。本地启动器可将职业简介发送到本机模型分类。
+- 搜索优先核对本人做过的事。`scout-related.js` 仅对有依据的宽泛目标补充同领域人选，合计目标 9 位。相关人选单列，不计入严格匹配数。点名找人或指定人数等情况保留原要求。外部索引受限时页面标明证据局限。
+- `View & message` 打开资料和可编辑的首条消息。`scout-inbox.js` 只有在点击 `Send` 时才为新联系人建立私聊。公开档案没有绑定本人账户，收件人须通过邮件邀请或设备分享接受一次性邀请，之后可在 `Messages` 双向发消息。邀请未被接受时显示等待加入。访客身份未经核验。没有自动发送领英私信、邮件或手机短信。
+- `scout-messages` 为独立 Cloudflare Worker，每个会话用一个 SQLite Durable Object。服务仅接收消息正文、随机标识和访问凭据，不从网页接收对应公开档案、通讯录或收件人标签。邀请参数置于 URL 片段，页面读完后清理。首位接受者获得访客权限，只有发起者能删除双方会话。两端凭据保存在各自浏览器。清除站点数据会丢失访问权限。任何人拿到有效邀请均可先行加入，请仅通过可信渠道分享。
+- 服务器最多保留最近 100 条正文，7 天无写入自动过期。轮询和重复请求不续期。消息没有端到端加密，请勿发送秘密。页面打开期间轮询回复并提示未读。应用没有推送通知或跨设备账号恢复。
+- `scout-send.js` 在公开版使用站内消息。离线调试时 `local-preview.py` 将模拟消息送入仅存在于进程内的隔离收件箱。只有本机显式配置 `--gmail-client-id` 并由用户授权后才能向可核对的独立邮箱使用 Gmail 发送。授权动作本身不会发信。
 
 ### 从需求到人选
 
@@ -15,9 +27,11 @@
 
 ### 在本地运行和复核
 
-运行 `python3 -B scout-service/local-preview.py --port 8996` 后访问 [本机找人页](http://127.0.0.1:8996/scout.html?lang=zh&v=people23)。可选本机模型使用已经安装的 `qwen3:4b` 和 `OLLAMA_HOST=127.0.0.1:11523 OLLAMA_NO_CLOUD=1 ollama serve`。未启动模型时保留规则检索。公开来源的可用性会影响覆盖度。启动脚本不会下载模型。
+运行 `python3 -B scout-service/local-preview.py --port 8998` 后访问 [本机找人页](http://127.0.0.1:8998/scout.html?lang=en&v=people25)。可选本机模型使用已经安装的 `qwen3:4b` 和 `OLLAMA_HOST=127.0.0.1:11523 OLLAMA_NO_CLOUD=1 ollama serve`。未启动模型时保留规则检索。公开来源的可用性会影响覆盖度。启动脚本不会下载模型。
 
-以下为内部观察，用户无需答题。用 `node scout-service/market-index-review.cjs <本地验证目录>` 重算。两组新场景首轮合计仅 1/8 满足全部检查，修正后的同组重跑不能估计新场景的准确率。两来源只说明有不同域名，并不意味着所有业绩经过独立审计。
+本机默认使用隔离收件箱。以 `http://127.0.0.1:8998/scout.html?messages=live` 打开可连接线上站内消息服务。该模式提交的消息会上传。运行 `node scout-service/recommend-check.cjs`、`node scout-service/connections-check.cjs`、`node scout-service/linkedin-route-check.cjs` 和 `python3 -B scout-service/demo-inbox-check.py` 复核本地行为。安装 Miniflare 后可用 `node scout-messages/check.cjs` 测试双端会话与权限。前端从 GitHub Pages 的 `main` 根目录发布，消息后端需单独在 `scout-messages` 目录运行 `wrangler deploy`。
+
+以下为此前版本的内部观察，用户无需答题。用 `node scout-service/market-index-review.cjs <本地验证目录>` 重算。两组新场景首轮合计仅 1/8 满足全部检查，修正后的同组重跑不能估计新场景的准确率。两来源只说明有不同域名，并不意味着所有业绩经过独立审计。
 
 | 阶段 | 方向识别 | 无额外追问 | 应推荐场景中首位符合要求 | 两个来源域名 | 公开联系渠道 | 全部检查通过 |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -2,10 +2,32 @@
 const PeopleScout=(()=>{
 function profileURL(url){
  try{
+  if(typeof url!=='string'||/[\s\\]/.test(url)||!/^https:\/\/(?:www\.|[a-z]{2}\.)?linkedin\.com\/in\/[^/?#]+\/?(?:[?#].*)?$/i.test(url))return ''
   const u=new URL(url)
-  if(u.protocol!=='https:'||u.port||u.username||u.password||!/^(?:www\.|[a-z]{2}\.)?linkedin\.com$/.test(u.hostname)||!/^\/in\/[A-Za-z0-9%_.~-]+\/?$/.test(u.pathname)||/%2f|%5c/i.test(u.pathname))return ''
-  return 'https://www.linkedin.com'+u.pathname.replace(/\/$/,'')
+  const slug=decodeURIComponent(u.pathname.match(/^\/in\/([^/]+)\/?$/)?.[1]||'')
+  if(!/^[\p{L}\p{N}_.~-]+$/u.test(slug)||!/[\p{L}\p{N}]/u.test(slug))return ''
+  return 'https://www.linkedin.com/in/'+encodeURIComponent(slug)
  }catch{return ''}
+}
+// Only a request for a contact creates a constraint. A person's employer,
+// a past experience or the platform a product integrates with may be LinkedIn.
+function linkedinRoutes(required){
+ const s=required.replace(/https?:\/\/\S+/gi,' ').replace(/领英|\blinkedin\b/gi,' LinkedIn ')
+  .replace(/推特|\btwitter\b/gi,' X ').replace(/电子邮件|邮箱|\be-mail\b/gi,' email ')
+  .replace(/\s+/g,' ').trim()
+ if(!s.includes('LinkedIn'))return []
+ const n=s.replace(/\b(?:no(?: need for)?|not(?: using)?|without|(?:don['’]t|do not) (?:need|include|want|require)|optional|exclude|skip) (?:an? |their |personal )*LinkedIn\b/gi,' ')
+  .replace(/(?:不需要|不用|不要|无需|不必|排除)(?:附上|提供|给出|找)?\s*LinkedIn/gi,' ')
+  .replace(/LinkedIn\s*(?:profiles?|links?|contacts?|账号|主页|链接)?\s*(?:(?:is |are )?(?:not (?:required|needed)|optional)|可选|不强求|不需要|非必需)/gi,' ')
+  .replace(/LinkedIn\s*(?:ads?\b|api\b|sales navigator|learning|marketing|advertising|employees?\b|engineers?\b|广告|投放|营销|员工|公司|工作|任职|内容运营)/gi,' ')
+ if(!n.includes('LinkedIn'))return []
+ const channels=n.replace(/\b(?:their|a|an|public|personal|verified|profiles?|links?|accounts?|handles?|urls?|addresses|address)\b|(?:个人|本人|他的|她的|他们的|公开的?|主页|链接|账号|账户|地址|资料)/gi,' ').replace(/\s+/g,' ')
+ const pair=channels.match(/(?:\bLinkedIn\s*(?:or\b|或(?:者)?|\/)\s*(X|email|GitHub)\b|\b(X|email|GitHub)\s*(?:or\b|或(?:者)?|\/)\s*LinkedIn\b)/i)
+ if(pair)return ['LinkedIn',({x:'X',email:'Email',github:'GitHub'})[(pair[1]||pair[2]).toLowerCase()]]
+ const profile=/LinkedIn\s*(?:profiles?\b|urls?\b|links?\b|contacts?\b|accounts?\b|handles?\b|账号|账户|链接|网址|主页|资料|联系方式)/i
+ const request=/\b(?:include|including|with|via|on|through|share|give|provide|need|show|find|supply|require|have|and|plus)\s+(?:(?:us|me|their|his|her|an?|the|public|personal|verified|direct|own|individual|valid|working|to|my)\s+)*LinkedIn\b|['’]s LinkedIn\b|[,，。;；]\s*LinkedIn\s*[.!?。！？]?$/i
+ const explicit=/(?:附上?|提供|给出|要有|要带|带上|给我|列出|本人的?|个人的?|他的|她的|需要|通过|联系|可用|有|加|在)\s*LinkedIn/i
+ return profile.test(n)||request.test(n)||explicit.test(n)?['LinkedIn']:[]
 }
 const unmark=v=>v.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/^#+\s*/,'').replace(/\*+/g,'').trim()
 function parse(x){
@@ -125,6 +147,13 @@ async function search(o){
  const requiresMail=/邮箱|电子邮件|\be-?mail(?:s| addresses)?\b/i.test(inferred.required)&&!/不要(?:.*?)(?:邮箱|邮件)|(?:邮箱|邮件).{0,6}(?:不需要|也行|即可|或)|不需要(?:邮箱|邮件)|without (?:an? )?e-?mail|(?:\bor\b|或).{0,15}(?:e-?mail|邮箱)|e-?mail.{0,12}\bor\b/i.test(inferred.required)
  const requiresRoute=/\bpitch my (?:idea|company|business) to\b|能联系到|能联络到|可以直接联系|能找到本人的|联系方式|公开渠道|如何联系|怎么联系|联系渠道|联系入口|合作的入口|约.{0,4}聊.{0,6}公开渠道|(?:工作)?联络方式|(?:public )?way to reach|提问入口|公开提问|how can I reach|\b(?:contact details?|i can contact|who (?:could|can|should) i contact|can get in touch|how (?:can|do) I (?:reach|contact)|where can I ask|contact route|way to (?:reach|contact))\b/i.test(inferred.required)
  if(requiresMail||requiresRoute)ctx.contactNeed=requiresMail?'email':'route'
+ const routes=linkedinRoutes(inferred.required)
+ if(routes.length){
+  ctx.contactNeed='linkedin'
+  ctx.linkedinRoutes=routes
+  if(routes.includes('X')&&!ctx.handle&&!ctx.requireDemoPost)ctx.requireX=false
+  if(routes.includes('GitHub'))ctx.requireGitHub=false
+ }
  const since=typeof ScoutPosts!=='undefined'&&ScoutPosts.period(inferred.required)
  if(since){ctx.requireX=true;ctx.since=since}
  const phases={},mark=key=>{phases[key]=ms()-Object.values(phases).reduce((a,b)=>a+b,0)}
@@ -199,6 +228,9 @@ async function search(o){
   const foundOnWeb=sources.some(s=>has(s.text,x.name)&&has(s.text,x.org||org))
   const value=95*Number(!!x.financing)+70*Number(!!x.workFirst)+100*Number(!!x.branchEvidence)+80*Number(!!x.landscape)+60*Number(!!x.guests)+12*(x.paperCount||0)+3*Number(!!x.paperContact)+Number(x.position===1)+44*Number(!!x.capital)+75*Number(!!x.handbook)+55*Number(!!(x.company?.verified||x.venture?.verified||x.interview?.verified))+(x.catalog?.quality||0)*4+45*Number(!!x.xEvidence||!!x.deal||!!x.history)+14*Number(!!x.catalog?.launch)+18*Number(!!x.catalog||!!x.githubEvidence||!!x.wikiEvidence)+20*Number(foundOnWeb)+8*Number(taskOK(personal))+5*Number(!!(x.org||org))+4*Number(ScoutSocial.full(x.name))+3*Number(x.jobs.length>0)+40*Number(orgOk&&roleOk&&regionOk)+25*Number(taskOK(x.text))+8*features(personal).length+3*features(x.text).length+Number(x.via==='linkedin')*4+Number(x.via==='paper')*8
   const prev=people.get(key)
+  // The requested employer replaces x.org below. Do not let a profile for a
+  // different employer join an eligible work record through the same name.
+  if(x.via==='linkedin'&&!orgOk)return
   const person={...x,org:org||x.org,occupation:current||occupation,jobs,orgOk,roleOk,regionOk,value,eligible:!!(orgOk&&roleOk&&regionOk)}
   if(prev){
    const workScore=x=>Number(x.eligible)*2+Number(!!(x.contribution?.url&&x.githubEvidence||x.changes?.verified))
@@ -233,7 +265,7 @@ async function search(o){
  }
  const direct=x=>Number(!!(x.githubEvidence&&x.contribution?.url||x.changes?.verified))
  const qualified=list().sort((a,b)=>direct(b)-direct(a)).filter((x,i,a)=>x.eligible&&!a.slice(0,i).some(v=>v.eligible&&norm(v.name)===norm(x.name)))
- const limit=ctx.minimum?Math.min(ctx.minimum,10):5
+ const limit=ctx.minimum?Math.min(ctx.minimum,10):(exactRole||ctx.name||ctx.handle?1:9)
  const seek=qualified.slice(0,exactRole?3:Math.max(9,limit*2))
  const alt=qualified.find(x=>x.via==='linkedin'&&taskOK(x.text)&&!seek.includes(x))
  if(alt&&!exactRole&&!seek.some(x=>x.via==='linkedin'))seek.push(alt)
@@ -241,7 +273,8 @@ async function search(o){
  if(independent&&!exactRole&&!seek.some(x=>x.via!=='linkedin'))seek.push(independent)
  // When names already have independent work credits, do not use up the
  // last index request looking up a less relevant person's biography.
- if(!ctx.requireX&&seek.some(x=>x.org?.length>=3&&!x.xAccount&&!x.li&&(x.landscape?.verified||x.workFirst?.verified||x.guests?.verified||x.assistive?.verified)))o.reserveContact?.()
+ if(seek.some(x=>x.org?.length>=3&&!profileURL(x.url)&&(routes.length||
+   !ctx.requireX&&!x.xAccount&&!x.li&&(x.landscape?.verified||x.workFirst?.verified||x.guests?.verified||x.assistive?.verified))))o.reserveContact?.()
  mark('discover')
  const check=async x=>{
   if(x.capital)return ScoutCapital.check(x,brief,profileURL)
@@ -446,17 +479,26 @@ async function search(o){
  ])
  await pool(shown.filter(x=>!x.social&&!x.accountConflict&&(!x.kind||x.kind==='wiki'||x.workFirst||ctx.requireX&&!['builder','changes','guests'].includes(x.kind))),3,async x=>{x.social=await ScoutSocial.enrich(x,o,x.all)})
  if(signal.aborted)throw signal.reason
- // Use names obtained from the work to resolve missing professional channels.
- // A similarly named account or search snippet alone cannot be promoted.
- await pool(shown.filter(x=>!x.li&&!x.social&&!x.github&&!x.homepage&&!x.paperContact&&!x.landscape?.teamContact&&!x.assistive?.teamContact&&
-   (x.landscape||x.guests||x.assistive||x.workFirst)&&x.org?.length>=3).slice(0,3),2,async x=>{
-  const matchesFor=pages=>pages.map(parse).filter(p=>p&&norm(p.name)===norm(x.name)&&
-   (p.jobs.some(j=>same(j.split(' - ').at(-1),x.org))||has(p.headline,x.org)&&has(p.about,x.org)))
-  let matches=matchesFor(focused)
-  if(!matches.length)matches=matchesFor(await exa('contact','site:linkedin.com/in/ "'+x.name+'" "'+x.org+'"','Individual profiles only. Include this person’s name and work for the named project or employer.'))
-  if(new Set(matches.map(p=>p.url)).size!==1)return
-  x.li=matches[0].url
-  if(!x.evidence.some(e=>e.url===x.li))x.evidence.push({title:x.name+' · LinkedIn',url:x.li})
+ // Only join a second profile to a work record on an exact name and employer.
+ // Conflicting public URLs remain unresolved, even when one ranks higher.
+ const collectProfiles=(x,pages)=>{
+  const matches=pages.map(parse).filter(p=>p&&norm(p.name)===norm(x.name)&&
+   (p.jobs.length?p.jobs.some(j=>same(j.split(' - ').at(-1),x.org)):
+    same(p.headline.split(/\s+(?:at|@)\s+/i)[1]?.split(/\s+[|·–—]\s+/)[0],x.org)&&has(p.about,x.org)))
+  const urls=new Set([x.li,x.url,...(x.also||[]),...matches.map(p=>p.url)].map(profileURL).filter(Boolean))
+  x.linkedinConflict=urls.size>1
+  x.li=urls.size===1?[...urls][0]:''
+  if(!x.li)return
+  x.linkedinSource=x.catalog?.source||(/^https:\/\/orcid\.org\//.test(x.url)?x.url:x.proof?.url)
+  if(matches.length&&!x.evidence.some(e=>e.url===x.li))x.evidence.push({title:x.name+' · LinkedIn',url:x.li})
+ }
+ for(const x of shown)collectProfiles(x,focused)
+ const pending=shown.filter(x=>!x.li&&!x.linkedinConflict&&x.org?.length>=3&&
+   (routes.length||!x.social&&!x.github&&!x.homepage&&!x.paperContact&&!x.landscape?.teamContact&&!x.assistive?.teamContact&&
+    (x.landscape||x.guests||x.assistive||x.workFirst)))
+ await pool(pending.slice(0,3),2,async x=>{
+  const pages=await exa('contact','site:linkedin.com/in/ "'+x.name+'" "'+x.org+'"','Individual profiles only. Include this person’s name and work for the named project or employer.')
+  collectProfiles(x,pages)
  })
  if(typeof ScoutChannels!=='undefined')await ScoutChannels.enrich(o,shown,ctx)
  const needsWebsite=ctx.requireX&&/where (?:she|he|they) (?:lists?|publishes?|shares?)|本人(?:的)?(?:网站|站点|主页)|个人(?:网站|官网)|(?:personal|own) (?:website|site|homepage|blog)/i.test(input)
@@ -486,10 +528,13 @@ async function search(o){
   for(const x of shown){
    const email=x.paperContact?.email&&o.valid(x.paperContact.source)
    const channel=email||x.li||x.social?.source&&!x.accountConflict&&x.social?.url||x.github?.url||x.homepage?.url||x.maintenance?.issues||x.discussions?.issues||x.capital?.orgRoute||(x.assistive?.teamContact||x.landscape?.teamContact)&&!/本人|personal (?:contact|email|channel)/i.test(input)
-   if(requiresMail?!email:!channel){
+   const matchesRoute=!!x.li||routes.includes('X')&&x.social?.source&&!x.accountConflict&&x.social?.url||
+    routes.includes('Email')&&email||routes.includes('GitHub')&&x.github?.url
+   const missingEmail=requiresMail&&!routes.includes('Email')&&!email
+   if(missingEmail||!(routes.length?matchesRoute:channel)){
     x.confirmed=x.supported=false
-    x.contactMissing=ctx.contactNeed
-    x.missing.push(requiresMail?'Email':b.cn?'公开联系渠道':'Contact route')
+    x.contactMissing=missingEmail?'email':ctx.contactNeed
+    x.missing.push(missingEmail?'Email':routes.length?routes.join(b.cn?' 或 ':' or '):b.cn?'公开联系渠道':'Contact route')
    }
   }
   shown=shown.filter(x=>x.confirmed)
@@ -543,5 +588,5 @@ async function search(o){
   social:shown.filter(x=>x.social).length,web:sources.length,posts:social.filter(v=>ScoutSocial.xAccount(v.url)||ScoutSocial.mirror(v.url)).length}
  return baseData(reason,{ctx,candidates,stats})
 }
-return {search,profileURL,parse,authorLinks}
+return {search,profileURL,parse,authorLinks,linkedinRoutes}
 })()

@@ -55,7 +55,7 @@ const ScoutTopics=(()=>{
  ].map(([term,en,page])=>[term,{term,en,url:'https://zh.wikipedia.org/?curid='+page}]))
  async function adapt(o,brief,input){
   const c=brief.ctx
-  if(c.route||c.org||c.name||c.role!=='researcher'||c.excluded?.length||!o.b.cn)return brief
+  if(c.route||c.org||c.name||c.role!=='researcher'||c.excluded?.length||!(o.b.inputCN??o.b.cn))return brief
   const terms=subjects(input)
   const known=term=>c.dimensions.filter((k,i)=>/[a-z]/i.test(c.dimensionKeys[i])&&(k===term||brief.features(term).includes(k)))
   if(!terms.length||terms.every(t=>known(t).length))return brief

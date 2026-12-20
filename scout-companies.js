@@ -133,6 +133,7 @@ const ScoutCompanies=(()=>{
    [/e[- ]?mail (?:api|delivery|for developers)|transactional email/i,'如何让开发者从发送第一封测试邮件过渡到可靠的批量投递？','How do you help developers move from their first test email to reliable delivery at scale?'],
    [/\bpostgre(?:s|sql)\b|database infrastructure/i,'如何让小团队快速搭好数据库，又能应对后来的扩容？','How do you help small teams launch a database quickly and scale it as they grow?'],
    [/product analytics|feature flags|session replay/i,'如何把用户的实际操作变成下一次产品实验？','How do you turn observed user behavior into the next product experiment?'],
+   [/speech.to.text|speech recognition|voice (?:agents?|ai)|audio transcription/i,'最初测试语音识别时，哪类真实对话最容易出错？','When testing your speech models, what kinds of real conversations were hardest to transcribe?'],
    [/graphic design|visual content|design platform/i,'如何让缺少设计经验的人也能完成第一份作品？','How do you help people without design training finish their first design?'],
    [/online dating|dating (?:app|platform)|social network/i,'如何降低用户发起第一次对话的顾虑？','How do you help members feel comfortable starting their first conversation?'],
    [/beauty|cosmetics|skin ?care/i,'如何把用户的护肤或美妆反馈变成下一款产品？','How do you turn customer feedback about beauty routines into your next product?'],
@@ -142,7 +143,7 @@ const ScoutCompanies=(()=>{
    [/\b(?:renewable|solar|battery|energy storage)\b/i,'如何验证首批现场部署的实际运行成本？','How did you measure the operating cost of your first field deployments?'],
    [/\b(?:logistics|freight|shipping|delivery service)\b/i,'如何在提高履约速度的同时控制单次配送成本？','How do you improve delivery times while controlling the cost per shipment?']
   ].find(([re])=>re.test(product))
-  return angle?[org+' '+angle[1],org+' · '+angle[2]]:['围绕「'+clip(product,80)+'」，'+org+' 最早解决了哪个具体问题？','For '+org+', what was the first customer problem you solved around “'+clip(product,80)+'”?']
+  return angle?[org+' '+angle[1],org+' · '+angle[2]]:['围绕「'+clip(product,80)+'」，'+org+' 最早解决了哪个具体问题？','Which customer problem did you tackle first at '+org+', and what convinced you to focus on it?']
  }
  // Extract a whole sentence. An ordinary description of today's business
  // cannot be promoted to evidence of what the founders sold at launch.

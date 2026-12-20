@@ -11,7 +11,7 @@ function researchRoot(append){
 }
 async function startWeb(q,id,append,mode=directoryMode?'web':'people'){
  const controller=netController=new AbortController()
- const cn=localCN||OpenScout.signals(q).cn,t=(zh,en)=>cn?zh:en
+ const cn=localCN,t=(zh,en)=>cn?zh:en
  let portrait
  const update=(log,ctx)=>{
   if(ctx)portrait=ctx
@@ -75,7 +75,7 @@ function renderWeb(data,append){
  <div class="net-basis">${source(x.url,x.title)}<p>${esc(why)}</p></div>
  <div class="net-links">${x.record&&x.record!==x.url?source(x.record,x.business?t('相关报道','Additional source'):'OpenAlex'):''}
  ${x.profile&&x.profile!==x.url&&x.profile!==x.record?source(x.profile,x.confirmed?t('公开资料','Public source'):t('待核对的资料','Possible source')):''}</div>
- ${x.confirmed&&!x.inMessage?`<div class="net-contact">${x.email?`<span>${esc(x.email)}</span>${draft(i,t('起草邮件','Draft email'))}`:`<span>${t('未核实到公开邮箱','No verified email')}</span>${source(x.route||x.profile||x.url,x.route?t('通过 LinkedIn 联系','Contact on LinkedIn'):t('查看公开资料','View public page'))}`}</div>`:''}
+ ${x.confirmed&&!x.inMessage?`<div class="net-contact">${x.email?`<span>${esc(x.email)}</span>${draft(i,t('起草邮件','Draft email'))}`:`<span>${t('未核实到公开邮箱','No verified email')}</span>`}</div>`:''}
  <div id="note-${i}"></div></article>`
  }).join('')
  const traces=`<details class="net-log"><summary>${t('检索记录','Research log')} · ${(ms/1000).toFixed(1)} s</summary>

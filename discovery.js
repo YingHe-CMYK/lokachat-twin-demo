@@ -33,7 +33,22 @@ const patterns=[/./,/ai agents/i,/ai products/i,/\bsales\b|outbound|prospecting/
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const decode=x=>String(x||'').replaceAll('&#x27;',"'").replaceAll('&amp;','&')
 const safe=u=>/^https:\/\//i.test(u||'')?esc(u):''
-const link=(u,label)=>safe(u)?`<a target="_blank" rel="noopener noreferrer" href="${safe(u)}">${esc(label)} ↗</a>`:''
+// Keep profile evidence readable in Scout. Work samples and original posts
+// still link out, and the directory page retains its own navigation.
+const scoutProfileLink=u=>{
+ try{
+  const url=new URL(u),host=url.hostname.replace(/\.$/,'')
+  if(/(?:^|\.)(?:linkedin\.com|lnkd\.in)$/.test(host))return true
+  if(/(?:^|\.)(?:twitter\.com|x\.com)$/.test(host))return !/\/status(?:es)?\/\d+/.test(url.pathname)
+  return /^(?:www\.)?github\.com$/.test(host)&&/^\/[\w-]+\/?$/.test(url.pathname)
+ }catch{return true}
+}
+const link=(u,label)=>{
+ const href=safe(u)
+ if(!href)return ''
+ if(typeof document!=='undefined'&&document.body?.classList?.contains('scouting')&&scoutProfileLink(u))return `<span>${esc(label)}</span>`
+ return `<a target="_blank" rel="noopener noreferrer" href="${href}">${esc(label)} ↗</a>`
+}
 const normalize=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 let teams=[],topic=0,search='',current,rec,selected,returnTo,rotation=0,offset=0,saved=JSON.parse(localStorage.getItem('exchange-saved-v2')||'[]')
 const messages=new Map(),channels=new Map(),drafts=new Map()

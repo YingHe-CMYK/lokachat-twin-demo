@@ -100,8 +100,10 @@ const ScoutExchange=(()=>{
   const either=xAccount.test(required)&&linkedin.test(required)&&/(或|二选一|有一个|\bor\b)/i.test(required)
   const x=xAccount.test(required)&&!/(?:X|推特).{0,5}(?:不强求|非必需|可选|也行|也可以)/i.test(required)
   const li=linkedin.test(required)
-  const quantity=q.match(/([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名)(?:人|有|做|来|合适|创始人|专家|操盘手|$|[，。])/i)?.[1]
-  const minimum=quantity?(Number(quantity)||'一二三四五六七八九十'.indexOf(quantity.replace('两','二'))+1):0
+  // A count of desired people is separate from the required number of deals.
+  const quantity=(q.match(/([一二两三四五六七八九十]|\d{1,2})\s*(?:位|名|个(?=人选|人(?!工)|做|创始人|操盘手|交易所|不同|[^，。！？,!?]{0,25}(?:创始人|操盘手|负责人|运营者|经纪人)))/)?.[1]||
+   q.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}|an?)\s+(?:(?:different|distinct|experienced|marketplace|trading|platform|exchange|crypto|stock|digital|asset|business|cash|flow|acquisition|online|software|SaaS|M&A)\s+){0,5}(?:people|person|founders?|operators?|executives?|experts?|brokers?|investors?|practitioners?|entrepreneurs?|CEOs?)\b/i)?.[1]||'').toLowerCase().replace('两','二')
+  const minimum=!quantity?0:/^an?$/.test(quantity)?1:Number(quantity)||'一二三四五六七八九十'.indexOf(quantity)+1||'one two three four five six seven eight nine ten'.split(' ').indexOf(quantity)+1
   return {market,venue,person,job,count,proof,interpreted:interpretation?.quote,measure:inferred.measure,ceiling:inferred.ceiling,type:market==='cash'?type:'',intermediary,tooSpecific,handsOn,capital,earnings,software,need,needs,minimum,implicit:!exchangeWord.test(q),founder:/创始人|创办人|\bfounders?\b/i.test(required),
    preferPost:preferPost||requirePost,requirePost,requireX:requirePost||x&&!either,requireLi:li&&!either,either,preferX:!x&&xAccount.test(q),preferLi:!li&&linkedin.test(q),
    requireContact:/联系方式|联系渠道|能联系到|contact (?:info|details)/i.test(required)}
@@ -228,7 +230,7 @@ const ScoutExchange=(()=>{
  function finish(result,p){
   const {stats}=result
   const eligible=result.candidates.filter(x=>accepts(x,p)).sort((a,b)=>order(a,b,p))
-  const candidates=eligible.slice(0,p.minimum?Math.min(p.minimum,12):6)
+  const candidates=eligible.slice(0,p.minimum?Math.min(p.minimum,12):9)
   const missingRoutes=result.candidates.filter(x=>!accepts(x,p)).slice(0,3).map(x=>({
    name:x.name,url:x.proof.url,topic:x.operator.topic,missing:[p.requirePost&&!x.operator.post?'X post':'',p.requireX&&!x.social?'X':'',p.requireLi&&!x.li?'LinkedIn':'',p.either?'X / LinkedIn':''].filter(Boolean)
   }))

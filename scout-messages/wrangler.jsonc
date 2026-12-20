@@ -1,0 +1,14 @@
+{
+  "name": "lokachat-scout-messages",
+  "main": "index.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "ratelimits": [
+    {"name":"CREATE_LIMIT","namespace_id":"23781","simple":{"limit":6,"period":60}},
+    {"name":"CHAT_LIMIT","namespace_id":"23782","simple":{"limit":120,"period":60}}
+  ],
+  "durable_objects": {"bindings":[{"name":"ROOMS","class_name":"Room"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["Room"]}]
+}

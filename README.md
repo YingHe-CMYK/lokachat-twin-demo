@@ -2,11 +2,21 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people5) · [智能找人](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?lang=zh&v=people5)
+- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people25)
 - [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people5)
 - [Architecture and feature inventory](ARCHITECTURE.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+
+## People and private messages
+
+Start with a goal or browse nine recommendations at a time. Results distinguish evidence of the requested work from related experience. Open a person to see their work and edit your first message.
+
+The first send creates a private conversation. An indexed profile does not establish that someone has a LokaChat account. Invite the intended recipient using the device share sheet or the email link. The first person who accepts gets guest access. Verify identity separately. No LinkedIn messages, emails or SMS are sent automatically.
+
+Messages runs on a [separate Cloudflare Worker](scout-messages/index.mjs). Access stays in each browser. Only the last 100 messages are retained, and rooms expire after seven days of inactivity. Opening a room does not renew it. The creator can delete the conversation for both parties. Messages are not end-to-end encrypted.
+
+Run `python3 -B scout-service/local-preview.py --port 8998` and open [the local preview](http://127.0.0.1:8998/scout.html). It uses an isolated in-memory demo inbox. Adding `?messages=live` uses the deployed messaging service. Run `node scout-messages/check.cjs` with Miniflare installed to test two participants offline.
 
 ## Run the full local demo
 

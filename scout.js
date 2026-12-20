@@ -1,7 +1,8 @@
 // Preview reuses the directory, profile and simulated handoff. For online queries, extract the search brief before calling external providers.
 const scoutState={job:0,pool:[],skip:new Set(),last:null,runs:0,stats:{shortlists:0,chats:0,corrections:0}}
 const directoryMode=new URLSearchParams(location.search).get('mode')==='web'
-const localCN=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('zh')
+// Display language is independent of the language of a search request.
+const localCN=false
 const trials=[
  ['Find an operator','I’d like to talk to the COO at Pingo about distribution.'],
  ['Search by problem','Who builds a voice receptionist that books appointments for home services?'],
@@ -126,6 +127,7 @@ async function runScout(q,keep=false){
  cancelWeb()
  const state=scoutState,id=++state.job
  if(!directoryMode){
+  ScoutRecommend.remember(q)
   state.last={q};state.runs++
   $('.finder').classList.add('compact')
   $('#analysis').replaceChildren()
@@ -220,8 +222,6 @@ function verificationDraft(){
  const draft=role?`Hello, could you confirm who handles ${b.role} responsibilities at ${teams[result.picks[0].i].nameOrg}? I’d appreciate an introduction to the appropriate person.`:cn?
  '您好，'+invite+'想在回复前核实一下。'+aliasLine+'请问您是否了解这次邀请以及发件人与该机构的关系？如方便，能否提供一份与'+(topic?b.labels.filter(t=>t==='trusted execution'||t==='model routing').map(t=>t==='trusted execution'?'TEE':'LLM API Router').join(' 与 '):'邀请主题')+'直接相关的公开项目或论文链接？如不便确认，告知官方核实渠道即可。谢谢！':
  'Hello, I received an invitation and would like to verify it before replying. Can you confirm the sender’s affiliation and whether the invitation is recognized? Could you share a public reference related to '+(topic||'the proposed topic')+' or direct me to the appropriate office? Thank you.'
- $('#note').innerHTML='<textarea aria-label="Verification note"></textarea><nav><button id="copyNote">Copy note</button><small>Draft only · Nothing sent</small></nav>'
- $('#note textarea').value=draft
- $('#copyNote').onclick=async e=>{try{await navigator.clipboard.writeText($('#note textarea').value);e.target.textContent='Copied'}catch{$('#note textarea').select()}}
+ ScoutSend.mount($('#note'),{name:'Independent verification desk',text:draft,subject:'Affiliation check'})
  $('#note').scrollIntoView({block:'nearest'})
 }

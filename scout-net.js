@@ -50,6 +50,8 @@ function unpack(body){
 const cooldown=new Map()
 function create(q,signal,progress,mode='people'){
  const b=signals(q),log=[],pending=new Map(),started=performance.now()
+ b.inputCN=b.cn
+ if(typeof localCN!=='undefined')b.cn=localCN
  const discovery=mode==='people'||mode==='linkedin'
  let running=0,sent=0,discoveryCalls=0,reserveContact=false
  const queue=[]
@@ -114,7 +116,7 @@ function create(q,signal,progress,mode='people'){
   const preserve=technical.some(x=>!match(topic,x))&&b.topic.length<65
   const health=/临床|医学|患者|蛋白质|基因|细胞|肿瘤|视网膜|通讯作者|\b(clinical|healthcare|single-cell|retinal|retina|oncology|cardiac|cancer|corresponding authors?)\b/i.test(q)
   const english=b.topic.match(/[A-Za-z]{2,}/g)||[]
-  const original=preserve||(!b.cn&&b.topic.length<110&&english.length<9)||(!b.cn&&hits(b.topic,topic)<Math.min(2,terms(topic).length))
+  const original=preserve||(!b.inputCN&&b.topic.length<110&&english.length<9)||(!b.inputCN&&hits(b.topic,topic)<Math.min(2,terms(topic).length))
   const chosen=original?b.topic:topic
   return {topic:chosen,sector:health||d.sector==='health'?'health':b.academic?'academic':d.sector||automatic,
    role:d.role||'',org:b.letter||!match(b.topic,d.org)||/\b(company|companies|startup|a firm|team)$/i.test(d.org)?'':d.org,name:b.letter||!match(b.topic,d.name)?'':d.name}

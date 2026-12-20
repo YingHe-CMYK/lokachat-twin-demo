@@ -245,8 +245,9 @@ const ScoutIntent=(()=>{
   const declinedFunding=active!==required
   const goal=active.replace(/不(?:打算|需要|准备|想|在)?招聘|\b(?:not|aren['’]t|isn['’]t) (?:currently )?(?:hiring|recruiting)\b/gi,' ')
   const cn=/[\u3400-\u9fff]/.test(input)
-  const t=(a,b)=>cn?a:b
-  const service=collectionService(goal,cn)
+  const displayCN=typeof localCN==='undefined'?cn:localCN
+  const t=(a,b)=>displayCN?a:b
+  const service=collectionService(goal,displayCN)
   // Separate the asker's own business from the experience being requested.
   // Looking for advice from an operator does not make the operator a consultant.
   const program=loyalty.test(goal)
@@ -381,7 +382,7 @@ const ScoutIntent=(()=>{
   const works=typeof ScoutBuilders!=='undefined'&&ScoutBuilders.intent(input)
   const office=typeof ScoutLeaders!=='undefined'&&ScoutLeaders.intent(input)
   const record=typeof ScoutAttribution!=='undefined'&&ScoutAttribution.intent(input)
-  const cn=/[\u3400-\u9fff]/.test(input)
+  const cn=typeof localCN==='undefined'?/[\u3400-\u9fff]/.test(input):localCN
   if(works)return {route:'builder',role:'developer',name:works.name||'',dimensions:works.products,requireX:works.requireX,requireGitHub:!!works.requireGitHub}
   if(office)return {route:'leader',...office,dimensions:[]}
   if(record){
@@ -393,6 +394,7 @@ const ScoutIntent=(()=>{
  function portrait(input,p,norm,terms){
   input=focusRequest(input)
   const {inferRole,target,cn,workIntent,required,operated,advisor,service}=infer(input)
+  const displayCN=typeof localCN==='undefined'?cn:localCN
   const has=(str,k)=>!!k&&(' '+norm(str)+' ').includes(' '+norm(k)+' ')||!!k&&cn&&str.toLowerCase().includes(k.toLowerCase())
   const specific=route(input)
   if(specific){
@@ -489,6 +491,11 @@ const ScoutIntent=(()=>{
   const topic=trim(p.topic)||input
   const precisely=!!org&&!!role&&!(demand.length||/必须|亲自|做过|主导|responsible for|experience (?:in|with)/i.test(req))
   const stop=new Set(terms([role,org,region,person,'founders cofounder scientist research founder manager leads top best people three current please need who entrepreneur experienced companies startup company firm software building technology technology product country business product engineer professional work early world compare one great working help related highly global relevant across from technical founder expert find public expertise strong experience successful currently investment members executives based real world contact look identify direct directly active person engineer hands best building leadership senior leading named recommend team have could should would myself their someone also been seeking thing tell might talk interested like chat'].join(' ')))
+  // A channel request is not a qualification (e.g. "retail founders,
+  // include their LinkedIn" should not require work on LinkedIn itself).
+  const linked=typeof PeopleScout!=='undefined'&&PeopleScout.linkedinRoutes(required).length
+  const channelWords=new Set(linked?terms('LinkedIn provide give include show profile link URL contact details account handle personal public verified required Twitter email GitHub'):[])
+  for(const word of channelWords)stop.add(word)
   // X authorship, post type and frequency have a separate original-post
   // check. Do not treat those instructions as the subject of the work.
   if(typeof ScoutDemoPost!=='undefined'&&ScoutDemoPost.required(required)){
@@ -499,11 +506,11 @@ const ScoutIntent=(()=>{
   const wanted=precisely?[]:demand
   if(wanted.some(v=>v[1]==='open source')&&wanted.some(v=>['open source publishing','open weights'].includes(v[1])))wanted.splice(wanted.findIndex(v=>v[1]==='open source'),1)
   const alternatives=/或(?:者)?|\bor\b/i.test(core)?wanted.filter(v=>['noise reduction','loudness','speech editing'].includes(v[1])):[]
-  const facets=wanted.filter(v=>alternatives.length<2||!alternatives.includes(v)).map(v=>({label:v[cn?0:1],en:v[1],test:s=>(v[3]||v[2]).test(s)}))
-  if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[cn?0:1]).join(cn?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
+  const facets=wanted.filter(v=>alternatives.length<2||!alternatives.includes(v)).map(v=>({label:v[displayCN?0:1],en:v[1],test:s=>(v[3]||v[2]).test(s)}))
+  if(alternatives.length>=2)facets.push({label:alternatives.map(v=>v[displayCN?0:1]).join(displayCN?' 或 ':' or '),en:'audio options',test:s=>alternatives.some(v=>v[2].test(s))})
   const explicitFacets=facets.length
   if(applyProduct&&!facets.length&&!social.handle){
-   const generic=ScoutMarket.genericTerms(must||core).slice(0,6)
+   const generic=ScoutMarket.genericTerms(must||core).filter(w=>!channelWords.has(w.replace(/s$/,''))).slice(0,6)
    for(const term of generic){
     const key=term.replace(/s$/,'')
     facets.push({label:term,en:term,test:s=>terms(s).includes(key)})
@@ -518,7 +525,8 @@ const ScoutIntent=(()=>{
   if(!facets.length&&!org&&!person&&!social.handle&&cn){
    const object=experienceObject(required)
    const selected=object?target.slice(Math.max(0,target.lastIndexOf('请教',target.indexOf(object)))):target
-   const subject=selected.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请教|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|一名|一个|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
+   const experience=linked?selected.replace(/(?:附上?|请?提供|给出|要有|带上|给我|列出|必须有|需要)?(?:个人|本人|公开)?的?\s*(?:领英|\blinkedin\b)\s*(?:账号|账户|链接|网址|主页|资料|联系方式)?/gi,' '):selected
+   const subject=experience.replace(/(?:我们|我想|想跟|希望|需要|擅长|领域|帮忙|几位|请教|请|想|帮我|寻找|找|推荐|做过|从事|负责|做|认识|本人|合适|顶尖|优秀|最厉害|一位|一名|一个|几位|的|创始人|创业者|股东|投资人|投资者|基金合伙人|工程师|开发者|研究员|研究者|学者|专家|教授|作者|研究|联系|谁|一下|几名|人员|相关)/g,' ')
    if(object)facets.push({label:object,en:object,test:s=>s.includes(object)})
    for(const k of subject.match(/[\u4e00-\u9fff]{2,16}/g)?.slice(0,3)||[])if(!object||!object.includes(k))facets.push({label:k,en:k,test:s=>s.includes(k)})
   }
@@ -545,7 +553,7 @@ const ScoutIntent=(()=>{
   const sectors=facets.map(f=>f.en).filter(k=>k!==stage)
   const scopedCompany=/(?:我们|我司|公司|团队|项目).{0,15}(?:在做|正在做|产品是|研发|研制|开发|专注|主营|做的是|做好了|做了|刚完成|样机|原型|推出|上线)|(?:专注|关注|专投|投过|投资过|投资方向|擅长投).{2,25}|(?:做|开发|面向|推出).{2,30}(?:产品|工具|设备|平台|软件|服务|项目)|\b(?:building|developing|built|prototype|launched|speciali[zs](?:e|es|ing) in|focused on|invest(?:s|ing|ed)? in|backed)\b|\b(?:investors?|capital|funding|raising|seed round) (?:in|for) (?:our |a |an )?[a-z]{3,}/i.test(core)
   const investment=investmentRole?{stage,sectors,unresolved:!!(stage&&!sectors.length&&scopedCompany)}:null
-  const ctx={fallbackTerms:!explicitFacets&&!!facets.length,practitioner,workIntent,core,...(investment?{investment}:{}),distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[cn?0:1]),excluded:excluded.map(v=>v[cn?0:1]),query}
+  const ctx={fallbackTerms:!explicitFacets&&!!facets.length,practitioner,workIntent,core,...(investment?{investment}:{}),distinctTeams:/比较.{0,9}(?:各自|他们|不同|各家).{0,4}(?:产品|公司|服务)|compare (?:the |their )?(?:products|services|companies)|不同.{0,10}(?:公司|团队|产品|服务|机构)|different (?:teams|services|companies|startups|organizations)/i.test(input),genericProduct:applyProduct&&!wanted.length,business:applyProduct&&!!demand.some(v=>v[3]),dimensionKeys:facets.map(f=>f.en),foundedYear,minimum,technical,topic,role,org,name:person,region,must,requireX,handle,inferred:!!inferRole,dimensions:facets.map(f=>f.label),preferences:optional.map(v=>v[displayCN?0:1]),excluded:excluded.map(v=>v[displayCN?0:1]),query}
   const roleOK=s=>practitioner?/\b(?:founder|co[- ]?founder|cto|engineer|developer|github contributor|maintainer|creator|product lead|head of product|product manager)\b|创始人|工程师|开发者|产品负责人/i.test(s):constraints.length?constraints.every(v=>v[2].test(s)):!role||terms(role).some(w=>terms(s).includes(w))
   const placeOK=s=>!region||has(s,region)||(region==='North America'&&/\b(?:United States|USA|Canada|Mexico)\b/i.test(s))||(region==='United States'&&/\(US\)|\bUSA\b/.test(s))||(region==='United Kingdom'&&/\(GB\)|\bUK\b/.test(s))||(region==='San Francisco'&&/bay area/i.test(s))
   const features=s=>facets.filter(v=>v.test(s)).map(v=>v.label)
@@ -568,7 +576,7 @@ const ScoutIntent=(()=>{
     !(stage==='seed'&&/\b(?:series [a-h]|growth[- ]stage)\b|[A-H]\s*轮/i.test(part)&&!/\bseed\s*(?:and|to|through|or|[-–&,])\s*(?:series [a-h]|growth[- ]stage)\b|种子轮(?:及|到|和|、)[A-H]\s*轮/i.test(part)))
   }
   const taskOK=s=>investmentOK(s)&&!excluded.some(v=>(v[3]||v[2]).test(s))&&hard.every(v=>v.test(s))&&features(s).length>=(wanted.length?facets.length:Math.ceil(facets.length*.7))
-  const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[cn?0:1])
+  const preference=s=>optional.filter(v=>(v[3]||v[2]).test(s)).map(v=>v[displayCN?0:1])
   return {ctx,features,taskOK,roleOK,placeOK,preference,precisely,has,query,...(investment?{sectorOK,stageOK:s=>stageMatches(s,stage)}:{})}
  }
  return {infer,portrait,route,requiredText,focus:focusRequest}

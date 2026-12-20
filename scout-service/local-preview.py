@@ -1,4 +1,4 @@
-"""Serve the static demo and the optional market classifier on loopback only."""
+"""Serve the static demo and the optional local classifiers on loopback only."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -9,10 +9,16 @@ import sys
 
 sys.dont_write_bytecode = True
 
+from demo_inbox import DemoInbox
+
 ROOT = Path(__file__).resolve().parent.parent
 ADDRESS = '127.0.0.1'
 API = '/api/scout/market'
-META = b'<meta name="scout-local-market" content="/api/scout/market">'
+PROFILE = '/api/scout/profile'
+DEMO = '/api/scout/demo-message'
+META = (b'<meta name="scout-local-market" content="/api/scout/market">'
+        b'<meta name="scout-local-profile" content="/api/scout/profile">'
+        b'<meta name="scout-demo-inbox" content="/api/scout/demo-message">')
 # All browser assets have plain ASCII filenames. Never decode a second path
 # or expose a filesystem directory through a generic static-file handler.
 PUBLIC = re.compile(
@@ -70,7 +76,10 @@ class Preview(BaseHTTPRequestHandler):
         except (OSError, RuntimeError):
             return self.reply(404)
         if name == 'scout.html':
-            data = data.replace(b'<title>', META + b'\n<title>', 1)
+            meta = META
+            if self.server.gmail_client_id:
+                meta += f'<meta name="twin-gmail-client-id" content="{self.server.gmail_client_id}">'.encode('ascii')
+            data = data.replace(b'<title>', meta + b'\n<title>', 1)
         mime = {'.mjs': 'text/javascript', '.wasm': 'application/wasm'}.get(path.suffix)
         self.reply(200, data, mime or mimetypes.guess_type(name)[0] or 'application/octet-stream')
 
@@ -85,7 +94,7 @@ class Preview(BaseHTTPRequestHandler):
 
         if not self.allowed(post=True):
             return result(403)
-        if self.path != API:
+        if self.path not in (API, PROFILE, DEMO):
             return result(404)
         if len(self.headers.get_all('Content-Type', [])) != 1 or self.headers.get_content_type() != 'application/json':
             return result(415)
@@ -97,6 +106,9 @@ class Preview(BaseHTTPRequestHandler):
             return result(413)
         try:
             payload = json.loads(self.rfile.read(size).decode('utf-8'))
+            if self.path == DEMO:
+                status, receipt = self.server.demo_inbox.receive(payload)
+                return result(status, json.dumps(receipt).encode('utf-8'))
             if not isinstance(payload, dict) or set(payload) != {'input'}:
                 return result(400)
             text = payload['input']
@@ -108,7 +120,10 @@ class Preview(BaseHTTPRequestHandler):
         except (ValueError, OSError, RecursionError):
             return result(400)
         try:
-            from local_market import classify
+            if self.path == PROFILE:
+                from local_market import classify_profile as classify
+            else:
+                from local_market import classify
             answer = classify(text)
             data = json.dumps(answer if isinstance(answer, dict) else {}, allow_nan=False).encode('utf-8')
         except Exception:
@@ -118,11 +133,16 @@ class Preview(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port', type=int, default=8996)
+    parser.add_argument('--port', type=int, default=8998)
+    parser.add_argument('--gmail-client-id', default='', help='Optional public Google OAuth web client ID')
     args = parser.parse_args()
+    if args.gmail_client_id and not re.fullmatch(r'[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com', args.gmail_client_id):
+        parser.error('--gmail-client-id must be a Google OAuth web client ID')
     if not 1 <= args.port <= 65535:
         parser.error('Port must be between 1 and 65535.')
     with ThreadingHTTPServer((ADDRESS, args.port), Preview) as server:
+        server.gmail_client_id = args.gmail_client_id
+        server.demo_inbox = DemoInbox()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
