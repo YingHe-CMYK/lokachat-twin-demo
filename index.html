@@ -1601,7 +1601,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="workbench-refinements.css?v=right-contact-pane">
 <link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
 <link rel="stylesheet" href="twin-workspace-example.css">
-<link rel="stylesheet" href="twin-apps.css?v=people23">
+<link rel="stylesheet" href="twin-apps.css?v=people-visible-v2">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
@@ -1853,11 +1853,23 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
     <textarea id="landingFindInput" aria-label="Who do you need to find, or what are you trying to solve?" rows="1" maxlength="800" placeholder="Who do you need to find, or what are you trying to solve?" required></textarea>
     <button id="homeStart" class="landing-primary" type="submit">Find people</button>
    </form>
-   <a class="landing-demo-link" href="?demo=workspace&amp;module=people-app">See sample people</a>
+   <a class="landing-demo-link" href="#homePeoplePreview">Explore public people</a>
    <p class="landing-twin-search">Every match shows five evidence scores: request fit, role proof, work proof, source breadth and contact route. Your feedback and recorded replies help refine future rankings and outreach drafts.</p>
    <button id="homeLearn" class="landing-secondary" type="button">See how it works</button>
   </div>
   <canvas id="homeOrb" width="380" height="380" aria-hidden="true"></canvas>
+ </section>
+ <section id="homePeoplePreview" class="home-people-preview" aria-labelledby="homePeoplePreviewTitle">
+  <div class="home-people-preview-head">
+   <div>
+    <p class="home-people-kicker">PUBLIC PEOPLE DIRECTORY</p>
+    <h2 id="homePeoplePreviewTitle">Explore people with your Twin.</h2>
+    <p>Browse public profiles, or tell your Twin who you need to see a ranked, evidence-backed shortlist.</p>
+   </div>
+   <a class="home-people-open" href="?demo=workspace&amp;module=people-app">Open the finder <span aria-hidden="true">↗</span></a>
+  </div>
+  <div id="homePeoplePreviewGrid" class="home-people-preview-grid" role="list" aria-label="Featured public investor contacts"></div>
+  <p class="home-people-note">These are public directory examples, not personalized matches. Your Twin ranks people after you share a goal.</p>
  </section>
  <section class="landing-feature">
   <div><h2 id="twinLearning" tabindex="-1">Your Twin learns what makes a match right for you.</h2><p>Your Twin starts with what you share. Correct what matters in a match, and the next shortlist reflects your priorities.</p></div>
@@ -2020,7 +2032,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=people23"></script>
+<script src="twin-apps.js?v=people-visible-v2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -9042,7 +9054,7 @@ function sampleCopy(topic,channel){
 
 const appCapabilities = {
  people: {
-  title:"Your Twin · Find people", icon:"contacts", professionalSearch:true, description:"Your Twin leads the search. Search agents check public sources and cross-check evidence in the background, then your Twin explains why each person matches and recommends who to contact. Agent-to-agent phone contact is planned for a later phase.", runSuggestions:true, placeholder:"For example, our restaurant keeps missing calls.",
+  title:"Your Twin · Find people", showTitle:true, icon:"contacts", professionalSearch:true, description:"Your Twin understands your goal and explains each match. Search agents work in the background to verify identity, experience, fit and public contact routes.", runSuggestions:true, placeholder:"For example, our restaurant keeps missing calls.",
   groups:[
    ["Investors","trend",[
     ["Seed investors","sprout",["We build AI infrastructure and are raising a seed round. Who should we meet?","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
@@ -9230,6 +9242,62 @@ $("homeLearn").onclick=()=>{
 $("scopeCancel").onclick=()=>$("sourceScope").close();
 $("scopeContinue").onclick=()=>{$("sourceScope").close();state.startWithSource=true;enterSignIn();};
 $("homeEnd").onclick=()=>{$("landingFindInput").focus({preventScroll:true});$("landingFindForm").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
+function renderHomePeoplePreview(){
+ const root=$("homePeoplePreviewGrid");
+ const collection=window.TwinPeopleCollections?.find(item=>item.id==="seed-investors");
+ const directory=window.TwinInvestorContacts||{};
+ const people=(collection?.entries||[]).map(entry=>{
+  const person=directory[String(entry.rank)]?.person;
+  return person?{entry,person}:null;
+ }).filter(Boolean).slice(0,9);
+ if(!root||!people.length){$("homePeoplePreview").hidden=true;return;}
+ root.replaceChildren(...people.map(({entry,person})=>{
+  const card=document.createElement("article");
+  card.className="home-person-card";
+  card.setAttribute("role","listitem");
+  const avatar=document.createElement("span");
+  avatar.className="home-person-avatar";
+  avatar.setAttribute("aria-hidden","true");
+  const initials=document.createElement("span");
+  initials.textContent=person.name.split(/\\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase();
+  avatar.append(initials);
+  if(person.avatar){
+   const image=document.createElement("img");
+   image.src=person.avatar;
+   image.alt="";
+   image.loading="lazy";
+   image.decoding="async";
+   image.referrerPolicy="no-referrer";
+   image.addEventListener("error",()=>image.remove(),{once:true});
+   avatar.append(image);
+  }
+  const profile=document.createElement("div");
+  profile.className="home-person-profile";
+  const institution=document.createElement("p");
+  institution.className="home-person-institution";
+  institution.textContent=entry.name;
+  const name=document.createElement("h3");
+  name.textContent=person.name;
+  const role=document.createElement("p");
+  role.className="home-person-role";
+  role.textContent=person.role||"Public investor profile";
+  profile.append(institution,name,role);
+  const action=document.createElement("button");
+  action.type="button";
+  action.className="home-person-find";
+  action.textContent="Find similar";
+  action.setAttribute("aria-label","Ask your Twin to find people similar to "+person.name);
+  action.addEventListener("click",()=>{
+   const focus=(entry.focus||[]).slice(0,2).map(item=>item.label).filter(Boolean).join(" and ");
+   $("landingFindInput").value="Find seed-stage investors like "+person.name+" at "+entry.name+(focus?", with a focus on "+focus:"")+".";
+   $("landingFindInput").focus({preventScroll:true});
+   $("landingFindForm").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  });
+  card.append(avatar,profile,action);
+  return card;
+ }));
+}
+renderHomePeoplePreview();
 $("homeLogin").onclick=()=>location.assign("?demo=workspace&module=people-app");
 
 function openExampleWorkspace(){
