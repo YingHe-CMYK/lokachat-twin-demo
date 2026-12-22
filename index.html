@@ -271,6 +271,10 @@ body:has(.landing:not([hidden]))>header{max-width:1200px;margin:auto;padding:18p
 .landing-primary:hover{background:#5d5d5d}
 .landing-primary span{margin-left:8px}
 .landing-demo-link{display:inline-block;margin:0 0 0 15px;color:var(--accent);font-size:14px;font-weight:600;text-underline-offset:4px}
+.landing-find-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;max-width:520px;margin:18px 0 8px}
+.landing-find-form textarea{width:100%;min-height:54px;max-height:126px;resize:vertical;border:1px solid #4b4b4b;border-radius:13px;background:#171717;color:#ededed;padding:12px 14px;font:inherit;line-height:1.4}
+.landing-find-form textarea::placeholder{color:#a7a7a7}
+.landing-find-form button{white-space:nowrap}
 .landing-twin-search{max-width:46ch!important;margin:15px 0 0!important;font-size:13px!important;line-height:1.5;color:var(--sub)!important}
 #homeOrb{width:min(100%,430px);margin:auto;aspect-ratio:1}
 .landing-details{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:24px 15px 0}
@@ -281,6 +285,8 @@ body:has(.landing:not([hidden]))>header{max-width:1200px;margin:auto;padding:18p
  .landing-hero{grid-template-columns:1fr;gap:0;min-height:0;padding:30px 22px 13px;border-radius:22px}
  .landing h1{font-size:clamp(49px,10vw,68px)}
  .landing-demo-link{margin-left:12px}
+ .landing-find-form{grid-template-columns:1fr}
+ .landing-find-form button{width:100%}
  #homeOrb{width:min(100%,240px)}
  .landing-details{grid-template-columns:1fr;gap:10px;padding-top:14px}
 }
@@ -1843,8 +1849,12 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
   <div class="landing-copy">
    <h1>Your Twin finds people.</h1>
    <p>Tell your Twin what you’re trying to solve. It searches public sources, checks the evidence and returns a ranked shortlist with reasons and contact options.</p>
-   <button id="homeStart" class="landing-primary" type="button">Build my Twin</button>
-   <a class="landing-demo-link" href="?demo=workspace&amp;module=people-app">Open the Twin demo</a>
+   <form id="landingFindForm" class="landing-find-form">
+    <label class="visually-hidden" for="landingFindInput">Who do you need to find, or what are you trying to solve?</label>
+    <textarea id="landingFindInput" rows="1" maxlength="800" placeholder="Who do you need to find, or what are you trying to solve?" required></textarea>
+    <button id="homeStart" class="landing-primary" type="submit">Find people</button>
+   </form>
+   <a class="landing-demo-link" href="?demo=workspace&amp;module=people-app">See sample people</a>
    <p class="landing-twin-search">Every match shows five evidence scores: request fit, role proof, work proof, source breadth and contact route. Your feedback and recorded replies help refine future rankings and outreach drafts.</p>
    <button id="homeLearn" class="landing-secondary" type="button">See how it works</button>
   </div>
@@ -9203,7 +9213,12 @@ window.TwinApps.mount($("twinAppsPopover"),[
  {name:"Orbit Distribution",description:"Review outreach contacts, progress, and follow-ups.",icon:"message",productUrl:"https://orbit-outreach-blond.vercel.app/",keywords:"orbit distribution outreach 分发",open:()=>openTwinApp("orbit")},
  {name:"LokaWorld",description:"Explore sample economic scenarios and open Studio.",icon:"computer",productUrl:"https://lokaworld.vercel.app/",keywords:"lokaword loka world studio simulation",open:()=>openTwinApp("world")}
 ]);
-$("homeStart").onclick=()=>{state.startWithSource=false;enterSignIn();};
+$("landingFindForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const request=$("landingFindInput").value.trim();
+ try{sessionStorage.setItem("loka.pendingPeopleSearch",request);}catch{}
+ location.assign("?demo=workspace&module=people-app");
+});
 $("homeLearn").onclick=()=>{
  const heading=$("twinLearning");
  heading.focus({preventScroll:true});
@@ -9211,7 +9226,7 @@ $("homeLearn").onclick=()=>{
 };
 $("scopeCancel").onclick=()=>$("sourceScope").close();
 $("scopeContinue").onclick=()=>{$("sourceScope").close();state.startWithSource=true;enterSignIn();};
-$("homeEnd").onclick=$("homeStart").onclick;
+$("homeEnd").onclick=()=>{$("landingFindInput").focus({preventScroll:true});$("landingFindForm").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
 $("homeLogin").onclick=()=>location.assign("?demo=workspace&module=people-app");
 
 function openExampleWorkspace(){
@@ -9244,7 +9259,12 @@ function openExampleWorkspace(){
  }
  const module=exampleParams.get("module");
  if(module==="find")openDirectorySearch(exampleSearch);
- else if(module==="people-app")openTwinApp("people");
+ else if(module==="people-app"){
+  openTwinApp("people");
+  let pendingPeopleSearch="";
+  try{pendingPeopleSearch=sessionStorage.getItem("loka.pendingPeopleSearch")||"";sessionStorage.removeItem("loka.pendingPeopleSearch");}catch{}
+  if(pendingPeopleSearch)openPeopleFinder(pendingPeopleSearch,{shownRequest:pendingPeopleSearch});
+ }
  else if(module==="exchange-app")openTwinApp("exchange");
  else if(module==="team")openDirectorySearch("Find someone at Coinbase Institutional.");
  else if(module==="lists")openPeopleCollections();
