@@ -2,7 +2,8 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Find people and open Messages](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people32)
+- [Open the Twin workspace demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+- [Find people with your Twin](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people35)
 - [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people32)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
@@ -11,9 +12,9 @@ LokaChat Twin is a browser prototype for finding people, managing outreach, and 
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
 
-## Local iteration in progress
+## Twin-led search, feedback and contact learning
 
-The unreleased local iteration adds five evidence dimensions to each match, one-tap match feedback that can adjust later request-fit scores, and reply-rate learning from confirmed message delivery plus a user-marked reply. Feedback remains in this browser. The Personal Agent phone handoff is a clearly labelled preview and does not place calls. See [the learning-loop notes](TWIN-PEOPLE-LEARNING.md) for calculations, acceptance checks, and integration requirements.
+Search results show five evidence dimensions: request fit, role proof, work proof, source breadth, and contact route. One-tap match feedback can adjust later request-fit scores. Twin learns from confirmed message delivery and recorded replies; simulated sends are excluded. The Personal Agent phone route remains a clearly labelled next phase. See [the learning-loop notes](TWIN-PEOPLE-LEARNING.md) for calculations, limits, and acceptance checks.
 
 ## Finding someone by the problem they solved
 

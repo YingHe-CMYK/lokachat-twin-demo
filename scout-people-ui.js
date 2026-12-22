@@ -5,9 +5,10 @@ function peopleHome(q=''){
  document.title=t('LokaChat · 找到有相关经验的人','LokaChat · Find people with relevant experience')
  $('.foot').hidden=true
  view.innerHTML=`<div class="finder">
- <div class="twin-intro"><span class="twin-mark" aria-hidden="true">T</span><span><b>Your Twin</b><small>Your personal counterpart learns your goals and helps you take the next step.</small></span></div>
- <h1>${t('帮你找到','Find people who’ve')}<em>${t('有相关经验的人','done it before')}</em></h1>
- <p class="home-caption">Your Twin coordinates research agents to find and verify people across public sources. Agents handle research in the background. Your Twin explains the matches and helps you contact them.</p>
+ <div class="twin-intro"><span class="twin-mark" aria-hidden="true">T</span><span><b>Your Twin · Personal AI</b><small>Your counterpart understands your goals and stays in control of every search and introduction.</small></span></div>
+ <h1>${t('你的 Twin 帮你找到','Your Twin finds people who’ve')}<em>${t('真正做过这件事的人','solved this before')}</em></h1>
+ <p class="home-caption">Describe the outcome you need. Your Twin decides what to look for; research agents work in the background to find and cross-check people. Your Twin explains the evidence, recommends who to contact, and prepares the next step.</p>
+ <div class="twin-search-model" aria-label="How your Twin finds and learns"><div><b>5 evidence scores</b><span>Request fit · Role · Work · Sources · Contact</span></div><div><b>Learns from outcomes</b><span>Your match feedback and confirmed replies improve later recommendations and drafts.</span></div><div class="twin-agent-boundary"><b>Agents are research workers</b><span>They do not replace your Twin or contact anyone on their own.</span></div></div>
  <form id="brief"><textarea rows="2" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('你想找谁，或想向谁请教','What are you trying to achieve?')}" placeholder="${t('比如，找做过交易所冷启动的人','We have sellers on our marketplace, but no buyers yet. Who’s solved this?')}"></textarea>
  <div><small>${scIcon('M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a5 5 0 0 1 5-5h4M15 17l2.5 2.5L23 13')}${t('核对公开经历和联系方式','Checked against public sources')}</small><button class="primary">${t('帮我找人','Find people')} ${icon('send')}</button></div></form>
  <div class="people-home"></div>
