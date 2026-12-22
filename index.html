@@ -1862,11 +1862,10 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
  <section id="homePeoplePreview" class="home-people-preview" aria-labelledby="homePeoplePreviewTitle">
   <div class="home-people-preview-head">
    <div>
-    <p class="home-people-kicker">PUBLIC PEOPLE DIRECTORY</p>
     <h2 id="homePeoplePreviewTitle">Explore people with your Twin.</h2>
     <p>Browse public profiles, or tell your Twin who you need to see a ranked, evidence-backed shortlist.</p>
    </div>
-   <a class="home-people-open" href="?demo=workspace&amp;module=people-app">Open the finder <span aria-hidden="true">↗</span></a>
+   <a class="home-people-open" href="?demo=workspace&amp;module=people-app">Open Twin finder</a>
   </div>
   <div id="homePeoplePreviewGrid" class="home-people-preview-grid" role="list" aria-label="Featured public investor contacts"></div>
   <p class="home-people-note">These are public directory examples, not personalized matches. Your Twin ranks people after you share a goal.</p>
@@ -9281,7 +9280,7 @@ function renderHomePeoplePreview(){
   const role=document.createElement("p");
   role.className="home-person-role";
   role.textContent=person.role||"Public investor profile";
-  profile.append(institution,name,role);
+  profile.append(name,role,institution);
   const action=document.createElement("button");
   action.type="button";
   action.className="home-person-find";
