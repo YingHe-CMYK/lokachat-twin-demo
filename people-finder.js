@@ -463,7 +463,7 @@
         const sampleRows = isSample ? sampleMatches.map(sampleRow) : [];
         resultCount = isSample ? sampleRows.length : allPublic.length + knownRows.length;
         const related = !isSample && !resultCount ? relatedLead(flow, known) : null;
-
+        
 
         const refine = () => {
           if (onContinueSearch) return onContinueSearch();

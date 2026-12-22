@@ -5,8 +5,9 @@ function peopleHome(q=''){
  document.title=t('LokaChat · 找到有相关经验的人','LokaChat · Find people with relevant experience')
  $('.foot').hidden=true
  view.innerHTML=`<div class="finder">
+ <div class="twin-intro"><span class="twin-mark" aria-hidden="true">T</span><span><b>Your Twin</b><small>Your personal counterpart learns your goals and helps you take the next step.</small></span></div>
  <h1>${t('帮你找到','Find people who’ve')}<em>${t('有相关经验的人','done it before')}</em></h1>
- <p class="home-caption">Start with a problem. We’ll find people with relevant experience and show what they’ve done.</p>
+ <p class="home-caption">Your Twin coordinates research agents to find and verify people across public sources. Agents handle research in the background. Your Twin explains the matches and helps you contact them.</p>
  <form id="brief"><textarea rows="2" maxlength="10000" autocomplete="off" spellcheck="false" required aria-label="${t('你想找谁，或想向谁请教','What are you trying to achieve?')}" placeholder="${t('比如，找做过交易所冷启动的人','We have sellers on our marketplace, but no buyers yet. Who’s solved this?')}"></textarea>
  <div><small>${scIcon('M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a5 5 0 0 1 5-5h4M15 17l2.5 2.5L23 13')}${t('核对公开经历和联系方式','Checked against public sources')}</small><button class="primary">${t('帮我找人','Find people')} ${icon('send')}</button></div></form>
  <div class="people-home"></div>
@@ -232,6 +233,10 @@ function renderPeople(d){
   return
  }
  const confirmed=candidates.filter(x=>x.confirmed)
+ if(typeof ScoutLearning!=='undefined')confirmed.sort((a,b)=>{
+  const pref=x=>ScoutLearning.preferenceAdjustment([...(x.relevant?.length?x.relevant:[roleLabel(ctx.role,t),ctx.org].filter(Boolean)),...(x.pref||[]),...(x.operator?.fit?[x.operator.fit]:[])])
+  return pref(b)-pref(a)
+ })
  const profiles=candidates.filter(x=>x.profileOnly&&!x.confirmed)
  const rest=candidates.filter(x=>reason==='multiple'||(!x.profileOnly&&!x.confirmed&&!x.supported&&
   !(ctx.derived&&x.venture&&!x.venture.verified)&&(!ctx.capability||
@@ -413,6 +418,7 @@ function renderPeople(d){
   return `<article class="net-person fit-card" id="match-${i}">
    <div class="net-id">${known?ScoutShowcase.portrait(known):`<span class="net-mark">${esc(x.name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase())}</span>`}<div><h3>${esc(x.name)}</h3><small>${esc(work(x))}</small></div><b class="order">${String(i+1).padStart(2,'0')}</b></div>
    <div class="traits">${[...new Set(matched.concat(x.pref,x.operator?.fit?[x.operator.fit]:[]))].map(v=>`<span>${esc(v)}</span>`).join('')}${where?`<small>${esc(where)}</small>`:''}</div>
+   ${typeof ScoutLearning!=='undefined'?ScoutLearning.scorecard(x,ctx,i,matched.concat(x.pref||[],x.operator?.fit?[x.operator.fit]:[])):''}
    ${emphasis&&!ctx.branchSummary?.includes(emphasis)?`<p class="quote">${esc(emphasis)}</p>`:''}
    ${x.company?.archived?'<small>Archived founding team · Current roles may have changed</small>':''}
    ${x.recentPost&&ctx.requireOriginalPost?`<p class="quote">${esc(x.recentPost.excerpt)}</p><div class="operator-source">${link(x.recentPost.url,'Original post on X')}<span> · ${esc(x.recentPost.date||'')}</span></div>`:''}
@@ -465,7 +471,7 @@ function renderPeople(d){
    ${x.assistive?.teamContact?`<small>${t('团队支持渠道，可请求转交。','Team support, ask for a referral.')}</small>`:x.landscape?.teamContact?`<small>${t('由团队接收，请在表单里写明希望转交给谁。','This form goes to the team. Ask them to forward your note.')}</small>`:!x.operator?.team&&!x.operator?.email&&!x.paperContact&&!x.li&&!x.social&&!x.homepage&&!x.github&&x.kind!=='github'?`<small>${t('尚未核实个人联系渠道，草稿仅供准备。','No verified contact route yet.')}</small>`:''}
    ${pathHint?`<p class="intro-path">${esc(pathHint)}</p>`:''}
    <div class="net-links">${x.paperContact?`<a class="li-open" title="${esc(x.paperContact.affiliation)}" href="mailto:${esc(x.paperContact.email)}">${t('论文通讯邮箱','Correspondence email')} · ${esc(x.paperContact.email)}</a>`:''}${x.operator?.email?link(x.proof.url,t('公开工作邮箱','Public work email')):''}${x.operator?.team&&!x.operator.personalPage?link(x.operator.team,t('请团队转交','Ask the team')):''}${x.assistive?.teamContact?link(x.assistive.teamContact,t('团队联系出处','Team contact source')):''}${x.landscape?.teamContact?link(x.landscape.teamContact,x.landscape.business?t('团队合作表单','Team partnerships'):t('联系团队','Contact team')):x.landscape?.teamSite?link(x.landscape.teamSite,t('团队官网','Team website')):''}${(x.discussions||x.maintenance)?link((x.discussions||x.maintenance).issues,t('公开提问','Public issues')):''}${x.capital?.orgRoute?link(x.capital.orgRoute,t('向基金提交项目','Submit to the fund')):''}${x.demoPost&&(!x.operator?.post||proof.url===x.demoPost.url)?link(x.demoPost.url,t('查看原帖','Original post')):''}<button class="net-action" data-intro="${i}" aria-controls="intro${i}" aria-expanded="false">Message</button></div>
-   <div class="li-note" id="intro${i}"></div></article>`
+   <div class="li-note" id="intro${i}"></div>${typeof ScoutLearning!=='undefined'?ScoutLearning.feedback(x,i):''}</article>`
  }).join('')
  const evidenceText=(text,i)=>{
   const excerpt=productExcerpt(text,ctx)
@@ -520,7 +526,7 @@ function renderPeople(d){
  const focus=(ctx.similarCount||ctx.semantic?.focus?.length)&&!confirmed.length?
   selectionFocus({...ctx,role:'founder',practitioner:false,dimensions:[...ctx.semantic?.markets||[],...ctx.semantic?.focus||[]],fallbackTerms:false,inferred:true},d.suggested):selectionFocus(ctx,d.suggested)
  box.innerHTML=`<section class="net-done">${header}${focus}${redirect}${shortage}${marketLimited&&confirmed.length?warning:''}${ranking?`<p class="fit-ranking">${esc(ranking)}</p>`:''}${shortcuts}${comparison}
- <div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
+ ${typeof ScoutLearning!=='undefined'?ScoutLearning.banner():''}<div class="net-layout"><div class="net-list">${note[reason]?`<div class="net-empty"><p>${esc(note[reason])}</p></div>`:''}${branchNote?`<p class="fit-ranking">${esc(branchNote)}</p>`:''}${hint}${cards}${profileList}<div class="more-people"></div>${unconfirmed}${related}${funding}${leads}${trails}</div>
  </div>${marketLimited&&confirmed.length?'':warning}${coverage}
  <details class="search-context"><summary>${t('查看检索过程','How I searched')}</summary><aside>${overview(ctx,t)}${limited.some(a=>a.lane==='plan')?'<p class="market-scope">'+t('本次用本地规则理解需求。','Local intent rules applied.')+'</p>':''}
  <div class="li-stats">${[[stats.profiles,t('位候选','Found')],[stats.reviewed,t('位复核','Reviewed')],[stats.confirmed,t('位推荐','Matches')]].map(([n,k])=>`<div><b>${n}</b>${k}</div>`).join('')}</div>
@@ -572,7 +578,7 @@ function renderPeople(d){
   if(dest.firstChild){dest.hidden=!dest.hidden;btn.setAttribute('aria-expanded',String(!dest.hidden));return}
   btn.setAttribute('aria-expanded','true')
   const topic=ctx.profession?.title
-  const field=ScoutSend.mount(dest,{name:x.name,linkedin:x.li,company:recipientContext(x),subject:'A question about your work',
+  const field=ScoutSend.mount(dest,{name:x.name,learningKey:ScoutLearning.key(x),linkedin:x.li,company:recipientContext(x),organization:x.org||work(x),subject:'A question about your work',
    text:x.similar?.gaps?.length&&x.similar.hits?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while researching '+x.similar.hits[0]+'. Did your team also work on '+x.similar.gaps[0]+'? I’d love to hear what worked and what you would do differently.':x.similar&&ctx.semantic?.focus?.length?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' while looking into '+ctx.semantic.focus[0]+'. How did your team approach this, and how did you measure results?':x.similar?'Hi '+x.name.split(' ')[0]+', I came across '+x.org+' and would love to learn how your team approached this problem. Which use case did you solve first, and what proved it worked?':
     'Hi '+x.name.split(' ')[0]+', I came across your profile while researching '+topic+' roles. Is this still your area of work? I’d love to ask you a quick question.'})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'})
@@ -604,7 +610,7 @@ function renderPeople(d){
   if(x.track&&!x.operator)text=`Hi ${x.name.split(' ')[0]}, I read about your ${x.track.action==='sold to hospitals'?'first hospital pilot at':'work on the investment in'} ${x.track.company}. ${angle(x)}`
   if(x.operator?.record)text=cn?`${x.name} 您好，我在了解线上企业交易，读到了您在 ${x.org} 的经纪经历。想请教您，${angle(x)}`:`Hi ${x.name.split(' ')[0]}, I read about your work brokering online business sales at ${x.org}. ${angle(x)}`
   else if(x.operator)text=cn?`${x.name} 您好，我在研究${ScoutExchange.markets[market.market].label[0]}，读到了您在 ${x.org} 的经历。想请教您，${angle(x)}`:`Hi ${x.name.split(' ')[0]}, I read about your work at ${x.org}. ${angle(x)}`
-  const field=ScoutSend.mount(dest,{name:x.name,company:recipientContext(x),text,subject:'A question about '+(x.org||work(x)||'your work'),
+  const field=ScoutSend.mount(dest,{name:x.name,learningKey:ScoutLearning.key(x),company:recipientContext(x),organization:x.org||work(x),text,subject:'A question about '+(x.org||work(x)||'your work'),
    email:x.paperContact?.email||x.operator?.email,emailSource:x.paperContact?.source||x.proof?.url,
    linkedin:!x.linkedinConflict?x.li:''})
   field.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'})

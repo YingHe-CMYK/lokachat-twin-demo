@@ -6,8 +6,14 @@ LokaChat Twin is a browser prototype for finding people, managing outreach, and 
 - [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people32)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
 - [Architecture and feature inventory](ARCHITECTURE.md)
+- [Twin-led scores, feedback and Personal Agent handoff](TWIN-PEOPLE-LEARNING.md)
+- [Personal Agent call integration contract](PERSONAL-AGENT-HANDOFF.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
 - [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+
+## Local iteration in progress
+
+The unreleased local iteration adds five evidence dimensions to each match, one-tap match feedback that can adjust later request-fit scores, and reply-rate learning from confirmed message delivery plus a user-marked reply. Feedback remains in this browser. The Personal Agent phone handoff is a clearly labelled preview and does not place calls. See [the learning-loop notes](TWIN-PEOPLE-LEARNING.md) for calculations, acceptance checks, and integration requirements.
 
 ## Finding someone by the problem they solved
 

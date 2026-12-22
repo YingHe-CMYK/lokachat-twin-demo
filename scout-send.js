@@ -19,6 +19,7 @@ const ScoutSend=(()=>{
  }
  const gmail=window.TwinGmailOutreach.create({clientId,loadIdentity})
  const emailOf=value=>typeof value==='string'&&/^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$/.test(value)?value:''
+ const strategy=text=>/\b(?:introduction|introduce|referral|forward this)\b|介绍|引荐|转交/i.test(text)?'Warm introduction':/\b(?:I saw|I read|I noticed|I came across|I have followed)\b|(?:读到|看到|关注到)/i.test(text)?'Specific work reference':/\?|？|方便|是否愿意|would you be open/i.test(text)?'Short question':'Direct note'
  function address(p){
   const li=PeopleScout.profileURL(p.linkedin)
   const investor=li&&Object.values(window.TwinInvestorContacts||{}).find(x=>x.person?.name===p.name&&PeopleScout.profileURL(x.person.linkedin)===li)
@@ -34,21 +35,24 @@ const ScoutSend=(()=>{
  }
  function mount(root,p){
   const {to,source}=address(p)
-  if(ScoutInbox.live)return ScoutInbox.compose(root,p,to)
   const live=!!(gmail.configured&&to)
+  if(ScoutInbox.live&&!live)return ScoutInbox.compose(root,p,to)
   const route=to||PeopleScout.profileURL(p.linkedin)||''
   const subject=(p.subject||'A quick question about your work').replace(/[\r\n]+/g,' ').slice(0,175)
   const key=JSON.stringify([live?'gmail':'demo',route||p.name,route?'':p.company||subject])
   root.innerHTML=`<div class="scout-compose">
    <div class="compose-to"><b>To ${esc(p.name)}</b>${to?`<small>${esc(to)} ${source?link(source,'Source'):''}</small>`:''}</div>
    ${live?`<small>${esc(subject)}</small>`:''}
+   <small data-optimization class="compose-optimization" aria-live="polite"></small>
    <textarea rows="4" maxlength="4000" aria-label="Message to ${esc(p.name)}"></textarea>
    <div class="compose-bar"><small data-delivery></small><button type="button" data-send></button></div>
    <div class="compose-status" role="status"></div></div>`
   const field=root.querySelector('textarea'),send=root.querySelector('[data-send]'),status=root.querySelector('[role=status]'),label=root.querySelector('[data-delivery]')
   let sender=live?gmail.account():'',id='',lastText='',busy=false
   const previous=receipts.get(key)||pending.get(key)
-  field.value=previous?.text||p.text
+  const optimized=!previous&&typeof ScoutLearning!=='undefined'?ScoutLearning.optimizeDraft(p.text,p.organization||p.company):null
+  field.value=previous?.text||optimized?.text||p.text
+  if(optimized?.applied)root.querySelector('[data-optimization]').textContent=optimized.applied
   const update=()=>{
    if(!root.contains(field))return
    const receipt=receipts.get(key),waiting=pending.has(key)
@@ -99,7 +103,7 @@ const ScoutSend=(()=>{
     busy=false
     pending.delete(key)
     update()
-    document.dispatchEvent(new Event('scout-delivery'))
+    document.dispatchEvent(new CustomEvent('scout-delivery',{detail:{learningKey:p.learningKey||'',name:p.name,channel:live?'Email':demo?'Demo inbox':'Profile contact',strategy:strategy(text),delivered:!!receipts.get(key)&&!receipts.get(key).uncertain,simulated:!live}}))
    }
   }
   // A reopened card also catches a receipt that arrived after the first dialog closed.

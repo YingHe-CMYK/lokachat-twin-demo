@@ -25,8 +25,8 @@ const ScoutInbox=(()=>{
  function store(r){
   rooms.set(r.room,r)
   // Text and invite credentials are fetched from the service, never saved here.
-  const {room,key,token,side,name,time,seen,joined,latest}=r
-  try{localStorage.setItem(prefix+room,JSON.stringify({room,key,token,side,name,time,seen,joined,latest}))}catch{}
+  const {room,key,token,side,name,time,seen,joined,latest,learningKey,learningChannel,learningStrategy}=r
+  try{localStorage.setItem(prefix+room,JSON.stringify({room,key,token,side,name,time,seen,joined,latest,learningKey,learningChannel,learningStrategy}))}catch{}
   badge()
  }
  function forget(r){
@@ -50,7 +50,7 @@ const ScoutInbox=(()=>{
  }
  const auth=r=>({room:r.room,token:r.token})
  function apply(r,data){
-  const merged=new Map((historyByRoom.get(r.room)||[]).map(m=>[m.seq,m]))
+  const old=historyByRoom.get(r.room)||[],oldSeqs=new Set(old.map(m=>m.seq)),merged=new Map(old.map(m=>[m.seq,m]))
   for(const m of data.messages||[])merged.set(m.seq,m)
   const list=Array.from(merged.values()).sort((a,b)=>a.seq-b.seq).slice(-100)
   historyByRoom.set(r.room,list)
@@ -63,6 +63,10 @@ const ScoutInbox=(()=>{
    r.time=Number(latest.time)||r.time
    r.latest=latest.seq
    if(latest.side===r.side||active===r.room&&dialog?.open&&!document.hidden)r.seen=r.latest
+  }
+  if(r.side==='owner'&&r.joined&&r.learningKey){
+   if(!was&&list.some(m=>m.side===r.side))document.dispatchEvent(new CustomEvent('scout-delivery',{detail:{learningKey:r.learningKey,name:r.name,channel:r.learningChannel||'LokaChat',strategy:r.learningStrategy||'Unclassified',delivered:true,simulated:false}}))
+   for(const message of list)if(message.side!==r.side&&!oldSeqs.has(message.seq))document.dispatchEvent(new CustomEvent('scout-incoming',{detail:{learningKey:r.learningKey,room:r.room,sequence:message.seq}}))
   }
   if(!rooms.has(r.room)||oldKey!==[r.time,r.latest,r.seen,r.joined].join('/'))store(r)
  }
@@ -205,6 +209,8 @@ const ScoutInbox=(()=>{
     const data=await request('send',{...auth(r),id,text})
     if(!rooms.has(r.room))return
     apply(r,data)
+    const strategy=/\b(?:introduction|introduce|referral)\b|介绍|引荐/i.test(text)?'Warm introduction':/\b(?:I saw|I read|I noticed|I came across)\b|(?:读到|看到)/i.test(text)?'Specific work reference':/\?|？|方便|would you be open/i.test(text)?'Short question':'Direct note'
+    if(r.joined&&r.learningKey)document.dispatchEvent(new CustomEvent('scout-delivery',{detail:{learningKey:r.learningKey,name:r.name,channel:'LokaChat',strategy,delivered:true,simulated:false}}))
     drafts.delete(r.room);field.value='';last=''
     drawChat(r)
     if(field.isConnected){field.focus();body.querySelector('.chat-log').scrollTop=body.querySelector('.chat-log').scrollHeight}
@@ -277,9 +283,13 @@ const ScoutInbox=(()=>{
    const row=item(key)
    try{
     const data=row?await request('send',{...auth(row),id,text}):await request('create',{id,text})
-    const r=row||{key,name:p.name,mail:to,room:data.room,token:data.token,side:'owner',seen:0,time:Date.now()}
+    const strategy=/\b(?:introduction|introduce|referral)\b|介绍|引荐/i.test(text)?'Warm introduction':/\b(?:I saw|I read|I noticed|I came across)\b|(?:读到|看到)/i.test(text)?'Specific work reference':/\?|？|方便|would you be open/i.test(text)?'Short question':'Direct note'
+    const r=row||{key,name:p.name,mail:to,room:data.room,token:data.token,side:'owner',seen:0,time:Date.now(),learningKey:p.learningKey||'',learningChannel:'LokaChat',learningStrategy:strategy}
+    r.learningKey=p.learningKey||r.learningKey||''
+    if(p.learningKey)r.learningStrategy=strategy
     if(!uuid.test(r.room)||!uuid.test(r.token)||!data.messages?.some(m=>m.id===id))throw Error()
     apply(r,data)
+    if(r.joined)document.dispatchEvent(new CustomEvent('scout-delivery',{detail:{learningKey:p.learningKey||'',name:p.name,channel:'LokaChat',strategy,delivered:true,simulated:false}}))
     field.value='';last=''
     if(field.isConnected){root.closest('dialog')?.close();thread(r)}
    }catch(e){say(status,failure(e))}
