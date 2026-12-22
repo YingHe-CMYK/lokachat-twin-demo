@@ -66,7 +66,7 @@ window.ScoutLearning=(()=>{
  function feedback(x,matchTags=[]){
   const k=key(x),v=read(),f=v.feedback?.[k]||''
   const reply=v.sent?.[k]?.reply
-  const tags=JSON.stringify([...new Set(matchTags.map(String).filter(Boolean))])
+  const tags=JSON.stringify([...new Set((Array.isArray(matchTags)?matchTags:[]).map(String).filter(Boolean))])
   return `<div class="twin-learning-actions" data-learning-key="${escapeHtml(k)}" data-learning-tags="${escapeHtml(tags)}"><span>Useful match?</span><button type="button" data-fit="good" aria-pressed="${f==='good'}">Yes</button><button type="button" data-fit="bad" aria-pressed="${f==='bad'}">No</button><span class="twin-learning-status" role="status"></span><button type="button" data-reply ${v.sent?.[k]?'':'hidden'} ${reply?'disabled':''}>${reply?'Reply recorded':'Reply received'}</button></div>`
  }
  document.addEventListener('click',e=>{

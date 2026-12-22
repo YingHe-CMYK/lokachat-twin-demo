@@ -257,7 +257,7 @@
         }
         heading.append(categories, skills);
         heading.hidden = suggestions.hidden = false;
-        input.placeholder = app.professionalSearch && chinese ? '比如，餐厅高峰期总漏接电话' : app.placeholder;
+        input.placeholder = app.placeholder || 'Describe the problem you’re trying to solve…';
         badge.onclick = () => {
           skill = null;
           drawSkills();

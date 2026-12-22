@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="twin-static-host" content="true"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="twin-static-host" content="true"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LokaChat · Your AI Twin</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23204260'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='17' font-weight='700' fill='%23ffffff'%3EN%3C/text%3E%3C/svg%3E">
 
 <script type="application/json" id="drive-connection-config">{}</script>
 <link rel="stylesheet" href="twin-outreach-policy.css?v=outreach-20261210">
@@ -1591,6 +1591,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 #addKnownContactDialog .contact-add-submit{background:#262626;color:white}
 #addKnownContactDialog .contact-add-error{margin:0;font-size:13px}
 </style>
+<link rel="stylesheet" href="guide.css?v=8">
 <link rel="stylesheet" href="people-finder.css?v=twin-evidence-scorecard-v2">
 <link rel="stylesheet" href="cashflow-panel.css">
 <link rel="stylesheet" href="search-composer.css">
@@ -1602,6 +1603,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
 <link rel="stylesheet" href="twin-workspace-example.css">
 <link rel="stylesheet" href="twin-apps.css?v=people-visible-v2">
+<link rel="stylesheet" href="twin-polish.css?v=twin-polish-v3">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
@@ -1854,7 +1856,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
     <button id="homeStart" class="landing-primary" type="submit">Find people</button>
    </form>
    <a class="landing-demo-link" href="#homePeoplePreview">Explore public people</a>
-   <p class="landing-twin-search">Every match shows five evidence scores: request fit, role proof, work proof, source breadth and contact route. Your feedback and recorded replies help refine future rankings and outreach drafts.</p>
+   <p class="landing-twin-search">Every match shows six evidence scores: request fit, role proof, work proof, source breadth, contact route, and reply likelihood. Your feedback and recorded replies continuously optimize rankings and outreach drafts.</p>
    <button id="homeLearn" class="landing-secondary" type="button">See how it works</button>
   </div>
   <canvas id="homeOrb" width="380" height="380" aria-hidden="true"></canvas>
@@ -2008,11 +2010,14 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
  </div>
  <div class="twin-apps-scroll"></div>
 </section>
+<script src="pulse.js?v=2"></script>
+<script src="loop.js?v=5"></script>
 <script src="rive-face/chat-face.js"></script>
 <script src="rive-face/chat-orb.js"></script>
-<script src="people-outreach.js?v=outreach-reply"></script>
-<script src="people-criteria.js?v=team-scope"></script>
-<script src="scout-learning.js?v=twin-people-learning-v3"></script>
+<script src="people-outreach.js?v=outreach-reply-v2"></script>
+<script src="people-criteria.js?v=team-scope-v2"></script>
+<script src="scout-roster.js?v=25"></script>
+<script src="scout-learning.js?v=twin-people-learning-v4"></script>
 <script src="people-search-judgment.js?v=training-answers"></script>
 <script src="people-finder.js?v=twin-evidence-scores-v2"></script>
 <script src="people-collections-data.js?v=category-research"></script>
@@ -2031,7 +2036,12 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call-memory.js"></script>
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
-<script src="twin-apps.js?v=people-visible-v2"></script>
+<script src="twin-apps.js?v=people-visible-v3"></script>
+<script src="twin-people-corpus.js?v=twin-polish-v1"></script>
+<script src="twin-scoring-engine.js?v=twin-polish-v1"></script>
+<script src="twin-iteration-store.js?v=twin-polish-v1"></script>
+<script src="twin-reply-optimizer.js?v=twin-polish-v3"></script>
+<script src="twin-finder-workbench.js?v=twin-polish-v3"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -4597,7 +4607,7 @@ function openChat(){
  state.sourcesDeferred=true;state.awaitingSources=false;
  $("message").placeholder="Write a message…";
  state.messages.push({who:"Twin",thread:"owner",twinWelcome:!state.startWithSource,
-  text:"I’m "+state.name+", your Twin. Tell me who could help or what you’re trying to solve. I’ll search public sources, explain each match across five evidence scores and recommend a way to reach out. You decide whether to contact anyone."});
+  text:"I’m "+state.name+", your Twin. Tell me who could help or what you’re trying to solve. I’ll search public sources, explain each match across six evidence dimensions and recommend a way to reach out. You decide whether to contact anyone."});
  if(state.startWithSource)appendSourceTask();
  render();
  if(!exampleWorkspace&&!state.startWithSource)openTwinApp("people");
@@ -8256,17 +8266,23 @@ function showDesktopMemory(open){
 $("chatNav").onclick=()=>{
  exchangeConversation=false;
  connectedAppConversation=null;
- closeTwinApp();
- render();
- const search=currentPeopleSearch()?.peopleSearch;
- if(search)search.detailsOpen=false;
- if(state.cashflow)state.cashflow.open=false;
- state.peopleContactOpen=false;
+ const mobileTabs=$("mobileWorkbenchTabs");
+ if(mobileTabs)mobileTabs.hidden=true;
+ work.classList.remove("twin-workbench-active","people-workspace-open","showing-search-results");
+ $("peopleWorkspace").hidden=true;
+ openTwinApp("people");
  if(work.classList.contains("overview-open"))showTwinSphere(false);
  showDesktopMemory(false);
- setPage("chat");$("message").focus({preventScroll:true});
+ $("message").focus({preventScroll:true});
 };
-$("findPeopleNav").addEventListener("click",startPeopleSearch);
+$("findPeopleNav").addEventListener("click",()=>{
+ const mobileTabs=$("mobileWorkbenchTabs");
+ if(mobileTabs)mobileTabs.hidden=true;
+ work.classList.remove("twin-workbench-active","people-workspace-open","showing-search-results");
+ $("peopleWorkspace").hidden=true;
+ openTwinApp("people");
+ $("message").focus({preventScroll:true});
+});
 $("twinChatRail").addEventListener("click",event=>{
  const shortcut=event.target.closest("[data-twin-section]");
  if(shortcut)openPeopleDirectory(shortcut.dataset.twinSection);
@@ -8278,6 +8294,15 @@ $("backPeopleWorkspace").onclick=()=>{
  else returnToPeopleResults();
 };
 $("closePeopleWorkspace").onclick=()=>{
+ if(work.classList.contains("twin-workbench-active")){
+  work.classList.remove("people-workspace-open","showing-search-results","twin-workbench-active");
+  $("peopleWorkspace").hidden=true;
+  const mobileTabs=$("mobileWorkbenchTabs");
+  if(mobileTabs)mobileTabs.hidden=true;
+  $("togglePeopleWorkspace").hidden=false;
+  $("togglePeopleWorkspace").setAttribute("aria-expanded","false");
+  return;
+ }
  if(state.peoplePanelMode==="collection"){closePeopleCollection();return;}
  const flow=currentPeopleSearch()?.peopleSearch;
  if(state.peoplePanelMode==="cashflow")state.cashflow.open=false;
@@ -8287,6 +8312,15 @@ $("closePeopleWorkspace").onclick=()=>{
  if(!$("togglePeopleWorkspace").hidden)$("togglePeopleWorkspace").focus({preventScroll:true});
 };
 $("togglePeopleWorkspace").onclick=()=>{
+ if(window.TwinFinderWorkbench?.getState?.()?.scored){
+  work.classList.add("people-workspace-open","showing-search-results","twin-workbench-active");
+  $("peopleWorkspace").hidden=false;
+  const mobileTabs=$("mobileWorkbenchTabs");
+  if(mobileTabs)mobileTabs.hidden=false;
+  $("togglePeopleWorkspace").setAttribute("aria-expanded","true");
+  window.TwinFinderWorkbench.renderWorkbench();
+  return;
+ }
  if(state.peoplePanelMode==="cashflow"){showCashflowWorkspace();return;}
  if(state.peoplePanelMode==="contact"&&state.peopleContactKey){showContactWorkspace(state.peopleContactKey);return;}
  const flow=currentPeopleSearch()?.peopleSearch;
@@ -8618,8 +8652,15 @@ $("chatForm").onsubmit=e=>{
    state.messages.push({who:"You",thread:"owner",text:v,exchangeConversation:true});
    runCashflowExchange({fresh:true,request:v,analyze:category===2});
   }else if(app==="people"){
-   searchPublicPeople(v);
+   if(window.TwinFinderWorkbench){void window.TwinFinderWorkbench.runSearch(v);}
+   else openPeopleFinder(v);
   }else openPeopleFinder(v);
+  return;
+ }
+ if(work.classList.contains("twin-workbench-active")&&state.view==="owner"&&window.TwinFinderWorkbench){
+  input.value="";
+  refreshSearchComposer();
+  void window.TwinFinderWorkbench.runSearch(v);
   return;
  }
  const searchMessage=state.messages.at(-1);
@@ -8645,6 +8686,7 @@ $("chatForm").onsubmit=e=>{
  if(!visitor&&state.pending&&state.correction===null&&!state.teaching){state.pending=false;add("Owner · Taking over",v,state.pendingThread);return;}
  if(search){
   if(search==="companies")openCompanySearch(v);
+  else if(window.TwinFinderWorkbench){void window.TwinFinderWorkbench.runSearch(v);}
   else openPeopleFinder(v);
   return;
  }
@@ -9053,7 +9095,7 @@ function sampleCopy(topic,channel){
 
 const appCapabilities = {
  people: {
-  title:"Your Twin · Find people", showTitle:true, icon:"contacts", professionalSearch:true, description:"Your Twin understands your goal and explains each match. Search agents work in the background to verify identity, experience, fit and public contact routes.", runSuggestions:true, placeholder:"For example, our restaurant keeps missing calls.",
+  title:"Your Twin · Find people", showTitle:true, icon:"contacts", professionalSearch:true, description:"Describe the problem you’re trying to solve. Your Twin sets the criteria, ranks candidates across 6 evidence dimensions, and adapts outreach from reply rates while research agents verify public records in the background.", runSuggestions:true, placeholder:"Describe the problem you’re solving or who you want your Twin to find…",
   groups:[
    ["Investors","trend",[
     ["Seed investors","sprout",["We build AI infrastructure and are raising a seed round. Who should we meet?","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
@@ -9177,7 +9219,8 @@ const appWorkspace=window.TwinApps.capabilities({
    return;
   }
   closeTwinApp();
-  searchPublicPeople(prompt);
+  if(window.TwinFinderWorkbench){void window.TwinFinderWorkbench.runSearch(prompt);}
+  else openPeopleFinder(prompt);
  }
 });
 function closeTwinApp(){
@@ -9208,12 +9251,15 @@ function openTwinApp(key){
  work.classList.toggle("people-app-active",key==="people");
  appWorkspace.open(appCapabilities[key]);
  $("homePeopleLists").hidden=key!=="people";
- $("jumpToPeopleLists").hidden=key!=="people";
- if(key==="people"&&!$("homePeopleLists").childElementCount){
-  window.TwinPeopleListView.mount($("homePeopleLists"),{featured:true,openList:collection=>{
-   setPage("people-lists");
-   openPeopleCollection(collection);
-  }});
+ $("jumpToPeopleLists").hidden=true;
+ if(key==="people"){
+  if(window.TwinFinderWorkbench)window.TwinFinderWorkbench.renderHomeDirectory();
+  else if(!$("homePeopleLists").childElementCount){
+   window.TwinPeopleListView.mount($("homePeopleLists"),{featured:true,openList:collection=>{
+    setPage("people-lists");
+    openPeopleCollection(collection);
+   }});
+  }
  }
 }
 $("jumpToPeopleLists").onclick=()=>{
@@ -9288,9 +9334,10 @@ function renderHomePeoplePreview(){
   action.setAttribute("aria-label","Ask your Twin to find people similar to "+person.name);
   action.addEventListener("click",()=>{
    const focus=(entry.focus||[]).slice(0,2).map(item=>item.label).filter(Boolean).join(" and ");
-   $("landingFindInput").value="Find seed-stage investors like "+person.name+" at "+entry.name+(focus?", with a focus on "+focus:"")+".";
-   $("landingFindInput").focus({preventScroll:true});
-   $("landingFindForm").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+   const q="Find seed-stage investors like "+person.name+" at "+entry.name+(focus?", with a focus on "+focus:"")+".";
+   $("landingFindInput").value=q;
+   try{sessionStorage.setItem("loka.pendingPeopleSearch",q);}catch{}
+   location.assign("?demo=workspace&module=people-app");
   });
   card.append(avatar,profile,action);
   return card;
@@ -9310,7 +9357,7 @@ function openExampleWorkspace(){
  $("identity").textContent="LokaChat Twin · Demo";
  state.sourcesDeferred=false;
  state.memory.push(...structuredClone(example.notes));
- state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"I’m Nora, your Twin. Tell me who could help or what you’re trying to solve. I’ll verify people against five evidence scores and recommend a way to reach out. You decide whether to contact them.",twinWelcome:true,exampleFinderWelcome:true,step:null,index:prefs.favorite||0});
+ state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"I’m Nora, your Twin. Tell me who could help or what you’re trying to solve. I’ll verify people against six evidence dimensions and recommend a way to reach out. You decide whether to contact them.",twinWelcome:true,exampleFinderWelcome:true,step:null,index:prefs.favorite||0});
  const bench=state.peopleWorkbench;
  example.seed(bench);try{if(localStorage.getItem(guideKey))saveGuide()}catch{}
  for(const thread of bench.list()){
@@ -9333,7 +9380,10 @@ function openExampleWorkspace(){
   openTwinApp("people");
   let pendingPeopleSearch="";
   try{pendingPeopleSearch=sessionStorage.getItem("loka.pendingPeopleSearch")||"";sessionStorage.removeItem("loka.pendingPeopleSearch");}catch{}
-  if(pendingPeopleSearch)openPeopleFinder(pendingPeopleSearch,{shownRequest:pendingPeopleSearch});
+  if(pendingPeopleSearch){
+   if(window.TwinFinderWorkbench)void window.TwinFinderWorkbench.runSearch(pendingPeopleSearch);
+   else openPeopleFinder(pendingPeopleSearch,{shownRequest:pendingPeopleSearch});
+  }
  }
  else if(module==="exchange-app")openTwinApp("exchange");
  else if(module==="team")openDirectorySearch("Find someone at Coinbase Institutional.");

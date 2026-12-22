@@ -176,7 +176,7 @@
       if (!person) return [];
       return [{
         ...person, id: person.key, seedInvestorRank: entry.rank, reason: person.evidence,
-        background: person.evidence, evidence: '',
+        background: person.evidence, evidence: person.evidence,
         platform: person.profile ? 'LinkedIn' : person.platform, publicEmail: person.email || ''
       }];
     });

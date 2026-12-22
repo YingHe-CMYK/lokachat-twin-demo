@@ -1,6 +1,6 @@
 /* Explainable checks against evidence already available to the Twin demo. */
 (() => {
-  const evidenceFields = ['role', 'specialty', 'organization', 'category', 'evidence', 'summary', 'description'];
+  const evidenceFields = ['role', 'specialty', 'organization', 'category', 'evidence', 'background', 'bio', 'companyDescription', 'summary', 'description'];
   const normalize = value => String(value ?? '').normalize('NFKC').trim();
   const first = (values, pattern) => values.find(value => pattern.test(value));
   const followerLimit = /\b(?:(at least|at most|more than|less than|over|under|exactly)\s+)?(\d[\d,.]*)\s*([km]?)\s+(?:tiktok )?followers\b/i;
