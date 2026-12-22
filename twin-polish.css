@@ -349,6 +349,13 @@ main.work .chat {
   font-weight: 660 !important;
   letter-spacing: -0.035em !important;
   color: var(--ink-primary) !important;
+  outline: none !important;
+}
+
+#appCapabilityTitle:focus,
+#appCapabilityTitle:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .app-capability-description {
@@ -2065,6 +2072,36 @@ main.work .chat {
 }
 
 @media (max-width: 959px) {
+  html,
+  body,
+  #workspace,
+  #workspace > .chat,
+  #peopleSearchHero {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  #workspace .app-category-options {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    border-radius: 18px !important;
+    gap: 4px !important;
+  }
+
+  #workspace .app-category-options button {
+    min-height: 36px !important;
+    padding: 5px 11px !important;
+    font-size: 0.8rem !important;
+  }
+
+  #appCapabilityTitle {
+    font-size: 1.65rem !important;
+  }
+
   body > header {
     padding: 10px 14px !important;
     gap: 8px !important;
