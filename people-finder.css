@@ -1613,3 +1613,97 @@ blockquote.workbench-rail-preview {
 }
 .people-email-prompt p { margin: 4px 0 0; font-size: .875rem; }
 .people-email-prompt .people-search-chat-actions { margin-top: 8px; }
+
+/* Compact Twin evidence and outcome learning inside the people results pane. */
+.people-search-result .twin-scorecard {
+  margin: 7px 10px 0 45px;
+  padding: 10px 11px;
+  border: 1px solid #e1e8ef;
+  border-radius: 12px;
+  background: #f7f9fb;
+  color: #34485d;
+}
+.people-search-result .twin-scorehead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+}
+.people-search-result .twin-scorehead b { font-size: .75rem; }
+.people-search-result .twin-scorehead span { color: #718093; font-size: .64rem; }
+.people-search-result .twin-scores {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 8px 0 5px;
+}
+.people-search-result .twin-scores > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+.people-search-result .twin-scores b {
+  color: #294b69;
+  font-size: .79rem;
+  font-variant-numeric: tabular-nums;
+}
+.people-search-result .twin-scores span {
+  color: #69798a;
+  font-size: .58rem;
+  line-height: 1.25;
+}
+.people-search-result .twin-scorecard details { color: #657588; font-size: .66rem; }
+.people-search-result .twin-scorecard details summary { cursor: pointer; color: #486783; }
+.people-search-result .twin-scorecard details p { margin: 5px 0 0; line-height: 1.45; }
+.people-search-result .twin-learning-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 10px 9px 45px;
+  padding-top: 7px;
+  border-top: 1px solid #e7ebef;
+  color: #718092;
+  font-size: .67rem;
+}
+.people-search-result .twin-learning-actions button {
+  min-height: 25px;
+  padding: 3px 8px;
+  border: 1px solid #dce5ec;
+  border-radius: 13px;
+  background: #fff;
+  color: #49627a;
+  font: inherit;
+  cursor: pointer;
+}
+.people-search-result .twin-learning-actions button[aria-pressed="true"] {
+  border-color: #87a9c4;
+  background: #e9f1f7;
+  color: #294e6d;
+}
+.people-search-result .twin-learning-actions button[data-reply] { color: #365f7d; }
+.people-search-result .twin-learning-status { color: #52738e; font-size: .64rem; }
+.people-finder .twin-learning-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border: 1px solid #e1e8ef;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #68798b;
+  font-size: .68rem;
+  line-height: 1.4;
+}
+.people-finder .twin-learning-summary b { flex: none; color: #345775; font-size: .71rem; }
+@media (max-width: 640px) {
+  .people-search-result .twin-scores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .people-search-result .twin-scorehead { align-items: flex-start; flex-direction: column; gap: 1px; }
+  .people-finder .twin-learning-summary { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .people-search-result .twin-scorecard,
+  .people-search-result .twin-learning-actions { margin-left: 8px; }
+}

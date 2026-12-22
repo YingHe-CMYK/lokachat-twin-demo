@@ -2,7 +2,7 @@
 
 ## Product hierarchy
 
-**Twin is the user-facing personal counterpart.** People search is a capability the Twin runs from the user's stated problem and existing context. Research agents are task workers behind the Twin. They search independent public sources, compare the same candidate against the request, and return source-backed findings. They do not speak as the user's Twin or contact people autonomously.
+**Twin is the user-facing personal counterpart.** The public demo opens inside Twin's people-search capability. Twin interprets the user's problem and context, explains why a person matches, and recommends the next contact step. Search agents are background research workers, not the user's Twin. The current search uses specialist retrieval and verification functions over public records; it does not run one autonomous LLM agent per source. It never contacts people autonomously.
 
 The finder starts with a problem description. The Twin infers likely role, work, constraints, and desired outcome from the sentence and available profile context. It asks one question only when the answer could change the candidate set or order. Candidates are ranked only after the relevant work, person's role, and contact evidence have been examined.
 
@@ -26,13 +26,13 @@ One click records **Useful match? Yes/No** for a person and adds or removes one 
 
 ### Reply-rate learning
 
-A confirmed, non-simulated message delivery records only the person key, delivery channel, message-pattern label, timestamp, and delivery state in this browser's local storage. The message body is not retained by the learning loop. When the contact joins an existing LokaChat invitation and sends a reply, the open conversation can record that incoming message automatically. A Gmail reply must still be marked by the user because this preview has no Gmail reply-reading permission. Gmail one-click sending is available only when a client ID is configured and the user connects a mailbox. A new LokaChat invitation is counted only after the guest joins and the message becomes available in the conversation.
+A message the user marks as sent records the person key, channel, message-pattern label, timestamp, and user-reported sent state in this browser's local storage. A provider receipt records a confirmed send when that provider path is used. The message body is not retained by the learning loop. When the contact joins an existing LokaChat invitation and sends a reply, the open conversation can record that incoming message automatically. A Gmail reply must still be marked by the user because this preview has no Gmail reply-reading permission. Gmail one-click sending is available only when a client ID is configured and the user connects a mailbox. A new LokaChat invitation is counted only after the guest joins and the message becomes available in the conversation.
 
 The system waits for at least five delivered messages in a channel or message-pattern group before showing a comparative response-rate recommendation. It uses a Beta(1,1) smoothed rate `(replies + 1) / (sent + 2)` to avoid treating a single reply as a 100% channel rate. If channel rates differ by ten percentage points or less, Twin keeps the alternatives. A channel with a clearer lead is recommended for similar requests when that route is available. For message patterns, Twin adjusts only two low-risk cases after at least two patterns each have five confirmed deliveries and the smoothed reply rates differ by more than ten percentage points. It can reduce a multi-question draft to its first question or add a factual work-at-organization opening when that reference is already in the candidate record. The draft remains editable and the user sends it. It does not fabricate a warm introduction or change delivery routes. Current signals are per browser and are not shared across people or devices.
 
 ## Phone handoff
 
-The person card has an interactive **Personal Agent phone handoff · Preview**. It displays three proposed steps: Twin confirms the reason for connecting, a research agent would check for an authorized public agent endpoint, and the handoff would be held if no endpoint exists. No agent directory is connected, so the preview does not check whether this particular person has a route. It does not discover, store, or dial a number and does not send a message.
+Agent-to-agent phone contact is explicitly a later phase. The current Twin results do not search for, store, or dial telephone numbers. No agent directory or telephony provider is connected, and the demo does not send a message on a user's behalf without its existing review and channel flow.
 
 Real agent-to-agent calls require an authorized calling number, a telephony provider account and credentials, a verified recipient number or agent endpoint, explicit recipient consent, and a way for Twin to present the proposed introduction for approval. None of these service credentials or recipient endpoints are configured in this demo. A provider integration and consent protocol remain an implementation task.
 
@@ -43,8 +43,8 @@ Real agent-to-agent calls require an authorized calling number, a telephony prov
 3. Every displayed person's scorecard shows evidence dimensions and explains its rules. Unverified facts remain unverified in the card.
 4. Feedback survives a reload in the same browser and can alter later request-fit scores and ordering without changing confirmation, role, or source evidence.
 5. Simulated inbox delivery is excluded from outreach response-rate counts. Real delivery is recorded only after service confirmation. Reply rates remain labelled self-reported until a mailbox reply source is connected. Message-pattern optimization requires at least five delivered messages in each of two patterns and a smoothed gap over ten percentage points; any adjusted draft stays editable.
-6. Phone preview clearly distinguishes the Twin, background research agents, and the recipient's Personal Agent. No preview step contacts a real person.
+6. The Twin remains the decision-maker. Search agents are labelled as background workers. No phone lookup or call is presented as live.
 
 ## Evaluation status
 
-Local syntax checks and focused checks for evidence feedback adjustment, the three-step phone preview, delivery logging, and simulated-delivery exclusion passed for the current change. Full end-to-end retrieval, real Gmail reply detection, shared learning across sessions, and real Personal Agent phone calls have not been verified or implemented in this demo.
+The public entry route opens the Twin conversation with its people-search capability. Score displays, feedback adaptation, response-rate learning, live search services, real Gmail reply detection, shared learning across devices, and Personal Agent phone calls still require verification or further integration; do not describe them as production-ready.

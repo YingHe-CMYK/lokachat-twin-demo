@@ -313,7 +313,33 @@
     return channel;
   }
 
-  function renderListing(root, rows, personForRow, { openConversation, saveContact, isContactSaved, activityFor, draftFor, showConversationAction }) {
+  function evidenceScoreInput(row, person, match, profile, platform) {
+    const checks = match?.checks || row.review?.checks || [];
+    const supported = checks.filter(check => check.state === 'supported').length;
+    const urls = [row.source, row.roleSource, profile].filter(Boolean);
+    const domains = new Set(urls.flatMap(value => {
+      try { return [new URL(value).hostname.replace(/^www\./i, '').toLowerCase()]; } catch { return []; }
+    }));
+    const hasRole = Boolean(row.role);
+    const hasWork = Boolean(row.evidence || row.background);
+    const hasPrimarySource = Boolean(row.source);
+    const hasRoleSource = Boolean(row.roleSource);
+    const contact = row.publicEmail ? 95 : profile ? 82 : person.channels?.length ? 72
+      : ['LinkedIn', 'X', 'Email', 'WhatsApp'].includes(platform) ? 68 : 20;
+    return {
+      name: row.name, org: row.organization || row.org || '',
+      twinEvidenceScores: {
+        fit: checks.length ? Math.round(100 * supported / checks.length) : null,
+        role: hasRoleSource && hasRole ? 90 : hasRole && hasPrimarySource ? 68 : hasRole ? 44 : 20,
+        work: hasWork && hasPrimarySource && hasRoleSource ? 86 : hasWork && hasPrimarySource ? 72 : hasWork ? 50 : 18,
+        sources: domains.size >= 3 ? 92 : domains.size === 2 ? 76 : domains.size === 1 ? 52 : 0,
+        contact
+      }
+    };
+  }
+
+  function renderListing(root, rows, personForRow, { openConversation, saveContact, isContactSaved, activityFor, draftFor, showConversationAction, learningContext }) {
+    if (showConversationAction && window.ScoutLearning) root.append(document.createRange().createContextualFragment(window.ScoutLearning.banner()));
     if (!rows.length) {
       root.append(el('p', 'No people match the current criteria and filters.', 'people-search-empty'));
       return;
@@ -384,6 +410,14 @@
         const summary = el('p', reason, 'people-result-reason');
         summary.setAttribute('aria-label', 'Match evidence: ' + reason);
         item.append(summary);
+      }
+      if (showConversationAction && window.ScoutLearning) {
+        const learningInput = evidenceScoreInput(row, person, match, profile, platform);
+        const tags = (match?.checks || row.review?.checks || []).map(check => check.text).filter(Boolean);
+        const context = learningContext || {};
+        const range = document.createRange();
+        item.append(range.createContextualFragment(window.ScoutLearning.scorecard(learningInput, context, rows.indexOf(row) + 1, tags)));
+        item.append(range.createContextualFragment(window.ScoutLearning.feedback(learningInput, tags)));
       }
       if (!showConversationAction && (row.background || row.evidence || match?.checks?.length || row.source || profile)) item.append(matchEvidence(row, match, platform, profile));
       list.append(item);
@@ -490,13 +524,13 @@
         const actions = el('div', '', 'people-actions people-result-actions');
         if (publicSearch) {
           renderListSummary(detailBody, resultCount, knownRows.length ? 'Public profiles and your contacts' : 'Curated public profiles');
-          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), contacts);
+          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), { ...contacts, learningContext: { dimensions: (flow.criteria || []).map(check => check.text).filter(Boolean) } });
         } else if (knownRows.length) {
           renderListSummary(detailBody, resultCount, knownRows.every(row => row.sample) ? 'Example contacts' : 'Your contacts');
-          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), contacts);
+          renderListing(detailBody, ranked, row => resultPerson(row, flow.purpose), { ...contacts, learningContext: { dimensions: (flow.criteria || []).map(check => check.text).filter(Boolean) } });
         } else if (isSample) {
           renderListSummary(detailBody, resultCount, 'Sample people');
-          renderListing(detailBody, sampleRows, person => sampleContact(person, flow), contacts);
+          renderListing(detailBody, sampleRows, person => sampleContact(person, flow), { ...contacts, learningContext: { dimensions: (flow.criteria || []).map(check => check.text).filter(Boolean) } });
           actions.append(action('Back to public results', backToPublic));
         } else if (showSearchBrief) {
           const empty = el('section', '', 'people-brief-progress');
@@ -518,7 +552,7 @@
             for (const check of missing) checks.append(el('li', check.text));
             alternative.append(el('p', 'Still to verify', 'people-quiet'), checks);
           }
-          renderListing(alternative, [related], row => resultPerson(row, flow.purpose), contacts);
+          renderListing(alternative, [related], row => resultPerson(row, flow.purpose), { ...contacts, learningContext: { dimensions: (flow.criteria || []).map(check => check.text).filter(Boolean) } });
           detailBody.append(alternative);
         }
         const rankingNote = window.TwinSearchJudgment.explanation(flow.rankingPreference);

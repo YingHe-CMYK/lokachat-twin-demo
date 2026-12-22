@@ -2,7 +2,7 @@
 
 LokaChat Twin is a browser prototype for finding people, managing outreach, and matching projects. The browser workspace includes the Twin conversation, curated lists, Contacts, Memory, and Cash Flow Exchange.
 
-- [Open the Twin workspace demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+- [Open Twin · Find people](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace&module=people-app)
 - [Find people with your Twin](https://yinghe-cmyk.github.io/lokachat-twin-demo/scout.html?v=people35)
 - [People search workflow and benchmark](https://yinghe-cmyk.github.io/lokachat-twin-demo/workflow.html?v=people32)
 - [Matching criteria, benchmark results and limitations](MATCHING.md)
@@ -10,11 +10,11 @@ LokaChat Twin is a browser prototype for finding people, managing outreach, and 
 - [Twin-led scores, feedback and Personal Agent handoff](TWIN-PEOPLE-LEARNING.md)
 - [Personal Agent call integration contract](PERSONAL-AGENT-HANDOFF.md)
 - [Exchange founder directory](https://yinghe-cmyk.github.io/lokachat-twin-demo/match.html)
-- [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace)
+- [Static demo](https://yinghe-cmyk.github.io/lokachat-twin-demo/?demo=workspace&module=people-app)
 
 ## Twin-led search, feedback and contact learning
 
-Search results show five evidence dimensions: request fit, role proof, work proof, source breadth, and contact route. One-tap match feedback can adjust later request-fit scores. Twin learns from confirmed message delivery and recorded replies; simulated sends are excluded. The Personal Agent phone route remains a clearly labelled next phase. See [the learning-loop notes](TWIN-PEOPLE-LEARNING.md) for calculations, limits, and acceptance checks.
+Search results show five evidence dimensions: request fit, role proof, work proof, source breadth, and contact route. One-tap match feedback can adjust later request-fit scores. Twin learns from messages the user marks as sent, provider receipts when available, and recorded replies; simulated sends are excluded. The Personal Agent phone route remains a clearly labelled next phase. See [the learning-loop notes](TWIN-PEOPLE-LEARNING.md) for calculations, limits, and acceptance checks.
 
 ## Finding someone by the problem they solved
 
@@ -50,7 +50,7 @@ Install Python 3.10 or later and Node.js 18 or later. From the repository root:
 python3 serve.py --port 18871 --without-local-model
 ```
 
-Open [the demo workspace](http://127.0.0.1:18871/?demo=workspace). To run scheduled people searches, keep the server process running after closing the browser. When you reopen the workspace in the same browser session, Twin reads completed runs and adds them to the conversation. The SQLite database lives outside the served directory. See `python3 serve.py --help` for configuration.
+Open [Twin · Find people](http://127.0.0.1:18871/?demo=workspace&module=people-app). To run scheduled people searches, keep the server process running after closing the browser. When you reopen the workspace in the same browser session, Twin reads completed runs and adds them to the conversation. The SQLite database lives outside the served directory. See `python3 serve.py --help` for configuration.
 
 For the browser-only preview, use `python3 -m http.server 8000`. Static hosts serve the interface. Background schedules, the optional Ollama integration, and server-backed social-channel routes require the separate local server or equivalent hosting. Demo outreach uses sample messages. Browser dictation depends on speech recognition support and microphone access.
 

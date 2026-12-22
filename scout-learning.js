@@ -1,5 +1,5 @@
 // Transparent evidence scoring and opt-in outreach learning for Twin people search.
-const ScoutLearning=(()=>{
+window.ScoutLearning=(()=>{
  const storageKey='loka-twin-people-learning-v1'
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
  const save=v=>{try{localStorage.setItem(storageKey,JSON.stringify(v))}catch{}}
@@ -7,6 +7,7 @@ const ScoutLearning=(()=>{
  const clamp=n=>Math.max(0,Math.min(100,Math.round(n)))
  const route=x=>x?.paperContact?.email||x?.operator?.email?'Email':x?.social?'X':x?.home||x?.homepage?'Public website':x?.li?'Profile message':x?.github?'GitHub':'LokaChat'
  function scores(x){
+  if(x?.twinEvidenceScores)return x.twinEvidenceScores
   const hits=x?.similar?.hits||[],gaps=x?.similar?.gaps||[]
   const fit=hits.length+gaps.length?clamp(100*hits.length/(hits.length+gaps.length)):null
   const role=x?.confirmed?96:x?.corroborated?88:x?.supported?74:x?.profileOnly?38:x?.eligible===false?15:50
@@ -22,9 +23,9 @@ const ScoutLearning=(()=>{
   const rates=channels.map(([name,x])=>({name,sent:x.sent,reply:x.reply,rate:(x.reply+1)/(x.sent+2)})).sort((a,b)=>b.rate-a.rate)
   if(!rates.length&&!styles.length)return 'Outreach learning starts after you send a message and mark whether a reply arrived.'
   const lines=[]
-  if(rates.length===1){const only=rates[0];lines.push(`${only.name} has ${only.reply} replies from ${only.sent} delivered messages. There is not enough cross-channel data to compare routes yet.`)}
-  else if(rates.length>1){const best=rates[0],delta=Math.round((best.rate-rates[1].rate)*100);lines.push(`${best.name} leads self-reported outreach at ${Math.round(best.rate*100)}% (${best.reply}/${best.sent}). ${delta<=10?'The observed difference is small, so Twin keeps both routes available.':`Twin recommends ${best.name} for similar people when that route is connected.`}`)}
-  if(styles.length===1){const only=styles[0];lines.push(`${only.name} has ${only.reply} replies from ${only.sent} delivered messages. Twin needs another pattern to compare.`)}
+  if(rates.length===1){const only=rates[0];lines.push(`${only.name} has ${only.reply} replies from ${only.sent} messages marked sent. There is not enough cross-channel data to compare routes yet.`)}
+  else if(rates.length>1){const best=rates[0],delta=Math.round((best.rate-rates[1].rate)*100);lines.push(`${best.name} leads recorded outreach at ${Math.round(best.rate*100)}% (${best.reply}/${best.sent} marked sent). ${delta<=10?'The observed difference is small, so Twin keeps both routes available.':`Twin recommends ${best.name} for similar people when that route is connected.`}`)}
+  if(styles.length===1){const only=styles[0];lines.push(`${only.name} has ${only.reply} replies from ${only.sent} messages marked sent. Twin needs another pattern to compare.`)}
   else if(styles.length>1){const best=styles[0],delta=Math.round((best.rate-styles[1].rate)*100);lines.push(delta>10?`${best.name} has the strongest measured response (${best.reply}/${best.sent}); Twin will use this pattern for similar editable drafts.`:`Message-pattern results are close; Twin keeps the current draft style.`)}
   return lines.join(' ')
  }
@@ -48,6 +49,12 @@ const ScoutLearning=(()=>{
   const prior=read().preferences||{},learned=[...new Set(tags.map(String).filter(Boolean))].map(tag=>prior[tag]).filter(p=>p&&p.good+p.bad>=2)
   return learned.length?Math.max(-12,Math.min(12,Math.round(learned.reduce((a,p)=>a+12*(p.good-p.bad)/(p.good+p.bad),0)/learned.length))):0
  }
+ function strategy(text=''){
+  const content=String(text),questions=(content.match(/[?？]/g)||[]).length
+  if(/\b(?:I saw|I read|I noticed|I came across|I have followed)\b|(?:读到|看到|关注到)/i.test(content))return 'Specific work reference'
+  if(content.trim().length<=320&&questions<=1)return 'Short question'
+  return 'Standard introduction'
+ }
  function scorecard(x,ctx,i,matchTags=[]){
   const s=scores(x),tags=[...matchTags,...(ctx.dimensions||[]),...(ctx.requirements||[])].map(String).filter(Boolean)
   const delta=preferenceAdjustment(tags),learned=tags.filter(tag=>read().preferences?.[tag]?.good+read().preferences?.[tag]?.bad>=2)
@@ -55,10 +62,12 @@ const ScoutLearning=(()=>{
   const fmt=n=>n===null?'—':n+'%'
   return `<section class="twin-scorecard" aria-label="Evidence scorecard" data-scorecard="${i}"><div class="twin-scorehead"><b>Twin evidence scores</b><span>${learned.length?'Adjusted using your past feedback':'Scores reflect published evidence'}</span></div><div class="twin-scores"><div><b>${fmt(s.fit)}</b><span>Request fit</span></div><div><b>${s.role}%</b><span>Role proof</span></div><div><b>${s.work}%</b><span>Work proof</span></div><div><b>${s.sources}%</b><span>Source breadth</span></div><div><b>${s.contact}%</b><span>Contact route</span></div></div><details><summary>How these scores work</summary><p>Request fit counts requested work criteria supported by the result. Role and work scores reflect attribution and contribution evidence. Source breadth counts distinct linked domains. Contact route shows whether a public route is available. A dash means no criterion score could be calculated. These are evidence signals, not a probability of success.</p></details></section>`
  }
- function feedback(x){
+ const escapeHtml=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+ function feedback(x,matchTags=[]){
   const k=key(x),v=read(),f=v.feedback?.[k]||''
   const reply=v.sent?.[k]?.reply
-  return `<div class="twin-learning-actions" data-learning-key="${esc(k)}"><span>Useful match?</span><button type="button" data-fit="good" aria-pressed="${f==='good'}">Yes</button><button type="button" data-fit="bad" aria-pressed="${f==='bad'}">No</button><span class="twin-learning-status" role="status"></span><button type="button" data-reply ${v.sent?.[k]?'':'hidden'} ${reply?'disabled':''}>${reply?'Reply recorded':'Reply received'}</button></div><details class="agent-call-preview"><summary>Agent-to-agent phone contact · Next phase</summary><p>Your Twin remains the decision-maker. In a later phase, a research agent can check for a verified, authorized Personal Agent route. No phone directory or calling service is connected here, so no number is searched or call placed.</p></details>`
+  const tags=JSON.stringify([...new Set(matchTags.map(String).filter(Boolean))])
+  return `<div class="twin-learning-actions" data-learning-key="${escapeHtml(k)}" data-learning-tags="${escapeHtml(tags)}"><span>Useful match?</span><button type="button" data-fit="good" aria-pressed="${f==='good'}">Yes</button><button type="button" data-fit="bad" aria-pressed="${f==='bad'}">No</button><span class="twin-learning-status" role="status"></span><button type="button" data-reply ${v.sent?.[k]?'':'hidden'} ${reply?'disabled':''}>${reply?'Reply recorded':'Reply received'}</button></div>`
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-fit],[data-reply],[data-agent-preview]');if(!b)return
@@ -67,8 +76,9 @@ const ScoutLearning=(()=>{
   if(b.hasAttribute('data-fit')){
    const previous=v.feedback?.[k],next=b.dataset.fit;v.feedback={...(v.feedback||{}),[k]:next};v.preferences=v.preferences||{}
    if(previous===next){box.querySelector('.twin-learning-status').textContent='Your preference is already saved.';return}
-   for(const tag of (box.closest('.net-person')?.querySelectorAll('.traits span')||[])){
-    const label=tag.textContent;if(!label)continue
+   let tags=[];try{tags=JSON.parse(box.dataset.learningTags||'[]')}catch{}
+   if(!tags.length)tags=[...(box.closest('.net-person')?.querySelectorAll('.traits span')||[])].map(tag=>tag.textContent)
+   for(const label of tags){if(!label)continue
     const p=v.preferences[label]||(v.preferences[label]={good:0,bad:0})
     if(previous&&previous!==next)p[previous==='good'?'good':'bad']=Math.max(0,p[previous==='good'?'good':'bad']-1)
     p[next==='good'?'good':'bad']++
@@ -103,6 +113,6 @@ const ScoutLearning=(()=>{
   if(button){button.hidden=false;button.disabled=true;button.textContent='Reply received'}
   const spot=document.querySelector('.net-done [data-response-insight]');if(spot)spot.textContent=insight(v)
  })
- const banner=()=>`<div class="twin-learning-summary"><b>Twin outreach learning</b><span data-response-insight>${esc(insight(read()))}</span></div>`
- return {key,scores,scorecard,feedback,insight,banner,optimizeDraft,preferenceAdjustment}
+ const banner=()=>`<div class="twin-learning-summary"><b>Twin outreach learning</b><span data-response-insight>${escapeHtml(insight(read()))}</span></div>`
+ return {key,scores,scorecard,feedback,insight,banner,optimizeDraft,preferenceAdjustment,strategy}
 })()

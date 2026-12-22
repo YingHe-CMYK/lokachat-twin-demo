@@ -392,6 +392,11 @@
       thread.records.push(entry);
       const suggested = entry.direction === 'received' && reviewReply(thread, entry);
       save();
+      if (entry.direction === 'received' && !entry.simulated && window.ScoutLearning) {
+        document.dispatchEvent(new CustomEvent('scout-incoming', {
+          detail: { learningKey: window.ScoutLearning.key({ name: thread.name, org: thread.organization }), source: 'LokaChat' }
+        }));
+      }
       if (suggested) onReply?.(thread.key, entry.id);
       if (record.direction === 'received' && !quiet) {
         const boundary = contactBoundary(thread);
@@ -988,6 +993,7 @@
 
   function draftText(thread, purpose, reply, automatic = false) {
     const first = thread.name.split(' ')[0];
+    const learn = text => window.ScoutLearning?.optimizeDraft(text, thread.organization)?.text || text;
     if (reply) {
       if (reply.kind === 'owner' || reply.kind === 'closed') return '';
       const topics = reply.kind === 'materials' ? [
@@ -1003,10 +1009,10 @@
         materials,
         referral: 'Thanks for offering to introduce us. Would you be comfortable making the introduction by email?'
       }[reply.kind] || (automatic ? 'Thanks for getting back to me.' : '');
-      return response && !automatic ? 'Hi ' + first + ', ' + response : response;
+      return learn(response && !automatic ? 'Hi ' + first + ', ' + response : response);
     }
-    if (!thread.records.length && thread.introVia) return 'Hi '+thread.introVia+', would you be open to introducing me to '+thread.name+'? I’d like to see if there’s a way we can work together.';
-    if (!thread.records.length && thread.draftSeed && purpose === purposeFor(thread.goal)) return thread.draftSeed;
+    if (!thread.records.length && thread.introVia) return learn('Hi '+thread.introVia+', would you be open to introducing me to '+thread.name+'? I’d like to see if there’s a way we can work together.');
+    if (!thread.records.length && thread.draftSeed && purpose === purposeFor(thread.goal)) return learn(thread.draftSeed);
     const text = ({
       investors: 'I’d like to see if what we’re building fits your investment focus. Would you be open to a short conversation?',
       projects: 'I’d like to learn more about your project and see if our work overlaps. Would you be open to a short conversation?',
@@ -1014,7 +1020,7 @@
       users: 'Would you be open to trying an early version of my product and telling me what works for you?',
       other: 'Would you be open to a short conversation about your work?'
     }[purpose]);
-    return 'Hi '+first+', '+text;
+    return learn('Hi '+first+', '+text);
   }
 
   function newDraft(thread, original, automatic = false) {
@@ -1264,6 +1270,15 @@
       ...(draft.subject && context.channel === "Email" ? { subject: draft.subject } : {}),
       ...(simulated && bench.onSampleSent ? { demoContinuation: true } : {}) };
     bench.log(thread, record);
+    if (!simulated && window.ScoutLearning) {
+      document.dispatchEvent(new CustomEvent('scout-delivery', {
+        detail: {
+          delivered: true, simulated: false, channel: context.channel,
+          learningKey: window.ScoutLearning.key({ name: thread.name, org: thread.organization }),
+          strategy: window.ScoutLearning.strategy(text)
+        }
+      }));
+    }
     if (thread.draft === draft) thread.draft = null;
     else thread.draftStash = thread.draftStash.filter(saved => saved !== draft);
     bench.view.editor = false;
@@ -1291,6 +1306,15 @@
       destination: approved.destination, from: receipt.from, replyToId: approved.replyToId,
       automaticReferral: Boolean(approved.automaticReferral), at: Date.now()
     });
+    if (window.ScoutLearning) {
+      document.dispatchEvent(new CustomEvent('scout-delivery', {
+        detail: {
+          delivered: true, simulated: false, channel,
+          learningKey: window.ScoutLearning.key({ name: thread.name, org: thread.organization }),
+          strategy: window.ScoutLearning.strategy(approved.text)
+        }
+      }));
+    }
     const draft = draftForReply(thread, approved.replyToId);
     if (draft && (draft.text === approved.text || (approved.automaticReferral && draft.automatic && !draft.userEdited))) {
       if (thread.draft === draft) thread.draft = null;

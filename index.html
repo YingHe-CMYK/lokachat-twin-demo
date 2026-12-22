@@ -1844,7 +1844,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
    <h1>Create your AI Twin.</h1>
    <p>See what your Twin picks up about you from the notes and conversations you share. Correct what feels off and try it in a new situation.</p>
    <button id="homeStart" class="landing-primary" type="button">Build my Twin</button>
-   <a class="landing-demo-link" href="?demo=workspace">Open the Twin demo</a>
+   <a class="landing-demo-link" href="?demo=workspace&amp;module=people-app">Open the Twin demo</a>
    <p class="landing-twin-search">Inside your Twin: describe a goal, review people against five evidence scores, and choose whether to contact someone.</p>
    <button id="homeLearn" class="landing-secondary" type="button">See how it works</button>
   </div>
@@ -1991,8 +1991,9 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="rive-face/chat-orb.js"></script>
 <script src="people-outreach.js?v=outreach-reply"></script>
 <script src="people-criteria.js?v=team-scope"></script>
+<script src="scout-learning.js?v=twin-people-learning-v2"></script>
 <script src="people-search-judgment.js?v=training-answers"></script>
-<script src="people-finder.js?v=search-email-confirmation"></script>
+<script src="people-finder.js?v=twin-evidence-scores-v2"></script>
 <script src="people-collections-data.js?v=category-research"></script>
 
 <script src="investor-contacts.js?v=verified-portraits"></script>
@@ -9026,7 +9027,7 @@ function sampleCopy(topic,channel){
 
 const appCapabilities = {
  people: {
-  title:"Find people", icon:"contacts", professionalSearch:true, description:"Tell me what you’re working on. I’ll find people who’ve done it before.", runSuggestions:true, placeholder:"For example, our restaurant keeps missing calls.",
+  title:"Your Twin · Find people", icon:"contacts", professionalSearch:true, description:"Your Twin leads the search. Search agents check public sources and cross-check evidence in the background, then your Twin explains why each person matches and recommends who to contact. Agent-to-agent phone contact is planned for a later phase.", runSuggestions:true, placeholder:"For example, our restaurant keeps missing calls.",
   groups:[
    ["Investors","trend",[
     ["Seed investors","sprout",["We build AI infrastructure and are raising a seed round. Who should we meet?","Find investors who fund customer acquisition with repayment tied to subscription revenue."]],
@@ -9209,7 +9210,7 @@ $("homeLearn").onclick=()=>{
 $("scopeCancel").onclick=()=>$("sourceScope").close();
 $("scopeContinue").onclick=()=>{$("sourceScope").close();state.startWithSource=true;enterSignIn();};
 $("homeEnd").onclick=$("homeStart").onclick;
-$("homeLogin").onclick=()=>location.assign("?demo=workspace");
+$("homeLogin").onclick=()=>location.assign("?demo=workspace&module=people-app");
 
 function openExampleWorkspace(){
  const example=window.TwinWorkspaceExample;
@@ -9219,10 +9220,10 @@ function openExampleWorkspace(){
  $("home").hidden=true;$("homeLogin").hidden=true;$("exampleRail").hidden=false;
  $("composerUpload").hidden=true;
  openChat();
- $("identity").textContent="LokaChat · Demo";
+ $("identity").textContent="LokaChat Twin · Demo";
  state.sourcesDeferred=false;
  state.memory.push(...structuredClone(example.notes));
- state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"Here’s what I’d do next.",exampleFinderWelcome:true,step:null,index:prefs.favorite||0});
+ state.messages.splice(0,state.messages.length,{who:"Twin",thread:"owner",text:"I’m your Twin. Tell me the outcome you need. I’ll find and cross-check people with relevant experience, explain why they match, then recommend who to contact.",exampleFinderWelcome:true,step:null,index:prefs.favorite||0});
  const bench=state.peopleWorkbench;
  example.seed(bench);try{if(localStorage.getItem(guideKey))saveGuide()}catch{}
  for(const thread of bench.list()){
@@ -9248,7 +9249,7 @@ function openExampleWorkspace(){
  else if(module==="contacts")openPeopleDirectory("contacts");
  else if(module==="memory")openSpaceView("memory");
  else if(module==="settings")openSettings("outreach");
- else if(module==="guide"||module==="journey"||!module){render();$("stream").scrollTop=0;}else openTwinApp("people");
+ else if(module==="guide"||module==="journey"){render();$("stream").scrollTop=0;}else openTwinApp("people");
 }
 initHomeMemoryShowcase();
 if(exampleWorkspace)matchMedia("(min-width: 960px)").addEventListener("change",syncPeopleWorkspace);
