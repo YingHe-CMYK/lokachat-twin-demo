@@ -92,7 +92,7 @@ window.ScoutLearning=(()=>{
    const item=v.sent?.[k];if(!item||item.reply)return
    const stat=v.channels?.[item.channel];if(!stat)return
    stat.reply++;if(item.strategy&&v.strategies?.[item.strategy])v.strategies[item.strategy].reply++;item.reply=true;save(v);b.textContent='Reply recorded';b.disabled=true
-   document.querySelector('.net-done [data-response-insight]')?.replaceChildren(document.createTextNode(insight(v)))
+   document.querySelectorAll('[data-response-insight]').forEach(spot=>spot.textContent=insight(v))
   }
  })
  document.addEventListener('scout-delivery',e=>{
@@ -102,7 +102,7 @@ window.ScoutLearning=(()=>{
   save(v)
   const box=[...document.querySelectorAll('[data-learning-key]')].find(el=>el.dataset.learningKey===d.learningKey)
   const button=box?.querySelector('[data-reply]');if(button)button.hidden=false
-  const spot=document.querySelector('.net-done [data-response-insight]');if(spot)spot.textContent=insight(v)
+  document.querySelectorAll('[data-response-insight]').forEach(spot=>spot.textContent=insight(v))
   const status=box?.querySelector('.twin-learning-status');if(status)status.textContent='Message delivered. Mark a reply when you receive one.'
  })
  document.addEventListener('scout-incoming',e=>{
@@ -111,7 +111,7 @@ window.ScoutLearning=(()=>{
   stat.reply++;if(item.strategy&&v.strategies?.[item.strategy])v.strategies[item.strategy].reply++;item.reply=true;item.replySource='LokaChat';item.repliedAt=Date.now();save(v)
   const box=[...document.querySelectorAll('[data-learning-key]')].find(el=>el.dataset.learningKey===d.learningKey),button=box?.querySelector('[data-reply]')
   if(button){button.hidden=false;button.disabled=true;button.textContent='Reply received'}
-  const spot=document.querySelector('.net-done [data-response-insight]');if(spot)spot.textContent=insight(v)
+  document.querySelectorAll('[data-response-insight]').forEach(spot=>spot.textContent=insight(v))
  })
  const banner=()=>`<div class="twin-learning-summary"><b>Twin outreach learning</b><span data-response-insight>${escapeHtml(insight(read()))}</span></div>`
  return {key,scores,scorecard,feedback,insight,banner,optimizeDraft,preferenceAdjustment,strategy}
