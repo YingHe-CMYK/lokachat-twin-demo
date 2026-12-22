@@ -1071,3 +1071,141 @@
 #workspace.people-app-active .people-directions .app-skill-options { margin: 14px 0; }
 #workspace.people-app-active .app-capability-description { margin-bottom: 8px; }
 #workspace.people-app-active .app-capability-description a { font-size: .8rem; white-space: nowrap; }
+
+/* Keep the landing page centered on the Twin and the people it can help find. */
+.home-people-preview {
+  width: min(1180px, calc(100% - 48px));
+  margin: 20px auto 34px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid #e2e4e7;
+  border-radius: 24px;
+  background: #f4f4f4;
+}
+.home-people-preview-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 17px;
+}
+.home-people-kicker {
+  margin: 0 0 7px;
+  color: #68717b;
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+.home-people-preview-head h2 {
+  margin: 0;
+  color: #282b30;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 620;
+  letter-spacing: -.035em;
+}
+.home-people-preview-head p:not(.home-people-kicker) {
+  max-width: 620px;
+  margin: 7px 0 0;
+  color: #68717b;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.home-people-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #d8dce0;
+  border-radius: 11px;
+  background: #fff;
+  color: #334b60;
+  font-size: .78rem;
+  font-weight: 560;
+  text-decoration: none;
+}
+.home-people-open:hover, .home-person-find:hover { background: #eceff2; }
+.home-people-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.home-person-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px;
+  border: 1px solid #e2e4e7;
+  border-radius: 13px;
+  background: #fff;
+}
+.home-person-avatar {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e9edf0;
+  color: #52606b;
+  font-size: .72rem;
+  font-weight: 650;
+}
+.home-person-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-person-profile { min-width: 0; }
+.home-person-institution, .home-person-role {
+  overflow: hidden;
+  margin: 0;
+  color: #707780;
+  font-size: .68rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-person-profile h3 {
+  overflow: hidden;
+  margin: 2px 0 1px;
+  color: #292d32;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-person-role { color: #626b74; font-size: .72rem; }
+.home-person-find {
+  min-height: 29px;
+  padding: 5px 8px;
+  border: 1px solid #e1e4e7;
+  border-radius: 9px;
+  background: #f7f7f7;
+  color: #465967;
+  font-size: .68rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.home-people-note {
+  margin: 12px 0 0;
+  color: #707780;
+  font-size: .7rem;
+  line-height: 1.45;
+}
+#workspace.people-app-active .chat #chatForm #composerProfiles { display: none !important; }
+@media (max-width: 850px) {
+  .home-people-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .home-people-preview { width: calc(100% - 28px); padding: 17px; border-radius: 19px; }
+  .home-people-preview-head { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .home-people-preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-person-card { grid-template-columns: 42px minmax(0, 1fr) auto; }
+}
