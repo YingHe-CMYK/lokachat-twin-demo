@@ -1850,8 +1850,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
    <h1>Your Twin finds people.</h1>
    <p>Tell your Twin what you’re trying to solve. It searches public sources, checks the evidence and returns a ranked shortlist with reasons and contact options.</p>
    <form id="landingFindForm" class="landing-find-form">
-    <label class="visually-hidden" for="landingFindInput">Who do you need to find, or what are you trying to solve?</label>
-    <textarea id="landingFindInput" rows="1" maxlength="800" placeholder="Who do you need to find, or what are you trying to solve?" required></textarea>
+    <textarea id="landingFindInput" aria-label="Who do you need to find, or what are you trying to solve?" rows="1" maxlength="800" placeholder="Who do you need to find, or what are you trying to solve?" required></textarea>
     <button id="homeStart" class="landing-primary" type="submit">Find people</button>
    </form>
    <a class="landing-demo-link" href="?demo=workspace&amp;module=people-app">See sample people</a>
@@ -1917,7 +1916,7 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
    <p>Braavo’s published case shows how it financed Lovi and tied repayments to new customers’ subscription revenue. <a class="people-evidence-link" href="https://www.getbraavo.com/blog/how-lovi-used-ua-cohort-financing-to-triple-ad-spend-without-tying-up-equity/" target="_blank" rel="noopener noreferrer">Read the case</a></p>
   </div>
  </details>
- <section class="landing-close"><h2>Start with the problem you want to solve.</h2><p>Your Twin will find people, show why they fit and recommend the next step.</p><button id="homeEnd" class="landing-primary" type="button">Build my Twin</button></section>
+ <section class="landing-close"><h2>Start with the problem you want to solve.</h2><p>Your Twin will find people, show why they fit and recommend the next step.</p><button id="homeEnd" class="landing-primary" type="button">Find people</button></section>
 </main>
 <dialog id="connectionDialog" aria-labelledby="connectionTitle">
  <div id="connectionDetail"></div>
@@ -3425,6 +3424,10 @@ function openPeopleFinder(request="",{shownRequest=request,allowClarification=tr
  render();
  openChatMessage(message);
  if(!request&&flow.step===0)openFinderDraft(message);
+}
+function startPeopleSearch(){
+ if(activeTwinApp!=="people")openTwinApp("people");
+ openPeopleFinder();
 }
 function openFinderDraft(message,preset){
  if(preset===null){
@@ -5733,7 +5736,7 @@ function render(){const visitor=state.view==="visitor";
   const welcome=node("div","","bubble twin-reply twin-start-message");
   welcome.append(node("p",m.text));
   const actions=node("div","","twin-start-actions");
-  actions.append(button("Find people",()=>openPeopleFinder()),button("Connect a source",openChatSources));
+  actions.append(button("Find people",startPeopleSearch),button("Connect a source",openChatSources));
   welcome.append(actions);el.append(welcome);stream.append(el);continue;
  }
  const interfaceData=twinInterfaceFor(m);
@@ -8252,7 +8255,7 @@ $("chatNav").onclick=()=>{
  showDesktopMemory(false);
  setPage("chat");$("message").focus({preventScroll:true});
 };
-$("findPeopleNav").addEventListener("click",()=>openPeopleFinder());
+$("findPeopleNav").addEventListener("click",startPeopleSearch);
 $("twinChatRail").addEventListener("click",event=>{
  const shortcut=event.target.closest("[data-twin-section]");
  if(shortcut)openPeopleDirectory(shortcut.dataset.twinSection);
