@@ -9259,7 +9259,7 @@ function renderHomePeoplePreview(){
   avatar.className="home-person-avatar";
   avatar.setAttribute("aria-hidden","true");
   const initials=document.createElement("span");
-  initials.textContent=person.name.split(/\\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase();
+  initials.textContent=person.name.split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase();
   avatar.append(initials);
   if(person.avatar){
    const image=document.createElement("img");
