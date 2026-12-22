@@ -182,8 +182,7 @@
     const chinese = new URLSearchParams(location.search).get('lang') === 'zh' || navigator.language.startsWith('zh');
     function drawSuggestions() {
       const skills = app.groups[category][2];
-      const suggested = app.professionalSearch && !heading.querySelector('details')?.open;
-      const prompts = suggested ? [chinese ? '试用的人多，付费的人少' : 'Many people start a trial but few convert to paid.'] : skills[skill ?? 0][2];
+      const prompts = skills[skill ?? 0][2];
       suggestions.replaceChildren(...prompts.map(prompt => {
         const option = button(prompt, () => {
           if (app.runSuggestions) { onRun(prompt); return; }
@@ -254,33 +253,9 @@
           const description = document.createElement('p');
           description.className = 'app-capability-description';
           description.textContent = app.description;
-          if (app.professionalSearch) {
-            const link = document.createElement('a');
-            description.textContent = chinese ? '说一句你的目标，我来帮你找人。' : app.description;
-            link.textContent = chinese ? '单独打开 ↗' : 'Open separately ↗';
-            link.href = chinese ? 'scout.html?lang=zh&v=people23' : 'scout.html?v=people23';
-            link.style.cssText = 'display:inline-block;margin-left:.5em;color:#245577;text-underline-offset:3px';
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            description.append(' ', link);
-          }
           heading.append(description);
         }
-        if (app.professionalSearch) {
-          const options = document.createElement('details');
-          options.className = 'people-directions';
-          const summary = document.createElement('summary');
-          summary.textContent = chinese ? '浏览找人方向' : 'Explore by role';
-          options.append(summary, categories, skills);
-          options.ontoggle = () => {
-            if (app !== next || !options.isConnected) return;
-            if (!options.open) {
-              skill = null;
-              drawSkills();
-            } else drawSuggestions();
-          };
-          heading.append(options);
-        } else heading.append(categories, skills);
+        heading.append(categories, skills);
         heading.hidden = suggestions.hidden = false;
         input.placeholder = app.professionalSearch && chinese ? '比如，餐厅高峰期总漏接电话' : app.placeholder;
         badge.onclick = () => {
