@@ -1,11 +1,115 @@
-/* 1:1 Twin Mind Engine: Persistent Real-Time Intelligent Attention + Theory of Mind (Super Input, Minimal Output). */
+/* 1:1 Twin Mind Engine: Personal Profile Pulse + Theory of Mind (Super Input, Minimal Output). */
 (() => {
-  const STORAGE_KEY = 'loka-twin-mind-v2';
+  const STORAGE_KEY = 'loka-twin-mind-v3';
+
+  const DEFAULT_GOAL = 'Building a recurring-revenue exchange and verifying how institutional buyers underwrite bids';
+
+  function clipWords(text, max = 96) {
+    const s = String(text || '').trim().replace(/\s+/g, ' ');
+    if (s.length <= max) return s;
+    const cut = s.slice(0, max - 1);
+    const lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > max * 0.55 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '') + '…';
+  }
+
+  function biasLabelOf(bias) {
+    return { evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[bias] || 'Proof first';
+  }
+
+  function buildPersonalizedWhispers({ role, currentGoal, bias, tone }) {
+    const goal = String(currentGoal || DEFAULT_GOAL).trim();
+    const isCashflow = /recurring|exchange|underwrit|cash[- ]?flow|receivable|pipe|bid|交易所|现金流/i.test(goal);
+
+    if (isCashflow) {
+      return [
+        {
+          id: 'w_multifactor',
+          kind: 'multi_factor',
+          kicker: 'From your current focus',
+          text: 'You keep weighing real underwriting proof over polished growth pitches. For your exchange thesis, the real gap isn’t supply—it’s why institutional buyers trusted day-one bids.',
+          actionLabel: 'Compare founder & buyer →',
+          actionQuery: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
+          status: 'active',
+          note: ''
+        },
+        {
+          id: 'w_silence',
+          kind: 'silent_trigger',
+          kicker: 'Quiet pause',
+          text: 'You inspected two acquisition-financing operators twice and stopped before writing. Based on how you judge deals, opaque cohort terms—not pricing—is usually what holds you back.',
+          actionLabel: 'Check real deal terms →',
+          actionQuery: 'Find investors who fund customer acquisition with repayment tied to subscription revenue.',
+          status: 'active',
+          note: ''
+        }
+      ];
+    }
+
+    const biasPhrase = bias === 'demand'
+      ? 'fast, direct-reach operators'
+      : bias === 'owner'
+        ? 'firsthand decision-makers who built it themselves'
+        : 'verified operating proof over polished pitches';
+
+    return [
+      {
+        id: 'w_multifactor',
+        kind: 'multi_factor',
+        kicker: 'From your current focus',
+        text: `As a ${String(role || 'Founder').toLowerCase()} working on “${clipWords(goal, 82)}”, Nora will weigh ${biasPhrase} and write in your ${String(tone || 'Brief').toLowerCase()} voice.`,
+        actionLabel: 'Find matching operators →',
+        actionQuery: goal,
+        status: 'active',
+        note: ''
+      },
+      {
+        id: 'w_silence',
+        kind: 'silent_trigger',
+        kicker: 'Blind spot check',
+        text: 'Most people only talk to founders pitching the upside. Checking one buyer or operator from the other side of the table usually surfaces the real bottleneck twice as fast.',
+        actionLabel: 'Compare both sides →',
+        actionQuery: `${goal} with verified firsthand operating proof`,
+        status: 'active',
+        note: ''
+      }
+    ];
+  }
+
+  function createSeedState() {
+    const now = Date.now();
+    const role = 'Founder';
+    const bias = 'evidence';
+    const tone = 'Brief';
+    return {
+      version: 3,
+      onboarded: false,
+      updatedAt: now,
+      role,
+      currentGoal: DEFAULT_GOAL,
+      bias,                // 'evidence' | 'demand' | 'owner'
+      tone,                // 'Brief' | 'Warm' | 'Direct'
+      focusDimension: '',
+      conceptBoosts: { exchange: 0.5, buyer: 0.4, underwriting: 0.4 },
+      avoidSignals: [],
+      hypothesis: {
+        statement: 'Institutional buyers only bid on recurring revenue once raw billing data removes adverse selection.',
+        confidence: 0.64,
+        updatedAt: now
+      },
+      whispers: buildPersonalizedWhispers({ role, currentGoal: DEFAULT_GOAL, bias, tone }),
+      waitingOn: [],       // { candidateKey, name, organization, channel, sentAt, status: 'waiting'|'replied'|'introduced' }
+      remembered: [
+        'Weighs firsthand operating proof over job titles',
+        'Prefers checking both sides of a transaction before committing'
+      ],
+      revision: 1
+    };
+  }
 
   function readState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object' && parsed.version === 2) return parsed;
+      if (parsed && typeof parsed === 'object' && parsed.version === 3) return parsed;
     } catch {}
     return createSeedState();
   }
@@ -15,58 +119,6 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     window.dispatchEvent(new CustomEvent('twin:mind-updated', { detail: state }));
     return state;
-  }
-
-  function createSeedState() {
-    const now = Date.now();
-    return {
-      version: 2,
-      updatedAt: now,
-      role: 'Founder',
-      bias: 'evidence',     // 'evidence' | 'demand' | 'owner'
-      tone: 'Brief',        // 'Brief' | 'Warm' | 'Direct'
-      focusDimension: '',
-      conceptBoosts: { exchange: 0.5, buyer: 0.4, underwriting: 0.4 },
-      avoidSignals: [],
-      hypothesis: {
-        statement: 'Institutional buyers only bid on recurring revenue once raw billing data removes adverse selection.',
-        confidence: 0.64,
-        updatedAt: now
-      },
-      // Two home-surface whispers: 1 long-horizon multi-factor + 1 latent negative/silence trigger
-      whispers: [
-        {
-          id: 'w_multifactor',
-          kind: 'multi_factor',
-          kicker: 'Over the past two weeks',
-          text: 'You’ve kept circling recurring-revenue underwriting—not growth stories. What’s still unproven isn’t the pitch; it’s what made institutional buyers bid on day one.',
-          actionLabel: 'Compare founder & buyer →',
-          actionQuery: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
-          status: 'active', // 'active' | 'confirmed' | 'revised'
-          note: ''
-        },
-        {
-          id: 'w_silence',
-          kind: 'silent_trigger',
-          kicker: 'Quiet pause',
-          text: 'You opened two acquisition-financing profiles this week and closed both without writing. When you pause like that, it’s usually cohort terms—not pricing—that feel opaque.',
-          actionLabel: 'Check real deal terms →',
-          actionQuery: 'Find investors who fund customer acquisition with repayment tied to subscription revenue.',
-          status: 'active',
-          note: ''
-        }
-      ],
-      waitingOn: [],       // { candidateKey, name, organization, channel, sentAt, status: 'waiting'|'replied'|'introduced' }
-      hesitations: [
-        { id: 'h_1', label: 'Cohort financing terms vs. equity dilution', status: 'open' },
-        { id: 'h_2', label: 'Whether to verify buyer side before pitching founders', status: 'open' }
-      ],
-      remembered: [
-        'Weighs firsthand operating proof over job titles',
-        'Prefers checking both sides of a transaction before committing'
-      ],
-      revision: 1
-    };
   }
 
   function getState() {
@@ -94,6 +146,62 @@
     });
   }
 
+  function completeOnboarding({ role, currentGoal, bias, tone, skipped = false } = {}) {
+    const s = readState();
+    if (!skipped) {
+      if (role) s.role = role;
+      if (currentGoal && String(currentGoal).trim()) s.currentGoal = String(currentGoal).trim();
+      if (bias) s.bias = bias;
+      if (tone) s.tone = tone;
+    }
+    s.onboarded = true;
+    s.focusDimension = '';
+    s.hypothesis = {
+      statement: clipWords(s.currentGoal, 108),
+      confidence: 0.72,
+      updatedAt: Date.now()
+    };
+    s.whispers = buildPersonalizedWhispers(s);
+    addMemory(s, `Twin profile: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
+    s.revision++;
+    saveState(s);
+    syncLegacyStore(s);
+    return s;
+  }
+
+  function updateProfilePulse({ role, currentGoal, bias, tone } = {}) {
+    const s = readState();
+    if (role) s.role = role;
+    if (bias) {
+      s.bias = bias;
+      s.focusDimension = '';
+    }
+    if (tone) s.tone = tone;
+    if (currentGoal && String(currentGoal).trim()) {
+      s.currentGoal = String(currentGoal).trim();
+      s.hypothesis = {
+        statement: clipWords(s.currentGoal, 108),
+        confidence: 0.76,
+        updatedAt: Date.now()
+      };
+    }
+    s.onboarded = true;
+    s.whispers = buildPersonalizedWhispers(s);
+    addMemory(s, `Tuned focus: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
+    s.revision++;
+    saveState(s);
+    syncLegacyStore(s);
+    return s;
+  }
+
+  function resetOnboarding() {
+    const s = readState();
+    s.onboarded = false;
+    s.revision++;
+    saveState(s);
+    return s;
+  }
+
   function updatePreferences(patch) {
     const s = readState();
     if (patch.role) {
@@ -103,12 +211,15 @@
     if (patch.bias) {
       s.bias = patch.bias;
       s.focusDimension = '';
-      const label = { evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[patch.bias] || patch.bias;
-      addMemory(s, `Default ranking bias: ${label}`);
+      addMemory(s, `Default ranking bias: ${biasLabelOf(patch.bias)}`);
     }
     if (patch.tone) {
       s.tone = patch.tone;
       addMemory(s, `Message voice: ${patch.tone}`);
+    }
+    if (patch.currentGoal && String(patch.currentGoal).trim()) {
+      s.currentGoal = String(patch.currentGoal).trim();
+      s.hypothesis.statement = clipWords(s.currentGoal, 108);
     }
     if ('focusDimension' in patch) {
       s.focusDimension = patch.focusDimension || '';
@@ -146,7 +257,6 @@
     const w = (s.whispers || []).find(item => item.id === id);
     const lower = cleaned.toLowerCase();
 
-    // Update mind bias / tone / hypothesis from natural correction
     if (/\b(?:fast|quick|speed|direct email|reach|demand)\b|快|直邮|需求/.test(lower)) {
       s.bias = 'demand';
       s.focusDimension = 'contactability';
@@ -160,8 +270,9 @@
     if (/\b(?:warm|friendly)\b|温和/.test(lower)) s.tone = 'Warm';
     if (/\b(?:short|brief|concise)\b|简短/.test(lower)) s.tone = 'Brief';
 
+    s.currentGoal = cleaned;
     s.hypothesis = {
-      statement: cleaned,
+      statement: clipWords(cleaned, 108),
       confidence: 0.78,
       updatedAt: Date.now()
     };
@@ -175,19 +286,11 @@
       w.note = 'Updated.';
     }
 
-    addMemory(s, `Corrected focus: ${cleaned.slice(0, 72)}`);
+    addMemory(s, `Corrected focus: ${clipWords(cleaned, 72)}`);
     s.revision++;
     saveState(s);
     syncLegacyStore(s);
     return s;
-  }
-
-  function clipWords(text, max = 96) {
-    const s = String(text || '').trim().replace(/\s+/g, ' ');
-    if (s.length <= max) return s;
-    const cut = s.slice(0, max - 1);
-    const lastSpace = cut.lastIndexOf(' ');
-    return (lastSpace > max * 0.55 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '') + '…';
   }
 
   function ingestEvent(event = {}) {
@@ -236,7 +339,6 @@
       if (idx >= 0) s.waitingOn[idx] = item;
       else s.waitingOn.unshift(item);
       s.waitingOn = s.waitingOn.slice(0, 8);
-      // Dynamically turn the 2nd whisper into a live waiting-on reflection
       if (s.whispers?.[1]) {
         s.whispers[1] = {
           id: 'w_waiting_' + event.person.key,
@@ -255,7 +357,7 @@
     if (event.type === 'message_replied' && event.person) {
       const target = (s.waitingOn || []).find(w => w.candidateKey === event.person.key);
       if (target) target.status = 'replied';
-      addMemory(s, `${event.person.name} replied — adapted future drafts toward verified specifics`);
+      addMemory(s, `${event.person.name} replied — silently refined outreach style`);
       if (event.person.counterparty && s.whispers?.[1]) {
         const cp = event.person.counterparty;
         s.whispers[1] = {
@@ -264,7 +366,7 @@
           kicker: 'Other side of the table',
           text: `${event.person.name} responded on the founder side. Checking ${cp.name} at ${cp.org} would verify why institutional buyers actually bid—or walked away.`,
           actionLabel: `Check ${cp.name}’s buyer view →`,
-          actionQuery: `Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.`,
+          actionQuery: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
           status: 'active',
           note: ''
         };
@@ -310,13 +412,18 @@
       style: styleMap[s.tone] || 'Concise',
       toneLabel: s.tone || 'Brief',
       judgment: s.bias || 'evidence',
-      hypothesis: s.hypothesis?.statement || ''
+      hypothesis: s.hypothesis?.statement || s.currentGoal || ''
     };
   }
 
   window.TwinMindEngine = Object.freeze({
+    DEFAULT_GOAL,
+    biasLabelOf,
     getState,
     getActiveWhispers,
+    completeOnboarding,
+    updateProfilePulse,
+    resetOnboarding,
     updatePreferences,
     confirmWhisper,
     reviseWhisper,

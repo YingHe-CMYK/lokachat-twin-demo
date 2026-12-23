@@ -1,4 +1,4 @@
-/* Quiet Luxury · Super Input, Minimal Output — 1:1 Twin Single Canvas + Progressive Detail Drawer. */
+/* Quiet Luxury · 1:1 Twin Onboarding + Persistent Identity Pulse + Inline 5-Dim Results + Progressive Detail Drawer. */
 (() => {
   const esc = v => String(v ?? '')
     .replaceAll('&', '&amp;')
@@ -15,6 +15,20 @@
     return clean.slice(0, max).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '') + '…';
   };
 
+  const SHORT_DIM_LABEL = {
+    similarity: 'Fit',
+    contribution: 'Hands-on',
+    outcomes: 'Proof',
+    crossVerify: 'Verified',
+    contactability: 'Reach'
+  };
+
+  const GOAL_PRESETS = [
+    { label: 'Cash-flow exchange', value: 'Building a recurring-revenue exchange and verifying how institutional buyers underwrite bids' },
+    { label: 'AI infra founding hire', value: 'Hiring a founding AI infrastructure engineer who shipped inference systems at scale' },
+    { label: 'SaaS → API thesis', value: 'Validating whether enterprise buyers are shifting SaaS budgets toward model APIs' }
+  ];
+
   const STATE = {
     mode: 'home',              // 'home' | 'clarify' | 'results'
     query: '',
@@ -27,10 +41,21 @@
     curationNote: '',
     radarExpanded: false,
     mindDrawerOpen: false,
+    pulseEditing: false,
     sortMenuOpen: false,
-    detailKey: null,           // Candidate key open in right 500px Detail Drawer
-    offTargetOpen: false,      // Inside detail drawer
-    revisingWhisperId: null,   // Inline "Not quite" calibration input
+    detailKey: null,
+    offTargetOpen: false,
+    revisingWhisperId: null,
+    // Onboarding local form drafts
+    obRole: 'Founder',
+    obGoal: '',
+    obBias: 'evidence',
+    obTone: 'Brief',
+    // Pulse editor drafts
+    pulseRole: 'Founder',
+    pulseGoal: '',
+    pulseBias: 'evidence',
+    pulseTone: 'Brief',
     mounted: false
   };
 
@@ -49,7 +74,14 @@
     return root;
   }
 
-  function renderTopbar() {
+  function syncDraftsFromMind(mind) {
+    if (!STATE.obGoal) STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
+    STATE.obRole = STATE.obRole || mind.role || 'Founder';
+    STATE.obBias = STATE.obBias || mind.bias || 'evidence';
+    STATE.obTone = STATE.obTone || mind.tone || 'Brief';
+  }
+
+  function renderTopbar(mind) {
     const threads = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0);
     return `
       <header class="quiet-topbar">
@@ -58,6 +90,7 @@
             <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open Nora mind and preferences">
               <i class="quiet-pulse-dot" aria-hidden="true"></i>
               <span class="quiet-brand-title">Nora</span>
+              ${!mind.onboarded ? '<span class="quiet-brand-sub">· 1:1 Twin</span>' : ''}
             </button>
             ${STATE.mode !== 'home' ? `<button type="button" class="quiet-home-crumb" data-go-home>← Home</button>` : ''}
           </div>
@@ -70,8 +103,121 @@
     `;
   }
 
-  /* Quiet Home: 2 frameless mind whispers + Super Input + 50px bottom 9-people dock */
-  function renderHome() {
+  /* Option 1B: 15-second Lightweight Twin Onboarding grounded in Personal Info (Zero email/calendar sync) */
+  function renderOnboarding(mind) {
+    syncDraftsFromMind(mind);
+    return `
+      <section class="quiet-onboard" aria-label="Build your 1:1 Twin">
+        <div class="onboard-head">
+          <span class="onboard-kicker">15-second setup · Shapes how your Twin thinks &amp; finds people</span>
+          <h1>Build your 1:1 Twin</h1>
+          <p>Start in 15 seconds. Share three personal signals about who you are—Nora learns from every decision you make from here.</p>
+        </div>
+
+        <form class="onboard-card" data-onboard-form>
+          <div class="onboard-field">
+            <span class="onboard-label">1. Who are you right now?</span>
+            <div class="onboard-pills">
+              ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
+                <button type="button" class="q-chip-soft ${STATE.obRole === r ? 'is-active' : ''}" data-ob-role="${r}">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="onboard-field">
+            <label class="onboard-label" for="obGoalInput">2. What is the main problem you’re trying to crack?</label>
+            <input id="obGoalInput" type="text" class="onboard-input" data-ob-goal value="${esc(STATE.obGoal)}" placeholder="e.g. Verifying how institutional buyers underwrite recurring revenue">
+            <div class="onboard-presets">
+              ${GOAL_PRESETS.map((p, idx) => `
+                <button type="button" class="onboard-preset-btn" data-ob-preset="${idx}">${esc(p.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="onboard-field">
+            <span class="onboard-label">3. How do you prefer to judge people &amp; write?</span>
+            <div class="onboard-dual-pills">
+              <div class="onboard-pills">
+                ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
+                  <button type="button" class="q-chip-soft ${STATE.obBias === id ? 'is-active' : ''}" data-ob-bias="${id}">${lbl}</button>
+                `).join('')}
+              </div>
+              <div class="onboard-pills">
+                ${['Brief', 'Warm', 'Direct'].map(t => `
+                  <button type="button" class="q-chip-soft ${STATE.obTone === t ? 'is-active' : ''}" data-ob-tone="${t}">${t}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="onboard-foot">
+            <button type="button" class="q-text-btn" data-skip-onboard>Skip · load sample Twin</button>
+            <button type="submit" class="q-btn-navy">Wake Nora →</button>
+          </div>
+        </form>
+      </section>
+    `;
+  }
+
+  /* Persistent Top 1:1 Personal Identity Pulse (Shown after entering dialogue/home & results) */
+  function renderIdentityPulse(mind, { compact = false } = {}) {
+    const biasLbl = window.TwinMindEngine.biasLabelOf(mind.bias);
+    const goalText = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
+
+    return `
+      <div class="quiet-pulse-strip ${compact ? 'is-compact' : ''} ${STATE.pulseEditing ? 'is-editing' : ''}" aria-label="Your 1:1 Twin profile">
+        <div class="pulse-row">
+          <div class="pulse-id">
+            <span class="pulse-avatar" aria-hidden="true">${esc(initialsOf(mind.role || 'You'))}</span>
+            <div class="pulse-copy">
+              <div class="pulse-meta">
+                <strong>${esc(mind.role || 'Founder')}</strong>
+                <span class="pulse-sep">·</span>
+                <span>${esc(biasLbl)}</span>
+                <span class="pulse-sep">·</span>
+                <span>${esc(mind.tone || 'Brief')}</span>
+              </div>
+              <p class="pulse-goal">${esc(truncateCopy(goalText, compact ? 92 : 84))}</p>
+            </div>
+          </div>
+          <button type="button" class="pulse-tune-btn" data-toggle-pulse aria-expanded="${STATE.pulseEditing}">${STATE.pulseEditing ? 'Done' : 'Tune Twin'}</button>
+        </div>
+
+        ${STATE.pulseEditing ? `
+          <form class="pulse-editor" data-pulse-form>
+            <div class="pulse-editor-grid">
+              <div class="pulse-ed-group">
+                <small>Role</small>
+                <div class="onboard-pills">
+                  ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
+                    <button type="button" class="q-chip-soft sm ${STATE.pulseRole === r ? 'is-active' : ''}" data-pulse-role="${r}">${r}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="pulse-ed-group">
+                <small>Judgment &amp; tone</small>
+                <div class="onboard-pills">
+                  ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
+                    <button type="button" class="q-chip-soft sm ${STATE.pulseBias === id ? 'is-active' : ''}" data-pulse-bias="${id}">${lbl}</button>
+                  `).join('')}
+                  ${['Brief', 'Warm', 'Direct'].map(t => `
+                    <button type="button" class="q-chip-soft sm ${STATE.pulseTone === t ? 'is-active' : ''}" data-pulse-tone="${t}">${t}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="pulse-goal-edit">
+              <input type="text" data-pulse-goal value="${esc(STATE.pulseGoal)}" placeholder="What are you trying to crack right now?" aria-label="Current focus">
+              <button type="submit" class="q-btn-navy sm">Update</button>
+            </div>
+          </form>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* Quiet Home: Personal Identity Pulse + 2 Frameless Whispers + Super Input + 52px Bottom 9-People Dock */
+  function renderHome(mind) {
     const whispers = window.TwinMindEngine.getActiveWhispers();
     const nine = window.TwinPeopleCorpus.getDay1Directory();
     const groups = window.TwinPeopleCorpus.getGroupedDay1Directory();
@@ -79,6 +225,8 @@
 
     return `
       <section class="quiet-home">
+        ${renderIdentityPulse(mind)}
+
         <div class="quiet-whispers" aria-label="Nora’s observations">
           ${whispers.map(w => `
             <article class="quiet-whisper" data-whisper-id="${esc(w.id)}">
@@ -136,7 +284,7 @@
                       const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
                       const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Introduced' : 'Sent';
                       return `
-                        <div class="quiet-row" data-inspect-directory="${esc(person.key)}" tabindex="0" role="button">
+                        <div class="quiet-row is-directory-row" data-inspect-directory="${esc(person.key)}" tabindex="0" role="button">
                           <span class="q-avatar" aria-hidden="true">
                             <span>${esc(initialsOf(person.name))}</span>
                             ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
@@ -163,11 +311,12 @@
     `;
   }
 
-  function renderClarify() {
+  function renderClarify(mind) {
     const c = STATE.clarification;
     if (!c) return '';
     return `
       <section class="quiet-stream">
+        ${renderIdentityPulse(mind, { compact: true })}
         <h1 class="quiet-query-heading">${esc(c.originalQuery)}</h1>
         <p class="quiet-curation">${esc(c.question)}</p>
 
@@ -194,9 +343,9 @@
     `;
   }
 
-  function renderResults() {
+  /* Results: Persistent Identity Pulse + Master Sheet with Inline 5-Dim Micro-Bars (Zero reply-rate chart) */
+  function renderResults(mind) {
     if (!STATE.scored) return '';
-    const mind = window.TwinMindEngine.getState();
     const { candidates } = STATE.scored;
     const strong = candidates.filter(c => c.tier === 'verified');
     const worth = candidates.filter(c => c.tier !== 'verified');
@@ -204,54 +353,85 @@
 
     const sortLabel = mind.focusDimension
       ? (window.TwinScoringEngine.DIMENSIONS.find(d => d.key === mind.focusDimension)?.label || 'Balanced')
-      : ({ evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[mind.bias] || 'Proof first');
+      : window.TwinMindEngine.biasLabelOf(mind.bias);
 
     const renderListBlock = (list) => list.map(item => {
-      const { person, rank, rankDelta, total } = item;
+      const { person, rank, rankDelta, total, dimensions } = item;
       const isSelected = STATE.detailKey === item.key;
       const t = threads.find(th => th.candidateKey === item.key && th.messages.length > 0);
       const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Introduced' : 'Sent';
       const hasMultiSource = (person.sources || []).length >= 2;
       const oneLineFact = person.counterparty
-        ? `${truncateCopy(person.bio, 86)} · Buyer view: ${person.counterparty.name}`
-        : truncateCopy(person.bio || person.companyDescription || '', 116);
+        ? `${truncateCopy(person.bio, 76)} · Buyer view: ${person.counterparty.name}`
+        : truncateCopy(person.bio || person.companyDescription || '', 104);
 
       return `
-        <div class="quiet-row ${isSelected ? 'is-selected' : ''}" data-open-detail="${esc(item.key)}" tabindex="0" role="button">
-          <span class="quiet-row-num">${String(rank).padStart(2, '0')}${STATE.reorderedFlash && rankDelta > 0 ? `<em class="row-delta">↑${rankDelta}</em>` : ''}</span>
-          <span class="q-avatar" aria-hidden="true">
-            <span>${esc(initialsOf(person.name))}</span>
-            ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-          </span>
-          <div class="quiet-row-body">
-            <div class="quiet-row-top">
-              <strong>${esc(person.name)}</strong>
-              <span>${esc(person.role)}${person.organization ? ', ' + esc(person.organization) : ''}</span>
-              ${hasMultiSource ? '<i class="verified-dot" title="Corroborated across independent sources"></i>' : ''}
+        <div class="quiet-row is-result-row ${isSelected ? 'is-selected' : ''}" data-open-detail="${esc(item.key)}" tabindex="0" role="button">
+          <div class="quiet-row-main">
+            <span class="quiet-row-num">${String(rank).padStart(2, '0')}${STATE.reorderedFlash && rankDelta > 0 ? `<em class="row-delta">↑${rankDelta}</em>` : ''}</span>
+            <span class="q-avatar" aria-hidden="true">
+              <span>${esc(initialsOf(person.name))}</span>
+              ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+            </span>
+            <div class="quiet-row-body">
+              <div class="quiet-row-top">
+                <strong>${esc(person.name)}</strong>
+                <span>${esc(person.role)}${person.organization ? ', ' + esc(person.organization) : ''}</span>
+                ${hasMultiSource ? '<i class="verified-dot" title="Corroborated across independent sources"></i>' : ''}
+              </div>
+              <p class="quiet-row-why">${esc(oneLineFact)}</p>
             </div>
-            <p class="quiet-row-why">${esc(oneLineFact)}</p>
           </div>
-          <span class="quiet-row-score" title="Click row to inspect 5 signals & sources">${total}</span>
-          <button type="button" class="quiet-row-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(item.key)}" data-msg-person="${esc(item.key)}">${esc(msgText)}</button>
+
+          <div class="quiet-row-right">
+            <div class="row-5dim" role="group" aria-label="5 verification signals for ${esc(person.name)}">
+              ${(dimensions || []).map(d => {
+                const isFocused = mind.focusDimension === d.key;
+                const shortLbl = SHORT_DIM_LABEL[d.key] || d.label;
+                const tipText = `${person.name} · ${d.label} (${d.score}): ${d.summary}`;
+                return `
+                  <button type="button"
+                    class="row-dim-chip ${isFocused ? 'is-active' : ''}"
+                    data-focus-dim="${esc(d.key)}"
+                    data-dim-tip="${esc(tipText)}"
+                    title="${esc(tipText)}">
+                    <span class="row-dim-head">
+                      <span class="row-dim-lbl">${esc(shortLbl)}</span>
+                      <span class="row-dim-val">${d.score}</span>
+                    </span>
+                    <span class="row-dim-track"><i style="width:${d.score}%"></i></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="row-score-actions">
+              <span class="quiet-row-score" title="Click row for buyer counterparty check & sources">${total}</span>
+              <button type="button" class="quiet-row-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(item.key)}" data-msg-person="${esc(item.key)}">${esc(msgText)}</button>
+            </div>
+          </div>
         </div>
       `;
     }).join('');
 
     return `
-      <section class="quiet-stream ${STATE.detailKey ? 'has-detail-open' : ''}">
+      <section class="quiet-stream is-results-stream ${STATE.detailKey ? 'has-detail-open' : ''}">
+        ${renderIdentityPulse(mind, { compact: true })}
+
         <div class="results-top-block">
           <h1 class="quiet-query-heading">${esc(STATE.query)}</h1>
           <div class="results-meta-row">
             <p class="quiet-curation">
               ${STATE.curationNote
                 ? esc(STATE.curationNote)
-                : `${strong.length} strong matches, weighted toward ${esc(sortLabel.toLowerCase())}. Click any row for proof and reachability.`}
+                : `${strong.length} strong matches, weighted toward ${esc(sortLabel.toLowerCase())}. Click any signal to re-rank, or click a row for full proof.`}
             </p>
             <div class="sort-anchor">
+              ${mind.focusDimension ? `<button type="button" class="q-text-btn" data-focus-dim="">Reset balanced</button>` : ''}
               <button type="button" class="sort-trigger" data-toggle-sort aria-expanded="${STATE.sortMenuOpen}">Sort: ${esc(sortLabel)} ▾</button>
               ${STATE.sortMenuOpen ? `
                 <div class="sort-popover" role="menu">
-                  <button type="button" role="menuitem" class="${!mind.focusDimension ? 'is-active' : ''}" data-focus-dim="">Balanced (${esc({ evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[mind.bias] || 'Proof first')})</button>
+                  <button type="button" role="menuitem" class="${!mind.focusDimension ? 'is-active' : ''}" data-focus-dim="">Balanced (${esc(window.TwinMindEngine.biasLabelOf(mind.bias))})</button>
                   ${window.TwinScoringEngine.DIMENSIONS.map(d => `
                     <button type="button" role="menuitem" class="${mind.focusDimension === d.key ? 'is-active' : ''}" data-focus-dim="${esc(d.key)}">${esc(d.label)}</button>
                   `).join('')}
@@ -260,6 +440,8 @@
             </div>
           </div>
         </div>
+
+        <div class="dim-hover-bar" id="quietDimHoverBar" hidden></div>
 
         ${strong.length ? `
           <div class="quiet-section-label">Strong matches <span>${strong.length}</span></div>
@@ -428,10 +610,9 @@
     `;
   }
 
-  /* Quiet Left/Right Mind Drawer (opened via top-left ● Nora): holds hypothesis, waiting-on, biases & Twin Line */
-  function renderMindDrawer() {
+  /* Left Mind Drawer (opened via top-left ● Nora): personal focus, preferences, waiting-on, Twin Line & reset setup */
+  function renderMindDrawer(mind) {
     if (!STATE.mindDrawerOpen) return '';
-    const mind = window.TwinMindEngine.getState();
     const lineNum = window.TwinMessagesDrawer?.TWIN_LINE?.number || '+1 (415) 555-0194';
 
     return `
@@ -445,13 +626,13 @@
         <div class="drawer-scroll mind-body">
           <section class="detail-sec">
             <div class="detail-sec-head"><h3>Working hypothesis</h3></div>
-            <p class="mind-hypo">${esc(mind.hypothesis?.statement || '')}</p>
+            <p class="mind-hypo">${esc(mind.hypothesis?.statement || mind.currentGoal || '')}</p>
           </section>
 
           <section class="detail-sec">
             <div class="detail-sec-head"><h3>Role</h3></div>
             <div class="mind-pills">
-              ${['Founder', 'Investor', 'Operator'].map(r => `
+              ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
                 <button type="button" class="q-chip-soft ${mind.role === r ? 'is-active' : ''}" data-mind-role="${r}">${r}</button>
               `).join('')}
             </div>
@@ -495,6 +676,10 @@
             <div class="detail-sec-head"><h3>Voice intro line</h3><small>Monday preview</small></div>
             <p class="mind-line-note"><strong>${esc(lineNum)}</strong> — used only after your explicit approval to check interest with another person’s agent. No live carrier calls placed in this preview.</p>
           </section>
+
+          <section class="detail-sec">
+            <button type="button" class="q-text-btn" data-reset-onboard>↺ Rebuild 1:1 Twin setup</button>
+          </section>
         </div>
       </aside>
     `;
@@ -503,6 +688,11 @@
   async function runSearch(query, { anchorKey = '', anchorName = '', bypassClarify = false } = {}) {
     const cleaned = String(query || '').trim();
     if (!cleaned) return;
+
+    const mind = window.TwinMindEngine.getState();
+    if (!mind.onboarded) {
+      window.TwinMindEngine.completeOnboarding({ skipped: true });
+    }
 
     // Natural-language redirects when already viewing results
     if (STATE.mode === 'results' && !anchorKey && !bypassClarify && cleaned.length < 65) {
@@ -529,6 +719,7 @@
         STATE.mode = 'clarify';
         STATE.clarification = { originalQuery: cleaned, ...clarify };
         STATE.detailKey = null;
+        STATE.pulseEditing = false;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -541,6 +732,7 @@
     STATE.clarification = null;
     STATE.detailKey = null;
     STATE.sortMenuOpen = false;
+    STATE.pulseEditing = false;
     STATE.reorderedFlash = false;
     STATE.curationNote = anchorName ? `People with operating records closest to ${anchorName}.` : '';
 
@@ -597,14 +789,21 @@
     if (!shouldActivate()) return;
     document.body.classList.add('day1-twin-shell');
     const root = getRoot();
+    const mind = window.TwinMindEngine.getState();
+
+    const mainHtml = STATE.mode === 'home'
+      ? (mind.onboarded ? renderHome(mind) : renderOnboarding(mind))
+      : STATE.mode === 'clarify'
+        ? renderClarify(mind)
+        : renderResults(mind);
 
     root.innerHTML = `
-      ${renderTopbar()}
+      ${renderTopbar(mind)}
       <main class="quiet-canvas">
-        ${STATE.mode === 'home' ? renderHome() : STATE.mode === 'clarify' ? renderClarify() : renderResults()}
+        ${mainHtml}
       </main>
       ${renderDetailDrawer()}
-      ${renderMindDrawer()}
+      ${renderMindDrawer(mind)}
     `;
 
     root.querySelectorAll('img').forEach(img => {
@@ -616,11 +815,13 @@
   }
 
   function bindEvents(root) {
+    // Topbar actions
     root.querySelectorAll('[data-go-home]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.mode = 'home';
         STATE.detailKey = null;
         STATE.sortMenuOpen = false;
+        STATE.pulseEditing = false;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -637,10 +838,91 @@
 
     root.querySelector('[data-open-inbox]')?.addEventListener('click', () => {
       STATE.mindDrawerOpen = false;
+      STATE.detailKey = null;
       window.TwinMessagesDrawer?.openInbox();
     });
 
-    // Mind Drawer preferences
+    // Onboarding events (Option 1B)
+    root.querySelectorAll('[data-ob-role]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.obRole = btn.dataset.obRole; render(); });
+    });
+    root.querySelectorAll('[data-ob-bias]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.obBias = btn.dataset.obBias; render(); });
+    });
+    root.querySelectorAll('[data-ob-tone]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.obTone = btn.dataset.obTone; render(); });
+    });
+    root.querySelector('[data-ob-goal]')?.addEventListener('input', e => {
+      STATE.obGoal = e.target.value;
+    });
+    root.querySelectorAll('[data-ob-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = GOAL_PRESETS[Number(btn.dataset.obPreset)];
+        if (preset) {
+          STATE.obGoal = preset.value;
+          const inp = root.querySelector('[data-ob-goal]');
+          if (inp) inp.value = preset.value;
+        }
+      });
+    });
+    root.querySelector('[data-skip-onboard]')?.addEventListener('click', () => {
+      window.TwinMindEngine.completeOnboarding({ skipped: true });
+      render();
+    });
+    root.querySelector('[data-onboard-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const goalVal = root.querySelector('[data-ob-goal]')?.value?.trim() || STATE.obGoal;
+      window.TwinMindEngine.completeOnboarding({
+        role: STATE.obRole,
+        currentGoal: goalVal,
+        bias: STATE.obBias,
+        tone: STATE.obTone
+      });
+      render();
+    });
+
+    // Persistent Top Identity Pulse Strip (Tune Twin inline)
+    root.querySelector('[data-toggle-pulse]')?.addEventListener('click', () => {
+      const mind = window.TwinMindEngine.getState();
+      if (!STATE.pulseEditing) {
+        STATE.pulseRole = mind.role || 'Founder';
+        STATE.pulseGoal = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
+        STATE.pulseBias = mind.bias || 'evidence';
+        STATE.pulseTone = mind.tone || 'Brief';
+      }
+      STATE.pulseEditing = !STATE.pulseEditing;
+      render();
+    });
+    root.querySelectorAll('[data-pulse-role]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.pulseRole = btn.dataset.pulseRole; render(); });
+    });
+    root.querySelectorAll('[data-pulse-bias]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.pulseBias = btn.dataset.pulseBias; render(); });
+    });
+    root.querySelectorAll('[data-pulse-tone]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.pulseTone = btn.dataset.pulseTone; render(); });
+    });
+    root.querySelector('[data-pulse-goal]')?.addEventListener('input', e => {
+      STATE.pulseGoal = e.target.value;
+    });
+    root.querySelector('[data-pulse-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const goalVal = root.querySelector('[data-pulse-goal]')?.value?.trim() || STATE.pulseGoal;
+      STATE.pulseEditing = false;
+      window.TwinMindEngine.updateProfilePulse({
+        role: STATE.pulseRole,
+        currentGoal: goalVal,
+        bias: STATE.pulseBias,
+        tone: STATE.pulseTone
+      });
+      if (STATE.mode === 'results') {
+        rescoreCurrent(`Updated Twin profile (${window.TwinMindEngine.biasLabelOf(STATE.pulseBias).toLowerCase()}).`);
+      } else {
+        render();
+      }
+    });
+
+    // Mind Drawer preferences & Reset setup
     root.querySelectorAll('[data-mind-role]').forEach(btn => {
       btn.addEventListener('click', () => {
         window.TwinMindEngine.updatePreferences({ role: btn.dataset.mindRole });
@@ -659,6 +941,19 @@
         window.TwinMindEngine.updatePreferences({ tone: btn.dataset.mindTone });
         render();
       });
+    });
+    root.querySelector('[data-reset-onboard]')?.addEventListener('click', () => {
+      STATE.mindDrawerOpen = false;
+      STATE.mode = 'home';
+      STATE.detailKey = null;
+      STATE.pulseEditing = false;
+      const mind = window.TwinMindEngine.resetOnboarding();
+      STATE.obRole = mind.role || 'Founder';
+      STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
+      STATE.obBias = mind.bias || 'evidence';
+      STATE.obTone = mind.tone || 'Brief';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Home whispers
@@ -741,15 +1036,27 @@
       });
     });
 
-    // Sort menu & 5-dim clickable focus
+    // Sort menu & 5-dim inline/drawer clickable focus
     root.querySelector('[data-toggle-sort]')?.addEventListener('click', e => {
       e.stopPropagation();
       STATE.sortMenuOpen = !STATE.sortMenuOpen;
       render();
     });
 
+    const hoverBar = root.querySelector('#quietDimHoverBar');
+    root.querySelectorAll('[data-dim-tip]').forEach(btn => {
+      const showTip = () => {
+        if (!hoverBar) return;
+        hoverBar.textContent = btn.dataset.dimTip;
+        hoverBar.hidden = false;
+      };
+      btn.addEventListener('mouseenter', showTip);
+      btn.addEventListener('focus', showTip);
+    });
+
     root.querySelectorAll('[data-focus-dim]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const dimKey = btn.dataset.focusDim;
         const current = window.TwinMindEngine.getState().focusDimension;
         const nextDim = !dimKey || current === dimKey ? '' : dimKey;
@@ -779,7 +1086,7 @@
       el.addEventListener('click', () => { STATE.detailKey = null; STATE.offTargetOpen = false; render(); });
     });
 
-    // Direct Message button (opens Message Drawer cleanly)
+    // Direct Message button (closes Detail Drawer cleanly before opening Messages)
     root.querySelectorAll('[data-msg-person]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
@@ -793,13 +1100,12 @@
         window.TwinMessagesDrawer.openThread(person, {
           goal: STATE.query || `${person.organization} experience`,
           onEvolved: () => {
-            if (STATE.mode === 'results') rescoreCurrent('Adapted ranking from reply signals.');
+            if (STATE.mode === 'results') rescoreCurrent();
           }
         });
       });
     });
 
-    // Use suggested question directly in Message Drawer
     root.querySelectorAll('[data-use-question]').forEach(btn => {
       btn.addEventListener('click', () => {
         const person = window.TwinPeopleCorpus.findByKey(btn.dataset.useQuestion);
@@ -817,7 +1123,6 @@
       });
     });
 
-    // Counterparty buyer Message button
     root.querySelectorAll('[data-msg-counterparty]').forEach(btn => {
       btn.addEventListener('click', () => {
         const cand = STATE.scored?.candidates?.find(c => c.key === btn.dataset.msgCounterparty);
@@ -913,15 +1218,12 @@
       const root = document.getElementById('day1TwinApp');
       const typing = document.activeElement && root && root.contains(document.activeElement)
         && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
-      if (typing || STATE.revisingWhisperId) {
+      if (typing || STATE.revisingWhisperId || STATE.pulseEditing) {
         const badge = root?.querySelector('.quiet-msg-count');
-        const inboxBtn = root?.querySelector('[data-open-inbox]');
         const count = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0).length;
         if (badge) {
           badge.textContent = String(count);
           badge.hidden = count === 0;
-        } else if (inboxBtn && count > 0) {
-          inboxBtn.insertAdjacentHTML('beforeend', `<span class="quiet-msg-count" id="quietMsgCount">${count}</span>`);
         }
         return;
       }
