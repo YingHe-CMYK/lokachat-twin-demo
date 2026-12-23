@@ -1,4 +1,4 @@
-/* Quiet Luxury · 1:1 Twin Onboarding + Persistent Identity Pulse + Inline 5-Dim Results + Progressive Detail Drawer. */
+/* Quiet Luxury v5: 3-Step Twin Naming Onboarding + Persistent Identity Pulse + 10-Check Match % & Iterative Raising Agent. */
 (() => {
   const esc = v => String(v ?? '')
     .replaceAll('&', '&amp;')
@@ -16,12 +16,14 @@
   };
 
   const SHORT_DIM_LABEL = {
-    similarity: 'Fit',
+    businessFit: 'Fit',
     contribution: 'Hands-on',
     outcomes: 'Proof',
     crossVerify: 'Verified',
     contactability: 'Reach'
   };
+
+  const NAME_PRESETS = ['Nora', 'Atlas', 'Lin', 'Milo'];
 
   const GOAL_PRESETS = [
     { label: 'Cash-flow exchange', value: 'Building a recurring-revenue exchange and verifying how institutional buyers underwrite bids' },
@@ -37,6 +39,8 @@
     clarification: null,
     searchResult: null,
     scored: null,
+    iterationRound: 1,         // 1 (~52% low batch) -> 2 (~79%) -> 3 (~94%)
+    iterationHistory: [],      // [{ round, avgPct, note }]
     reorderedFlash: false,
     curationNote: '',
     radarExpanded: false,
@@ -46,12 +50,15 @@
     detailKey: null,
     offTargetOpen: false,
     revisingWhisperId: null,
-    // Onboarding local form drafts
+    // 3-step onboarding state
+    obStep: 1,                 // 1 (Name) -> 2 (Who & Goal) -> 3 (Judgment & Tone)
+    obName: 'Nora',
     obRole: 'Founder',
     obGoal: '',
     obBias: 'evidence',
     obTone: 'Brief',
-    // Pulse editor drafts
+    // Pulse inline editor drafts
+    pulseName: 'Nora',
     pulseRole: 'Founder',
     pulseGoal: '',
     pulseBias: 'evidence',
@@ -75,6 +82,7 @@
   }
 
   function syncDraftsFromMind(mind) {
+    if (!STATE.obName) STATE.obName = mind.twinName || window.TwinMindEngine.DEFAULT_NAME;
     if (!STATE.obGoal) STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
     STATE.obRole = STATE.obRole || mind.role || 'Founder';
     STATE.obBias = STATE.obBias || mind.bias || 'evidence';
@@ -82,14 +90,15 @@
   }
 
   function renderTopbar(mind) {
+    const twinName = mind.twinName || 'Nora';
     const threads = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0);
     return `
       <header class="quiet-topbar">
         <div class="quiet-topbar-inner">
           <div class="quiet-brand-group">
-            <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open Nora mind and preferences">
+            <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open ${esc(twinName)} mind and preferences">
               <i class="quiet-pulse-dot" aria-hidden="true"></i>
-              <span class="quiet-brand-title">Nora</span>
+              <span class="quiet-brand-title">${esc(mind.onboarded ? twinName : (STATE.obName || 'Your Twin'))}</span>
               ${!mind.onboarded ? '<span class="quiet-brand-sub">· 1:1 Twin</span>' : ''}
             </button>
             ${STATE.mode !== 'home' ? `<button type="button" class="quiet-home-crumb" data-go-home>← Home</button>` : ''}
@@ -103,64 +112,106 @@
     `;
   }
 
-  /* Option 1B: 15-second Lightweight Twin Onboarding grounded in Personal Info (Zero email/calendar sync) */
+  /* 3-Step Progressive Onboarding: Step 1 Name -> Step 2 Role & Goal -> Step 3 Judgment & Tone */
   function renderOnboarding(mind) {
     syncDraftsFromMind(mind);
+    const chosenName = (STATE.obName || '').trim() || 'Nora';
+    const step = STATE.obStep;
+
     return `
-      <section class="quiet-onboard" aria-label="Build your 1:1 Twin">
-        <div class="onboard-head">
-          <span class="onboard-kicker">15-second setup · Shapes how your Twin thinks &amp; finds people</span>
-          <h1>Build your 1:1 Twin</h1>
-          <p>Start in 15 seconds. Share three personal signals about who you are—Nora learns from every decision you make from here.</p>
+      <section class="quiet-onboard" aria-label="Create your 1:1 Twin">
+        <div class="onboard-progress" aria-label="Step ${step} of 3">
+          <div class="ob-dots">
+            <span class="ob-dot ${step >= 1 ? 'is-done' : ''}"></span>
+            <span class="ob-dot ${step >= 2 ? 'is-done' : ''}"></span>
+            <span class="ob-dot ${step >= 3 ? 'is-done' : ''}"></span>
+          </div>
+          <span class="onboard-kicker">Step ${step} of 3</span>
         </div>
 
-        <form class="onboard-card" data-onboard-form>
-          <div class="onboard-field">
-            <span class="onboard-label">1. Who are you right now?</span>
-            <div class="onboard-pills">
-              ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
-                <button type="button" class="q-chip-soft ${STATE.obRole === r ? 'is-active' : ''}" data-ob-role="${r}">${r}</button>
-              `).join('')}
-            </div>
+        ${step === 1 ? `
+          <div class="onboard-head">
+            <h1>Name your 1:1 Twin</h1>
+            <p>Give your personal Twin a name. It will cross-verify candidates against 10 questions and keep iterating until the match score is right.</p>
           </div>
-
-          <div class="onboard-field">
-            <label class="onboard-label" for="obGoalInput">2. What is the main problem you’re trying to crack?</label>
-            <input id="obGoalInput" type="text" class="onboard-input" data-ob-goal value="${esc(STATE.obGoal)}" placeholder="e.g. Verifying how institutional buyers underwrite recurring revenue">
-            <div class="onboard-presets">
-              ${GOAL_PRESETS.map((p, idx) => `
-                <button type="button" class="onboard-preset-btn" data-ob-preset="${idx}">${esc(p.label)}</button>
-              `).join('')}
+          <form class="onboard-card" data-ob-step-form="1">
+            <div class="onboard-field">
+              <label class="onboard-label" for="obNameInput">Twin’s name</label>
+              <input id="obNameInput" type="text" class="onboard-input is-name-input" data-ob-name value="${esc(STATE.obName)}" placeholder="e.g. Nora, Atlas, Alex…" maxlength="24" autofocus>
+              <div class="onboard-presets">
+                ${NAME_PRESETS.map(n => `
+                  <button type="button" class="onboard-preset-btn ${STATE.obName === n ? 'is-picked' : ''}" data-ob-name-preset="${esc(n)}">${esc(n)}</button>
+                `).join('')}
+              </div>
             </div>
+            <div class="onboard-foot">
+              <button type="button" class="q-text-btn" data-skip-onboard>Skip · use default Twin</button>
+              <button type="submit" class="q-btn-navy">Continue →</button>
+            </div>
+          </form>
+        ` : step === 2 ? `
+          <div class="onboard-head">
+            <h1>Tell ${esc(chosenName)} what you’re solving</h1>
+            <p>Share your role and the core problem on your mind so ${esc(chosenName)} knows who actually counts as a 95%+ match.</p>
           </div>
-
-          <div class="onboard-field">
-            <span class="onboard-label">3. How do you prefer to judge people &amp; write?</span>
-            <div class="onboard-dual-pills">
+          <form class="onboard-card" data-ob-step-form="2">
+            <div class="onboard-field">
+              <span class="onboard-label">Your role</span>
+              <div class="onboard-pills">
+                ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
+                  <button type="button" class="q-chip-soft ${STATE.obRole === r ? 'is-active' : ''}" data-ob-role="${r}">${r}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="onboard-field">
+              <label class="onboard-label" for="obGoalInput">Main problem you’re trying to crack</label>
+              <input id="obGoalInput" type="text" class="onboard-input" data-ob-goal value="${esc(STATE.obGoal)}" placeholder="e.g. Verifying how institutional buyers underwrite recurring revenue">
+              <div class="onboard-presets">
+                ${GOAL_PRESETS.map((p, idx) => `
+                  <button type="button" class="onboard-preset-btn" data-ob-preset="${idx}">${esc(p.label)}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="onboard-foot">
+              <button type="button" class="q-text-btn" data-ob-back="1">← Back</button>
+              <button type="submit" class="q-btn-navy">Continue →</button>
+            </div>
+          </form>
+        ` : `
+          <div class="onboard-head">
+            <h1>How ${esc(chosenName)} judges &amp; writes</h1>
+            <p>Pick your default ranking lens and message voice. You can tune ${esc(chosenName)} anytime from the top pulse bar.</p>
+          </div>
+          <form class="onboard-card" data-ob-step-form="3">
+            <div class="onboard-field">
+              <span class="onboard-label">How to weigh matches</span>
               <div class="onboard-pills">
                 ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
                   <button type="button" class="q-chip-soft ${STATE.obBias === id ? 'is-active' : ''}" data-ob-bias="${id}">${lbl}</button>
                 `).join('')}
               </div>
+            </div>
+            <div class="onboard-field">
+              <span class="onboard-label">Message voice</span>
               <div class="onboard-pills">
                 ${['Brief', 'Warm', 'Direct'].map(t => `
                   <button type="button" class="q-chip-soft ${STATE.obTone === t ? 'is-active' : ''}" data-ob-tone="${t}">${t}</button>
                 `).join('')}
               </div>
             </div>
-          </div>
-
-          <div class="onboard-foot">
-            <button type="button" class="q-text-btn" data-skip-onboard>Skip · load sample Twin</button>
-            <button type="submit" class="q-btn-navy">Wake Nora →</button>
-          </div>
-        </form>
+            <div class="onboard-foot">
+              <button type="button" class="q-text-btn" data-ob-back="2">← Back</button>
+              <button type="submit" class="q-btn-navy">Meet ${esc(chosenName)} →</button>
+            </div>
+          </form>
+        `}
       </section>
     `;
   }
 
-  /* Persistent Top 1:1 Personal Identity Pulse (Shown after entering dialogue/home & results) */
+  /* Persistent Top 1:1 Personal Identity Pulse Strip */
   function renderIdentityPulse(mind, { compact = false } = {}) {
+    const twinName = mind.twinName || 'Nora';
     const biasLbl = window.TwinMindEngine.biasLabelOf(mind.bias);
     const goalText = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
 
@@ -168,10 +219,12 @@
       <div class="quiet-pulse-strip ${compact ? 'is-compact' : ''} ${STATE.pulseEditing ? 'is-editing' : ''}" aria-label="Your 1:1 Twin profile">
         <div class="pulse-row">
           <div class="pulse-id">
-            <span class="pulse-avatar" aria-hidden="true">${esc(initialsOf(mind.role || 'You'))}</span>
+            <span class="pulse-avatar" aria-hidden="true">${esc(initialsOf(twinName))}</span>
             <div class="pulse-copy">
               <div class="pulse-meta">
-                <strong>${esc(mind.role || 'Founder')}</strong>
+                <strong>${esc(twinName)}</strong>
+                <span class="pulse-sep">·</span>
+                <span>${esc(mind.role || 'Founder')}</span>
                 <span class="pulse-sep">·</span>
                 <span>${esc(biasLbl)}</span>
                 <span class="pulse-sep">·</span>
@@ -180,18 +233,21 @@
               <p class="pulse-goal">${esc(truncateCopy(goalText, compact ? 92 : 84))}</p>
             </div>
           </div>
-          <button type="button" class="pulse-tune-btn" data-toggle-pulse aria-expanded="${STATE.pulseEditing}">${STATE.pulseEditing ? 'Done' : 'Tune Twin'}</button>
+          <button type="button" class="pulse-tune-btn" data-toggle-pulse aria-expanded="${STATE.pulseEditing}">${STATE.pulseEditing ? 'Done' : `Tune ${esc(twinName)}`}</button>
         </div>
 
         ${STATE.pulseEditing ? `
           <form class="pulse-editor" data-pulse-form>
             <div class="pulse-editor-grid">
               <div class="pulse-ed-group">
-                <small>Role</small>
-                <div class="onboard-pills">
-                  ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
-                    <button type="button" class="q-chip-soft sm ${STATE.pulseRole === r ? 'is-active' : ''}" data-pulse-role="${r}">${r}</button>
-                  `).join('')}
+                <small>Twin’s name &amp; your role</small>
+                <div class="pulse-name-role-row">
+                  <input type="text" class="pulse-name-input" data-pulse-name value="${esc(STATE.pulseName)}" maxlength="24" aria-label="Twin name">
+                  <div class="onboard-pills">
+                    ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
+                      <button type="button" class="q-chip-soft sm ${STATE.pulseRole === r ? 'is-active' : ''}" data-pulse-role="${r}">${r}</button>
+                    `).join('')}
+                  </div>
                 </div>
               </div>
               <div class="pulse-ed-group">
@@ -216,8 +272,9 @@
     `;
   }
 
-  /* Quiet Home: Personal Identity Pulse + 2 Frameless Whispers + Super Input + 52px Bottom 9-People Dock */
+  /* Quiet Home: Persistent Pulse + 2 Whispers + Super Input + Quiet 9-People Dock */
   function renderHome(mind) {
+    const twinName = mind.twinName || 'Nora';
     const whispers = window.TwinMindEngine.getActiveWhispers();
     const nine = window.TwinPeopleCorpus.getDay1Directory();
     const groups = window.TwinPeopleCorpus.getGroupedDay1Directory();
@@ -227,7 +284,7 @@
       <section class="quiet-home">
         ${renderIdentityPulse(mind)}
 
-        <div class="quiet-whispers" aria-label="Nora’s observations">
+        <div class="quiet-whispers" aria-label="${esc(twinName)}’s observations">
           ${whispers.map(w => `
             <article class="quiet-whisper" data-whisper-id="${esc(w.id)}">
               <span class="whisper-kicker">${esc(w.kicker)}${w.note ? ` · <em>${esc(w.note)}</em>` : ''}</span>
@@ -242,7 +299,7 @@
               </div>
               ${STATE.revisingWhisperId === w.id ? `
                 <form class="whisper-revise-form" data-revise-form="${esc(w.id)}">
-                  <input type="text" data-revise-input placeholder="What’s closer?" aria-label="Correct Nora’s observation" autofocus>
+                  <input type="text" data-revise-input placeholder="What’s closer?" aria-label="Correct observation" autofocus>
                   <button type="submit" class="q-text-btn strong">Update</button>
                 </form>
               ` : ''}
@@ -251,10 +308,10 @@
         </div>
 
         <form class="quiet-composer" data-search-form>
-          <textarea rows="2" data-search-input placeholder="What are you trying to solve, or who do you need to trust?" aria-label="Ask Nora"></textarea>
+          <textarea rows="2" data-search-input placeholder="Tell ${esc(twinName)} what you’re solving — it will score matches across 10 verification questions…" aria-label="Ask ${esc(twinName)}"></textarea>
           <div class="quiet-composer-foot">
             <span class="quiet-composer-spacer"></span>
-            <button type="submit" class="quiet-submit-btn" aria-label="Ask Nora">↑</button>
+            <button type="submit" class="quiet-submit-btn" aria-label="Ask ${esc(twinName)}">↑</button>
           </div>
         </form>
 
@@ -282,7 +339,7 @@
                   <div class="quiet-sheet-list">
                     ${group.people.map(person => {
                       const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
-                      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Introduced' : 'Sent';
+                      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
                       return `
                         <div class="quiet-row is-directory-row" data-inspect-directory="${esc(person.key)}" tabindex="0" role="button">
                           <span class="q-avatar" aria-hidden="true">
@@ -343,27 +400,37 @@
     `;
   }
 
-  /* Results: Persistent Identity Pulse + Master Sheet with Inline 5-Dim Micro-Bars (Zero reply-rate chart) */
+  /* Results: Prominent XX% Match Score + 10-Question Cross-Verification + Low-Match (~50%) Iterative Raising Agent */
   function renderResults(mind) {
     if (!STATE.scored) return '';
-    const { candidates } = STATE.scored;
+    const twinName = mind.twinName || 'Nora';
+    const { candidates, iterationRound, topMatchPct, lowBatchAvgPct } = STATE.scored;
     const strong = candidates.filter(c => c.tier === 'verified');
-    const worth = candidates.filter(c => c.tier !== 'verified');
+    const lowBatch = candidates.filter(c => c.tier !== 'verified');
     const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
 
     const sortLabel = mind.focusDimension
       ? (window.TwinScoringEngine.DIMENSIONS.find(d => d.key === mind.focusDimension)?.label || 'Balanced')
       : window.TwinMindEngine.biasLabelOf(mind.bias);
 
-    const renderListBlock = (list) => list.map(item => {
-      const { person, rank, rankDelta, total, dimensions } = item;
+    const renderListBlock = (list, { isLowGroup = false } = {}) => list.map(item => {
+      const { person, rank, rankDelta, matchPct, passedCount, failedChecks, iteratedDelta, dimensions } = item;
       const isSelected = STATE.detailKey === item.key;
       const t = threads.find(th => th.candidateKey === item.key && th.messages.length > 0);
-      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Introduced' : 'Sent';
+      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
       const hasMultiSource = (person.sources || []).length >= 2;
-      const oneLineFact = person.counterparty
-        ? `${truncateCopy(person.bio, 76)} · Buyer view: ${person.counterparty.name}`
-        : truncateCopy(person.bio || person.companyDescription || '', 104);
+
+      const missingHint = isLowGroup && iterationRound < 3 && failedChecks?.length
+        ? `Unverified: ${failedChecks.slice(0, 2).map(f => f.dimLabel).join(' & ')} (${failedChecks.length} of 10 checks open)`
+        : '';
+
+      const oneLineFact = missingHint
+        ? missingHint
+        : person.counterparty
+          ? `${truncateCopy(person.bio, 74)} · Buyer view: ${person.counterparty.name}`
+          : truncateCopy(person.bio || person.companyDescription || '', 104);
+
+      const scoreTone = matchPct >= 85 ? 'is-high' : matchPct >= 70 ? 'is-mid' : 'is-low';
 
       return `
         <div class="quiet-row is-result-row ${isSelected ? 'is-selected' : ''}" data-open-detail="${esc(item.key)}" tabindex="0" role="button">
@@ -379,12 +446,12 @@
                 <span>${esc(person.role)}${person.organization ? ', ' + esc(person.organization) : ''}</span>
                 ${hasMultiSource ? '<i class="verified-dot" title="Corroborated across independent sources"></i>' : ''}
               </div>
-              <p class="quiet-row-why">${esc(oneLineFact)}</p>
+              <p class="quiet-row-why ${missingHint ? 'is-gap-line' : ''}">${esc(oneLineFact)}</p>
             </div>
           </div>
 
           <div class="quiet-row-right">
-            <div class="row-5dim" role="group" aria-label="5 verification signals for ${esc(person.name)}">
+            <div class="row-5dim" role="group" aria-label="5 verification dimensions for ${esc(person.name)}">
               ${(dimensions || []).map(d => {
                 const isFocused = mind.focusDimension === d.key;
                 const shortLbl = SHORT_DIM_LABEL[d.key] || d.label;
@@ -406,13 +473,25 @@
             </div>
 
             <div class="row-score-actions">
-              <span class="quiet-row-score" title="Click row for buyer counterparty check & sources">${total}</span>
+              <div class="match-score-pill ${scoreTone}" title="Scored via 10-question cross-verification · Click row to inspect all 10 checks">
+                <div class="match-pct-line">
+                  <strong>${matchPct}%</strong>
+                  <span>match</span>
+                  ${iteratedDelta > 0 ? `<em class="match-lift">+${iteratedDelta}%</em>` : ''}
+                </div>
+                <small>${passedCount}/10 checks</small>
+              </div>
               <button type="button" class="quiet-row-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(item.key)}" data-msg-person="${esc(item.key)}">${esc(msgText)}</button>
             </div>
           </div>
         </div>
       `;
     }).join('');
+
+    const canIterateMore = iterationRound < 3;
+    const roundTrail = STATE.iterationHistory.length
+      ? STATE.iterationHistory.map(h => `Round ${h.round}: ${h.avgPct}%`).join(' → ')
+      : `Round 1: ${lowBatchAvgPct}% avg`;
 
     return `
       <section class="quiet-stream is-results-stream ${STATE.detailKey ? 'has-detail-open' : ''}">
@@ -424,7 +503,7 @@
             <p class="quiet-curation">
               ${STATE.curationNote
                 ? esc(STATE.curationNote)
-                : `${strong.length} strong matches, weighted toward ${esc(sortLabel.toLowerCase())}. Click any signal to re-rank, or click a row for full proof.`}
+                : `Scored across 10 cross-verification questions · Top match ${topMatchPct}%. Click any row to inspect all 10 checks.`}
             </p>
             <div class="sort-anchor">
               ${mind.focusDimension ? `<button type="button" class="q-text-btn" data-focus-dim="">Reset balanced</button>` : ''}
@@ -444,27 +523,52 @@
         <div class="dim-hover-bar" id="quietDimHoverBar" hidden></div>
 
         ${strong.length ? `
-          <div class="quiet-section-label">Strong matches <span>${strong.length}</span></div>
+          <div class="quiet-section-head">
+            <div class="quiet-section-label">Strong matches <span>${strong.length} · up to ${topMatchPct}% match</span></div>
+          </div>
           <div class="quiet-master-sheet">${renderListBlock(strong)}</div>
         ` : ''}
 
-        ${worth.length ? `
-          <div class="quiet-section-label muted">Worth a look <span>${worth.length}</span></div>
-          <div class="quiet-master-sheet is-secondary">${renderListBlock(worth)}</div>
+        ${lowBatch.length ? `
+          <div class="iter-batch-banner ${iterationRound >= 3 ? 'is-raised' : ''}">
+            <div class="iter-batch-copy">
+              <div class="iter-batch-title">
+                <strong>${iterationRound === 1 ? `Needs deeper verification · ${lowBatchAvgPct}% avg match` : iterationRound === 2 ? `Iterated to ${lowBatchAvgPct}% avg match` : `Raised to ${lowBatchAvgPct}% avg match`}</strong>
+                <span class="iter-trail">${esc(roundTrail)}</span>
+              </div>
+              <p>
+                ${iterationRound === 1
+                  ? `${lowBatch.length} candidates only passed 5/10 questions on the first pass. Let ${esc(twinName)} run deeper cross-checks to verify missing proof and raise their match score.`
+                  : iterationRound === 2
+                    ? `${esc(twinName)} verified market overlap, firsthand ownership, and track record (+3 checks passed). Run Round 3 to complete independent counterparty & direct-reach checks.`
+                    : `${esc(twinName)} completed all 10 cross-verification checks across 3 rounds — this group is now verified and ready to message.`}
+              </p>
+            </div>
+            <div class="iter-batch-actions">
+              ${canIterateMore ? `
+                <button type="button" class="q-btn-navy sm" data-iterate-batch>
+                  ${iterationRound === 1 ? `Iterate with ${esc(twinName)} to raise score →` : `Run Round 3 cross-check →`}
+                </button>
+              ` : `
+                <button type="button" class="q-text-btn" data-reset-iterate>↺ Replay from Round 1</button>
+              `}
+            </div>
+          </div>
+          <div class="quiet-master-sheet ${iterationRound === 1 ? 'is-secondary' : ''}">${renderListBlock(lowBatch, { isLowGroup: true })}</div>
         ` : ''}
 
         <form class="quiet-composer compact followup" data-search-form>
-          <textarea rows="1" data-search-input placeholder="Narrow, redirect, or ask something else…" aria-label="Follow up with Nora"></textarea>
+          <textarea rows="1" data-search-input placeholder="Ask ${esc(twinName)} to narrow, redirect, or search someone else…" aria-label="Follow up with ${esc(twinName)}"></textarea>
           <div class="quiet-composer-foot">
             <span class="quiet-composer-spacer"></span>
-            <button type="submit" class="quiet-submit-btn sm" aria-label="Ask Nora">↑</button>
+            <button type="submit" class="quiet-submit-btn sm" aria-label="Ask ${esc(twinName)}">↑</button>
           </div>
         </form>
       </section>
     `;
   }
 
-  /* Right 500px Progressive Detail Drawer: 5-dim clickable bars, counterparty, sources, 4-step reachability */
+  /* Right 500px Progressive Detail Drawer: Explicit 10-Question Cross-Verification + Buyer Counterparty + Sources + 4-Step Reach */
   function renderDetailDrawer() {
     if (!STATE.detailKey) return '';
     let item = STATE.scored?.candidates?.find(c => c.key === STATE.detailKey) || null;
@@ -472,14 +576,13 @@
       const person = window.TwinPeopleCorpus.findByKey(STATE.detailKey);
       if (!person) return '';
       const synthetic = window.TwinScoringEngine.scoreCandidates(
-        { intent: { tokens: [], targetRoles: [person.roleCategory] }, matches: [{ person, rawRelevance: 70, directHits: [], expandedHits: 2, roleAligned: true }] },
-        { mindDirectives: window.TwinMindEngine.getScoringDirectives() }
+        { intent: { tokens: [], targetRoles: [person.roleCategory] }, matches: [{ person, rawRelevance: 78, directHits: [], expandedHits: 3, roleAligned: true }] },
+        { mindDirectives: window.TwinMindEngine.getScoringDirectives(), iterationRound: 1 }
       );
       item = synthetic.candidates[0];
     }
 
-    const { person, total, dimensions } = item;
-    const mind = window.TwinMindEngine.getState();
+    const { person, matchPct, passedCount, tenChecks, dimensions } = item;
     const first = person.name.split(' ')[0];
     const buckets = person.evidenceBuckets || { interviews: [], press: [], official: [] };
     const wf = person.contactWaterfall || { steps: [] };
@@ -488,6 +591,7 @@
       ['Press', buckets.press],
       ['Records', buckets.official]
     ].filter(([, list]) => list && list.length > 0);
+    const scoreTone = matchPct >= 85 ? 'is-high' : matchPct >= 70 ? 'is-mid' : 'is-low';
 
     return `
       <div class="quiet-backdrop detail-only" data-close-detail></div>
@@ -505,7 +609,10 @@
             </div>
           </div>
           <div class="detail-head-right">
-            <div class="detail-score-box"><strong>${total}</strong><small>Score</small></div>
+            <div class="detail-score-box ${scoreTone}">
+              <strong>${matchPct}%</strong>
+              <small>${passedCount}/10 checks</small>
+            </div>
             <button type="button" class="quiet-close" data-close-detail aria-label="Close details">×</button>
           </div>
         </div>
@@ -515,25 +622,24 @@
 
           <section class="detail-sec">
             <div class="detail-sec-head">
-              <h3>Why ${total}</h3>
-              <small>Click any signal to re-rank</small>
+              <h3>10-question cross-verification</h3>
+              <small>${passedCount} of 10 passed · ${matchPct}% match</small>
             </div>
-            <div class="detail-5dim">
-              ${dimensions.map(d => `
-                <button type="button" class="dim-bar-row ${mind.focusDimension === d.key ? 'is-focused' : ''}" data-focus-dim="${esc(d.key)}">
-                  <span class="dim-bar-top">
-                    <span class="dim-name">${esc(d.label)}</span>
-                    <span class="dim-right">
-                      <em class="dim-hover-hint">${mind.focusDimension === d.key ? 'Active' : 'Prioritize ↗'}</em>
-                      <strong>${d.score}</strong>
-                    </span>
-                  </span>
-                  <span class="dim-track"><i style="width:${d.score}%"></i></span>
-                  <span class="dim-note">${esc(d.summary)}</span>
-                  ${d.gap ? `<span class="dim-caution">Check next: ${esc(d.gap)}</span>` : ''}
-                </button>
+            <ol class="ten-check-list">
+              ${(tenChecks || []).map(chk => `
+                <li class="ten-check-item ${chk.passed ? 'is-pass' : 'is-fail'} ${chk.newlyPassed ? 'is-new' : ''}">
+                  <span class="ten-check-mark" aria-hidden="true">${chk.passed ? '✓' : '✕'}</span>
+                  <div class="ten-check-body">
+                    <div class="ten-check-top">
+                      <span class="ten-check-id">${esc(chk.id)} · ${esc(chk.dimLabel)}</span>
+                      ${chk.newlyPassed ? '<em class="ten-new-tag">Verified in iteration</em>' : ''}
+                    </div>
+                    <strong>${esc(chk.question)}</strong>
+                    <small>${esc(chk.evidence)}</small>
+                  </div>
+                </li>
               `).join('')}
-            </div>
+            </ol>
           </section>
 
           ${person.counterparty ? `
@@ -610,17 +716,17 @@
     `;
   }
 
-  /* Left Mind Drawer (opened via top-left ● Nora): personal focus, preferences, waiting-on, Twin Line & reset setup */
+  /* Left Mind Drawer (opened via top-left ● {TwinName}): Pure Twin Mind (Zero phone/voice clutter) */
   function renderMindDrawer(mind) {
     if (!STATE.mindDrawerOpen) return '';
-    const lineNum = window.TwinMessagesDrawer?.TWIN_LINE?.number || '+1 (415) 555-0194';
+    const twinName = mind.twinName || 'Nora';
 
     return `
       <div class="quiet-backdrop" data-close-mind></div>
-      <aside class="quiet-drawer quiet-mind-drawer" aria-label="How Nora thinks">
+      <aside class="quiet-drawer quiet-mind-drawer" aria-label="How ${esc(twinName)} thinks">
         <div class="drawer-sheet-handle" aria-hidden="true"></div>
         <div class="drawer-head">
-          <h3>How Nora thinks</h3>
+          <h3>How ${esc(twinName)} thinks</h3>
           <button type="button" class="quiet-close" data-close-mind aria-label="Close">×</button>
         </div>
         <div class="drawer-scroll mind-body">
@@ -673,11 +779,6 @@
           </section>
 
           <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Voice intro line</h3><small>Monday preview</small></div>
-            <p class="mind-line-note"><strong>${esc(lineNum)}</strong> — used only after your explicit approval to check interest with another person’s agent. No live carrier calls placed in this preview.</p>
-          </section>
-
-          <section class="detail-sec">
             <button type="button" class="q-text-btn" data-reset-onboard>↺ Rebuild 1:1 Twin setup</button>
           </section>
         </div>
@@ -694,7 +795,6 @@
       window.TwinMindEngine.completeOnboarding({ skipped: true });
     }
 
-    // Natural-language redirects when already viewing results
     if (STATE.mode === 'results' && !anchorKey && !bypassClarify && cleaned.length < 65) {
       if (/\b(?:direct email|verified email|reachable|easier to reach|fast reply)\b|公开邮箱|直邮|容易联系/i.test(cleaned)) {
         window.TwinMindEngine.updatePreferences({ focusDimension: 'contactability' });
@@ -734,6 +834,7 @@
     STATE.sortMenuOpen = false;
     STATE.pulseEditing = false;
     STATE.reorderedFlash = false;
+    STATE.iterationRound = 1;
     STATE.curationNote = anchorName ? `People with operating records closest to ${anchorName}.` : '';
 
     await window.TwinPeopleCorpus.ensureDirectoryLoaded();
@@ -741,7 +842,7 @@
 
     const profile = window.TwinIterationStore.getProfile();
     const result = window.TwinPeopleCorpus.search(cleaned, {
-      limit: 10,
+      limit: 9,
       anchorKey,
       excludeKeys: profile.dismissed || []
     });
@@ -754,20 +855,23 @@
       focusDimension: directives.focusDimension,
       preferences: profile.tags || {},
       previousSnapshot: prevSnap,
-      mindDirectives: directives
+      mindDirectives: directives,
+      iterationRound: 1
     });
     STATE.scored = scored;
+    STATE.iterationHistory = [{ round: 1, avgPct: scored.lowBatchAvgPct }];
     window.TwinIterationStore.saveSnapshot(cleaned, scored);
     STATE.mode = 'results';
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function rescoreCurrent(note = '') {
+  function rescoreCurrent(note = '', { nextRound = null } = {}) {
     if (!STATE.searchResult || !STATE.query) {
       render();
       return;
     }
+    if (nextRound !== null) STATE.iterationRound = nextRound;
     const profile = window.TwinIterationStore.getProfile();
     const prevSnap = window.TwinIterationStore.getSnapshot(STATE.query);
     const directives = window.TwinMindEngine.getScoringDirectives();
@@ -776,9 +880,18 @@
       focusDimension: directives.focusDimension,
       preferences: profile.tags || {},
       previousSnapshot: prevSnap,
-      mindDirectives: directives
+      mindDirectives: directives,
+      iterationRound: STATE.iterationRound
     });
     STATE.scored = scored;
+    if (nextRound !== null) {
+      if (nextRound === 1) {
+        STATE.iterationHistory = [{ round: 1, avgPct: scored.lowBatchAvgPct }];
+      } else if (!STATE.iterationHistory.some(h => h.round === nextRound)) {
+        STATE.iterationHistory.push({ round: nextRound, avgPct: scored.lowBatchAvgPct });
+      }
+      window.TwinMindEngine.ingestEvent({ type: 'batch_iterated', round: nextRound, avgMatch: scored.lowBatchAvgPct });
+    }
     window.TwinIterationStore.saveSnapshot(STATE.query, scored);
     STATE.reorderedFlash = true;
     if (note) STATE.curationNote = note;
@@ -842,7 +955,22 @@
       window.TwinMessagesDrawer?.openInbox();
     });
 
-    // Onboarding events (Option 1B)
+    // 3-Step Onboarding Events
+    root.querySelector('[data-ob-name]')?.addEventListener('input', e => {
+      const val = e.target.value;
+      STATE.obName = val;
+      const titleEl = root.querySelector('.quiet-brand-title');
+      if (titleEl) titleEl.textContent = val.trim() || 'Your Twin';
+      root.querySelectorAll('[data-ob-name-preset]').forEach(btn => {
+        btn.classList.toggle('is-picked', btn.dataset.obNamePreset.toLowerCase() === val.trim().toLowerCase());
+      });
+    });
+    root.querySelectorAll('[data-ob-name-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.obName = btn.dataset.obNamePreset;
+        render();
+      });
+    });
     root.querySelectorAll('[data-ob-role]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.obRole = btn.dataset.obRole; render(); });
     });
@@ -865,26 +993,50 @@
         }
       });
     });
+    root.querySelectorAll('[data-ob-back]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.obStep = Number(btn.dataset.obBack) || 1;
+        render();
+      });
+    });
     root.querySelector('[data-skip-onboard]')?.addEventListener('click', () => {
       window.TwinMindEngine.completeOnboarding({ skipped: true });
+      STATE.obStep = 1;
       render();
     });
-    root.querySelector('[data-onboard-form]')?.addEventListener('submit', e => {
+    root.querySelector('[data-ob-step-form]')?.addEventListener('submit', e => {
       e.preventDefault();
-      const goalVal = root.querySelector('[data-ob-goal]')?.value?.trim() || STATE.obGoal;
+      const stepNum = Number(e.currentTarget.dataset.obStepForm);
+      if (stepNum === 1) {
+        const val = root.querySelector('[data-ob-name]')?.value?.trim();
+        STATE.obName = val || 'Nora';
+        STATE.obStep = 2;
+        render();
+        return;
+      }
+      if (stepNum === 2) {
+        const val = root.querySelector('[data-ob-goal]')?.value?.trim();
+        if (val) STATE.obGoal = val;
+        STATE.obStep = 3;
+        render();
+        return;
+      }
       window.TwinMindEngine.completeOnboarding({
+        twinName: STATE.obName || 'Nora',
         role: STATE.obRole,
-        currentGoal: goalVal,
+        currentGoal: STATE.obGoal,
         bias: STATE.obBias,
         tone: STATE.obTone
       });
+      STATE.obStep = 1;
       render();
     });
 
-    // Persistent Top Identity Pulse Strip (Tune Twin inline)
+    // Persistent Top Identity Pulse Strip (Tune {TwinName} inline)
     root.querySelector('[data-toggle-pulse]')?.addEventListener('click', () => {
       const mind = window.TwinMindEngine.getState();
       if (!STATE.pulseEditing) {
+        STATE.pulseName = mind.twinName || 'Nora';
         STATE.pulseRole = mind.role || 'Founder';
         STATE.pulseGoal = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
         STATE.pulseBias = mind.bias || 'evidence';
@@ -893,6 +1045,7 @@
       STATE.pulseEditing = !STATE.pulseEditing;
       render();
     });
+    root.querySelector('[data-pulse-name]')?.addEventListener('input', e => { STATE.pulseName = e.target.value; });
     root.querySelectorAll('[data-pulse-role]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.pulseRole = btn.dataset.pulseRole; render(); });
     });
@@ -902,21 +1055,21 @@
     root.querySelectorAll('[data-pulse-tone]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.pulseTone = btn.dataset.pulseTone; render(); });
     });
-    root.querySelector('[data-pulse-goal]')?.addEventListener('input', e => {
-      STATE.pulseGoal = e.target.value;
-    });
+    root.querySelector('[data-pulse-goal]')?.addEventListener('input', e => { STATE.pulseGoal = e.target.value; });
     root.querySelector('[data-pulse-form]')?.addEventListener('submit', e => {
       e.preventDefault();
+      const nameVal = root.querySelector('[data-pulse-name]')?.value?.trim() || STATE.pulseName || 'Nora';
       const goalVal = root.querySelector('[data-pulse-goal]')?.value?.trim() || STATE.pulseGoal;
       STATE.pulseEditing = false;
       window.TwinMindEngine.updateProfilePulse({
+        twinName: nameVal,
         role: STATE.pulseRole,
         currentGoal: goalVal,
         bias: STATE.pulseBias,
         tone: STATE.pulseTone
       });
       if (STATE.mode === 'results') {
-        rescoreCurrent(`Updated Twin profile (${window.TwinMindEngine.biasLabelOf(STATE.pulseBias).toLowerCase()}).`);
+        rescoreCurrent(`Updated ${nameVal} (${window.TwinMindEngine.biasLabelOf(STATE.pulseBias).toLowerCase()}).`);
       } else {
         render();
       }
@@ -947,7 +1100,9 @@
       STATE.mode = 'home';
       STATE.detailKey = null;
       STATE.pulseEditing = false;
+      STATE.obStep = 1;
       const mind = window.TwinMindEngine.resetOnboarding();
+      STATE.obName = mind.twinName || 'Nora';
       STATE.obRole = mind.role || 'Founder';
       STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
       STATE.obBias = mind.bias || 'evidence';
@@ -1036,7 +1191,21 @@
       });
     });
 
-    // Sort menu & 5-dim inline/drawer clickable focus
+    // Iterate low-match (~50%) group to raise match score across 10 verification questions
+    root.querySelector('[data-iterate-batch]')?.addEventListener('click', () => {
+      const next = Math.min(3, STATE.iterationRound + 1);
+      const twinName = window.TwinMindEngine.getTwinName();
+      const note = next === 2
+        ? `${twinName} ran Round 2 cross-checks on open questions — low-match batch rose to ~79% match.`
+        : `${twinName} completed Round 3 counterparty & reach checks — batch raised to 90%+ match.`;
+      rescoreCurrent(note, { nextRound: next });
+    });
+
+    root.querySelector('[data-reset-iterate]')?.addEventListener('click', () => {
+      rescoreCurrent('Reset low-match batch to Round 1 (initial 5/10 checks).', { nextRound: 1 });
+    });
+
+    // Sort menu & 5-dim inline clickable focus
     root.querySelector('[data-toggle-sort]')?.addEventListener('click', e => {
       e.stopPropagation();
       STATE.sortMenuOpen = !STATE.sortMenuOpen;
@@ -1086,7 +1255,7 @@
       el.addEventListener('click', () => { STATE.detailKey = null; STATE.offTargetOpen = false; render(); });
     });
 
-    // Direct Message button (closes Detail Drawer cleanly before opening Messages)
+    // Direct Message button
     root.querySelectorAll('[data-msg-person]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();

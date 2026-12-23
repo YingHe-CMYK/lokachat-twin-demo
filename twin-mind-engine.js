@@ -1,7 +1,7 @@
-/* 1:1 Twin Mind Engine: Personal Profile Pulse + Theory of Mind (Super Input, Minimal Output). */
+/* 1:1 Twin Mind Engine: Custom Twin Name + Personal Profile Pulse + Theory of Mind. */
 (() => {
-  const STORAGE_KEY = 'loka-twin-mind-v3';
-
+  const STORAGE_KEY = 'loka-twin-mind-v4';
+  const DEFAULT_NAME = 'Nora';
   const DEFAULT_GOAL = 'Building a recurring-revenue exchange and verifying how institutional buyers underwrite bids';
 
   function clipWords(text, max = 96) {
@@ -16,7 +16,8 @@
     return { evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[bias] || 'Proof first';
   }
 
-  function buildPersonalizedWhispers({ role, currentGoal, bias, tone }) {
+  function buildPersonalizedWhispers({ twinName, role, currentGoal, bias, tone }) {
+    const name = String(twinName || DEFAULT_NAME).trim() || DEFAULT_NAME;
     const goal = String(currentGoal || DEFAULT_GOAL).trim();
     const isCashflow = /recurring|exchange|underwrit|cash[- ]?flow|receivable|pipe|bid|交易所|现金流/i.test(goal);
 
@@ -27,7 +28,7 @@
           kind: 'multi_factor',
           kicker: 'From your current focus',
           text: 'You keep weighing real underwriting proof over polished growth pitches. For your exchange thesis, the real gap isn’t supply—it’s why institutional buyers trusted day-one bids.',
-          actionLabel: 'Compare founder & buyer →',
+          actionLabel: 'Find & score matches →',
           actionQuery: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
           status: 'active',
           note: ''
@@ -37,7 +38,7 @@
           kind: 'silent_trigger',
           kicker: 'Quiet pause',
           text: 'You inspected two acquisition-financing operators twice and stopped before writing. Based on how you judge deals, opaque cohort terms—not pricing—is usually what holds you back.',
-          actionLabel: 'Check real deal terms →',
+          actionLabel: 'Find operators with clear terms →',
           actionQuery: 'Find investors who fund customer acquisition with repayment tied to subscription revenue.',
           status: 'active',
           note: ''
@@ -56,8 +57,8 @@
         id: 'w_multifactor',
         kind: 'multi_factor',
         kicker: 'From your current focus',
-        text: `As a ${String(role || 'Founder').toLowerCase()} working on “${clipWords(goal, 82)}”, Nora will weigh ${biasPhrase} and write in your ${String(tone || 'Brief').toLowerCase()} voice.`,
-        actionLabel: 'Find matching operators →',
+        text: `As a ${String(role || 'Founder').toLowerCase()} working on “${clipWords(goal, 82)}”, ${name} will run 10 cross-verification checks weighting ${biasPhrase} and write in your ${String(tone || 'Brief').toLowerCase()} voice.`,
+        actionLabel: 'Find & score matches →',
         actionQuery: goal,
         status: 'active',
         note: ''
@@ -66,8 +67,8 @@
         id: 'w_silence',
         kind: 'silent_trigger',
         kicker: 'Blind spot check',
-        text: 'Most people only talk to founders pitching the upside. Checking one buyer or operator from the other side of the table usually surfaces the real bottleneck twice as fast.',
-        actionLabel: 'Compare both sides →',
+        text: 'Most searches stop at founders pitching the upside. Checking one buyer or operator from the other side of the table usually surfaces the real bottleneck twice as fast.',
+        actionLabel: 'Check both sides →',
         actionQuery: `${goal} with verified firsthand operating proof`,
         status: 'active',
         note: ''
@@ -77,12 +78,14 @@
 
   function createSeedState() {
     const now = Date.now();
+    const twinName = DEFAULT_NAME;
     const role = 'Founder';
     const bias = 'evidence';
     const tone = 'Brief';
     return {
-      version: 3,
+      version: 4,
       onboarded: false,
+      twinName,
       updatedAt: now,
       role,
       currentGoal: DEFAULT_GOAL,
@@ -96,8 +99,8 @@
         confidence: 0.64,
         updatedAt: now
       },
-      whispers: buildPersonalizedWhispers({ role, currentGoal: DEFAULT_GOAL, bias, tone }),
-      waitingOn: [],       // { candidateKey, name, organization, channel, sentAt, status: 'waiting'|'replied'|'introduced' }
+      whispers: buildPersonalizedWhispers({ twinName, role, currentGoal: DEFAULT_GOAL, bias, tone }),
+      waitingOn: [],       // { candidateKey, name, organization, channel, sentAt, status: 'waiting'|'replied' }
       remembered: [
         'Weighs firsthand operating proof over job titles',
         'Prefers checking both sides of a transaction before committing'
@@ -109,7 +112,7 @@
   function readState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object' && parsed.version === 3) return parsed;
+      if (parsed && typeof parsed === 'object' && parsed.version === 4) return parsed;
     } catch {}
     return createSeedState();
   }
@@ -123,6 +126,10 @@
 
   function getState() {
     return readState();
+  }
+
+  function getTwinName() {
+    return readState().twinName || DEFAULT_NAME;
   }
 
   function getActiveWhispers() {
@@ -146,9 +153,10 @@
     });
   }
 
-  function completeOnboarding({ role, currentGoal, bias, tone, skipped = false } = {}) {
+  function completeOnboarding({ twinName, role, currentGoal, bias, tone, skipped = false } = {}) {
     const s = readState();
     if (!skipped) {
+      if (twinName && String(twinName).trim()) s.twinName = String(twinName).trim().slice(0, 24);
       if (role) s.role = role;
       if (currentGoal && String(currentGoal).trim()) s.currentGoal = String(currentGoal).trim();
       if (bias) s.bias = bias;
@@ -162,15 +170,16 @@
       updatedAt: Date.now()
     };
     s.whispers = buildPersonalizedWhispers(s);
-    addMemory(s, `Twin profile: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
+    addMemory(s, `${s.twinName} profile: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
     s.revision++;
     saveState(s);
     syncLegacyStore(s);
     return s;
   }
 
-  function updateProfilePulse({ role, currentGoal, bias, tone } = {}) {
+  function updateProfilePulse({ twinName, role, currentGoal, bias, tone } = {}) {
     const s = readState();
+    if (twinName && String(twinName).trim()) s.twinName = String(twinName).trim().slice(0, 24);
     if (role) s.role = role;
     if (bias) {
       s.bias = bias;
@@ -187,7 +196,7 @@
     }
     s.onboarded = true;
     s.whispers = buildPersonalizedWhispers(s);
-    addMemory(s, `Tuned focus: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
+    addMemory(s, `Tuned ${s.twinName}: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
     s.revision++;
     saveState(s);
     syncLegacyStore(s);
@@ -204,6 +213,9 @@
 
   function updatePreferences(patch) {
     const s = readState();
+    if (patch.twinName && String(patch.twinName).trim()) {
+      s.twinName = String(patch.twinName).trim().slice(0, 24);
+    }
     if (patch.role) {
       s.role = patch.role;
       addMemory(s, `Working perspective: ${patch.role}`);
@@ -280,8 +292,8 @@
     if (w) {
       w.status = 'revised';
       w.kicker = 'Adjusted from you';
-      w.text = `Got it — shifting focus toward “${cleaned}”. I’ll filter out distractions and watch for direct operating proof here.`;
-      w.actionLabel = 'Find people for this →';
+      w.text = `Got it — shifting focus toward “${cleaned}”. I’ll filter out distractions and run 10 cross-verification checks for direct proof here.`;
+      w.actionLabel = 'Find & score matches →';
       w.actionQuery = cleaned;
       w.note = 'Updated.';
     }
@@ -303,6 +315,10 @@
         s.hypothesis.statement = `Exploring: ${clipWords(q, 94)}`;
         s.hypothesis.updatedAt = now;
       }
+    }
+
+    if (event.type === 'batch_iterated' && event.round) {
+      addMemory(s, `Iterated low-match batch to Round ${event.round} (${event.avgMatch}% avg match)`);
     }
 
     if (event.type === 'candidate_feedback' && event.person) {
@@ -344,7 +360,7 @@
           id: 'w_waiting_' + event.person.key,
           kind: 'silent_trigger',
           kicker: 'Waiting quietly',
-          text: `Your note to ${event.person.name} (${event.person.organization || 'direct'}) is out. If they stay quiet, we can come in from a second angle or test a sharper opener.`,
+          text: `Your note to ${event.person.name} (${event.person.organization || 'direct'}) is out. If they stay quiet, ${s.twinName} can refine the angle automatically.`,
           actionLabel: `Open thread with ${event.person.name.split(' ')[0]} →`,
           actionType: 'open_thread',
           actionPersonKey: event.person.key,
@@ -373,21 +389,6 @@
       }
     }
 
-    if (event.type === 'a2a_handoff' && event.person) {
-      const idx = (s.waitingOn || []).findIndex(w => w.candidateKey === event.person.key);
-      const item = {
-        candidateKey: event.person.key,
-        name: event.person.name,
-        organization: event.person.organization || '',
-        channel: 'Voice intro',
-        sentAt: now,
-        status: 'introduced'
-      };
-      if (idx >= 0) s.waitingOn[idx] = item;
-      else s.waitingOn.unshift(item);
-      addMemory(s, `Previewed voice introduction to ${event.person.name}’s agent`);
-    }
-
     s.revision++;
     saveState(s);
     syncLegacyStore(s);
@@ -409,6 +410,7 @@
     const s = readState();
     const styleMap = { Brief: 'Concise', Warm: 'Warm', Direct: 'Direct' };
     return {
+      twinName: s.twinName || DEFAULT_NAME,
       style: styleMap[s.tone] || 'Concise',
       toneLabel: s.tone || 'Brief',
       judgment: s.bias || 'evidence',
@@ -417,9 +419,11 @@
   }
 
   window.TwinMindEngine = Object.freeze({
+    DEFAULT_NAME,
     DEFAULT_GOAL,
     biasLabelOf,
     getState,
+    getTwinName,
     getActiveWhispers,
     completeOnboarding,
     updateProfilePulse,
