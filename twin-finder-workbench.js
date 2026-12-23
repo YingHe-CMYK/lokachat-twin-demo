@@ -1,4 +1,11 @@
-/* Quiet Luxury v5: 3-Step Twin Naming Onboarding + Persistent Identity Pulse + 10-Check Match % & Iterative Raising Agent. */
+/* LokaChat 1:1 Twin × Original SCOUT Card UI:
+   - Screen 1: 3-step Twin Naming & Personal Setup
+   - Screen 2: Single Unified Canvas
+     * Top Persistent Identity & Live Attention Pulse (Persistent Attention + Theory of Mind)
+     * Super Input Cognitive Pair Card (Observed × Inferred → Deploy Find people)
+     * Centered SCOUT Search Composer + Multi-Agent Capability Pills (Find people Live + Future Agents)
+     * Home: Original SCOUT 3-column 9 People to meet cards
+     * Results: Original SCOUT 780px Spacious Cards + Prominent 99% vs 51% 10-Check Score + Inline Expandables + Inline Message Composer + 1-Click Auto-Iterate (51% → 79% → 93%) */
 (() => {
   const esc = v => String(v ?? '')
     .replaceAll('&', '&amp;')
@@ -17,10 +24,10 @@
 
   const SHORT_DIM_LABEL = {
     businessFit: 'Fit',
-    contribution: 'Hands-on',
-    outcomes: 'Proof',
-    crossVerify: 'Verified',
-    contactability: 'Reach'
+    contribution: 'Role proof',
+    outcomes: 'Work proof',
+    crossVerify: 'Cross-checked',
+    contactability: 'Reachable'
   };
 
   const NAME_PRESETS = ['Nora', 'Atlas', 'Lin', 'Milo'];
@@ -31,6 +38,30 @@
     { label: 'SaaS → API thesis', value: 'Validating whether enterprise buyers are shifting SaaS budgets toward model APIs' }
   ];
 
+  const FUTURE_AGENTS = {
+    diligence: {
+      id: 'diligence',
+      name: 'Deep diligence',
+      badge: 'Coming next',
+      desc: 'Runs the same 10-question cross-verification on any company, fund, or deal—checking customers, filings, and quiet red flags automatically.',
+      reuseNote: 'Reuses your Twin’s working hypothesis and proof-first bias with zero setup.'
+    },
+    reach: {
+      id: 'reach',
+      name: 'Reach & intro',
+      badge: 'Coming next',
+      desc: 'Turns your verified thesis into sharp public notes or private 1-to-1 invitations that attract the right operators back to you.',
+      reuseNote: 'Reuses your Twin’s voice and silently evolves from real reply outcomes.'
+    },
+    more: {
+      id: 'more',
+      name: 'More super agents',
+      badge: 'Growing on your Twin',
+      desc: 'Your 1:1 Twin is the shared Super Input brain—every new agent (market watch, deal compare, relationship follow-through) plugs directly into it.',
+      reuseNote: 'One Twin memory · Many specialized agents · Always Minimal Output.'
+    }
+  };
+
   const STATE = {
     mode: 'home',              // 'home' | 'clarify' | 'results'
     query: '',
@@ -39,25 +70,28 @@
     clarification: null,
     searchResult: null,
     scored: null,
-    iterationRound: 1,         // 1 (~52% low batch) -> 2 (~79%) -> 3 (~94%)
-    iterationHistory: [],      // [{ round, avgPct, note }]
+    iterationRound: 1,         // 1 (~51%) -> 2 (~79%) -> 3 (~93%)
+    iteratingAuto: false,
+    iterationHistory: [],
     reorderedFlash: false,
     curationNote: '',
-    radarExpanded: false,
     mindDrawerOpen: false,
     pulseEditing: false,
-    sortMenuOpen: false,
-    detailKey: null,
-    offTargetOpen: false,
-    revisingWhisperId: null,
+    pairOffOpen: false,
+    previewAgentId: null,      // 'diligence' | 'reach' | 'more' | null
+    // Inline card expansions (zero heavy side drawer!)
+    expandedSections: new Set(), // keys like `${candKey}:checks`, `${candKey}:buyer`, `${candKey}:sources`
+    openComposerKeys: new Set(), // inline SCOUT message composer open inside card
+    draftByKey: {},
+    feedbackByKey: {},           // 'yes' | 'no'
     // 3-step onboarding state
-    obStep: 1,                 // 1 (Name) -> 2 (Who & Goal) -> 3 (Judgment & Tone)
+    obStep: 1,
     obName: 'Nora',
     obRole: 'Founder',
     obGoal: '',
     obBias: 'evidence',
     obTone: 'Brief',
-    // Pulse inline editor drafts
+    // Pulse editor drafts
     pulseName: 'Nora',
     pulseRole: 'Founder',
     pulseGoal: '',
@@ -96,23 +130,25 @@
       <header class="quiet-topbar">
         <div class="quiet-topbar-inner">
           <div class="quiet-brand-group">
-            <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open ${esc(twinName)} mind and preferences">
+            <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open ${esc(twinName)} mind">
               <i class="quiet-pulse-dot" aria-hidden="true"></i>
               <span class="quiet-brand-title">${esc(mind.onboarded ? twinName : (STATE.obName || 'Your Twin'))}</span>
-              ${!mind.onboarded ? '<span class="quiet-brand-sub">· 1:1 Twin</span>' : ''}
+              <span class="quiet-brand-sub">· LokaChat</span>
             </button>
             ${STATE.mode !== 'home' ? `<button type="button" class="quiet-home-crumb" data-go-home>← Home</button>` : ''}
           </div>
-          <button type="button" class="quiet-msg-anchor" data-open-inbox>
-            <span>Messages</span>
-            <span class="quiet-msg-count" id="quietMsgCount" ${threads.length ? '' : 'hidden'}>${threads.length}</span>
-          </button>
+          ${mind.onboarded ? `
+            <button type="button" class="quiet-msg-anchor" data-open-inbox>
+              <span>Messages</span>
+              <span class="quiet-msg-count" id="quietMsgCount" ${threads.length ? '' : 'hidden'}>${threads.length}</span>
+            </button>
+          ` : '<span></span>'}
         </div>
       </header>
     `;
   }
 
-  /* 3-Step Progressive Onboarding: Step 1 Name -> Step 2 Role & Goal -> Step 3 Judgment & Tone */
+  /* SCREEN 1: 3-Step Progressive Onboarding (Step 1 Name -> Step 2 Role & Goal -> Step 3 Judgment & Tone) */
   function renderOnboarding(mind) {
     syncDraftsFromMind(mind);
     const chosenName = (STATE.obName || '').trim() || 'Nora';
@@ -132,7 +168,7 @@
         ${step === 1 ? `
           <div class="onboard-head">
             <h1>Name your 1:1 Twin</h1>
-            <p>Give your personal Twin a name. It will cross-verify candidates against 10 questions and keep iterating until the match score is right.</p>
+            <p>One personal AI that watches long-horizon signals, understands your intent, and dispatches super agents like Find people.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="1">
             <div class="onboard-field">
@@ -140,7 +176,7 @@
               <input id="obNameInput" type="text" class="onboard-input is-name-input" data-ob-name value="${esc(STATE.obName)}" placeholder="e.g. Nora, Atlas, Alex…" maxlength="24" autofocus>
               <div class="onboard-presets">
                 ${NAME_PRESETS.map(n => `
-                  <button type="button" class="onboard-preset-btn ${STATE.obName === n ? 'is-picked' : ''}" data-ob-name-preset="${esc(n)}">${esc(n)}</button>
+                  <button type="button" class="onboard-preset-btn ${STATE.obName.trim().toLowerCase() === n.toLowerCase() ? 'is-picked' : ''}" data-ob-name-preset="${esc(n)}">${esc(n)}</button>
                 `).join('')}
               </div>
             </div>
@@ -152,7 +188,7 @@
         ` : step === 2 ? `
           <div class="onboard-head">
             <h1>Tell ${esc(chosenName)} what you’re solving</h1>
-            <p>Share your role and the core problem on your mind so ${esc(chosenName)} knows who actually counts as a 95%+ match.</p>
+            <p>Give ${esc(chosenName)} your starting context so its Theory of Mind knows what counts as a real 95%+ match.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="2">
             <div class="onboard-field">
@@ -180,11 +216,11 @@
         ` : `
           <div class="onboard-head">
             <h1>How ${esc(chosenName)} judges &amp; writes</h1>
-            <p>Pick your default ranking lens and message voice. You can tune ${esc(chosenName)} anytime from the top pulse bar.</p>
+            <p>Set your default judgment lens and message voice. ${esc(chosenName)} keeps refining silently from your actions.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="3">
             <div class="onboard-field">
-              <span class="onboard-label">How to weigh matches</span>
+              <span class="onboard-label">How to weigh evidence</span>
               <div class="onboard-pills">
                 ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
                   <button type="button" class="q-chip-soft ${STATE.obBias === id ? 'is-active' : ''}" data-ob-bias="${id}">${lbl}</button>
@@ -209,14 +245,15 @@
     `;
   }
 
-  /* Persistent Top 1:1 Personal Identity Pulse Strip */
-  function renderIdentityPulse(mind, { compact = false } = {}) {
+  /* Persistent Top 1:1 Identity + Live Persistent Attention Pulse Bar */
+  function renderIdentityPulse(mind) {
     const twinName = mind.twinName || 'Nora';
     const biasLbl = window.TwinMindEngine.biasLabelOf(mind.bias);
+    const att = mind.attention || { weeks: 6, traces: 14, silences: 1 };
     const goalText = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
 
     return `
-      <div class="quiet-pulse-strip ${compact ? 'is-compact' : ''} ${STATE.pulseEditing ? 'is-editing' : ''}" aria-label="Your 1:1 Twin profile">
+      <div class="quiet-pulse-strip ${STATE.pulseEditing ? 'is-editing' : ''}" aria-label="Your 1:1 Twin pulse">
         <div class="pulse-row">
           <div class="pulse-id">
             <span class="pulse-avatar" aria-hidden="true">${esc(initialsOf(twinName))}</span>
@@ -227,14 +264,23 @@
                 <span>${esc(mind.role || 'Founder')}</span>
                 <span class="pulse-sep">·</span>
                 <span>${esc(biasLbl)}</span>
-                <span class="pulse-sep">·</span>
-                <span>${esc(mind.tone || 'Brief')}</span>
+                <span class="pulse-live-tag"><i class="live-tiny-dot"></i> Watching · ${att.weeks}w · ${att.traces} traces · ${att.silences} silence</span>
               </div>
-              <p class="pulse-goal">${esc(truncateCopy(goalText, compact ? 92 : 84))}</p>
+              <p class="pulse-goal">${esc(att.lastFlash || truncateCopy(goalText, 92))}</p>
             </div>
           </div>
           <button type="button" class="pulse-tune-btn" data-toggle-pulse aria-expanded="${STATE.pulseEditing}">${STATE.pulseEditing ? 'Done' : `Tune ${esc(twinName)}`}</button>
         </div>
+
+        ${mind.liveNudge ? `
+          <div class="pulse-live-nudge" role="status">
+            <span><strong>Theory of Mind:</strong> ${esc(mind.liveNudge.text)}</span>
+            <div class="pulse-nudge-btns">
+              <button type="button" class="q-text-btn strong" data-accept-nudge>${esc(mind.liveNudge.actionLabel)}</button>
+              <button type="button" class="q-text-btn" data-dismiss-nudge>Not now</button>
+            </div>
+          </div>
+        ` : ''}
 
         ${STATE.pulseEditing ? `
           <form class="pulse-editor" data-pulse-form>
@@ -272,98 +318,140 @@
     `;
   }
 
-  /* Quiet Home: Persistent Pulse + 2 Whispers + Super Input + Quiet 9-People Dock */
-  function renderHome(mind) {
+  /* Shared SCOUT-Style Centered Super Input Composer + Multi-Agent Capability Pills */
+  function renderComposerAndAgents(mind, { currentQuery = '' } = {}) {
     const twinName = mind.twinName || 'Nora';
-    const whispers = window.TwinMindEngine.getActiveWhispers();
-    const nine = window.TwinPeopleCorpus.getDay1Directory();
-    const groups = window.TwinPeopleCorpus.getGroupedDay1Directory();
-    const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
+    const preview = STATE.previewAgentId ? FUTURE_AGENTS[STATE.previewAgentId] : null;
 
     return `
-      <section class="quiet-home">
-        ${renderIdentityPulse(mind)}
-
-        <div class="quiet-whispers" aria-label="${esc(twinName)}’s observations">
-          ${whispers.map(w => `
-            <article class="quiet-whisper" data-whisper-id="${esc(w.id)}">
-              <span class="whisper-kicker">${esc(w.kicker)}${w.note ? ` · <em>${esc(w.note)}</em>` : ''}</span>
-              <p class="whisper-text">${esc(w.text)}</p>
-              <div class="whisper-actions">
-                <button type="button" class="whisper-primary" data-whisper-act="${esc(w.id)}">${esc(w.actionLabel)}</button>
-                <span class="whisper-cal">
-                  <button type="button" class="whisper-cal-btn ${w.status === 'confirmed' ? 'is-done' : ''}" data-whisper-yes="${esc(w.id)}">Spot on</button>
-                  <span class="cal-sep" aria-hidden="true">·</span>
-                  <button type="button" class="whisper-cal-btn" data-whisper-no="${esc(w.id)}">Not quite</button>
-                </span>
-              </div>
-              ${STATE.revisingWhisperId === w.id ? `
-                <form class="whisper-revise-form" data-revise-form="${esc(w.id)}">
-                  <input type="text" data-revise-input placeholder="What’s closer?" aria-label="Correct observation" autofocus>
-                  <button type="submit" class="q-text-btn strong">Update</button>
-                </form>
-              ` : ''}
-            </article>
-          `).join('')}
-        </div>
-
-        <form class="quiet-composer" data-search-form>
-          <textarea rows="2" data-search-input placeholder="Tell ${esc(twinName)} what you’re solving — it will score matches across 10 verification questions…" aria-label="Ask ${esc(twinName)}"></textarea>
-          <div class="quiet-composer-foot">
-            <span class="quiet-composer-spacer"></span>
-            <button type="submit" class="quiet-submit-btn" aria-label="Ask ${esc(twinName)}">↑</button>
+      <div class="scout-composer-wrap">
+        <form class="scout-composer" data-search-form>
+          <textarea rows="2" data-search-input placeholder="We have sellers on our marketplace, but no buyers yet. Who’s solved this?" aria-label="Describe the outcome you need">${esc(currentQuery)}</textarea>
+          <div class="scout-composer-foot">
+            <span class="scout-composer-hint">10-question cross-verification · ${esc(twinName)}’s Super Input active</span>
+            <button type="submit" class="scout-find-btn">Find people ↑</button>
           </div>
         </form>
 
-        <div class="quiet-radar-wrap">
-          <button type="button" class="quiet-radar-dock" data-toggle-radar aria-expanded="${STATE.radarExpanded}">
-            <span class="radar-left">
-              <span class="radar-avatars" aria-hidden="true">
-                ${nine.slice(0, 4).map(p => `
-                  <span class="radar-dot">
-                    <span>${esc(initialsOf(p.name))}</span>
-                    ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                  </span>
-                `).join('')}
-              </span>
-              <span class="radar-copy"><strong>Held quietly for you</strong> <small>· 9 people</small></span>
-            </span>
-            <span class="radar-arrow">${STATE.radarExpanded ? 'Hide ↑' : 'Browse 9 →'}</span>
+        <div class="agent-pills-bar" aria-label="Super agents mounted on your Twin">
+          <button type="button" class="agent-pill is-live" data-select-agent="people">
+            <i class="agent-live-dot" aria-hidden="true"></i>
+            <span>Find people</span>
           </button>
-
-          ${STATE.radarExpanded ? `
-            <div class="quiet-radar-sheet" role="region" aria-label="9 recommended people">
-              ${groups.map(group => `
-                <div class="radar-group">
-                  <span class="radar-group-title">${esc(group.title)}</span>
-                  <div class="quiet-sheet-list">
-                    ${group.people.map(person => {
-                      const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
-                      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
-                      return `
-                        <div class="quiet-row is-directory-row" data-inspect-directory="${esc(person.key)}" tabindex="0" role="button">
-                          <span class="q-avatar" aria-hidden="true">
-                            <span>${esc(initialsOf(person.name))}</span>
-                            ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                          </span>
-                          <div class="quiet-row-body">
-                            <div class="quiet-row-top">
-                              <strong>${esc(person.name)}</strong>
-                              <span>${esc(person.role)}${person.organization ? ', ' + esc(person.organization) : ''}</span>
-                              ${(person.sources || []).length >= 2 ? '<i class="verified-dot" title="Cross-verified across independent sources"></i>' : ''}
-                            </div>
-                            <p class="quiet-row-why">${esc(truncateCopy(person.bio || person.companyDescription || '', 116))}</p>
-                          </div>
-                          <button type="button" class="quiet-row-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(person.key)}" data-msg-person="${esc(person.key)}">${esc(msgText)}</button>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
+          <button type="button" class="agent-pill ${STATE.previewAgentId === 'diligence' ? 'is-previewing' : ''}" data-select-agent="diligence">
+            <span>Deep diligence</span>
+            <small>Next</small>
+          </button>
+          <button type="button" class="agent-pill ${STATE.previewAgentId === 'reach' ? 'is-previewing' : ''}" data-select-agent="reach">
+            <span>Reach &amp; intro</span>
+            <small>Next</small>
+          </button>
+          <button type="button" class="agent-pill is-ghost ${STATE.previewAgentId === 'more' ? 'is-previewing' : ''}" data-select-agent="more">
+            <span>+ More agents</span>
+          </button>
         </div>
+
+        ${preview ? `
+          <div class="agent-preview-card" role="region" aria-label="${esc(preview.name)} preview">
+            <div class="agent-preview-head">
+              <div>
+                <strong>${esc(preview.name)}</strong>
+                <span class="agent-badge">${esc(preview.badge)}</span>
+              </div>
+              <button type="button" class="quiet-close sm" data-close-agent-preview aria-label="Close">×</button>
+            </div>
+            <p>${esc(preview.desc)}</p>
+            <small>${esc(preview.reuseNote)}</small>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* SCREEN 2A (Home State): Persistent Pulse + Cognitive Dual Card (Attention × ToM) + SCOUT Composer + Original 3-Col 9 People Cards */
+  function renderHome(mind) {
+    const twinName = mind.twinName || 'Nora';
+    const pair = mind.cognitivePair;
+    const nine = window.TwinPeopleCorpus.getDay1Directory();
+    const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
+
+    return `
+      <section class="scout-canvas-col">
+        ${renderIdentityPulse(mind)}
+
+        <div class="scout-hero">
+          <h1>${esc(twinName)} finds people who’ve <span>solved this before</span></h1>
+          <p>Persistent attention watches long-horizon signals; Theory of Mind reads what you’re actually testing. Your Finder agent cross-verifies candidates across 10 questions and iterates automatically.</p>
+        </div>
+
+        ${renderComposerAndAgents(mind)}
+
+        <!-- Signature Super Input Dual-Layer Card: Persistent Attention (3rd person) × Theory of Mind (1st person) -->
+        ${pair ? `
+          <article class="tom-pair-card" aria-label="Super Input: Persistent Attention and Theory of Mind">
+            <div class="tom-layer">
+              <span class="tom-tag is-obs">${esc(pair.observedLabel)}</span>
+              <p class="tom-obs-text">${esc(pair.observed)}</p>
+            </div>
+            <div class="tom-layer is-mind">
+              <span class="tom-tag is-inf">${esc(pair.inferredLabel)}${pair.feedbackNote ? ` · <em>${esc(pair.feedbackNote)}</em>` : ''}</span>
+              <p class="tom-inf-text">${esc(pair.inferred)}</p>
+            </div>
+            <div class="tom-foot">
+              <button type="button" class="q-btn-navy sm" data-pair-deploy>${esc(pair.actionLabel)}</button>
+              <div class="tom-cal">
+                <button type="button" class="q-text-btn ${pair.status === 'confirmed' ? 'is-done' : ''}" data-pair-sharp>Sharp</button>
+                <span class="cal-sep">·</span>
+                <button type="button" class="q-text-btn" data-pair-off>Off</button>
+              </div>
+            </div>
+            ${STATE.pairOffOpen ? `
+              <div class="tom-off-panel">
+                <div class="tom-off-chips">
+                  ${(pair.offOptions || []).map((opt, i) => `
+                    <button type="button" class="q-chip-soft sm" data-pair-opt="${i}">${esc(opt.label)}</button>
+                  `).join('')}
+                </div>
+                <form class="whisper-revise-form" data-pair-custom-form>
+                  <input type="text" data-pair-custom-input placeholder="Or tell ${esc(twinName)} what’s closer…" aria-label="Refine Twin understanding">
+                  <button type="submit" class="q-text-btn strong">Update</button>
+                </form>
+              </div>
+            ` : ''}
+          </article>
+        ` : ''}
+
+        <!-- Original SCOUT 3-Column People to Meet Grid (9 Curated Contacts) -->
+        <section class="scout-people-section" aria-label="People to meet">
+          <div class="scout-people-head">
+            <h2>People to meet</h2>
+            <span>1–${nine.length} curated by ${esc(twinName)}</span>
+          </div>
+          <div class="scout-people-grid">
+            ${nine.map(person => {
+              const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
+              const msgLbl = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
+              return `
+                <article class="scout-mini-card" data-home-person="${esc(person.key)}">
+                  <div class="scout-mini-top">
+                    <span class="q-avatar" aria-hidden="true">
+                      <span>${esc(initialsOf(person.name))}</span>
+                      ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                    </span>
+                    <div class="scout-mini-id">
+                      <strong>${esc(person.name)}</strong>
+                      <span>${esc(person.role)}${person.organization ? ' · ' + esc(person.organization) : ''}</span>
+                    </div>
+                  </div>
+                  <p class="scout-mini-bio">${esc(truncateCopy(person.bio || person.companyDescription || '', 110))}</p>
+                  <div class="scout-mini-foot">
+                    <button type="button" class="scout-mini-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(person.key)}" data-open-thread-drawer="${esc(person.key)}">${esc(msgLbl)} →</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
       </section>
     `;
   }
@@ -372,8 +460,8 @@
     const c = STATE.clarification;
     if (!c) return '';
     return `
-      <section class="quiet-stream">
-        ${renderIdentityPulse(mind, { compact: true })}
+      <section class="scout-canvas-col narrow">
+        ${renderIdentityPulse(mind)}
         <h1 class="quiet-query-heading">${esc(c.originalQuery)}</h1>
         <p class="quiet-curation">${esc(c.question)}</p>
 
@@ -389,18 +477,222 @@
           `).join('')}
         </div>
 
-        <form class="quiet-composer compact" data-clarify-form>
+        <form class="scout-composer compact" data-clarify-form>
           <textarea rows="1" data-clarify-input placeholder="Or narrow it in your own words…" aria-label="Narrow your question"></textarea>
-          <div class="quiet-composer-foot">
+          <div class="scout-composer-foot">
             <button type="button" class="q-text-btn" data-skip-clarify>Search all</button>
-            <button type="submit" class="quiet-submit-btn sm" aria-label="Continue">↑</button>
+            <button type="submit" class="scout-find-btn sm">Continue ↑</button>
           </div>
         </form>
       </section>
     `;
   }
 
-  /* Results: Prominent XX% Match Score + 10-Question Cross-Verification + Low-Match (~50%) Iterative Raising Agent */
+  /* Original SCOUT 780px Spacious Candidate Card + Prominent XX% Match Score + 5-Dim Row + Inline Expandables + Inline Message Composer */
+  function renderScoutCandidateCard(item, mind, threads, { isLowGroup = false } = {}) {
+    const twinName = mind.twinName || 'Nora';
+    const { person, rank, matchPct, passedCount, tenChecks, failedChecks, iteratedDelta, dimensions } = item;
+    const first = person.name.split(' ')[0];
+    const t = threads.find(th => th.candidateKey === item.key && th.messages.length > 0);
+    const scoreTone = matchPct >= 85 ? 'is-high' : matchPct >= 70 ? 'is-mid' : 'is-low';
+    const topicTag = person.topicLabel || (person.tags?.[0] ? `${person.tags[0]} · ${person.organization}` : person.organization);
+    const primarySource = (person.sources || [])[0] || null;
+    const checksOpen = STATE.expandedSections.has(`${item.key}:checks`);
+    const buyerOpen = STATE.expandedSections.has(`${item.key}:buyer`);
+    const sourcesOpen = STATE.expandedSections.has(`${item.key}:sources`);
+    const composerOpen = STATE.openComposerKeys.has(item.key);
+    const wf = person.contactWaterfall || { steps: [] };
+    const fb = STATE.feedbackByKey[item.key] || '';
+
+    const dirs = window.TwinMindEngine.getOutreachDirectives();
+    if (!(item.key in STATE.draftByKey)) {
+      const d = window.TwinReplyOptimizer.composeDraft(person, {
+        goal: STATE.query,
+        style: dirs.style,
+        judgment: dirs.judgment
+      });
+      STATE.draftByKey[item.key] = d.text;
+    }
+
+    return `
+      <article class="scout-card ${scoreTone}" data-candidate-card="${esc(item.key)}">
+        <!-- Row 1: Identity + Rank 01 + Prominent XX% Match Score Pill -->
+        <div class="scout-card-head">
+          <div class="scout-card-id">
+            <span class="q-avatar lg" aria-hidden="true">
+              <span>${esc(initialsOf(person.name))}</span>
+              ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+            </span>
+            <div>
+              <h3>${esc(person.name)}</h3>
+              <p>${esc(person.organization || '')}${person.organization && person.role ? ' · ' : ''}${esc(person.role || '')}</p>
+            </div>
+          </div>
+
+          <div class="scout-card-score-wrap">
+            <div class="match-score-pill ${scoreTone}">
+              <div class="match-pct-line">
+                <strong>${matchPct}%</strong>
+                <span>match</span>
+                ${iteratedDelta > 0 ? `<em class="match-lift">+${iteratedDelta}%</em>` : ''}
+              </div>
+              <small>${passedCount}/10 checks</small>
+            </div>
+            <span class="scout-rank-num">${String(rank).padStart(2, '0')}</span>
+          </div>
+        </div>
+
+        ${topicTag ? `<div class="scout-topic-pill">${esc(topicTag)}</div>` : ''}
+
+        <!-- Row 3: Clean 5-Dimension Evidence Strip (Fixes original SCOUT's broken '— Request fit') -->
+        <div class="scout-5dim-box" role="group" aria-label="5 evidence scores">
+          ${(dimensions || []).map(d => {
+            const isAct = mind.focusDimension === d.key;
+            return `
+              <button type="button" class="scout-dim-cell ${isAct ? 'is-active' : ''}" data-focus-dim="${esc(d.key)}" title="${esc(d.summary)}">
+                <strong>${d.score}%</strong>
+                <span>${esc(SHORT_DIM_LABEL[d.key] || d.label)}</span>
+                <i class="scout-dim-bar"><b style="width:${d.score}%"></b></i>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Row 4: Full Narrative Evidence Summary + Primary Source Link -->
+        <div class="scout-card-summary">
+          <p>${esc(person.bio || person.companyDescription || '')}</p>
+          ${isLowGroup && STATE.iterationRound < 3 && failedChecks?.length ? `
+            <p class="scout-gap-callout">Open on pass ${STATE.iterationRound}: ${esc(failedChecks.slice(0, 3).map(f => `${f.id} ${f.dimLabel}`).join(' · '))}</p>
+          ` : ''}
+          ${primarySource ? `
+            <a class="scout-source-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">${esc(primarySource.label || 'Public record')} ↗</a>
+          ` : ''}
+        </div>
+
+        <!-- Row 5: Ask First -->
+        ${person.askFirst ? `
+          <div class="scout-ask-first">
+            <strong>Ask first</strong>
+            <span>${esc(person.askFirst)}</span>
+          </div>
+        ` : ''}
+
+        <!-- Row 6: Original SCOUT Inline Expandable Rows (Zero Heavy Side Drawer!) -->
+        <div class="scout-accordions">
+          <div class="scout-acc-item">
+            <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:checks" data-inspect-key="${esc(item.key)}" aria-expanded="${checksOpen}">
+              <span>10 verification checks · <strong>${passedCount}/10 passed</strong> (${matchPct}% match)</span>
+              <span class="acc-plus">${checksOpen ? '−' : '+'}</span>
+            </button>
+            ${checksOpen ? `
+              <ol class="ten-check-list scout-inline-checks">
+                ${(tenChecks || []).map(chk => `
+                  <li class="ten-check-item ${chk.passed ? 'is-pass' : 'is-fail'} ${chk.newlyPassed ? 'is-new' : ''}">
+                    <span class="ten-check-mark">${chk.passed ? '✓' : '✕'}</span>
+                    <div class="ten-check-body">
+                      <div class="ten-check-top">
+                        <span class="ten-check-id">${esc(chk.id)} · ${esc(chk.dimLabel)}</span>
+                        ${chk.newlyPassed ? '<em class="ten-new-tag">Verified in iteration</em>' : ''}
+                      </div>
+                      <strong>${esc(chk.question)}</strong>
+                      <small>${esc(chk.evidence)}</small>
+                    </div>
+                  </li>
+                `).join('')}
+              </ol>
+            ` : ''}
+          </div>
+
+          ${person.counterparty ? `
+            <div class="scout-acc-item is-buyer">
+              <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:buyer" data-inspect-key="${esc(item.key)}" aria-expanded="${buyerOpen}">
+                <span>Cross-check with a buyer · <strong>${esc(person.counterparty.name)} / ${esc(person.counterparty.org)}</strong></span>
+                <span class="acc-plus">${buyerOpen ? '−' : '+'}</span>
+              </button>
+              ${buyerOpen ? `
+                <div class="scout-acc-body">
+                  <p>${esc(person.counterparty.why)}</p>
+                  <p class="scout-buyer-ask"><strong>Ask ${esc(person.counterparty.name.split(' ')[0])}:</strong> ${esc(person.counterparty.ask)}</p>
+                  <div class="scout-buyer-links">
+                    ${person.counterparty.proofUrl ? `<a href="${esc(person.counterparty.proofUrl)}" target="_blank" rel="noopener noreferrer" class="q-text-btn">Read interview ↗</a>` : ''}
+                    <button type="button" class="q-text-btn strong" data-msg-counterparty="${esc(item.key)}">Message ${esc(person.counterparty.name.split(' ')[0])} →</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div class="scout-acc-item">
+            <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:sources" data-inspect-key="${esc(item.key)}" aria-expanded="${sourcesOpen}">
+              <span>Why this match · ${(person.sources || []).length || 1} reference${(person.sources || []).length === 1 ? '' : 's'} &amp; contact route</span>
+              <span class="acc-plus">${sourcesOpen ? '−' : '+'}</span>
+            </button>
+            ${sourcesOpen ? `
+              <div class="scout-acc-body">
+                ${(person.sources || []).length ? `
+                  <div class="scout-ref-links">
+                    ${person.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label || s.domain)} ↗</a>`).join('')}
+                  </div>
+                ` : ''}
+                <ol class="reach-timeline compact">
+                  ${(wf.steps || []).map(st => `
+                    <li class="reach-step is-${esc(st.status)}">
+                      <i class="reach-dot" aria-hidden="true"></i>
+                      <div><strong>${esc(st.label)}</strong><small>${esc(st.detail)}</small></div>
+                    </li>
+                  `).join('')}
+                </ol>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Row 7: Primary Action (Original SCOUT Inline Message Toggle) -->
+        <div class="scout-card-actions">
+          <div class="scout-useful">
+            <span>Useful match?</span>
+            <button type="button" class="scout-yn-btn ${fb === 'yes' ? 'is-picked' : ''}" data-card-fb="yes" data-person-key="${esc(item.key)}">Yes</button>
+            <button type="button" class="scout-yn-btn ${fb === 'no' ? 'is-picked' : ''}" data-card-fb="no" data-person-key="${esc(item.key)}">No</button>
+          </div>
+          <div class="scout-action-right">
+            ${t ? `<span class="scout-sent-tag">${t.status === 'replied' ? 'Replied · history saved' : `Sent · ${esc(twinName)} watching`}</span>` : ''}
+            <button type="button" class="q-btn-navy sm" data-toggle-inline-msg="${esc(item.key)}">${composerOpen ? 'Close' : t ? 'Open thread' : 'Message'}</button>
+          </div>
+        </div>
+
+        <!-- Row 8: Original SCOUT Inline Message Box directly inside the card -->
+        ${composerOpen ? `
+          <div class="scout-inline-msg" data-inline-msg-box="${esc(item.key)}">
+            <div class="scout-inline-msg-head">
+              <strong>To ${esc(person.name)}</strong>
+              <small>Drafted by ${esc(twinName)} (${esc(dirs.toneLabel)})</small>
+            </div>
+
+            ${t?.messages?.length ? `
+              <div class="scout-inline-history">
+                ${t.messages.filter(m => m.kind === 'text').slice(-3).map(m => `
+                  <div class="q-msg-row ${m.sender === 'you' ? 'is-me' : 'is-them'}">
+                    <div class="q-msg-bubble">${esc(m.text)}</div>
+                    <span class="q-msg-meta">${m.provenance === 'demo_simulated' ? 'Simulated reply preview' : m.sender === 'you' ? 'Sent' : ''}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <form class="scout-inline-form" data-inline-send-form="${esc(item.key)}">
+              <textarea rows="3" data-inline-draft="${esc(item.key)}" placeholder="Write to ${esc(first)}…">${esc(STATE.draftByKey[item.key] || '')}</textarea>
+              <div class="scout-inline-foot">
+                <button type="button" class="q-text-btn" data-inline-sim-reply="${esc(item.key)}">Preview if they reply →</button>
+                <button type="submit" class="q-btn-navy sm">Send</button>
+              </div>
+            </form>
+          </div>
+        ` : ''}
+      </article>
+    `;
+  }
+
+  /* SCREEN 2B (Results State): Persistent Pulse + Top SCOUT Search Bar + 780px Spacious Cards + 1-Click Auto-Iterate Low Batch */
   function renderResults(mind) {
     if (!STATE.scored) return '';
     const twinName = mind.twinName || 'Nora';
@@ -409,362 +701,117 @@
     const lowBatch = candidates.filter(c => c.tier !== 'verified');
     const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
 
-    const sortLabel = mind.focusDimension
-      ? (window.TwinScoringEngine.DIMENSIONS.find(d => d.key === mind.focusDimension)?.label || 'Balanced')
-      : window.TwinMindEngine.biasLabelOf(mind.bias);
-
-    const renderListBlock = (list, { isLowGroup = false } = {}) => list.map(item => {
-      const { person, rank, rankDelta, matchPct, passedCount, failedChecks, iteratedDelta, dimensions } = item;
-      const isSelected = STATE.detailKey === item.key;
-      const t = threads.find(th => th.candidateKey === item.key && th.messages.length > 0);
-      const msgText = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
-      const hasMultiSource = (person.sources || []).length >= 2;
-
-      const missingHint = isLowGroup && iterationRound < 3 && failedChecks?.length
-        ? `Unverified: ${failedChecks.slice(0, 2).map(f => f.dimLabel).join(' & ')} (${failedChecks.length} of 10 checks open)`
-        : '';
-
-      const oneLineFact = missingHint
-        ? missingHint
-        : person.counterparty
-          ? `${truncateCopy(person.bio, 74)} · Buyer view: ${person.counterparty.name}`
-          : truncateCopy(person.bio || person.companyDescription || '', 104);
-
-      const scoreTone = matchPct >= 85 ? 'is-high' : matchPct >= 70 ? 'is-mid' : 'is-low';
-
-      return `
-        <div class="quiet-row is-result-row ${isSelected ? 'is-selected' : ''}" data-open-detail="${esc(item.key)}" tabindex="0" role="button">
-          <div class="quiet-row-main">
-            <span class="quiet-row-num">${String(rank).padStart(2, '0')}${STATE.reorderedFlash && rankDelta > 0 ? `<em class="row-delta">↑${rankDelta}</em>` : ''}</span>
-            <span class="q-avatar" aria-hidden="true">
-              <span>${esc(initialsOf(person.name))}</span>
-              ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-            </span>
-            <div class="quiet-row-body">
-              <div class="quiet-row-top">
-                <strong>${esc(person.name)}</strong>
-                <span>${esc(person.role)}${person.organization ? ', ' + esc(person.organization) : ''}</span>
-                ${hasMultiSource ? '<i class="verified-dot" title="Corroborated across independent sources"></i>' : ''}
-              </div>
-              <p class="quiet-row-why ${missingHint ? 'is-gap-line' : ''}">${esc(oneLineFact)}</p>
-            </div>
-          </div>
-
-          <div class="quiet-row-right">
-            <div class="row-5dim" role="group" aria-label="5 verification dimensions for ${esc(person.name)}">
-              ${(dimensions || []).map(d => {
-                const isFocused = mind.focusDimension === d.key;
-                const shortLbl = SHORT_DIM_LABEL[d.key] || d.label;
-                const tipText = `${person.name} · ${d.label} (${d.score}): ${d.summary}`;
-                return `
-                  <button type="button"
-                    class="row-dim-chip ${isFocused ? 'is-active' : ''}"
-                    data-focus-dim="${esc(d.key)}"
-                    data-dim-tip="${esc(tipText)}"
-                    title="${esc(tipText)}">
-                    <span class="row-dim-head">
-                      <span class="row-dim-lbl">${esc(shortLbl)}</span>
-                      <span class="row-dim-val">${d.score}</span>
-                    </span>
-                    <span class="row-dim-track"><i style="width:${d.score}%"></i></span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="row-score-actions">
-              <div class="match-score-pill ${scoreTone}" title="Scored via 10-question cross-verification · Click row to inspect all 10 checks">
-                <div class="match-pct-line">
-                  <strong>${matchPct}%</strong>
-                  <span>match</span>
-                  ${iteratedDelta > 0 ? `<em class="match-lift">+${iteratedDelta}%</em>` : ''}
-                </div>
-                <small>${passedCount}/10 checks</small>
-              </div>
-              <button type="button" class="quiet-row-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(item.key)}" data-msg-person="${esc(item.key)}">${esc(msgText)}</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    const canIterateMore = iterationRound < 3;
     const roundTrail = STATE.iterationHistory.length
       ? STATE.iterationHistory.map(h => `Round ${h.round}: ${h.avgPct}%`).join(' → ')
-      : `Round 1: ${lowBatchAvgPct}% avg`;
+      : `Round 1: ${lowBatchAvgPct}%`;
 
     return `
-      <section class="quiet-stream is-results-stream ${STATE.detailKey ? 'has-detail-open' : ''}">
-        ${renderIdentityPulse(mind, { compact: true })}
+      <section class="scout-canvas-col narrow">
+        ${renderIdentityPulse(mind)}
+        ${renderComposerAndAgents(mind, { currentQuery: STATE.query })}
 
-        <div class="results-top-block">
-          <h1 class="quiet-query-heading">${esc(STATE.query)}</h1>
-          <div class="results-meta-row">
-            <p class="quiet-curation">
+        <div class="scout-results-header">
+          <div>
+            <h2>${esc(truncateCopy(STATE.query, 72))}</h2>
+            <p>
               ${STATE.curationNote
                 ? esc(STATE.curationNote)
-                : `Scored across 10 cross-verification questions · Top match ${topMatchPct}%. Click any row to inspect all 10 checks.`}
+                : `Scored across 10 cross-verification questions · Top match ${topMatchPct}% · Click any dimension to re-rank.`}
             </p>
-            <div class="sort-anchor">
-              ${mind.focusDimension ? `<button type="button" class="q-text-btn" data-focus-dim="">Reset balanced</button>` : ''}
-              <button type="button" class="sort-trigger" data-toggle-sort aria-expanded="${STATE.sortMenuOpen}">Sort: ${esc(sortLabel)} ▾</button>
-              ${STATE.sortMenuOpen ? `
-                <div class="sort-popover" role="menu">
-                  <button type="button" role="menuitem" class="${!mind.focusDimension ? 'is-active' : ''}" data-focus-dim="">Balanced (${esc(window.TwinMindEngine.biasLabelOf(mind.bias))})</button>
-                  ${window.TwinScoringEngine.DIMENSIONS.map(d => `
-                    <button type="button" role="menuitem" class="${mind.focusDimension === d.key ? 'is-active' : ''}" data-focus-dim="${esc(d.key)}">${esc(d.label)}</button>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </div>
+          </div>
+          <div class="scout-results-tools">
+            ${mind.focusDimension ? `<button type="button" class="q-text-btn" data-focus-dim="">Reset order</button>` : ''}
+            <button type="button" class="scout-new-btn" data-go-home>New search</button>
           </div>
         </div>
 
-        <div class="dim-hover-bar" id="quietDimHoverBar" hidden></div>
-
         ${strong.length ? `
-          <div class="quiet-section-head">
-            <div class="quiet-section-label">Strong matches <span>${strong.length} · up to ${topMatchPct}% match</span></div>
+          <div class="scout-group-label">Strong matches · ${strong.length} people (up to ${topMatchPct}% match)</div>
+          <div class="scout-cards-stack">
+            ${strong.map(item => renderScoutCandidateCard(item, mind, threads)).join('')}
           </div>
-          <div class="quiet-master-sheet">${renderListBlock(strong)}</div>
         ` : ''}
 
         ${lowBatch.length ? `
           <div class="iter-batch-banner ${iterationRound >= 3 ? 'is-raised' : ''}">
             <div class="iter-batch-copy">
               <div class="iter-batch-title">
-                <strong>${iterationRound === 1 ? `Needs deeper verification · ${lowBatchAvgPct}% avg match` : iterationRound === 2 ? `Iterated to ${lowBatchAvgPct}% avg match` : `Raised to ${lowBatchAvgPct}% avg match`}</strong>
+                <strong>
+                  ${STATE.iteratingAuto
+                    ? `${esc(twinName)} is cross-checking open questions…`
+                    : iterationRound === 1
+                      ? `Needs deeper verification · ${lowBatchAvgPct}% avg match`
+                      : `Auto-iterated to ${lowBatchAvgPct}% avg match`}
+                </strong>
                 <span class="iter-trail">${esc(roundTrail)}</span>
               </div>
               <p>
                 ${iterationRound === 1
-                  ? `${lowBatch.length} candidates only passed 5/10 questions on the first pass. Let ${esc(twinName)} run deeper cross-checks to verify missing proof and raise their match score.`
-                  : iterationRound === 2
-                    ? `${esc(twinName)} verified market overlap, firsthand ownership, and track record (+3 checks passed). Run Round 3 to complete independent counterparty & direct-reach checks.`
-                    : `${esc(twinName)} completed all 10 cross-verification checks across 3 rounds — this group is now verified and ready to message.`}
+                  ? `${lowBatch.length} candidates only passed ~5/10 questions on the first pass. Click once and ${esc(twinName)} will auto-iterate across deeper public sources to raise their match score.`
+                  : `${esc(twinName)} completed deeper cross-verification across 3 rounds — all 10 checks verified and ready to message.`}
               </p>
             </div>
             <div class="iter-batch-actions">
-              ${canIterateMore ? `
-                <button type="button" class="q-btn-navy sm" data-iterate-batch>
-                  ${iterationRound === 1 ? `Iterate with ${esc(twinName)} to raise score →` : `Run Round 3 cross-check →`}
+              ${iterationRound < 3 ? `
+                <button type="button" class="q-btn-navy sm" data-auto-iterate ${STATE.iteratingAuto ? 'disabled' : ''}>
+                  ${STATE.iteratingAuto ? 'Iterating…' : `Auto-iterate with ${esc(twinName)} →`}
                 </button>
               ` : `
                 <button type="button" class="q-text-btn" data-reset-iterate>↺ Replay from Round 1</button>
               `}
             </div>
           </div>
-          <div class="quiet-master-sheet ${iterationRound === 1 ? 'is-secondary' : ''}">${renderListBlock(lowBatch, { isLowGroup: true })}</div>
-        ` : ''}
 
-        <form class="quiet-composer compact followup" data-search-form>
-          <textarea rows="1" data-search-input placeholder="Ask ${esc(twinName)} to narrow, redirect, or search someone else…" aria-label="Follow up with ${esc(twinName)}"></textarea>
-          <div class="quiet-composer-foot">
-            <span class="quiet-composer-spacer"></span>
-            <button type="submit" class="quiet-submit-btn sm" aria-label="Ask ${esc(twinName)}">↑</button>
+          <div class="scout-cards-stack">
+            ${lowBatch.map(item => renderScoutCandidateCard(item, mind, threads, { isLowGroup: true })).join('')}
           </div>
-        </form>
+        ` : ''}
       </section>
     `;
   }
 
-  /* Right 500px Progressive Detail Drawer: Explicit 10-Question Cross-Verification + Buyer Counterparty + Sources + 4-Step Reach */
-  function renderDetailDrawer() {
-    if (!STATE.detailKey) return '';
-    let item = STATE.scored?.candidates?.find(c => c.key === STATE.detailKey) || null;
-    if (!item) {
-      const person = window.TwinPeopleCorpus.findByKey(STATE.detailKey);
-      if (!person) return '';
-      const synthetic = window.TwinScoringEngine.scoreCandidates(
-        { intent: { tokens: [], targetRoles: [person.roleCategory] }, matches: [{ person, rawRelevance: 78, directHits: [], expandedHits: 3, roleAligned: true }] },
-        { mindDirectives: window.TwinMindEngine.getScoringDirectives(), iterationRound: 1 }
-      );
-      item = synthetic.candidates[0];
-    }
-
-    const { person, matchPct, passedCount, tenChecks, dimensions } = item;
-    const first = person.name.split(' ')[0];
-    const buckets = person.evidenceBuckets || { interviews: [], press: [], official: [] };
-    const wf = person.contactWaterfall || { steps: [] };
-    const sourceCols = [
-      ['Interviews', buckets.interviews],
-      ['Press', buckets.press],
-      ['Records', buckets.official]
-    ].filter(([, list]) => list && list.length > 0);
-    const scoreTone = matchPct >= 85 ? 'is-high' : matchPct >= 70 ? 'is-mid' : 'is-low';
-
-    return `
-      <div class="quiet-backdrop detail-only" data-close-detail></div>
-      <aside class="quiet-drawer quiet-detail-drawer" aria-label="${esc(person.name)} details">
-        <div class="drawer-sheet-handle" aria-hidden="true"></div>
-        <div class="detail-head">
-          <div class="detail-head-id">
-            <span class="q-avatar lg" aria-hidden="true">
-              <span>${esc(initialsOf(person.name))}</span>
-              ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" referrerpolicy="no-referrer">` : ''}
-            </span>
-            <div class="detail-title">
-              <h2>${esc(person.name)}</h2>
-              <p>${esc(person.role)}${person.organization ? ' · ' + esc(person.organization) : ''}</p>
-            </div>
-          </div>
-          <div class="detail-head-right">
-            <div class="detail-score-box ${scoreTone}">
-              <strong>${matchPct}%</strong>
-              <small>${passedCount}/10 checks</small>
-            </div>
-            <button type="button" class="quiet-close" data-close-detail aria-label="Close details">×</button>
-          </div>
-        </div>
-
-        <div class="drawer-scroll detail-body">
-          <p class="detail-lead">${esc(person.bio || person.companyDescription || '')}</p>
-
-          <section class="detail-sec">
-            <div class="detail-sec-head">
-              <h3>10-question cross-verification</h3>
-              <small>${passedCount} of 10 passed · ${matchPct}% match</small>
-            </div>
-            <ol class="ten-check-list">
-              ${(tenChecks || []).map(chk => `
-                <li class="ten-check-item ${chk.passed ? 'is-pass' : 'is-fail'} ${chk.newlyPassed ? 'is-new' : ''}">
-                  <span class="ten-check-mark" aria-hidden="true">${chk.passed ? '✓' : '✕'}</span>
-                  <div class="ten-check-body">
-                    <div class="ten-check-top">
-                      <span class="ten-check-id">${esc(chk.id)} · ${esc(chk.dimLabel)}</span>
-                      ${chk.newlyPassed ? '<em class="ten-new-tag">Verified in iteration</em>' : ''}
-                    </div>
-                    <strong>${esc(chk.question)}</strong>
-                    <small>${esc(chk.evidence)}</small>
-                  </div>
-                </li>
-              `).join('')}
-            </ol>
-          </section>
-
-          ${person.counterparty ? `
-            <section class="detail-sec">
-              <div class="detail-sec-head"><h3>Buyer’s view · ${esc(person.counterparty.name)}, ${esc(person.counterparty.org)}</h3></div>
-              <div class="detail-cp-block">
-                <p>${esc(person.counterparty.why)}</p>
-                <p class="detail-quote-inline"><strong>Ask him:</strong> ${esc(person.counterparty.ask)}</p>
-                <div class="detail-cp-links">
-                  ${person.counterparty.proofUrl ? `<a href="${esc(person.counterparty.proofUrl)}" target="_blank" rel="noopener noreferrer" class="q-text-btn">Read interview ↗</a>` : ''}
-                  <button type="button" class="q-text-btn strong" data-msg-counterparty="${esc(item.key)}">Message ${esc(person.counterparty.name.split(' ')[0])} →</button>
-                </div>
-              </div>
-            </section>
-          ` : ''}
-
-          ${sourceCols.length ? `
-            <section class="detail-sec">
-              <div class="detail-sec-head"><h3>Sources</h3></div>
-              <div class="detail-sources">
-                ${sourceCols.map(([lbl, links]) => `
-                  <div class="src-group">
-                    <small>${esc(lbl)}</small>
-                    ${links.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          ` : ''}
-
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>How to reach</h3></div>
-            <ol class="reach-timeline">
-              ${(wf.steps || []).map(st => `
-                <li class="reach-step is-${esc(st.status)}">
-                  <i class="reach-dot" aria-hidden="true"></i>
-                  <div><strong>${esc(st.label)}</strong><small>${esc(st.detail)}</small></div>
-                </li>
-              `).join('')}
-            </ol>
-          </section>
-
-          ${person.askFirst ? `
-            <section class="detail-sec">
-              <div class="detail-sec-head"><h3>Good first question</h3></div>
-              <blockquote class="detail-ask-quote">${esc(person.askFirst)}</blockquote>
-              <button type="button" class="q-text-btn strong" data-use-question="${esc(person.key)}">Use in message →</button>
-            </section>
-          ` : ''}
-
-          <section class="detail-sec detail-cal-sec">
-            <div class="detail-cal-row">
-              <button type="button" class="q-text-btn" data-cal-good="${esc(person.key)}">More like this</button>
-              <span class="cal-sep">·</span>
-              <button type="button" class="q-text-btn" data-cal-bad>Not a fit</button>
-              <span class="cal-sep">·</span>
-              <button type="button" class="q-text-btn" data-similar-person="${esc(person.key)}">Find similar →</button>
-            </div>
-            ${STATE.offTargetOpen ? `
-              <div class="detail-off-reasons">
-                ${['Too high-level', 'Thin proof', 'Hard to reach'].map(r => `
-                  <button type="button" class="q-chip-soft" data-cal-reason="${esc(r)}" data-person-key="${esc(person.key)}">${esc(r)}</button>
-                `).join('')}
-              </div>
-            ` : ''}
-          </section>
-        </div>
-
-        <div class="detail-foot">
-          <button type="button" class="q-btn-soft" data-similar-person="${esc(person.key)}">Find similar</button>
-          <button type="button" class="q-btn-navy flex-1" data-msg-person="${esc(person.key)}">Message ${esc(first)}</button>
-        </div>
-      </aside>
-    `;
-  }
-
-  /* Left Mind Drawer (opened via top-left ● {TwinName}): Pure Twin Mind (Zero phone/voice clutter) */
+  /* Lightweight Left Mind Drawer (opened via top-left ● {TwinName}) */
   function renderMindDrawer(mind) {
     if (!STATE.mindDrawerOpen) return '';
     const twinName = mind.twinName || 'Nora';
+    const att = mind.attention || { weeks: 6, traces: 14, silences: 1 };
 
     return `
       <div class="quiet-backdrop" data-close-mind></div>
-      <aside class="quiet-drawer quiet-mind-drawer" aria-label="How ${esc(twinName)} thinks">
+      <aside class="quiet-drawer quiet-mind-drawer" aria-label="${esc(twinName)}’s Super Input brain">
         <div class="drawer-sheet-handle" aria-hidden="true"></div>
         <div class="drawer-head">
-          <h3>How ${esc(twinName)} thinks</h3>
+          <h3>${esc(twinName)}’s Super Input</h3>
           <button type="button" class="quiet-close" data-close-mind aria-label="Close">×</button>
         </div>
         <div class="drawer-scroll mind-body">
           <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Working hypothesis</h3></div>
+            <div class="detail-sec-head"><h3>Persistent attention</h3><small>${att.weeks}w window</small></div>
+            <p class="mind-hypo">Watching ${att.traces} personal signals &amp; ${att.silences} quiet pause${att.silences === 1 ? '' : 's'} — shared across Find people and future agents.</p>
+          </section>
+
+          <section class="detail-sec">
+            <div class="detail-sec-head"><h3>Theory of Mind · Working hypothesis</h3></div>
             <p class="mind-hypo">${esc(mind.hypothesis?.statement || mind.currentGoal || '')}</p>
           </section>
 
           <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Role</h3></div>
+            <div class="detail-sec-head"><h3>Role &amp; lens</h3></div>
             <div class="mind-pills">
               ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
                 <button type="button" class="q-chip-soft ${mind.role === r ? 'is-active' : ''}" data-mind-role="${r}">${r}</button>
               `).join('')}
             </div>
-          </section>
-
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Bias</h3></div>
-            <div class="mind-pills">
+            <div class="mind-pills" style="margin-top:8px">
               ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
                 <button type="button" class="q-chip-soft ${mind.bias === id ? 'is-active' : ''}" data-mind-bias="${id}">${lbl}</button>
               `).join('')}
             </div>
           </section>
 
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Tone</h3></div>
-            <div class="mind-pills">
-              ${['Brief', 'Warm', 'Direct'].map(t => `
-                <button type="button" class="q-chip-soft ${mind.tone === t ? 'is-active' : ''}" data-mind-tone="${t}">${t}</button>
-              `).join('')}
-            </div>
-          </section>
-
           ${(mind.waitingOn || []).length ? `
             <section class="detail-sec">
-              <div class="detail-sec-head"><h3>Waiting on</h3></div>
+              <div class="detail-sec-head"><h3>Waiting on replies</h3></div>
               <ul class="mind-list">
                 ${mind.waitingOn.slice(0, 4).map(w => `<li><strong>${esc(w.name)}</strong> · ${esc(w.status)}</li>`).join('')}
               </ul>
@@ -795,30 +842,11 @@
       window.TwinMindEngine.completeOnboarding({ skipped: true });
     }
 
-    if (STATE.mode === 'results' && !anchorKey && !bypassClarify && cleaned.length < 65) {
-      if (/\b(?:direct email|verified email|reachable|easier to reach|fast reply)\b|公开邮箱|直邮|容易联系/i.test(cleaned)) {
-        window.TwinMindEngine.updatePreferences({ focusDimension: 'contactability' });
-        rescoreCurrent('Re-ranked for direct reach.');
-        return;
-      }
-      if (/\b(?:hands[- ]on|founder only|personal|owner)\b|亲自做过|本人负责/i.test(cleaned)) {
-        window.TwinMindEngine.updatePreferences({ focusDimension: 'contribution' });
-        rescoreCurrent('Re-ranked for firsthand ownership.');
-        return;
-      }
-      if (/\b(?:more proof|corroborat|cross[- ]verify|buyer)\b|交叉验证|更多证据/i.test(cleaned)) {
-        window.TwinMindEngine.updatePreferences({ focusDimension: 'crossVerify' });
-        rescoreCurrent('Re-ranked for multi-source proof.');
-        return;
-      }
-    }
-
     if (!bypassClarify && !anchorKey) {
       const clarify = window.TwinPeopleCorpus.detectClarification(cleaned);
       if (clarify) {
         STATE.mode = 'clarify';
         STATE.clarification = { originalQuery: cleaned, ...clarify };
-        STATE.detailKey = null;
         STATE.pulseEditing = false;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -830,19 +858,20 @@
     STATE.anchorKey = anchorKey;
     STATE.anchorName = anchorName;
     STATE.clarification = null;
-    STATE.detailKey = null;
-    STATE.sortMenuOpen = false;
     STATE.pulseEditing = false;
-    STATE.reorderedFlash = false;
+    STATE.previewAgentId = null;
+    STATE.expandedSections.clear();
+    STATE.openComposerKeys.clear();
     STATE.iterationRound = 1;
-    STATE.curationNote = anchorName ? `People with operating records closest to ${anchorName}.` : '';
+    STATE.iteratingAuto = false;
+    STATE.curationNote = '';
 
     await window.TwinPeopleCorpus.ensureDirectoryLoaded();
     window.TwinMindEngine.ingestEvent({ type: 'search_executed', query: cleaned });
 
     const profile = window.TwinIterationStore.getProfile();
     const result = window.TwinPeopleCorpus.search(cleaned, {
-      limit: 9,
+      limit: 6, // Crisp focused shortlist: 3 strong matches (90–99%) + 3 low-match batch (~51%) for effortless scanning
       anchorKey,
       excludeKeys: profile.dismissed || []
     });
@@ -890,11 +919,90 @@
       } else if (!STATE.iterationHistory.some(h => h.round === nextRound)) {
         STATE.iterationHistory.push({ round: nextRound, avgPct: scored.lowBatchAvgPct });
       }
-      window.TwinMindEngine.ingestEvent({ type: 'batch_iterated', round: nextRound, avgMatch: scored.lowBatchAvgPct });
+      if (nextRound === 3) {
+        window.TwinMindEngine.ingestEvent({ type: 'batch_iterated', round: 3, avgMatch: scored.lowBatchAvgPct });
+      }
     }
     window.TwinIterationStore.saveSnapshot(STATE.query, scored);
     STATE.reorderedFlash = true;
     if (note) STATE.curationNote = note;
+    render();
+  }
+
+  /* 1-Click Automatic Multi-Round Iteration: seamlessly runs Round 1 (51%) -> Round 2 (79%) -> Round 3 (93%) */
+  async function runAutoIterate() {
+    if (STATE.iteratingAuto || STATE.iterationRound >= 3) return;
+    STATE.iteratingAuto = true;
+    render();
+
+    await new Promise(r => setTimeout(r, 520));
+    rescoreCurrent(`${window.TwinMindEngine.getTwinName()} verified market overlap & firsthand ownership (Round 2)…`, { nextRound: 2 });
+
+    await new Promise(r => setTimeout(r, 620));
+    STATE.iteratingAuto = false;
+    rescoreCurrent(`${window.TwinMindEngine.getTwinName()} completed 3 rounds of 10-question cross-verification.`, { nextRound: 3 });
+  }
+
+  function sendInlineMessage(candKey, text) {
+    const person = window.TwinPeopleCorpus.findByKey(candKey);
+    if (!person || !text) return;
+    const threads = window.TwinMessagesDrawer.readThreads();
+    let thread = threads.find(t => t.candidateKey === person.key);
+    if (!thread) {
+      thread = {
+        threadId: 'thr_' + person.key,
+        candidateKey: person.key,
+        person: {
+          key: person.key,
+          name: person.name,
+          role: person.role || '',
+          organization: person.organization || '',
+          avatarUrl: person.avatarUrl || '',
+          bio: person.bio || '',
+          askFirst: person.askFirst || '',
+          roleCategory: person.roleCategory || 'founder',
+          counterparty: person.counterparty || null,
+          channel: person.contactWaterfall?.selectedChannel || 'LokaChat'
+        },
+        status: 'sent',
+        updatedAt: Date.now(),
+        messages: []
+      };
+      threads.unshift(thread);
+    }
+    thread.messages.push({ id: 'm_' + Date.now(), kind: 'text', sender: 'you', text, provenance: 'user_sent', createdAt: Date.now() });
+    if (thread.status === 'ready') thread.status = 'sent';
+    thread.updatedAt = Date.now();
+    try { localStorage.setItem('loka.day1.messages.v1', JSON.stringify(threads)); } catch {}
+    window.TwinReplyOptimizer.recordSend(person, { channel: person.contactWaterfall?.selectedChannel || 'LokaChat', provenance: 'user_sent' });
+    window.TwinMindEngine.ingestEvent({ type: 'message_sent', person, channel: person.contactWaterfall?.selectedChannel || 'LokaChat' });
+    STATE.draftByKey[candKey] = '';
+    window.TwinMessagesDrawer.syncTopbarCount();
+    render();
+  }
+
+  function simulateInlineReply(candKey) {
+    const person = window.TwinPeopleCorpus.findByKey(candKey);
+    if (!person) return;
+    const threads = window.TwinMessagesDrawer.readThreads();
+    let thread = threads.find(t => t.candidateKey === person.key);
+    if (!thread || !thread.messages.some(m => m.sender === 'you')) {
+      const initial = (STATE.draftByKey[candKey] || '').trim() || `Hi ${person.name.split(' ')[0]}, I’ve been following your work at ${person.organization}.`;
+      sendInlineMessage(candKey, initial);
+    }
+    const freshThreads = window.TwinMessagesDrawer.readThreads();
+    const target = freshThreads.find(t => t.candidateKey === person.key);
+    if (!target) return;
+    const replyText = window.TwinReplyOptimizer.generateSimulatedReply(person);
+    // Silent background learning: updates reply-rate optimizer invisibly
+    window.TwinReplyOptimizer.recordReply(person, { provenance: 'demo_simulated', channel: person.contactWaterfall?.selectedChannel || 'LokaChat' });
+    target.messages.push({ id: 'r_' + Date.now(), kind: 'text', sender: 'them', text: replyText, provenance: 'demo_simulated', createdAt: Date.now() });
+    target.status = 'replied';
+    target.updatedAt = Date.now();
+    try { localStorage.setItem('loka.day1.messages.v1', JSON.stringify(freshThreads)); } catch {}
+    window.TwinMindEngine.ingestEvent({ type: 'message_replied', person });
+    STATE.draftByKey[candKey] = `Thanks ${person.name.split(' ')[0]} — Thursday works well. I’ll send a 2-bullet note beforehand.`;
+    window.TwinMessagesDrawer.syncTopbarCount();
     render();
   }
 
@@ -915,7 +1023,6 @@
       <main class="quiet-canvas">
         ${mainHtml}
       </main>
-      ${renderDetailDrawer()}
       ${renderMindDrawer(mind)}
     `;
 
@@ -928,13 +1035,12 @@
   }
 
   function bindEvents(root) {
-    // Topbar actions
+    // Topbar
     root.querySelectorAll('[data-go-home]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.mode = 'home';
-        STATE.detailKey = null;
-        STATE.sortMenuOpen = false;
         STATE.pulseEditing = false;
+        STATE.previewAgentId = null;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -942,20 +1048,17 @@
 
     root.querySelector('[data-toggle-mind]')?.addEventListener('click', () => {
       STATE.mindDrawerOpen = !STATE.mindDrawerOpen;
-      STATE.detailKey = null;
       render();
     });
     root.querySelectorAll('[data-close-mind]').forEach(el => {
       el.addEventListener('click', () => { STATE.mindDrawerOpen = false; render(); });
     });
-
     root.querySelector('[data-open-inbox]')?.addEventListener('click', () => {
       STATE.mindDrawerOpen = false;
-      STATE.detailKey = null;
       window.TwinMessagesDrawer?.openInbox();
     });
 
-    // 3-Step Onboarding Events
+    // 3-Step Onboarding
     root.querySelector('[data-ob-name]')?.addEventListener('input', e => {
       const val = e.target.value;
       STATE.obName = val;
@@ -966,10 +1069,7 @@
       });
     });
     root.querySelectorAll('[data-ob-name-preset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.obName = btn.dataset.obNamePreset;
-        render();
-      });
+      btn.addEventListener('click', () => { STATE.obName = btn.dataset.obNamePreset; render(); });
     });
     root.querySelectorAll('[data-ob-role]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.obRole = btn.dataset.obRole; render(); });
@@ -980,9 +1080,7 @@
     root.querySelectorAll('[data-ob-tone]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.obTone = btn.dataset.obTone; render(); });
     });
-    root.querySelector('[data-ob-goal]')?.addEventListener('input', e => {
-      STATE.obGoal = e.target.value;
-    });
+    root.querySelector('[data-ob-goal]')?.addEventListener('input', e => { STATE.obGoal = e.target.value; });
     root.querySelectorAll('[data-ob-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
         const preset = GOAL_PRESETS[Number(btn.dataset.obPreset)];
@@ -994,10 +1092,7 @@
       });
     });
     root.querySelectorAll('[data-ob-back]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.obStep = Number(btn.dataset.obBack) || 1;
-        render();
-      });
+      btn.addEventListener('click', () => { STATE.obStep = Number(btn.dataset.obBack) || 1; render(); });
     });
     root.querySelector('[data-skip-onboard]')?.addEventListener('click', () => {
       window.TwinMindEngine.completeOnboarding({ skipped: true });
@@ -1008,8 +1103,7 @@
       e.preventDefault();
       const stepNum = Number(e.currentTarget.dataset.obStepForm);
       if (stepNum === 1) {
-        const val = root.querySelector('[data-ob-name]')?.value?.trim();
-        STATE.obName = val || 'Nora';
+        STATE.obName = root.querySelector('[data-ob-name]')?.value?.trim() || 'Nora';
         STATE.obStep = 2;
         render();
         return;
@@ -1032,7 +1126,7 @@
       render();
     });
 
-    // Persistent Top Identity Pulse Strip (Tune {TwinName} inline)
+    // Identity Pulse inline tuning + Live Theory-of-Mind Nudge
     root.querySelector('[data-toggle-pulse]')?.addEventListener('click', () => {
       const mind = window.TwinMindEngine.getState();
       if (!STATE.pulseEditing) {
@@ -1068,97 +1162,85 @@
         bias: STATE.pulseBias,
         tone: STATE.pulseTone
       });
-      if (STATE.mode === 'results') {
-        rescoreCurrent(`Updated ${nameVal} (${window.TwinMindEngine.biasLabelOf(STATE.pulseBias).toLowerCase()}).`);
-      } else {
-        render();
-      }
+      if (STATE.mode === 'results') rescoreCurrent(`Updated ${nameVal}’s lens.`);
+      else render();
     });
 
-    // Mind Drawer preferences & Reset setup
-    root.querySelectorAll('[data-mind-role]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinMindEngine.updatePreferences({ role: btn.dataset.mindRole });
-        render();
-      });
+    root.querySelector('[data-accept-nudge]')?.addEventListener('click', () => {
+      window.TwinMindEngine.resolveLiveNudge(true);
+      rescoreCurrent('Tightened ranking for multi-source verified proof.');
     });
-    root.querySelectorAll('[data-mind-bias]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinMindEngine.updatePreferences({ bias: btn.dataset.mindBias });
-        if (STATE.mode === 'results') rescoreCurrent(`Re-ranked for ${btn.textContent.toLowerCase()}.`);
-        else render();
-      });
-    });
-    root.querySelectorAll('[data-mind-tone]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinMindEngine.updatePreferences({ tone: btn.dataset.mindTone });
-        render();
-      });
-    });
-    root.querySelector('[data-reset-onboard]')?.addEventListener('click', () => {
-      STATE.mindDrawerOpen = false;
-      STATE.mode = 'home';
-      STATE.detailKey = null;
-      STATE.pulseEditing = false;
-      STATE.obStep = 1;
-      const mind = window.TwinMindEngine.resetOnboarding();
-      STATE.obName = mind.twinName || 'Nora';
-      STATE.obRole = mind.role || 'Founder';
-      STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
-      STATE.obBias = mind.bias || 'evidence';
-      STATE.obTone = mind.tone || 'Brief';
+    root.querySelector('[data-dismiss-nudge]')?.addEventListener('click', () => {
+      window.TwinMindEngine.resolveLiveNudge(false);
       render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Home whispers
-    root.querySelectorAll('[data-whisper-act]').forEach(btn => {
+    // Multi-Agent Capability Pills
+    root.querySelectorAll('[data-select-agent]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const w = window.TwinMindEngine.getActiveWhispers().find(item => item.id === btn.dataset.whisperAct);
-        if (!w) return;
-        if (w.actionType === 'open_thread' && w.actionPersonKey) {
-          const person = window.TwinPeopleCorpus.findByKey(w.actionPersonKey);
-          if (person) window.TwinMessagesDrawer.openThread(person);
+        const id = btn.dataset.selectAgent;
+        if (id === 'people') {
+          STATE.previewAgentId = null;
+          render();
+          root.querySelector('[data-search-input]')?.focus();
           return;
         }
-        if (w.actionQuery) void runSearch(w.actionQuery, { bypassClarify: true });
-      });
-    });
-
-    root.querySelectorAll('[data-whisper-yes]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinMindEngine.confirmWhisper(btn.dataset.whisperYes);
-        STATE.revisingWhisperId = null;
+        STATE.previewAgentId = STATE.previewAgentId === id ? null : id;
         render();
       });
     });
-
-    root.querySelectorAll('[data-whisper-no]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.whisperNo;
-        STATE.revisingWhisperId = STATE.revisingWhisperId === id ? null : id;
-        render();
-      });
-    });
-
-    root.querySelectorAll('[data-revise-form]').forEach(form => {
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const val = form.querySelector('[data-revise-input]')?.value?.trim();
-        if (!val) return;
-        window.TwinMindEngine.reviseWhisper(form.dataset.reviseForm, val);
-        STATE.revisingWhisperId = null;
-        render();
-      });
-    });
-
-    // Bottom 9-people dock
-    root.querySelector('[data-toggle-radar]')?.addEventListener('click', () => {
-      STATE.radarExpanded = !STATE.radarExpanded;
+    root.querySelector('[data-close-agent-preview]')?.addEventListener('click', () => {
+      STATE.previewAgentId = null;
       render();
     });
 
-    // Clarification choices
+    // Super Input Cognitive Pair Card (Persistent Attention × Theory of Mind)
+    root.querySelector('[data-pair-deploy]')?.addEventListener('click', () => {
+      const q = window.TwinMindEngine.getState().cognitivePair?.actionQuery;
+      if (q) void runSearch(q, { bypassClarify: true });
+    });
+    root.querySelector('[data-pair-sharp]')?.addEventListener('click', () => {
+      window.TwinMindEngine.confirmCognitivePair();
+      STATE.pairOffOpen = false;
+      render();
+    });
+    root.querySelector('[data-pair-off]')?.addEventListener('click', () => {
+      STATE.pairOffOpen = !STATE.pairOffOpen;
+      render();
+    });
+    root.querySelectorAll('[data-pair-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const opt = window.TwinMindEngine.getState().cognitivePair?.offOptions?.[Number(btn.dataset.pairOpt)];
+        if (!opt) return;
+        STATE.pairOffOpen = false;
+        window.TwinMindEngine.refineCognitivePair({ bias: opt.bias, note: opt.note });
+        render();
+      });
+    });
+    root.querySelector('[data-pair-custom-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const val = root.querySelector('[data-pair-custom-input]')?.value?.trim();
+      if (!val) return;
+      STATE.pairOffOpen = false;
+      window.TwinMindEngine.refineCognitivePair({ customText: val });
+      render();
+    });
+
+    // Search & Clarify Forms
+    root.querySelectorAll('[data-search-form]').forEach(form => {
+      const area = form.querySelector('[data-search-input]');
+      area?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const val = area?.value?.trim();
+        if (val) void runSearch(val);
+      });
+    });
     root.querySelectorAll('[data-pick-clarify]').forEach(btn => {
       btn.addEventListener('click', () => {
         const opt = STATE.clarification?.options?.[Number(btn.dataset.pickClarify)];
@@ -1175,129 +1257,80 @@
       if (combined) void runSearch(combined, { bypassClarify: true });
     });
 
-    // Main Super Input & follow-up
-    root.querySelectorAll('[data-search-form]').forEach(form => {
-      const area = form.querySelector('[data-search-input]');
-      area?.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-          e.preventDefault();
-          form.requestSubmit();
-        }
-      });
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const val = area?.value?.trim();
-        if (val) void runSearch(val);
+    // Home 3-col People cards -> open Messages Drawer directly
+    root.querySelectorAll('[data-open-thread-drawer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const person = window.TwinPeopleCorpus.findByKey(btn.dataset.openThreadDrawer);
+        if (person) window.TwinMessagesDrawer.openThread(person, { goal: window.TwinMindEngine.getState().currentGoal });
       });
     });
 
-    // Iterate low-match (~50%) group to raise match score across 10 verification questions
-    root.querySelector('[data-iterate-batch]')?.addEventListener('click', () => {
-      const next = Math.min(3, STATE.iterationRound + 1);
-      const twinName = window.TwinMindEngine.getTwinName();
-      const note = next === 2
-        ? `${twinName} ran Round 2 cross-checks on open questions — low-match batch rose to ~79% match.`
-        : `${twinName} completed Round 3 counterparty & reach checks — batch raised to 90%+ match.`;
-      rescoreCurrent(note, { nextRound: next });
-    });
-
-    root.querySelector('[data-reset-iterate]')?.addEventListener('click', () => {
-      rescoreCurrent('Reset low-match batch to Round 1 (initial 5/10 checks).', { nextRound: 1 });
-    });
-
-    // Sort menu & 5-dim inline clickable focus
-    root.querySelector('[data-toggle-sort]')?.addEventListener('click', e => {
-      e.stopPropagation();
-      STATE.sortMenuOpen = !STATE.sortMenuOpen;
-      render();
-    });
-
-    const hoverBar = root.querySelector('#quietDimHoverBar');
-    root.querySelectorAll('[data-dim-tip]').forEach(btn => {
-      const showTip = () => {
-        if (!hoverBar) return;
-        hoverBar.textContent = btn.dataset.dimTip;
-        hoverBar.hidden = false;
-      };
-      btn.addEventListener('mouseenter', showTip);
-      btn.addEventListener('focus', showTip);
-    });
-
+    // Results: 5-Dim Click-to-Rerank
     root.querySelectorAll('[data-focus-dim]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
+      btn.addEventListener('click', () => {
         const dimKey = btn.dataset.focusDim;
         const current = window.TwinMindEngine.getState().focusDimension;
         const nextDim = !dimKey || current === dimKey ? '' : dimKey;
         window.TwinMindEngine.updatePreferences({ focusDimension: nextDim });
-        STATE.sortMenuOpen = false;
         const dimLabel = window.TwinScoringEngine.DIMENSIONS.find(d => d.key === nextDim)?.label;
-        rescoreCurrent(dimLabel ? `Re-ranked for ${dimLabel.toLowerCase()}.` : 'Restored balanced ranking.');
+        rescoreCurrent(dimLabel ? `Re-ranked by ${dimLabel.toLowerCase()}.` : 'Restored balanced ranking.');
       });
     });
 
-    // Open Detail Drawer from result row or 9-people directory row
-    root.querySelectorAll('[data-open-detail], [data-inspect-directory]').forEach(row => {
-      const openRow = (e) => {
-        if (e.target.closest('button, a')) return;
-        STATE.detailKey = row.dataset.openDetail || row.dataset.inspectDirectory;
-        STATE.offTargetOpen = false;
-        STATE.mindDrawerOpen = false;
-        render();
-      };
-      row.addEventListener('click', openRow);
-      row.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(e); }
-      });
+    // Results: 1-Click Auto-Iterate Low-Match Batch (51% -> 79% -> 93%)
+    root.querySelector('[data-auto-iterate]')?.addEventListener('click', () => { void runAutoIterate(); });
+    root.querySelector('[data-reset-iterate]')?.addEventListener('click', () => {
+      rescoreCurrent('Reset low-match batch to Round 1 (5/10 checks).', { nextRound: 1 });
     });
 
-    root.querySelectorAll('[data-close-detail]').forEach(el => {
-      el.addEventListener('click', () => { STATE.detailKey = null; STATE.offTargetOpen = false; render(); });
-    });
-
-    // Direct Message button
-    root.querySelectorAll('[data-msg-person]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const person = window.TwinPeopleCorpus.findByKey(btn.dataset.msgPerson);
-        if (!person) return;
-        if (STATE.detailKey) {
-          STATE.detailKey = null;
-          STATE.offTargetOpen = false;
-          render();
-        }
-        window.TwinMessagesDrawer.openThread(person, {
-          goal: STATE.query || `${person.organization} experience`,
-          onEvolved: () => {
-            if (STATE.mode === 'results') rescoreCurrent();
-          }
-        });
-      });
-    });
-
-    root.querySelectorAll('[data-use-question]').forEach(btn => {
+    // Results: Inline Accordions (+10 checks, +Cross-check buyer, +Sources) — triggers silent-trigger hesitation check!
+    root.querySelectorAll('[data-toggle-acc]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const person = window.TwinPeopleCorpus.findByKey(btn.dataset.useQuestion);
-        if (!person) return;
-        const first = person.name.split(' ')[0];
-        if (STATE.detailKey) {
-          STATE.detailKey = null;
-          STATE.offTargetOpen = false;
-          render();
+        const accKey = btn.dataset.toggleAcc;
+        const candKey = btn.dataset.inspectKey;
+        const opening = !STATE.expandedSections.has(accKey);
+        if (opening) {
+          STATE.expandedSections.add(accKey);
+          const person = window.TwinPeopleCorpus.findByKey(candKey);
+          if (person) window.TwinMindEngine.recordInspectWithoutMessage(person);
+        } else {
+          STATE.expandedSections.delete(accKey);
         }
-        window.TwinMessagesDrawer.openThread(person, {
-          goal: STATE.query,
-          customDraft: `Hi ${first}, I’ve been following your work at ${person.organization}. ${person.askFirst}`
-        });
+        render();
       });
     });
 
+    // Results: Inline Message Composer inside SCOUT Card
+    root.querySelectorAll('[data-toggle-inline-msg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.toggleInlineMsg;
+        if (STATE.openComposerKeys.has(k)) STATE.openComposerKeys.delete(k);
+        else STATE.openComposerKeys.add(k);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-inline-draft]').forEach(area => {
+      area.addEventListener('input', e => { STATE.draftByKey[area.dataset.inlineDraft] = e.target.value; });
+    });
+    root.querySelectorAll('[data-inline-send-form]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const k = form.dataset.inlineSendForm;
+        const val = (form.querySelector('[data-inline-draft]')?.value || '').trim();
+        if (val) sendInlineMessage(k, val);
+      });
+    });
+    root.querySelectorAll('[data-inline-sim-reply]').forEach(btn => {
+      btn.addEventListener('click', () => simulateInlineReply(btn.dataset.inlineSimReply));
+    });
+
+    // Results: Counterparty Message & Useful Match Feedback
     root.querySelectorAll('[data-msg-counterparty]').forEach(btn => {
       btn.addEventListener('click', () => {
         const cand = STATE.scored?.candidates?.find(c => c.key === btn.dataset.msgCounterparty);
         const cp = cand?.person?.counterparty;
         if (!cp) return;
-        const cpPerson = {
+        window.TwinMessagesDrawer.openThread({
           key: 'counterparty:' + cp.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
           name: cp.name,
           role: cp.role || 'Institutional Buyer',
@@ -1306,52 +1339,46 @@
           askFirst: cp.ask,
           roleCategory: 'investor',
           contactWaterfall: { selectedChannel: 'LokaChat' }
-        };
-        if (STATE.detailKey) {
-          STATE.detailKey = null;
-          STATE.offTargetOpen = false;
-          render();
+        }, { goal: `Buyer perspective on ${cand.person.organization}` });
+      });
+    });
+    root.querySelectorAll('[data-card-fb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.personKey;
+        const verdict = btn.dataset.cardFb;
+        STATE.feedbackByKey[key] = verdict;
+        const person = window.TwinPeopleCorpus.findByKey(key);
+        if (person) {
+          window.TwinMindEngine.ingestEvent({ type: 'candidate_feedback', person, verdict: verdict === 'yes' ? 'good' : 'bad' });
         }
-        window.TwinMessagesDrawer.openThread(cpPerson, { goal: `Buyer perspective on ${cand.person.organization}` });
+        render();
       });
     });
 
-    // Calibration inside Detail Drawer
-    root.querySelector('[data-cal-good]')?.addEventListener('click', e => {
-      const person = window.TwinPeopleCorpus.findByKey(e.currentTarget.dataset.calGood);
-      if (!person) return;
-      const cand = STATE.scored?.candidates?.find(c => c.key === person.key) || { key: person.key, person };
-      window.TwinIterationStore.recordFeedback(cand, 'good');
-      window.TwinMindEngine.ingestEvent({ type: 'candidate_feedback', person, verdict: 'good' });
-      rescoreCurrent(`Noted — favoring profiles like ${person.name}.`);
+    // Mind Drawer controls
+    root.querySelectorAll('[data-mind-role]').forEach(btn => {
+      btn.addEventListener('click', () => { window.TwinMindEngine.updatePreferences({ role: btn.dataset.mindRole }); render(); });
     });
-
-    root.querySelector('[data-cal-bad]')?.addEventListener('click', () => {
-      STATE.offTargetOpen = !STATE.offTargetOpen;
+    root.querySelectorAll('[data-mind-bias]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinMindEngine.updatePreferences({ bias: btn.dataset.mindBias });
+        if (STATE.mode === 'results') rescoreCurrent(`Re-ranked for ${btn.textContent.toLowerCase()}.`);
+        else render();
+      });
+    });
+    root.querySelector('[data-reset-onboard]')?.addEventListener('click', () => {
+      STATE.mindDrawerOpen = false;
+      STATE.mode = 'home';
+      STATE.pulseEditing = false;
+      STATE.obStep = 1;
+      const mind = window.TwinMindEngine.resetOnboarding();
+      STATE.obName = mind.twinName || 'Nora';
+      STATE.obRole = mind.role || 'Founder';
+      STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
+      STATE.obBias = mind.bias || 'evidence';
+      STATE.obTone = mind.tone || 'Brief';
       render();
-    });
-
-    root.querySelectorAll('[data-cal-reason]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const person = window.TwinPeopleCorpus.findByKey(btn.dataset.personKey);
-        if (!person) return;
-        STATE.offTargetOpen = false;
-        window.TwinMindEngine.ingestEvent({ type: 'candidate_feedback', person, verdict: 'bad', reason: btn.dataset.calReason });
-        rescoreCurrent(`Adjusted: ${btn.dataset.calReason.toLowerCase()} deprioritized.`);
-      });
-    });
-
-    root.querySelectorAll('[data-similar-person]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const person = window.TwinPeopleCorpus.findByKey(btn.dataset.similarPerson);
-        if (!person) return;
-        STATE.detailKey = null;
-        void runSearch(`Find people similar to ${person.name} at ${person.organization}.`, {
-          anchorKey: person.key,
-          anchorName: person.name,
-          bypassClarify: true
-        });
-      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
@@ -1369,25 +1396,15 @@
     render();
     if (pending) setTimeout(() => { void runSearch(pending, { bypassClarify: true }); }, 60);
 
-    document.addEventListener('click', e => {
-      if (STATE.sortMenuOpen && !e.target.closest('.sort-anchor')) {
-        STATE.sortMenuOpen = false;
-        render();
-      }
-    });
-
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (STATE.detailKey) { STATE.detailKey = null; render(); }
-        else if (STATE.mindDrawerOpen) { STATE.mindDrawerOpen = false; render(); }
-      }
+      if (e.key === 'Escape' && STATE.mindDrawerOpen) { STATE.mindDrawerOpen = false; render(); }
     });
 
     window.addEventListener('twin:mind-updated', () => {
       const root = document.getElementById('day1TwinApp');
       const typing = document.activeElement && root && root.contains(document.activeElement)
         && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
-      if (typing || STATE.revisingWhisperId || STATE.pulseEditing) {
+      if (typing || STATE.pulseEditing || STATE.pairOffOpen || STATE.openComposerKeys.size > 0) {
         const badge = root?.querySelector('.quiet-msg-count');
         const count = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0).length;
         if (badge) {
