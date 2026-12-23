@@ -147,7 +147,7 @@
     return `
       <section class="quiet-onboard" aria-label="Create your 1:1 Twin">
         <div class="onboard-mascot-wrap">
-          <img src="twin-mascot.png?v=quiet-v8" alt="Loka Twin mascot" class="onboard-mascot-img">
+          <img src="twin-mascot.webp?v=quiet-v9" alt="Loka Twin mascot" class="onboard-mascot-img">
         </div>
 
         <div class="onboard-progress" aria-label="Step ${step} of 3">
@@ -272,7 +272,7 @@
           <!-- Peeking Cartoon Twin Mascot (Click to open Similarity + Authorizations & Links Panel!) -->
           <button type="button" class="wb-twin-peeker" data-open-twin-modal aria-label="Open ${esc(twinName)} (${sim}% similar to you)" title="Click to inspect ${esc(twinName)}’s ${sim}% similarity & authorizations">
             <span class="wb-sim-bubble">${sim}%</span>
-            <img src="twin-mascot.png?v=quiet-v8" alt="${esc(twinName)} 1:1 Twin" class="wb-mascot-img">
+            <img src="twin-mascot.webp?v=quiet-v9" alt="${esc(twinName)} 1:1 Twin" class="wb-mascot-img">
           </button>
         </div>
 
@@ -479,7 +479,7 @@
             <div class="wb-sim-hero">
               <div class="wb-sim-mascot-col">
                 <div class="wb-sim-glow">
-                  <img src="twin-mascot.png?v=quiet-v8" alt="${esc(twinName)}" class="wb-hero-mascot-img">
+                  <img src="twin-mascot.webp?v=quiet-v9" alt="${esc(twinName)}" class="wb-hero-mascot-img">
                 </div>
               </div>
 
