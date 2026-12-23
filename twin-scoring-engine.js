@@ -1,11 +1,11 @@
 /* Clean 5-dimension cross-verified scoring engine aligned with Twin judgment lenses. */
 (() => {
   const DIMENSIONS = [
-    { key: 'businessFit', label: 'Business fit', shortLabel: 'Business fit', defaultWeight: 0.30, description: 'How closely their product, market, or asset model matches the problem you are solving.' },
-    { key: 'contribution', label: 'Personal contribution', shortLabel: 'Contribution', defaultWeight: 0.20, description: 'Evidence that they personally owned or executed the work rather than just working at the firm.' },
-    { key: 'outcomes', label: 'Proven outcomes', shortLabel: 'Outcomes', defaultWeight: 0.20, description: 'Concrete operating history, named deals, shipped products, or measurable results on record.' },
-    { key: 'crossVerify', label: 'Cross-verification', shortLabel: 'Cross-verified', defaultWeight: 0.15, description: 'Agreement across independent public sources — interviews, press, official pages, and counterparties.' },
-    { key: 'contactability', label: 'Contactability', shortLabel: 'Direct contact', defaultWeight: 0.15, description: 'Verified direct contact path from the cascading email & channel waterfall.' }
+    { key: 'businessFit', label: 'Fit', shortLabel: 'Fit', defaultWeight: 0.30, description: 'Direct overlap with the problem and market you are examining.' },
+    { key: 'contribution', label: 'Hands-on', shortLabel: 'Hands-on', defaultWeight: 0.20, description: 'Built, led, or executed the work firsthand rather than title-only affiliation.' },
+    { key: 'outcomes', label: 'Track record', shortLabel: 'Track record', defaultWeight: 0.20, description: 'Named deals, shipped products, or concrete operating history on record.' },
+    { key: 'crossVerify', label: 'Corroborated', shortLabel: 'Corroborated', defaultWeight: 0.15, description: 'Confirmed across independent interviews, press, official records, or counterparties.' },
+    { key: 'contactability', label: 'Reachable', shortLabel: 'Reachable', defaultWeight: 0.15, description: 'Direct verified email, active public handle, or ready in-app route.' }
   ];
 
   // Directly tied to 1:1 Twin's natural judgment lenses
@@ -173,9 +173,13 @@
     return { score, summary: wf.summaryLine, gap };
   }
 
-  function scoreCandidates(searchResult, { weights, focusDimension = '', preferences = {}, previousSnapshot = null } = {}) {
-    const w = weightsForFocus(weights || LENS_WEIGHTS.balanced, focusDimension);
+  function scoreCandidates(searchResult, { weights, focusDimension = '', preferences = {}, previousSnapshot = null, mindDirectives = null } = {}) {
+    const baseWeights = weights || mindDirectives?.weights || LENS_WEIGHTS.balanced;
+    const activeFocus = focusDimension || mindDirectives?.focusDimension || '';
+    const w = weightsForFocus(baseWeights, activeFocus);
     const prevMap = new Map((previousSnapshot?.ranking || []).map(item => [item.key, item]));
+    const conceptBoosts = mindDirectives?.conceptBoosts || {};
+    const avoidSignals = new Set(mindDirectives?.avoidSignals || []);
 
     const scored = (searchResult.matches || []).map(match => {
       const businessFit = scoreBusinessFit(match, searchResult.intent, preferences);
@@ -183,6 +187,17 @@
       const outcomes = scoreOutcomes(match);
       const crossVerify = scoreCrossVerify(match);
       const contactability = scoreContactability(match);
+
+      // Subtle mind-model alignment calibration
+      const haystack = [match.person.bio, match.person.organization, ...(match.person.tags || [])].join(' ').toLowerCase();
+      let mindBoost = 0;
+      for (const [concept, val] of Object.entries(conceptBoosts)) {
+        if (haystack.includes(concept)) mindBoost += Math.min(3, val * 2);
+      }
+      if (mindBoost > 0) businessFit.score = clamp(businessFit.score + Math.min(6, mindBoost));
+      if (avoidSignals.has('single-source') && (match.person.sources || []).length < 2) {
+        crossVerify.score = clamp(crossVerify.score - 6);
+      }
 
       const map = { businessFit, contribution, outcomes, crossVerify, contactability };
       let total = 0;

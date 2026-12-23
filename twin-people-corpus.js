@@ -904,13 +904,40 @@
     setTimeout(() => { void ensureDirectoryLoaded(); }, 200);
   }
 
+  function findByKey(key) {
+    if (!key) return null;
+    return allPeople().find(p => p.key === key) || null;
+  }
+
+  /* 9 curated real people grouped by 3 quiet mental threads */
+  function getGroupedDay1Directory() {
+    const nine = getDay1Directory();
+    const groups = [
+      { title: 'Cash-flow & institutional bids', people: [] },
+      { title: 'AI infrastructure conviction', people: [] },
+      { title: 'Marketplace cold-start & growth', people: [] }
+    ];
+    for (const p of nine) {
+      if (p.dataOrigin === 'public-cross-verified' || /braavo|general catalyst|pipe|pvx/i.test(p.organization || '')) {
+        groups[0].people.push(p);
+      } else if (p.roleCategory === 'investor') {
+        groups[1].people.push(p);
+      } else {
+        groups[2].people.push(p);
+      }
+    }
+    return groups.filter(g => g.people.length > 0);
+  }
+
   window.TwinPeopleCorpus = Object.freeze({
     tokenize,
     inferQueryIntent,
     detectClarification,
     ensureDirectoryLoaded,
     allPeople,
+    findByKey,
     getDay1Directory,
+    getGroupedDay1Directory,
     search,
     domainOf
   });

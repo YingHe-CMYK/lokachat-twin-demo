@@ -1,10 +1,9 @@
-/* Day-1 In-App Message Drawer: Direct conversations, self-evolving Outreach Agent pill, and Twin Line A2A preview. */
+/* Quiet Editorial In-App Messages Drawer: Direct threads, silent reply evolution, and Monday voice-intro preview. */
 (() => {
   const THREADS_KEY = 'loka.day1.messages.v1';
   const TWIN_LINE = {
     number: '+1 (415) 555-0194',
-    label: 'Twin Line · +1 (415) 555-0194',
-    disclaimer: 'Agent-to-Agent Preview · No live carrier call placed'
+    disclaimer: 'Monday preview · no live phone call placed'
   };
 
   const esc = v => String(v ?? '')
@@ -24,7 +23,6 @@
     showCompare: false,
     callAuthOpen: false,
     callGoalDraft: '',
-    callRunning: false,
     draftText: '',
     currentGoal: '',
     openTranscriptIds: new Set(),
@@ -69,7 +67,7 @@
           counterparty: person.counterparty || null,
           channel: person.contactWaterfall?.selectedChannel || 'LokaChat'
         },
-        status: 'ready', // 'ready' | 'sent' | 'replied' | 'agent_handoff'
+        status: 'ready',
         updatedAt: Date.now(),
         messages: []
       };
@@ -92,25 +90,28 @@
   }
 
   function syncTopbarCount() {
-    const badge = document.getElementById('day1MsgCount');
+    const badge = document.getElementById('quietMsgCount');
     const threads = readThreads().filter(t => t.messages.length > 0);
     if (badge) {
       badge.textContent = String(threads.length);
       badge.hidden = threads.length === 0;
     }
-    // Also update any visible card Message buttons
     document.querySelectorAll('[data-card-message-btn]').forEach(btn => {
       const k = btn.dataset.cardMessageBtn;
       const t = threads.find(item => item.candidateKey === k);
       if (!t || !t.messages.length) {
         btn.textContent = 'Message';
         btn.classList.remove('is-replied', 'is-sent');
-      } else if (t.status === 'replied' || t.status === 'agent_handoff') {
-        btn.textContent = t.status === 'agent_handoff' ? 'Message · Handoff' : 'Message · Replied';
+      } else if (t.status === 'replied') {
+        btn.textContent = 'Replied';
+        btn.classList.add('is-replied');
+        btn.classList.remove('is-sent');
+      } else if (t.status === 'agent_handoff') {
+        btn.textContent = 'Introduced';
         btn.classList.add('is-replied');
         btn.classList.remove('is-sent');
       } else {
-        btn.textContent = 'Message · Sent';
+        btn.textContent = 'Sent';
         btn.classList.add('is-sent');
         btn.classList.remove('is-replied');
       }
@@ -122,8 +123,8 @@
     if (root) return root;
     root = document.createElement('aside');
     root.id = 'twinMessagesDrawer';
-    root.className = 'day1-msg-drawer';
-    root.setAttribute('aria-label', 'In-app messages');
+    root.className = 'quiet-drawer quiet-msg-drawer';
+    root.setAttribute('aria-label', 'Messages');
     root.hidden = true;
     document.body.append(root);
 
@@ -131,7 +132,7 @@
     if (!backdrop) {
       backdrop = document.createElement('div');
       backdrop.id = 'twinDrawerBackdrop';
-      backdrop.className = 'day1-drawer-backdrop';
+      backdrop.className = 'quiet-backdrop';
       backdrop.hidden = true;
       backdrop.addEventListener('click', close);
       document.body.append(backdrop);
@@ -146,7 +147,7 @@
     render();
   }
 
-  function openThread(person, { goal = '', onEvolved = null } = {}) {
+  function openThread(person, { goal = '', customDraft = '', onEvolved = null } = {}) {
     const thread = ensureThread(person);
     STATE.open = true;
     STATE.view = 'thread';
@@ -157,14 +158,14 @@
     STATE.evoExpanded = false;
     STATE.showCompare = false;
 
-    const profile = window.TwinIterationStore?.getProfile?.() || { style: 'Concise', judgment: 'evidence' };
+    const dirs = window.TwinMindEngine?.getOutreachDirectives?.() || { style: 'Concise', judgment: 'evidence' };
     const draft = window.TwinReplyOptimizer.composeDraft(thread.person, {
       goal: STATE.currentGoal,
-      style: profile.style,
-      judgment: profile.judgment
+      style: dirs.style,
+      judgment: dirs.judgment
     });
-    STATE.draftText = thread.messages.length ? '' : draft.text;
-    STATE.callGoalDraft = thread.person.askFirst || `Explore how ${thread.person.organization} approached ${STATE.currentGoal || 'this problem'}.`;
+    STATE.draftText = customDraft || (thread.messages.length ? '' : draft.text);
+    STATE.callGoalDraft = thread.person.askFirst || `Explore how ${thread.person.organization} approached this.`;
     render();
   }
 
@@ -187,141 +188,127 @@
   function renderListView(threads) {
     const activeThreads = threads.filter(t => t.messages.length > 0);
     return `
-      <div class="msg-drawer-head">
-        <div>
-          <h3>Messages</h3>
-          <p class="msg-head-sub">In-app threads & Personal Agent handoffs</p>
-        </div>
-        <button type="button" class="msg-icon-close" data-close-drawer aria-label="Close messages">×</button>
+      <div class="drawer-sheet-handle" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <h3>Messages</h3>
+        <button type="button" class="quiet-close" data-close-drawer aria-label="Close messages">×</button>
       </div>
-      <div class="msg-list-scroll">
+      <div class="drawer-scroll">
         ${activeThreads.length ? activeThreads.map(t => {
           const last = t.messages.at(-1);
           const preview = last?.kind === 'agent_call_summary'
-            ? `Agent handoff · ${last.outcome?.suggestedSlot || 'Interested'}`
+            ? `Introduced · ${last.outcome?.suggestedSlot || 'Open to talk'}`
             : (last?.text || '').slice(0, 88);
-          const statusLabel = t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Agent preview' : 'Sent';
+          const statusLabel = t.status === 'replied' ? 'Replied' : t.status === 'agent_handoff' ? 'Introduced' : 'Sent';
           return `
-            <button type="button" class="msg-inbox-row" data-open-existing="${esc(t.candidateKey)}">
-              <span class="day1-avatar sm" aria-hidden="true">
+            <button type="button" class="inbox-row" data-open-existing="${esc(t.candidateKey)}">
+              <span class="q-avatar sm" aria-hidden="true">
                 <span>${esc(initialsOf(t.person.name))}</span>
                 ${t.person.avatarUrl ? `<img src="${esc(t.person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
               </span>
-              <span class="msg-inbox-copy">
-                <span class="msg-inbox-top">
+              <span class="inbox-copy">
+                <span class="inbox-top">
                   <strong>${esc(t.person.name)}</strong>
-                  <span class="msg-status-pill status-${esc(t.status)}">${esc(statusLabel)}</span>
+                  <span class="inbox-status is-${esc(t.status)}">${esc(statusLabel)}</span>
                 </span>
-                <small class="msg-inbox-org">${esc(t.person.role)}${t.person.organization ? ' · ' + esc(t.person.organization) : ''}</small>
-                <span class="msg-inbox-preview">${esc(preview)}</span>
+                <span class="inbox-org">${esc(t.person.role)}${t.person.organization ? ' · ' + esc(t.person.organization) : ''}</span>
+                <span class="inbox-preview">${esc(preview)}</span>
               </span>
             </button>
           `;
         }).join('') : `
-          <div class="msg-empty-state">
-            <p>No conversations yet.</p>
-            <small>Click <strong>Message</strong> on any person to let Nora draft a verified opener or preview a Personal Agent call.</small>
+          <div class="inbox-empty">
+            <p>No threads yet. Open any match to write.</p>
           </div>
         `}
-      </div>
-      <div class="msg-drawer-foot">
-        <small>Stored locally in this browser · Direct in-app messages (no LinkedIn redirect).</small>
       </div>
     `;
   }
 
   function renderThreadView(thread) {
-    const profile = window.TwinIterationStore?.getProfile?.() || { style: 'Concise', judgment: 'evidence' };
+    const dirs = window.TwinMindEngine?.getOutreachDirectives?.() || { style: 'Concise', toneLabel: 'Brief', judgment: 'evidence' };
     const evo = window.TwinReplyOptimizer.getEvolutionCard(thread.person, {
       goal: STATE.currentGoal,
-      style: profile.style,
-      judgment: profile.judgment
+      style: dirs.style,
+      judgment: dirs.judgment
     });
-    const hasSent = thread.messages.some(m => m.sender === 'you');
+    const first = thread.person.name.split(' ')[0];
     const hasReply = thread.messages.some(m => m.sender === 'them');
 
     return `
-      <div class="msg-drawer-head">
-        <div class="msg-thread-id">
-          <button type="button" class="msg-back-btn" data-back-inbox aria-label="Back to messages">←</button>
-          <span class="day1-avatar sm" aria-hidden="true">
+      <div class="drawer-sheet-handle" aria-hidden="true"></div>
+      <div class="drawer-head">
+        <div class="drawer-head-left">
+          <button type="button" class="quiet-back" data-back-inbox aria-label="Back to messages">←</button>
+          <span class="q-avatar sm" aria-hidden="true">
             <span>${esc(initialsOf(thread.person.name))}</span>
             ${thread.person.avatarUrl ? `<img src="${esc(thread.person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
           </span>
-          <div class="msg-thread-meta">
+          <div class="drawer-person-meta">
             <h3>${esc(thread.person.name)}</h3>
-            <p class="msg-head-sub">${esc(thread.person.role)}${thread.person.organization ? ' · ' + esc(thread.person.organization) : ''}</p>
+            <p>${esc(thread.person.role)}${thread.person.organization ? ' · ' + esc(thread.person.organization) : ''}</p>
           </div>
         </div>
-        <button type="button" class="msg-icon-close" data-close-drawer aria-label="Close messages">×</button>
+        <button type="button" class="quiet-close" data-close-drawer aria-label="Close messages">×</button>
       </div>
 
-      <div class="msg-evo-bar">
-        <button type="button" class="msg-evo-pill ${evo.generation > 1 ? 'is-evolved' : ''}" data-toggle-evo aria-expanded="${STATE.evoExpanded}">
-          <span class="msg-evo-spark" aria-hidden="true">✦</span>
-          <span>${esc(evo.pillText)}</span>
-          <svg class="day1-chevron ${STATE.evoExpanded ? 'is-open' : ''}" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-        </button>
-
-        ${STATE.evoExpanded ? `
-          <div class="msg-evo-card">
-            <div class="msg-evo-line"><strong>What’s winning</strong><span>${esc(evo.winningInsight)}</span></div>
-            <div class="msg-evo-line"><strong>Applied to draft</strong><span>${esc(evo.appliedChange)}</span></div>
-            <div class="msg-evo-actions">
-              <button type="button" class="day1-btn-xs" data-toggle-compare>${STATE.showCompare ? 'Hide v1 vs v2' : 'Compare v1 vs v2'}</button>
-              <button type="button" class="day1-btn-xs primary" data-sim-evolve>Simulate reply &amp; evolve next draft</button>
-            </div>
-            ${STATE.showCompare ? `
-              <div class="msg-evo-diff">
-                <div class="diff-old"><small>Generic v1</small><p>${esc(evo.beforeAfter.before)}</p></div>
-                <div class="diff-new"><small>Evolved Gen ${evo.generation}</small><p>${esc(evo.beforeAfter.after)}</p></div>
+      ${evo.hasEvolved ? `
+        <div class="evo-strip">
+          <button type="button" class="evo-trigger" data-toggle-evo aria-expanded="${STATE.evoExpanded}">
+            <span>${esc(evo.pillText)}</span>
+            <span class="evo-toggle-word">${STATE.evoExpanded ? 'Hide' : 'Details'}</span>
+          </button>
+          ${STATE.evoExpanded ? `
+            <div class="evo-details">
+              <div><small>What worked</small><p>${esc(evo.winningInsight)}</p></div>
+              <div><small>Changed</small><p>${esc(evo.appliedChange)}</p></div>
+              <div class="evo-detail-actions">
+                <button type="button" class="q-text-btn" data-toggle-compare>${STATE.showCompare ? 'Hide comparison' : 'Compare'}</button>
               </div>
-            ` : ''}
-            <small class="msg-evo-disclaimer">Demo learning loop · Local browser simulation; kept separate from live outreach.</small>
-          </div>
-        ` : ''}
-      </div>
+              ${STATE.showCompare ? `
+                <div class="evo-compare">
+                  <div class="cmp-old"><small>Earlier</small><p>${esc(evo.beforeAfter.before)}</p></div>
+                  <div class="cmp-new"><small>Now</small><p>${esc(evo.beforeAfter.after)}</p></div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
 
-      <div class="msg-stream" id="day1MsgStream">
+      <div class="msg-stream-body" id="quietMsgStream">
         ${thread.messages.length === 0 ? `
-          <div class="msg-twin-bubble">
-            <div class="msg-twin-sender"><span class="mini-n">N</span> Nora · Your Twin</div>
-            <p>${esc(evo.appliedChange)}</p>
-            <p class="msg-twin-tip">I’ve pre-filled the message below so you can edit or send it directly — or let me contact ${esc(thread.person.name.split(' ')[0])}’s Personal Agent first.</p>
+          <div class="msg-context-note">
+            Nora drafted an opener grounded in ${esc(thread.person.organization || 'verified public work')}.
           </div>
         ` : ''}
 
         ${thread.messages.map(m => {
           if (m.kind === 'twin_note') {
-            return `
-              <div class="msg-twin-bubble">
-                <div class="msg-twin-sender"><span class="mini-n">N</span> Nora · Updated from reply</div>
-                <p>${esc(m.text)}</p>
-              </div>
-            `;
+            return `<div class="msg-nora-whisper"><span>Nora</span><p>${esc(m.text)}</p></div>`;
           }
           if (m.kind === 'agent_call_summary') {
+            const open = STATE.openTranscriptIds.has(m.id);
             return `
-              <div class="msg-a2a-card">
-                <div class="msg-a2a-head">
-                  <strong>Personal Agent Handoff</strong>
-                  <span class="msg-a2a-tag">${esc(TWIN_LINE.disclaimer)}</span>
+              <div class="a2a-summary">
+                <div class="a2a-summary-top">
+                  <strong>Introduction summary</strong>
+                  <small>${esc(TWIN_LINE.disclaimer)}</small>
                 </div>
-                <div class="msg-a2a-meta">${esc(TWIN_LINE.number)} → ${esc(m.targetAgent)}</div>
-                <ul class="msg-a2a-steps">
-                  ${(m.steps || []).map(s => `<li class="step-${esc(s.state)}"><span>${s.state === 'done' ? '✓' : '…'}</span><div><strong>${esc(s.label)}</strong><small>${esc(s.detail)}</small></div></li>`).join('')}
+                <ul class="a2a-steps">
+                  ${(m.steps || []).map(s => `<li><span>✓</span><div><strong>${esc(s.label)}</strong><small>${esc(s.detail)}</small></div></li>`).join('')}
                 </ul>
                 ${m.transcript?.length ? `
-                  <div class="msg-a2a-transcript">
-                    <button type="button" class="day1-link-btn" data-toggle-transcript="${esc(m.id)}">${STATE.openTranscriptIds.has(m.id) ? 'Hide agent transcript' : `View agent transcript (${m.transcript.length} lines)`}</button>
-                    <div class="msg-a2a-lines" id="transcript-${esc(m.id)}" ${STATE.openTranscriptIds.has(m.id) ? '' : 'hidden'}>
+                  <div class="a2a-transcript-wrap">
+                    <button type="button" class="q-text-btn" data-toggle-transcript="${esc(m.id)}">${open ? 'Hide transcript' : 'Transcript'}</button>
+                    <div class="a2a-transcript" ${open ? '' : 'hidden'}>
                       ${m.transcript.map(line => `<p><strong>${esc(line.speaker)}:</strong> ${esc(line.text)}</p>`).join('')}
                     </div>
                   </div>
                 ` : ''}
                 ${m.outcome?.followUpDraft ? `
-                  <div class="msg-a2a-actions">
-                    <button type="button" class="day1-btn-xs primary" data-use-a2a-followup="${esc(m.id)}">Draft follow-up in Message</button>
+                  <div class="a2a-foot-action">
+                    <button type="button" class="q-text-btn strong" data-use-a2a-followup="${esc(m.id)}">Use follow-up draft →</button>
                   </div>
                 ` : ''}
               </div>
@@ -329,53 +316,43 @@
           }
           const isMe = m.sender === 'you';
           return `
-            <div class="msg-row ${isMe ? 'is-me' : 'is-them'}">
-              <div class="msg-bubble">${esc(m.text)}</div>
-              <span class="msg-meta">${formatTime(m.createdAt)}${m.provenance === 'demo_simulated' ? ' · Simulated reply (Demo)' : m.provenance === 'self_reported' ? ' · Logged reply' : ''}</span>
+            <div class="q-msg-row ${isMe ? 'is-me' : 'is-them'}">
+              <div class="q-msg-bubble">${esc(m.text)}</div>
+              <span class="q-msg-meta">${formatTime(m.createdAt)}${m.provenance === 'demo_simulated' ? ' · Simulated reply preview' : m.provenance === 'self_reported' ? ' · Logged reply' : ''}</span>
             </div>
           `;
         }).join('')}
 
         ${STATE.callAuthOpen ? `
-          <div class="msg-twin-bubble is-auth">
-            <div class="msg-twin-sender"><span class="mini-n">N</span> Authorize Twin Call · Preview</div>
-            <div class="msg-auth-kv">
-              <div><small>Calling from</small><strong>${esc(TWIN_LINE.label)} (Preview)</strong></div>
-              <div><small>Target</small><strong>${esc(thread.person.name)}’s Personal Agent</strong></div>
+          <div class="a2a-auth-card">
+            <strong>Let Nora reach out first</strong>
+            <div class="a2a-auth-rows">
+              <div><small>From</small><span>Nora · ${esc(TWIN_LINE.number)}</span></div>
+              <div><small>To</small><span>${esc(first)}’s agent</span></div>
             </div>
-            <label class="msg-auth-field">
-              <small>Core question Nora will present</small>
+            <label class="a2a-auth-field">
+              <small>Question to bring</small>
               <input type="text" data-a2a-goal value="${esc(STATE.callGoalDraft)}">
             </label>
-            <p class="msg-auth-bound">Boundary: Introduce your project context and check interest. Never share confidential terms or lock a meeting without you.</p>
-            <div class="msg-auth-actions">
-              <button type="button" class="day1-btn-xs" data-cancel-a2a>Cancel</button>
-              <button type="button" class="day1-btn-xs primary" data-authorize-a2a ${STATE.callRunning ? 'disabled' : ''}>${STATE.callRunning ? 'Connecting…' : 'Authorize Twin call (Preview)'}</button>
+            <p class="a2a-boundary">Checks interest only. Shares no private terms and books nothing without you. ${esc(TWIN_LINE.disclaimer)}.</p>
+            <div class="a2a-auth-btns">
+              <button type="button" class="q-text-btn" data-cancel-a2a>Cancel</button>
+              <button type="button" class="q-btn-navy sm" data-authorize-a2a>Approve</button>
             </div>
           </div>
         ` : ''}
       </div>
 
-      ${hasSent && !hasReply ? `
-        <div class="msg-sim-bar">
-          <button type="button" class="day1-btn-xs" data-sim-evolve>Simulate reply &amp; evolve next draft</button>
-          <button type="button" class="day1-btn-xs" data-log-external-reply>Log external reply</button>
+      <div class="msg-drawer-bottom">
+        <div class="msg-subtle-actions">
+          ${!hasReply ? `<button type="button" class="q-text-btn" data-preview-reply>Preview if they reply →</button>` : '<span></span>'}
+          ${!STATE.callAuthOpen ? `<button type="button" class="q-text-btn" data-open-a2a>Have Nora introduce you → <em>Voice intro · Monday preview</em></button>` : ''}
         </div>
-      ` : ''}
-
-      <div class="msg-composer-wrap">
-        ${!STATE.callAuthOpen ? `
-          <button type="button" class="msg-a2a-trigger" data-open-a2a>
-            <span class="msg-a2a-dot" aria-hidden="true"></span>
-            <span><strong>Call ${esc(thread.person.name.split(' ')[0])}’s Personal Agent</strong> <small>via ${esc(TWIN_LINE.number)} · Preview</small></span>
-            <span aria-hidden="true">→</span>
-          </button>
-        ` : ''}
-        <form class="msg-composer" data-msg-form>
-          <textarea rows="3" data-msg-input placeholder="Write a message to ${esc(thread.person.name)}…" aria-label="Message text">${esc(STATE.draftText)}</textarea>
-          <div class="msg-composer-foot">
-            <small>Editable draft · ${esc(profile.style)} voice</small>
-            <button type="submit" class="day1-btn-primary sm">Send</button>
+        <form class="q-msg-composer" data-msg-form>
+          <textarea rows="3" data-msg-input placeholder="Write to ${esc(first)}…" aria-label="Message text">${esc(STATE.draftText)}</textarea>
+          <div class="q-msg-composer-foot">
+            <span class="q-voice-label">${esc(dirs.toneLabel || 'Brief')}</span>
+            <button type="submit" class="q-btn-navy sm">Send</button>
           </div>
         </form>
       </div>
@@ -402,24 +379,23 @@
       root.innerHTML = renderListView(threads);
     }
 
-    root.querySelectorAll('.day1-avatar img').forEach(img => {
+    root.querySelectorAll('.q-avatar img').forEach(img => {
       img.addEventListener('error', () => img.remove(), { once: true });
     });
 
     bindDrawerEvents(root, active);
-    const stream = document.getElementById('day1MsgStream');
+    const stream = document.getElementById('quietMsgStream');
     if (stream) stream.scrollTop = stream.scrollHeight;
     syncTopbarCount();
   }
 
-  function runSimulateAndEvolve(thread) {
-    const profile = window.TwinIterationStore?.getProfile?.() || { style: 'Concise', judgment: 'evidence' };
-    // Ensure a sent message exists if user clicked from evolution card directly
+  function runPreviewReplyAndEvolve(thread) {
+    const dirs = window.TwinMindEngine?.getOutreachDirectives?.() || { style: 'Concise', judgment: 'evidence' };
     if (!thread.messages.some(m => m.sender === 'you')) {
       const initial = STATE.draftText.trim() || window.TwinReplyOptimizer.composeDraft(thread.person, {
         goal: STATE.currentGoal,
-        style: profile.style,
-        judgment: profile.judgment
+        style: dirs.style,
+        judgment: dirs.judgment
       }).text;
       updateThread(thread.candidateKey, t => {
         t.messages.push({ id: 'm_' + Date.now(), kind: 'text', sender: 'you', text: initial, provenance: 'user_sent', createdAt: Date.now() - 1000 });
@@ -429,70 +405,61 @@
     }
 
     const replyText = window.TwinReplyOptimizer.generateSimulatedReply(thread.person);
-    const evolvedSummary = window.TwinReplyOptimizer.recordReply(thread.person, {
+    const evolved = window.TwinReplyOptimizer.recordReply(thread.person, {
       provenance: 'demo_simulated',
       channel: thread.person.channel
-    });
-    const nextDraft = window.TwinReplyOptimizer.composeDraft(thread.person, {
-      goal: STATE.currentGoal,
-      style: profile.style,
-      judgment: profile.judgment,
-      generation: evolvedSummary.generation
     });
 
     updateThread(thread.candidateKey, t => {
       t.messages.push(
         { id: 'm_' + Date.now(), kind: 'text', sender: 'them', text: replyText, provenance: 'demo_simulated', createdAt: Date.now() },
-        { id: 'n_' + (Date.now() + 1), kind: 'twin_note', sender: 'twin', text: `Outreach Agent evolved to Gen ${evolvedSummary.generation} (+${evolvedSummary.liftPp}% reply lift). I’ve tightened your next opener to lead with verified work + 1 direct question, and boosted similar reachable profiles in your shortlist.`, createdAt: Date.now() + 1 }
+        { id: 'n_' + (Date.now() + 1), kind: 'twin_note', sender: 'twin', text: `Noted what earned a quick reply. Future openers will lead with one concrete verified detail and one focused question.`, createdAt: Date.now() + 1 }
       );
       t.status = 'replied';
     });
 
-    STATE.draftText = `Thanks ${thread.person.name.split(' ')[0]}! Thursday works well — I’ll send a 3-bullet brief beforehand so we can jump straight into specifics.`;
+    window.TwinMindEngine?.ingestEvent?.({ type: 'message_replied', person: thread.person });
+
+    STATE.draftText = `Thanks ${thread.person.name.split(' ')[0]} — Thursday works well. I’ll send a 3-bullet note beforehand so we can jump straight in.`;
     STATE.evoExpanded = true;
     render();
-    if (typeof STATE.onEvolvedCallback === 'function') {
-      STATE.onEvolvedCallback(evolvedSummary);
-    }
+    if (typeof STATE.onEvolvedCallback === 'function') STATE.onEvolvedCallback(evolved);
   }
 
-  function runAgentToAgentPreview(thread) {
-    STATE.callRunning = true;
+  function runVoiceIntroPreview(thread) {
     STATE.callAuthOpen = false;
     const first = thread.person.name.split(' ')[0];
     const org = thread.person.organization || 'their team';
     const goal = STATE.callGoalDraft.trim() || `Ask about ${org}’s approach`;
     const callId = 'call_' + Date.now();
-    const targetAgent = `${thread.person.name}’s Personal Agent`;
 
-    const summaryRecord = {
+    const record = {
       id: callId,
       kind: 'agent_call_summary',
       sender: 'twin',
-      targetAgent,
       createdAt: Date.now(),
       steps: [
-        { state: 'done', label: 'Identity & scope verified', detail: `Nora presented your Founder brief via ${TWIN_LINE.number} (Preview)` },
-        { state: 'done', label: 'Core question delivered', detail: goal },
-        { state: 'done', label: 'Personal Agent responded', detail: `${first} is open to a 15-min chat Thu 2:00 PM PT, or a quick note here first.` }
+        { label: 'Scope confirmed', detail: `Nora introduced your brief via ${TWIN_LINE.number}` },
+        { label: 'Question shared', detail: goal },
+        { label: `${first}’s agent replied`, detail: `Open to a 15-min chat Thu 2:00 PM PT, or a brief message here first.` }
       ],
       transcript: [
-        { speaker: 'Nora (Your Twin)', text: `Calling via ${TWIN_LINE.number} (Preview). Verified Founder inquiry regarding ${org}.` },
-        { speaker: `${first}’s Personal Agent`, text: 'Identity & boundary confirmed. What is the specific question?' },
-        { speaker: 'Nora (Your Twin)', text: goal },
-        { speaker: `${first}’s Personal Agent`, text: `Relevant fit. ${first} prefers a quick intro in Messages or a 15-min slot Thu 2:00 PM PT.` }
+        { speaker: 'Nora', text: `Reaching out regarding ${org}. Checking interest only — no confidential terms shared.` },
+        { speaker: `${first}’s agent`, text: 'Scope verified. What specific question are you bringing?' },
+        { speaker: 'Nora', text: goal },
+        { speaker: `${first}’s agent`, text: `Relevant fit. ${first} is open to a 15-min slot Thu 2:00 PM PT, or a short note in Messages.` }
       ],
       outcome: {
         suggestedSlot: 'Thu 2:00 PM PT',
-        followUpDraft: `Hi ${first}, Nora just connected with your Personal Agent — thanks for being open to a quick 15-min chat Thu at 2:00 PM PT. Here’s the short context before we speak: ${goal}`
+        followUpDraft: `Hi ${first}, Nora just checked in with your agent — thanks for being open to a quick 15-min chat Thu at 2:00 PM PT. Here’s the short context: ${goal}`
       }
     };
 
     updateThread(thread.candidateKey, t => {
-      t.messages.push(summaryRecord);
+      t.messages.push(record);
       t.status = 'agent_handoff';
     });
-    STATE.callRunning = false;
+    window.TwinMindEngine?.ingestEvent?.({ type: 'a2a_handoff', person: thread.person });
     render();
   }
 
@@ -503,7 +470,6 @@
       STATE.callAuthOpen = false;
       render();
     });
-
     root.querySelectorAll('[data-open-existing]').forEach(btn => {
       btn.addEventListener('click', () => {
         const t = getThread(btn.dataset.openExisting);
@@ -517,53 +483,15 @@
       STATE.evoExpanded = !STATE.evoExpanded;
       render();
     });
-
     root.querySelector('[data-toggle-compare]')?.addEventListener('click', () => {
       STATE.showCompare = !STATE.showCompare;
       render();
     });
-
-    root.querySelectorAll('[data-sim-evolve]').forEach(btn => {
-      btn.addEventListener('click', () => runSimulateAndEvolve(activeThread));
-    });
-
-    root.querySelector('[data-log-external-reply]')?.addEventListener('click', () => {
-      const evolved = window.TwinReplyOptimizer.recordReply(activeThread.person, {
-        provenance: 'self_reported',
-        channel: activeThread.person.channel
-      });
-      updateThread(activeThread.candidateKey, t => {
-        t.messages.push({
-          id: 'm_' + Date.now(),
-          kind: 'text',
-          sender: 'them',
-          text: 'Marked as replied externally (self-reported).',
-          provenance: 'self_reported',
-          createdAt: Date.now()
-        });
-        t.status = 'replied';
-      });
-      render();
-      if (typeof STATE.onEvolvedCallback === 'function') STATE.onEvolvedCallback(evolved);
-    });
-
-    root.querySelector('[data-open-a2a]')?.addEventListener('click', () => {
-      STATE.callAuthOpen = true;
-      render();
-    });
-
-    root.querySelector('[data-cancel-a2a]')?.addEventListener('click', () => {
-      STATE.callAuthOpen = false;
-      render();
-    });
-
-    root.querySelector('[data-a2a-goal]')?.addEventListener('input', e => {
-      STATE.callGoalDraft = e.target.value;
-    });
-
-    root.querySelector('[data-authorize-a2a]')?.addEventListener('click', () => {
-      runAgentToAgentPreview(activeThread);
-    });
+    root.querySelector('[data-preview-reply]')?.addEventListener('click', () => runPreviewReplyAndEvolve(activeThread));
+    root.querySelector('[data-open-a2a]')?.addEventListener('click', () => { STATE.callAuthOpen = true; render(); });
+    root.querySelector('[data-cancel-a2a]')?.addEventListener('click', () => { STATE.callAuthOpen = false; render(); });
+    root.querySelector('[data-a2a-goal]')?.addEventListener('input', e => { STATE.callGoalDraft = e.target.value; });
+    root.querySelector('[data-authorize-a2a]')?.addEventListener('click', () => runVoiceIntroPreview(activeThread));
 
     root.querySelectorAll('[data-toggle-transcript]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -586,29 +514,18 @@
     });
 
     const input = root.querySelector('[data-msg-input]');
-    input?.addEventListener('input', e => {
-      STATE.draftText = e.target.value;
-    });
+    input?.addEventListener('input', e => { STATE.draftText = e.target.value; });
 
     root.querySelector('[data-msg-form]')?.addEventListener('submit', e => {
       e.preventDefault();
       const text = (input?.value || '').trim();
       if (!text) return;
       updateThread(activeThread.candidateKey, t => {
-        t.messages.push({
-          id: 'm_' + Date.now(),
-          kind: 'text',
-          sender: 'you',
-          text,
-          provenance: 'user_sent',
-          createdAt: Date.now()
-        });
+        t.messages.push({ id: 'm_' + Date.now(), kind: 'text', sender: 'you', text, provenance: 'user_sent', createdAt: Date.now() });
         if (t.status === 'ready') t.status = 'sent';
       });
-      window.TwinReplyOptimizer.recordSend(activeThread.person, {
-        channel: activeThread.person.channel,
-        provenance: 'user_sent'
-      });
+      window.TwinReplyOptimizer.recordSend(activeThread.person, { channel: activeThread.person.channel, provenance: 'user_sent' });
+      window.TwinMindEngine?.ingestEvent?.({ type: 'message_sent', person: activeThread.person, channel: activeThread.person.channel });
       STATE.draftText = '';
       render();
     });

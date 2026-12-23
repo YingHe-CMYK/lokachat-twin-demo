@@ -91,24 +91,21 @@
     const org = person.organization || 'your team';
     const goalPhrase = cleanGoalPhrase(goal);
     const ask = person.askFirst || `what was the first signal that proved your approach worked at ${org}?`;
-    const proofSnippet = (person.bio || '').split(/(?<=[.!?])\s+/)[0]?.replace(/\.$/, '') || `your work at ${org}`;
-    const shortProof = proofSnippet.length > 86 ? proofSnippet.slice(0, 83) + '…' : proofSnippet;
-
     const genericV1 = `Hi ${firstName}, I’m working on ${goalPhrase} and came across your profile at ${org}. Would you have time for a quick chat this week to share your thoughts?`;
 
     let drafted = '';
     if (style === 'Warm') {
-      drafted = `Hi ${firstName} — really enjoyed reading about ${org} (${shortProof}). We’re exploring ${goalPhrase}, and I’d love to hear your take: ${ask}`;
+      drafted = `Hi ${firstName} — really appreciated reading about what you built at ${org}. As we look closely at ${goalPhrase}, I’d love your take: ${ask}`;
     } else if (style === 'Direct' || judgment === 'demand') {
-      drafted = `Hi ${firstName}, saw your work at ${org}. Quick question as we validate ${goalPhrase}: ${ask}`;
+      drafted = `Hi ${firstName}, saw your work at ${org}. Quick question: ${ask}`;
     } else {
-      // Concise + Evidence-cited (default high-reply format)
-      drafted = `Hi ${firstName}, I read about ${org} (${shortProof}). ${ask}`;
+      // Brief + Evidence-cited (default high-reply format)
+      drafted = `Hi ${firstName}, I’ve been following your work at ${org}. ${ask}`;
     }
 
     if (gen >= 2) {
       // Evolved generation keeps it tighter to 1 answerable question + explicit work proof
-      drafted = `Hi ${firstName}, I saw your verified work at ${org} — ${ask}`;
+      drafted = `Hi ${firstName}, I’ve been looking closely at your verified work at ${org} — ${ask}`;
     }
 
     return {
@@ -126,19 +123,22 @@
     const sum = summarize();
     const draft = composeDraft(person, { goal, style, judgment });
     const pillText = sum.generation > 1
-      ? `Outreach Agent · Gen ${sum.generation} · +${sum.liftPp || 19}% reply rate`
-      : 'Outreach Agent · Gen 1 · Learning from replies';
+      ? `Sharper draft · +${sum.liftPp || 19}%`
+      : '';
 
     return {
       generation: sum.generation,
+      hasEvolved: sum.generation > 1,
       pillText,
       isDemoData: sum.isDemoData,
       totalSent: sum.totalSent,
       totalReplied: sum.totalReplied,
       winningInsight: sum.generation > 1
-        ? `Evidence-cited + 1 focused question leads at ${Math.max(46, sum.overallRatePct)}% (+${sum.liftPp || 19}pp vs generic intros).`
-        : 'Baseline Gen 1 cites verified work + 1 answerable question. Send or simulate a reply to watch it evolve.',
-      appliedChange: draft.reason,
+        ? `One specific proof + one direct question drew ${Math.max(46, sum.overallRatePct)}% replies (+${sum.liftPp || 19}pp vs general intros).`
+        : 'Opening with one verified detail and one concrete question.',
+      appliedChange: sum.generation > 1
+        ? `Trimmed opener and led directly with verified work at ${person.organization || 'their team'}.`
+        : `Written in your ${style.toLowerCase()} voice using verified public work.`,
       beforeAfter: {
         before: draft.beforeText,
         after: draft.text
