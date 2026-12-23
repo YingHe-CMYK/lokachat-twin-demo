@@ -910,20 +910,18 @@
     });
 
     window.addEventListener('twin:mind-updated', () => {
-      const root = document.getElementById('twinWorkbenchRoot');
+      const root = document.getElementById('day1TwinApp');
       const typing = document.activeElement && root && root.contains(document.activeElement)
         && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
       if (typing || STATE.revisingWhisperId) {
         const badge = root?.querySelector('.quiet-msg-count');
         const inboxBtn = root?.querySelector('[data-open-inbox]');
-        const count = window.TwinMessagesDrawer?.getThreadCount?.() || 0;
-        if (inboxBtn) {
-          if (count > 0) {
-            if (badge) badge.textContent = String(count);
-            else inboxBtn.insertAdjacentHTML('beforeend', `<span class="quiet-msg-count">${count}</span>`);
-          } else if (badge) {
-            badge.remove();
-          }
+        const count = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0).length;
+        if (badge) {
+          badge.textContent = String(count);
+          badge.hidden = count === 0;
+        } else if (inboxBtn && count > 0) {
+          inboxBtn.insertAdjacentHTML('beforeend', `<span class="quiet-msg-count" id="quietMsgCount">${count}</span>`);
         }
         return;
       }
@@ -931,10 +929,10 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
+  if (document.body) {
+    init();
   } else {
-    setTimeout(init, 0);
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   }
 
   window.TwinFinderWorkbench = Object.freeze({

@@ -36,6 +36,7 @@
 /* =========================================================================
    1. SHELL RESET: Hide legacy sidebar, workspace chrome & orb
    ========================================================================= */
+html.quiet-boot body,
 body.day1-twin-shell {
   margin: 0 !important;
   padding: 0 !important;
@@ -49,6 +50,11 @@ body.day1-twin-shell {
   -webkit-font-smoothing: antialiased;
 }
 
+html.quiet-boot body > header:not(.quiet-topbar),
+html.quiet-boot body > main#workspace,
+html.quiet-boot body > main#home,
+html.quiet-boot body > section#setup,
+html.quiet-boot body > section#twinAppsPopover,
 body.day1-twin-shell > header:not(.quiet-topbar),
 body.day1-twin-shell > main#workspace,
 body.day1-twin-shell > main#home,
