@@ -1,219 +1,199 @@
-/* Versioned iteration store for continuous multi-dimensional score optimization. */
+/* Persistent 1:1 Twin cognition profile + lightweight score iteration history. */
 (() => {
-  const STORAGE_KEY = 'loka-twin-iterations-v2';
-  const PREF_KEY = 'loka-twin-preferences-v2';
+  const PROFILE_KEY = 'loka-twin-cognition-v3';
+  const SNAPSHOT_KEY = 'loka-twin-snapshots-v3';
 
   function readJson(key, fallback) {
     try {
-      const parsed = JSON.parse(localStorage.getItem(key) || 'null');
-      return parsed && typeof parsed === 'object' ? parsed : fallback;
+      const v = JSON.parse(localStorage.getItem(key) || 'null');
+      return v && typeof v === 'object' ? v : fallback;
     } catch {
       return fallback;
     }
   }
 
   function writeJson(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
   }
 
-  function defaultPreferences() {
+  const LENS_META = {
+    evidence: {
+      id: 'evidence',
+      shortLabel: 'Evidence-first',
+      label: 'Prioritize verified evidence',
+      twinNote: 'I’ll weigh multi-source proof, named outcomes, and counterparty checks highest before recommending anyone.',
+      actions: [
+        { tag: 'Cross-verify', title: 'Audit cash-flow exchange builders & buyers', detail: 'Compare Pipe founder Harry Hurst with institutional buyer Will Davis (KSD Capital).', query: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.' },
+        { tag: 'Verify deals', title: 'Cross-check AI infrastructure seed investors', detail: 'Rank active seed partners by corroborated AI portfolio proof and direct routes.', query: 'We build AI infrastructure and are raising a seed round. Who should we meet?' },
+        { tag: 'Check proof', title: 'Verify revenue-based acquisition funders', detail: 'Compare published financing cases like Braavo Capital’s Lovi cohort deal.', query: 'Find investors who fund customer acquisition with repayment tied to subscription revenue.' }
+      ]
+    },
+    demand: {
+      id: 'demand',
+      shortLabel: 'Fast demand test',
+      label: 'Validate market demand fast',
+      twinNote: 'I’ll surface people with direct reachable routes first and keep your openers short to test real demand quickly.',
+      actions: [
+        { tag: 'Direct outreach', title: 'Reach marketplace founders who solved cold start', detail: 'Find repeat founders with verified X & direct routes to test demand fast.', query: 'Find marketplace founders who brought in the first buyers and verified seller revenue.' },
+        { tag: 'Fast replies', title: 'Contact direct-email AI seed backers', detail: 'Prioritize active partners with verified direct emails for quick market feedback.', query: 'We build AI infrastructure and are raising a seed round with direct public email.' },
+        { tag: 'Test workflow', title: 'Connect with Voice AI & Agent builders', detail: 'Hands-on founders building voice receptionists and workflow automation.', query: 'Find founders who built voice AI agents and workflow products.' }
+      ]
+    },
+    owner: {
+      id: 'owner',
+      shortLabel: 'Direct owners',
+      label: 'Direct decision-makers',
+      twinNote: 'I’ll prioritize founders, general partners, and hands-on owners who can decide without handoffs.',
+      actions: [
+        { tag: 'Decision-makers', title: 'Find GPs leading AI infrastructure rounds', detail: 'Filter toward managing partners with firsthand deal ownership.', query: 'Find general partners leading AI infrastructure seed rounds.' },
+        { tag: 'Founders', title: 'Meet exchange founders who built underwriting', detail: 'Connect directly with founders who personally designed buyer & seller verification.', query: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.' },
+        { tag: 'Capital owners', title: 'Reach credit & acquisition financing leads', detail: 'Direct CEO and managing director routes at Braavo, PvX, and General Catalyst.', query: 'Find the partner at Braavo Capital or General Catalyst who can discuss acquisition financing.' }
+      ]
+    }
+  };
+
+  function defaultProfile() {
     return {
-      tags: {},          // { tag: { good: n, bad: n } }
-      feedback: {},      // { candidateKey: { verdict: 'good'|'bad', reason?: string, at } }
-      dismissed: [],     // [candidateKey]
+      identity: 'Founder',            // 'Founder' | 'Investor' | 'Operator'
+      goal: 'Validate & build our cash-flow / AI product',
+      judgment: 'evidence',           // 'evidence' | 'demand' | 'owner'
+      style: 'Concise',               // 'Concise' | 'Warm' | 'Direct'
+      focusDimension: '',             // '' or one of 5 dimension keys
       customWeights: null,
-      presetId: 'balanced'
+      tags: {},                       // { tag: { good, bad } }
+      feedback: {},                   // { candidateKey: { verdict, reason } }
+      dismissed: [],
+      lessons: [
+        'Prefers multi-source verification over title-only profiles'
+      ],
+      recentQueries: []
     };
   }
 
-  function getPreferences() {
-    return { ...defaultPreferences(), ...readJson(PREF_KEY, {}) };
+  function getProfile() {
+    return { ...defaultProfile(), ...readJson(PROFILE_KEY, {}) };
   }
 
-  function savePreferences(next) {
-    writeJson(PREF_KEY, next);
+  function saveProfile(next) {
+    writeJson(PROFILE_KEY, next);
     return next;
   }
 
-  function getSessions() {
-    return readJson(STORAGE_KEY, {});
-  }
-
-  function saveSessions(sessions) {
-    writeJson(STORAGE_KEY, sessions);
-  }
-
-  function queryHash(query) {
-    return String(query || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 140) || 'default';
+  function updateProfile(patch, lesson = '') {
+    const current = getProfile();
+    const next = { ...current, ...patch };
+    if (patch.judgment && patch.judgment !== current.judgment) {
+      next.customWeights = null;
+      next.focusDimension = '';
+    }
+    if (lesson) {
+      next.lessons = [lesson, ...(next.lessons || []).filter(l => l !== lesson)].slice(0, 6);
+    }
+    return saveProfile(next);
   }
 
   function activeWeights() {
-    const prefs = getPreferences();
-    if (prefs.customWeights) return window.TwinScoringEngine.normalizeWeights(prefs.customWeights);
-    const preset = window.TwinScoringEngine.PRESETS[prefs.presetId] || window.TwinScoringEngine.PRESETS.balanced;
-    return window.TwinScoringEngine.normalizeWeights(preset.weights);
+    const profile = getProfile();
+    const base = profile.customWeights || window.TwinScoringEngine.LENS_WEIGHTS[profile.judgment] || window.TwinScoringEngine.LENS_WEIGHTS.balanced;
+    return window.TwinScoringEngine.weightsForFocus(base, profile.focusDimension);
   }
 
-  function snapshotFromScored(scored) {
-    return {
+  function setFocusDimension(dimKey) {
+    const profile = getProfile();
+    profile.focusDimension = profile.focusDimension === dimKey ? '' : dimKey;
+    return saveProfile(profile);
+  }
+
+  function setCustomWeights(weights, lesson = '') {
+    const profile = getProfile();
+    profile.customWeights = window.TwinScoringEngine.normalizeWeights(weights);
+    if (lesson) {
+      profile.lessons = [lesson, ...(profile.lessons || []).filter(l => l !== lesson)].slice(0, 6);
+    }
+    return saveProfile(profile);
+  }
+
+  function recordFeedback(candidate, verdict, reason = '') {
+    const profile = getProfile();
+    const prev = profile.feedback[candidate.key];
+    const tags = [...new Set([...(candidate.person.tags || []), candidate.person.roleCategory, candidate.person.organization].filter(Boolean))];
+    for (const tag of tags) {
+      const b = profile.tags[tag] || (profile.tags[tag] = { good: 0, bad: 0 });
+      if (prev && prev.verdict !== verdict) {
+        b[prev.verdict === 'good' ? 'good' : 'bad'] = Math.max(0, b[prev.verdict === 'good' ? 'good' : 'bad'] - 1);
+      }
+      if (!prev || prev.verdict !== verdict) {
+        b[verdict === 'good' ? 'good' : 'bad']++;
+      }
+    }
+    profile.feedback[candidate.key] = { verdict, reason, at: Date.now() };
+
+    let lesson = '';
+    if (verdict === 'good') {
+      lesson = `Liked ${candidate.person.name} (${candidate.person.organization}) — boost similar profiles`;
+    } else if (reason === 'Not hands-on') {
+      profile.focusDimension = 'contribution';
+      lesson = 'Prioritize hands-on personal contribution over general titles';
+    } else if (reason === 'Weak proof') {
+      profile.focusDimension = 'crossVerify';
+      lesson = 'Require stronger cross-verified outcomes and multi-source proof';
+    } else if (reason === 'Hard to reach') {
+      profile.focusDimension = 'contactability';
+      lesson = 'Prioritize candidates with direct verified contact paths';
+    } else {
+      lesson = `Deprioritized matches like ${candidate.person.name}`;
+    }
+    profile.lessons = [lesson, ...(profile.lessons || []).filter(l => l !== lesson)].slice(0, 6);
+    saveProfile(profile);
+    return { profile, lesson };
+  }
+
+  function rememberQuery(query) {
+    const profile = getProfile();
+    const cleaned = String(query || '').trim();
+    if (!cleaned) return profile;
+    profile.recentQueries = [cleaned, ...(profile.recentQueries || []).filter(q => q !== cleaned)].slice(0, 6);
+    return saveProfile(profile);
+  }
+
+  function queryKey(q) {
+    return String(q || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 120) || 'default';
+  }
+
+  function getSnapshot(query) {
+    const all = readJson(SNAPSHOT_KEY, {});
+    return all[queryKey(query)] || null;
+  }
+
+  function saveSnapshot(query, scored) {
+    const all = readJson(SNAPSHOT_KEY, {});
+    const prev = all[queryKey(query)] || { iteration: 0 };
+    const next = {
+      iteration: (prev.iteration || 0) + 1,
+      at: Date.now(),
       weights: scored.weights,
       ranking: scored.candidates.map(c => ({
         key: c.key,
-        name: c.person.name,
-        total: c.total,
         rank: c.rank,
+        total: c.total,
         scores: c.scoresMap
       }))
     };
-  }
-
-  function recordIteration(query, scored, { trigger = 'initial', summary = 'Initial multi-dimensional ranking', weightDiff = null, anchorName = '' } = {}) {
-    const id = queryHash(query);
-    const sessions = getSessions();
-    const session = sessions[id] || { id, query, activeVersion: 0, versions: [] };
-    const prev = session.versions.at(-1) || null;
-    const versionNum = session.versions.length + 1;
-    const entry = {
-      version: versionNum,
-      at: Date.now(),
-      trigger,
-      summary,
-      anchorName,
-      weightDiff,
-      ...snapshotFromScored(scored)
-    };
-    session.versions.push(entry);
-    if (session.versions.length > 15) {
-      session.versions = session.versions.slice(-15);
-    }
-    session.activeVersion = entry.version;
-    sessions[id] = session;
-    saveSessions(sessions);
-    return { session, entry, prev };
-  }
-
-  function getSession(query) {
-    const sessions = getSessions();
-    return sessions[queryHash(query)] || null;
-  }
-
-  function getLatestSnapshot(query) {
-    const session = getSession(query);
-    if (!session || !session.versions.length) return null;
-    return session.versions.find(v => v.version === session.activeVersion) || session.versions.at(-1);
-  }
-
-  function setWeights(weights, presetId = 'custom') {
-    const prefs = getPreferences();
-    const normalized = window.TwinScoringEngine.normalizeWeights(weights);
-    prefs.customWeights = normalized;
-    prefs.presetId = presetId;
-    savePreferences(prefs);
-    return normalized;
-  }
-
-  function applyPreset(presetId) {
-    const preset = window.TwinScoringEngine.PRESETS[presetId] || window.TwinScoringEngine.PRESETS.balanced;
-    return setWeights(preset.weights, preset.id);
-  }
-
-  function nudgeDimensionWeight(dimKey, direction = 1) {
-    const current = activeWeights();
-    const next = { ...current };
-    const step = 0.06 * direction;
-    next[dimKey] = Math.max(0.05, Math.min(0.45, (next[dimKey] || 0.15) + step));
-    const normalized = setWeights(next, 'custom');
-    const diff = {};
-    for (const k of Object.keys(normalized)) {
-      const delta = Number((normalized[k] - current[k]).toFixed(3));
-      if (Math.abs(delta) >= 0.005) diff[k] = delta;
-    }
-    return { weights: normalized, diff };
-  }
-
-  function recordCandidateFeedback(candidate, verdict, reason = '') {
-    const prefs = getPreferences();
-    const prev = prefs.feedback[candidate.key];
-    const tags = [...new Set([...(candidate.person.tags || []), candidate.person.roleCategory, candidate.person.organization].filter(Boolean))];
-    for (const tag of tags) {
-      const bucket = prefs.tags[tag] || (prefs.tags[tag] = { good: 0, bad: 0 });
-      if (prev && prev.verdict !== verdict) {
-        bucket[prev.verdict === 'good' ? 'good' : 'bad'] = Math.max(0, bucket[prev.verdict === 'good' ? 'good' : 'bad'] - 1);
-      }
-      if (!prev || prev.verdict !== verdict) {
-        bucket[verdict === 'good' ? 'good' : 'bad']++;
-      }
-    }
-    prefs.feedback[candidate.key] = { verdict, reason, at: Date.now() };
-
-    let weightNote = '';
-    if (verdict === 'bad' && reason) {
-      const current = activeWeights();
-      const next = { ...current };
-      if (reason === 'Need direct email') {
-        next.contact = Math.min(0.42, next.contact + 0.07);
-        next.reply = Math.min(0.42, next.reply + 0.04);
-        weightNote = 'Boosted Contact route & Reply likelihood';
-      } else if (reason === 'Role unverified' || reason === 'Wrong role') {
-        next.role = Math.min(0.42, next.role + 0.07);
-        weightNote = 'Boosted Role proof';
-      } else if (reason === 'Not hands-on') {
-        next.work = Math.min(0.42, next.work + 0.08);
-        weightNote = 'Boosted Work proof';
-      } else if (reason === 'Wrong domain') {
-        next.fit = Math.min(0.42, next.fit + 0.07);
-        weightNote = 'Boosted Request fit';
-      }
-      prefs.customWeights = window.TwinScoringEngine.normalizeWeights(next);
-      prefs.presetId = 'custom';
-    }
-    savePreferences(prefs);
-    return { prefs, weightNote };
-  }
-
-  function toggleDismiss(candidateKey, dismiss = true) {
-    const prefs = getPreferences();
-    const set = new Set(prefs.dismissed || []);
-    if (dismiss) set.add(candidateKey);
-    else set.delete(candidateKey);
-    prefs.dismissed = [...set];
-    savePreferences(prefs);
-    return prefs.dismissed;
-  }
-
-  function restoreVersion(query, versionNumber) {
-    const sessions = getSessions();
-    const id = queryHash(query);
-    const session = sessions[id];
-    if (!session) return null;
-    const found = session.versions.find(v => v.version === versionNumber);
-    if (!found) return null;
-    session.activeVersion = found.version;
-    saveSessions(sessions);
-    setWeights(found.weights, 'custom');
-    return found;
-  }
-
-  function resetAll() {
-    savePreferences(defaultPreferences());
-    saveSessions({});
+    all[queryKey(query)] = next;
+    writeJson(SNAPSHOT_KEY, all);
+    return next;
   }
 
   window.TwinIterationStore = Object.freeze({
-    getPreferences,
-    savePreferences,
+    LENS_META,
+    getProfile,
+    updateProfile,
     activeWeights,
-    setWeights,
-    applyPreset,
-    nudgeDimensionWeight,
-    recordCandidateFeedback,
-    toggleDismiss,
-    recordIteration,
-    getSession,
-    getLatestSnapshot,
-    restoreVersion,
-    resetAll
+    setFocusDimension,
+    setCustomWeights,
+    recordFeedback,
+    rememberQuery,
+    getSnapshot,
+    saveSnapshot
   });
 })();

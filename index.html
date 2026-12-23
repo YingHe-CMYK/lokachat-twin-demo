@@ -1603,7 +1603,7 @@ body:has(.landing:not([hidden]))::before{background:none}
 <link rel="stylesheet" href="people-palette.css?v=contacts-workspace">
 <link rel="stylesheet" href="twin-workspace-example.css">
 <link rel="stylesheet" href="twin-apps.css?v=people-visible-v2">
-<link rel="stylesheet" href="twin-polish.css?v=twin-polish-v4">
+<link rel="stylesheet" href="twin-polish.css?v=day1-v2">
 <style>
 #productPage .people-page{width:min(100%,1040px)}
 #productPage:has(.people-conversation-shell){overflow:hidden;padding:16px clamp(12px,1.4vw,24px)}
@@ -2037,11 +2037,12 @@ body:has(.setup:not([hidden])) { background: var(--surface); }
 <script src="twin-call.js"></script>
 <script src="twin-workspace-example.js?v=recommendations"></script>
 <script src="twin-apps.js?v=people-visible-v3"></script>
-<script src="twin-people-corpus.js?v=twin-polish-v1"></script>
-<script src="twin-scoring-engine.js?v=twin-polish-v1"></script>
-<script src="twin-iteration-store.js?v=twin-polish-v1"></script>
-<script src="twin-reply-optimizer.js?v=twin-polish-v3"></script>
-<script src="twin-finder-workbench.js?v=twin-polish-v3"></script>
+<script src="twin-people-corpus.js?v=day1-v1"></script>
+<script src="twin-scoring-engine.js?v=day1-v2"></script>
+<script src="twin-iteration-store.js?v=day1-v1"></script>
+<script src="twin-reply-optimizer.js?v=day1-v1"></script>
+<script src="twin-messages-drawer.js?v=day1-v2"></script>
+<script src="twin-finder-workbench.js?v=day1-v2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const exampleParams=new URLSearchParams(location.search);
@@ -9253,7 +9254,7 @@ function openTwinApp(key){
  $("homePeopleLists").hidden=key!=="people";
  $("jumpToPeopleLists").hidden=true;
  if(key==="people"){
-  if(window.TwinFinderWorkbench)window.TwinFinderWorkbench.renderHomeDirectory();
+  if(window.TwinFinderWorkbench?.renderHomeDirectory)window.TwinFinderWorkbench.renderHomeDirectory();
   else if(!$("homePeopleLists").childElementCount){
    window.TwinPeopleListView.mount($("homePeopleLists"),{featured:true,openList:collection=>{
     setPage("people-lists");
