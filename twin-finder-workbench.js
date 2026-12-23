@@ -39,26 +39,19 @@
   ];
 
   const FUTURE_AGENTS = {
-    diligence: {
-      id: 'diligence',
-      name: 'Deep diligence',
+    cashflow: {
+      id: 'cashflow',
+      name: 'Cashflow Exchange',
       badge: 'Coming next',
-      desc: 'Runs the same 10-question cross-verification on any company, fund, or deal—checking customers, filings, and quiet red flags automatically.',
+      desc: 'Underwrite recurring-revenue cash flows, compare institutional buyer bids, and verify cohort terms using the same 10-question proof engine.',
       reuseNote: 'Reuses your Twin’s working hypothesis and proof-first bias with zero setup.'
     },
-    reach: {
-      id: 'reach',
-      name: 'Reach & intro',
+    lokaworld: {
+      id: 'lokaworld',
+      name: 'LokaWorld',
       badge: 'Coming next',
-      desc: 'Turns your verified thesis into sharp public notes or private 1-to-1 invitations that attract the right operators back to you.',
-      reuseNote: 'Reuses your Twin’s voice and silently evolves from real reply outcomes.'
-    },
-    more: {
-      id: 'more',
-      name: 'More super agents',
-      badge: 'Growing on your Twin',
-      desc: 'Your 1:1 Twin is the shared Super Input brain—every new agent (market watch, deal compare, relationship follow-through) plugs directly into it.',
-      reuseNote: 'One Twin memory · Many specialized agents · Always Minimal Output.'
+      desc: 'Explore economic scenarios, run live simulations, and open Studio—grounded directly in your Twin’s ongoing thesis and taste.',
+      reuseNote: 'One 1:1 Twin memory · Many specialized worlds & agents · Always Minimal Output.'
     }
   };
 
@@ -338,16 +331,13 @@
             <i class="agent-live-dot" aria-hidden="true"></i>
             <span>Find people</span>
           </button>
-          <button type="button" class="agent-pill ${STATE.previewAgentId === 'diligence' ? 'is-previewing' : ''}" data-select-agent="diligence">
-            <span>Deep diligence</span>
+          <button type="button" class="agent-pill ${STATE.previewAgentId === 'cashflow' ? 'is-previewing' : ''}" data-select-agent="cashflow">
+            <span>Cashflow Exchange</span>
             <small>Next</small>
           </button>
-          <button type="button" class="agent-pill ${STATE.previewAgentId === 'reach' ? 'is-previewing' : ''}" data-select-agent="reach">
-            <span>Reach &amp; intro</span>
+          <button type="button" class="agent-pill ${STATE.previewAgentId === 'lokaworld' ? 'is-previewing' : ''}" data-select-agent="lokaworld">
+            <span>LokaWorld</span>
             <small>Next</small>
-          </button>
-          <button type="button" class="agent-pill is-ghost ${STATE.previewAgentId === 'more' ? 'is-previewing' : ''}" data-select-agent="more">
-            <span>+ More agents</span>
           </button>
         </div>
 
