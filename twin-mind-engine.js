@@ -1,8 +1,47 @@
-/* 1:1 Twin Mind Engine: Persistent Real-Time Intelligent Attention + Theory of Mind (Super Input Brain). */
+/* 1:1 Twin Mind & Similarity Engine: Persistent Attention + Theory of Mind + Data Collection & Training Similarity Growth. */
 (() => {
-  const STORAGE_KEY = 'loka-twin-mind-v5';
+  const STORAGE_KEY = 'loka-twin-mind-v6';
   const DEFAULT_NAME = 'Nora';
   const DEFAULT_GOAL = 'Building a recurring-revenue exchange and verifying how institutional buyers underwrite bids';
+
+  const SOURCE_CATALOG = [
+    {
+      id: 'linkedin',
+      title: 'LinkedIn / Public Bio',
+      desc: 'Collect work history, operating roles, and verified track record.',
+      placeholder: 'https://linkedin.com/in/your-profile',
+      boost: 8
+    },
+    {
+      id: 'x',
+      title: 'X / Public Writing',
+      desc: 'Learn your voice, thesis patterns, and people you follow closely.',
+      placeholder: 'https://x.com/yourhandle',
+      boost: 7
+    },
+    {
+      id: 'github',
+      title: 'GitHub / Shipped Work',
+      desc: 'Index repositories, technical depth, and firsthand projects.',
+      placeholder: 'https://github.com/yourhandle',
+      boost: 6
+    },
+    {
+      id: 'notes',
+      title: 'Personal Notes & Thesis',
+      desc: 'Import working hypotheses, deal criteria, and judgment guardrails.',
+      placeholder: 'e.g. Institutional buyers only bid once billing data removes adverse selection',
+      boost: 6
+    }
+  ];
+
+  const TRAINING_CATALOG = [
+    { id: 't_onboard', title: 'Name & initialize your 1:1 Twin', desc: 'Complete the 3-step personal setup.', boost: 10 },
+    { id: 't_tom', title: 'Calibrate Theory of Mind read', desc: 'Confirm or correct how your Twin reads your current focus.', boost: 4 },
+    { id: 't_search', title: 'Run a 10-question Find people search', desc: 'Let your Twin score and verify real candidates.', boost: 4 },
+    { id: 't_iterate', title: 'Auto-iterate a low-match group', desc: 'Raise a ~50% batch across 3 rounds of cross-checks.', boost: 4 },
+    { id: 't_feedback', title: 'Rate a candidate match (Yes / No)', desc: 'Teach your Twin which operating profiles fit you best.', boost: 3 }
+  ];
 
   function clipWords(text, max = 96) {
     const s = String(text || '').trim().replace(/\s+/g, ' ');
@@ -16,9 +55,17 @@
     return { evidence: 'Proof first', demand: 'Fast signal', owner: 'Direct owners' }[bias] || 'Proof first';
   }
 
-  /* Build the signature Super Input Dual-Layer Card:
-     1) Observed (3rd-person Persistent Real-Time Intelligent Attention: multi-factor + silence)
-     2) Inferred (1st-person Theory of Mind: beliefs, doubts, hesitations) */
+  function computeSimilarity(state) {
+    let score = 54;
+    for (const src of SOURCE_CATALOG) {
+      if (state.connectedSources?.[src.id]?.connected) score += src.boost;
+    }
+    for (const t of TRAINING_CATALOG) {
+      if (state.completedTasks?.[t.id]) score += t.boost;
+    }
+    return Math.min(99, score);
+  }
+
   function buildCognitivePair({ twinName, role, currentGoal, bias, tone }) {
     const name = String(twinName || DEFAULT_NAME).trim() || DEFAULT_NAME;
     const goal = String(currentGoal || DEFAULT_GOAL).trim();
@@ -35,7 +82,7 @@
         actionQuery: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
         offOptions: [
           { label: 'Focus on faster direct reach', bias: 'demand', note: 'Shifted to direct-reach operators first.' },
-          { label: 'Prioritize hands-on founders only', bias: 'owner', note: 'Shifted to hands-on founders only.' }
+          { label: 'Hands-on founders only', bias: 'owner', note: 'Shifted to hands-on founders only.' }
         ],
         status: 'active',
         feedbackNote: ''
@@ -51,9 +98,9 @@
     return {
       id: 'pair_primary',
       observedLabel: 'Persistent attention · live profile signals',
-      observed: `Tracked your ${String(role || 'Founder').toLowerCase()} goal (“${clipWords(goal, 74)}”) and calibrated against ${biasLabelOf(bias).toLowerCase()} standards.`,
+      observed: `Tracked your ${String(role || 'Founder').toLowerCase()} goal (“${clipWords(goal, 74)}”) calibrated for ${biasLabelOf(bias).toLowerCase()}.`,
       inferredLabel: `Theory of Mind · ${name}’s read`,
-      inferred: `You don’t want generic advisors—you want ${biasPhrase} who have actually crossed the exact bottleneck you’re facing, written to in a ${String(tone || 'Brief').toLowerCase()} voice.`,
+      inferred: `You don’t want generic advice—you want ${biasPhrase} who crossed this exact bottleneck, written to in a ${String(tone || 'Brief').toLowerCase()} voice.`,
       actionLabel: 'Deploy Find people →',
       actionQuery: goal,
       offOptions: [
@@ -71,8 +118,8 @@
     const role = 'Founder';
     const bias = 'evidence';
     const tone = 'Brief';
-    return {
-      version: 5,
+    const base = {
+      version: 6,
       onboarded: false,
       twinName,
       updatedAt: now,
@@ -81,14 +128,12 @@
       bias,
       tone,
       focusDimension: '',
-      attention: {
-        weeks: 6,
-        traces: 14,
-        silences: 1,
-        lastFlash: ''
-      },
-      hesitationInspections: [],  // candidate keys inspected without messaging (triggers live silent-trigger nudge!)
-      liveNudge: null,            // { id, text, actionLabel, dimKey }
+      attention: { weeks: 6, traces: 14, silences: 1, lastFlash: '' },
+      hesitationInspections: [],
+      liveNudge: null,
+      connectedSources: {},   // { [id]: { connected: true, value: string, connectedAt: number } }
+      completedTasks: {},     // { [id]: true }
+      lastSimilarityGain: '',
       conceptBoosts: { exchange: 0.5, buyer: 0.4, underwriting: 0.4 },
       avoidSignals: [],
       hypothesis: {
@@ -104,17 +149,23 @@
       ],
       revision: 1
     };
+    base.similarityPct = computeSimilarity(base);
+    return base;
   }
 
   function readState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object' && parsed.version === 5) return parsed;
+      if (parsed && typeof parsed === 'object' && parsed.version === 6) {
+        parsed.similarityPct = computeSimilarity(parsed);
+        return parsed;
+      }
     } catch {}
     return createSeedState();
   }
 
   function saveState(state) {
+    state.similarityPct = computeSimilarity(state);
     state.updatedAt = Date.now();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     window.dispatchEvent(new CustomEvent('twin:mind-updated', { detail: state }));
@@ -127,6 +178,16 @@
   function addMemory(state, line) {
     if (!line) return;
     state.remembered = [line, ...(state.remembered || []).filter(l => l !== line)].slice(0, 6);
+  }
+
+  function markTaskDone(state, taskId) {
+    if (state.completedTasks?.[taskId]) return 0;
+    const meta = TRAINING_CATALOG.find(t => t.id === taskId);
+    if (!meta) return 0;
+    state.completedTasks = { ...(state.completedTasks || {}), [taskId]: true };
+    const nextSim = computeSimilarity(state);
+    state.lastSimilarityGain = `+${meta.boost}% similarity · now ${nextSim}%`;
+    return meta.boost;
   }
 
   function syncLegacyStore(state) {
@@ -151,12 +212,9 @@
     }
     s.onboarded = true;
     s.focusDimension = '';
-    s.hypothesis = {
-      statement: clipWords(s.currentGoal, 108),
-      confidence: 0.74,
-      updatedAt: Date.now()
-    };
+    s.hypothesis = { statement: clipWords(s.currentGoal, 108), confidence: 0.74, updatedAt: Date.now() };
     s.cognitivePair = buildCognitivePair(s);
+    markTaskDone(s, 't_onboard');
     addMemory(s, `${s.twinName} initialized: ${s.role} · ${biasLabelOf(s.bias)} · ${s.tone}`);
     s.revision++;
     saveState(s);
@@ -164,22 +222,63 @@
     return s;
   }
 
+  function connectSource(sourceId, rawValue = '') {
+    const meta = SOURCE_CATALOG.find(item => item.id === sourceId);
+    if (!meta) return readState();
+    const s = readState();
+    const wasConnected = Boolean(s.connectedSources?.[sourceId]?.connected);
+    const val = String(rawValue || '').trim() || meta.placeholder;
+    s.connectedSources = {
+      ...(s.connectedSources || {}),
+      [sourceId]: { connected: true, value: val, connectedAt: Date.now() }
+    };
+    s.attention.traces = (s.attention.traces || 14) + 3;
+    const nextSim = computeSimilarity(s);
+    if (!wasConnected) {
+      s.lastSimilarityGain = `+${meta.boost}% from ${meta.title} · now ${nextSim}%`;
+      s.attention.lastFlash = `Collected ${meta.title} → 1:1 similarity rose to ${nextSim}%.`;
+      addMemory(s, `Connected ${meta.title} (+${meta.boost}% similarity)`);
+    } else {
+      s.lastSimilarityGain = `Updated ${meta.title} link · ${nextSim}% similarity`;
+    }
+    s.revision++;
+    saveState(s);
+    return s;
+  }
+
+  function disconnectSource(sourceId) {
+    const s = readState();
+    if (s.connectedSources?.[sourceId]) {
+      delete s.connectedSources[sourceId];
+      s.lastSimilarityGain = `Disconnected source · now ${computeSimilarity(s)}%`;
+      s.revision++;
+      saveState(s);
+    }
+    return s;
+  }
+
+  function completeTrainingTask(taskId) {
+    const s = readState();
+    const boost = markTaskDone(s, taskId);
+    if (boost > 0) {
+      s.attention.traces = (s.attention.traces || 14) + 1;
+      const meta = TRAINING_CATALOG.find(t => t.id === taskId);
+      addMemory(s, `Training completed: ${meta?.title || taskId} (+${boost}% similarity)`);
+      s.revision++;
+      saveState(s);
+    }
+    return s;
+  }
+
   function updateProfilePulse({ twinName, role, currentGoal, bias, tone } = {}) {
     const s = readState();
     if (twinName && String(twinName).trim()) s.twinName = String(twinName).trim().slice(0, 24);
     if (role) s.role = role;
-    if (bias) {
-      s.bias = bias;
-      s.focusDimension = '';
-    }
+    if (bias) { s.bias = bias; s.focusDimension = ''; }
     if (tone) s.tone = tone;
     if (currentGoal && String(currentGoal).trim()) {
       s.currentGoal = String(currentGoal).trim();
-      s.hypothesis = {
-        statement: clipWords(s.currentGoal, 108),
-        confidence: 0.78,
-        updatedAt: Date.now()
-      };
+      s.hypothesis = { statement: clipWords(s.currentGoal, 108), confidence: 0.78, updatedAt: Date.now() };
     }
     s.onboarded = true;
     s.attention.traces = (s.attention.traces || 14) + 1;
@@ -195,10 +294,10 @@
   function confirmCognitivePair() {
     const s = readState();
     s.cognitivePair.status = 'confirmed';
-    s.cognitivePair.feedbackNote = 'Model updated → locked as active Super Input.';
+    s.cognitivePair.feedbackNote = 'Locked as active Super Input';
     s.attention.traces = (s.attention.traces || 14) + 1;
-    s.attention.lastFlash = 'Model updated → prioritizing firsthand underwriting proof.';
-    s.hypothesis.confidence = Math.min(0.96, Number(((s.hypothesis.confidence || 0.7) + 0.1).toFixed(2)));
+    markTaskDone(s, 't_tom');
+    s.attention.lastFlash = `Theory of Mind confirmed · ${computeSimilarity(s)}% similar to you.`;
     s.conceptBoosts.buyer = (s.conceptBoosts.buyer || 0) + 0.4;
     addMemory(s, 'Confirmed Theory of Mind read: buyer underwriting proof is core gap');
     s.revision++;
@@ -217,17 +316,14 @@
       s.currentGoal = cleaned;
       s.hypothesis.statement = clipWords(cleaned, 108);
       s.cognitivePair = buildCognitivePair(s);
-      s.cognitivePair.inferred = `Adjusted from you — focusing on “${cleaned}” and filtering out surface-level profiles.`;
+      s.cognitivePair.inferred = `Adjusted from you — focusing on “${cleaned}” and filtering surface-level profiles.`;
       s.cognitivePair.actionQuery = cleaned;
-      s.cognitivePair.feedbackNote = 'Updated from your correction.';
-      s.attention.lastFlash = `Model updated → shifted toward “${clipWords(cleaned, 46)}”.`;
-      addMemory(s, `Corrected read: ${clipWords(cleaned, 70)}`);
+      s.cognitivePair.feedbackNote = 'Updated from your correction';
     } else {
-      s.cognitivePair.feedbackNote = note || `Updated → ${biasLabelOf(s.bias)}.`;
-      s.attention.lastFlash = `Model updated → ${note || biasLabelOf(s.bias)}.`;
-      addMemory(s, `Adjusted lens: ${biasLabelOf(s.bias)}`);
+      s.cognitivePair.feedbackNote = note || `Updated → ${biasLabelOf(s.bias)}`;
     }
     s.cognitivePair.status = 'revised';
+    markTaskDone(s, 't_tom');
     s.attention.traces = (s.attention.traces || 14) + 1;
     s.revision++;
     saveState(s);
@@ -235,7 +331,6 @@
     return s;
   }
 
-  /* Silent negative trigger in real time: inspecting 2+ profiles without messaging triggers a live Theory-of-Mind nudge */
   function recordInspectWithoutMessage(person) {
     if (!person?.key) return readState();
     const s = readState();
@@ -243,11 +338,10 @@
     if (!list.includes(person.key)) list.push(person.key);
     s.hesitationInspections = list.slice(-5);
     s.attention.traces = (s.attention.traces || 14) + 1;
-
     if (s.hesitationInspections.length >= 2 && !s.liveNudge) {
       s.attention.silences = (s.attention.silences || 1) + 1;
       s.liveNudge = {
-        id: 'nudge_hesitation_' + Date.now(),
+        id: 'nudge_' + Date.now(),
         text: `Noticed you checked ${s.hesitationInspections.length} profiles without writing — prioritize firsthand verified proof?`,
         actionLabel: 'Yes, tighten',
         dimKey: 'crossVerify'
@@ -284,26 +378,14 @@
   function updatePreferences(patch) {
     const s = readState();
     if (patch.twinName && String(patch.twinName).trim()) s.twinName = String(patch.twinName).trim().slice(0, 24);
-    if (patch.role) {
-      s.role = patch.role;
-      addMemory(s, `Working perspective: ${patch.role}`);
-    }
-    if (patch.bias) {
-      s.bias = patch.bias;
-      s.focusDimension = '';
-      addMemory(s, `Default ranking bias: ${biasLabelOf(patch.bias)}`);
-    }
-    if (patch.tone) {
-      s.tone = patch.tone;
-      addMemory(s, `Message voice: ${patch.tone}`);
-    }
+    if (patch.role) s.role = patch.role;
+    if (patch.bias) { s.bias = patch.bias; s.focusDimension = ''; }
+    if (patch.tone) s.tone = patch.tone;
     if (patch.currentGoal && String(patch.currentGoal).trim()) {
       s.currentGoal = String(patch.currentGoal).trim();
       s.hypothesis.statement = clipWords(s.currentGoal, 108);
     }
-    if ('focusDimension' in patch) {
-      s.focusDimension = patch.focusDimension || '';
-    }
+    if ('focusDimension' in patch) s.focusDimension = patch.focusDimension || '';
     s.revision++;
     saveState(s);
     syncLegacyStore(s);
@@ -323,14 +405,17 @@
       }
       s.hesitationInspections = [];
       s.liveNudge = null;
+      markTaskDone(s, 't_search');
     }
 
     if (event.type === 'batch_iterated' && event.round) {
-      s.attention.lastFlash = `Find people iterated → Round ${event.round} (${event.avgMatch}% avg match).`;
+      markTaskDone(s, 't_iterate');
+      s.attention.lastFlash = `Auto-iterated low-match batch → ${event.avgMatch}% avg match.`;
       addMemory(s, `Auto-iterated low-match batch to ${event.avgMatch}% avg match`);
     }
 
     if (event.type === 'candidate_feedback' && event.person) {
+      markTaskDone(s, 't_feedback');
       if (event.verdict === 'good') {
         s.attention.lastFlash = `Model updated → favoring profiles like ${event.person.name}.`;
         addMemory(s, `Useful match: ${event.person.name} (${event.person.organization || 'public record'})`);
@@ -399,10 +484,15 @@
   window.TwinMindEngine = Object.freeze({
     DEFAULT_NAME,
     DEFAULT_GOAL,
+    SOURCE_CATALOG,
+    TRAINING_CATALOG,
     biasLabelOf,
     getState,
     getTwinName,
     completeOnboarding,
+    connectSource,
+    disconnectSource,
+    completeTrainingTask,
     updateProfilePulse,
     confirmCognitivePair,
     refineCognitivePair,

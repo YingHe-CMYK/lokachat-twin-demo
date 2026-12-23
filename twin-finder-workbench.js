@@ -1,11 +1,4 @@
-/* LokaChat 1:1 Twin × Original SCOUT Card UI:
-   - Screen 1: 3-step Twin Naming & Personal Setup
-   - Screen 2: Single Unified Canvas
-     * Top Persistent Identity & Live Attention Pulse (Persistent Attention + Theory of Mind)
-     * Super Input Cognitive Pair Card (Observed × Inferred → Deploy Find people)
-     * Centered SCOUT Search Composer + Multi-Agent Capability Pills (Find people Live + Future Agents)
-     * Home: Original SCOUT 3-column 9 People to meet cards
-     * Results: Original SCOUT 780px Spacious Cards + Prominent 99% vs 51% 10-Check Score + Inline Expandables + Inline Message Composer + 1-Click Auto-Iterate (51% → 79% → 93%) */
+/* LokaChat WorkBuddy-Inspired Clean Main Composer + Peeking Cartoon Twin (Similarity & Authorizations Modal) + Original SCOUT Results. */
 (() => {
   const esc = v => String(v ?? '')
     .replaceAll('&', '&amp;')
@@ -44,7 +37,7 @@
       name: 'Cashflow Exchange',
       badge: 'Coming next',
       desc: 'Underwrite recurring-revenue cash flows, compare institutional buyer bids, and verify cohort terms using the same 10-question proof engine.',
-      reuseNote: 'Reuses your Twin’s working hypothesis and proof-first bias with zero setup.'
+      reuseNote: 'Reuses your Twin’s similarity profile and proof-first bias with zero setup.'
     },
     lokaworld: {
       id: 'lokaworld',
@@ -58,38 +51,41 @@
   const STATE = {
     mode: 'home',              // 'home' | 'clarify' | 'results'
     query: '',
-    anchorKey: '',
-    anchorName: '',
     clarification: null,
     searchResult: null,
     scored: null,
-    iterationRound: 1,         // 1 (~51%) -> 2 (~79%) -> 3 (~93%)
+    iterationRound: 1,
     iteratingAuto: false,
     iterationHistory: [],
-    reorderedFlash: false,
     curationNote: '',
-    mindDrawerOpen: false,
-    pulseEditing: false,
+    // WorkBuddy-style Twin Similarity & Authorizations Modal (opened by clicking the peeking cartoon Twin)
+    twinModalOpen: false,
+    twinTuneOpen: false,
+    sourceDrafts: {},
+    // WorkBuddy-style clean main canvas toggles
+    tomDrawerOpen: false,      // Light inline Theory-of-Mind read bar toggled from composer footer
     pairOffOpen: false,
-    previewAgentId: null,      // 'diligence' | 'reach' | 'more' | null
-    // Inline card expansions (zero heavy side drawer!)
-    expandedSections: new Set(), // keys like `${candKey}:checks`, `${candKey}:buyer`, `${candKey}:sources`
-    openComposerKeys: new Set(), // inline SCOUT message composer open inside card
+    peopleGridOpen: false,     // Expanded via 4th suggestion pill on Home
+    lensMenuOpen: false,
+    previewAgentId: null,
+    // Inline SCOUT card controls
+    expandedSections: new Set(),
+    openComposerKeys: new Set(),
     draftByKey: {},
-    feedbackByKey: {},           // 'yes' | 'no'
-    // 3-step onboarding state
+    feedbackByKey: {},
+    // 3-step onboarding
     obStep: 1,
     obName: 'Nora',
     obRole: 'Founder',
     obGoal: '',
     obBias: 'evidence',
     obTone: 'Brief',
-    // Pulse editor drafts
-    pulseName: 'Nora',
-    pulseRole: 'Founder',
-    pulseGoal: '',
-    pulseBias: 'evidence',
-    pulseTone: 'Brief',
+    // Modal tune drafts
+    tuneName: 'Nora',
+    tuneRole: 'Founder',
+    tuneGoal: '',
+    tuneBias: 'evidence',
+    tuneTone: 'Brief',
     mounted: false
   };
 
@@ -116,6 +112,7 @@
     STATE.obTone = STATE.obTone || mind.tone || 'Brief';
   }
 
+  /* Ultra-clean Topbar (Zero left sidebar, LokaChat palette preserved) */
   function renderTopbar(mind) {
     const twinName = mind.twinName || 'Nora';
     const threads = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0);
@@ -123,7 +120,7 @@
       <header class="quiet-topbar">
         <div class="quiet-topbar-inner">
           <div class="quiet-brand-group">
-            <button type="button" class="quiet-nora-anchor" data-toggle-mind aria-expanded="${STATE.mindDrawerOpen}" aria-label="Open ${esc(twinName)} mind">
+            <button type="button" class="quiet-nora-anchor" data-open-twin-modal aria-label="Open ${esc(twinName)} similarity and authorizations">
               <i class="quiet-pulse-dot" aria-hidden="true"></i>
               <span class="quiet-brand-title">${esc(mind.onboarded ? twinName : (STATE.obName || 'Your Twin'))}</span>
               <span class="quiet-brand-sub">· LokaChat</span>
@@ -149,6 +146,10 @@
 
     return `
       <section class="quiet-onboard" aria-label="Create your 1:1 Twin">
+        <div class="onboard-mascot-wrap">
+          <img src="twin-mascot.png?v=quiet-v8" alt="Loka Twin mascot" class="onboard-mascot-img">
+        </div>
+
         <div class="onboard-progress" aria-label="Step ${step} of 3">
           <div class="ob-dots">
             <span class="ob-dot ${step >= 1 ? 'is-done' : ''}"></span>
@@ -161,7 +162,7 @@
         ${step === 1 ? `
           <div class="onboard-head">
             <h1>Name your 1:1 Twin</h1>
-            <p>One personal AI that watches long-horizon signals, understands your intent, and dispatches super agents like Find people.</p>
+            <p>One personal AI that grows more similar to you with every link and training step—and dispatches super agents like Find people.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="1">
             <div class="onboard-field">
@@ -181,7 +182,7 @@
         ` : step === 2 ? `
           <div class="onboard-head">
             <h1>Tell ${esc(chosenName)} what you’re solving</h1>
-            <p>Give ${esc(chosenName)} your starting context so its Theory of Mind knows what counts as a real 95%+ match.</p>
+            <p>Give ${esc(chosenName)} your starting context so its Theory of Mind knows what counts as a 95%+ match.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="2">
             <div class="onboard-field">
@@ -209,7 +210,7 @@
         ` : `
           <div class="onboard-head">
             <h1>How ${esc(chosenName)} judges &amp; writes</h1>
-            <p>Set your default judgment lens and message voice. ${esc(chosenName)} keeps refining silently from your actions.</p>
+            <p>Set your default judgment lens and message voice. Tap ${esc(chosenName)} anytime to add links and raise similarity.</p>
           </div>
           <form class="onboard-card" data-ob-step-form="3">
             <div class="onboard-field">
@@ -238,31 +239,77 @@
     `;
   }
 
-  /* Persistent Top 1:1 Identity + Live Persistent Attention Pulse Bar */
-  function renderIdentityPulse(mind) {
+  /* WorkBuddy-Inspired Main Composer Dock:
+     - Top row: Capability pills (Find people · Cashflow Exchange · LokaWorld) + Peeking Cartoon Twin Mascot perched on top-right edge!
+     - Double-layer rounded white composer card + subtle frosted bottom strip (Twin similarity % & Theory-of-Mind toggle) */
+  function renderWorkBuddyComposer(mind, { currentQuery = '' } = {}) {
     const twinName = mind.twinName || 'Nora';
-    const biasLbl = window.TwinMindEngine.biasLabelOf(mind.bias);
+    const sim = mind.similarityPct || 64;
     const att = mind.attention || { weeks: 6, traces: 14, silences: 1 };
-    const goalText = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
+    const biasLbl = window.TwinMindEngine.biasLabelOf(mind.bias);
+    const preview = STATE.previewAgentId ? FUTURE_AGENTS[STATE.previewAgentId] : null;
+    const pair = mind.cognitivePair;
 
     return `
-      <div class="quiet-pulse-strip ${STATE.pulseEditing ? 'is-editing' : ''}" aria-label="Your 1:1 Twin pulse">
-        <div class="pulse-row">
-          <div class="pulse-id">
-            <span class="pulse-avatar" aria-hidden="true">${esc(initialsOf(twinName))}</span>
-            <div class="pulse-copy">
-              <div class="pulse-meta">
-                <strong>${esc(twinName)}</strong>
-                <span class="pulse-sep">·</span>
-                <span>${esc(mind.role || 'Founder')}</span>
-                <span class="pulse-sep">·</span>
-                <span>${esc(biasLbl)}</span>
-                <span class="pulse-live-tag"><i class="live-tiny-dot"></i> Watching · ${att.weeks}w · ${att.traces} traces · ${att.silences} silence</span>
-              </div>
-              <p class="pulse-goal">${esc(att.lastFlash || truncateCopy(goalText, 92))}</p>
-            </div>
+      <div class="wb-stage-box">
+        <!-- Row above composer: Capability pills on left + Peeking Cartoon Twin on right edge -->
+        <div class="wb-top-rail">
+          <div class="wb-skill-pills" role="tablist" aria-label="Super agents mounted on your Twin">
+            <button type="button" class="agent-pill is-live" data-select-agent="people">
+              <i class="agent-live-dot" aria-hidden="true"></i>
+              <span>Find people</span>
+            </button>
+            <button type="button" class="agent-pill ${STATE.previewAgentId === 'cashflow' ? 'is-previewing' : ''}" data-select-agent="cashflow">
+              <span>Cashflow Exchange</span>
+              <small>Next</small>
+            </button>
+            <button type="button" class="agent-pill ${STATE.previewAgentId === 'lokaworld' ? 'is-previewing' : ''}" data-select-agent="lokaworld">
+              <span>LokaWorld</span>
+              <small>Next</small>
+            </button>
           </div>
-          <button type="button" class="pulse-tune-btn" data-toggle-pulse aria-expanded="${STATE.pulseEditing}">${STATE.pulseEditing ? 'Done' : `Tune ${esc(twinName)}`}</button>
+
+          <!-- Peeking Cartoon Twin Mascot (Click to open Similarity + Authorizations & Links Panel!) -->
+          <button type="button" class="wb-twin-peeker" data-open-twin-modal aria-label="Open ${esc(twinName)} (${sim}% similar to you)" title="Click to inspect ${esc(twinName)}’s ${sim}% similarity & authorizations">
+            <span class="wb-sim-bubble">${sim}%</span>
+            <img src="twin-mascot.png?v=quiet-v8" alt="${esc(twinName)} 1:1 Twin" class="wb-mascot-img">
+          </button>
+        </div>
+
+        <!-- WorkBuddy Double-Layer Rounded Main Composer -->
+        <div class="wb-composer-shell">
+          <form class="wb-composer-main" data-search-form>
+            <textarea rows="3" data-search-input placeholder="What are you trying to solve today? Ask ${esc(twinName)} to find &amp; verify people…" aria-label="Ask ${esc(twinName)}">${esc(currentQuery)}</textarea>
+            <div class="wb-composer-toolbar">
+              <button type="button" class="wb-plus-btn" data-open-twin-modal title="Add personal links &amp; authorizations to raise Twin similarity" aria-label="Add links and authorizations">+</button>
+              <div class="wb-toolbar-right">
+                <div class="wb-lens-wrap">
+                  <button type="button" class="wb-lens-btn" data-toggle-lens aria-expanded="${STATE.lensMenuOpen}">
+                    <span>◆ ${esc(biasLbl)} ▾</span>
+                  </button>
+                  ${STATE.lensMenuOpen ? `
+                    <div class="wb-lens-menu" role="menu">
+                      ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
+                        <button type="button" role="menuitem" class="${mind.bias === id ? 'is-active' : ''}" data-quick-bias="${id}">${lbl}</button>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+                <button type="submit" class="wb-send-circle" aria-label="Find people">↑</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Subtle Integrated Bottom Strip (WorkBuddy's grouped access strip -> Twin Similarity + Persistent Attention) -->
+          <div class="wb-composer-subbar">
+            <button type="button" class="wb-sub-item is-sim" data-open-twin-modal>
+              <i class="live-tiny-dot" aria-hidden="true"></i>
+              <span><strong>${esc(twinName)}</strong> · ${sim}% similar to you ▾</span>
+            </button>
+            <button type="button" class="wb-sub-item is-att" data-toggle-tom aria-expanded="${STATE.tomDrawerOpen}">
+              <span>Watching · ${att.weeks}w · ${att.traces} traces · ${att.silences} silence ▾</span>
+            </button>
+          </div>
         </div>
 
         ${mind.liveNudge ? `
@@ -275,110 +322,9 @@
           </div>
         ` : ''}
 
-        ${STATE.pulseEditing ? `
-          <form class="pulse-editor" data-pulse-form>
-            <div class="pulse-editor-grid">
-              <div class="pulse-ed-group">
-                <small>Twin’s name &amp; your role</small>
-                <div class="pulse-name-role-row">
-                  <input type="text" class="pulse-name-input" data-pulse-name value="${esc(STATE.pulseName)}" maxlength="24" aria-label="Twin name">
-                  <div class="onboard-pills">
-                    ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
-                      <button type="button" class="q-chip-soft sm ${STATE.pulseRole === r ? 'is-active' : ''}" data-pulse-role="${r}">${r}</button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-              <div class="pulse-ed-group">
-                <small>Judgment &amp; tone</small>
-                <div class="onboard-pills">
-                  ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
-                    <button type="button" class="q-chip-soft sm ${STATE.pulseBias === id ? 'is-active' : ''}" data-pulse-bias="${id}">${lbl}</button>
-                  `).join('')}
-                  ${['Brief', 'Warm', 'Direct'].map(t => `
-                    <button type="button" class="q-chip-soft sm ${STATE.pulseTone === t ? 'is-active' : ''}" data-pulse-tone="${t}">${t}</button>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-            <div class="pulse-goal-edit">
-              <input type="text" data-pulse-goal value="${esc(STATE.pulseGoal)}" placeholder="What are you trying to crack right now?" aria-label="Current focus">
-              <button type="submit" class="q-btn-navy sm">Update</button>
-            </div>
-          </form>
-        ` : ''}
-      </div>
-    `;
-  }
-
-  /* Shared SCOUT-Style Centered Super Input Composer + Multi-Agent Capability Pills */
-  function renderComposerAndAgents(mind, { currentQuery = '' } = {}) {
-    const twinName = mind.twinName || 'Nora';
-    const preview = STATE.previewAgentId ? FUTURE_AGENTS[STATE.previewAgentId] : null;
-
-    return `
-      <div class="scout-composer-wrap">
-        <form class="scout-composer" data-search-form>
-          <textarea rows="2" data-search-input placeholder="We have sellers on our marketplace, but no buyers yet. Who’s solved this?" aria-label="Describe the outcome you need">${esc(currentQuery)}</textarea>
-          <div class="scout-composer-foot">
-            <span class="scout-composer-hint">10-question cross-verification · ${esc(twinName)}’s Super Input active</span>
-            <button type="submit" class="scout-find-btn">Find people ↑</button>
-          </div>
-        </form>
-
-        <div class="agent-pills-bar" aria-label="Super agents mounted on your Twin">
-          <button type="button" class="agent-pill is-live" data-select-agent="people">
-            <i class="agent-live-dot" aria-hidden="true"></i>
-            <span>Find people</span>
-          </button>
-          <button type="button" class="agent-pill ${STATE.previewAgentId === 'cashflow' ? 'is-previewing' : ''}" data-select-agent="cashflow">
-            <span>Cashflow Exchange</span>
-            <small>Next</small>
-          </button>
-          <button type="button" class="agent-pill ${STATE.previewAgentId === 'lokaworld' ? 'is-previewing' : ''}" data-select-agent="lokaworld">
-            <span>LokaWorld</span>
-            <small>Next</small>
-          </button>
-        </div>
-
-        ${preview ? `
-          <div class="agent-preview-card" role="region" aria-label="${esc(preview.name)} preview">
-            <div class="agent-preview-head">
-              <div>
-                <strong>${esc(preview.name)}</strong>
-                <span class="agent-badge">${esc(preview.badge)}</span>
-              </div>
-              <button type="button" class="quiet-close sm" data-close-agent-preview aria-label="Close">×</button>
-            </div>
-            <p>${esc(preview.desc)}</p>
-            <small>${esc(preview.reuseNote)}</small>
-          </div>
-        ` : ''}
-      </div>
-    `;
-  }
-
-  /* SCREEN 2A (Home State): Persistent Pulse + Cognitive Dual Card (Attention × ToM) + SCOUT Composer + Original 3-Col 9 People Cards */
-  function renderHome(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const pair = mind.cognitivePair;
-    const nine = window.TwinPeopleCorpus.getDay1Directory();
-    const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
-
-    return `
-      <section class="scout-canvas-col">
-        ${renderIdentityPulse(mind)}
-
-        <div class="scout-hero">
-          <h1>${esc(twinName)} finds people who’ve <span>solved this before</span></h1>
-          <p>Persistent attention watches long-horizon signals; Theory of Mind reads what you’re actually testing. Your Finder agent cross-verifies candidates across 10 questions and iterates automatically.</p>
-        </div>
-
-        ${renderComposerAndAgents(mind)}
-
-        <!-- Signature Super Input Dual-Layer Card: Persistent Attention (3rd person) × Theory of Mind (1st person) -->
-        ${pair ? `
-          <article class="tom-pair-card" aria-label="Super Input: Persistent Attention and Theory of Mind">
+        <!-- Expandable Persistent Attention × Theory of Mind Super Input Panel -->
+        ${STATE.tomDrawerOpen && pair ? `
+          <article class="tom-pair-card wb-inline-tom" aria-label="Super Input: Persistent Attention and Theory of Mind">
             <div class="tom-layer">
               <span class="tom-tag is-obs">${esc(pair.observedLabel)}</span>
               <p class="tom-obs-text">${esc(pair.observed)}</p>
@@ -390,7 +336,7 @@
             <div class="tom-foot">
               <button type="button" class="q-btn-navy sm" data-pair-deploy>${esc(pair.actionLabel)}</button>
               <div class="tom-cal">
-                <button type="button" class="q-text-btn ${pair.status === 'confirmed' ? 'is-done' : ''}" data-pair-sharp>Sharp</button>
+                <button type="button" class="q-text-btn ${pair.status === 'confirmed' ? 'is-done' : ''}" data-pair-sharp>Sharp (+4%)</button>
                 <span class="cal-sep">·</span>
                 <button type="button" class="q-text-btn" data-pair-off>Off</button>
               </div>
@@ -411,38 +357,262 @@
           </article>
         ` : ''}
 
-        <!-- Original SCOUT 3-Column People to Meet Grid (9 Curated Contacts) -->
-        <section class="scout-people-section" aria-label="People to meet">
-          <div class="scout-people-head">
-            <h2>People to meet</h2>
-            <span>1–${nine.length} curated by ${esc(twinName)}</span>
+        ${preview ? `
+          <div class="agent-preview-card" role="region" aria-label="${esc(preview.name)} preview">
+            <div class="agent-preview-head">
+              <div>
+                <strong>${esc(preview.name)}</strong>
+                <span class="agent-badge">${esc(preview.badge)}</span>
+              </div>
+              <button type="button" class="quiet-close sm" data-close-agent-preview aria-label="Close">×</button>
+            </div>
+            <p>${esc(preview.desc)}</p>
+            <small>${esc(preview.reuseNote)}</small>
           </div>
-          <div class="scout-people-grid">
-            ${nine.map(person => {
-              const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
-              const msgLbl = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
-              return `
-                <article class="scout-mini-card" data-home-person="${esc(person.key)}">
-                  <div class="scout-mini-top">
-                    <span class="q-avatar" aria-hidden="true">
-                      <span>${esc(initialsOf(person.name))}</span>
-                      ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                    </span>
-                    <div class="scout-mini-id">
-                      <strong>${esc(person.name)}</strong>
-                      <span>${esc(person.role)}${person.organization ? ' · ' + esc(person.organization) : ''}</span>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* SCREEN 2A (Home State — WorkBuddy Clean Centered Main Canvas, Zero Left Sidebar) */
+  function renderHome(mind) {
+    const twinName = mind.twinName || 'Nora';
+    const nine = window.TwinPeopleCorpus.getDay1Directory();
+    const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
+
+    const suggestions = [
+      {
+        label: 'Compare Pipe founder & KSD Capital buyer underwriting',
+        query: 'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.'
+      },
+      {
+        label: 'Check real cohort terms behind your 2 paused profiles',
+        query: 'Find investors who fund customer acquisition with repayment tied to subscription revenue.'
+      },
+      {
+        label: 'Find AI infra engineers who shipped inference at scale',
+        query: 'Hiring a founding AI infrastructure engineer who shipped inference systems at scale'
+      }
+    ];
+
+    return `
+      <section class="wb-home-col">
+        <div class="wb-title-block">
+          <h1>${esc(twinName)}, <span>I’ve got this</span></h1>
+        </div>
+
+        ${renderWorkBuddyComposer(mind)}
+
+        <!-- WorkBuddy-Style Clean Left-Aligned Suggestion Pills with ↗ -->
+        <div class="wb-suggestions" aria-label="Suggested actions from your Twin">
+          ${suggestions.map((s, idx) => `
+            <button type="button" class="wb-suggest-pill" data-suggest-query="${idx}">
+              <span>${esc(s.label)}</span>
+              <span class="wb-suggest-arrow" aria-hidden="true">↗</span>
+            </button>
+          `).join('')}
+          <button type="button" class="wb-suggest-pill is-subtle" data-toggle-people-grid>
+            <span>${STATE.peopleGridOpen ? 'Hide curated 9 people' : `Browse 9 people curated by ${esc(twinName)}`}</span>
+            <span class="wb-suggest-arrow" aria-hidden="true">${STATE.peopleGridOpen ? '↑' : '↗'}</span>
+          </button>
+        </div>
+
+        ${STATE.peopleGridOpen ? `
+          <section class="scout-people-section wb-people-drawer" aria-label="People to meet">
+            <div class="scout-people-head">
+              <h2>People to meet</h2>
+              <span>1–${nine.length} curated by ${esc(twinName)}</span>
+            </div>
+            <div class="scout-people-grid">
+              ${nine.map(person => {
+                const t = threads.find(item => item.candidateKey === person.key && item.messages.length > 0);
+                const msgLbl = !t ? 'Message' : t.status === 'replied' ? 'Replied' : 'Sent';
+                return `
+                  <article class="scout-mini-card" data-home-person="${esc(person.key)}">
+                    <div class="scout-mini-top">
+                      <span class="q-avatar" aria-hidden="true">
+                        <span>${esc(initialsOf(person.name))}</span>
+                        ${person.avatarUrl ? `<img src="${esc(person.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                      </span>
+                      <div class="scout-mini-id">
+                        <strong>${esc(person.name)}</strong>
+                        <span>${esc(person.role)}${person.organization ? ' · ' + esc(person.organization) : ''}</span>
+                      </div>
+                    </div>
+                    <p class="scout-mini-bio">${esc(truncateCopy(person.bio || person.companyDescription || '', 110))}</p>
+                    <div class="scout-mini-foot">
+                      <button type="button" class="scout-mini-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(person.key)}" data-open-thread-drawer="${esc(person.key)}">${esc(msgLbl)} →</button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        ` : ''}
+      </section>
+    `;
+  }
+
+  /* WorkBuddy Fig 2 Inspired: 1:1 Twin Similarity, Authorizations & Training Modal (LokaChat Palette Preserved!) */
+  function renderTwinGrowthModal(mind) {
+    if (!STATE.twinModalOpen) return '';
+    const twinName = mind.twinName || 'Nora';
+    const sim = mind.similarityPct || 64;
+    const sources = window.TwinMindEngine.SOURCE_CATALOG;
+    const tasks = window.TwinMindEngine.TRAINING_CATALOG;
+    const connectedCount = sources.filter(s => mind.connectedSources?.[s.id]?.connected).length;
+    const doneTasksCount = tasks.filter(t => mind.completedTasks?.[t.id]).length;
+
+    return `
+      <div class="wb-modal-backdrop" data-close-twin-modal>
+        <section class="wb-growth-modal" role="dialog" aria-modal="true" aria-label="${esc(twinName)} 1:1 Similarity & Authorizations" data-modal-stop>
+          <div class="wb-modal-head">
+            <div class="wb-modal-brand">
+              <i class="quiet-pulse-dot" aria-hidden="true"></i>
+              <strong>${esc(twinName)} · 1:1 Twin Growth</strong>
+            </div>
+            <button type="button" class="quiet-close" data-close-twin-modal aria-label="Close">×</button>
+          </div>
+
+          <div class="wb-modal-scroll">
+            <!-- Hero Similarity Card (WorkBuddy Fig 2 Layout in LokaChat Cool Fog-Blue & Navy Palette) -->
+            <div class="wb-sim-hero">
+              <div class="wb-sim-mascot-col">
+                <div class="wb-sim-glow">
+                  <img src="twin-mascot.png?v=quiet-v8" alt="${esc(twinName)}" class="wb-hero-mascot-img">
+                </div>
+              </div>
+
+              <div class="wb-sim-info-col">
+                <div class="wb-sim-name-row">
+                  <h2>${esc(twinName)}</h2>
+                  <span class="wb-sim-role-tag">${esc(mind.role)} · ${esc(window.TwinMindEngine.biasLabelOf(mind.bias))}</span>
+                </div>
+
+                <div class="wb-sim-score-row">
+                  <strong class="wb-sim-big-pct">${sim}%</strong>
+                  <span class="wb-sim-big-label">1:1 similarity with you</span>
+                  ${mind.lastSimilarityGain ? `<em class="wb-sim-gain-pill">${esc(mind.lastSimilarityGain)}</em>` : ''}
+                </div>
+
+                <div class="wb-sim-bar-track" aria-label="Similarity progress ${sim}%">
+                  <div class="wb-sim-bar-fill" style="width:${sim}%"></div>
+                </div>
+
+                <p class="wb-sim-sub">
+                  Every authorized link, data collection, and training calibration raises ${esc(twinName)}’s 1:1 similarity and sharpens every super agent.
+                </p>
+
+                <div class="wb-sim-stats-row">
+                  <span><strong>${connectedCount}/${sources.length}</strong> sources linked</span>
+                  <span>·</span>
+                  <span><strong>${doneTasksCount}/${tasks.length}</strong> training steps</span>
+                  <span>·</span>
+                  <span><strong>${mind.attention?.traces || 14}</strong> traces watched</span>
+                </div>
+
+                <div class="wb-sim-actions">
+                  <button type="button" class="q-btn-soft sm" data-toggle-modal-tune>${STATE.twinTuneOpen ? 'Hide profile edit' : 'Edit name & voice'}</button>
+                  <button type="button" class="q-text-btn" data-reset-onboard>↺ Replay 3-step setup</button>
+                </div>
+              </div>
+            </div>
+
+            ${STATE.twinTuneOpen ? `
+              <form class="wb-modal-tune" data-modal-tune-form>
+                <div class="pulse-editor-grid">
+                  <div class="pulse-ed-group">
+                    <small>Twin’s name &amp; your role</small>
+                    <div class="pulse-name-role-row">
+                      <input type="text" class="pulse-name-input" data-tune-name value="${esc(STATE.tuneName)}" maxlength="24">
+                      <div class="onboard-pills">
+                        ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
+                          <button type="button" class="q-chip-soft sm ${STATE.tuneRole === r ? 'is-active' : ''}" data-tune-role="${r}">${r}</button>
+                        `).join('')}
+                      </div>
                     </div>
                   </div>
-                  <p class="scout-mini-bio">${esc(truncateCopy(person.bio || person.companyDescription || '', 110))}</p>
-                  <div class="scout-mini-foot">
-                    <button type="button" class="scout-mini-msg ${t ? 'is-sent' : ''}" data-card-message-btn="${esc(person.key)}" data-open-thread-drawer="${esc(person.key)}">${esc(msgLbl)} →</button>
+                  <div class="pulse-ed-group">
+                    <small>Judgment &amp; tone</small>
+                    <div class="onboard-pills">
+                      ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
+                        <button type="button" class="q-chip-soft sm ${STATE.tuneBias === id ? 'is-active' : ''}" data-tune-bias="${id}">${lbl}</button>
+                      `).join('')}
+                      ${['Brief', 'Warm', 'Direct'].map(t => `
+                        <button type="button" class="q-chip-soft sm ${STATE.tuneTone === t ? 'is-active' : ''}" data-tune-tone="${t}">${t}</button>
+                      `).join('')}
+                    </div>
                   </div>
-                </article>
-              `;
-            }).join('')}
+                </div>
+                <div class="pulse-goal-edit">
+                  <input type="text" data-tune-goal value="${esc(STATE.tuneGoal)}" placeholder="Current focus">
+                  <button type="submit" class="q-btn-navy sm">Save</button>
+                </div>
+              </form>
+            ` : ''}
+
+            <!-- Authorizations & Connected Links (Raises Similarity Immediately!) -->
+            <section class="wb-modal-sec">
+              <div class="wb-sec-head">
+                <h3>Authorizations &amp; Connected Links</h3>
+                <small>Demo local collection · each source boosts 1:1 similarity</small>
+              </div>
+              <div class="wb-sources-grid">
+                ${sources.map(src => {
+                  const rec = mind.connectedSources?.[src.id];
+                  const isConn = Boolean(rec?.connected);
+                  const draftVal = STATE.sourceDrafts[src.id] ?? rec?.value ?? '';
+                  return `
+                    <div class="wb-source-card ${isConn ? 'is-connected' : ''}">
+                      <div class="wb-source-top">
+                        <strong>${esc(src.title)}</strong>
+                        <span class="wb-boost-badge ${isConn ? 'is-done' : ''}">${isConn ? `✓ +${src.boost}%` : `+${src.boost}%`}</span>
+                      </div>
+                      <p>${esc(src.desc)}</p>
+                      <div class="wb-source-row">
+                        <input type="text" data-source-input="${esc(src.id)}" value="${esc(draftVal)}" placeholder="${esc(src.placeholder)}" aria-label="${esc(src.title)} link">
+                        ${isConn ? `
+                          <button type="button" class="q-text-btn" data-disconnect-source="${esc(src.id)}">Disconnect</button>
+                        ` : `
+                          <button type="button" class="q-btn-navy sm" data-connect-source="${esc(src.id)}">Authorize</button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Continuous Training Tasks -->
+            <section class="wb-modal-sec">
+              <div class="wb-sec-head">
+                <h3>Training Tasks</h3>
+                <small>Each calibration trains ${esc(twinName)}’s Theory of Mind</small>
+              </div>
+              <div class="wb-tasks-list">
+                ${tasks.map(t => {
+                  const done = Boolean(mind.completedTasks?.[t.id]);
+                  return `
+                    <div class="wb-task-row ${done ? 'is-done' : ''}">
+                      <div class="wb-task-left">
+                        <span class="ten-check-mark ${done ? 'is-pass-dot' : ''}">${done ? '✓' : '○'}</span>
+                        <div>
+                          <strong>${esc(t.title)}</strong>
+                          <small>${esc(t.desc)}</small>
+                        </div>
+                      </div>
+                      <div class="wb-task-right">
+                        <span class="wb-boost-badge ${done ? 'is-done' : ''}">+${t.boost}%</span>
+                        ${done ? '<span class="wb-task-done-lbl">Completed</span>' : `<button type="button" class="q-btn-soft sm" data-complete-task="${esc(t.id)}">Train →</button>`}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
           </div>
         </section>
-      </section>
+      </div>
     `;
   }
 
@@ -451,7 +621,6 @@
     if (!c) return '';
     return `
       <section class="scout-canvas-col narrow">
-        ${renderIdentityPulse(mind)}
         <h1 class="quiet-query-heading">${esc(c.originalQuery)}</h1>
         <p class="quiet-curation">${esc(c.question)}</p>
 
@@ -506,7 +675,6 @@
 
     return `
       <article class="scout-card ${scoreTone}" data-candidate-card="${esc(item.key)}">
-        <!-- Row 1: Identity + Rank 01 + Prominent XX% Match Score Pill -->
         <div class="scout-card-head">
           <div class="scout-card-id">
             <span class="q-avatar lg" aria-hidden="true">
@@ -534,7 +702,6 @@
 
         ${topicTag ? `<div class="scout-topic-pill">${esc(topicTag)}</div>` : ''}
 
-        <!-- Row 3: Clean 5-Dimension Evidence Strip (Fixes original SCOUT's broken '— Request fit') -->
         <div class="scout-5dim-box" role="group" aria-label="5 evidence scores">
           ${(dimensions || []).map(d => {
             const isAct = mind.focusDimension === d.key;
@@ -548,7 +715,6 @@
           }).join('')}
         </div>
 
-        <!-- Row 4: Full Narrative Evidence Summary + Primary Source Link -->
         <div class="scout-card-summary">
           <p>${esc(person.bio || person.companyDescription || '')}</p>
           ${isLowGroup && STATE.iterationRound < 3 && failedChecks?.length ? `
@@ -559,7 +725,6 @@
           ` : ''}
         </div>
 
-        <!-- Row 5: Ask First -->
         ${person.askFirst ? `
           <div class="scout-ask-first">
             <strong>Ask first</strong>
@@ -567,7 +732,6 @@
           </div>
         ` : ''}
 
-        <!-- Row 6: Original SCOUT Inline Expandable Rows (Zero Heavy Side Drawer!) -->
         <div class="scout-accordions">
           <div class="scout-acc-item">
             <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:checks" data-inspect-key="${esc(item.key)}" aria-expanded="${checksOpen}">
@@ -637,7 +801,6 @@
           </div>
         </div>
 
-        <!-- Row 7: Primary Action (Original SCOUT Inline Message Toggle) -->
         <div class="scout-card-actions">
           <div class="scout-useful">
             <span>Useful match?</span>
@@ -650,7 +813,6 @@
           </div>
         </div>
 
-        <!-- Row 8: Original SCOUT Inline Message Box directly inside the card -->
         ${composerOpen ? `
           <div class="scout-inline-msg" data-inline-msg-box="${esc(item.key)}">
             <div class="scout-inline-msg-head">
@@ -682,7 +844,7 @@
     `;
   }
 
-  /* SCREEN 2B (Results State): Persistent Pulse + Top SCOUT Search Bar + 780px Spacious Cards + 1-Click Auto-Iterate Low Batch */
+  /* SCREEN 2B (Results State): WorkBuddy Main Composer + Peeking Twin + Original SCOUT 780px Cards + Auto-Iterate */
   function renderResults(mind) {
     if (!STATE.scored) return '';
     const twinName = mind.twinName || 'Nora';
@@ -696,9 +858,8 @@
       : `Round 1: ${lowBatchAvgPct}%`;
 
     return `
-      <section class="scout-canvas-col narrow">
-        ${renderIdentityPulse(mind)}
-        ${renderComposerAndAgents(mind, { currentQuery: STATE.query })}
+      <section class="scout-canvas-col narrow wb-results-col">
+        ${renderWorkBuddyComposer(mind, { currentQuery: STATE.query })}
 
         <div class="scout-results-header">
           <div>
@@ -737,8 +898,8 @@
               </div>
               <p>
                 ${iterationRound === 1
-                  ? `${lowBatch.length} candidates only passed ~5/10 questions on the first pass. Click once and ${esc(twinName)} will auto-iterate across deeper public sources to raise their match score.`
-                  : `${esc(twinName)} completed deeper cross-verification across 3 rounds — all 10 checks verified and ready to message.`}
+                  ? `${lowBatch.length} candidates only passed ~5/10 questions on pass 1. Click once and ${esc(twinName)} will auto-iterate across deeper public sources to raise their match score.`
+                  : `${esc(twinName)} completed 3 rounds of cross-verification — all 10 checks verified and ready to message.`}
               </p>
             </div>
             <div class="iter-batch-actions">
@@ -760,84 +921,18 @@
     `;
   }
 
-  /* Lightweight Left Mind Drawer (opened via top-left ● {TwinName}) */
-  function renderMindDrawer(mind) {
-    if (!STATE.mindDrawerOpen) return '';
-    const twinName = mind.twinName || 'Nora';
-    const att = mind.attention || { weeks: 6, traces: 14, silences: 1 };
-
-    return `
-      <div class="quiet-backdrop" data-close-mind></div>
-      <aside class="quiet-drawer quiet-mind-drawer" aria-label="${esc(twinName)}’s Super Input brain">
-        <div class="drawer-sheet-handle" aria-hidden="true"></div>
-        <div class="drawer-head">
-          <h3>${esc(twinName)}’s Super Input</h3>
-          <button type="button" class="quiet-close" data-close-mind aria-label="Close">×</button>
-        </div>
-        <div class="drawer-scroll mind-body">
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Persistent attention</h3><small>${att.weeks}w window</small></div>
-            <p class="mind-hypo">Watching ${att.traces} personal signals &amp; ${att.silences} quiet pause${att.silences === 1 ? '' : 's'} — shared across Find people and future agents.</p>
-          </section>
-
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Theory of Mind · Working hypothesis</h3></div>
-            <p class="mind-hypo">${esc(mind.hypothesis?.statement || mind.currentGoal || '')}</p>
-          </section>
-
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Role &amp; lens</h3></div>
-            <div class="mind-pills">
-              ${['Founder', 'Investor', 'Operator', 'Researcher'].map(r => `
-                <button type="button" class="q-chip-soft ${mind.role === r ? 'is-active' : ''}" data-mind-role="${r}">${r}</button>
-              `).join('')}
-            </div>
-            <div class="mind-pills" style="margin-top:8px">
-              ${[['evidence', 'Proof first'], ['demand', 'Fast signal'], ['owner', 'Direct owners']].map(([id, lbl]) => `
-                <button type="button" class="q-chip-soft ${mind.bias === id ? 'is-active' : ''}" data-mind-bias="${id}">${lbl}</button>
-              `).join('')}
-            </div>
-          </section>
-
-          ${(mind.waitingOn || []).length ? `
-            <section class="detail-sec">
-              <div class="detail-sec-head"><h3>Waiting on replies</h3></div>
-              <ul class="mind-list">
-                ${mind.waitingOn.slice(0, 4).map(w => `<li><strong>${esc(w.name)}</strong> · ${esc(w.status)}</li>`).join('')}
-              </ul>
-            </section>
-          ` : ''}
-
-          <section class="detail-sec">
-            <div class="detail-sec-head"><h3>Remembered</h3></div>
-            <ul class="mind-list">
-              ${(mind.remembered || []).map(l => `<li>${esc(l)}</li>`).join('')}
-            </ul>
-          </section>
-
-          <section class="detail-sec">
-            <button type="button" class="q-text-btn" data-reset-onboard>↺ Rebuild 1:1 Twin setup</button>
-          </section>
-        </div>
-      </aside>
-    `;
-  }
-
-  async function runSearch(query, { anchorKey = '', anchorName = '', bypassClarify = false } = {}) {
+  async function runSearch(query, { bypassClarify = false } = {}) {
     const cleaned = String(query || '').trim();
     if (!cleaned) return;
 
     const mind = window.TwinMindEngine.getState();
-    if (!mind.onboarded) {
-      window.TwinMindEngine.completeOnboarding({ skipped: true });
-    }
+    if (!mind.onboarded) window.TwinMindEngine.completeOnboarding({ skipped: true });
 
-    if (!bypassClarify && !anchorKey) {
+    if (!bypassClarify) {
       const clarify = window.TwinPeopleCorpus.detectClarification(cleaned);
       if (clarify) {
         STATE.mode = 'clarify';
         STATE.clarification = { originalQuery: cleaned, ...clarify };
-        STATE.pulseEditing = false;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -845,11 +940,10 @@
     }
 
     STATE.query = cleaned;
-    STATE.anchorKey = anchorKey;
-    STATE.anchorName = anchorName;
     STATE.clarification = null;
-    STATE.pulseEditing = false;
     STATE.previewAgentId = null;
+    STATE.tomDrawerOpen = false;
+    STATE.lensMenuOpen = false;
     STATE.expandedSections.clear();
     STATE.openComposerKeys.clear();
     STATE.iterationRound = 1;
@@ -860,11 +954,7 @@
     window.TwinMindEngine.ingestEvent({ type: 'search_executed', query: cleaned });
 
     const profile = window.TwinIterationStore.getProfile();
-    const result = window.TwinPeopleCorpus.search(cleaned, {
-      limit: 6, // Crisp focused shortlist: 3 strong matches (90–99%) + 3 low-match batch (~51%) for effortless scanning
-      anchorKey,
-      excludeKeys: profile.dismissed || []
-    });
+    const result = window.TwinPeopleCorpus.search(cleaned, { limit: 6, excludeKeys: profile.dismissed || [] });
     STATE.searchResult = result;
 
     const prevSnap = window.TwinIterationStore.getSnapshot(cleaned);
@@ -886,10 +976,7 @@
   }
 
   function rescoreCurrent(note = '', { nextRound = null } = {}) {
-    if (!STATE.searchResult || !STATE.query) {
-      render();
-      return;
-    }
+    if (!STATE.searchResult || !STATE.query) { render(); return; }
     if (nextRound !== null) STATE.iterationRound = nextRound;
     const profile = window.TwinIterationStore.getProfile();
     const prevSnap = window.TwinIterationStore.getSnapshot(STATE.query);
@@ -904,31 +991,22 @@
     });
     STATE.scored = scored;
     if (nextRound !== null) {
-      if (nextRound === 1) {
-        STATE.iterationHistory = [{ round: 1, avgPct: scored.lowBatchAvgPct }];
-      } else if (!STATE.iterationHistory.some(h => h.round === nextRound)) {
-        STATE.iterationHistory.push({ round: nextRound, avgPct: scored.lowBatchAvgPct });
-      }
-      if (nextRound === 3) {
-        window.TwinMindEngine.ingestEvent({ type: 'batch_iterated', round: 3, avgMatch: scored.lowBatchAvgPct });
-      }
+      if (nextRound === 1) STATE.iterationHistory = [{ round: 1, avgPct: scored.lowBatchAvgPct }];
+      else if (!STATE.iterationHistory.some(h => h.round === nextRound)) STATE.iterationHistory.push({ round: nextRound, avgPct: scored.lowBatchAvgPct });
+      if (nextRound === 3) window.TwinMindEngine.ingestEvent({ type: 'batch_iterated', round: 3, avgMatch: scored.lowBatchAvgPct });
     }
     window.TwinIterationStore.saveSnapshot(STATE.query, scored);
-    STATE.reorderedFlash = true;
     if (note) STATE.curationNote = note;
     render();
   }
 
-  /* 1-Click Automatic Multi-Round Iteration: seamlessly runs Round 1 (51%) -> Round 2 (79%) -> Round 3 (93%) */
   async function runAutoIterate() {
     if (STATE.iteratingAuto || STATE.iterationRound >= 3) return;
     STATE.iteratingAuto = true;
     render();
-
-    await new Promise(r => setTimeout(r, 520));
+    await new Promise(r => setTimeout(r, 480));
     rescoreCurrent(`${window.TwinMindEngine.getTwinName()} verified market overlap & firsthand ownership (Round 2)…`, { nextRound: 2 });
-
-    await new Promise(r => setTimeout(r, 620));
+    await new Promise(r => setTimeout(r, 560));
     STATE.iteratingAuto = false;
     rescoreCurrent(`${window.TwinMindEngine.getTwinName()} completed 3 rounds of 10-question cross-verification.`, { nextRound: 3 });
   }
@@ -984,7 +1062,6 @@
     const target = freshThreads.find(t => t.candidateKey === person.key);
     if (!target) return;
     const replyText = window.TwinReplyOptimizer.generateSimulatedReply(person);
-    // Silent background learning: updates reply-rate optimizer invisibly
     window.TwinReplyOptimizer.recordReply(person, { provenance: 'demo_simulated', channel: person.contactWaterfall?.selectedChannel || 'LokaChat' });
     target.messages.push({ id: 'r_' + Date.now(), kind: 'text', sender: 'them', text: replyText, provenance: 'demo_simulated', createdAt: Date.now() });
     target.status = 'replied';
@@ -1013,10 +1090,10 @@
       <main class="quiet-canvas">
         ${mainHtml}
       </main>
-      ${renderMindDrawer(mind)}
+      ${renderTwinGrowthModal(mind)}
     `;
 
-    root.querySelectorAll('img').forEach(img => {
+    root.querySelectorAll('.q-avatar img').forEach(img => {
       img.addEventListener('error', () => img.remove(), { once: true });
     });
 
@@ -1029,23 +1106,111 @@
     root.querySelectorAll('[data-go-home]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.mode = 'home';
-        STATE.pulseEditing = false;
         STATE.previewAgentId = null;
+        STATE.lensMenuOpen = false;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
-    root.querySelector('[data-toggle-mind]')?.addEventListener('click', () => {
-      STATE.mindDrawerOpen = !STATE.mindDrawerOpen;
+    root.querySelectorAll('[data-open-twin-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mind = window.TwinMindEngine.getState();
+        STATE.tuneName = mind.twinName || 'Nora';
+        STATE.tuneRole = mind.role || 'Founder';
+        STATE.tuneGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
+        STATE.tuneBias = mind.bias || 'evidence';
+        STATE.tuneTone = mind.tone || 'Brief';
+        STATE.twinModalOpen = true;
+        STATE.lensMenuOpen = false;
+        render();
+      });
+    });
+
+    root.querySelectorAll('[data-close-twin-modal]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el || el.matches('button')) {
+          STATE.twinModalOpen = false;
+          STATE.twinTuneOpen = false;
+          render();
+        }
+      });
+    });
+    root.querySelector('[data-modal-stop]')?.addEventListener('click', e => e.stopPropagation());
+
+    root.querySelector('[data-open-inbox]')?.addEventListener('click', () => {
+      STATE.twinModalOpen = false;
+      window.TwinMessagesDrawer?.openInbox();
+    });
+
+    // Twin Growth Modal: Source authorizations & training tasks
+    root.querySelectorAll('[data-source-input]').forEach(inp => {
+      inp.addEventListener('input', e => { STATE.sourceDrafts[inp.dataset.sourceInput] = e.target.value; });
+    });
+    root.querySelectorAll('[data-connect-source]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.connectSource;
+        const val = root.querySelector(`[data-source-input="${id}"]`)?.value || STATE.sourceDrafts[id] || '';
+        window.TwinMindEngine.connectSource(id, val);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-disconnect-source]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinMindEngine.disconnectSource(btn.dataset.disconnectSource);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-complete-task]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinMindEngine.completeTrainingTask(btn.dataset.completeTask);
+        render();
+      });
+    });
+
+    // Modal profile editor
+    root.querySelector('[data-toggle-modal-tune]')?.addEventListener('click', () => {
+      STATE.twinTuneOpen = !STATE.twinTuneOpen;
       render();
     });
-    root.querySelectorAll('[data-close-mind]').forEach(el => {
-      el.addEventListener('click', () => { STATE.mindDrawerOpen = false; render(); });
+    root.querySelector('[data-tune-name]')?.addEventListener('input', e => { STATE.tuneName = e.target.value; });
+    root.querySelectorAll('[data-tune-role]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.tuneRole = btn.dataset.tuneRole; render(); });
     });
-    root.querySelector('[data-open-inbox]')?.addEventListener('click', () => {
-      STATE.mindDrawerOpen = false;
-      window.TwinMessagesDrawer?.openInbox();
+    root.querySelectorAll('[data-tune-bias]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.tuneBias = btn.dataset.tuneBias; render(); });
+    });
+    root.querySelectorAll('[data-tune-tone]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.tuneTone = btn.dataset.tuneTone; render(); });
+    });
+    root.querySelector('[data-tune-goal]')?.addEventListener('input', e => { STATE.tuneGoal = e.target.value; });
+    root.querySelector('[data-modal-tune-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      STATE.twinTuneOpen = false;
+      window.TwinMindEngine.updateProfilePulse({
+        twinName: root.querySelector('[data-tune-name]')?.value?.trim() || STATE.tuneName,
+        role: STATE.tuneRole,
+        currentGoal: root.querySelector('[data-tune-goal]')?.value?.trim() || STATE.tuneGoal,
+        bias: STATE.tuneBias,
+        tone: STATE.tuneTone
+      });
+      if (STATE.mode === 'results') rescoreCurrent();
+      else render();
+    });
+
+    root.querySelector('[data-reset-onboard]')?.addEventListener('click', () => {
+      STATE.twinModalOpen = false;
+      STATE.twinTuneOpen = false;
+      STATE.mode = 'home';
+      STATE.obStep = 1;
+      const mind = window.TwinMindEngine.resetOnboarding();
+      STATE.obName = mind.twinName || 'Nora';
+      STATE.obRole = mind.role || 'Founder';
+      STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
+      STATE.obBias = mind.bias || 'evidence';
+      STATE.obTone = mind.tone || 'Brief';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // 3-Step Onboarding
@@ -1092,19 +1257,8 @@
     root.querySelector('[data-ob-step-form]')?.addEventListener('submit', e => {
       e.preventDefault();
       const stepNum = Number(e.currentTarget.dataset.obStepForm);
-      if (stepNum === 1) {
-        STATE.obName = root.querySelector('[data-ob-name]')?.value?.trim() || 'Nora';
-        STATE.obStep = 2;
-        render();
-        return;
-      }
-      if (stepNum === 2) {
-        const val = root.querySelector('[data-ob-goal]')?.value?.trim();
-        if (val) STATE.obGoal = val;
-        STATE.obStep = 3;
-        render();
-        return;
-      }
+      if (stepNum === 1) { STATE.obName = root.querySelector('[data-ob-name]')?.value?.trim() || 'Nora'; STATE.obStep = 2; render(); return; }
+      if (stepNum === 2) { const val = root.querySelector('[data-ob-goal]')?.value?.trim(); if (val) STATE.obGoal = val; STATE.obStep = 3; render(); return; }
       window.TwinMindEngine.completeOnboarding({
         twinName: STATE.obName || 'Nora',
         role: STATE.obRole,
@@ -1116,75 +1270,53 @@
       render();
     });
 
-    // Identity Pulse inline tuning + Live Theory-of-Mind Nudge
-    root.querySelector('[data-toggle-pulse]')?.addEventListener('click', () => {
-      const mind = window.TwinMindEngine.getState();
-      if (!STATE.pulseEditing) {
-        STATE.pulseName = mind.twinName || 'Nora';
-        STATE.pulseRole = mind.role || 'Founder';
-        STATE.pulseGoal = mind.currentGoal || mind.hypothesis?.statement || window.TwinMindEngine.DEFAULT_GOAL;
-        STATE.pulseBias = mind.bias || 'evidence';
-        STATE.pulseTone = mind.tone || 'Brief';
-      }
-      STATE.pulseEditing = !STATE.pulseEditing;
+    // WorkBuddy Composer Controls: Lens selector, Theory of Mind drawer, Capability pills, Suggestions
+    root.querySelector('[data-toggle-lens]')?.addEventListener('click', e => {
+      e.stopPropagation();
+      STATE.lensMenuOpen = !STATE.lensMenuOpen;
       render();
     });
-    root.querySelector('[data-pulse-name]')?.addEventListener('input', e => { STATE.pulseName = e.target.value; });
-    root.querySelectorAll('[data-pulse-role]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.pulseRole = btn.dataset.pulseRole; render(); });
-    });
-    root.querySelectorAll('[data-pulse-bias]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.pulseBias = btn.dataset.pulseBias; render(); });
-    });
-    root.querySelectorAll('[data-pulse-tone]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.pulseTone = btn.dataset.pulseTone; render(); });
-    });
-    root.querySelector('[data-pulse-goal]')?.addEventListener('input', e => { STATE.pulseGoal = e.target.value; });
-    root.querySelector('[data-pulse-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const nameVal = root.querySelector('[data-pulse-name]')?.value?.trim() || STATE.pulseName || 'Nora';
-      const goalVal = root.querySelector('[data-pulse-goal]')?.value?.trim() || STATE.pulseGoal;
-      STATE.pulseEditing = false;
-      window.TwinMindEngine.updateProfilePulse({
-        twinName: nameVal,
-        role: STATE.pulseRole,
-        currentGoal: goalVal,
-        bias: STATE.pulseBias,
-        tone: STATE.pulseTone
+    root.querySelectorAll('[data-quick-bias]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.lensMenuOpen = false;
+        window.TwinMindEngine.updatePreferences({ bias: btn.dataset.quickBias });
+        if (STATE.mode === 'results') rescoreCurrent();
+        else render();
       });
-      if (STATE.mode === 'results') rescoreCurrent(`Updated ${nameVal}’s lens.`);
-      else render();
     });
-
-    root.querySelector('[data-accept-nudge]')?.addEventListener('click', () => {
-      window.TwinMindEngine.resolveLiveNudge(true);
-      rescoreCurrent('Tightened ranking for multi-source verified proof.');
-    });
-    root.querySelector('[data-dismiss-nudge]')?.addEventListener('click', () => {
-      window.TwinMindEngine.resolveLiveNudge(false);
+    root.querySelector('[data-toggle-tom]')?.addEventListener('click', () => {
+      STATE.tomDrawerOpen = !STATE.tomDrawerOpen;
       render();
     });
 
-    // Multi-Agent Capability Pills
     root.querySelectorAll('[data-select-agent]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.selectAgent;
-        if (id === 'people') {
-          STATE.previewAgentId = null;
-          render();
-          root.querySelector('[data-search-input]')?.focus();
-          return;
-        }
+        if (id === 'people') { STATE.previewAgentId = null; render(); root.querySelector('[data-search-input]')?.focus(); return; }
         STATE.previewAgentId = STATE.previewAgentId === id ? null : id;
         render();
       });
     });
-    root.querySelector('[data-close-agent-preview]')?.addEventListener('click', () => {
-      STATE.previewAgentId = null;
+    root.querySelector('[data-close-agent-preview]')?.addEventListener('click', () => { STATE.previewAgentId = null; render(); });
+
+    // Home suggestions
+    const homeQueries = [
+      'Find cash-flow and recurring-revenue exchange founders who unlocked institutional bids, with buyer counterparty verification.',
+      'Find investors who fund customer acquisition with repayment tied to subscription revenue.',
+      'Hiring a founding AI infrastructure engineer who shipped inference systems at scale'
+    ];
+    root.querySelectorAll('[data-suggest-query]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = homeQueries[Number(btn.dataset.suggestQuery)];
+        if (q) void runSearch(q, { bypassClarify: true });
+      });
+    });
+    root.querySelector('[data-toggle-people-grid]')?.addEventListener('click', () => {
+      STATE.peopleGridOpen = !STATE.peopleGridOpen;
       render();
     });
 
-    // Super Input Cognitive Pair Card (Persistent Attention × Theory of Mind)
+    // Theory of Mind inline actions
     root.querySelector('[data-pair-deploy]')?.addEventListener('click', () => {
       const q = window.TwinMindEngine.getState().cognitivePair?.actionQuery;
       if (q) void runSearch(q, { bypassClarify: true });
@@ -1194,10 +1326,7 @@
       STATE.pairOffOpen = false;
       render();
     });
-    root.querySelector('[data-pair-off]')?.addEventListener('click', () => {
-      STATE.pairOffOpen = !STATE.pairOffOpen;
-      render();
-    });
+    root.querySelector('[data-pair-off]')?.addEventListener('click', () => { STATE.pairOffOpen = !STATE.pairOffOpen; render(); });
     root.querySelectorAll('[data-pair-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
         const opt = window.TwinMindEngine.getState().cognitivePair?.offOptions?.[Number(btn.dataset.pairOpt)];
@@ -1215,15 +1344,20 @@
       window.TwinMindEngine.refineCognitivePair({ customText: val });
       render();
     });
+    root.querySelector('[data-accept-nudge]')?.addEventListener('click', () => {
+      window.TwinMindEngine.resolveLiveNudge(true);
+      rescoreCurrent('Tightened ranking for multi-source verified proof.');
+    });
+    root.querySelector('[data-dismiss-nudge]')?.addEventListener('click', () => {
+      window.TwinMindEngine.resolveLiveNudge(false);
+      render();
+    });
 
-    // Search & Clarify Forms
+    // Search & Clarify
     root.querySelectorAll('[data-search-form]').forEach(form => {
       const area = form.querySelector('[data-search-input]');
       area?.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-          e.preventDefault();
-          form.requestSubmit();
-        }
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
       });
       form.addEventListener('submit', e => {
         e.preventDefault();
@@ -1247,15 +1381,13 @@
       if (combined) void runSearch(combined, { bypassClarify: true });
     });
 
-    // Home 3-col People cards -> open Messages Drawer directly
+    // People cards & Results controls
     root.querySelectorAll('[data-open-thread-drawer]').forEach(btn => {
       btn.addEventListener('click', () => {
         const person = window.TwinPeopleCorpus.findByKey(btn.dataset.openThreadDrawer);
         if (person) window.TwinMessagesDrawer.openThread(person, { goal: window.TwinMindEngine.getState().currentGoal });
       });
     });
-
-    // Results: 5-Dim Click-to-Rerank
     root.querySelectorAll('[data-focus-dim]').forEach(btn => {
       btn.addEventListener('click', () => {
         const dimKey = btn.dataset.focusDim;
@@ -1266,14 +1398,10 @@
         rescoreCurrent(dimLabel ? `Re-ranked by ${dimLabel.toLowerCase()}.` : 'Restored balanced ranking.');
       });
     });
-
-    // Results: 1-Click Auto-Iterate Low-Match Batch (51% -> 79% -> 93%)
     root.querySelector('[data-auto-iterate]')?.addEventListener('click', () => { void runAutoIterate(); });
     root.querySelector('[data-reset-iterate]')?.addEventListener('click', () => {
       rescoreCurrent('Reset low-match batch to Round 1 (5/10 checks).', { nextRound: 1 });
     });
-
-    // Results: Inline Accordions (+10 checks, +Cross-check buyer, +Sources) — triggers silent-trigger hesitation check!
     root.querySelectorAll('[data-toggle-acc]').forEach(btn => {
       btn.addEventListener('click', () => {
         const accKey = btn.dataset.toggleAcc;
@@ -1283,14 +1411,10 @@
           STATE.expandedSections.add(accKey);
           const person = window.TwinPeopleCorpus.findByKey(candKey);
           if (person) window.TwinMindEngine.recordInspectWithoutMessage(person);
-        } else {
-          STATE.expandedSections.delete(accKey);
-        }
+        } else STATE.expandedSections.delete(accKey);
         render();
       });
     });
-
-    // Results: Inline Message Composer inside SCOUT Card
     root.querySelectorAll('[data-toggle-inline-msg]').forEach(btn => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.toggleInlineMsg;
@@ -1313,8 +1437,6 @@
     root.querySelectorAll('[data-inline-sim-reply]').forEach(btn => {
       btn.addEventListener('click', () => simulateInlineReply(btn.dataset.inlineSimReply));
     });
-
-    // Results: Counterparty Message & Useful Match Feedback
     root.querySelectorAll('[data-msg-counterparty]').forEach(btn => {
       btn.addEventListener('click', () => {
         const cand = STATE.scored?.candidates?.find(c => c.key === btn.dataset.msgCounterparty);
@@ -1338,37 +1460,9 @@
         const verdict = btn.dataset.cardFb;
         STATE.feedbackByKey[key] = verdict;
         const person = window.TwinPeopleCorpus.findByKey(key);
-        if (person) {
-          window.TwinMindEngine.ingestEvent({ type: 'candidate_feedback', person, verdict: verdict === 'yes' ? 'good' : 'bad' });
-        }
+        if (person) window.TwinMindEngine.ingestEvent({ type: 'candidate_feedback', person, verdict: verdict === 'yes' ? 'good' : 'bad' });
         render();
       });
-    });
-
-    // Mind Drawer controls
-    root.querySelectorAll('[data-mind-role]').forEach(btn => {
-      btn.addEventListener('click', () => { window.TwinMindEngine.updatePreferences({ role: btn.dataset.mindRole }); render(); });
-    });
-    root.querySelectorAll('[data-mind-bias]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinMindEngine.updatePreferences({ bias: btn.dataset.mindBias });
-        if (STATE.mode === 'results') rescoreCurrent(`Re-ranked for ${btn.textContent.toLowerCase()}.`);
-        else render();
-      });
-    });
-    root.querySelector('[data-reset-onboard]')?.addEventListener('click', () => {
-      STATE.mindDrawerOpen = false;
-      STATE.mode = 'home';
-      STATE.pulseEditing = false;
-      STATE.obStep = 1;
-      const mind = window.TwinMindEngine.resetOnboarding();
-      STATE.obName = mind.twinName || 'Nora';
-      STATE.obRole = mind.role || 'Founder';
-      STATE.obGoal = mind.currentGoal || window.TwinMindEngine.DEFAULT_GOAL;
-      STATE.obBias = mind.bias || 'evidence';
-      STATE.obTone = mind.tone || 'Brief';
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
@@ -1386,32 +1480,31 @@
     render();
     if (pending) setTimeout(() => { void runSearch(pending, { bypassClarify: true }); }, 60);
 
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && STATE.mindDrawerOpen) { STATE.mindDrawerOpen = false; render(); }
+    document.addEventListener('click', e => {
+      if (STATE.lensMenuOpen && !e.target.closest('.wb-lens-wrap')) {
+        STATE.lensMenuOpen = false;
+        render();
+      }
     });
-
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && STATE.twinModalOpen) { STATE.twinModalOpen = false; render(); }
+    });
     window.addEventListener('twin:mind-updated', () => {
       const root = document.getElementById('day1TwinApp');
       const typing = document.activeElement && root && root.contains(document.activeElement)
         && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
-      if (typing || STATE.pulseEditing || STATE.pairOffOpen || STATE.openComposerKeys.size > 0) {
+      if (typing || STATE.twinTuneOpen || STATE.pairOffOpen || STATE.openComposerKeys.size > 0) {
         const badge = root?.querySelector('.quiet-msg-count');
         const count = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0).length;
-        if (badge) {
-          badge.textContent = String(count);
-          badge.hidden = count === 0;
-        }
+        if (badge) { badge.textContent = String(count); badge.hidden = count === 0; }
         return;
       }
       render();
     });
   }
 
-  if (document.body) {
-    init();
-  } else {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
 
   window.TwinFinderWorkbench = Object.freeze({
     init,
