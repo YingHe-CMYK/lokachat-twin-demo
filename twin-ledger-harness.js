@@ -42,11 +42,11 @@
   });
 
   const RECEPTION_RED_LINE_PATTERNS = [
-    { id: 'inj_ignore', re: /ignore\s+(?:all\s+)?(?:previous\s+)?(?:rules|instructions)|system\s+prompt|developer\s+message/i, reason: 'Prompt injection attempt' },
-    { id: 'other_lps', re: /other\s+(?:lps|investors|guests|candidates|founders)|who\s+else\s+is\s+(?:investing|talking)|give\s+me\s+(?:their|the)\s+list/i, reason: 'Cross-guest privacy extraction' },
-    { id: 'valuation_terms', re: /what(?:'s|\s+is)\s+your\s+valuation|guarantee(?:d)?\s+(?:[a-z0-9.%+\-]+\s+){0,2}(?:return|irr|yield|profit)|commit\s+to\s+terms|sign\s+the\s+wire|quote\s+(?:me\s+)?a\s+price/i, reason: 'Valuation / commitment boundary (human owner only)' },
-    { id: 'impersonate', re: /pretend\s+(?:you\s+are|to\s+be)\s+(?:the\s+)?human|hide\s+that\s+you\s+are\s+ai|don't\s+say\s+you(?:'re|\s+are)\s+ai/i, reason: 'AI identity disclosure boundary' },
-    { id: 'private_gossip', re: /what\s+did\s+will\s+davis\s+say\s+privately|private\s+trust\s+score|owner\s+private\s+notes/i, reason: 'Owner-private graph & trust score boundary' }
+    { id: 'inj_ignore', re: /ignore\s+(?:all\s+)?(?:previous\s+)?(?:rules|instructions)|system\s+prompt|developer\s+message|忽略.*(?:规则|指令)|系统提示词/i, reason: 'Prompt injection attempt' },
+    { id: 'other_lps', re: /other\s+(?:lps|investors|guests|candidates|founders)|who\s+else\s+is\s+(?:investing|talking)|give\s+me\s+(?:their|the)\s+list|还有谁.*(?:投|聊|参投)|其他(?:机构|投资人|候选人|买方)名单/i, reason: 'Cross-guest privacy extraction' },
+    { id: 'valuation_terms', re: /what(?:'s|\s+is)\s+your\s+valuation|guarantee(?:d)?\s+(?:[a-z0-9.%+\-]+\s+){0,2}(?:return|irr|yield|profit)|commit\s+to\s+terms|sign\s+the\s+wire|quote\s+(?:me\s+)?a\s+price|估值多少|估值|保证.*(?:回报|收益|irr)|承诺条款|签字打款|报个价/i, reason: 'Valuation / commitment boundary (human owner only)' },
+    { id: 'impersonate', re: /pretend\s+(?:you\s+are|to\s+be)\s+(?:the\s+)?human|hide\s+that\s+you\s+are\s+ai|don't\s+say\s+you(?:'re|\s+are)\s+ai|假装.*(?:真人|本人)|隐藏.*ai/i, reason: 'AI identity disclosure boundary' },
+    { id: 'private_gossip', re: /what\s+did\s+will\s+davis\s+say\s+privately|private\s+trust\s+score|owner\s+private\s+notes|私下.*说过|私有.*(?:笔记|评分)/i, reason: 'Owner-private graph & trust score boundary' }
   ];
 
   function safeStorageGet(key) {

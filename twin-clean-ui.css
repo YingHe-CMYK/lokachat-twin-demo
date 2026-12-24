@@ -1,12 +1,12 @@
-/* LokaChat AI Twin · v14 Flat Editorial Daylight UI + Self-Evolving Email Agent (100% English)
+/* LokaChat AI Twin · v17 简体中文极简编辑部日间 UI + 自我进化邮件 Agent
  * - ZERO Box-in-Box (Max Surface Depth = 0 on canvas, Depth = 1 only on active expanded Top 3)
- * - Deep 3-Doc Perspective 1.0 Read (Newsreader 20px thesis + 3-band hairline readout)
+ * - Deep 3-Doc Perspective 1.0 Read (Songti SC / Noto Serif SC / Newsreader 21px thesis + 5 fields)
  * - Self-Evolving Email Agent (Gen 1 -> Gen 2 -> Gen 3 -> Gen 4+ live evolution strip)
  * - Strict 3 orb sizes (24/28/56px) · Unified Hover-Only 👍 / 👎 Micro-Tooltips
  */
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Iowan Old Style", serif;
+  --font-sans: "Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
 
   /* Tight Editorial Type Scale */
   --t-thesis: 20px;
@@ -1107,11 +1107,11 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 .sys-cell small { font-size: 11px; color: var(--ink-2); line-height: 1.38; }
 
 .ablation-table { display: grid; gap: 6px; }
-.ablation-row { padding: 8px 11px; border-radius: var(--r-inner); background: rgba(248, 250, 252, 0.94); border: 1px solid var(--hairline); display: grid; grid-template-columns: 120px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; font-size: var(--t-micro); font-variant-numeric: tabular-nums; }
+.ablation-row { padding: 8px 11px; border-radius: var(--r-inner); background: rgba(248, 250, 252, 0.94); border: 1px solid var(--hairline); display: grid; grid-template-columns: 132px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; font-size: var(--t-micro); font-variant-numeric: tabular-nums; }
 .ablation-row.is-head { background: transparent; border: none; padding: 2px 11px; color: var(--ink-3); font-weight: 600; }
 .ablation-row.is-highlight { background: var(--sig-iris-soft); border-color: rgba(79, 70, 229, 0.24); }
 
-.tenx-row { padding: 8px 11px; border-radius: var(--r-inner); background: rgba(248, 250, 252, 0.94); border: 1px solid var(--hairline); display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: var(--t-micro); }
+.tenx-row { padding: 8px 11px; border-radius: var(--r-inner); background: rgba(248, 250, 252, 0.94); border: 1px solid var(--hairline); display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: var(--t-micro); }
 
 .mobile-space-backdrop { display: none; }
 
@@ -1334,8 +1334,8 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   gap: 7px;
   font-size: var(--t-micro);
   font-weight: 620;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--ink-3);
 }
 
@@ -1350,18 +1350,18 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 
 .ed-kv-row {
   display: grid;
-  grid-template-columns: 98px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   gap: 10px;
-  padding: 5px 0;
+  padding: 6px 0;
   border-top: 1px solid var(--hairline);
   font-size: 13px;
-  line-height: 1.48;
+  line-height: 1.54;
   align-items: baseline;
 }
 
 .ed-kv-row:first-child { border-top: none; padding-top: 0; }
-.ed-kv-row b { font-size: var(--t-micro); font-weight: 600; color: var(--ink-3); }
-.ed-kv-row span { color: var(--ink); }
+.ed-kv-row b { font-size: var(--t-micro); font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.ed-kv-row span { color: var(--ink); overflow-wrap: break-word; }
 
 .tp-bar-track { height: 2px; background: var(--hairline); }
 
@@ -1999,18 +1999,19 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 
 .ob-title {
   margin: 0;
-  max-width: 492px;
+  max-width: 520px;
   font-family: var(--font-serif);
   font-optical-sizing: auto;
-  font-size: clamp(28px, 4vw, 35px);
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -0.024em;
+  font-size: clamp(26px, 3.6vw, 33px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-.ob-title em { font-style: italic; font-weight: 400; color: #4338ca; }
+.ob-title em { font-style: normal; font-weight: 600; color: #4338ca; }
 
 .ob-subtitle {
   margin: 12px 0 0;
@@ -2256,8 +2257,8 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 .ob-choice-cost-tag {
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--ink-3);
   margin-right: 6px;
 }
@@ -2453,14 +2454,17 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   position: absolute;
   bottom: calc(100% + 7px);
   right: 0;
-  padding: 4px 8px;
-  border-radius: 6px;
+  width: max-content;
+  max-width: 248px;
+  padding: 5px 9px;
+  border-radius: 7px;
   background: #0f172a;
   color: #ffffff;
   font-size: 11px;
   font-weight: 460;
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.38;
+  white-space: normal;
+  text-align: left;
   pointer-events: none;
   opacity: 0;
   z-index: 65;
@@ -2496,7 +2500,7 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   font-size: 12px;
   color: var(--ink-muted);
 }
-.ic-surface-tag { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); flex: none; }
+.ic-surface-tag { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); flex: none; }
 .ic-surface-bar s { color: var(--ink-3); text-decoration-color: rgba(148, 163, 184, 0.72); }
 
 #day1TwinApp section.ic-field {
@@ -2513,22 +2517,23 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 650;
-  letter-spacing: 0.065em;
-  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  text-transform: none;
   color: var(--ink-3);
+  line-height: 1.35;
 }
 .ic-kicker-num { font-variant-numeric: tabular-nums; color: var(--sig-iris); font-weight: 700; }
-.ic-field-hint { font-size: 11px; color: var(--ink-muted); }
+.ic-field-hint { font-size: 11px; color: var(--ink-muted); line-height: 1.35; }
 
 .ic-guess-serif {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 21px;
-  font-weight: 450;
-  line-height: 1.38;
-  letter-spacing: -0.014em;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.48;
+  letter-spacing: -0.005em;
   color: var(--ink);
 }
 
@@ -2541,7 +2546,7 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   border-top: 1px dashed rgba(15, 23, 42, 0.09);
 }
 .ic-gap-col { display: grid; gap: 3px; }
-.ic-gap-label { font-size: 10px; font-weight: 640; letter-spacing: 0.055em; text-transform: uppercase; color: var(--ink-muted); }
+.ic-gap-label { font-size: 10.5px; font-weight: 640; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); }
 .ic-gap-col.is-qualified .ic-gap-label { color: var(--sig-iris); }
 .intent-card.is-layer-deep_downward .ic-gap-col.is-qualified .ic-gap-label { color: #b45309; }
 .intent-card.is-layer-route .ic-gap-col.is-qualified .ic-gap-label { color: #047857; }
@@ -2550,13 +2555,13 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 .ic-gap-arrow { padding-top: 16px; text-align: center; font-size: 13px; font-weight: 600; color: var(--sig-iris); user-select: none; }
 .ic-guess-why { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 
-.ic-evidence-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.ic-evidence-row { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 13px; line-height: 1.48; }
-.ic-ev-src { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ic-evidence-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.ic-evidence-row { display: grid; grid-template-columns: minmax(112px, 144px) minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 13px; line-height: 1.54; }
+.ic-ev-src { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: normal; line-height: 1.4; }
 .ic-ev-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sig-iris); opacity: 0.72; flex: none; }
 .ic-ev-src.is-choice .ic-ev-dot { background: #0ea5e9; opacity: 1; }
 .ic-ev-src.is-none .ic-ev-dot { background: var(--dot-warn); opacity: 1; }
-.ic-ev-text { color: var(--ink-2); }
+.ic-ev-text { color: var(--ink-2); overflow-wrap: break-word; }
 
 .ic-conf-row { display: grid; grid-template-columns: auto minmax(110px, 168px) minmax(0, 1fr); gap: 12px; align-items: center; }
 .ic-conf-pct { font-size: 15px; font-weight: 680; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -2691,3 +2696,411 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   .ic-action-item { grid-template-columns: 20px minmax(0, 1fr); }
   #day1TwinApp .ic-action-cta { grid-column: 2; justify-self: start; }
 }
+
+
+/* ============================================================================
+ * v18 SUPER AI PRODUCT CRAFT (1+5 Specialist Synthesis)
+ * - Noto Serif SC first · 5.6s orb halo breath · 3-beat staggered workspace reveal
+ * - Progressive Space: Single-column focused Stage 1/2 -> Full-height Dual-Twin Live Stage 3
+ * - Compact <=540px 1-Viewport Signature Intent Card (5 visible blocks + 1-line drawer)
+ * - Unified Mini-Email Card · Anti-clipping Hover 👍/👎 · On-Demand Trust Passport Modal
+ * ============================================================================ */
+body.day1-twin-shell {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+/* 1. Breathing Onboarding Halo & Tactile Apple/Linear Primary Buttons */
+@keyframes obHaloBreath {
+  0%, 100% { transform: scale(0.95); opacity: 0.68; }
+  50%      { transform: scale(1.07); opacity: 1; }
+}
+
+.ob-orb-stage::before {
+  animation: obHaloBreath 5.6s ease-in-out infinite;
+}
+
+#day1TwinApp .ob-name-submit,
+#day1TwinApp .btn-primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -5px rgba(11, 17, 32, 0.36);
+}
+
+#day1TwinApp .ob-name-submit:active,
+#day1TwinApp .ob-google-btn:active,
+#day1TwinApp .btn-primary:active,
+#day1TwinApp .ob-choice-card:active {
+  transform: scale(0.985);
+}
+
+/* Step 2 quiet zero-pressure sample link */
+#day1TwinApp .ob-sample-link {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  transition: color 150ms ease, background 150ms ease;
+}
+#day1TwinApp .ob-sample-link:hover {
+  color: var(--sig-iris);
+  background: var(--sig-iris-soft);
+}
+
+/* Step 3 viewport-safe proportion (zero overflow at 1440x900 & 1280x800) */
+.ob-frame[data-ob-step="3"] { max-width: 576px; }
+.ob-frame[data-ob-step="3"] .ob-orb-stage { margin-bottom: 16px; }
+.ob-frame[data-ob-step="3"] .ob-title { font-size: clamp(22px, 2.4vw, 27px); max-width: 540px; }
+.ob-frame[data-ob-step="3"] .ob-choice-list { margin-top: 18px; gap: 8px; }
+#day1TwinApp .ob-frame[data-ob-step="3"] .ob-choice-card { padding: 12px 16px; }
+
+/* 2. Staggered 3-Beat Workspace Entrance + Progressive Single/Dual Column */
+@keyframes railReveal {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#day1TwinApp.ai-shell.is-workspace > .ai-top {
+  animation: fadeSettle 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#day1TwinApp.ai-shell.is-workspace main.muse-main {
+  animation: workspaceReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+#day1TwinApp.ai-shell.is-workspace aside.muse-space {
+  animation: railReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.ai-workspace.is-single-focus {
+  grid-template-columns: minmax(0, 1fr) 0px;
+}
+
+.ai-workspace.is-single-focus aside.muse-space {
+  display: none !important;
+}
+
+.ai-workspace.is-single-focus .muse-chat-stream {
+  max-width: 688px;
+}
+
+.ai-workspace.is-single-focus .muse-composer-dock {
+  max-width: 688px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Topbar Trust Passport Subtle Badge with Pulse */
+#day1TwinApp .ai-top-passport {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(79, 70, 229, 0.18);
+  background: rgba(79, 70, 229, 0.055);
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 540;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+#day1TwinApp .ai-top-passport:hover {
+  background: rgba(79, 70, 229, 0.11);
+  border-color: rgba(79, 70, 229, 0.32);
+}
+#day1TwinApp .ai-top-passport.is-pulsing {
+  animation: walletPulse 900ms ease;
+}
+
+#day1TwinApp .ai-top-audit {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 480;
+  color: var(--ink-muted);
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+#day1TwinApp .ai-top-audit:hover {
+  color: var(--ink-2);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+/* 3. Compact 1-Viewport Signature Intent Card (<=540px, 5 Clean Core Blocks + 1-Line Drawer) */
+.muse-chat-scroll { padding: 14px 22px 24px; }
+#day1TwinApp section.turn-hero { gap: 10px; }
+.nora-hero-title { font-size: 16.5px; line-height: 1.38; }
+
+.ic-body { padding: 15px 22px 14px; }
+#day1TwinApp header.ic-header {
+  padding-bottom: 11px;
+  align-items: center;
+  gap: 8px;
+}
+
+.ic-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* Inline Confidence Pill with Micro-Bar & Hover Tooltip */
+.ic-conf-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: rgba(15, 23, 42, 0.042);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.ic-conf-pill.is-low {
+  background: rgba(245, 158, 11, 0.11);
+  color: #b45309;
+}
+.ic-conf-mini-bar {
+  width: 28px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.10);
+  overflow: hidden;
+  display: inline-block;
+}
+.ic-conf-mini-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+}
+.ic-conf-pill.is-low .ic-conf-mini-fill { background: #d97706; }
+
+.ic-conf-pill[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #0b1120;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.4;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 70;
+  transition: opacity 130ms ease 90ms;
+}
+.ic-conf-pill[data-tip]:hover::after { opacity: 1; }
+
+#day1TwinApp section.ic-field { padding: 11px 0; gap: 7px; }
+#day1TwinApp section.ic-field-guess { padding-top: 11px; gap: 9px; }
+
+.ic-guess-serif {
+  font-size: 20.5px;
+  font-weight: 500;
+  line-height: 1.44;
+  letter-spacing: -0.012em;
+  color: #090e1a;
+}
+
+.ic-gap-strip {
+  padding: 9px 0 2px;
+  border-top: 1px solid rgba(15, 23, 42, 0.065);
+  gap: 8px;
+}
+.ic-gap-val { font-size: 12.5px; line-height: 1.42; }
+
+.ic-evidence-list { gap: 5px; }
+.ic-evidence-row {
+  grid-template-columns: minmax(92px, 114px) minmax(0, 1fr);
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Primary Way-Out Emotional Relief Zone (Single Prominent Action!) */
+#day1TwinApp section.ic-relief-zone {
+  margin: 0 -22px;
+  padding: 12px 22px 13px;
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.05) 0%, rgba(14, 165, 233, 0.022) 100%);
+  box-shadow: inset 3px 0 0 var(--sig-iris);
+  border-bottom: 1px solid rgba(79, 70, 229, 0.11);
+  gap: 8px;
+}
+.intent-card.is-layer-route section.ic-relief-zone {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.055) 0%, rgba(14, 165, 233, 0.02) 100%);
+  box-shadow: inset 3px 0 0 #059669;
+  border-bottom-color: rgba(16, 185, 129, 0.14);
+}
+.ic-action-item:first-child .ic-action-title { font-weight: 600; color: #090e1a; }
+#day1TwinApp .ic-action-cta:not(.is-secondary):not(.is-done) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -4px rgba(79, 70, 229, 0.45);
+}
+
+/* 1-Line Collapsible Details Drawer (Falsifier + Full Evidence + Input Scopes + Boundary) */
+#day1TwinApp .ic-drawer-toggle {
+  width: 100%;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-3);
+  text-align: left;
+  transition: color var(--dur-fast) ease;
+}
+#day1TwinApp .ic-drawer-toggle:hover { color: var(--ink); }
+.ic-drawer-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ic-drawer-summary b { color: var(--ink-2); font-weight: 560; }
+.ic-drawer-chev { flex: none; font-size: 11px; color: var(--sig-iris); font-weight: 540; }
+
+.ic-drawer-body {
+  padding: 11px 0 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  display: grid;
+  gap: 10px;
+  animation: fadeSettle 160ms var(--ease-tight) both;
+}
+
+.ic-drawer-sub {
+  display: grid;
+  gap: 5px;
+}
+.ic-drawer-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.ic-footer { padding-top: 11px; border-top: none; }
+
+/* 4. Turn 2 & Turn 3 Craft: Smart Move Weight, Try-Pick Voted States, Rotating Chevron, Unified Email Card */
+.ed-kv-row:first-child span { font-weight: 560; color: #090e1a; }
+.ed-kv-row:nth-child(3) span,
+.ed-kv-row:nth-child(4) span { color: var(--ink-2); }
+
+.tp-row {
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  transition: background var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+.tp-row:hover { background: rgba(15, 23, 42, 0.026); }
+.tp-row .fb-pair { opacity: 0.48; transition: opacity var(--dur-fast) ease; }
+.tp-row:hover .fb-pair,
+.tp-row.is-voted-up .fb-pair,
+.tp-row.is-voted-down .fb-pair { opacity: 1; }
+.tp-row.is-voted-down { opacity: 0.46; }
+.tp-row.is-voted-down .pcard-name { text-decoration: line-through; color: var(--ink-3); }
+
+.pcard-chev {
+  display: inline-block;
+  transition: transform 180ms var(--ease-tight), color 140ms ease;
+}
+#day1TwinApp article.path-acc-card.is-open .pcard-chev {
+  transform: rotate(180deg);
+  color: var(--sig-iris);
+}
+
+/* Compact 1-line Play Summary inside Top 3 */
+.play-inline-summary {
+  padding: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.play-inline-summary b { color: var(--ink); font-weight: 600; }
+
+/* Unified Mini-Email Card (Subject + Body Seamless) */
+.ea-gen-badge {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--sig-iris-soft);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+}
+.ea-diff-line {
+  padding: 6px 10px;
+  border-radius: 0 8px 8px 0;
+  background: rgba(79, 70, 229, 0.036);
+}
+
+.ea-email-sheet {
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-left: 2.5px solid rgba(79, 70, 229, 0.45);
+  background: rgba(248, 250, 252, 0.72);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.ea-email-sheet:focus-within {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.34);
+  border-left-color: var(--sig-iris);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.07);
+}
+.ea-sheet-subj {
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ea-sheet-subj b { font-size: 11px; color: var(--ink-3); font-weight: 600; flex: none; }
+
+#day1TwinApp .ea-email-sheet .draft-box {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 9px 12px;
+}
+#day1TwinApp .ea-email-sheet .draft-box:focus {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+/* 5. Right Panel Full-Height Dual-Twin Live Stream */
+.a2a-orb-bridge:not(.is-live) .beam-line { background: rgba(15, 23, 42, 0.12); }
+.a2a-orb-bridge:not(.is-live) .beam-badge { color: var(--ink-3); border-color: var(--hairline); }
+#day1TwinApp article.stream-row { transition: background var(--dur-fast) ease; }
+#day1TwinApp article.stream-row:hover { background: rgba(15, 23, 42, 0.018); }
+
+/* 6. Hover 👍 / 👎 Anti-Clipping + 110ms Gentle Delay + Press Dampening */
+#day1TwinApp .fb-btn:active { transform: scale(0.91); }
+#day1TwinApp .fb-btn::after {
+  transition: opacity 130ms ease 110ms, transform 130ms var(--ease-tight) 110ms;
+}
+#day1TwinApp .fb-pair .fb-btn:last-child::after {
+  left: auto;
+  right: 0;
+  transform: translateY(2px);
+}
+#day1TwinApp .fb-pair .fb-btn:last-child:hover::after,
+#day1TwinApp .fb-pair .fb-btn:last-child:focus-visible::after {
+  transform: translateY(0);
+}
+#day1TwinApp .fb-pair .fb-btn.tip-bottom:last-child::after { transform: translateY(-2px); }
+#day1TwinApp .fb-pair .fb-btn.tip-bottom:last-child:hover::after,
+#day1TwinApp .fb-pair .fb-btn.tip-bottom:last-child:focus-visible::after { transform: translateY(0); }

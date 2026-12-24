@@ -20,28 +20,28 @@
       id: 'mat_cohort',
       version: 'Approved Brief v1.4',
       title: '40-Company Recurring Billing Cohort Audit',
-      keywords: ['cohort', 'billing', 'default', 'adverse', 'data', 'underwrit', '40', 'benchmark', 'risk', 'model'],
+      keywords: ['cohort', 'billing', 'default', 'adverse', 'data', 'underwrit', '40', 'benchmark', 'risk', 'model', '账单', '流失', '核验', '风控', '数据', '队列'],
       answer: 'We audited 40 recurring-revenue SaaS billing cohorts over 18 months. Default clustering concentrated in sub-$2M accounts with >18% annual churn; adding live payment-rail verification cut adverse selection by 62% in backtesting.'
     },
     {
       id: 'mat_team',
       version: 'Approved Brief v1.4',
       title: 'Team Operating Track Record',
-      keywords: ['team', 'founder', 'background', 'experience', 'built', 'worked', 'together', 'track record', 'who'],
+      keywords: ['team', 'founder', 'background', 'experience', 'built', 'worked', 'together', 'track record', 'who', '团队', '创始人', '背景', '履历', '经历'],
       answer: 'The core team previously built real-time billing verification and B2B liquidity rails. Full line-item operating references (including one past underwriting call we got wrong) are shared in the 1-page packet ahead of meeting 1.'
     },
     {
       id: 'mat_pilot',
       version: 'Approved Brief v1.4',
       title: 'Pilot Tranche Structure & Reporting',
-      keywords: ['pilot', 'tranche', 'how it works', 'settlement', 'verify', 'structure', 'process', 'timeline', 'days'],
+      keywords: ['pilot', 'tranche', 'how it works', 'settlement', 'verify', 'structure', 'process', 'timeline', 'days', '试跑', '流程', '周期', '21天', '怎么合作'],
       answer: 'Initial verification runs as a bounded 21-day pilot with direct read-only billing telemetry and weekly cohort reporting, allowing your risk team to inspect raw behavior before any larger allocation.'
     },
     {
       id: 'mat_passport',
       version: 'Verified Record v1.0',
       title: 'Verifiable Track Record & Fulfillments',
-      keywords: ['record', 'passport', 'trust', 'proof', 'deliver', 'promise', 'counterparty', 'reference'],
+      keywords: ['record', 'passport', 'trust', 'proof', 'deliver', 'promise', 'counterparty', 'reference', '护照', '履约', '信任', '记录', '背书'],
       answer: 'Every shared benchmark and prior counterparty delivery is logged with timestamped provenance and independent counterparty verification (0 disputes on record).'
     }
   ];
@@ -2068,16 +2068,20 @@
       ? `Predicted ${cal.avgPredictedPct}% vs Actual ${cal.actualSuccessPct}% (${cal.settledCount} settled · Δ${calibrationErrorPp}pp)`
       : 'Awaiting first settled outcome';
 
+    const rawEarnedTier = startingMode === 'new_user'
+      ? Math.floor(verifiedCount / 5)
+      : (verifiedCount >= 2 ? 1 + Math.floor(verifiedCount / 5) : 0);
+    const effectiveTier = Math.max(0, rawEarnedTier - (defaultRecords.length * 2));
     const trustTier = defaultRecords.length > 0
-      ? 'Tier 0 · Reset after default (-2 tiers)'
+      ? `Tier ${effectiveTier} · Adjusted after default (-${defaultRecords.length * 2} tiers)`
       : startingMode === 'new_user'
-        ? (verifiedCount >= 10
-          ? 'Tier 2 · Repeat Operator (4.0×)'
-          : verifiedCount >= 5
+        ? (effectiveTier >= 2
+          ? `Tier ${effectiveTier} · Repeat Operator (${Math.pow(2, effectiveTier)}.0×)`
+          : effectiveTier === 1
             ? 'Tier 1 · Earned Growth (2.0×)'
             : 'Tier 0 · New Account Starter (1.0×)')
         : (verifiedCount >= 5
-          ? 'Tier 2 · Verified Repeat Operator (×2)'
+          ? `Tier ${effectiveTier} · Verified Repeat Operator (×2)`
           : verifiedCount >= 2
             ? 'Tier 1 · Verified Starter (3.2×)'
             : 'Tier 0 · Cold Start');
