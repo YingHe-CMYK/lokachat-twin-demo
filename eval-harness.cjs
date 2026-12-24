@@ -158,4 +158,18 @@ const passport = TwinReceptionPassport.getTrackRecordPassport();
 assert.ok(passport.verifiedCount >= 2 && passport.disputeCount === 0, 'Folding Track Record Passport must aggregate verifiable deliveries');
 console.log(`- Proof H [Reception Twin Escalation + Pre-Meeting Brief + Folding Passport]: PASS (cleared=${brief.clearedCount}, escalated=${brief.pendingEscalations.length}, passport=${passport.verifiedCount} verified)`);
 
-console.log('\nALL DEEP CAPABILITY PROOFS (A-H) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof I: Controlled Agent-to-Agent 5-Message Protocol (Details #3: 5 message types, <=10 turns, Stop override, Fast-Clock AI separation)
+const a2a0 = TwinReceptionPassport.getOrCreateA2A(pipePerson);
+assert.equal(a2a0.maxTurns, 10, 'A2A must enforce 10-turn hard cap');
+assert.equal(a2a0.turnCount, 2, 'A2A starts with mutual disclosure (2 turns)');
+const a2aDone = TwinReceptionPassport.stepA2A(pipePerson.key, pipePerson, { runAll: true });
+assert.equal(a2aDone.status, 'handed_off', 'Full A2A pre-check must end in handoff to humans');
+assert.ok(a2aDone.turnCount <= 10, 'A2A turn count must never exceed 10');
+assert.ok(a2aDone.messages.every(m => TwinReceptionPassport.A2A_ALLOWED_TYPES.includes(m.type)), 'All A2A messages must belong to the 5 allowed protocol types');
+assert.equal(a2aDone.fastClockSynced, true, 'Target AI timing answer must sync via Fast-Clock');
+const a2aFresh = TwinReceptionPassport.resetA2A(pipePerson.key, pipePerson);
+const a2aStopped = TwinReceptionPassport.stopA2A(pipePerson.key);
+assert.equal(a2aStopped.status, 'stopped', 'Owner Stop button must immediately halt A2A protocol');
+console.log(`- Proof I [Controlled Agent-to-Agent 5-Message Protocol & Stop Override]: PASS (turns=${a2aDone.turnCount}/10, fastClock=${a2aDone.fastClockSynced}, stopOverride=ok)`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-I) & 40-QUESTION HARNESS CHECKS PASSED 100%.');

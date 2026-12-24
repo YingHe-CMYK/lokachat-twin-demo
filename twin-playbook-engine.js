@@ -243,12 +243,17 @@
     const bestPath = exchange?.bestPath || null;
 
     // 1. FIT (0-3): Two-way attribute exchange + verified deed proof
+    const bilateral = exchange?.bilateralScore || 0;
+    const hasVerifiedCounterparty = Boolean(p.counterparty?.name);
     let fit = 1;
     if (p.oppositeTrackRecord) {
       fit = 0;
-    } else if ((exchange?.bothDirectionsMatched && pct >= 80) || pct >= 90) {
+    } else if (
+      pct >= 92
+      || (exchange?.bothDirectionsMatched && bilateral >= 88 && (pct >= 88 || hasVerifiedCounterparty))
+    ) {
       fit = 3;
-    } else if (pct >= 72 || (exchange?.bilateralScore || 0) >= 45) {
+    } else if (pct >= 72 || bilateral >= 45) {
       fit = 2;
     } else if (pct >= 45) {
       fit = 1;
@@ -558,10 +563,321 @@
     };
   }
 
+  /* Classify candidate's domain/role so Play 1 / Play 2 / Play 3 titles & angles fit each person naturally */
+  function classifyCandidatePlaybookProfile(person) {
+    const roleCat = String(person.roleCategory || '').toLowerCase();
+    const org = person.organization || '';
+    const coreBlob = `${person.role || ''} ${org} ${person.bio || ''} ${person.companyDescription || ''}`.toLowerCase();
+    const fullBlob = `${coreBlob} ${(person.tags || []).join(' ')}`.toLowerCase();
+
+    const isInvestorFunder = roleCat === 'investor'
+      || /\b(investor|general partner|managing partner|venture|capital|fund|funder|seed gp|braavo|credit desk|institutional buyer|origination|lp)\b/i.test(coreBlob);
+
+    const isMarketplaceVerification = /\b(marketplace|acquire\.com|acquire|flippa|empire flippers|buyer-vetting|buyer vetting|proof-of-funds|verifying online business|seller billing|verification workflows|broker)\b/i.test(coreBlob);
+
+    const isReceivablesFounder = Boolean(person.counterparty?.name)
+      || /\b(pipe|receivables|recurring subscription revenue|recurring-revenue exchange|subscription revenue|cashflow underwriting|settlement exchange)\b/i.test(coreBlob);
+
+    const isLiquidityExchange = /\b(uniswap|iex|amm|order book|fair matching|day-one exchange liquidity|liquidity provider)\b/i.test(coreBlob);
+
+    const isAuditorOperator = roleCat === 'operator'
+      || /\b(auditor|audit|credit data|default verification|revrisk)\b/i.test(coreBlob);
+
+    const companyBlob = `${org} ${person.companyDescription || ''}`.toLowerCase();
+    const isRevenueSalesFounder = /\b(revenue team|sales superintelligence|fuse\s?ai|revops|sales ops|b2b revenue)\b/i.test(companyBlob);
+
+    if (isReceivablesFounder && !isInvestorFunder) return 'receivables_exchange';
+    if (isMarketplaceVerification) return 'marketplace_verification';
+    if (isInvestorFunder) return 'investor_funder';
+    if (isLiquidityExchange) return 'liquidity_exchange';
+    if (isAuditorOperator) return 'auditor_operator';
+    if (isRevenueSalesFounder) return 'revenue_benchmark_founder';
+    return /\b(exchange|trading)\b/i.test(fullBlob) ? 'receivables_exchange' : 'product_founder';
+  }
+
+  function buildCandidatePlayCopy(person, { first, org, pilotM, fullTargetM, userFloorM, introName, bestPath, exchange }) {
+    const profile = classifyCandidatePlaybookProfile(person);
+    const guardLabel = exchange?.opposingSubRole?.label || 'Risk Committee';
+    const belowFloor = pilotM < userFloorM;
+
+    if (profile === 'receivables_exchange') {
+      return {
+        profile,
+        p1: {
+          title: `Stress-test 1 billing cohort with ${first}`,
+          unfairAdvantage: `Your raw 40-company billing-cohort audit directly tests ${org}’s exact recurring-revenue underwriting edge.`,
+          likelyBlocker: `${guardLabel}: skepticism on small-cohort adverse selection & unverified team history.`,
+          downside: 'Relationship stays intact; zero warm-intro capital burned if they pass.',
+          firstMeetLabel: `${first} agrees to cohort review`,
+          secondMeetLabel: 'Converts to deep-dive session',
+          closeLabel: 'Commits to underwriting path',
+          firstMeetLift: 'Lead with 3 counter-intuitive billing anomalies instead of a company intro',
+          secondMeetLift: 'Answer their #1 underwriting blocker with raw cohort data the same evening'
+        },
+        p2: {
+          title: `Ask ${first} directly for anchor lead`,
+          unfairAdvantage: `Direct line-item recurring-revenue underwriting record — including 1 past call you got wrong.`,
+          likelyBlocker: `Trust mismatch: asking ${org} for a $${fullTargetM}M anchor at Level-3 Give before proving Level-1 Say activates ${guardLabel}.`,
+          downside: 'If rejected upfront, this relationship line is effectively burned for 6–12 months.',
+          openerLabel: 'Direct anchor ask gets serious read',
+          firstMeetLabel: `${first} takes anchor meeting`,
+          secondMeetLabel: 'Clears IC / Risk Committee',
+          closeLabel: 'Anchor lead signed'
+        },
+        p3: {
+          title: `21-day pilot tranche ($${pilotM}M)`,
+          unfairAdvantage: `Bounded $${pilotM}M pilot tranche stays below secondary IC threshold while proving live ${org}-style settlement rails.`,
+          likelyBlocker: belowFloor
+            ? `Below your $${userFloorM}M floor — requires explicit owner exception.`
+            : 'May consume bandwidth without anchoring full liquidity.',
+          downside: 'Relationship stays warm, but a small pilot can anchor pricing lower for later institutional leads.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards bounded pilot` : 'Pilot tranche note lands',
+          firstMeetLabel: `${first} agrees to review pilot`,
+          secondMeetLabel: 'Team approves pilot scope',
+          closeLabel: 'Pilot tranche executes'
+        }
+      };
+    }
+
+    if (profile === 'marketplace_verification') {
+      return {
+        profile,
+        p1: {
+          title: `Compare buyer-vetting notes with ${first}`,
+          unfairAdvantage: `Your 40-company payment-record audit maps directly onto ${org}’s seller revenue verification & buyer-vetting workflow.`,
+          likelyBlocker: `${guardLabel}: founder time-guard filters out generic partnership outreach without concrete fraud/verification data.`,
+          downside: 'Zero commercial pressure; earns peer credibility even if no formal partnership follows.',
+          firstMeetLabel: `${first} agrees to compare notes`,
+          secondMeetLabel: 'Converts to workflow walkthrough',
+          closeLabel: 'Agrees to joint verification test',
+          firstMeetLift: `Share 2 real revenue-verification edge cases seen across ${org}-sized sellers`,
+          secondMeetLift: 'Send side-by-side billing feed schema within 24 hours of call 1'
+        },
+        p2: {
+          title: `Propose direct partnership`,
+          unfairAdvantage: `Ready-to-integrate billing verification telemetry that complements ${org}’s existing buyer vetting.`,
+          likelyBlocker: `Premature Level-3 commercial ask triggers ${guardLabel} before shared verification standards are proven.`,
+          downside: 'A cold partnership pitch declined upfront cools the founder channel for 6+ months.',
+          openerLabel: 'Direct partnership pitch gets read',
+          firstMeetLabel: `${first} takes partnership call`,
+          secondMeetLabel: 'Product & ops sign off on scope',
+          closeLabel: 'Partnership agreement signed'
+        },
+        p3: {
+          title: `Run a small verification pilot`,
+          unfairAdvantage: `Low-friction 21-day verification pilot tests live billing checks on 5–10 listings with zero platform disruption to ${org}.`,
+          likelyBlocker: belowFloor
+            ? `Smaller initial scope ($${pilotM}M equiv., below your $${userFloorM}M floor) — confirm if worth the founder cycle.`
+            : 'Requires light engineering coordination on verified listing data.',
+          downside: 'Low reputational downside, though small pilots can stay stuck in "experiment" mode without clear graduation criteria.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards pilot note` : 'Verification pilot note lands',
+          firstMeetLabel: `${first} reviews pilot checklist`,
+          secondMeetLabel: 'Ops approves 21-day test cohort',
+          closeLabel: 'Verification pilot goes live'
+        }
+      };
+    }
+
+    if (profile === 'investor_funder') {
+      return {
+        profile,
+        p1: {
+          title: `Share 40-company benchmark with ${first}`,
+          unfairAdvantage: `Proprietary 40-company recurring-revenue payback & delinquency benchmark tailored to ${org}’s underwriting mandate.`,
+          likelyBlocker: `${guardLabel}: Q4 allocation lock and skepticism toward unseasoned origination teams.`,
+          downside: 'Builds Level-1 Say credibility ahead of fresh mandate windows without burning an IC pass.',
+          firstMeetLabel: `${first} agrees to benchmark review`,
+          secondMeetLabel: 'Advances to partner diligence',
+          closeLabel: 'Moves to allocation term sheet',
+          firstMeetLift: 'Send the 1-page delinquency curve upfront with zero fundraising ask attached',
+          secondMeetLift: 'Follow up same evening with raw cohort vintage tables answering IC questions'
+        },
+        p2: {
+          title: `Pitch anchor allocation directly`,
+          unfairAdvantage: `Direct line-item underwriting track record and verified cohort data for ${org}’s credit/investment committee.`,
+          likelyBlocker: `Trust mismatch: pitching a $${fullTargetM}M anchor allocation upfront triggers ${guardLabel} before trust is earned.`,
+          downside: 'Formal IC pass on a premature pitch locks you out for 2–3 quarters.',
+          openerLabel: 'Direct allocation pitch gets read',
+          firstMeetLabel: `${first} takes anchor pitch`,
+          secondMeetLabel: 'Clears Investment / Credit Committee',
+          closeLabel: 'Anchor allocation signed'
+        },
+        p3: {
+          title: `Co-review 1 pilot cohort ($${pilotM}M)`,
+          unfairAdvantage: `A $${pilotM}M pilot cohort sits inside single-partner delegation limits at ${org} while generating audited live repayment data.`,
+          likelyBlocker: belowFloor
+            ? `Below your $${userFloorM}M floor — explicitly confirm if you want a smaller initial allocation.`
+            : 'Smaller pilot check may require a second step to scale into an anchor.',
+          downside: 'Preserves full partner trust, though small pilot terms can set a pricing anchor for later rounds.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards cohort pilot` : 'Pilot cohort memo lands',
+          firstMeetLabel: `${first} agrees to co-review cohort`,
+          secondMeetLabel: 'Desk approves pilot allocation',
+          closeLabel: 'Pilot cohort funded'
+        }
+      };
+    }
+
+    if (profile === 'liquidity_exchange') {
+      return {
+        profile,
+        p1: {
+          title: `Compare day-one liquidity notes with ${first}`,
+          unfairAdvantage: `Concrete cold-start order-flow data from 40 billing cohorts that mirrors ${org}’s early liquidity bootstrap challenges.`,
+          likelyBlocker: `${guardLabel}: high noise filter for founders who built category-defining exchanges.`,
+          downside: 'Zero ask pressure; earns candid market-structure feedback even if no formal role follows.',
+          firstMeetLabel: `${first} agrees to liquidity exchange`,
+          secondMeetLabel: 'Converts to follow-up working session',
+          closeLabel: 'Commits to ongoing design / intro role',
+          firstMeetLift: `Ask 1 razor-specific question tied to ${org}’s first 10 counterparties`,
+          secondMeetLift: 'Share anonymized bid/ask depth findings within 24 hours'
+        },
+        p2: {
+          title: `Propose direct liquidity partnership`,
+          unfairAdvantage: `Live settlement prototype and verified cohort order flow ready for institutional matching.`,
+          likelyBlocker: `Direct Level-3 partnership ask before shared market-structure rapport activates ${guardLabel}.`,
+          downside: 'Cold partnership ask declined early burns future access to their network.',
+          openerLabel: 'Direct partnership note gets read',
+          firstMeetLabel: `${first} takes partnership meeting`,
+          secondMeetLabel: 'Core leadership evaluates fit',
+          closeLabel: 'Formal partnership signed'
+        },
+        p3: {
+          title: `Test a bounded liquidity pilot`,
+          unfairAdvantage: `Tightly scoped 21-day liquidity test ($${pilotM}M equiv.) proves matching mechanics without long-term commitment.`,
+          likelyBlocker: belowFloor
+            ? `Smaller scope ($${pilotM}M equiv., below your $${userFloorM}M floor) — confirm exception before sending.`
+            : 'Needs clear liquidity success metrics up front.',
+          downside: 'Keeps relationship warm while proving live execution.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards pilot brief` : 'Liquidity pilot brief lands',
+          firstMeetLabel: `${first} reviews bounded pilot`,
+          secondMeetLabel: 'Team signs off on test rails',
+          closeLabel: 'Pilot test executes'
+        }
+      };
+    }
+
+    if (profile === 'auditor_operator') {
+      return {
+        profile,
+        p1: {
+          title: `Cross-check default signals with ${first}`,
+          unfairAdvantage: `Anonymized 40-company billing decay dataset directly calibrates ${org}’s default verification models.`,
+          likelyBlocker: `${guardLabel}: refuses to sign off on unverified self-reported ARR spreadsheets.`,
+          downside: 'Zero reputation risk; opens a 3-party verification ring that lifts institutional buyer trust.',
+          firstMeetLabel: `${first} agrees to signal review`,
+          secondMeetLabel: 'Converts to methodology audit',
+          closeLabel: 'Co-signs verification note',
+          firstMeetLift: 'Offer anonymized raw billing rows upfront in exchange for 15-min critique',
+          secondMeetLift: 'Resolve every data-hygiene flag before requesting a written note'
+        },
+        p2: {
+          title: `Propose formal verification mandate`,
+          unfairAdvantage: `Clean billing telemetry ready for institutional-grade third-party audit.`,
+          likelyBlocker: `Asking for a formal sign-off before raw data inspection activates ${guardLabel}.`,
+          downside: 'Premature sign-off request can trigger immediate compliance refusal.',
+          openerLabel: 'Formal mandate ask gets read',
+          firstMeetLabel: `${first} takes scope call`,
+          secondMeetLabel: 'Audit team clears methodology',
+          closeLabel: 'Verification mandate signed'
+        },
+        p3: {
+          title: `Co-audit 1 billing cohort ($${pilotM}M)`,
+          unfairAdvantage: `Single-cohort audit proves methodology in 21 days and unlocks third-party proof for credit committees.`,
+          likelyBlocker: belowFloor
+            ? `Smaller scope ($${pilotM}M equiv., below your $${userFloorM}M floor) — confirm if worth the cycle.`
+            : 'Requires clean anonymized billing exports on day 1.',
+          downside: 'Low downside and high leverage as reusable institutional proof.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards audit pilot` : 'Co-audit brief lands',
+          firstMeetLabel: `${first} agrees to co-audit scope`,
+          secondMeetLabel: 'Team validates sample feed',
+          closeLabel: 'Co-audit note published'
+        }
+      };
+    }
+
+    if (profile === 'revenue_benchmark_founder') {
+      return {
+        profile,
+        p1: {
+          title: `Share 40-company benchmark with ${first}`,
+          unfairAdvantage: `Empirical 40-company recurring-revenue & payback data directly informs ${org}’s revenue-team benchmarks.`,
+          likelyBlocker: `${guardLabel}: busy operator filters out cold outreach unless it brings proprietary revenue signal.`,
+          downside: 'Low-friction data swap that keeps the channel warm with zero pitch stigma.',
+          firstMeetLabel: `${first} agrees to benchmark swap`,
+          secondMeetLabel: 'Converts to deeper operator call',
+          closeLabel: 'Commits to joint pilot / intro',
+          firstMeetLift: `Highlight 2 recurring-revenue churn patterns directly relevant to ${org}’s customers`,
+          secondMeetLift: 'Send tailored cohort slice the same day after call 1'
+        },
+        p2: {
+          title: `Pitch commercial partnership directly`,
+          unfairAdvantage: `Immediate revenue-underwriting dataset that plugs into ${org}’s customer workflows.`,
+          likelyBlocker: `Asking for a full commercial commitment before proving data overlap triggers ${guardLabel}.`,
+          downside: 'Declined upfront pitch closes the founder channel for 6–12 months.',
+          openerLabel: 'Direct commercial pitch gets read',
+          firstMeetLabel: `${first} takes partnership call`,
+          secondMeetLabel: 'Leadership approves commercial terms',
+          closeLabel: 'Commercial deal signed'
+        },
+        p3: {
+          title: `Co-review 1 pilot cohort ($${pilotM}M)`,
+          unfairAdvantage: `21-day shared cohort review ($${pilotM}M equiv.) tests live signal overlap with zero upfront integration cost for ${org}.`,
+          likelyBlocker: belowFloor
+            ? `Below your $${userFloorM}M floor — explicitly confirm if you want a smaller pilot exception.`
+            : 'Requires matching 1 shared customer segment for fast signal.',
+          downside: 'Low risk, though smaller pilots need explicit graduation triggers.',
+          openerLabel: bestPath ? `${introName.split(' ')[0]} forwards pilot idea` : 'Pilot cohort note lands',
+          firstMeetLabel: `${first} agrees to pilot review`,
+          secondMeetLabel: 'Team selects 1 test cohort',
+          closeLabel: 'Pilot cohort completes'
+        }
+      };
+    }
+
+    // Default: product / AI operator founder
+    return {
+      profile,
+      p1: {
+        title: `Compare recurring-billing notes with ${first}`,
+        unfairAdvantage: `Hands-on 40-company billing & retention audit offers concrete benchmarks for ${org}’s recurring customer base.`,
+        likelyBlocker: `${guardLabel}: founder inbox skepticism toward cold outreach without direct domain overlap.`,
+        downside: 'Zero reputation burn; builds peer rapport before any larger ask.',
+        firstMeetLabel: `${first} agrees to 15-min exchange`,
+        secondMeetLabel: 'Converts to follow-up session',
+        closeLabel: 'Agrees to concrete next step',
+        firstMeetLift: `Anchor on 1 recurring-billing retention pattern relevant to ${org}`,
+        secondMeetLift: 'Share raw benchmark takeaways immediately after call 1'
+      },
+      p2: {
+        title: `Propose direct product partnership`,
+        unfairAdvantage: `Live settlement & cohort-analytics prototype ready to deploy alongside ${org}.`,
+        likelyBlocker: `Direct commercial ask before proving bilateral fit triggers ${guardLabel}.`,
+        downside: 'Premature pitch burns founder attention for the rest of the year.',
+        openerLabel: 'Direct partnership note gets read',
+        firstMeetLabel: `${first} takes partnership call`,
+        secondMeetLabel: 'Team evaluates integration scope',
+        closeLabel: 'Partnership terms signed'
+      },
+      p3: {
+        title: `Run a 21-day cohort pilot ($${pilotM}M)`,
+        unfairAdvantage: `Bounded 21-day pilot ($${pilotM}M equiv.) validates live billing telemetry without heavy commitment from ${org}.`,
+        likelyBlocker: belowFloor
+          ? `Below your $${userFloorM}M floor — confirm if you want a smaller pilot exception.`
+          : 'Needs one clean shared metric to justify founder bandwidth.',
+        downside: 'Low friction and easy to exit cleanly if signal is weak.',
+        openerLabel: bestPath ? `${introName.split(' ')[0]} forwards pilot note` : 'Pilot note lands',
+        firstMeetLabel: `${first} agrees to review pilot`,
+        secondMeetLabel: 'Team approves 21-day test',
+        closeLabel: 'Pilot executes cleanly'
+      }
+    };
+  }
+
   /* Build 3-Playbook Comparison Cards bottom-up from Graph + 4-Step Conversion Chain + Real Content Simulator */
   function buildPlaybooksForCandidate(candidate, fpt, { intent = null, graphEngine = globalScope?.TwinGraphEngine, ledgerStats = null } = {}) {
     const p = candidate.person || candidate;
     const first = (p.name || 'Target').split(' ')[0];
+    const org = p.organization || 'their firm';
     const exchange = fpt.exchange || null;
     const bestPath = exchange?.bestPath || null;
     const introName = bestPath?.introducerName
@@ -583,6 +899,7 @@
     // Pull historical sample count from Ledger if available (else transparent baseline N)
     const sampleN = Math.max(4, Number(ledgerStats?.settledCount || 6));
     const calibrationOffset = Number(ledgerStats?.calibrationBiasPp || 0); // Learned from Ledger!
+    const playCopy = buildCandidatePlayCopy(p, { first, org, pilotM, fullTargetM, userFloorM, introName, bestPath, exchange });
 
     // Helper to build a Playbook from explicit 4-step conversion probabilities
     function makePlay(spec) {
@@ -600,6 +917,7 @@
       const playObj = {
         id: spec.id,
         title: spec.title,
+        profile: playCopy.profile,
         trustLevel: spec.trustLevel,
         bestPath,
         steps,
@@ -636,138 +954,204 @@
       return playObj;
     }
 
-    const fitBonus = (fpt.fit.score - 1) * 9;    // 0, +9, +18
-    const pathBonus = (fpt.path.score - 1) * 14;  // 0, +14, +28
-    const timingBonus = (fpt.timing.score - 1) * 10; // 0, +10, +20
-    const overduePenalty = overdue ? -18 : 0;
-    const edgeTrustBonus = bestPath ? ((bestPath.trustRank || 1) >= 2 ? 12 : 4) : -14;
+    // Calibrated per-candidate conversion drivers (Fit, Path, Timing, Bilateral, Channel tier, Counterparty proof, Overdue promise)
+    const fitScore = fpt.fit.score;
+    const pathScore = fpt.path.score;
+    const timingScore = fpt.timing.score;
+    const bilateral = clamp(Number(exchange?.bilateralScore ?? candidate.matchPct ?? 70), 30, 100);
+    const matchPct = clamp(Number(candidate.matchPct ?? 72), 30, 100);
+    const contactTier = p.contactWaterfall?.verificationTier || '';
+    const selectedChannel = p.contactWaterfall?.selectedChannel || '';
 
-    // Play 1: Say-tier Cohort Stress-Test First (Best Expected Value, zero line burn)
+    const fitBonus = (fitScore - 1) * 9;           // -9, 0, +9, +18
+    const pathBonus = (pathScore - 1) * 12;        // -12, 0, +12, +24
+    const timingBonus = (timingScore - 1) * 10;    // -10, 0, +10, +20
+    const bilateralDelta = bilateral >= 75
+      ? Math.round((bilateral - 75) * 0.2)         // 0 .. +5
+      : Math.round((bilateral - 75) * 0.12);       // -5 .. 0
+    const matchDelta = Math.round((matchPct - 82) * 0.25);       // -13 .. +4
+    const counterpartyBonus = p.counterparty?.name ? 4 : 0;
+
+    let channelOpenerAdj = -16;
+    let channelOpenerLabel = '-16% public handle only (no warm introducer)';
+    let pilotOpenerAdj = -12;
+    if (bestPath && bestPath.hops === 1) {
+      channelOpenerAdj = (bestPath.trustRank || 1) >= 2 ? 20 : 14;
+      channelOpenerLabel = `+${channelOpenerAdj}% direct 1-hop relationship (${TRUST_LEVELS[bestPath.trustLevel]?.label})`;
+      pilotOpenerAdj = (bestPath.trustRank || 1) >= 2 ? 15 : 10;
+    } else if (bestPath && bestPath.hops === 2) {
+      channelOpenerAdj = (bestPath.trustRank || 1) >= 2 ? 13 : 9;
+      channelOpenerLabel = `+${channelOpenerAdj}% 2-hop warm intro via ${introName.split(' ')[0]} (${TRUST_LEVELS[bestPath.trustLevel]?.label})`;
+      pilotOpenerAdj = (bestPath.trustRank || 1) >= 2 ? 12 : 8;
+    } else if (contactTier === 'verified-direct') {
+      channelOpenerAdj = 6;
+      channelOpenerLabel = '+6% verified direct email (stronger than public handle, colder than warm intro)';
+      pilotOpenerAdj = 4;
+    } else if (contactTier === 'social-verified' && selectedChannel === 'LokaChat') {
+      channelOpenerAdj = 0;
+      channelOpenerLabel = '+0% active LokaChat profile (direct in-network channel)';
+      pilotOpenerAdj = -1;
+    } else if (contactTier === 'social-verified') {
+      channelOpenerAdj = -14;
+      channelOpenerLabel = `-14% public ${selectedChannel || 'social'} handle only`;
+      pilotOpenerAdj = -12;
+    } else {
+      channelOpenerAdj = -20;
+      channelOpenerLabel = '-20% unverified fallback channel';
+      pilotOpenerAdj = -16;
+    }
+
+    const overdueOpenerPenalty = overdue ? -14 : 0;
+    const overdueMeetPenalty = overdue ? -3 : 0;
+    const warmEdgeMeetBonus = bestPath
+      ? (bestPath.hops === 1 ? 6 : 3)
+      : (contactTier === 'verified-direct' ? 4 : (contactTier === 'social-verified' && selectedChannel === 'LokaChat' ? 3 : -2));
+
+    // Play 1: Say-tier Peer / Cohort Review First (Best Expected Value, zero line burn)
     const playReviewFirst = makePlay({
       id: 'review_first',
-      title: `Stress-test 1 cohort with ${first} first`,
+      title: playCopy.p1.title,
       trustLevel: bestPath?.trustLevel || 'say',
       upsideM: fullTargetM,
       sampleCount: sampleN,
       tagEv: 'Best expected value · Low line burn',
       tagProb: 'Higher upside · Medium probability',
-      downside: 'Relationship stays intact; zero warm-intro capital burned if they pass.',
+      downside: playCopy.p1.downside,
       settleDate: '21d first read · 60d outcome',
       whoSpeaks: bestPath ? `Warm intro via ${introName}` : 'You (manual send · Twin never auto-sends)',
-      unfairAdvantage: `Your raw 40-company billing-cohort audit directly tests ${p.organization}’s exact underwriting edge.`,
-      likelyBlocker: `${exchange?.opposingSubRole?.label || 'Risk Committee'}: skepticism on small-cohort adverse selection & unverified team history.`,
+      unfairAdvantage: playCopy.p1.unfairAdvantage,
+      likelyBlocker: playCopy.p1.likelyBlocker,
       regretRisk: 'Low regret — preserves optionality and builds Say → Lend trust even on a no.',
       steps: [
         {
           id: 'opener', label: bestPath ? `${introName.split(' ')[0]} agrees to intro` : 'Opener gets read',
-          baseProb: 72, prob: 72 + edgeTrustBonus + overduePenalty,
-          adjustments: [bestPath ? `+${edgeTrustBonus}% warm edge (${TRUST_LEVELS[bestPath.trustLevel]?.label})` : '-14% no warm introducer', overdue ? '-18% overdue promise on edge' : '+0% promises clear'],
-          liftAction: overdue ? `Deliver overdue "${overdue}" first (+18% opener lift)` : 'Attach 1-line opt-in check so introducer spends zero social risk'
+          baseProb: 68, prob: 68 + channelOpenerAdj + overdueOpenerPenalty + Math.round(matchDelta * 0.5),
+          adjustments: [
+            channelOpenerLabel,
+            overdue ? `${overdueOpenerPenalty}% overdue promise on introducer edge` : '+0% promises clear'
+          ],
+          liftAction: overdue ? `Deliver overdue "${overdue}" first (+14% opener lift)` : 'Attach 1-line opt-in check so introducer spends zero social risk'
         },
         {
-          id: 'first_meet', label: `${first} agrees to 1st meeting`,
-          baseProb: 46, prob: 46 + fitBonus + Math.round(timingBonus * 0.6), applyCal: true,
-          adjustments: [`+${fitBonus}% Fit (${fpt.fit.score}/3)`, `+${Math.round(timingBonus * 0.6)}% Timing (${fpt.timing.score}/3)`, '+10% Level-1 Say ask matches trust'],
-          liftAction: 'Lead with 3 counter-intuitive billing anomalies instead of a company intro'
+          id: 'first_meet', label: playCopy.p1.firstMeetLabel,
+          baseProb: 44, prob: 44 + fitBonus + Math.round(timingBonus * 0.6) + bilateralDelta + Math.round(matchDelta * 0.6) + counterpartyBonus + warmEdgeMeetBonus + overdueMeetPenalty, applyCal: true,
+          adjustments: [
+            `+${fitBonus}% Fit (${fitScore}/3)`,
+            `+${Math.round(timingBonus * 0.6)}% Timing (${timingScore}/3)`,
+            `${bilateralDelta >= 0 ? '+' : ''}${bilateralDelta}% bilateral overlap (${bilateral}%)`,
+            counterpartyBonus ? `+${counterpartyBonus}% verified counterparty proof` : '+10% Level-1 Say ask matches trust'
+          ],
+          liftAction: playCopy.p1.firstMeetLift
         },
         {
-          id: 'second_meet', label: 'Converts to 2nd meeting',
-          baseProb: 44, prob: 44 + Math.round(fitBonus * 0.7),
-          adjustments: ['+12% cohort critique proves judgment live', `${fpt.fit.score >= 3 ? '+14%' : '+6%'} bilateral match`],
-          liftAction: 'Answer their #1 committee blocker with raw data the same evening after meeting 1'
+          id: 'second_meet', label: playCopy.p1.secondMeetLabel,
+          baseProb: 41, prob: 41 + Math.round(fitBonus * 0.65) + Math.round(bilateralDelta * 0.7) + Math.round(counterpartyBonus * 0.5),
+          adjustments: [
+            '+12% live data critique proves judgment',
+            `${fitScore >= 3 ? '+12%' : '+6%'} bilateral depth (${bilateral}%)`
+          ],
+          liftAction: playCopy.p1.secondMeetLift
         },
         {
-          id: 'close', label: 'Signs / Commits',
-          baseProb: 38, prob: 38 + Math.round(timingBonus * 0.8),
-          adjustments: [`+${Math.round(timingBonus * 0.8)}% Timing window (${fpt.timing.score}/3)`],
+          id: 'close', label: playCopy.p1.closeLabel,
+          baseProb: 35, prob: 35 + Math.round(timingBonus * 0.8) + (fitScore >= 3 ? 4 : 0) + (pathScore >= 2 ? 3 : 0) + Math.round(bilateralDelta * 0.4),
+          adjustments: [
+            `+${Math.round(timingBonus * 0.8)}% Timing window (${timingScore}/3)`,
+            pathScore >= 2 ? '+3% warm/verified path continuity' : '+0% cold channel close friction'
+          ],
           liftAction: 'Co-sign third-party verification note via Elena Park (3-party ring)'
         }
       ]
     });
 
-    // Play 2: Direct Anchor Ask (Fastest, High Trust-Burn Risk — asks at Level 3 Give!)
+    // Play 2: Direct High-Commitment Ask (Fastest, High Trust-Burn Risk — asks at Level 3 Give!)
     const playDirectAnchor = makePlay({
       id: 'direct_anchor',
-      title: `Ask ${first} directly for $${fullTargetM}M anchor`,
+      title: playCopy.p2.title,
       trustLevel: 'give',
       upsideM: fullTargetM,
       sampleCount: sampleN,
       tagEv: 'Fastest path · High line-burn risk',
       tagProb: 'Lowest probability · Immediate yes/no',
-      downside: 'If rejected upfront, this relationship line is effectively burned for 6–12 months.',
+      downside: playCopy.p2.downside,
       settleDate: '14 days',
       whoSpeaks: 'You (only safe if Level-3 Give trust already exists)',
-      unfairAdvantage: 'Direct line-item underwriting track record — including 1 past call you got wrong.',
-      likelyBlocker: `Trust mismatch: asking at Level-3 Give before proving Level-1 Say activates ${exchange?.opposingSubRole?.label || 'Committee Guard'}.`,
+      unfairAdvantage: playCopy.p2.unfairAdvantage,
+      likelyBlocker: playCopy.p2.likelyBlocker,
       regretRisk: 'High regret if declined — burns warm line before timing/trust is verified.',
       steps: [
         {
-          id: 'opener', label: 'Direct anchor ask gets serious read',
-          baseProb: 48, prob: 48 + Math.round(pathBonus * 0.6) + overduePenalty,
-          adjustments: [`+${Math.round(pathBonus * 0.6)}% Path (${fpt.path.score}/3)`, '-14% cold Level-3 terms ask'],
-          liftAction: 'Pre-clear mandate timing via introducer before sending anchor ask'
+          id: 'opener', label: playCopy.p2.openerLabel,
+          baseProb: 46, prob: 46 + Math.round(pathBonus * 0.7) + Math.round(channelOpenerAdj * 0.4) + overdueOpenerPenalty,
+          adjustments: [`+${Math.round(pathBonus * 0.7)}% Path (${pathScore}/3)`, '-14% cold Level-3 terms ask'],
+          liftAction: 'Pre-clear mandate timing via introducer before sending direct ask'
         },
         {
-          id: 'first_meet', label: `${first} takes anchor meeting`,
-          baseProb: 30, prob: 30 + Math.round(fitBonus * 0.6) + Math.round(timingBonus * 0.5), applyCal: true,
-          adjustments: [`+${Math.round(fitBonus * 0.6)}% Fit`, '-12% premature terms ask triggers defense'],
+          id: 'first_meet', label: playCopy.p2.firstMeetLabel,
+          baseProb: 30, prob: 30 + Math.round(fitBonus * 0.65) + Math.round(timingBonus * 0.5) + Math.round(bilateralDelta * 0.6) + Math.round(counterpartyBonus * 0.5), applyCal: true,
+          adjustments: [`+${Math.round(fitBonus * 0.65)}% Fit`, '-12% premature terms ask triggers defense'],
           liftAction: 'Wait for fresh Q1 allocation window (Timing 1 → 3)'
         },
         {
-          id: 'second_meet', label: 'Clears IC / Risk Committee',
-          baseProb: 34, prob: 34 + Math.round(fitBonus * 0.5),
+          id: 'second_meet', label: playCopy.p2.secondMeetLabel,
+          baseProb: 34, prob: 34 + Math.round(fitBonus * 0.55) + Math.round(bilateralDelta * 0.4),
           adjustments: ['Committee defaults to No on unseasoned teams'],
           liftAction: 'Attach independent audit memo upfront'
         },
         {
-          id: 'close', label: 'Anchor commitment signed',
-          baseProb: 42, prob: 42 + Math.round(timingBonus * 0.5),
+          id: 'close', label: playCopy.p2.closeLabel,
+          baseProb: 40, prob: 40 + Math.round(timingBonus * 0.5) + (fitScore >= 3 ? 4 : 0),
           adjustments: [`+${Math.round(timingBonus * 0.5)}% Timing`],
           liftAction: 'Lock one smaller specialist co-bidder first'
         }
       ]
     });
 
-    // Play 3: Small 21-Day Pilot Tranche (Highest Probability, May Be Below User Floor!)
+    // Play 3: Small 21-Day Pilot (Highest Probability, May Be Below User Floor!)
     const playSmallPilot = makePlay({
       id: 'small_pilot',
-      title: `Propose $${pilotM}M 21-day pilot tranche`,
+      title: playCopy.p3.title,
       trustLevel: 'lend',
       upsideM: pilotM,
       sampleCount: sampleN + 2,
       tagEv: pilotM < userFloorM ? `Highest probability · Below $${userFloorM}M floor` : 'Highest probability · Smaller scope',
       tagProb: 'Highest probability · Fast verification',
-      downside: 'Relationship stays warm, but a small pilot can anchor pricing lower for later institutional leads.',
+      downside: playCopy.p3.downside,
       settleDate: '30 days',
       whoSpeaks: bestPath ? `Warm intro via ${introName}` : 'You (manual send only)',
-      unfairAdvantage: `Halved $${pilotM}M pilot stays below secondary IC delegation threshold while proving live settlement rails.`,
-      likelyBlocker: pilotM < userFloorM
-        ? `Below your $${userFloorM}M floor — requires explicit owner exception.`
-        : 'May consume bandwidth without anchoring full liquidity.',
+      unfairAdvantage: playCopy.p3.unfairAdvantage,
+      likelyBlocker: playCopy.p3.likelyBlocker,
       regretRisk: pilotM < userFloorM ? 'Medium regret — high win rate, but risks anchoring future terms below your floor.' : 'Low regret — fast real-world proof.',
       steps: [
         {
-          id: 'opener', label: bestPath ? `${introName.split(' ')[0]} forwards low-risk pilot` : 'Pilot note lands',
-          baseProb: 78, prob: 78 + (bestPath ? 10 : -10) + Math.round(overduePenalty * 0.7),
-          adjustments: ['+10% low-stakes 21-day test', overdue ? '-12% overdue promise penalty' : '+0% clear'],
+          id: 'opener', label: playCopy.p3.openerLabel,
+          baseProb: 74, prob: 74 + pilotOpenerAdj + Math.round(overdueOpenerPenalty * 0.7) + Math.round(matchDelta * 0.4),
+          adjustments: [
+            channelOpenerLabel,
+            overdue ? `${Math.round(overdueOpenerPenalty * 0.7)}% overdue promise penalty` : '+10% low-stakes 21-day test'
+          ],
           liftAction: overdue ? `Deliver "${overdue}" first` : 'Frame as a bounded 21-day data verification test'
         },
         {
-          id: 'first_meet', label: `${first} agrees to review pilot`,
-          baseProb: 62, prob: 62 + Math.round(fitBonus * 0.8) + Math.round(timingBonus * 0.5), applyCal: true,
-          adjustments: [`+${Math.round(fitBonus * 0.8)}% Fit`, '+16% below secondary IC threshold'],
+          id: 'first_meet', label: playCopy.p3.firstMeetLabel,
+          baseProb: 56, prob: 56 + Math.round(fitBonus * 0.85) + Math.round(timingBonus * 0.5) + bilateralDelta + Math.round(counterpartyBonus * 0.7) + warmEdgeMeetBonus, applyCal: true,
+          adjustments: [
+            `+${Math.round(fitBonus * 0.85)}% Fit (${fitScore}/3)`,
+            `${bilateralDelta >= 0 ? '+' : ''}${bilateralDelta}% bilateral overlap (${bilateral}%)`,
+            '+16% below secondary IC threshold'
+          ],
           liftAction: 'Include 1 peer buyer they already respect in the pilot review'
         },
         {
-          id: 'second_meet', label: 'Team approves pilot scope',
-          baseProb: 66, prob: 66 + Math.round(fitBonus * 0.4),
-          adjustments: ['Single-decision-maker delegation tier'],
+          id: 'second_meet', label: playCopy.p3.secondMeetLabel,
+          baseProb: 60, prob: 60 + Math.round(fitBonus * 0.5) + Math.round(bilateralDelta * 0.6),
+          adjustments: ['Single-decision-maker delegation tier', `${bilateral}% bilateral fit`],
           liftAction: 'Share anonymized raw billing feed schema ahead of call'
         },
         {
-          id: 'close', label: 'Pilot tranche executes',
-          baseProb: 72, prob: 72 + Math.round(timingBonus * 0.4),
-          adjustments: ['21-day bounded downside'],
+          id: 'close', label: playCopy.p3.closeLabel,
+          baseProb: 66, prob: 66 + Math.round(timingBonus * 0.45) + (pathScore >= 2 ? 4 : -2) + Math.round(bilateralDelta * 0.3),
+          adjustments: ['21-day bounded downside', pathScore >= 2 ? '+4% verified path momentum' : '-2% cold handle drop-off'],
           liftAction: 'Pre-agree clear pass/fail exit metrics on day 1'
         }
       ]

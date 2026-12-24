@@ -166,7 +166,9 @@
         ]
       },
       // Step 6 & Step 7 Reception Twin sessions keyed by candidateKey
-      receptions: {}
+      receptions: {},
+      // Controlled Agent-to-Agent (Twin-to-Twin) 5-Message Protocol sessions (Details #3)
+      a2aSessions: {}
     };
   }
 
@@ -539,9 +541,185 @@
     };
   }
 
+  /* ============================================================================
+   * CONTROLLED AGENT-TO-AGENT (TWIN-TO-TWIN) 5-MESSAGE PROTOCOL (Details #3)
+   * Rules: Only 5 message types (disclose / ask / answer / judge / handoff),
+   * max 10 turns, Stop button on both sides, zero price/terms negotiation,
+   * Fast-Clock AI updates logged separately from Slow-Clock Human ledger!
+   * ============================================================================ */
+  const A2A_ALLOWED_TYPES = ['disclose', 'ask', 'answer', 'judge', 'handoff'];
+
+  function buildA2AScriptForPerson(person) {
+    const name = person?.name || 'Harry Hurst';
+    const first = name.split(' ')[0];
+    const org = person?.organization || 'Pipe';
+    const role = person?.role || 'Co-founder';
+    const src = person?.sources?.[0]?.domain || 'public record';
+
+    return [
+      {
+        type: 'disclose',
+        typeLabel: 'Disclose',
+        from: 'your_twin',
+        speaker: 'Nora (Your Twin)',
+        text: `I am Nora, an AI Twin representing the founder. Scope: verify fit & Q1 timing only — no valuation, terms, or commitments. Approved Brief v1.4.`,
+        citation: 'Relay Auth · Brief v1.4'
+      },
+      {
+        type: 'disclose',
+        typeLabel: 'Disclose',
+        from: 'their_twin',
+        speaker: `${first}’s Twin`,
+        text: `Acknowledged. I am ${name}’s AI screening Twin (${role}, ${org}). Authorized to answer mandate & calendar timing from approved profile only.`,
+        citation: `Verified handle · ${src}`
+      },
+      {
+        type: 'ask',
+        typeLabel: 'Ask',
+        from: 'your_twin',
+        speaker: 'Nora (Your Twin)',
+        text: `Factual check #1: Does ${first} currently have bandwidth or mandate room in Q1 for recurring-revenue underwriting discussions?`,
+        citation: 'High-leverage timing check'
+      },
+      {
+        type: 'answer',
+        typeLabel: 'Answer',
+        from: 'their_twin',
+        speaker: `${first}’s Twin`,
+        text: `Yes — Q4 slots are closed, but fresh Q1 review windows open second week of January. Main filter: raw billing-cohort proof (no hype decks).`,
+        citation: 'Approved Q1 Availability Note',
+        fastClockUpdate: { timingConfirmed: true, note: 'Fresh Q1 window confirmed by Target AI (Fast-Clock)' }
+      },
+      {
+        type: 'ask',
+        typeLabel: 'Ask',
+        from: 'your_twin',
+        speaker: 'Nora (Your Twin)',
+        text: `Factual check #2: Our founder audited 40 recurring-revenue cohorts (Verified Record: 2 on-time deliveries, 0 disputes). Does that clear ${first}’s bar for a 20-min cohort stress-test?`,
+        citation: 'Verified Record Passport v1.0'
+      },
+      {
+        type: 'judge',
+        typeLabel: 'Judge · Fit',
+        from: 'their_twin',
+        speaker: `${first}’s Twin`,
+        text: `Assessment: FIT for a 20-min technical cohort review. Any commercial terms or pilot sizing must be decided by humans directly.`,
+        citation: 'Bilateral Fit Check'
+      },
+      {
+        type: 'handoff',
+        typeLabel: 'Handoff',
+        from: 'relay',
+        speaker: 'Loka Relay',
+        text: `Both Twins marked FIT (7/10 turns, 0 boundary violations). Handed back to both humans — contact route unlocked, Fast-Clock timing synced.`,
+        citation: 'Protocol Complete · Fast-Clock Logged'
+      }
+    ];
+  }
+
+  function getOrCreateA2A(person) {
+    const state = readState();
+    if (!state.a2aSessions) state.a2aSessions = {};
+    const key = person?.key || 'exchange:pipe:harry-hurst';
+    if (!state.a2aSessions[key]) {
+      const script = buildA2AScriptForPerson(person);
+      state.a2aSessions[key] = {
+        id: 'a2a_' + key,
+        targetKey: key,
+        targetName: person?.name || 'Harry Hurst',
+        targetOrg: person?.organization || 'Pipe',
+        status: 'active', // 'active' | 'handed_off' | 'stopped'
+        maxTurns: 10,
+        turnCount: 2,
+        messages: script.slice(0, 2).map((m, i) => ({ ...m, id: `a2a_m_${i}`, at: Date.now() })),
+        script,
+        fastClockSynced: false,
+        createdAt: Date.now()
+      };
+      saveState(state);
+    }
+    return state.a2aSessions[key];
+  }
+
+  function stepA2A(targetKey, personFallback = null, { runAll = false } = {}) {
+    const state = readState();
+    const session = (state.a2aSessions && state.a2aSessions[targetKey]) || getOrCreateA2A(personFallback || { key: targetKey });
+    if (session.status !== 'active') return session;
+
+    const advanceOnce = () => {
+      if (session.turnCount >= session.maxTurns || session.turnCount >= session.script.length) {
+        session.status = 'handed_off';
+        return false;
+      }
+      const next = session.script[session.turnCount];
+      if (!A2A_ALLOWED_TYPES.includes(next.type)) return false;
+      session.messages.push({ ...next, id: `a2a_m_${session.turnCount}_${Date.now()}`, at: Date.now() });
+      session.turnCount += 1;
+
+      if (next.fastClockUpdate && !session.fastClockSynced) {
+        session.fastClockSynced = true;
+        // Log strictly as Fast-Clock AI (never mixed into Slow-Clock Human policy!)
+        const lh = globalScope?.TwinLedgerHarness;
+        const bets = lh?.getState?.()?.bets || [];
+        const targetBet = bets.find(b => b.targetKey === targetKey);
+        if (targetBet) {
+          lh.settleOutcome({
+            betId: targetBet.id,
+            stageReached: 'first_meet',
+            actorType: 'ai',
+            reasonCategory: 'timing',
+            auditorName: 'Loka Relay (Fast-Clock)',
+            note: next.fastClockUpdate.note
+          });
+        }
+      }
+
+      if (next.type === 'handoff' || session.turnCount >= session.maxTurns || session.turnCount >= session.script.length) {
+        session.status = 'handed_off';
+        return false;
+      }
+      return true;
+    };
+
+    if (runAll) {
+      while (advanceOnce()) {}
+    } else {
+      advanceOnce();
+    }
+    saveState(state);
+    return session;
+  }
+
+  function stopA2A(targetKey) {
+    const state = readState();
+    const session = state.a2aSessions?.[targetKey];
+    if (!session) return null;
+    session.status = 'stopped';
+    session.messages.push({
+      id: 'a2a_stop_' + Date.now(),
+      type: 'handoff',
+      typeLabel: 'Stopped',
+      from: 'relay',
+      speaker: 'Loka Relay',
+      text: 'Stopped immediately by human owner. No further messages exchanged.',
+      citation: 'Owner Stop Override',
+      at: Date.now()
+    });
+    saveState(state);
+    return session;
+  }
+
+  function resetA2A(targetKey, personFallback = null) {
+    const state = readState();
+    if (state.a2aSessions) delete state.a2aSessions[targetKey];
+    saveState(state);
+    return getOrCreateA2A(personFallback || { key: targetKey });
+  }
+
   return Object.freeze({
     APPROVED_MATERIALS,
     FIXED_AI_DISCLOSURE,
+    A2A_ALLOWED_TYPES,
     getState: readState,
     resetState,
     setIntensity,
@@ -553,6 +731,10 @@
     askReceptionTwin,
     answerEscalatedQuestion,
     guestControlAction,
-    buildPreMeetingBrief
+    buildPreMeetingBrief,
+    getOrCreateA2A,
+    stepA2A,
+    stopA2A,
+    resetA2A
   });
 });
