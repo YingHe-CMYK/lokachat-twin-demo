@@ -65,7 +65,7 @@
     } catch {}
   }
 
-  /* Synthesize up to 3 Perspective Guess Cards (《透视 1.0》: 每次不超过3张 · 表层不抢 · 主攻中层与温和向上深层落差) */
+  /* Synthesize up to 3 Perspective Guess Cards (《透视 1.0》: 每次不超过3张 · 表层不抢 · 主攻中层与温和向上深层落差 · Muse-level First Read) */
   function buildPerspectiveCards(round = 1, intensity = 'gentle', corrections = [], intent = null) {
     const want = intent?.want || 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.';
     const floor = Number(intent?.minDealFloorM || 5);
@@ -80,40 +80,56 @@
       {
         id: `pg_mid_r${round}`,
         layer: 'mid',
-        layerLabel: 'Core guess',
-        guess: hasDirCorrection && lastNote
+        layerLabel: 'First read',
+        headline: hasDirCorrection && lastNote
           ? lastNote
-          : want,
-        evidence: 'From your 6-week underwriting traces and 2 profiles you inspected closely without cold-messaging.',
+          : 'You’re not looking for another pitch-deck investor — you want an operator who has actually underwritten recurring-revenue bids and reads raw billing cohorts like a P&L.',
+        observation: hasDirCorrection && lastNote
+          ? 'Updated from your last note — Nora is re-scoring the shortlist against this sharper line.'
+          : 'Over the last six weeks, you quietly inspected two buyer profiles and closed both tabs without sending a single cold note.',
+        canonicalWant: hasDirCorrection && lastNote ? lastNote : want,
+        guess: hasDirCorrection && lastNote ? lastNote : want,
+        evidence: 'From six weeks of underwriting traces and two buyer profiles you studied closely without cold-messaging.',
         confidencePct: Math.min(91, 66 + roundBoost),
-        nextAction: 'Review 5 sample people and mark who feels right (takes ~90 seconds).',
-        falsifier: 'If fewer than 4 of the 5 sample people feel worth meeting, this guess is still off.',
+        nextAction: 'Focuses your weekly shortlist to three verified operators instead of noisy outbound lists.',
+        tradeOff: 'Caps outreach at three high-conviction people per week and filters out generic advisors.',
+        falsifier: 'Fewer than four of five calibration picks feel worth meeting.',
         status: 'pending'
       },
       {
         id: `pg_deep_upward_r${round}`,
         layer: 'deep_upward',
-        layerLabel: intensity === 'direct' ? 'Honest gap' : 'Bigger reach',
+        layerLabel: intensity === 'direct' ? 'Honest gap' : 'Unspoken edge',
+        headline: hasSizeCorrection
+          ? `Anchoring around a $${floor}M check may actually slow you down — one reference operator who validates the model unlocks multiple institutional bids behind them.`
+          : 'You’ve been circling smaller advisors because Tier-1 institutional buyers feel too early — yet your recurring-revenue cohort audit already clears their real proof bar.',
+        observation: 'You don’t need a polished deck to start that conversation; one buyer poking holes in a single benchmark page is enough.',
         guess: hasSizeCorrection
-          ? `You may be anchoring around $${floor}M, when a reference operator who unlocks 3 follow-on bids compounds faster.`
-          : 'You’ve hesitated to approach Tier-1 institutional buyers directly, yet your 40-company billing audit already clears their usual proof bar.',
-        evidence: 'Your own traces show you paused twice before messaging institutional buyers while spending time on smaller advisors.',
+          ? `Anchoring around a $${floor}M check may actually slow you down — one reference operator who validates the model unlocks multiple institutional bids behind them.`
+          : 'You’ve been circling smaller advisors because Tier-1 institutional buyers feel too early — yet your recurring-revenue cohort audit already clears their real proof bar.',
+        evidence: 'Your traces show you paused twice before messaging institutional buyers while spending cycles on smaller advisors.',
         confidencePct: Math.min(84, 58 + roundBoost),
-        nextAction: 'Skip pitching terms — invite 1 institutional buyer to poke holes in your 1-page cohort breakdown first.',
-        falsifier: 'If 2 buyers review the 1-page audit and neither asks a follow-up question within 14 days, drop this angle.',
+        nextAction: 'Skip pitching terms — invite one institutional buyer to poke holes in your one-page cohort breakdown first.',
+        tradeOff: 'Invites sharper scrutiny on billing anomalies and requires sharing one past underwriting miss candidly.',
+        falsifier: 'Two buyers review the one-page audit and neither asks a follow-up question within two weeks.',
         status: 'pending'
       },
       {
         id: `pg_timing_route_r${round}`,
         layer: 'route',
-        layerLabel: 'Path & timing',
+        layerLabel: 'Cleanest door',
+        headline: hasTimingCorrection
+          ? 'Rather than waiting passively for Q1 calendars to open, clear the promised note to Will Davis now so his warm intro is primed the day windows unlock.'
+          : 'The cleanest door to Harry isn’t a clever cold message — it’s clearing the cohort anomaly note you promised Will Davis two weeks ago, with zero ask attached.',
+        observation: 'Will already offered to check with Harry once he sees the cleaned numbers; clearing that promise first turns a cold reach into a warm handoff.',
         guess: hasTimingCorrection
-          ? 'Instead of waiting passively on calendar timing, clear your 1 overdue note to Will Davis so his warm intro is ready the day Q1 opens.'
-          : 'Your fastest path isn’t a cold message to founders — it’s clearing the 40-company note you promised Will Davis so he opens the door.',
+          ? 'Rather than waiting passively for Q1 calendars to open, clear the promised note to Will Davis now so his warm intro is primed the day windows unlock.'
+          : 'The cleanest door to Harry isn’t a clever cold message — it’s clearing the cohort anomaly note you promised Will Davis two weeks ago, with zero ask attached.',
         evidence: 'Will Davis explicitly offered to check with Harry once you send the cleaned cohort anomalies.',
         confidencePct: Math.min(88, 71 + roundBoost),
-        nextAction: 'Send the promised note to Will Davis with zero ask attached, then let him make a 1-line check.',
-        falsifier: 'If Will doesn’t respond within 14 days after receiving the promised sheet, switch to a direct operator route.',
+        nextAction: 'Send the promised anomaly sheet to Will Davis with zero ask attached, then let him make a one-line check.',
+        tradeOff: 'Takes half a day to ship the anomaly sheet with zero ask attached.',
+        falsifier: 'Will doesn’t respond within two weeks of receiving the sheet — then switch to a direct operator route.',
         status: 'pending'
       }
     ];
@@ -178,6 +194,17 @@
     if (MEM_STATE) return MEM_STATE;
     const saved = safeStorageGet(STORAGE_KEY);
     if (saved && saved.version === 1 && saved.perspective && saved.passport) {
+      // Seamless upgrade if older cached cards lacked Muse headline/observation copy
+      if (!saved.perspective.cards?.[0]?.headline) {
+        const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
+        saved.perspective.cards = buildPerspectiveCards(
+          saved.perspective.round || 1,
+          saved.perspective.intensity || 'gentle',
+          saved.perspective.corrections || [],
+          intent
+        );
+        safeStorageSet(STORAGE_KEY, saved);
+      }
       MEM_STATE = saved;
       return MEM_STATE;
     }
@@ -238,7 +265,7 @@
       if (surprised) p.metrics.surprisedHits += 1;
       if (ie) {
         if (card.layer === 'mid') {
-          ie.updateIntentFields({ want: card.guess });
+          ie.updateIntentFields({ want: card.canonicalWant || card.guess });
         } else {
           // Add concrete nextAction into intent moves cleanly
           const st = ie.getState();
