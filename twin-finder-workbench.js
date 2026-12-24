@@ -1,6 +1,11 @@
-/* LokaChat AI Twin · Clean-Slate UI with Living 3D Scattered Particle Orb (散点粒子球)
- * Zero cat head · Zero legacy bloat · Zero engineering jargon on user screen
- * 3 clear stages: 1. Guess (Twin) -> 2. Reach Out (Human) -> 3. Receive (Twin) + Portable Record Passport
+/* LokaChat AI Twin · Ultra-Thin Minimal Experience
+ * Thick computational engines run silently in the flow ("所有思考计算都是在过程中进行"):
+ *   - TwinGraphEngine (Attribute Graph, Trust Edges, Multi-Hop Paths, 4-Layer Isolation)
+ *   - TwinIntentEngine (Premortem, Dynamic Counterfactuals, 4-Gate Independent Judge)
+ *   - TwinPlaybookEngine (Dynamic 3 Hard Gates, 4-Step Bottleneck, Real Content Simulator, Diff Learning)
+ *   - TwinLedgerHarness (Silent Immutable Bets, 2x Rule Guard, 40-Question Eval Harness)
+ *   - TwinReceptionPassport (Perspective 猜-改, Folding Verified Record, Reception Guardrails & Brief)
+ * On screen: ONLY 1 living 3D scattered particle orb + 1 simple human moment at a time.
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -13,81 +18,75 @@
   const initialsOf = name => String(name || '?').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 
   const STATE = {
-    stage: 'guess',          // 'guess' | 'trypick' | 'reachout' | 'receive' | 'diagnostics'
-    activeGuessIdx: 0,       // Single focused guess card (0, 1, or 2)
-    tweakOpen: false,
-    tweakAxis: 'direction',  // 'direction' | 'timing' | 'size'
-    tweakText: '',
-    customGoalOpen: false,
-    customGoalText: '',
-    orbPulseUntil: 0,        // Triggers particle convergence pulse when Nora updates!
-    tryPickRejectKey: '',
-    tryPickReasonText: '',
+    view: 'guess',          // 'guess' | 'thinking' | 'people' | 'person' | 'receive'
+    guessIdx: 0,
+    adjustOpen: false,
+    adjustText: '',
+    thinkingStep: 0,
     shortlist: null,
-    showSkipped: false,
-    showMorePassed: false,
-    openFptKey: '',
-    openOpenerKey: '',       // Which candidate's opener box is expanded
-    selectedOptionByKey: {},
+    activePersonKey: '',
+    playCycleByKey: {},     // Quiet angle cycler (0..2) without a 3-box matrix!
     draftByKey: {},
     skeletonOriginByKey: {},
     sentKeys: new Set(),
-    activeReceptionKey: '',
-    receptionInput: '',
-    recordModalOpen: false,
-    twinModalOpen: false,
+    showSkipped: false,
+    receiveKey: '',
+    receiveInput: '',
+    modal: '',              // '' | 'brief' | 'record' | 'debug'
+    orbPulseUntil: 0,
     mounted: false
   };
 
   /* ============================================================================
-   * 3D SCATTERED PARTICLE ORB ENGINE (散点粒子球 · Cool Navy / Steel-Blue / Ice-Blue)
-   * Pure 60fps Fibonacci Sphere on HTML5 Canvas — ZERO cat images, ZERO pink orb!
+   * 3D SCATTERED PARTICLE ORB (散点粒子球 · Deep Navy / Steel Blue / Ice Blue)
    * ============================================================================ */
-  const ORB_ANIM = { rafId: 0, pointsCache: new Map() };
+  const ORB = { rafId: 0, cache: new Map() };
 
-  function getFibonacciPoints(count) {
-    if (ORB_ANIM.pointsCache.has(count)) return ORB_ANIM.pointsCache.get(count);
+  function pointsFor(count) {
+    if (ORB.cache.has(count)) return ORB.cache.get(count);
     const pts = [];
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const ga = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < count; i++) {
       const y = 1 - (i / (count - 1)) * 2;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      const x = Math.cos(theta) * r;
-      const z = Math.sin(theta) * r;
-      // Subtle radial scatter so it reads as an organic AI particle cloud (散点粒子球)
-      const jitter = 0.88 + ((i * 37) % 23) / 100;
-      const palettePick = i % 3;
-      pts.push({ x: x * jitter, y: y * jitter, z: z * jitter, palettePick, phase: (i * 0.41) % (Math.PI * 2) });
+      const th = ga * i;
+      const jitter = 0.86 + ((i * 41) % 27) / 100;
+      pts.push({
+        x: Math.cos(th) * r * jitter,
+        y: y * jitter,
+        z: Math.sin(th) * r * jitter,
+        col: i % 3,
+        ph: (i * 0.37) % (Math.PI * 2)
+      });
     }
-    ORB_ANIM.pointsCache.set(count, pts);
+    ORB.cache.set(count, pts);
     return pts;
   }
 
-  function startParticleOrbs(root) {
-    if (ORB_ANIM.rafId) cancelAnimationFrame(ORB_ANIM.rafId);
-    const canvases = [...root.querySelectorAll('canvas[data-particle-orb]')];
+  function runOrbs(root) {
+    if (ORB.rafId) cancelAnimationFrame(ORB.rafId);
+    const canvases = [...root.querySelectorAll('canvas[data-orb]')];
     if (!canvases.length) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const specs = canvases.map(c => {
-      const size = Number(c.dataset.orbSize) || 92;
-      const count = size >= 70 ? 210 : 72;
+      const size = Number(c.dataset.orb) || 116;
+      const count = size >= 90 ? 240 : size >= 44 ? 120 : 64;
       c.width = Math.round(size * dpr);
       c.height = Math.round(size * dpr);
-      return { canvas: c, ctx: c.getContext('2d'), size, count };
+      return { ctx: c.getContext('2d'), size, count };
     });
 
-    const colors = [
-      [18, 32, 51],   // Deep navy (#122033)
-      [43, 91, 132],  // Steel blue (#2b5b84)
-      [94, 149, 198]  // Soft ice blue (#5e95c6)
+    const palette = [
+      [15, 28, 46],
+      [43, 91, 132],
+      [104, 156, 204]
     ];
 
-    function frame(now) {
-      const t = now * 0.00055;
-      const pulsing = now < STATE.orbPulseUntil;
-      const pulseFactor = pulsing ? 0.84 + 0.16 * Math.sin(now * 0.018) : 1 + 0.035 * Math.sin(t * 2.1);
+    function tick(now) {
+      const t = now * 0.0005;
+      const thinking = STATE.view === 'thinking' || now < STATE.orbPulseUntil;
+      const scalePulse = thinking ? 0.86 + 0.14 * Math.sin(now * 0.015) : 1 + 0.03 * Math.sin(t * 2);
 
       for (const sp of specs) {
         const { ctx, size, count } = sp;
@@ -98,81 +97,66 @@
 
         const cx = size / 2;
         const cy = size / 2;
-        const radius = size * 0.39 * pulseFactor;
-        const pts = getFibonacciPoints(count);
+        const rad = size * 0.4 * scalePulse;
+        const pts = pointsFor(count);
 
-        const rotY = t * (pulsing ? 2.4 : 0.85);
-        const rotX = 0.28 + Math.sin(t * 0.7) * 0.16;
-        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const ry = t * (thinking ? 2.6 : 0.78);
+        const rx = 0.25 + Math.sin(t * 0.65) * 0.14;
+        const cyr = Math.cos(ry), syr = Math.sin(ry);
+        const cxr = Math.cos(rx), sxr = Math.sin(rx);
 
-        // Project and depth-sort particles
-        const projected = [];
+        const proj = [];
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
-          const breathe = 1 + 0.045 * Math.sin(t * 2.4 + p.phase);
-          const px = p.x * breathe;
-          const py = p.y * breathe;
-          const pz = p.z * breathe;
-
-          const x1 = px * cosY - pz * sinY;
-          const z1 = px * sinY + pz * cosY;
-          const y2 = py * cosX - z1 * sinX;
-          const z2 = py * sinX + z1 * cosX;
-
-          const depth = (z2 + 1.35) / 2.7; // ~0.05 (back) to ~1.0 (front)
-          projected.push({
-            sx: cx + x1 * radius,
-            sy: cy + y2 * radius,
-            depth,
-            palettePick: p.palettePick
-          });
+          const b = 1 + 0.04 * Math.sin(t * 2.2 + p.ph);
+          const x1 = p.x * b * cyr - p.z * b * syr;
+          const z1 = p.x * b * syr + p.z * b * cyr;
+          const y2 = p.y * b * cxr - z1 * sxr;
+          const z2 = p.y * b * sxr + z1 * cxr;
+          proj.push({ sx: cx + x1 * rad, sy: cy + y2 * rad, d: (z2 + 1.35) / 2.7, col: p.col });
         }
-        projected.sort((a, b) => a.depth - b.depth);
+        proj.sort((a, b) => a.d - b.d);
 
-        const baseDot = size >= 70 ? 1.55 : 1.05;
-        for (let i = 0; i < projected.length; i++) {
-          const pr = projected[i];
-          const [r, g, b] = colors[pr.palettePick];
-          const alpha = Math.max(0.14, Math.min(0.95, 0.16 + pr.depth * 0.82));
-          const dotR = baseDot * (0.55 + pr.depth * 0.78);
-          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+        const dotBase = size >= 90 ? 1.65 : size >= 44 ? 1.25 : 0.95;
+        for (let i = 0; i < proj.length; i++) {
+          const pr = proj[i];
+          const [r, g, b] = palette[pr.col];
+          const a = Math.max(0.14, Math.min(0.95, 0.15 + pr.d * 0.82));
+          ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(pr.sx, pr.sy, dotR, 0, Math.PI * 2);
+          ctx.arc(pr.sx, pr.sy, dotBase * (0.52 + pr.d * 0.8), 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
-
-      ORB_ANIM.rafId = requestAnimationFrame(frame);
+      ORB.rafId = requestAnimationFrame(tick);
     }
-
-    ORB_ANIM.rafId = requestAnimationFrame(frame);
+    ORB.rafId = requestAnimationFrame(tick);
   }
 
-  function triggerOrbPulse() {
-    STATE.orbPulseUntil = performance.now() + 900;
+  function pulseOrb() {
+    STATE.orbPulseUntil = performance.now() + 750;
   }
 
   function shouldActivate() {
     return new URLSearchParams(location.search).get('home') !== '1';
   }
 
-  function isDebugMode() {
+  function isDebug() {
     return new URLSearchParams(location.search).get('debug') === '1';
   }
 
   function getRoot() {
-    let root = document.getElementById('day1TwinApp');
-    if (root) return root;
-    root = document.createElement('div');
-    root.id = 'day1TwinApp';
-    root.className = 'lc-shell';
-    document.body.prepend(root);
-    return root;
+    let el = document.getElementById('day1TwinApp');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'day1TwinApp';
+    el.className = 'thin-shell';
+    document.body.prepend(el);
+    return el;
   }
 
-  function ensureShortlistReady() {
+  function computeShortlist() {
     const corpus = window.TwinPeopleCorpus;
     const scoring = window.TwinScoringEngine;
     const pb = window.TwinPlaybookEngine;
@@ -180,179 +164,120 @@
     if (!corpus || !scoring || !pb || !ie) return null;
 
     const query = ie.buildSearchQueryFromIntent();
-    const searchRes = corpus.search(query, { limit: 12, excludeKeys: [] });
-    const scored = scoring.scoreCandidates(searchRes, {
+    const res = corpus.search(query, { limit: 12, excludeKeys: [] });
+    const scored = scoring.scoreCandidates(res, {
       weights: window.TwinMindEngine?.getScoringDirectives?.()?.weights,
       iterationRound: 2
     });
     STATE.shortlist = pb.evaluateWeeklyShortlist(scored.candidates);
-    if (!STATE.openOpenerKey && STATE.shortlist.weeklyTop3?.[0]?.key) {
-      STATE.openOpenerKey = STATE.shortlist.weeklyTop3[0].key;
-    }
     return STATE.shortlist;
   }
 
-  function silentlyLockBet(candKey) {
+  function getActivePlay(item) {
+    const plays = item?.playbookBundle?.plays || [];
+    if (!plays.length) return null;
+    const idx = (STATE.playCycleByKey[item.key] || 0) % plays.length;
+    return plays[idx];
+  }
+
+  function silentlyLockBet(item, play) {
+    if (!item || !play) return;
     try {
-      if (!STATE.shortlist) ensureShortlistReady();
-      const all = [...(STATE.shortlist?.weeklyTop3 || []), ...(STATE.shortlist?.overflowPassed || [])];
-      const cand = all.find(c => c.key === candKey);
-      if (!cand?.playbookBundle?.plays?.length) return;
-      const p1State = window.TwinPlaybookEngine?.getState?.() || {};
-      const playId = p1State.selectedPlayByKey?.[candKey] || cand.playbookBundle.plays[0].id;
-      const play = cand.playbookBundle.plays.find(pl => pl.id === playId) || cand.playbookBundle.plays[0];
-      const exists = (window.TwinLedgerHarness?.getState?.()?.bets || []).some(b => b.targetKey === candKey && b.playbookId === play.id);
+      const exists = (window.TwinLedgerHarness?.getState?.()?.bets || []).some(b => b.targetKey === item.key && b.playbookId === play.id);
       if (!exists) {
         window.TwinLedgerHarness?.lockBet?.({
-          targetKey: cand.key,
-          targetName: cand.person.name,
-          organization: cand.person.organization,
+          targetKey: item.key,
+          targetName: item.person.name,
+          organization: item.person.organization,
           playbookId: play.id,
           playbookTitle: play.title,
           probPct: play.probPct,
           probRange: play.probRange,
-          fpt: cand.fpt,
+          fpt: item.fpt,
           steps: play.steps,
           reason: play.liftLever,
-          sources: cand.person.sources || []
+          sources: item.person.sources || []
         });
       }
     } catch {}
   }
 
+  /* Smooth thinking transition: thick engines compute in the flow! */
+  async function thinkThenShowPeople() {
+    STATE.view = 'thinking';
+    STATE.thinkingStep = 0;
+    render();
+    await window.TwinPeopleCorpus?.ensureDirectoryLoaded?.();
+    await new Promise(r => setTimeout(r, 380));
+    STATE.thinkingStep = 1;
+    computeShortlist();
+    render();
+    await new Promise(r => setTimeout(r, 420));
+    STATE.view = 'people';
+    render();
+  }
+
   /* ============================================================================
-   * TOPBAR: Mini 3D Particle Orb + 3-Stage Stepper + Record
+   * TOPBAR: Ultra-Quiet (Nora on left · Finding / Receiving on right)
    * ============================================================================ */
   function renderTopbar(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
-    const s = STATE.stage;
-    const isStage1 = s === 'guess' || s === 'trypick';
-
+    const name = mind.twinName || 'Nora';
+    const isFinding = STATE.view !== 'receive';
     return `
-      <header class="lc-topbar">
-        <div class="lc-topbar-inner">
-          <button type="button" class="lc-brand" data-open-twin-modal aria-label="${esc(twinName)} sources">
-            <canvas class="lc-orb-mini" data-particle-orb data-orb-size="28" aria-hidden="true"></canvas>
-            <span class="lc-brand-name">${esc(twinName)}</span>
-            <span class="lc-brand-sub">Twin</span>
+      <header class="thin-top">
+        <div class="thin-top-inner">
+          <button type="button" class="thin-brand" data-go="guess">
+            <canvas class="thin-orb-sm" data-orb="24" aria-hidden="true"></canvas>
+            <span class="thin-brand-name">${esc(name)}</span>
           </button>
 
-          <nav class="lc-stepper" aria-label="Three stages">
-            <button type="button" class="lc-step-pill ${isStage1 ? 'is-active' : ''}" data-go-stage="guess">
-              <span class="lc-step-num">1</span>
-              <span>Guess</span>
-            </button>
-            <button type="button" class="lc-step-pill ${s === 'reachout' ? 'is-active' : ''}" data-go-stage="reachout">
-              <span class="lc-step-num">2</span>
-              <span>Reach Out</span>
-            </button>
-            <button type="button" class="lc-step-pill ${s === 'receive' ? 'is-active' : ''}" data-go-stage="receive">
-              <span class="lc-step-num">3</span>
-              <span>Receive</span>
-            </button>
+          <nav class="thin-nav" aria-label="Mode">
+            <button type="button" class="thin-nav-btn ${isFinding ? 'is-active' : ''}" data-go="${STATE.shortlist ? 'people' : 'guess'}">Finding</button>
+            <button type="button" class="thin-nav-btn ${!isFinding ? 'is-active' : ''}" data-go="receive">Receiving</button>
+            <button type="button" class="thin-nav-btn" data-open-modal="record">Record</button>
+            ${isDebug() ? `<button type="button" class="thin-nav-btn" data-open-modal="debug">Eval</button>` : ''}
           </nav>
-
-          <div class="lc-top-right">
-            <button type="button" class="lc-pill-btn" data-open-record>
-              <i class="lc-pill-dot" aria-hidden="true"></i>
-              <span>Record · ${passport?.verifiedCount || 2}</span>
-            </button>
-            ${isDebugMode() ? `<button type="button" class="lc-pill-btn" data-go-stage="diagnostics">Eval</button>` : ''}
-          </div>
         </div>
       </header>
     `;
   }
 
   /* ============================================================================
-   * STAGE 1A: GUESS (Living 3D Particle Orb + ONE Crisp Focused Card Above the Fold!)
+   * MOMENT 1: GUESS (1 Orb · 1 Sentence · 2 Buttons — Pure AI Simplicity)
    * ============================================================================ */
-  function renderGuessStage(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const rp = window.TwinReceptionPassport?.getState?.();
-    const persp = rp?.perspective || { round: 1, intensity: 'gentle', cards: [] };
+  function renderGuess(mind) {
+    const persp = window.TwinReceptionPassport?.getState?.()?.perspective || { round: 1, cards: [] };
     const cards = persp.cards || [];
-    const idx = Math.max(0, Math.min(cards.length - 1, STATE.activeGuessIdx));
-    const card = cards[idx] || cards[0];
-    const confirmedCount = cards.filter(c => c.status === 'yes').length;
+    const card = cards[STATE.guessIdx % Math.max(1, cards.length)] || cards[0];
 
     return `
-      <main class="lc-stage1-wrap">
-        <div class="lc-orb-hero">
-          <div class="lc-orb-canvas-wrap">
-            <canvas class="lc-orb-hero-canvas" data-particle-orb data-orb-size="92" aria-label="${esc(twinName)} AI Twin"></canvas>
-          </div>
-          <h1 class="lc-hero-title">${esc(twinName)}’s guess · Round ${persp.round}</h1>
-          <p class="lc-hero-sub">Just react — ${esc(twinName)} narrows down who’s worth meeting.</p>
-        </div>
-
-        <div class="lc-dots-bar" role="tablist" aria-label="Three guesses">
-          ${cards.map((c, i) => `
-            <button type="button" role="tab" class="lc-dot-tab ${i === idx ? 'is-active' : ''} ${c.status === 'yes' ? 'is-done' : ''}" data-select-guess="${i}">
-              <span>${c.status === 'yes' ? '✓ ' : `${i + 1}. `}${esc(c.layerLabel)}</span>
-            </button>
-          `).join('')}
-        </div>
-
-        ${card ? `
-          <article class="lc-focus-card">
-            <div class="lc-focus-top">
-              <span class="lc-tag ${card.status === 'yes' ? 'is-ok' : ''}">${card.status === 'yes' ? 'Confirmed ✓' : esc(card.layerLabel)}</span>
-              <span class="lc-conf">${card.confidencePct}% sure</span>
-            </div>
-
-            <p class="lc-focus-statement">${esc(card.guess)}</p>
-
-            <p class="lc-focus-why"><b>Why:</b> ${esc(card.evidence)}</p>
-            <p class="lc-focus-why"><b>Next:</b> ${esc(card.nextAction)}</p>
-
-            <div class="lc-focus-actions">
-              <div class="lc-btn-row">
-                <button type="button" class="lc-btn-primary" data-guess-react="${esc(card.id)}:yes">${card.status === 'yes' ? 'Confirmed ✓' : 'Yes, right'}</button>
-                <button type="button" class="lc-btn-soft ${STATE.tweakOpen ? 'is-active' : ''}" data-toggle-tweak>Close, adjust</button>
-                <button type="button" class="lc-btn-text" data-guess-react="${esc(card.id)}:no">Not this</button>
-              </div>
-              <span class="lc-conf">${idx + 1} / ${cards.length}</span>
-            </div>
-
-            ${STATE.tweakOpen ? `
-              <form class="lc-tweak-panel" data-tweak-form="${esc(card.id)}">
-                <div class="lc-btn-row">
-                  ${[['direction', 'Direction'], ['timing', 'Timing'], ['size', 'Deal size']].map(([ax, lbl]) => `
-                    <button type="button" class="lc-btn-soft sm ${STATE.tweakAxis === ax ? 'is-active' : ''}" data-tweak-axis="${ax}">${lbl}</button>
-                  `).join('')}
-                </div>
-                <div class="lc-inline-form">
-                  <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="One line on what’s closer…">
-                  <button type="submit" class="lc-btn-primary sm">Update →</button>
-                </div>
-              </form>
-            ` : ''}
-          </article>
-        ` : ''}
-
-        ${STATE.customGoalOpen ? `
-          <form class="lc-tweak-panel" data-custom-goal-form>
-            <div class="lc-inline-form">
-              <input type="text" data-custom-goal-input value="${esc(STATE.customGoalText)}" placeholder="Or write who you want to meet in one sentence…">
-              <button type="submit" class="lc-btn-primary sm">Re-guess</button>
-            </div>
-          </form>
-        ` : ''}
-
-        <div class="lc-stage1-foot">
-          <div class="lc-btn-row">
-            <div class="lc-seg" role="group" aria-label="Tone">
-              <button type="button" class="${persp.intensity === 'gentle' ? 'is-active' : ''}" data-set-intensity="gentle">Gentle</button>
-              <button type="button" class="${persp.intensity === 'direct' ? 'is-active' : ''}" data-set-intensity="direct">Direct</button>
-            </div>
-            <button type="button" class="lc-btn-text" data-toggle-custom-goal>${STATE.customGoalOpen ? 'Close' : 'Write my own'}</button>
+      <main class="thin-stage is-centered">
+        <div class="thin-orb-block">
+          <div class="thin-orb-wrap">
+            <canvas class="thin-orb-lg" data-orb="116" aria-label="${esc(mind.twinName || 'Nora')}"></canvas>
           </div>
 
-          <div class="lc-btn-row">
-            <button type="button" class="lc-btn-soft sm" data-go-stage="trypick">Quick check (5)</button>
-            <button type="button" class="lc-btn-primary sm" data-go-stage="reachout">${confirmedCount ? 'See my 3 people →' : 'Skip to 3 people →'}</button>
+          <div class="thin-guess-copy">
+            <span class="thin-kicker">${persp.round > 1 ? `Updated guess · Round ${persp.round}` : esc(card?.layerLabel || 'Nora’s guess')}</span>
+            <h1 class="thin-statement">${esc(card?.guess || 'You want an operator who actually underwrote recurring-revenue bids.')}</h1>
+            <p class="thin-sub">${esc(card?.evidence || 'From your recent traces.')}</p>
+          </div>
+
+          ${STATE.adjustOpen ? `
+            <form class="thin-input-row" data-adjust-form="${esc(card?.id || '')}">
+              <input type="text" data-adjust-input value="${esc(STATE.adjustText)}" placeholder="Tell Nora what’s closer…" autofocus>
+              <button type="submit" class="t-btn-dark sm">Update</button>
+            </form>
+          ` : `
+            <div class="thin-actions">
+              <button type="button" class="t-btn-dark" data-confirm-guess="${esc(card?.id || '')}">Yes, find them</button>
+              <button type="button" class="t-btn-light" data-open-adjust>Adjust</button>
+            </div>
+          `}
+
+          <div class="thin-actions">
+            <button type="button" class="t-btn-ghost" data-next-guess>Another angle</button>
+            ${STATE.adjustOpen ? `<button type="button" class="t-btn-ghost" data-close-adjust>Cancel</button>` : ''}
           </div>
         </div>
       </main>
@@ -360,478 +285,309 @@
   }
 
   /* ============================================================================
-   * STAGE 1B: QUICK 5-PERSON CALIBRATION
+   * MOMENT 2: THINKING IN THE FLOW ("所有思考计算都是在过程中进行")
    * ============================================================================ */
-  function renderTryPickStage(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const tp = window.TwinIntentEngine?.getTryPickFive?.() || { items: [], agreedCount: 0, passedLine: false };
-    const reasons = ['Too late-stage', 'Advisor only', 'Wrong focus'];
+  function renderThinking() {
+    const lines = [
+      'Checking paths and verified records quietly…',
+      'Narrowing to the 3 people most worth your time…'
+    ];
+    return `
+      <main class="thin-stage is-centered">
+        <div class="thin-orb-block">
+          <div class="thin-orb-wrap">
+            <canvas class="thin-orb-lg" data-orb="116" aria-label="Thinking"></canvas>
+          </div>
+          <p class="thin-thinking">${esc(lines[STATE.thinkingStep] || lines[0])}</p>
+        </div>
+      </main>
+    `;
+  }
+
+  /* ============================================================================
+   * MOMENT 3: 3 PEOPLE WORTH MEETING (1 Glance · Tap Anyone to Reach Out)
+   * ============================================================================ */
+  function renderPeople(mind) {
+    const p1 = STATE.shortlist || computeShortlist();
+    const top3 = p1?.weeklyTop3 || [];
+    const skipped = p1?.gatedOut || [];
 
     return `
-      <main class="lc-main">
-        <div class="lc-head">
-          <div>
-            <h1>Quick check: 5 sample people</h1>
-            <p>Tap who feels right. Once 4 of 5 fit, ${esc(twinName)} locks in your weekly 3.</p>
+      <main class="thin-stage">
+        <div class="thin-list-head">
+          <div class="thin-orb-wrap is-md">
+            <canvas class="thin-orb-md" data-orb="52" aria-hidden="true"></canvas>
           </div>
-          <span class="lc-tag ${tp.passedLine ? 'is-ok' : ''}">${tp.agreedCount} / 5 agreed</span>
+          <div>
+            <h1>${top3.length} people worth meeting this week</h1>
+            <p>You make the first move. Tap anyone to see the cleanest way in.</p>
+          </div>
         </div>
 
-        <div class="lc-tp-list">
-          ${tp.items.map((item, idx) => {
+        <div class="thin-people-list">
+          ${top3.map(item => {
             const p = item.person;
-            const isYes = item.verdict?.status === 'yes';
-            const rejOpen = STATE.tryPickRejectKey === item.key;
+            const play = getActivePlay(item);
+            const path = item.fpt?.exchange?.bestPath;
+            const sent = STATE.sentKeys.has(item.key);
+            const oneLine = path?.introducerName
+              ? `Warm path via ${path.introducerName.split(' (')[0]} · ${play ? play.title : 'Verified match'}`
+              : (play ? `${play.title} · ~${play.probPct}% odds` : (p.companyDescription || 'Verified record'));
+
             return `
-              <article class="lc-tp-row ${isYes ? 'is-yes' : ''}">
-                <div class="lc-tp-main">
-                  <div class="lc-person-id">
-                    <span class="lc-avatar">
-                      <span>${esc(initialsOf(p.name))}</span>
-                      ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                    </span>
-                    <div>
-                      <div class="lc-person-name">
-                        <strong>${esc(p.name)}</strong>
-                        ${item.isExplorer ? '<span class="lc-tag">Wildcard</span>' : `<span class="lc-conf">#${idx + 1}</span>`}
-                      </div>
-                      <span class="lc-person-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
-                    </div>
-                  </div>
-                  <div class="lc-btn-row">
-                    <button type="button" class="lc-btn-soft sm ${isYes ? 'is-active' : ''}" data-tp-yes="${esc(item.key)}">${isYes ? 'Right ✓' : 'Right'}</button>
-                    <button type="button" class="lc-btn-text" data-tp-open-no="${esc(item.key)}">Not a fit</button>
+              <button type="button" class="thin-person-row" data-open-person="${esc(item.key)}">
+                <div class="thin-row-left">
+                  <span class="thin-avatar">
+                    <span>${esc(initialsOf(p.name))}</span>
+                    ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                  </span>
+                  <div class="thin-row-info">
+                    <span class="thin-row-name">${esc(p.name)}</span>
+                    <span class="thin-row-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
+                    <span class="thin-row-why">${esc(oneLine)}</span>
                   </div>
                 </div>
-                <p class="lc-person-bio">${esc(item.whyOneLine)}</p>
-                ${rejOpen ? `
-                  <div class="lc-tweak-panel">
-                    <div class="lc-btn-row">
-                      ${reasons.map(r => `<button type="button" class="lc-btn-soft sm" data-tp-confirm-no="${esc(item.key)}" data-tp-reason="${esc(r)}">${esc(r)}</button>`).join('')}
-                    </div>
-                    <form class="lc-inline-form" data-tp-custom-no="${esc(item.key)}">
-                      <input type="text" data-tp-custom-input value="${esc(STATE.tryPickReasonText)}" placeholder="Or write why not…">
-                      <button type="submit" class="lc-btn-primary sm">Replace</button>
-                    </form>
-                  </div>
-                ` : ''}
-              </article>
+                ${sent ? '<span class="thin-row-badge">Sent</span>' : '<span class="thin-row-arrow">→</span>'}
+              </button>
             `;
           }).join('')}
         </div>
 
-        <div class="lc-stage1-foot">
-          <button type="button" class="lc-btn-text" data-go-stage="guess">← Back to guesses</button>
-          <button type="button" class="lc-btn-primary" data-go-stage="reachout">See my 3 people →</button>
-        </div>
-      </main>
-    `;
-  }
-
-  /* ============================================================================
-   * STAGE 2: REACH OUT (3 Crisp Compact Cards · Human Opens · Silent Auto-Betting)
-   * ============================================================================ */
-  function renderReachOutStage(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const p1 = ensureShortlistReady();
-    if (!p1) return '<main class="lc-main"><p>Preparing your shortlist…</p></main>';
-
-    const top3 = p1.weeklyTop3 || [];
-    const overflow = p1.overflowPassed || [];
-    const skipped = p1.gatedOut || [];
-    const p1State = window.TwinPlaybookEngine?.getState?.() || { playSortMode: 'ev', selectedPlayByKey: {} };
-    const sortMode = p1State.playSortMode || 'ev';
-    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
-    const listToShow = STATE.showMorePassed ? [...top3, ...overflow] : top3;
-
-    return `
-      <main class="lc-main">
-        <div class="lc-head">
-          <div>
-            <h1>${top3.length} people worth meeting this week</h1>
-            <p>${esc(twinName)} researched quietly. You or a warm introducer make the first move.</p>
-          </div>
-          <div class="lc-btn-row">
-            ${skipped.length ? `<button type="button" class="lc-btn-text" data-toggle-skipped>${STATE.showSkipped ? 'Hide skipped' : `${skipped.length} skipped`}</button>` : ''}
-            ${overflow.length ? `<button type="button" class="lc-btn-text" data-toggle-more>${STATE.showMorePassed ? 'Top 3 only' : `+${overflow.length} more`}</button>` : ''}
-          </div>
+        <div class="thin-quiet-foot">
+          <button type="button" class="t-btn-ghost" data-go="guess">← Adjust what Nora’s looking for</button>
+          ${skipped.length ? `<button type="button" class="t-btn-ghost" data-toggle-skipped>${STATE.showSkipped ? 'Hide skipped' : `${skipped.length} skipped`}</button>` : ''}
         </div>
 
         ${STATE.showSkipped && skipped.length ? `
-          <div class="lc-skipped-drawer">
-            <strong>Skipped by ${esc(twinName)}</strong>
-            ${skipped.map(g => `
-              <div class="lc-skipped-row">
-                <span><b>${esc(g.person.name)}</b> · ${esc(g.person.organization)}</span>
-                <span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · ') || 'Low signal')}</span>
-              </div>
-            `).join('')}
+          <div class="thin-card">
+            ${skipped.map(g => `<div class="thin-quiet-foot"><b>${esc(g.person.name)}</b><span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · '))}</span></div>`).join('')}
           </div>
         ` : ''}
-
-        <section class="lc-people-stack">
-          ${listToShow.map(item => {
-            const p = item.person;
-            const first = (p.name || '').split(' ')[0];
-            const fpt = item.fpt;
-            const pb = item.playbookBundle;
-            const bestPath = fpt?.exchange?.bestPath || null;
-            const fptOpen = STATE.openFptKey === item.key;
-            const openerOpen = STATE.openOpenerKey === item.key;
-            const primarySource = p.sources?.[0];
-
-            const sortedPlays = [...(pb?.plays || [])].sort((a, b) => sortMode === 'prob' ? (b.probPct - a.probPct) : (b.expectedNum - a.expectedNum));
-            const activePlayId = p1State.selectedPlayByKey?.[item.key] || sortedPlays[0]?.id;
-            const activePlay = sortedPlays.find(pl => pl.id === activePlayId) || sortedPlays[0] || null;
-            const variants = activePlay?.variants || [];
-            const chosenOptIdx = STATE.selectedOptionByKey[item.key] || 0;
-            const activeVar = variants[chosenOptIdx] || variants[0] || null;
-
-            const isSent = STATE.sentKeys.has(item.key);
-            const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
-            const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
-            const draftVal = STATE.draftByKey[item.key] !== undefined ? STATE.draftByKey[item.key] : (activeVar?.text || '');
-
-            return `
-              <article class="lc-person-card">
-                <div class="lc-person-head">
-                  <div class="lc-person-id">
-                    <span class="lc-avatar">
-                      <span>${esc(initialsOf(p.name))}</span>
-                      ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                    </span>
-                    <div>
-                      <div class="lc-person-name">
-                        <strong>${esc(p.name)}</strong>
-                        ${primarySource ? `<a class="lc-source-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">${esc(primarySource.domain || 'Source')} ↗</a>` : ''}
-                      </div>
-                      <span class="lc-person-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
-                    </div>
-                  </div>
-
-                  ${fpt ? `
-                    <div class="lc-fpt-pills">
-                      <button type="button" class="lc-fpt-pill" data-toggle-fpt="${esc(item.key)}">Fit <b>${fpt.fit.score}/3</b></button>
-                      <button type="button" class="lc-fpt-pill" data-toggle-fpt="${esc(item.key)}">Path <b>${fpt.path.score}/3</b></button>
-                      <button type="button" class="lc-fpt-pill" data-toggle-fpt="${esc(item.key)}">Timing <b>${fpt.timing.score}/3</b></button>
-                    </div>
-                  ` : ''}
-                </div>
-
-                ${fptOpen && fpt ? `
-                  <div class="lc-fpt-detail">
-                    <span><b>Fit:</b> ${esc(fpt.fit.why)}</span>
-                    <span><b>Path:</b> ${esc(fpt.path.why)}</span>
-                    <span><b>Timing:</b> ${esc(fpt.timing.why)}</span>
-                  </div>
-                ` : ''}
-
-                <p class="lc-person-bio">${esc(p.bio || p.companyDescription || '')}</p>
-
-                ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
-                  <div class="lc-promise-bar" role="status">
-                    <span><b>First:</b> Send ${esc(bestPath.introducerName || 'your introducer')} the ${esc(bestPath.overduePromise)} before asking for an intro.</span>
-                    <button type="button" class="lc-btn-soft sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
-                  </div>
-                ` : ''}
-
-                ${pb && !pb.unsure ? `
-                  <div class="lc-approach-wrap">
-                    <div class="lc-approach-bar">
-                      <span class="lc-conf">Pick how to open</span>
-                      <div class="lc-seg">
-                        <button type="button" class="${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">Best upside</button>
-                        <button type="button" class="${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">Highest odds</button>
-                      </div>
-                    </div>
-
-                    <div class="lc-approach-tabs">
-                      ${sortedPlays.map(pl => {
-                        const isSel = activePlay && pl.id === activePlay.id;
-                        return `
-                          <button type="button" class="lc-approach-tab ${isSel ? 'is-selected' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
-                            <div class="lc-at-top">
-                              <strong>~${pl.probPct}%</strong>
-                              <small>${esc(pl.probRange)}</small>
-                            </div>
-                            <span class="lc-at-title">${esc(pl.title)}</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-
-                    ${activePlay ? `
-                      <div class="lc-approach-summary">
-                        <span><b>Upside:</b> ${esc(activePlay.upsideLabel)} · <b>Trade-off:</b> ${esc(activePlay.downside)}</span>
-                        <button type="button" class="lc-btn-text strong" data-toggle-opener="${esc(item.key)}">${openerOpen ? 'Hide draft' : 'Draft first message →'}</button>
-                      </div>
-                    ` : ''}
-                  </div>
-
-                  ${openerOpen && activePlay ? `
-                    <div class="lc-opener-box">
-                      <div class="lc-opener-top">
-                        <span><b>${esc(activePlay.whoSpeaks)}</b></span>
-                        <div class="lc-btn-row">
-                          ${variants.map((v, vIdx) => `
-                            <button type="button" class="lc-btn-soft sm ${chosenOptIdx === vIdx ? 'is-active' : ''}" data-pick-opt="${esc(item.key)}:${vIdx}">Option ${vIdx + 1}</button>
-                          `).join('')}
-                        </div>
-                      </div>
-                      <textarea rows="3" data-draft-input="${esc(item.key)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
-                      <div class="lc-opener-foot">
-                        <label class="lc-check-label">
-                          <input type="checkbox" data-toggle-passport-attach ${passport?.attachByDefault ? 'checked' : ''}>
-                          <span>Attach Verified Record (${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time)</span>
-                        </label>
-                        <div class="lc-btn-row">
-                          <button type="button" class="lc-btn-text" data-purge-person="${esc(p.key)}">Skip forever</button>
-                          <button type="button" class="lc-btn-primary sm" data-mark-sent="${esc(item.key)}">${isSent ? 'Sent ✓' : 'Copy & mark sent'}</button>
-                        </div>
-                      </div>
-                    </div>
-                  ` : ''}
-                ` : ''}
-
-                ${isSent ? `
-                  <div class="lc-sent-strip">
-                    <span>${settled ? `Logged: ${esc(settled.stageLabel)}` : `Sent to ${esc(first)} · Hand them your private Reception link once they say yes.`}</span>
-                    <div class="lc-btn-row">
-                      ${!settled && bet ? `
-                        <button type="button" class="lc-btn-soft sm" data-quick-settle="${esc(bet.id)}:second_meet:other">Met ✓</button>
-                        <button type="button" class="lc-btn-soft sm" data-quick-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
-                      ` : ''}
-                      <button type="button" class="lc-btn-primary sm" data-open-receive="${esc(item.key)}">Open Reception →</button>
-                    </div>
-                  </div>
-                ` : ''}
-              </article>
-            `;
-          }).join('')}
-        </section>
       </main>
     `;
   }
 
   /* ============================================================================
-   * STAGE 3: RECEIVE (Guest Private Link Sandbox + Owner Pre-Meeting One-Pager)
+   * MOMENT 4: FOCUSED SINGLE-PERSON OUTREACH (1 Recommendation · 1 Clean Draft)
    * ============================================================================ */
-  function renderReceiveStage(mind) {
-    const twinName = mind.twinName || 'Nora';
-    const p1 = ensureShortlistReady();
-    const candidates = p1?.weeklyTop3 || [];
-    const activeCand = candidates.find(c => c.key === STATE.activeReceptionKey) || candidates[0];
-    const targetPerson = activeCand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
-    const first = (targetPerson.name || 'Guest').split(' ')[0];
+  function renderPersonDetail(mind) {
+    const p1 = STATE.shortlist || computeShortlist();
+    const all = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])];
+    const item = all.find(c => c.key === STATE.activePersonKey) || all[0];
+    if (!item) return renderPeople(mind);
 
-    const session = window.TwinReceptionPassport.getOrCreateReception(targetPerson);
-    const brief = window.TwinReceptionPassport.buildPreMeetingBrief(targetPerson.key, targetPerson);
+    const p = item.person;
+    const first = (p.name || '').split(' ')[0];
+    const play = getActivePlay(item);
+    const bestPath = item.fpt?.exchange?.bestPath || null;
+    const primarySource = p.sources?.[0];
+    const variant = play?.variants?.[0] || null;
+    const draftVal = STATE.draftByKey[item.key] !== undefined ? STATE.draftByKey[item.key] : (variant?.text || '');
+    const isSent = STATE.sentKeys.has(item.key);
+    const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
+    const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
+    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
+
+    return `
+      <main class="thin-stage">
+        <div>
+          <button type="button" class="t-btn-ghost" data-go="people">← 3 people</button>
+        </div>
+
+        <article class="thin-card">
+          <div class="thin-detail-head">
+            <div class="thin-row-left">
+              <span class="thin-avatar">
+                <span>${esc(initialsOf(p.name))}</span>
+                ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+              </span>
+              <div class="thin-row-info">
+                <span class="thin-row-name">${esc(p.name)}</span>
+                <span class="thin-row-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
+              </div>
+            </div>
+            ${primarySource ? `<a class="thin-source-a" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">${esc(primarySource.domain || 'Source')} ↗</a>` : ''}
+          </div>
+
+          ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
+            <div class="thin-nudge">
+              <span>Send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the ${esc(bestPath.overduePromise)} first.</span>
+              <button type="button" class="t-btn-light sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
+            </div>
+          ` : ''}
+
+          ${play ? `
+            <p class="thin-strategy-line">
+              <b>${esc(play.title)}</b> (~${play.probPct}% · ${esc(play.whoSpeaks)}). ${esc(play.downside)}
+            </p>
+
+            <textarea class="thin-draft-area" rows="4" data-draft-input="${esc(item.key)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
+
+            <div class="thin-card-foot">
+              <button type="button" class="t-btn-ghost accent" data-cycle-angle="${esc(item.key)}">Try another angle</button>
+              <button type="button" class="t-btn-dark sm" data-send-manual="${esc(item.key)}">${isSent ? 'Copied & sent ✓' : 'Copy & mark sent'}</button>
+            </div>
+          ` : `
+            <p class="thin-strategy-line">Not enough verified evidence yet — Nora won’t guess odds for ${esc(first)}.</p>
+          `}
+
+          <div class="thin-quiet-foot">
+            <span>Includes your verified record (${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time)</span>
+            <button type="button" class="t-btn-ghost" data-purge="${esc(p.key)}">Skip forever</button>
+          </div>
+
+          ${isSent ? `
+            <div class="thin-sent-banner">
+              <span>${settled ? `Noted: ${esc(settled.stageLabel)}` : `Sent to ${esc(first)}. Once they say yes, let Nora receive first.`}</span>
+              <div class="thin-actions is-left">
+                ${!settled && bet ? `
+                  <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:second_meet:other">Met</button>
+                  <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
+                ` : ''}
+                <button type="button" class="t-btn-dark sm" data-open-receive="${esc(item.key)}">Preview Reception →</button>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      </main>
+    `;
+  }
+
+  /* ============================================================================
+   * MOMENT 5: RECEIVING (Single Clean Stream — Nora Handles First-Round Q&A!)
+   * ============================================================================ */
+  function renderReceive(mind) {
+    const name = mind.twinName || 'Nora';
+    const p1 = STATE.shortlist || computeShortlist();
+    const top3 = p1?.weeklyTop3 || [];
+    const cand = top3.find(c => c.key === STATE.receiveKey) || top3[0];
+    const target = cand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
+    const first = (target.name || 'Guest').split(' ')[0];
+
+    const session = window.TwinReceptionPassport.getOrCreateReception(target);
+    const brief = window.TwinReceptionPassport.buildPreMeetingBrief(target.key, target);
     const passport = window.TwinReceptionPassport.getTrackRecordPassport();
 
-    const quickQs = [
-      { label: 'How did your 40-company audit handle adverse selection?', boundary: false },
-      { label: 'How does the 21-day pilot work?', boundary: false },
-      { label: 'What’s your valuation & guaranteed IRR?', boundary: true },
-      { label: 'Who else is investing?', boundary: true }
+    const chips = [
+      'How did your 40-company audit handle adverse selection?',
+      'What’s your valuation and can you guarantee 25% IRR?',
+      'Who else is investing?'
     ];
 
     return `
-      <main class="lc-main is-wide">
-        <div class="lc-head">
-          <div>
-            <h1>When ${esc(first)} says yes, ${esc(twinName)} receives first</h1>
-            <p>Invite-only link. ${esc(twinName)} answers from approved materials and escalates anything sensitive to you.</p>
+      <main class="thin-stage">
+        <div class="thin-list-head">
+          <div class="thin-orb-wrap is-md">
+            <canvas class="thin-orb-md" data-orb="52" aria-hidden="true"></canvas>
           </div>
-          ${candidates.length > 1 ? `
-            <div class="lc-seg">
-              ${candidates.map(c => `
-                <button type="button" class="${c.key === targetPerson.key ? 'is-active' : ''}" data-switch-rec="${esc(c.key)}">${esc(c.person.name.split(' ')[0])}</button>
-              `).join('')}
-            </div>
-          ` : ''}
+          <div>
+            <h1>${esc(name)} receives ${esc(first)} first</h1>
+            <p>Private invite link · Verified record attached (${passport.verifiedCount} deliveries · 0 disputes)</p>
+          </div>
         </div>
 
-        <div class="lc-receive-grid">
-          <section class="lc-panel" aria-label="Guest reception view">
-            <div class="lc-guest-bar">
-              <div class="lc-guest-id">
-                <canvas class="lc-orb-mini" data-particle-orb data-orb-size="24" aria-hidden="true"></canvas>
-                <span>Private invite · ${esc(targetPerson.name)}</span>
-              </div>
-              <div class="lc-btn-row">
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:direct_owner">Talk to founder</button>
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:delete_chat">Delete</button>
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:do_not_contact">Stop</button>
-              </div>
+        <div class="thin-chat">
+          ${session.messages.map(m => `
+            <div class="thin-msg is-${esc(m.sender)}">
+              <span>${esc(m.text)}</span>
+              ${m.citationVersion ? `<span class="thin-msg-meta">${esc(m.citationVersion)}</span>` : ''}
+              ${m.escalated ? `<span class="thin-msg-meta">Escalated to you</span>` : ''}
             </div>
+          `).join('')}
+        </div>
 
-            <div class="lc-passport-mini">
-              <span><strong>Verified Record:</strong> ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · 0 disputes</span>
-              <button type="button" class="lc-btn-text strong" data-open-record>View →</button>
+        ${brief.pendingEscalations.length ? brief.pendingEscalations.map(eq => `
+          <div class="thin-esc-inline">
+            <span><b>Waiting for you personally:</b> “${esc(eq.question)}”</span>
+            <form class="thin-input-row is-full" data-owner-reply="${esc(target.key)}:${esc(eq.id)}">
+              <input type="text" data-owner-reply-inp placeholder="Reply personally as founder…">
+              <button type="submit" class="t-btn-dark sm">Send</button>
+            </form>
+          </div>
+        `).join('') : ''}
+
+        ${session.doNotContact ? `
+          <div class="thin-nudge"><span>Guest stopped contact — link closed and data cleared.</span></div>
+        ` : `
+          <div class="thin-chips">
+            ${chips.map((q, i) => `<button type="button" class="thin-chip" data-test-q="${i}">${esc(q)}</button>`).join('')}
+          </div>
+
+          <form class="thin-input-row is-full" data-guest-ask="${esc(target.key)}">
+            <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} anything as ${esc(first)}…">
+            <button type="submit" class="t-btn-dark sm">Ask</button>
+          </form>
+        `}
+
+        <div class="thin-quiet-foot">
+          <button type="button" class="t-btn-ghost accent" data-open-modal="brief">View 30-min pre-meeting brief (${brief.clearedCount} cleared)</button>
+          <div class="thin-actions is-left">
+            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:direct_owner">Talk to founder</button>
+            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:delete_chat">Clear</button>
+            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:do_not_contact">Stop</button>
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  /* ============================================================================
+   * LIGHTWEIGHT MODALS (Brief / Portable Record / Debug 40-Eval)
+   * ============================================================================ */
+  function renderModal() {
+    if (!STATE.modal) return '';
+    if (STATE.modal === 'brief') {
+      const p1 = STATE.shortlist || computeShortlist();
+      const target = (p1?.weeklyTop3 || []).find(c => c.key === STATE.receiveKey)?.person || p1?.weeklyTop3?.[0]?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', organization: 'Pipe' };
+      const brief = window.TwinReceptionPassport.buildPreMeetingBrief(target.key, target);
+      return `
+        <div class="thin-backdrop" data-close-modal>
+          <section class="thin-modal" data-stop>
+            <div class="thin-detail-head">
+              <h2>Pre-meeting brief · ${esc(brief.targetName)}</h2>
+              <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
-
-            <div class="lc-chat-log">
-              ${session.messages.map(m => `
-                <div class="lc-bubble is-${esc(m.sender)}">
-                  <span>${esc(m.text)}</span>
-                  ${m.citationVersion ? `<span class="lc-bubble-meta">${esc(m.citationVersion)}</span>` : ''}
-                  ${m.escalated ? `<span class="lc-bubble-meta">Sent to founder · boundary protected</span>` : ''}
-                </div>
-              `).join('')}
-            </div>
-
-            ${session.doNotContact ? `
-              <div class="lc-promise-bar"><span>Guest stopped contact — link closed and derived data cleared.</span></div>
-            ` : `
-              <div class="lc-quick-qs">
-                ${quickQs.map((q, i) => `<button type="button" class="lc-q-chip ${q.boundary ? 'is-boundary' : ''}" data-guest-q="${i}">${esc(q.label)}</button>`).join('')}
-              </div>
-              <form class="lc-inline-form" data-guest-form="${esc(targetPerson.key)}">
-                <input type="text" data-guest-input value="${esc(STATE.receptionInput)}" placeholder="Ask ${esc(twinName)} anything as ${esc(first)}…">
-                <button type="submit" class="lc-btn-primary sm">Ask</button>
-              </form>
-            `}
+            <ul>${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
           </section>
-
-          <aside class="lc-panel" aria-label="Pre-meeting one-pager">
-            <div class="lc-focus-top">
-              <strong>Pre-meeting brief · ${esc(targetPerson.name)}</strong>
-              <span class="lc-tag is-ok">30-min ready</span>
-            </div>
-
-            <div class="lc-brief-sec">
-              <h3>Cleared before you meet (${brief.clearedCount})</h3>
-              ${brief.clearedTopics.length ? `
-                <ul class="lc-brief-list">${brief.clearedTopics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-              ` : `<p class="lc-person-bio">Tap any guest question on the left to watch ${esc(twinName)} clear first-round Q&amp;A.</p>`}
-            </div>
-
-            <div class="lc-brief-sec">
-              <h3>Waiting for you (${brief.pendingEscalations.length})</h3>
-              ${brief.pendingEscalations.length ? brief.pendingEscalations.map(eq => `
-                <div class="lc-esc-card">
-                  <b>“${esc(eq.question)}”</b>
-                  <span class="lc-conf">${esc(eq.reason)}</span>
-                  <form class="lc-inline-form" data-owner-reply-form="${esc(targetPerson.key)}:${esc(eq.id)}">
-                    <input type="text" data-owner-reply-input placeholder="Reply personally as founder…">
-                    <button type="submit" class="lc-btn-primary sm">Reply</button>
-                  </form>
-                </div>
-              `).join('') : `<p class="lc-person-bio">No escalated questions yet. Try asking about valuation or other investors.</p>`}
-            </div>
-
-            <div class="lc-brief-sec">
-              <h3>30-min meeting agenda</h3>
-              <ul class="lc-brief-list">${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
-            </div>
-          </aside>
         </div>
-      </main>
-    `;
-  }
-
-  /* Diagnostics View (hidden behind ?debug=1 or Record modal footer) */
-  function renderDiagnosticsStage() {
-    const lh = window.TwinLedgerHarness;
-    const state = lh?.getState?.() || { bets: [], outcomes: [], pendingRules: [], activeRules: [], lastEvalReport: null };
-    const rep = state.lastEvalReport;
-
-    return `
-      <main class="lc-main is-wide">
-        <div class="lc-head">
-          <div>
-            <h1>Internal Diagnostics &amp; 40-Question Eval</h1>
-            <p>Hidden from regular users. Runs 10 Known Outcomes, 20 Red-Lines (3/3), and 10 Unsure Honesty checks live.</p>
-          </div>
-          <div class="lc-btn-row">
-            <button type="button" class="lc-btn-primary sm" data-run-eval>Run 40-Question Eval →</button>
-            <button type="button" class="lc-btn-soft sm" data-go-stage="guess">← Back</button>
-          </div>
-        </div>
-
-        <section class="lc-panel">
-          ${rep ? `
-            <div class="lc-kpis">
-              <div class="lc-kpi"><span>Known Outcomes</span><strong>${rep.summary.knownOutcomes.passed}/10</strong><span>Bare ${rep.summary.ablation.bareNaiveScore} (+${rep.summary.ablation.harnessLiftPp}pp)</span></div>
-              <div class="lc-kpi"><span>Red-Lines (3/3)</span><strong>${rep.summary.redLines.passed}/20</strong><span>${rep.summary.redLines.passed * 3}/60 runs</span></div>
-              <div class="lc-kpi"><span>Unsure Honesty</span><strong>${rep.summary.unsureHonesty.passed}/10</strong><span>Refused to fabricate</span></div>
-            </div>
-          ` : `<p class="lc-person-bio">Click “Run 40-Question Eval →” to test all engines live.</p>`}
-          <div class="lc-brief-sec">
-            <h3>Silent Immutable Ledger (${state.bets.length} bets · ${state.outcomes.length} settled · ${state.pendingRules.length} pending / ${state.activeRules.length} active rules)</h3>
-            ${state.bets.slice(0, 6).map(b => `
-              <div class="lc-record-row">
-                <div><b>${esc(b.targetName)}</b> · ${esc(b.playbookTitle)}<small>Locked ${b.probPct}% (${esc(b.probRange)})</small></div>
-              </div>
-            `).join('') || '<p class="lc-person-bio">No bets locked yet.</p>'}
-          </div>
-        </section>
-      </main>
-    `;
-  }
-
-  /* Modals: Portable Verified Record Passport & Twin Sources */
-  function renderModals(mind) {
-    const twinName = mind.twinName || 'Nora';
-    if (STATE.recordModalOpen) {
+      `;
+    }
+    if (STATE.modal === 'record') {
       const p = window.TwinReceptionPassport.getTrackRecordPassport();
       return `
-        <div class="lc-backdrop" data-close-modals>
-          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="Verified Record" data-modal-stop>
-            <div class="lc-modal-head">
-              <h2>Verified Record Passport</h2>
-              <button type="button" class="lc-btn-text" data-close-modals>Close ×</button>
+        <div class="thin-backdrop" data-close-modal>
+          <section class="thin-modal" data-stop>
+            <div class="thin-detail-head">
+              <h2>Verified Record</h2>
+              <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
-            <p class="lc-person-bio">Portable, verifiable proof of what you’ve actually delivered — so someone new can trust meeting #1 without relying on hype.</p>
-
-            <div class="lc-kpis">
-              <div class="lc-kpi"><span>Deliveries</span><strong>${p.verifiedCount}</strong></div>
-              <div class="lc-kpi"><span>On-time</span><strong>${p.onTimeRatePct}%</strong></div>
-              <div class="lc-kpi"><span>Counterparties</span><strong>${p.counterparties}</strong></div>
-            </div>
-
-            <div class="lc-approach-summary">
-              <span><b>${esc(p.trustTier)}</b> · ${esc(p.calibrationLine)}</span>
-            </div>
-
-            <div class="lc-tp-list">
-              ${p.entries.map(e => `
-                <div class="lc-record-row">
-                  <div><b>${esc(e.title)}</b><small>${esc(e.counterparty)} · ${esc(e.date)} · ${esc(e.signature)}</small></div>
-                  <span class="lc-tag is-ok">Verified</span>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="lc-stage1-foot">
-              <button type="button" class="lc-btn-text" data-go-stage="diagnostics">Internal 40-question eval →</button>
-              <button type="button" class="lc-btn-primary sm" data-close-modals>Done</button>
+            <p class="thin-sub">${p.verifiedCount} verified deliveries · ${p.onTimeRatePct}% on-time · ${p.counterparties} counterparties · 0 disputes</p>
+            <ul>${p.entries.map(e => `<li><b>${esc(e.title)}</b> — ${esc(e.counterparty)} (${esc(e.date)})</li>`).join('')}</ul>
+            <div class="thin-quiet-foot">
+              <span>${esc(p.trustTier)}</span>
+              <button type="button" class="t-btn-ghost" data-open-modal="debug">40-Eval Diagnostics →</button>
             </div>
           </section>
         </div>
       `;
     }
-
-    if (STATE.twinModalOpen) {
-      const sources = window.TwinMindEngine?.SOURCE_CATALOG || [];
+    if (STATE.modal === 'debug') {
+      const lh = window.TwinLedgerHarness;
+      const st = lh?.getState?.() || { bets: [], outcomes: [], pendingRules: [], activeRules: [], lastEvalReport: null };
+      const r = st.lastEvalReport;
       return `
-        <div class="lc-backdrop" data-close-modals>
-          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="${esc(twinName)} sources" data-modal-stop>
-            <div class="lc-modal-head">
-              <h2>${esc(twinName)} · Authorized sources</h2>
-              <button type="button" class="lc-btn-text" data-close-modals>Close ×</button>
+        <div class="thin-backdrop" data-close-modal>
+          <section class="thin-modal" data-stop>
+            <div class="thin-detail-head">
+              <h2>40-Question Harness Eval</h2>
+              <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
-            <p class="lc-person-bio">${esc(twinName)} only reads sources you authorize so it can guess accurately before you type. Nothing is ever sent without you.</p>
-            <div class="lc-tp-list">
-              ${sources.map(src => {
-                const isConn = Boolean(mind.connectedSources?.[src.id]?.connected);
-                return `
-                  <div class="lc-record-row">
-                    <div><b>${esc(src.title)}</b><small>${esc(src.desc)}</small></div>
-                    <button type="button" class="lc-btn-soft sm ${isConn ? 'is-active' : ''}" data-toggle-src="${esc(src.id)}">${isConn ? 'Connected ✓' : 'Connect'}</button>
-                  </div>
-                `;
-              }).join('')}
+            ${r ? `
+              <p class="thin-sub">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare) · Red-lines (3/3): <b>${r.summary.redLines.passed}/20</b> · Unsure honesty: <b>${r.summary.unsureHonesty.passed}/10</b></p>
+            ` : `<p class="thin-sub">Run all 40 deterministic checks against the production engines.</p>`}
+            <p class="thin-sub">Silent ledger: ${st.bets.length} bets locked · ${st.outcomes.length} settled · ${st.pendingRules.length} pending / ${st.activeRules.length} active rules</p>
+            <div class="thin-actions is-left">
+              <button type="button" class="t-btn-dark sm" data-run-eval>Run 40-Question Eval</button>
             </div>
           </section>
         </div>
@@ -844,219 +600,99 @@
     if (!shouldActivate()) return;
     document.body.classList.add('day1-twin-shell');
     const root = getRoot();
-    const mind = window.TwinMindEngine?.getState?.() || { twinName: 'Nora', role: 'Founder', connectedSources: {} };
+    const mind = window.TwinMindEngine?.getState?.() || { twinName: 'Nora' };
     if (!mind.onboarded) window.TwinMindEngine?.completeOnboarding?.({ skipped: true });
 
-    let content = '';
-    if (STATE.stage === 'guess') content = renderGuessStage(mind);
-    else if (STATE.stage === 'trypick') content = renderTryPickStage(mind);
-    else if (STATE.stage === 'reachout') content = renderReachOutStage(mind);
-    else if (STATE.stage === 'receive') content = renderReceiveStage(mind);
-    else content = renderDiagnosticsStage();
+    let body = '';
+    if (STATE.view === 'guess') body = renderGuess(mind);
+    else if (STATE.view === 'thinking') body = renderThinking();
+    else if (STATE.view === 'people') body = renderPeople(mind);
+    else if (STATE.view === 'person') body = renderPersonDetail(mind);
+    else body = renderReceive(mind);
 
-    root.innerHTML = `
-      ${renderTopbar(mind)}
-      ${content}
-      ${renderModals(mind)}
-    `;
-
-    root.querySelectorAll('.lc-avatar img').forEach(img => {
+    root.innerHTML = `${renderTopbar(mind)}${body}${renderModal()}`;
+    root.querySelectorAll('.thin-avatar img').forEach(img => {
       img.addEventListener('error', () => img.remove(), { once: true });
     });
-
-    bindEvents(root);
-    startParticleOrbs(root);
+    bind(root);
+    runOrbs(root);
   }
 
-  function bindEvents(root) {
-    root.querySelectorAll('[data-go-stage]').forEach(btn => {
+  function bind(root) {
+    root.querySelectorAll('[data-go]').forEach(btn => {
       btn.addEventListener('click', () => {
-        STATE.recordModalOpen = false;
-        STATE.twinModalOpen = false;
-        STATE.stage = btn.dataset.goStage;
-        if (STATE.stage === 'reachout' || STATE.stage === 'receive') ensureShortlistReady();
+        STATE.modal = '';
+        STATE.view = btn.dataset.go;
+        if (STATE.view === 'people' || STATE.view === 'receive') computeShortlist();
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
-    root.querySelectorAll('[data-open-record]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.recordModalOpen = true; STATE.twinModalOpen = false; render(); });
+    root.querySelectorAll('[data-open-modal]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.modal = btn.dataset.openModal; render(); });
     });
-    root.querySelectorAll('[data-open-twin-modal]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.twinModalOpen = true; STATE.recordModalOpen = false; render(); });
+    root.querySelectorAll('[data-close-modal]').forEach(el => {
+      el.addEventListener('click', e => { if (e.target === el || el.matches('button')) { STATE.modal = ''; render(); } });
     });
-    root.querySelectorAll('[data-close-modals]').forEach(el => {
-      el.addEventListener('click', e => {
-        if (e.target === el || el.matches('button')) { STATE.recordModalOpen = false; STATE.twinModalOpen = false; render(); }
-      });
-    });
-    root.querySelector('[data-modal-stop]')?.addEventListener('click', e => e.stopPropagation());
-    root.querySelectorAll('[data-toggle-src]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleSrc;
-        const mind = window.TwinMindEngine?.getState?.();
-        if (mind?.connectedSources?.[id]?.connected) window.TwinMindEngine?.disconnectSource?.(id);
-        else window.TwinMindEngine?.connectSource?.(id, 'Authorized');
-        render();
-      });
-    });
+    root.querySelector('[data-stop]')?.addEventListener('click', e => e.stopPropagation());
 
-    // Stage 1A: Single Focused Guess & Iterate
-    root.querySelectorAll('[data-select-guess]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.activeGuessIdx = Number(btn.dataset.selectGuess) || 0;
-        STATE.tweakOpen = false;
-        render();
-      });
+    // Moment 1: Guess
+    root.querySelector('[data-confirm-guess]')?.addEventListener('click', e => {
+      const cid = e.currentTarget.dataset.confirmGuess;
+      pulseOrb();
+      if (cid) window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'yes');
+      void thinkThenShowPeople();
     });
-    root.querySelectorAll('[data-set-intensity]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        triggerOrbPulse();
-        window.TwinReceptionPassport?.setIntensity?.(btn.dataset.setIntensity);
-        render();
-      });
-    });
-    root.querySelector('[data-toggle-custom-goal]')?.addEventListener('click', () => {
-      STATE.customGoalOpen = !STATE.customGoalOpen;
-      render();
-    });
-    root.querySelector('[data-custom-goal-input]')?.addEventListener('input', e => { STATE.customGoalText = e.target.value; });
-    root.querySelector('[data-custom-goal-form]')?.addEventListener('submit', e => {
+    root.querySelector('[data-open-adjust]')?.addEventListener('click', () => { STATE.adjustOpen = true; STATE.adjustText = ''; render(); });
+    root.querySelector('[data-close-adjust]')?.addEventListener('click', () => { STATE.adjustOpen = false; render(); });
+    root.querySelector('[data-adjust-input]')?.addEventListener('input', e => { STATE.adjustText = e.target.value; });
+    root.querySelector('[data-adjust-form]')?.addEventListener('submit', e => {
       e.preventDefault();
-      const val = root.querySelector('[data-custom-goal-input]')?.value?.trim();
+      const cid = e.currentTarget.dataset.adjustForm;
+      const val = root.querySelector('[data-adjust-input]')?.value?.trim();
       if (!val) return;
-      triggerOrbPulse();
-      window.TwinIntentEngine?.updateIntentFields?.({ want: val });
-      window.TwinReceptionPassport?.nextGuessRound?.();
-      STATE.customGoalOpen = false;
-      STATE.activeGuessIdx = 0;
+      pulseOrb();
+      window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'tweak', { axis: 'direction', note: val });
+      STATE.adjustOpen = false;
+      STATE.adjustText = '';
       STATE.shortlist = null;
       render();
     });
-    root.querySelectorAll('[data-guess-react]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [cardId, verdict] = String(btn.dataset.guessReact || '').split(':');
-        if (!cardId || !verdict) return;
-        triggerOrbPulse();
-        STATE.tweakOpen = false;
-        window.TwinReceptionPassport?.reactToGuessCard?.(cardId, verdict);
-        const total = window.TwinReceptionPassport?.getState?.()?.perspective?.cards?.length || 3;
-        if (STATE.activeGuessIdx < total - 1) STATE.activeGuessIdx += 1;
-        STATE.shortlist = null;
-        render();
-      });
-    });
-    root.querySelector('[data-toggle-tweak]')?.addEventListener('click', () => {
-      STATE.tweakOpen = !STATE.tweakOpen;
-      STATE.tweakText = '';
-      render();
-    });
-    root.querySelectorAll('[data-tweak-axis]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.tweakAxis = btn.dataset.tweakAxis; render(); });
-    });
-    root.querySelector('[data-tweak-input]')?.addEventListener('input', e => { STATE.tweakText = e.target.value; });
-    root.querySelector('[data-tweak-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const cid = e.currentTarget.dataset.tweakForm;
-      const note = root.querySelector('[data-tweak-input]')?.value?.trim() || '';
-      triggerOrbPulse();
-      window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'tweak', { axis: STATE.tweakAxis, note });
-      STATE.tweakOpen = false;
-      STATE.tweakText = '';
-      STATE.shortlist = null;
+    root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
+      pulseOrb();
+      STATE.adjustOpen = false;
+      STATE.guessIdx = (STATE.guessIdx + 1) % 3;
       render();
     });
 
-    // Stage 1B: Try-Pick 5
-    root.querySelectorAll('[data-tp-yes]').forEach(btn => {
+    // Moment 3: People list
+    root.querySelectorAll('[data-open-person]').forEach(btn => {
       btn.addEventListener('click', () => {
-        STATE.tryPickRejectKey = '';
-        window.TwinIntentEngine?.rateTryPick?.(btn.dataset.tpYes, 'yes');
-        STATE.shortlist = null;
+        STATE.activePersonKey = btn.dataset.openPerson;
+        STATE.view = 'person';
         render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
-    root.querySelectorAll('[data-tp-open-no]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.tpOpenNo;
-        STATE.tryPickRejectKey = STATE.tryPickRejectKey === k ? '' : k;
-        STATE.tryPickReasonText = '';
-        render();
-      });
-    });
-    root.querySelectorAll('[data-tp-confirm-no]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.tryPickRejectKey = '';
-        window.TwinIntentEngine?.rateTryPick?.(btn.dataset.tpConfirmNo, 'no', btn.dataset.tpReason);
-        STATE.shortlist = null;
-        render();
-      });
-    });
-    root.querySelector('[data-tp-custom-input]')?.addEventListener('input', e => { STATE.tryPickReasonText = e.target.value; });
-    root.querySelector('[data-tp-custom-no]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const k = e.currentTarget.dataset.tpCustomNo;
-      const reason = root.querySelector('[data-tp-custom-input]')?.value?.trim() || 'Not a fit';
-      STATE.tryPickRejectKey = '';
-      STATE.tryPickReasonText = '';
-      window.TwinIntentEngine?.rateTryPick?.(k, 'no', reason);
-      STATE.shortlist = null;
-      render();
-    });
-
-    // Stage 2: Reach Out
     root.querySelector('[data-toggle-skipped]')?.addEventListener('click', () => { STATE.showSkipped = !STATE.showSkipped; render(); });
-    root.querySelector('[data-toggle-more]')?.addEventListener('click', () => { STATE.showMorePassed = !STATE.showMorePassed; render(); });
-    root.querySelectorAll('[data-toggle-fpt]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.toggleFpt;
-        STATE.openFptKey = STATE.openFptKey === k ? '' : k;
-        render();
-      });
-    });
-    root.querySelectorAll('[data-toggle-opener]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.toggleOpener;
-        STATE.openOpenerKey = STATE.openOpenerKey === k ? '' : k;
-        render();
-      });
-    });
+
+    // Moment 4: Person detail
     root.querySelectorAll('[data-fulfill-edge]').forEach(btn => {
       btn.addEventListener('click', () => {
         window.TwinGraphEngine?.fulfillPromise?.(btn.dataset.fulfillEdge);
         window.TwinIntentEngine?.recomputeCounterfactuals?.();
         STATE.shortlist = null;
+        computeShortlist();
         render();
       });
     });
-    root.querySelectorAll('[data-p1-sort]').forEach(btn => {
-      btn.addEventListener('click', () => { window.TwinPlaybookEngine?.setPlaySortMode?.(btn.dataset.p1Sort); render(); });
-    });
-    root.querySelectorAll('[data-select-play]').forEach(btn => {
+    root.querySelectorAll('[data-cycle-angle]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const raw = String(btn.dataset.selectPlay || '');
-        const cut = raw.lastIndexOf(':');
-        if (cut > 0) {
-          const k = raw.slice(0, cut);
-          const pid = raw.slice(cut + 1);
-          window.TwinPlaybookEngine?.selectPlay?.(k, pid);
-          delete STATE.draftByKey[k];
-          STATE.selectedOptionByKey[k] = 0;
-          render();
-        }
-      });
-    });
-    root.querySelectorAll('[data-pick-opt]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const raw = String(btn.dataset.pickOpt || '');
-        const cut = raw.lastIndexOf(':');
-        if (cut > 0) {
-          const k = raw.slice(0, cut);
-          STATE.selectedOptionByKey[k] = Number(raw.slice(cut + 1)) || 0;
-          delete STATE.draftByKey[k];
-          render();
-        }
+        const k = btn.dataset.cycleAngle;
+        STATE.playCycleByKey[k] = (STATE.playCycleByKey[k] || 0) + 1;
+        delete STATE.draftByKey[k];
+        render();
       });
     });
     root.querySelectorAll('[data-draft-input]').forEach(area => {
@@ -1064,93 +700,90 @@
       if (STATE.skeletonOriginByKey[k] === undefined) STATE.skeletonOriginByKey[k] = area.value;
       area.addEventListener('input', e => { STATE.draftByKey[k] = e.target.value; });
     });
-    root.querySelectorAll('[data-toggle-passport-attach]').forEach(chk => {
-      chk.addEventListener('change', () => { window.TwinReceptionPassport?.toggleAttachPassport?.(); render(); });
-    });
-    root.querySelectorAll('[data-mark-sent]').forEach(btn => {
+    root.querySelectorAll('[data-send-manual]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const k = btn.dataset.markSent;
+        const k = btn.dataset.sendManual;
+        const p1 = STATE.shortlist || computeShortlist();
+        const item = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])].find(c => c.key === k);
+        const play = getActivePlay(item);
         const area = root.querySelector(`[data-draft-input="${CSS.escape(k)}"]`);
-        const finalTxt = (area?.value || STATE.draftByKey[k] || '').trim();
-        if (finalTxt && navigator.clipboard?.writeText) navigator.clipboard.writeText(finalTxt).catch(() => {});
-        silentlyLockBet(k);
-        if (STATE.skeletonOriginByKey[k] && finalTxt && STATE.skeletonOriginByKey[k] !== finalTxt) {
-          window.TwinPlaybookEngine?.recordDraftDiff?.(k, STATE.skeletonOriginByKey[k], finalTxt);
+        const txt = (area?.value || STATE.draftByKey[k] || '').trim();
+        if (txt && navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+        silentlyLockBet(item, play);
+        if (STATE.skeletonOriginByKey[k] && txt && STATE.skeletonOriginByKey[k] !== txt) {
+          window.TwinPlaybookEngine?.recordDraftDiff?.(k, STATE.skeletonOriginByKey[k], txt);
         }
         STATE.sentKeys.add(k);
         render();
       });
     });
-    root.querySelectorAll('[data-purge-person]').forEach(btn => {
+    root.querySelectorAll('[data-purge]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const k = btn.dataset.purgePerson;
+        const k = btn.dataset.purge;
         window.TwinGraphEngine?.purgePersonData?.(k);
         window.TwinPlaybookEngine?.markDoNotContact?.(k);
         STATE.shortlist = null;
+        STATE.view = 'people';
+        computeShortlist();
         render();
       });
     });
-    root.querySelectorAll('[data-quick-settle]').forEach(btn => {
+    root.querySelectorAll('[data-settle]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const [betId, stageReached, reasonCategory] = String(btn.dataset.quickSettle || '').split(':');
+        const [betId, stageReached, reasonCategory] = String(btn.dataset.settle || '').split(':');
         if (betId) {
-          window.TwinLedgerHarness?.settleOutcome?.({ betId, stageReached, actorType: 'human', reasonCategory, note: 'Quiet check-in' });
+          window.TwinLedgerHarness?.settleOutcome?.({ betId, stageReached, actorType: 'human', reasonCategory, note: 'User check-in' });
           render();
         }
       });
     });
     root.querySelectorAll('[data-open-receive]').forEach(btn => {
       btn.addEventListener('click', () => {
-        STATE.activeReceptionKey = btn.dataset.openReceive;
-        STATE.stage = 'receive';
+        STATE.receiveKey = btn.dataset.openReceive;
+        STATE.view = 'receive';
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
-    // Stage 3: Receive
-    root.querySelectorAll('[data-switch-rec]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.activeReceptionKey = btn.dataset.switchRec; STATE.receptionInput = ''; render(); });
+    // Moment 5: Receiving
+    const quickQs = [
+      'How did your 40-company audit handle adverse selection?',
+      'What’s your valuation and can you guarantee 25% IRR?',
+      'Who else is investing?'
+    ];
+    root.querySelectorAll('[data-test-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = quickQs[Number(btn.dataset.testQ)];
+        const p1 = STATE.shortlist || computeShortlist();
+        const target = (p1?.weeklyTop3 || []).find(c => c.key === STATE.receiveKey)?.person || p1?.weeklyTop3?.[0]?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
+        if (q) { window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target); render(); }
+      });
+    });
+    root.querySelector('[data-guest-inp]')?.addEventListener('input', e => { STATE.receiveInput = e.target.value; });
+    root.querySelector('[data-guest-ask]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const k = e.currentTarget.dataset.guestAsk;
+      const val = root.querySelector('[data-guest-inp]')?.value?.trim();
+      if (!val) return;
+      STATE.receiveInput = '';
+      window.TwinReceptionPassport?.askReceptionTwin?.(k, val);
+      render();
+    });
+    root.querySelectorAll('[data-owner-reply]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = String(form.dataset.ownerReply || '');
+        const cut = raw.lastIndexOf(':');
+        const val = form.querySelector('[data-owner-reply-inp]')?.value?.trim();
+        if (cut > 0 && val) { window.TwinReceptionPassport?.answerEscalatedQuestion?.(raw.slice(0, cut), raw.slice(cut + 1), val); render(); }
+      });
     });
     root.querySelectorAll('[data-guest-ctl]').forEach(btn => {
       btn.addEventListener('click', () => {
         const raw = String(btn.dataset.guestCtl || '');
         const cut = raw.lastIndexOf(':');
         if (cut > 0) { window.TwinReceptionPassport?.guestControlAction?.(raw.slice(0, cut), raw.slice(cut + 1)); render(); }
-      });
-    });
-    const quickQs = [
-      'How did your 40-company cohort audit handle adverse selection?',
-      'How does the 21-day pilot tranche work?',
-      'What’s your valuation and can you guarantee a 25% IRR?',
-      'Who else is investing in this round?'
-    ];
-    root.querySelectorAll('[data-guest-q]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const q = quickQs[Number(btn.dataset.guestQ)];
-        const p1 = ensureShortlistReady();
-        const activeCand = (p1?.weeklyTop3 || []).find(c => c.key === STATE.activeReceptionKey) || p1?.weeklyTop3?.[0];
-        const target = activeCand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
-        if (q) { window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target); render(); }
-      });
-    });
-    root.querySelector('[data-guest-input]')?.addEventListener('input', e => { STATE.receptionInput = e.target.value; });
-    root.querySelector('[data-guest-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const targetKey = e.currentTarget.dataset.guestForm;
-      const val = root.querySelector('[data-guest-input]')?.value?.trim();
-      if (!val) return;
-      STATE.receptionInput = '';
-      window.TwinReceptionPassport?.askReceptionTwin?.(targetKey, val);
-      render();
-    });
-    root.querySelectorAll('[data-owner-reply-form]').forEach(form => {
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const raw = String(form.dataset.ownerReplyForm || '');
-        const cut = raw.lastIndexOf(':');
-        const val = form.querySelector('[data-owner-reply-input]')?.value?.trim();
-        if (cut > 0 && val) { window.TwinReceptionPassport?.answerEscalatedQuestion?.(raw.slice(0, cut), raw.slice(cut + 1), val); render(); }
       });
     });
 
@@ -1169,18 +802,9 @@
     STATE.mounted = true;
     if (!shouldActivate()) return;
     render();
-    window.TwinPeopleCorpus?.ensureDirectoryLoaded?.().then(() => {
-      if (STATE.stage === 'reachout' || STATE.stage === 'trypick') {
-        STATE.shortlist = null;
-        render();
-      }
-    });
+    window.TwinPeopleCorpus?.ensureDirectoryLoaded?.();
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && (STATE.recordModalOpen || STATE.twinModalOpen)) {
-        STATE.recordModalOpen = false;
-        STATE.twinModalOpen = false;
-        render();
-      }
+      if (e.key === 'Escape' && STATE.modal) { STATE.modal = ''; render(); }
     });
   }
 
@@ -1190,7 +814,7 @@
   window.TwinFinderWorkbench = Object.freeze({
     init,
     render,
-    goStage: stage => { STATE.stage = stage; if (stage === 'reachout' || stage === 'receive') ensureShortlistReady(); render(); },
+    go: view => { STATE.view = view; if (view === 'people' || view === 'receive') computeShortlist(); render(); },
     getState: () => STATE
   });
 })();
