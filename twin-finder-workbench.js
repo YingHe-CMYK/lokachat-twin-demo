@@ -1,8 +1,8 @@
-/* LokaChat AI 分身 · v17 简体中文极简编辑部空间工作台
- * - 0 毫秒即稳定布局：3 步极简引导（起名 → Google 授权 → 选择与代价）→ 双栏工作台
- * - 紧扣《透视 1.0》《折叠 1.0》《分身找人 1.0》完整机制与术语
- * - 统一悬停微提示 👍 / 👎（「有帮助」/「不准确」）驱动 4 大非大模型底层支柱
- * - 自我进化邮件 Agent（第 1 代 → 第 2 代 → 第 3 代 → 第 4 代+）与双分身实时预检
+/* LokaChat AI Assistant · v19b Plain-English Editorial Workbench
+ * - 0ms stable layout: 3-step onboarding (Name -> Google -> Choice & Cost) -> 2-column workspace
+ * - Crisp everyday English UI wired to all underlying engines
+ * - Unified hover-tooltip thumbs up/down ("Good response" / "Bad response") driving all 4 structural pillars
+ * - Self-improving email writer (Version 1 -> 2 -> 3 -> 4+) and live assistant-to-assistant timing checks
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -16,162 +16,162 @@
   const fmtUsd = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
   /* ============================================================================
-   * 简体中文高管级产品文案库（说人话 · 无翻译腔 · 忠实于三份原文档）
+   * Plain-English Product Copy Library (crisp, natural, zero jargon)
    * ============================================================================ */
   const BEHAVIOR_SOURCES = [
-    { id: 'docs', label: '文档', tip: '只看你反复改过的方案和表格，绝不改动' },
-    { id: 'calendar', label: '日历', tip: '只看你哪些会聊得久、哪些早早结束' },
-    { id: 'chats', label: '聊天', tip: '只看你私下最常向同行打听什么' },
-    { id: 'email', label: '邮件', tip: '只看你秒回谁、晾着谁' },
-    { id: 'contacts', label: '通讯录', tip: '只看你和哪些熟人合作过、互相帮过忙' }
+    { id: 'docs', label: 'Docs', tip: 'Reads only the memos and spreadsheets you revisit — never edits anything' },
+    { id: 'calendar', label: 'Calendar', tip: 'Looks only at which meetings ran long vs. ended early' },
+    { id: 'chats', label: 'Chats', tip: 'Looks only at what you ask peers privately after meetings' },
+    { id: 'email', label: 'Email', tip: 'Looks only at who you reply to fast vs. leave unread' },
+    { id: 'contacts', label: 'Contacts', tip: 'Looks only at who you have actually worked with before' }
   ];
 
-  const TWIN_NAME_PRESETS = ['诺拉', '林澈', '小维'];
+  const TWIN_NAME_PRESETS = ['Nora', 'Alex', 'Maya'];
 
   const CHOICE_COST_PRESETS = [
     {
       id: 'choice_audited_over_deck',
-      choice: '停掉美化 PPT，花三周把 40 家客户的真实收款账对干净',
-      costPaid: '推掉了两场只看 PPT 的投资人引荐',
-      signalText: '宁可推掉两场只看 PPT 的饭局，也要先核完 40 家真实账单——你只认看得懂数据的内行。',
+      choice: 'Stopped polishing the deck and spent 3 weeks auditing real billing across 40 customers',
+      costPaid: 'Turned down 2 pitch-only investor intros',
+      signalText: 'You turned down 2 pitch-only intros to audit real billing across 40 customers — you only respect operators who read real numbers.',
       thesisByLayer: {
-        mid: '你宁可推掉两场投资人引荐也要先对干净 40 家收款账——你只想见真正看得懂业务真数据的内行。',
-        deep_upward: '你花三周对干净了 40 家客户的真实账单——手里筹码已经够格直接见大老板，不用再找小顾问磨时间。',
-        deep_downward: '账单表改了 4 遍，但最关键的那页——「客户违约了怎么兜底」——一直压着没发出去。',
-        route: '想见 Harry 别硬发陌生邮件——先把整理好的收款表发给熟人 Will，一句话别提求引荐。'
+        mid: 'You turned down 2 pitch-only intros to finish auditing 40 real customer accounts — you only want to meet operators who look at real numbers.',
+        deep_upward: 'You spent 3 weeks auditing real billing across 40 customers — you already have enough proof to approach top decision-makers directly instead of warming up with junior advisors.',
+        deep_downward: 'You rewrote the billing sheet 4 times, yet the one page that matters most — what happens when customers default — is still sitting unsent.',
+        route: 'Skip cold-emailing Harry — send Will the billing sheet you promised him first, with zero ask.'
       },
-      actionNow: '15 分钟：不发 PPT，把 1 页真实数据发给 1 位头部大佬，只请他挑挑毛病'
+      actionNow: '15 min: Skip the deck and send 1 page of real numbers to 1 top operator — just ask what looks off'
     },
     {
       id: 'choice_stalled_tier1',
-      choice: '连见了好几位小顾问暖场，给大老板的邮件一直压在草稿箱',
-      costPaid: '耗掉一个月时间，还是没见到拍板的人',
-      signalText: '耗掉一个月见小顾问，把大老板的邮件压在草稿箱——你缺的只是不尴不尬的开场方式。',
+      choice: 'Took warm-up calls with junior advisors while drafts to top decision-makers sat unsent',
+      costPaid: 'Spent a full month without meeting anyone who can say yes',
+      signalText: 'You spent a month meeting junior advisors while drafts to real decision-makers sat in Drafts — you just need a non-salesy way in.',
       thesisByLayer: {
-        mid: '连见一个月小顾问不是不努力——你只是不想硬推销，想找个自然切进大老板视野的办法。',
-        deep_upward: '你把整月时间给了拍不了板的小顾问——其实手里 40 家真实收款账，今天就已经够格直接见大老板。',
-        deep_downward: '一直跟安全的小顾问反复练手，不知不觉拖延了把 1 页真数据摆给拍板人看的那一刻。',
-        route: '不用硬发陌生信给 Harry——先把欠熟人 Will 的表发过去，他顺手牵线最体面。'
+        mid: 'Spending a month with junior advisors was not procrastination — you hate pitching cold and want a natural way into top decision-makers.',
+        deep_upward: 'You gave a whole month to advisors who cannot write a check — your 40-company billing audit already qualifies you to talk straight to the top.',
+        deep_downward: 'Practicing with safe junior advisors quietly delayed the moment of putting 1 real page in front of someone who can actually say yes.',
+        route: 'No need to cold-email Harry — send Will the sheet you owe him first so a warm intro happens naturally.'
       },
-      actionNow: '15 分钟：推掉 1 场顾问闲聊，发封短邮件请头部大佬挑 1 页数据毛病'
+      actionNow: '15 min: Cancel 1 advisor coffee and send a short note asking 1 top operator to critique 1 page of data'
     },
     {
       id: 'choice_held_back_favor',
-      choice: '答应熟人的资料还没交，忍着没开口求他帮忙引荐',
-      costPaid: '守住了分寸，但最想见的人拖了两周',
-      signalText: '宁可把最想见的人拖两周，也不透支熟人情面——你把长远交情看得比一时快慢更重。',
+      choice: 'Held off asking a close contact for an intro until I delivered the data I promised him',
+      costPaid: 'Protected the relationship, but delayed my top target by 2 weeks',
+      signalText: 'You delayed your top target by 2 weeks rather than cash in an unreturned favor — you care more about long-term trust than speed.',
       thesisByLayer: {
-        mid: '宁可多等两周也不透支熟人情面——你要的不是群发碰运气，是越走越稳的靠谱口碑。',
-        deep_upward: '先还人情再开口，在大老板圈子里非常稀缺——加上你过往准时交付的记录，今天完全够格直聊。',
-        deep_downward: '总想把表格打磨到 100 分再交，不知不觉把好分寸拖成了整整两周的停滞。',
-        route: '你的分寸感全对，只差最后一步——今天先把表发给 Will，什么都不求，等他主动牵线。'
+        mid: 'You waited 2 extra weeks rather than burn a warm relationship — you want compounding credibility, not spray-and-pray outreach.',
+        deep_upward: 'Delivering before asking is rare in top operator circles — combined with your on-time track record, you can reach out directly today.',
+        deep_downward: 'Trying to polish that sheet to 100% before sending turned good judgment into a 2-week stall.',
+        route: 'Your instinct is right, just finish the last step — send Will the sheet today with zero ask and let him offer the intro.'
       },
-      actionNow: '8 分钟：把做好 95% 的表格发给 Will，全文不提任何请求'
+      actionNow: '8 min: Send Will the 95%-done sheet right now with zero ask attached'
     }
   ];
 
   const SCOPED_SIGNALS_BY_LAYER = {
     mid: [
-      { scope: 'email', src: '看你的邮件', text: '有人问客户真实流失，你 20 分钟就秒回；两封大基金介绍信却晾了 11 天。' },
-      { scope: 'docs', src: '看你的文档', text: '40 家客户的真实收款表改了 4 遍，融资 PPT 已经三周没打开。' },
-      { scope: 'calendar', src: '看你的日历', text: '三场只吹市场有多大、不看具体数据的会，你都 20 分钟就结束了。' },
-      { scope: 'chats', src: '看你的聊天', text: '开完会你总问同行「谁懂怎么看现金流」，从来不问「谁给钱最多」。' },
-      { scope: 'contacts', src: '看你通讯录', text: '秒回你的全是做过业务的实干派，几乎没有泛泛而谈的中介。' }
+      { scope: 'email', src: 'From Email', text: 'You replied in 20 minutes to a real churn question, while two mega-fund intros sat unread for 11 days.' },
+      { scope: 'docs', src: 'From Docs', text: 'You revised the 40-company billing audit 4 times and have not opened the pitch deck in 3 weeks.' },
+      { scope: 'calendar', src: 'From Calendar', text: 'You ended three big-market pitch calls after 20 minutes whenever nobody asked for real numbers.' },
+      { scope: 'chats', src: 'From Chats', text: 'After calls, you keep asking peers who actually understands cash flow — never who writes the biggest check.' },
+      { scope: 'contacts', src: 'From Contacts', text: 'Everyone who replies fast to you is a hands-on operator, almost never a generalist middleman.' }
     ],
     deep_upward: [
-      { scope: 'docs', src: '看你的文档', text: '40 家客户的真实账单里，你抓出了小客户最容易流失的规律，这正是大机构最头疼的。' },
-      { scope: 'calendar', src: '看你的日历', text: '同一周排了 4 场小顾问聊天，没留 1 个空档给真正能拍板的大佬。' },
-      { scope: 'email', src: '看你的邮件', text: '写给 2 位行业大佬的邮件在草稿箱压了 10 天，小中介倒是当天就回了。' },
-      { scope: 'chats', src: '看你的聊天', text: '你私下问同行要不要先做全套资料库——其实手里这 1 页真数据就已经够聊了。' },
-      { scope: 'contacts', src: '看你通讯录', text: '你最近 2 次合作全都准时交付、没扯皮，比大多数陌生推销信硬气得多。' }
+      { scope: 'docs', src: 'From Docs', text: 'In your 40-company billing audit, you spotted an early churn pattern in small accounts that top funds struggle to catch.' },
+      { scope: 'calendar', src: 'From Calendar', text: 'You booked 4 junior advisor coffees in one week and left zero slots for actual decision-makers.' },
+      { scope: 'email', src: 'From Email', text: 'Two emails to top operators have sat in Drafts for 10 days, while you replied to brokers the same day.' },
+      { scope: 'chats', src: 'From Chats', text: 'You asked peers whether to build a full data room first — when your 1-page billing audit is already enough to start.' },
+      { scope: 'contacts', src: 'From Contacts', text: 'Your last 2 deliveries were on time with zero disputes — stronger proof than most cold pitches.' }
     ],
     deep_downward: [
-      { scope: 'docs', src: '看你的文档', text: '21 天改了 4 遍 PPT，最关键的「出了风险怎么兜底」那一页还是 3 句空话。' },
-      { scope: 'email', src: '看你的邮件', text: '有 2 位合作方问「账单出问题怎么兜底」，你晾了 11 天还没回。' },
-      { scope: 'calendar', src: '看你的日历', text: '这个月 3 次把空闲下午填成了熟人闲聊，没约真正挑刺的内行。' },
-      { scope: 'chats', src: '看你的聊天', text: '你说想打磨完美再发——其实让内行挑一次刺，顶得上自己闷头改 4 遍。' },
-      { scope: 'contacts', src: '看你通讯录', text: '2 位信任你的行内熟人 3 周没联系了，你却一直在到处找陌生人。' }
+      { scope: 'docs', src: 'From Docs', text: 'You revised the deck 4 times in 21 days, yet the key slide on handling customer defaults is still 3 vague bullets.' },
+      { scope: 'email', src: 'From Email', text: 'Two partners asked how you handle billing defaults, and both emails have been sitting unanswered for 11 days.' },
+      { scope: 'calendar', src: 'From Calendar', text: 'Three times this month you filled open afternoons with friendly check-ins instead of booking a tough critic.' },
+      { scope: 'chats', src: 'From Chats', text: 'You said you want it perfect before sharing — one blunt review from an insider beats 4 solo rewrites.' },
+      { scope: 'contacts', src: 'From Contacts', text: 'Two trusted industry peers have not heard from you in 3 weeks while you keep searching for strangers.' }
     ],
     route: [
-      { scope: 'email', src: '看你的邮件', text: '14 天前 Will 明说过：只要看到你整理好的账单表，他就帮你引荐 Harry。' },
-      { scope: 'docs', src: '看你的文档', text: '答应给 Will 的表格上周二就做好了 95%，一直压着没发。' },
-      { scope: 'contacts', src: '看你通讯录', text: 'Will 和 Harry 本来就熟，你之前还准时给 Will 交过报告。' },
-      { scope: 'calendar', src: '看你的日历', text: 'Harry 年底排满了，这周发给 Will，刚好接上 1 月中旬的新空档。' },
-      { scope: 'chats', src: '看你的聊天', text: '你说过不想欠 Will 人情——先把表格干干净净交上去，正好不欠人情。' }
+      { scope: 'email', src: 'From Email', text: '14 days ago Will explicitly said: once he sees your billing sheet, he is happy to introduce you to Harry.' },
+      { scope: 'docs', src: 'From Docs', text: 'The sheet you promised Will has been 95% ready since last Tuesday and is still sitting unsent.' },
+      { scope: 'contacts', src: 'From Contacts', text: 'Will and Harry already know each other well, and you previously delivered a report to Will on time.' },
+      { scope: 'calendar', src: 'From Calendar', text: 'Harry is booked through year-end — sending Will the sheet this week lines up cleanly with mid-January slots.' },
+      { scope: 'chats', src: 'From Chats', text: 'You mentioned not wanting to owe Will a favor — delivering the clean sheet first clears that completely.' }
     ]
   };
 
   const GUESS_EN_BY_LAYER = {
     mid: {
-      tabLabel: '你真想要的',
-      eyebrow: '从你的行动看出来的',
-      surfacePrompt: '「帮我多找几位靠谱的投资人」',
-      gapLeftLabel: '你嘴上说的',
-      gapLeftVal: '多约几位靠谱投资人聊聊',
-      gapRightLabel: '你实际行动',
-      gapRightVal: '只肯花时间聊真数据，讨厌画大饼',
-      thesis: '你其实不想泛泛找投资人——你只想见真正看得懂业务真数据的内行。',
-      whyItMatters: '普通基金要看三周 PPT；懂流水的内行 15 分钟就够看懂。',
+      tabLabel: 'What you really want',
+      eyebrow: 'From your actual behavior',
+      surfacePrompt: '"Help me find more solid investors"',
+      gapLeftLabel: 'What you said',
+      gapLeftVal: 'Meet more solid investors',
+      gapRightLabel: 'What you actually do',
+      gapRightVal: 'Only make time for operators who read real numbers',
+      thesis: 'You do not want generic investor meetings — you only want to meet hands-on operators who read real billing data.',
+      whyItMatters: 'Generalist funds take 3 weeks to read a deck; an operator who knows billing gets it in 15 minutes.',
       actions: [
-        { id: 'act_mid_1', title: '2 分钟：按「懂数据的内行」标准，马上试挑 5 个人', meta: '直接过滤掉只看 PPT 的泛泛机构', cta: '记入待办' },
-        { id: 'act_mid_2', title: '10 分钟：跳过 PPT，把 1 页真数据发给 1 位内行试探', meta: '看看真数据是不是回得更快', cta: '记入待办' }
+        { id: 'act_mid_1', title: '2 min: Test 5 quick picks using your "real-numbers operator" bar', meta: 'Filters out pitch-only generalist funds right away', cta: 'Save step' },
+        { id: 'act_mid_2', title: '10 min: Skip the deck and send 1 page of real numbers to 1 operator', meta: 'See if real data gets a faster reply than slides', cta: 'Save step' }
       ],
-      falsifierFull: '下面试挑的 5 位内行里，如果值得深聊的不到 4 位，算我猜错。',
-      falsifierWindow: '7 天后自动核对'
+      falsifierFull: 'If fewer than 4 of the next 5 quick picks feel worth a real call, I guessed wrong.',
+      falsifierWindow: 'Auto-checks in 7 days'
     },
     deep_upward: {
-      tabLabel: '你其实够得上',
+      tabLabel: 'You\'re aiming too low',
       isBreakthrough: true,
-      eyebrow: '别低估自己',
-      surfacePrompt: '「先找小顾问暖场，磨顺了再见大老板」',
-      gapLeftLabel: '你现在在忙',
-      gapLeftVal: '排满拍不了板的小顾问闲聊',
-      gapRightLabel: '你手里筹码',
-      gapRightVal: '今天就能直接约大老板聊真数据',
-      thesis: '你还在约拍不了板的小顾问——其实你手里那份 40 家客户的真实账单，今天就已经够格直接见大老板。',
-      whyItMatters: '大老板只看真实数据，不爱看包装。拿下 1 位标杆，顶过 10 场无效暖场。',
+      eyebrow: 'You qualify higher than you think',
+      surfacePrompt: '"Warm up with smaller advisors before approaching top decision-makers"',
+      gapLeftLabel: 'Where your time goes',
+      gapLeftVal: 'Warm-up coffees with advisors who cannot say yes',
+      gapRightLabel: 'What you actually have',
+      gapRightVal: 'Enough real billing proof to meet top decision-makers today',
+      thesis: 'You are still booking warm-up coffees with junior advisors — your 40-company billing audit already qualifies you to meet top decision-makers today.',
+      whyItMatters: 'Top operators care about real data, not polish. One anchor yes beats ten warm-up chats.',
       actions: [
-        { id: 'act_up_1', title: '15 分钟：不发 PPT，把 1 页真实数据发给 1 位大老板请他挑挑毛病', meta: '不推销、不谈条件，直接拿现成干货开聊', cta: '记入待办' },
-        { id: 'act_up_2', title: '3 分钟：推掉下周 1 场顾问闲聊，把时间留给能拍板的人', meta: '别再把好时间耗在拍不了板的人身上', cta: '记入待办' }
+        { id: 'act_up_1', title: '15 min: Skip the deck and ask 1 top operator to critique 1 page of real data', meta: 'No pitch, no terms — lead with real numbers you already have', cta: 'Save step' },
+        { id: 'act_up_2', title: '3 min: Cancel 1 advisor coffee next week to free a slot for a decision-maker', meta: 'Stop spending prime hours on people who cannot sign off', cta: 'Save step' }
       ],
-      falsifierFull: '发给 2 位大老板看，14 天内没人追问一句，算我高估了。',
-      falsifierWindow: '14 天后自动核对'
+      falsifierFull: 'If you send it to 2 top operators and neither asks a follow-up question within 14 days, I aimed too high.',
+      falsifierWindow: 'Auto-checks in 14 days'
     },
     deep_downward: {
-      tabLabel: '你一直在躲的',
+      tabLabel: 'What you\'re avoiding',
       isBlindSpot: true,
-      eyebrow: '说直白模式解锁',
-      surfacePrompt: '「见人前，再把 PPT 润色一遍」',
-      gapLeftLabel: '你一直在忙',
-      gapLeftVal: '闷头把 PPT 改了 4 遍',
-      gapRightLabel: '你一直没做',
-      gapRightVal: '把 1 页「出了风险怎么兜底」发给拍板人看',
-      thesis: '这三周你把 PPT 改了 4 遍，但最关键的那页——「客户违约了怎么兜底」——一直没发出去给对方看。',
-      whyItMatters: '自己闷头改稿最耽误时间。把最难答的风险坦诚写在一页纸上，反而最快赢信任。',
+      eyebrow: 'Direct mode unlocked',
+      surfacePrompt: '"Polish the deck one more time before reaching out"',
+      gapLeftLabel: 'What you keep doing',
+      gapLeftVal: 'Rewriting the pitch deck 4 times in private',
+      gapRightLabel: 'What stays unsent',
+      gapRightVal: '1 plain page on how you handle customer defaults',
+      thesis: 'You revised the deck 4 times in 3 weeks, yet the one page decision-makers care about most — what happens when a customer defaults — is still sitting unsent.',
+      whyItMatters: 'Polishing in private burns weeks. Putting the hardest risk honestly on one page builds trust fastest.',
       actions: [
-        { id: 'act_down_1', title: '10 分钟：用 3 句大白话写清怎么兜底，发给 1 位熟人把关', meta: '让真内行挑一次刺，顶得上改第 5 遍 PPT', cta: '记入待办' },
-        { id: 'act_down_2', title: '1 分钟：7 天内不再改 PPT，先听听外面真反应', meta: '停掉闭门打磨，拿真实反馈', cta: '记入待办' }
+        { id: 'act_down_1', title: '10 min: Write 3 plain sentences on downside protection and send to 1 trusted peer', meta: 'One sharp critique beats a 5th solo rewrite', cta: 'Save step' },
+        { id: 'act_down_2', title: '1 min: Pause deck edits for 7 days until you get outside reactions', meta: 'Trade private polishing for real feedback', cta: 'Save step' }
       ],
-      falsifierFull: '这周直接发旧 PPT，对方第一句没问风险兜底，算我看偏了。',
-      falsifierWindow: '7 天后自动核对'
+      falsifierFull: 'If you send the current deck this week and nobody asks about default risk first, I misread it.',
+      falsifierWindow: 'Auto-checks in 7 days'
     },
     route: {
-      tabLabel: '最省力的路',
+      tabLabel: 'Easiest way in',
       isRoute: true,
-      eyebrow: '现成的近路',
-      surfacePrompt: '「给 Harry 写封更用心的陌生邮件」',
-      gapLeftLabel: '费劲的弯路',
-      gapLeftVal: '直接发陌生邮件（成功率约 24%）',
-      gapRightLabel: '现成的近路',
-      gapRightVal: '先给熟人 Will 交表，请他牵线（约 68%）',
-      thesis: '想见 Harry 别硬发陌生邮件——今天先把欠 Will 的那份表格发过去，一句话都别提求引荐。',
-      whyItMatters: '先还上人情，既不伤交情、对方更愿意主动帮你搭桥，还能多记 1 次靠谱记录。',
+      eyebrow: 'Warm shortcut already open',
+      surfacePrompt: '"Write a sharper cold email to Harry"',
+      gapLeftLabel: 'Harder path',
+      gapLeftVal: 'Cold email straight to Harry (~24% odds)',
+      gapRightLabel: 'Easiest way in',
+      gapRightVal: 'Send Will the promised sheet first for a warm intro (~68%)',
+      thesis: 'Do not cold-email Harry — send Will the billing sheet you promised him today, with zero ask for an intro.',
+      whyItMatters: 'Delivering first protects the friendship, makes him glad to introduce you, and logs another on-time delivery.',
       actions: [
-        { id: 'act_route_1', title: '8 分钟：把做好 95% 的表格发给 Will，全文不提任何请求', meta: '把冷冰冰赌运气，变成熟人顺手牵线', cta: '记入待办' },
-        { id: 'act_route_2', title: '2 分钟：先别直发 Harry，等 Will 回消息再说', meta: '守住熟人情面，不提前把路走死', cta: '记入待办' }
+        { id: 'act_route_1', title: '8 min: Send Will the 95%-ready sheet today with zero ask', meta: 'Turns a cold shot into an effortless warm intro', cta: 'Save step' },
+        { id: 'act_route_2', title: '2 min: Hold off emailing Harry directly until Will replies', meta: 'Keeps the warm route clean and avoids burning goodwill', cta: 'Save step' }
       ],
-      falsifierFull: '发给 Will 满 14 天没回音，说明这条熟人路不通，自动改直连。',
-      falsifierWindow: '14 天后自动核对'
+      falsifierFull: 'If Will does not reply within 14 days, this warm path is cold — switch to direct outreach automatically.',
+      falsifierWindow: 'Auto-checks in 14 days'
     }
   };
 
@@ -183,126 +183,126 @@
     if (scopeCount === 0 && !hasChoiceCost) adjusted = Math.min(adjusted, 34);
     else if (scopeCount === 1) adjusted = Math.min(adjusted, 56);
     let honestyNote = '';
-    if (scopeCount === 0 && hasChoiceCost) honestyNote = '只看了你刚选的那件事，没看 Google 记录，所以我把把握调低了。';
-    else if (scopeCount === 0 && !hasChoiceCost) honestyNote = '现在啥记录都没看，我只能瞎猜——开 2 项记录或填个选择会准得多。';
-    else if (scopeCount === 1) honestyNote = '只看了 1 项 Google 记录，样本偏少，把握已如实调低。';
+    if (scopeCount === 0 && hasChoiceCost) honestyNote = 'Only reading the choice you picked (no Google sources on), so I lowered my confidence.';
+    else if (scopeCount === 0 && !hasChoiceCost) honestyNote = 'No sources are on yet, so this is a rough guess — turn on 2+ sources or add a choice for a sharper read.';
+    else if (scopeCount === 1) honestyNote = 'Only 1 Google source is enabled, so I lowered my confidence honestly.';
     return { probPct: adjusted, isLow: scopeCount < 2, honestyNote };
   }
 
   function formatProvenanceSummary(scopesSet, choiceRecord) {
     const ordered = BEHAVIOR_SOURCES.filter(s => scopesSet.has(s.id)).map(s => s.label);
     const parts = [];
-    if (ordered.length) parts.push(`看了你的${ordered.join('、')}`);
-    if (choiceRecord && (choiceRecord.choice || choiceRecord.costPaid)) parts.push('刚选的事');
-    return parts.length ? parts.join(' + ') : '暂未连接任何记录';
+    if (ordered.length) parts.push(`From ${ordered.join(', ')}`);
+    if (choiceRecord && (choiceRecord.choice || choiceRecord.costPaid)) parts.push('Your choice');
+    return parts.length ? parts.join(' + ') : 'No sources connected yet';
   }
 
   const IV_EN_BY_ID = {
     cf_fulfill_overdue: {
-      cat: '先还人情',
-      where: '先把两周前答应 Will Davis 的 40 家客户收款表发过去——一句话别提求引荐。',
-      impact: '他主动帮你引荐的机会从 6 成提到 9 成（整体谈成机会 +7%）；代价是花半天整理干净、先忍住不求人。',
-      falsifier: '发过去 14 天 Will 没回，或说不方便介绍 Harry，就算无效。'
+      cat: 'Give first',
+      where: 'Send Will Davis the 40-company billing sheet you promised 2 weeks ago — with zero ask for an intro.',
+      impact: 'Raises his intro odds from 60% to 90% (+7% overall odds). Trade-off: half a day to clean up the sheet and holding back the ask.',
+      falsifier: 'Will does not reply within 14 days or says it is not the right time to intro Harry.'
     },
     cf_flip_direct_to_counterparty: {
-      cat: '找熟人牵线',
-      where: '让熟人 Will Davis 顺手引荐，别直接发陌生开发信。',
-      impact: '约上第一面的机会从 24% 跳到 68%（整体成功率 +18%）；代价是欠他一个人情、多等 4 天。',
-      falsifier: '两周内 Will 还没帮忙发一句引荐消息，就换路。'
+      cat: 'Warm intro',
+      where: 'Go through Will Davis for a warm intro instead of sending a cold email.',
+      impact: 'Jumps first-meeting odds from 24% to 68% (+18% overall odds). Trade-off: uses 1 favor and adds ~4 days.',
+      falsifier: 'Will has not sent the intro note after 2 weeks — switch paths.'
     },
     cf_three_party_ring: {
-      cat: '找行家背书',
-      where: '先把隐去客户名的 40 家数据发给 Elena Park（独立风控团队）核验签字。',
-      impact: '提前打消「数据是不是自己编的」疑虑，约上深聊机会从 42% 提到 68%；代价是多花 5–7 天。',
-      falsifier: '对方看到独立核验报告，还是怀疑数据不真实，就算没用。'
+      cat: 'Outside check',
+      where: 'Have Elena Park (independent risk team) review and sign off on the anonymized 40-company sheet first.',
+      impact: 'Removes "are these numbers real?" skepticism upfront — boosts deep-dive odds from 42% to 68%. Trade-off: adds 5–7 days.',
+      falsifier: 'Prospects still question the numbers even after seeing the independent sign-off.'
     },
     cf_story_cohort_review: {
-      cat: '先请教不推销',
-      where: '第一封信绝不谈融资和条件，只约 15 分钟请对方给 1 页数据挑毛病。',
-      impact: '约上深聊的机会 +14%，就算没成也不伤交情；代价是正式谈合作晚 1–2 周。',
-      falsifier: '聊完这 1 页数据，对方完全没追问下一步，说明不感兴趣。'
+      cat: 'Ask, do not pitch',
+      where: 'Skip fundraising and terms in email #1 — ask only for a 15-minute critique of 1 page of billing data.',
+      impact: 'Adds +14% to deep-dive odds with zero relationship downside. Trade-off: formal terms start 1–2 weeks later.',
+      falsifier: 'After reviewing the 1-page sheet, they ask zero follow-up questions.'
     },
     cf_far_reference_node: {
-      cat: '先啃 1 位标杆',
-      where: '先集中火力拿下 1 位业内公认的标杆大佬——他点个头，后面 3 家会顺势跟进。',
-      impact: '后面别人跟进的意愿 +22%；代价是第一笔金额不大（$1M–$2M），多留 2–3 周等口碑发酵。',
-      falsifier: '过了 90 天，这位标杆大佬没带出任何一家跟进。'
+      cat: 'Win 1 anchor first',
+      where: 'Focus on winning 1 respected insider first — once they say yes, 3 peers follow naturally.',
+      impact: 'Lifts follow-on interest by +22%. Trade-off: smaller first check ($1M–$2M) and 2–3 weeks for word to travel.',
+      falsifier: '90 days in, that anchor has not brought in a single follow-on partner.'
     },
     cf_terms_pilot_tranche: {
-      cat: '21 天小试跑',
-      where: '第一天别要大额承诺，改成 21 天小额试跑（只看真实数据，不用担大风险）。',
-      impact: '不用等大机构漫长审批，谈成概率 +12%；代价是起步金额减半，后面加量看 21 天实测。',
-      falsifier: '门槛降这么低，对方还是超过 3 周没回音，直接放弃。'
+      cat: '21-day pilot',
+      where: 'Replace a big day-1 commitment with a 21-day small pilot using read-only billing data.',
+      impact: 'Skips slow committee approvals and lifts close odds by +12%. Trade-off: half the starting size until day-21 results land.',
+      falsifier: 'Even at this low bar, they still go quiet for more than 3 weeks.'
     }
   };
 
   const TRYPICK_EN_BY_KEY = {
-    'exchange:pipe:harry-hurst': 'Pipe 联创 — 做过订阅收入融资，最看重真实账单，可请 Will Davis 熟人牵线。',
-    'fuseai.com|saurav-bubber': 'Fuse AI CEO — 曾把 Deel 年收入从 5000 万做到 6 亿美元，极懂怎么挑真买家。',
-    'certus-ai.com|adam-gamieldien': 'Certus AI 营收负责人 — 天天盯着实体店真实收银流水，典型数据派。',
-    'exchange:acquire-com:andrew-gazdecki': 'Acquire.com 创始人 — 做过软件公司买卖平台，坚持每一笔先核验真实资金。',
-    'exchange:flippa-com:dave-slutzkin': 'Flippa.com 创始人 — 做线上业务交易平台，直接核对原始收款和广告后台。',
-    'exchange:iex:brad-katsuyama': 'IEX 交易所联创 — 靠把交易规则做透明，啃下了华尔街最挑剔的大客户。',
-    'exchange:uniswap:hayden-adams': '换个圈子试试：Uniswap 创始人，靠 3 万美元把交易池滚起来——测测你喜不喜欢这种狠人。'
+    'exchange:pipe:harry-hurst': 'Pipe co-founder — built recurring-revenue financing, reads real billing data, warm intro via Will Davis.',
+    'fuseai.com|saurav-bubber': 'Fuse AI CEO — scaled Deel from $50M to $600M ARR, sharp eye for real buyers.',
+    'certus-ai.com|adam-gamieldien': 'Certus AI Head of Revenue — lives in live restaurant POS revenue data every day.',
+    'exchange:acquire-com:andrew-gazdecki': 'Acquire.com founder — built a software marketplace that verifies real cash flow on every deal.',
+    'exchange:flippa-com:dave-slutzkin': 'Flippa.com founder — checks raw payment and ad accounts directly instead of relying on decks.',
+    'exchange:iex:brad-katsuyama': 'IEX co-founder — won Wall Street\'s toughest institutions by making market rules transparent.',
+    'exchange:uniswap:hayden-adams': 'Outside pick: Uniswap founder — bootstrapped a massive market from $30K. Testing if you like bold builders.'
   };
 
   const TOP3_EN_BY_SLUG = {
     'harry-hurst': {
-      fit: '做过 Pipe 订阅融资平台，一眼能看出哪家客户续费靠不住。',
-      path: '可以请熟人 Will Davis 牵线——先把答应 Will 的表发过去就行。',
-      timing: '助理刚打听完：年底排满了，1 月第二周起有空。',
+      fit: 'Built Pipe\'s recurring-revenue platform — spots fragile retention in seconds.',
+      path: 'Warm intro via Will Davis — just send Will the billing sheet you promised him first.',
+      timing: 'Assistants checked ahead: booked through year-end, new slots open the 2nd week of January.',
       drafts: [
-        'Harry 你好，正把整理好的 40 家客户真实收款表发给 Will Davis，他建议一定请你把把关。\n\n对照真实收款后，我们发现 3 类表面好看、其实掉单极快的客户。不谈条件——1 月中旬方便约 15 分钟，请你挑挑这 1 页拆解里的毛病吗？',
-        'Harry 你好，读过你聊 Pipe 早期怎么撬动首批大客户的访谈。\n\n我们刚核完 40 家订阅公司的真实收款，正在跑 21 天小试测。1 月方便请教 15 分钟，听听你当年看到什么信号会直接否掉一家看似稳健的公司吗？'
+        'Hi Harry — sending Will Davis our 40-company billing audit this week, and he suggested getting your eyes on it.\n\nChecking raw payments surfaced 3 customer patterns that look healthy on paper but churn fast. No pitch — open to 15 minutes in mid-January to tear apart a 1-page summary?',
+        'Hi Harry — loved your breakdown of how Pipe landed its earliest institutional partners.\n\nWe just finished auditing raw billing across 40 SaaS companies and are running a 21-day read-only pilot. Open to 15 minutes in January to hear what red flags made you pass on "safe-looking" books?'
       ]
     },
     'saurav-bubber': {
-      fit: '带 Deel 一路做到 6 亿美元年收入，现在做 Fuse AI，最懂真买家怎么想。',
-      path: '可以直接联系，附带你的靠谱记录（2 次准时兑现 · 0 爽约）加分。',
-      timing: '助理刚打听完：这个月正好在看新年数据合作，现在找他正合适。',
+      fit: 'Scaled Deel to $600M ARR and now leads Fuse AI — knows how real buyers behave.',
+      path: 'Verified direct contact — attaching your track record (2 on-time deliveries · 0 defaults) helps.',
+      timing: 'Assistants checked ahead: actively reviewing new data partnerships this month — great timing.',
       drafts: [
-        'Saurav 你好，很关注你从 Deel 增长一线转做 Fuse AI 的判断。\n\n我们刚核完 40 家公司的真实收款流水，发现早期付款卡顿和掉单之间有条报表里看不见的强规律。不推销——这个月有空花 15 分钟交换 1 页实测结论吗？',
-        'Saurav 你好，做大规模增长最清楚口头意向水分有多大。\n\n我们做了个轻量 21 天只读收款测试，直接从真实收款挑出高留存客户。想约 15 分钟聊聊，你们现在最信哪类真信号？'
+        'Hi Saurav — been following your move from scaling Deel to building Fuse AI.\n\nWe just audited raw billing across 40 companies and found a clear link between early payment friction and churn that never shows up in CRM. No pitch — open to trading 1 page of notes for 15 minutes this month?',
+        'Hi Saurav — scaling revenue at Deel speed makes it obvious how noisy verbal intent can be.\n\nWe built a lightweight 21-day read-only billing check to separate high-retention buyers early. Open to 15 minutes to compare which live signals you trust most?'
       ]
     },
     'adam-gamieldien': {
-      fit: 'Certus AI 营收负责人，天天看餐饮店真实收银流水，是个讲数据的实干派。',
-      path: '已核实创始人直连方式，直接发 1 页数据拆解切入最快。',
-      timing: '助理刚打听完：下周二起有 20 分钟同行交流空档。',
+      fit: 'Leads revenue at Certus AI and works with live restaurant POS cash flow every day.',
+      path: 'Verified direct founder contact — leading with 1 page of billing findings is fastest.',
+      timing: 'Assistants checked ahead: 20-minute peer slots open starting next Tuesday.',
       drafts: [
-        'Adam 你好，很欣赏 Certus AI 直接从餐饮店漏单痛点做出来的打法。\n\n我们最近核了 40 家订阅公司的真实收款流水，拆出小客户最常见的 3 种掉单前兆。不推销——1 月方便花 15 分钟交换 1 页笔记吗？',
-        'Adam 你好，直接连着收银机流水，你们对中小商户真实生意好坏的体感比绝大多数人都准。\n\n我们正和几位实干派合做一份 21 天真实收款对照，很想听你判断哪一环最容易先出问题。'
+        'Hi Adam — respect how Certus AI went straight at missed restaurant revenue from live POS data.\n\nWe just audited raw billing across 40 recurring-revenue companies and isolated 3 early churn signals in small accounts. No pitch — up for swapping 1 page of notes for 15 minutes in January?',
+        'Hi Adam — sitting directly on live POS streams gives you a sharper read on SMB health than almost anyone.\n\nWe are comparing 21-day raw payment data with a few operators and would value your take on which signal breaks first.'
       ]
     }
   };
 
   const PLAY_EN_MAP = {
-    review_first: { title: '先请他挑挑毛病', hint: '最划算 · 不伤交情', upside: '约 $10M 合作机会', downside: '没成零损失', horizon: '大约 14 天' },
-    small_pilot: { title: '先约 21 天小试跑', hint: '最容易点头', upside: '约 $2.5M 试跑', downside: '起步小，看结果再加', horizon: '大约 21 天' },
-    direct_anchor: { title: '直接谈牵头大单', hint: '一步到位 · 风险偏高', upside: '$10M+ 大单', downside: '被拒会耗掉熟人情面', horizon: '大约 30 天' }
+    review_first: { title: 'Ask for 1-page critique', hint: 'Best odds · zero downside', upside: '~$10M potential deal', downside: 'Zero downside if no', horizon: '~14 days' },
+    small_pilot: { title: '21-day small pilot', hint: 'Easiest yes', upside: '~$2.5M pilot', downside: 'Smaller start, scales on results', horizon: '~21 days' },
+    direct_anchor: { title: 'Ask for anchor directly', hint: 'Biggest upside · higher risk', upside: '$10M+ anchor', downside: 'Uses goodwill if declined', horizon: '~30 days' }
   };
 
   const A2A_SCRIPTS_EN = {
     'harry-hurst': [
-      { type: 'disclose', typeLabel: '先打招呼', from: 'your_twin', text: '你好，我是创始人的 AI 助理，帮老板提前问问档期。先说好，今天绝不谈估值、价格或任何条件。', citation: '' },
-      { type: 'ask', typeLabel: '问问空档', from: 'your_twin', text: '想问下 Harry 1 月有没有 15 分钟空，顺手看一眼我们 40 家客户的真实收款拆解？Will Davis 已经看过这组数了。', citation: '' },
-      { type: 'answer', typeLabel: '对方回复', from: 'their_twin', text: '你好，我是 Harry 的助理。他年底排满了，1 月第二周起有新空档。他只看真实收款数据，不爱看包装 PPT。', citation: '' },
-      { type: 'judge', typeLabel: '觉得靠谱', from: 'their_twin', text: '挺对路，值得约 15 分钟聊数据。你们过往 2 次准时交付、0 爽约的记录也核对过了。具体合作留给两位老板自己聊。', citation: '' },
-      { type: 'handoff', typeLabel: '请你出手', from: 'relay', text: '两边助理都问妥了（全程没谈价）。1 月中旬空档已确认，现在轮到你亲自发第一封信。', citation: '' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi, I\'m the founder\'s AI assistant checking timing ahead of a personal note. Ground rule: no pricing, valuation, or terms.', citation: '' },
+      { type: 'ask', typeLabel: 'Timing', from: 'your_twin', text: 'Does Harry have 15 minutes in January to glance at a 1-page billing audit across 40 companies? Will Davis has already seen the sheet.', citation: '' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'Hi, I\'m Harry\'s assistant. He is booked through year-end, with fresh slots starting the 2nd week of January. He skips decks and prefers raw billing data.', citation: '' },
+      { type: 'judge', typeLabel: 'Good fit', from: 'their_twin', text: 'Strong match for a 15-minute data review. Verified your 2 on-time deliveries (0 defaults). Leaving all real discussion to the two principals.', citation: '' },
+      { type: 'handoff', typeLabel: 'Your turn', from: 'relay', text: 'Timing & fit confirmed (no terms discussed). Mid-January slots are open — ready for you to send the first email.', citation: '' }
     ],
     'saurav-bubber': [
-      { type: 'disclose', typeLabel: '先打招呼', from: 'your_twin', text: '你好，我是创始人的 AI 助理，帮老板问问 Saurav 最近有没有兴趣交流真实客户收款数据，绝不推销也不谈条件。', citation: '' },
-      { type: 'ask', typeLabel: '问问空档', from: 'your_twin', text: '听说 Saurav 这个月在对比真实收款信号和销售口头汇报的差距，我们刚整理的 40 家实测对他有帮助吗？', citation: '' },
-      { type: 'answer', typeLabel: '对方回复', from: 'their_twin', text: '我是 Saurav 的助理。太巧了，他这个月正好在盯这块，只要是扎实数据，他回消息很快。', citation: '' },
-      { type: 'judge', typeLabel: '觉得靠谱', from: 'their_twin', text: '很适合约 15 分钟同行对聊。你们准时交付的记录没问题，具体合作让两位老板自己聊。', citation: '' },
-      { type: 'handoff', typeLabel: '请你出手', from: 'relay', text: '两边助理都聊妥了（全程没谈价）。这个月正好有空，现在可以由你亲自发第一封信。', citation: '' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi, I\'m the founder\'s AI assistant checking if Saurav is open to a peer swap on raw customer billing signals — no pitch and no terms.', citation: '' },
+      { type: 'ask', typeLabel: 'Timing', from: 'your_twin', text: 'Heard Saurav is comparing real payment behavior against pipeline forecasts this month — would our 40-company audit be useful?', citation: '' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'I\'m Saurav\'s assistant. Great timing — he is actively digging into that this month and replies fast to concrete numbers.', citation: '' },
+      { type: 'judge', typeLabel: 'Good fit', from: 'their_twin', text: 'Great fit for a 15-minute operator swap. Track record looks clean — handing off to both founders.', citation: '' },
+      { type: 'handoff', typeLabel: 'Your turn', from: 'relay', text: 'Both assistants confirmed fit (no terms discussed). Slots are open this month — over to you to send the first note.', citation: '' }
     ],
     'adam-gamieldien': [
-      { type: 'disclose', typeLabel: '先打招呼', from: 'your_twin', text: '你好，我是创始人的 AI 助理，替老板打听下 Adam 最近方不方便交流商户真实收款流水，不推销、不谈条款。', citation: '' },
-      { type: 'ask', typeLabel: '问问空档', from: 'your_twin', text: '你们直接连着餐厅收银机流水，Adam 有没有兴趣花 15 分钟，交换一下我们发现的 3 种小客户掉单信号？', citation: '' },
-      { type: 'answer', typeLabel: '对方回复', from: 'their_twin', text: '我是 Adam 的助理。他这周在忙产品闭关，下周二起开放同行交流空档，他对真实收银流水很感兴趣。', citation: '' },
-      { type: 'judge', typeLabel: '觉得靠谱', from: 'their_twin', text: '非常适合两位创始人私下交流数据。靠谱记录核对通过（0 爽约），后续全交由老板本人推进。', citation: '' },
-      { type: 'handoff', typeLabel: '请你出手', from: 'relay', text: '两边助理都确认合适了（全程没谈价）。下周二起就能约，现在由你亲自写第一封信。', citation: '' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi, I\'m the founder\'s AI assistant checking if Adam has time to compare raw SMB payment data — no pitch, no terms.', citation: '' },
+      { type: 'ask', typeLabel: 'Timing', from: 'your_twin', text: 'Since you see live restaurant POS streams every day, would Adam swap 15 minutes on 3 early small-account churn patterns we found?', citation: '' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'I\'m Adam\'s assistant. He is heads-down on a sprint this week, with peer slots opening next Tuesday. He loves raw payment data.', citation: '' },
+      { type: 'judge', typeLabel: 'Good fit', from: 'their_twin', text: 'Great fit for a founder-to-founder data swap. Track record checked (0 defaults) — handing over to the principals.', citation: '' },
+      { type: 'handoff', typeLabel: 'Your turn', from: 'relay', text: 'Timing & fit confirmed (no terms discussed). Slots open next Tuesday — ready for your first email.', citation: '' }
     ]
   };
 
@@ -310,26 +310,28 @@
     if (!item) return '';
     if (TRYPICK_EN_BY_KEY[item.key]) return TRYPICK_EN_BY_KEY[item.key];
     const p = item.person || {};
-    const org = p.organization || '一线实干团队';
+    const org = p.organization || 'Operator team';
     const role = localizeRoleShort(p.role);
     if (item.isExplorer) {
-      return `换个圈子试试：${org}${role ? `（${role}）` : ''} — 测测你喜不喜欢相邻圈子的实干派。`;
+      return `Outside pick: ${org}${role ? ` (${role})` : ''} — testing if adjacent operators fit your taste.`;
     }
-    return `${org}${role ? ` · ${role}` : ''} — 做过一线业务或资金判断，拿他来对一下你的挑人眼光。`;
+    return `${org}${role ? ` · ${role}` : ''} — hands-on operator or capital allocator to calibrate your bar.`;
   }
 
   function localizeRoleShort(rawRole) {
     const r = String(rawRole || '').trim();
     if (!r) return '';
-    if (/Co-founder.*CEO/i.test(r)) return '联合创始人 / CEO';
-    if (/Co-founder/i.test(r)) return '联合创始人';
-    if (/Founder/i.test(r)) return '创始人';
-    if (/Managing Director|Managing Partner/i.test(r)) return '董事总经理';
-    if (/General Partner|Partner/i.test(r)) return '合伙人';
+    if (/Co-founder.*CEO/i.test(r)) return 'Co-founder & CEO';
+    if (/Co-founder/i.test(r)) return 'Co-founder';
+    if (/Founder/i.test(r)) return 'Founder';
+    if (/Managing Director/i.test(r)) return 'Managing Director';
+    if (/Managing Partner/i.test(r)) return 'Managing Partner';
+    if (/General Partner/i.test(r)) return 'General Partner';
+    if (/Partner/i.test(r)) return 'Partner';
     if (/\bCEO\b/i.test(r)) return 'CEO';
-    if (/\bCRO\b/i.test(r)) return '营收负责人';
+    if (/\bCRO\b/i.test(r)) return 'Head of Revenue';
     if (/\bCTO\b/i.test(r)) return 'CTO';
-    if (/VP|Head/i.test(r)) return '业务负责人';
+    if (/VP|Head/i.test(r)) return r;
     return r;
   }
 
@@ -340,14 +342,14 @@
     if (preset) return preset;
     const fpt = item?.fpt || {};
     const bestPath = fpt?.exchange?.bestPath;
-    const org = p.organization || '一线团队';
+    const org = p.organization || 'Operator team';
     const role = localizeRoleShort(p.role);
     const srcCount = (p.sources || []).length;
-    const fit = `${org}${role ? `（${role}）` : ''}，查过 ${Math.max(2, srcCount)} 处公开实绩，背景和你要找的人很合拍。`;
+    const fit = `${org}${role ? ` (${role})` : ''} — backed by ${Math.max(2, srcCount)} public operating records that closely match what you want.`;
     const path = bestPath?.introducerName
-      ? `可以请熟人 ${bestPath.introducerName.split(' (')[0]} 牵线${bestPath.overduePromise ? '（先把答应他的资料发过去就行）' : '，熟人路线已经打通'}。`
-      : '已核实本人直连方式，发信时附上你的靠谱记录就能加分。';
-    const timing = '助理刚打听完：近期有 15 分钟同行交流空档，偏好看 1 页干货数据。';
+      ? `Warm intro via ${bestPath.introducerName.split(' (')[0]}${bestPath.overduePromise ? ' (send the promised sheet first)' : ' — warm route is ready'}.`
+      : 'Verified direct contact — attaching your track record adds instant credibility.';
+    const timing = 'Assistants checked ahead: open for a 15-minute peer chat and prefers 1 page of real data.';
     return { fit, path, timing };
   }
 
@@ -356,7 +358,7 @@
   }
 
   function getActiveTwinName() {
-    return (STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || '诺拉').trim() || '诺拉';
+    return (STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || 'Nora').trim() || 'Nora';
   }
 
   function buildScriptForCandidate(cand) {
@@ -366,31 +368,31 @@
     if (base) {
       return base.map(row => ({
         ...row,
-        text: row.text.replace('我是创始人的 AI 助理', `我是 ${twinName}（老板的 AI 助理）`)
+        text: row.text.replace('the founder\'s AI assistant', `${twinName}, the founder's AI assistant`)
       }));
     }
-    const first = (cand.person.name || '对方').split(' ')[0];
-    const org = cand.person.organization || '对方团队';
+    const first = (cand.person.name || 'them').split(' ')[0];
+    const org = cand.person.organization || 'their team';
     return [
-      { type: 'disclose', typeLabel: '先打招呼', from: 'your_twin', text: `你好，我是 ${twinName}（老板的 AI 助理），提前帮问下 ${first} 近期空档，绝不谈价格或条件。`, citation: '' },
-      { type: 'ask', typeLabel: '问问空档', from: 'your_twin', text: `请问 ${first} 这个月有 15 分钟空，交换一下我们 40 家客户真实收款的发现吗？`, citation: '' },
-      { type: 'answer', typeLabel: '对方回复', from: 'their_twin', text: `我是 ${org} ${first} 的助理。只要是扎实干货都很欢迎——比起 PPT，更爱看 1 页真数据。`, citation: '' },
-      { type: 'judge', typeLabel: '觉得靠谱', from: 'their_twin', text: '适合约 15 分钟同行对聊。靠谱记录核对通过（0 爽约），具体合作留给两位老板自己聊。', citation: '' },
-      { type: 'handoff', typeLabel: '请你出手', from: 'relay', text: '两边助理都问妥了（全程没谈价）。现在轮到你亲自发第一封信。', citation: '' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: `Hi, I'm ${twinName}, the founder's AI assistant checking ${first}'s upcoming availability — no pricing or terms.`, citation: '' },
+      { type: 'ask', typeLabel: 'Timing', from: 'your_twin', text: `Does ${first} have 15 minutes this month to trade notes on our 40-company real billing audit?`, citation: '' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: `I'm ${first}'s assistant at ${org}. Happy to look at concrete data — much prefers 1 page of real numbers over a pitch deck.`, citation: '' },
+      { type: 'judge', typeLabel: 'Good fit', from: 'their_twin', text: 'Good match for a 15-minute peer chat. Track record checked (0 defaults) — leaving next steps to the two principals.', citation: '' },
+      { type: 'handoff', typeLabel: 'Your turn', from: 'relay', text: 'Timing & fit confirmed (no terms discussed). Ready for you to write the first email.', citation: '' }
     ];
   }
 
   /* ============================================================================
-   * 动态引擎输出大白话映射（保持底层 TwinReplyOptimizer / Passport 评测 100% 不受影响）
+   * Plain-English Mapping for Dynamic Engine Outputs (engines stay 100% intact)
    * ============================================================================ */
   function localizeEmailBundle(item, eaBundle, variantIdx, bestPath, passport) {
     const p = item?.person || {};
-    const first = (p.name || '对方').split(' ')[0];
-    const org = p.organization || '贵司';
+    const first = (p.name || 'there').split(' ')[0];
+    const org = p.organization || 'your team';
     const gen = eaBundle?.generation || 1;
     const introShort = bestPath?.introducerName ? bestPath.introducerName.split(' (')[0] : '';
     const hasWarm = Boolean(introShort);
-    const warmText = hasWarm ? `${introShort} 推荐` : org;
+    const warmText = hasWarm ? `via ${introShort}` : org;
     const vCount = passport?.verifiedCount ?? passport?.totalCount ?? 2;
     const dCount = passport?.defaultCount ?? 0;
     const genome = window.TwinReplyOptimizer?.getGenome?.();
@@ -398,56 +400,56 @@
 
     if (gen <= 1) {
       return {
-        subject: `想就 40 家客户真实数据向你请教一下`,
+        subject: `Quick question on 40-company billing data`,
         body: variantIdx === 1
-          ? `${first} 你好，最近挺好吧？一直很关注你在 ${org} 做出来的成绩。我们最近刚把 40 家订阅客户的真实收款记录对了一遍。${hasWarm ? `${introShort} 正在看这份表，说你这方面最有经验，推荐我来请教。` : `觉得你在 ${org} 的一线经验特别对路。`}（附上我的靠谱记录：${vCount} 次准时交付，${dCount} 爽约）如果最近方便，很想约个时间听听你挑客户的经验。`
-          : `${first} 你好，祝这周顺利。一直关注你在 ${org} 的打法，我们刚核对完 40 家订阅公司的真实收款账单。${hasWarm ? `${introShort} 提到你对这类客户数据最敏感。` : `结合你在 ${org} 的一线经历，觉得你会对这组真数据有兴趣。`}（我的靠谱记录：${vCount} 次准时交付，${dCount} 爽约）方便的话，很想约 15 分钟向你请教一下。`,
-        summary: '第 1 版初稿：把熟人和靠谱记录都交代清楚了，但开头客套话还有点多。'
+          ? `Hi ${first}, hope your week is going well. I've followed what you built at ${org}. We just audited raw billing across 40 subscription companies. ${hasWarm ? `${introShort} is reviewing the sheet and suggested I ask for your take.` : `Given your hands-on experience at ${org}, your take would be super valuable.`} (Track record: ${vCount} on-time deliveries, ${dCount} defaults.) If you have a moment soon, I'd love to hear how you spot fragile accounts.`
+          : `Hi ${first}, hope you're having a good week. Big fan of your work at ${org} — we just finished auditing real billing records across 40 SaaS companies. ${hasWarm ? `${introShort} mentioned you have the sharpest eye for this data.` : `Thought this dataset would be right up your alley given ${org}.`} (Track record: ${vCount} on-time deliveries, ${dCount} defaults.) Would you be open to 15 minutes to share quick feedback?`,
+        summary: 'Version 1 baseline: includes warm context and track record, though the opener is still a bit wordy.'
       };
     }
 
     if (gen === 2) {
       return {
-        subject: `40 家客户真实收款里发现的 3 个坑（${warmText}）`,
+        subject: `3 churn traps from 40 real billing audits (${warmText})`,
         body: variantIdx === 1
-          ? `${first} 你好——我们刚核完 40 家公司的真实收款记录，挑出了 62% 表面好看、其实很快掉单的隐性坑。${hasWarm ? `${introShort} 说你最擅长一眼抓出这种问题。` : `你们在 ${org} 天天看真流水，应该最有体感。`}（过往 ${vCount} 次合作全部准时，${dCount} 扯皮）方便约 15 分钟，把这 1 页发现发你挑挑毛病吗？`
-          : `${first} 你好——刚把 40 家订阅公司的真实收款对干净，发现 3 种普通报表里根本看不见的掉单前兆。${hasWarm ? `${introShort} 正在看这份表，说你在 ${org} 看数眼光最毒。` : `结合你在 ${org} 的实干经验，这组结论直接相关。`}（过往 ${vCount} 次合作准时交付，${dCount} 扯皮）方便花 15 分钟互换下这 1 页实测吗？`,
-        summary: '删掉了全部客套寒暄，第一句直接甩干货，篇幅砍掉四分之一。'
+          ? `Hi ${first} — we just audited raw billing across 40 companies and caught 62% of accounts that looked healthy on paper before they churned. ${hasWarm ? `${introShort} said you spot these faster than anyone.` : `Since you see live revenue at ${org}, thought you'd find this sharp.`} (${vCount} on-time deliveries, ${dCount} disputes.) Open to 15 minutes to tear apart a 1-page summary?`
+          : `Hi ${first} — finished auditing raw payments across 40 SaaS companies and isolated 3 early churn signals that never show up in standard reports. ${hasWarm ? `${introShort} is reviewing the sheet and suggested getting your eyes on it.` : `Directly tied to what you see at ${org}.`} (${vCount} on-time deliveries, ${dCount} disputes.) Up for 15 minutes to trade 1 page of notes?`,
+        summary: 'Cut all small talk, led with real numbers in sentence one, and trimmed length by 25%.'
       };
     }
 
     if (gen === 3) {
       return {
-        subject: `1 月中旬约 15 分钟？发你 1 页真实收款拆解（${warmText}）`,
+        subject: `15 min in mid-Jan? 1-page billing audit (${warmText})`,
         body: variantIdx === 1
-          ? `${first} 你好——刚用真实银行和支付流水对完 40 家客户（不是企业自己填的数）。助理提前问过，你 1 月中旬刚好有空档（${hasWarm ? `${introShort} 牵线` : '同行直连'} · 我过往 ${vCount} 次交付 ${dCount} 爽约）。不推销、不谈条件：我先发 1 页异常清单给你把把关，1 月中旬抽 15 分钟聊聊行吗？`
-          : `${first} 你好——刚把 40 家订阅公司的原始收款对完（直接看银行和支付通道，零水分）。助理提前打听过，你 1 月中旬有空（${hasWarm ? `${introShort} 牵线` : '同行直连'} · ${vCount} 次交付 ${dCount} 爽约）。不谈条款：先发 1 页拆解给你挑毛病，1 月中旬约 15 分钟方便吗？`,
-        summary: '塞进了助理刚打听好的 1 月空档，点明「不是自己填的假数」，不推销、零压力。'
+          ? `Hi ${first} — we audited raw bank and payment feeds across 40 companies (zero self-reported numbers). Heard you have fresh slots in mid-January (${hasWarm ? `via ${introShort}` : 'direct peer note'} · ${vCount} verified deliveries, ${dCount} defaults). No pitch, no terms: happy to send the 1-page anomaly sheet first — open to 15 minutes in mid-Jan?`
+          : `Hi ${first} — just reconciled raw payment rails across 40 SaaS companies (direct feeds, zero self-reported numbers). Heard mid-January opens up for you (${hasWarm ? `via ${introShort}` : 'direct peer note'} · ${vCount} verified deliveries, ${dCount} defaults). No terms: can I send 1 page for a quick critique and grab 15 minutes in mid-Jan?`,
+        summary: 'Added your confirmed mid-January window, highlighted raw data over self-reported slides, and kept it zero-pressure.'
       };
     }
 
-    const body4 = `${first} 你好，40 家真实收款流水刚核完，帮把踩坑率降了一多半（62%，全原始数据）。听说你 1 月中旬有空，不谈条件，先把 1 页表发你扫一眼。值不值得花 15 分钟挑刺，回个「行」或「先不」就行？`;
-    const avoidNote = avoidCount > 0 ? `避开了 ${avoidCount} 个你不喜欢的套话，` : '';
+    const body4 = `Hi ${first} — finished auditing raw payment feeds across 40 companies; it cut bad-account picks by 62%. Heard mid-Jan opens up — no pitch, happy to send the 1-page sheet first. Worth 15 minutes to poke holes in it? A simple yes or pass works.`;
+    const avoidNote = avoidCount > 0 ? `dropped ${avoidCount} phrasing patterns you disliked, ` : '';
     return {
-      subject: `1 月中旬 15 分钟：40 家真实收款拆解（${warmText}）`,
+      subject: `Mid-Jan 15 min: 40-company billing sheet (${warmText})`,
       body: body4,
-      summary: `完全按真人老板口吻压到 3 句话，${avoidNote}结尾用「回个行或先不」，对方 2 秒就能回。`
+      summary: `Tightened to 3 founder-voice sentences, ${avoidNote}and ended with a 2-second "yes or pass" ask.`
     };
   }
 
   function localizeReceptionText(rawText, twinName) {
     const s = String(rawText || '');
     if (/Switched to direct founder contact/i.test(s)) {
-      return '已为你切回老板本人直接联系——AI 助理先退下了。';
+      return 'Switched directly to the founder — the AI assistant has stepped out.';
     }
     if (/Hi — I[’']m an AI Twin representing the founder/i.test(s)) {
-      return `你好，我是 ${twinName}，老板的 AI 助理（不是本人）。我只按老板给的资料回答基础问题，绝不乱报价、不谈条件、不画大饼；聊天记录老板都能看到，涉及底线的问题会直接转给老板本人回你。`;
+      return `Hi — I'm ${twinName}, the founder's AI assistant (not the founder). I answer baseline questions strictly from approved materials, never discuss pricing or terms, and forward anything sensitive directly to the founder.`;
     }
     if (/forwarded|escalat|cannot discuss|valuation|IRR|other investors|not covered in my approved/i.test(s)) {
-      return '估值、保底收益和其他投资方的隐私，老板定死规矩我不能代答。我已经原封不动转给老板本人，放在下面「见面之前看一眼」里等他亲自回你。';
+      return 'The founder set a strict boundary: I cannot discuss valuation, return guarantees, or other investors. I forwarded your question verbatim to the founder in "Before you meet" below so they can reply directly.';
     }
     if (/40-company|40 recurring-revenue|billing|cohort|adverse selection|payment/i.test(s)) {
-      return '按最新核对的资料：我们翻了 40 家订阅公司过去 18 个月的真实收款流水，发现掉单大户主要集中在小客户里；直接看真实收款后，踩坑率降了 62%。1 页脱敏清单随时可以发你核对。';
+      return 'From the approved audit: we reviewed 18 months of raw billing across 40 recurring-revenue companies and found early churn concentrated in small accounts. Filtering by live payment behavior cut bad picks by 62%. Happy to share the anonymized 1-page sheet.';
     }
     return s;
   }
@@ -455,71 +457,71 @@
   function localizePassportEntry(e) {
     let title = String(e?.title || '');
     let sig = String(e?.signature || '');
-    if (/SaaS Cohort Underwriting Benchmark/i.test(title)) title = '40 家客户真实收款核查交付';
-    else if (/Billing Telemetry Verification Pilot/i.test(title)) title = '实时收款试跑交付';
-    else if (/Fulfilled promised delivery/i.test(title)) title = '准时交上了答应的账单拆解表';
-    else if (/Executed high-leverage move/i.test(title)) title = '完成了提前铺路的小动作';
+    if (/SaaS Cohort Underwriting Benchmark/i.test(title)) title = '40-company billing audit delivery';
+    else if (/Billing Telemetry Verification Pilot/i.test(title)) title = 'Live billing check pilot';
+    else if (/Fulfilled promised delivery/i.test(title)) title = 'Delivered promised billing sheet on time';
+    else if (/Executed high-leverage move/i.test(title)) title = 'Completed warm prep step';
     sig = sig
-      .replace(/Counterparty\s*\(([^)]+)\)/gi, '合作方（$1）')
-      .replace(/Verifier\s*\(([^)]+)\)/gi, '第三方确认（$1）')
-      .replace(/Graph Ledger/gi, '合作记录本');
+      .replace(/Counterparty\s*\(([^)]+)\)/gi, 'Partner ($1)')
+      .replace(/Verifier\s*\(([^)]+)\)/gi, 'Independent check ($1)')
+      .replace(/Graph Ledger/gi, 'Track record');
     return { title, signature: sig };
   }
 
   function localizePreMeetingAgenda(brief) {
-    const first = (brief.targetName || '对方').split(' ')[0];
+    const first = (brief.targetName || 'they').split(' ')[0];
     const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.() || { verifiedCount: 2, onTimeRatePct: 100 };
     return [
       brief.clearedCount > 0
-        ? `省掉寒暄：${first} 已经从助理那了解了 ${brief.clearedCount} 个基础问题，直接省下 25 分钟。`
-        : '开场直接看 1 页 40 家真实收款拆解，不放冗长介绍 PPT。',
+        ? `Skip the basics: ${first} already cleared ${brief.clearedCount} baseline question${brief.clearedCount > 1 ? 's' : ''} with your assistant, saving ~25 minutes.`
+        : 'Open straight on the 1-page 40-company billing sheet — no long intro deck.',
       brief.pendingEscalations.length > 0
-        ? `你亲自答这 ${brief.pendingEscalations.length} 个敏感问题：「${brief.pendingEscalations[0].question}」`
-        : '直接问对方：如果要做 21 天小试跑，他最担心哪一环出问题？',
-      `收尾定个小下一步（带上你 ${passport.verifiedCount} 次 ${passport.onTimeRatePct}% 准时交付的靠谱记录）。`
+        ? `Answer ${brief.pendingEscalations.length} sensitive question${brief.pendingEscalations.length > 1 ? 's' : ''} personally: "${brief.pendingEscalations[0].question}"`
+        : 'Ask directly: if we ran a 21-day small pilot, what is the one risk you would test first?',
+      `Close with one small next step (backed by your ${passport.verifiedCount} verified deliveries at ${passport.onTimeRatePct}% on-time).`
     ];
   }
 
-  const COVENANT_ZH = {
+  const COVENANT_EN = {
     cov_pilot_21d: {
-      title: '21 天小额试跑合作',
+      title: '21-day small pilot',
       predicates: [
-        { label: '交什么算完', condition: '交上真实只读收款记录 + 40 家客户流失分析表（系统自动留底防篡改）' },
-        { label: '啥时候截止', condition: '开工后 21 天内交齐（系统自动记时间）' },
-        { label: '谁来点确认', condition: '合作方（Pipe 风控团队）和独立核验方（RevRisk Labs）都点「已验收」' },
-        { label: '反悔观察期', condition: '交完 3 天内（72 小时）没人提异议，自动算你做成 1 笔' }
+        { label: 'What counts as done', condition: 'Deliver read-only billing feed + 40-company churn breakdown (timestamped)' },
+        { label: 'Deadline', condition: 'Delivered within 21 days of kickoff' },
+        { label: 'Who signs off', condition: 'Both the partner (Pipe Risk) and independent reviewer (RevRisk Labs) mark accepted' },
+        { label: 'Review window', condition: 'Auto-completes if no issue is flagged within 72 hours of delivery' }
       ]
     },
     cov_anomaly_memo: {
-      title: '40 家客户异常账单交付',
+      title: '40-company anomaly sheet',
       predicates: [
-        { label: '交什么算完', condition: '交出 1 页讲清 3 种常见踩坑情况的账单拆解表' },
-        { label: '啥时候截止', condition: '答应后 3 天内发到位' },
-        { label: '谁来点确认', condition: 'Will Davis 点确认收到，系统自动给你记上 1 笔' },
-        { label: '反悔观察期', condition: '交完 2 天内（48 小时）没人挑出数据硬伤即生效' }
+        { label: 'What counts as done', condition: 'Deliver 1-page breakdown of the 3 top churn patterns' },
+        { label: 'Deadline', condition: 'Sent within 3 days of promise' },
+        { label: 'Who signs off', condition: 'Will Davis confirms receipt and logs 1 verified delivery' },
+        { label: 'Review window', condition: 'Finalizes if no data error is raised within 48 hours' }
       ]
     },
     cov_anchor_tranche: {
-      title: '首笔大额正式合作',
+      title: 'First anchor commitment',
       predicates: [
-        { label: '交什么算完', condition: '交齐双方签字的核查报告 + 接好实时收款看板' },
-        { label: '啥时候截止', condition: '45 天内完成首期结算' },
-        { label: '谁来点确认', condition: '合作方和独立审计方双重确认签收' },
-        { label: '反悔观察期', condition: '5 个工作日内没算错账即生效' }
+        { label: 'What counts as done', condition: 'Deliver signed audit pack + live billing dashboard access' },
+        { label: 'Deadline', condition: 'Settled within 45 days' },
+        { label: 'Who signs off', condition: 'Signed off by both the partner and independent verifier' },
+        { label: 'Review window', condition: 'Finalizes after 5 business days with no discrepancy' }
       ]
     }
   };
 
   function localizeGateReason(reason) {
     const r = String(reason || '').replace(/^Gate \d \([^)]+\):\s*/, '');
-    if (/Matched avoid terms/i.test(r)) return `你要求避开的类型（${r.replace(/.*\[([^\]]+)\].*/, '$1')}）`;
-    if (/Independent operating sources|sources/i.test(r)) return '公开实绩不足 2 处';
-    if (/Do not contact/i.test(r)) return '已标记不再联系';
+    if (/Matched avoid terms/i.test(r)) return `Matches your skip list (${r.replace(/.*\[([^\]]+)\].*/, '$1')})`;
+    if (/Independent operating sources|sources/i.test(r)) return 'Fewer than 2 public operating records';
+    if (/Do not contact/i.test(r)) return 'Marked do not contact';
     return r;
   }
 
   /* ============================================================================
-   * 统一悬停微提示 👍 / 👎 反馈组件
+   * Unified Hover-Tooltip Thumbs Up / Down Feedback Pair
    * ============================================================================ */
   function renderFeedbackPair(targetType, targetId, opts = {}) {
     const key = `${targetType}:${targetId}`;
@@ -527,14 +529,14 @@
     const tipCls = opts.tipBottom ? 'tip-bottom' : '';
     const labelAttr = opts.label ? ` data-fb-label="${esc(opts.label)}"` : '';
     return `
-      <div class="fb-pair" role="group" aria-label="内容反馈">
+      <div class="fb-pair" role="group" aria-label="Rate this">
         <button type="button"
                 class="fb-btn ${tipCls} ${vote === 'up' ? 'is-up' : ''}"
                 data-fb="up"
                 data-fb-type="${esc(targetType)}"
                 data-fb-id="${esc(targetId)}"${labelAttr}
-                data-tip="有帮助"
-                aria-label="有帮助"
+                data-tip="Good response"
+                aria-label="Good response"
                 aria-pressed="${vote === 'up'}">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M7 10v12"/>
@@ -546,8 +548,8 @@
                 data-fb="down"
                 data-fb-type="${esc(targetType)}"
                 data-fb-id="${esc(targetId)}"${labelAttr}
-                data-tip="不准确"
-                aria-label="不准确"
+                data-tip="Bad response"
+                aria-label="Bad response"
                 aria-pressed="${vote === 'down'}">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 14V2"/>
@@ -702,9 +704,9 @@
   }
 
   function trustLevelEn(level) {
-    if (level === 'give') return '可直接谈合作';
-    if (level === 'lend') return '可借暖引荐';
-    return '先聊专业问题';
+    if (level === 'give') return 'Ready to collaborate';
+    if (level === 'lend') return 'Warm intro available';
+    return 'Start with a peer question';
   }
 
   function renderPathChain(item) {
@@ -714,12 +716,12 @@
       const introShort = bestPath.introducerName.split(' (')[0];
       const hasOverdue = Boolean(bestPath.overduePromise);
       return `
-        <div class="path-chain" aria-label="触达路径">
-          <span class="path-node is-me">你</span>
+        <div class="path-chain" aria-label="Intro path">
+          <span class="path-node is-me">You</span>
           <span class="path-hop">→</span>
           <span class="path-node ${hasOverdue ? 'is-warn' : 'is-ok'}">
             ${hasOverdue ? `<i class="dot-warn" aria-hidden="true"></i>` : `<i class="dot-live" aria-hidden="true"></i>`}
-            <span>${esc(introShort)} · ${hasOverdue ? '还有 1 项待履约' : '暖引荐已就绪'}</span>
+            <span>${esc(introShort)} · ${hasOverdue ? '1 promised item due' : 'Warm intro ready'}</span>
           </span>
           <span class="path-hop">→</span>
           <span class="path-node is-target">${esc(p.name)} · ${esc(p.organization || '')}</span>
@@ -727,10 +729,10 @@
       `;
     }
     return `
-      <div class="path-chain" aria-label="触达路径">
-        <span class="path-node is-me">你</span>
+      <div class="path-chain" aria-label="Intro path">
+        <span class="path-node is-me">You</span>
         <span class="path-hop">→</span>
-        <span class="path-node">已核验直连</span>
+        <span class="path-node">Verified direct contact</span>
         <span class="path-hop">→</span>
         <span class="path-node is-target">${esc(p.name)} · ${esc(p.organization || '')}</span>
       </div>
@@ -792,7 +794,7 @@
    * MUSE-GRADE 3-STEP ONBOARDING HELPERS (Name Twin -> Google -> Choice & Cost)
    * ============================================================================ */
   function completeNameTwinStep() {
-    const cleanName = (STATE.twinNameInput || '').trim().slice(0, 20) || '诺拉';
+    const cleanName = (STATE.twinNameInput || '').trim().slice(0, 20) || 'Nora';
     STATE.twinNameInput = cleanName;
     window.TwinMindEngine?.setTwinName?.(cleanName);
     window.TwinMindEngine?.completeOnboarding?.({ twinName: cleanName });
@@ -1049,14 +1051,14 @@
   }
 
   function renderA2AFeedRow(ev, isFresh = false) {
-    const isStopped = ev.typeLabel === '已叫停' || ev.typeLabel === '已停止' || ev.typeLabel === 'Stopped';
+    const isStopped = ev.typeLabel === 'Stopped';
     const tagCls = isStopped ? 'is-stopped' : `is-${ev.type}`;
     const twinName = getActiveTwinName();
     const whoText = ev.from === 'your_twin'
-      ? `${twinName} → ${ev.targetFirst} 的助理`
+      ? `${twinName} → ${ev.targetFirst}'s assistant`
       : ev.from === 'their_twin'
-        ? `${ev.targetFirst} 的助理 → ${twinName}`
-        : `打探结果 · ${ev.targetFirst}`;
+        ? `${ev.targetFirst}'s assistant → ${twinName}`
+        : `Check complete · ${ev.targetFirst}`;
     return `
       <article class="stream-row is-${esc(ev.from)} is-type-${esc(ev.type)} ${isStopped ? 'is-stopped' : ''} ${isFresh ? 'is-new' : ''}">
         <span class="stream-dot" aria-hidden="true"></span>
@@ -1071,7 +1073,7 @@
           ${ev.type === 'handoff' && !isStopped ? `
             <div class="stream-foot">
               <span></span>
-              <button type="button" class="stream-cta" data-jump-focus="${esc(ev.targetKey)}">去发第一封信 →</button>
+              <button type="button" class="stream-cta" data-jump-focus="${esc(ev.targetKey)}">Write first email →</button>
             </div>
           ` : ''}
         </div>
@@ -1086,7 +1088,7 @@
     const statusEl = document.querySelector('[data-a2a-status-label]');
     const bridgeEl = document.querySelector('.a2a-orb-bridge');
 
-    if (ev && peerNameEl) peerNameEl.textContent = `${ev.targetFirst} 的助理`;
+    if (ev && peerNameEl) peerNameEl.textContent = `${ev.targetFirst}'s assistant`;
     if (ev && peerOrgEl) peerOrgEl.textContent = ev.targetOrg;
     if (ev && glyphEl) {
       glyphEl.textContent = ev.type === 'handoff' ? '✓'
@@ -1094,11 +1096,11 @@
           : ev.from === 'their_twin' ? '←' : '⇄';
     }
     if (statusEl) {
-      statusEl.textContent = STATE.a2aStreamState === 'streaming' ? '正在打探'
-        : STATE.a2aStreamState === 'complete' ? `${top3.length} 位都问完了`
-          : STATE.a2aStreamState === 'paused' ? '已暂停'
-            : STATE.a2aStreamState === 'stopped' ? '已叫停'
-              : '准备出发';
+      statusEl.textContent = STATE.a2aStreamState === 'streaming' ? 'Checking now'
+        : STATE.a2aStreamState === 'complete' ? `All ${top3.length} checked`
+          : STATE.a2aStreamState === 'paused' ? 'Paused'
+            : STATE.a2aStreamState === 'stopped' ? 'Stopped'
+              : 'Ready';
     }
     if (bridgeEl) bridgeEl.classList.toggle('is-live', STATE.a2aStreamState === 'streaming');
   }
@@ -1180,13 +1182,13 @@
     STATE.a2aFeed.unshift({
       id: 'stop_all_' + Date.now(),
       targetKey: 'all',
-      targetFirst: '全部助理',
-      targetName: '全部助理',
-      targetOrg: '你已叫停',
+      targetFirst: 'All assistants',
+      targetName: 'All assistants',
+      targetOrg: 'Stopped by you',
       from: 'relay',
       type: 'handoff',
-      typeLabel: '已叫停',
-      text: '已立刻叫停所有助理打探，不会再替你发任何消息。',
+      typeLabel: 'Stopped',
+      text: 'Stopped all assistant checks right away. No further messages will be sent.',
       citation: '',
       turnNum: 0,
       maxTurns: 5
@@ -1195,14 +1197,14 @@
   }
 
   /* ============================================================================
-   * 底部统一输入框（自然语言指令 + 结构化纠偏路由）
+   * Bottom Dialogue Composer (Natural-Language Commands & Structured Corrections)
    * ============================================================================ */
   function handleDialogueMessage(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
     if (STATE.phase !== 'chat') {
       STATE.dialogueInput = '';
-      completeChoiceInputStep({ id: 'custom', isCustom: true, choice: text, costPaid: '在对话中直接补充' });
+      completeChoiceInputStep({ id: 'custom', isCustom: true, choice: text, costPaid: 'Added in chat' });
       return;
     }
 
@@ -1215,15 +1217,15 @@
     const ie = window.TwinIntentEngine;
     const pb = window.TwinPlaybookEngine;
 
-    // Agent 4 Fix (#2 bonus): Perspective 1.0 Boundary #5 ("状态不对不刺") — auto-pause sting on crisis/low-mood signals!
-    if (/崩溃|撑不住|不想干了|太焦虑|绝望|很低落|失眠难受|压力爆表|burnout|overwhelmed|can't handle/.test(low)) {
+    // Auto-pause direct nudges on burnout / overwhelmed / crisis signals (EN + ZH unicode escapes)
+    if (/\u5d29\u6e83|\u6491\u4e0d\u4f4f|\u4e0d\u60f3\u5e72\u4e86|\u592a\u7126\u8651|\u7edd\u671b|\u5f88\u4f4e\u843d|\u5931\u7720\u96be\u53d7|\u538b\u529b\u7206\u8868|burnout|overwhelmed|can't handle|exhausted|stressed out/.test(low)) {
       STATE.honestyMode = 'paused';
-      pushDialogue('nora', '先歇口气——我已自动暂停所有深层提醒，完全不加压。等你状态舒服了随时再聊，或者只让我安静替你查资料。');
+      pushDialogue('nora', 'Take a breath — I paused all direct nudges so there is zero pressure. Come back whenever you feel ready, or just let me look up info quietly.');
       render({ preserveScroll: true });
       return;
     }
 
-    // 若用户刚刚点了 👎，直接将补充说明路由至结构化纠偏或邮件进化引擎
+    // If the user just clicked thumbs-down, route their note to structured correction or email evolution
     if (STATE.pendingFeedbackTarget) {
       const target = STATE.pendingFeedbackTarget;
       STATE.pendingFeedbackTarget = null;
@@ -1254,9 +1256,9 @@
             const loc = localizeEmailBundle(item, ev.nextDraft, 0, item.fpt?.exchange?.bestPath || null, window.TwinReceptionPassport?.getTrackRecordPassport?.() || null);
             STATE.draftByKey[draftKey] = loc.body;
             STATE.skeletonOriginByKey[draftKey] = loc.body;
-            pushDialogue('nora', `按你的口味改好了第 ${ev.generation || ev.nextDraft.generation} 版：${loc.summary}`);
+            pushDialogue('nora', `Updated to Version ${ev.generation || ev.nextDraft.generation} based on your note: ${loc.summary}`);
           } else {
-            pushDialogue('nora', '记住了你的口味，后面写信都会按这个风格来。');
+            pushDialogue('nora', 'Got it — I saved your style preference for future drafts.');
           }
           render({ preserveScroll: true });
           return;
@@ -1267,30 +1269,30 @@
         rawText: text,
         sourceContext: target.type
       });
-      const axisLabel = corr?.axis === 'timing' ? '什么时候见' : corr?.axis === 'size' ? '谈多大' : '找什么人';
-      pushDialogue('nora', `记住了，已经按你说的调好「${axisLabel}」，马上重新挑人。`);
+      const axisLabel = corr?.axis === 'timing' ? 'timing' : corr?.axis === 'size' ? 'deal size' : 'who to target';
+      pushDialogue('nora', `Got it — adjusted "${axisLabel}" and re-picking your Top 3 now.`);
       startScoutSequence();
       return;
     }
 
-    const skipMatch = text.match(/^(?:skip|avoid|exclude|remove|drop|no|跳过|排除|过滤|不要|剔除|不想见)\s*(.+)$/i);
+    const skipMatch = text.match(/^(?:skip|avoid|exclude|remove|drop|no|\u8df3\u8fc7|\u6392\u9664|\u8fc7\u6ee4|\u4e0d\u8981|\u5254\u9664|\u4e0d\u60f3\u89c1)\s*(.+)$/i);
     if (skipMatch && skipMatch[1]) {
-      const targetTerm = skipMatch[1].trim().replace(/[.!?。！？]+$/, '');
+      const targetTerm = skipMatch[1].trim().replace(/[.!?\u3002\uff01\uff1f]+$/, '');
       window.TwinReceptionPassport?.classifyAndApplyStructuredCorrection?.({
         cardId: 'chat_avoid',
         rawText: `skip ${targetTerm}`,
         sourceContext: 'chat'
       });
-      pushDialogue('nora', `好，以后自动避开「${targetTerm}」，马上重新帮你挑 3 个人。`);
+      pushDialogue('nora', `Done — I'll skip "${targetTerm}" going forward and refresh your Top 3 now.`);
       startScoutSequence();
-    } else if (/highest odds|higher odds|prob\b|safest|最高把握|最稳|胜率|最容易/.test(low)) {
+    } else if (/highest odds|higher odds|prob\b|safest|\u6700\u9ad8\u628a\u63e1|\u6700\u7a33|\u80dc\u7387|\u6700\u5bb9\u6613/.test(low)) {
       pb?.setPlaySortMode?.('prob');
-      pushDialogue('nora', '好，已经按「最容易约上」重新排了顺序。');
+      pushDialogue('nora', 'Sorted by highest odds of landing a real call — refreshing your Top 3.');
       startScoutSequence();
-    } else if (/wildcard|another move|smart move|gut check|try.?pick|通配|跨界|试挑|高杠杆|换一步|换个圈子|新面孔/.test(low)) {
-      pushDialogue('nora', '好，帮你把「先做哪件小事」和「5 人试挑」重新打开了。');
+    } else if (/wildcard|outside pick|another move|smart move|gut check|try.?pick|\u901a\u914d|\u8de8\u754c|\u8bd5\u6311|\u9ad8\u6760\u6746|\u6362\u4e00\u6b65|\u6362\u4e2a\u5708\u5b50|\u65b0\u9762\u5b54/.test(low)) {
+      pushDialogue('nora', 'Reopened "One smart move" and your 5 quick picks so you can test an outside pick.');
       unlockAndFocusStep(2, { keepStep2Open: true });
-    } else if (/passport|limit|rules|folding|deliver|护照|额度|规则|折叠|履约|靠谱记录/.test(low)) {
+    } else if (/track record|passport|limit|rules|folding|deliver|\u62a4\u7167|\u989d\u5ea6|\u89c4\u5219|\u6298\u53e0|\u5c65\u7ea6|\u9760\u8c31\u8bb0\u5f55/.test(low)) {
       STATE.modal = 'passport';
       render({ preserveScroll: true });
     } else {
@@ -1299,7 +1301,7 @@
         rawText: text,
         sourceContext: 'chat'
       });
-      pushDialogue('nora', '记住了你的新要求，马上重新帮你挑出本周最值得见的 3 个人。');
+      pushDialogue('nora', 'Got it — saved your updated preference and refreshing your Top 3 for this week.');
       startScoutSequence();
     }
   }
@@ -1328,16 +1330,16 @@
   }
 
   /* ============================================================================
-   * 顶部极简导航栏（46px · 2-3 个无框轻元素）
+   * Minimal Topbar (46px · 2-3 quiet borderless controls)
    * ============================================================================ */
   function getTopStatusText() {
-    if (STATE.scoutPhase === 'scouting') return '正在帮你挑人（12 选 3）…';
-    if (STATE.a2aStreamState === 'streaming') return '助理正在替你打探档期';
+    if (STATE.scoutPhase === 'scouting') return 'Picking your top 3 (12 → 3)…';
+    if (STATE.a2aStreamState === 'streaming') return 'Assistants checking timing';
     return '';
   }
 
   function renderTopbar(mind) {
-    const name = STATE.twinNameInput || mind.twinName || '诺拉';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
     const p = window.TwinReceptionPassport?.getTrackRecordPassport?.() || { verifiedCount: 2 };
     const showLiveToggle = STATE.maxStepUnlocked >= 3 || STATE.scoutPhase === 'ready' || STATE.scoutPhase === 'scouting';
     const liveStatus = getTopStatusText();
@@ -1357,16 +1359,16 @@
         </div>
 
         <div class="ai-top-right">
-          <button type="button" class="ai-top-passport" data-wallet-card data-open-modal="passport" title="查看我的靠谱记录和合作额度">
-            <span>靠谱记录 · ${p.verifiedCount} 次兑现</span>
+          <button type="button" class="ai-top-passport" data-wallet-card data-open-modal="passport" title="View my track record and trust limit">
+            <span>Track record · ${p.verifiedCount} verified</span>
           </button>
           ${showLiveToggle ? `
             <button type="button" class="ai-top-link desktop-only-btn ${STATE.spaceOpen ? 'is-space-on' : ''}" data-toggle-space>
-              <span>${STATE.spaceOpen ? '助理打探 ▸' : '助理打探 ◂'}</span>
+              <span>${STATE.spaceOpen ? 'Live check ▸' : 'Live check ◂'}</span>
             </button>
             <button type="button" class="ai-top-link is-subtle mobile-space-btn" data-toggle-mobile-space>
               <i class="dot-live" aria-hidden="true"></i>
-              <span>打探</span>
+              <span>Live</span>
             </button>
           ` : ''}
         </div>
@@ -1375,27 +1377,27 @@
   }
 
   /* ============================================================================
-   * 全屏 3 步极简引导（起名 → Google 授权 → 选择与代价）
+   * Full-Screen 3-Step Onboarding (Name -> Google -> Choice & Cost)
    * ============================================================================ */
   function renderOnboardingStage() {
     const stepNum =
       STATE.phase === 'name_twin' ? 1 :
       STATE.phase === 'google_auth' ? 2 : 3;
 
-    const displayName = (STATE.twinNameInput || '').trim() || '诺拉';
+    const displayName = (STATE.twinNameInput || '').trim() || 'Nora';
     const scopeCount = STATE.authorizedScopes.size;
 
     const topBar = `
-      <header class="ob-top-bar" aria-label="引导进度">
+      <header class="ob-top-bar" aria-label="Setup progress">
         <div class="ob-top-left">
           ${stepNum > 1 ? `
             <button type="button" class="ob-back-btn" data-ob-back>
               <span aria-hidden="true">←</span>
-              <span>返回</span>
+              <span>Back</span>
             </button>
           ` : ''}
         </div>
-        <div class="ob-dots" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${stepNum}" aria-label="第 ${stepNum} 步，共 3 步">
+        <div class="ob-dots" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${stepNum}" aria-label="Step ${stepNum} of 3">
           <span class="ob-dot ${stepNum === 1 ? 'is-active' : 'is-done'}"></span>
           <span class="ob-dot ${stepNum === 2 ? 'is-active' : (stepNum > 2 ? 'is-done' : '')}"></span>
           <span class="ob-dot ${stepNum === 3 ? 'is-active' : ''}"></span>
@@ -1406,16 +1408,16 @@
 
     let bodyHtml = '';
 
-    // 第 1 步 — 给 AI 助理起名（唯一输入框 + 下一步，零多余按钮）
+    // Step 1 — Name your AI assistant (single input + Continue)
     if (STATE.phase === 'name_twin') {
       bodyHtml = `
         <div class="ob-frame" data-ob-step="1">
           <div class="ob-orb-stage">
-            <canvas class="orb-56" data-orb="56" aria-label="你的 AI 助理"></canvas>
+            <canvas class="orb-56" data-orb="56" aria-label="Your AI assistant"></canvas>
           </div>
 
-          <h1 class="ob-title">给你的 AI 助理起个名字</h1>
-          <p class="ob-subtitle">它会看懂你真正想要什么，提前帮你挑对人、打探好时间。</p>
+          <h1 class="ob-title">Name your AI assistant</h1>
+          <p class="ob-subtitle">It learns what you really want, scouts the right people, and checks timing first.</p>
 
           <form class="ob-name-form" data-name-twin-form>
             <div class="ob-name-capsule">
@@ -1427,11 +1429,11 @@
                 maxlength="20"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="比如：诺拉、小维"
-                aria-label="助理名字"
+                placeholder="e.g., Nora, Alex"
+                aria-label="Assistant name"
               >
               <button type="submit" class="ob-name-submit">
-                <span>下一步</span>
+                <span>Continue</span>
                 <span class="ob-arrow" aria-hidden="true">→</span>
               </button>
             </div>
@@ -1439,7 +1441,7 @@
         </div>
       `;
     }
-    // 第 2 步 — 连上 Google + 5 项只读来源 + 免授权示例入口
+    // Step 2 — Connect Google + 5 read-only sources + sample data option
     else if (STATE.phase === 'google_auth') {
       bodyHtml = `
         <div class="ob-frame" data-ob-step="2">
@@ -1447,8 +1449,8 @@
             <canvas class="orb-56" data-orb="56" aria-label="${esc(displayName)}"></canvas>
           </div>
 
-          <h1 class="ob-title">连上 Google，让<em>${esc(displayName)}</em>先了解你</h1>
-          <p class="ob-subtitle">不用你填简历，看你平时忙什么更准。下面 5 项随时能关。</p>
+          <h1 class="ob-title">Connect Google so <em>${esc(displayName)}</em> learns from your real work</h1>
+          <p class="ob-subtitle">No forms to fill out. What you actually do says more than a bio. Turn off any source below.</p>
 
           <button type="button" class="ob-google-btn" data-google-connect>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -1457,12 +1459,12 @@
               <path fill="#FBBC05" d="M5.38 14.33a7.2 7.2 0 0 1 0-4.66V6.58H1.39a12 12 0 0 0 0 10.84l3.99-3.09Z"/>
               <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.39 6.58l3.99 3.09A7.16 7.16 0 0 1 12 4.75Z"/>
             </svg>
-            <span>连上 Google 账号</span>
+            <span>Continue with Google</span>
             <span class="ob-arrow" aria-hidden="true">→</span>
           </button>
 
           <div class="ob-sources-wrap">
-            <div class="ob-sources-row" role="group" aria-label="Google 只读来源">
+            <div class="ob-sources-row" role="group" aria-label="Google read-only sources">
               ${BEHAVIOR_SOURCES.map(src => {
                 const isOn = STATE.authorizedScopes.has(src.id);
                 return `
@@ -1486,23 +1488,23 @@
 
             ${scopeCount < 2 ? `
               <p class="ob-low-conf-note">
-                现在只开了 ${scopeCount} 项，${esc(displayName)} 不会乱看别的，猜的时候也会老实告诉你把握不高。
+                Only ${scopeCount} source${scopeCount === 1 ? '' : 's'} enabled — ${esc(displayName)} will stick strictly to what you allow and show lower confidence honestly.
               </p>
             ` : ''}
 
-            <button type="button" class="ob-sample-link" data-google-connect>先用示例看看效果（暂不连账号）</button>
+            <button type="button" class="ob-sample-link" data-google-connect>Try with real sample data first (no sign-in)</button>
           </div>
 
           <div class="ob-privacy-footer">
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
               <path d="M8 1.75 3 3.9v3.6c0 3.15 2.13 5.9 5 6.75 2.87-.85 5-3.6 5-6.75V3.9L8 1.75Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
             </svg>
-            <span>只看不改 · 绝不偷偷替你发消息 · 随时一键清空</span>
+            <span>Read-only · Never sends messages · Wipe in 1 click</span>
           </div>
         </div>
       `;
     }
-    // 第 3 步 — 过往选择与代价（去掉冗余小标，一屏清爽呈现）
+    // Step 3 — One real choice with a cost paid
     else {
       bodyHtml = `
         <div class="ob-frame" data-ob-step="3">
@@ -1510,7 +1512,7 @@
             <canvas class="orb-56" data-orb="56" aria-label="${esc(displayName)}"></canvas>
           </div>
 
-          <h1 class="ob-title">光说「想要」不够准，选一件你真吃过亏或下过狠心的事。</h1>
+          <h1 class="ob-title">Saying what you want is easy. Pick one choice you actually paid a price for.</h1>
 
           <div class="ob-choice-list" role="list">
             ${CHOICE_COST_PRESETS.map(pr => `
@@ -1518,7 +1520,7 @@
                 <span class="ob-choice-body">
                   <span class="ob-choice-main">${esc(pr.choice)}</span>
                   <span class="ob-choice-cost">
-                    <span class="ob-choice-cost-tag">当时付出的代价</span>${esc(pr.costPaid)}
+                    <span class="ob-choice-cost-tag">Cost paid</span>${esc(pr.costPaid)}
                   </span>
                 </span>
                 <span class="ob-choice-arrow" aria-hidden="true">→</span>
@@ -1526,7 +1528,7 @@
             `).join('')}
           </div>
 
-          <div class="ob-divider"><span>或者自己写一句</span></div>
+          <div class="ob-divider"><span>Or write your own</span></div>
 
           <form class="ob-custom-form" data-custom-choice-form>
             <input
@@ -1534,8 +1536,8 @@
               class="ob-custom-inp"
               data-custom-choice-inp
               value="${esc(STATE.customChoiceText)}"
-              placeholder="你做过什么选择、或卡在哪了…"
-              aria-label="你做过什么选择"
+              placeholder="A choice you made or got stuck on…"
+              aria-label="A choice you made or got stuck on"
             >
             <span class="ob-custom-sep" aria-hidden="true"></span>
             <input
@@ -1543,17 +1545,17 @@
               class="ob-custom-inp"
               data-custom-cost-inp
               value="${esc(STATE.customCostText)}"
-              placeholder="为此付出了什么代价…"
-              aria-label="为此付出的代价"
+              placeholder="What it cost you…"
+              aria-label="What it cost you"
             >
-            <button type="submit" class="ob-custom-submit" aria-label="继续">→</button>
+            <button type="submit" class="ob-custom-submit" aria-label="Continue">→</button>
           </form>
 
           <div class="ob-step3-footer">
             ${scopeCount < 2 ? `
-              <span class="ob-step3-hint">你只开了 ${scopeCount} 项记录，这句话会成为 ${esc(displayName)} 认识你的主要依据。</span>
+              <span class="ob-step3-hint">With only ${scopeCount} source${scopeCount === 1 ? '' : 's'} on, this choice will be ${esc(displayName)}'s main signal.</span>
             ` : ''}
-            <button type="button" class="ob-skip-link" data-skip-choice>先跳过</button>
+            <button type="button" class="ob-skip-link" data-skip-choice>Skip for now</button>
           </div>
         </div>
       `;
@@ -1570,10 +1572,10 @@
   }
 
   /* ============================================================================
-   * 第 1 轮核心卡片：意图卡（《透视 1.0》· 5 个正式字段 · 3 层深度）
+   * Stage 1 Card: First Guess (4 plain-language angles + sources + quick step)
    * ============================================================================ */
   function renderFocalTurn(mind) {
-    const name = STATE.twinNameInput || mind.twinName || '诺拉';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
     const scopeCount = STATE.authorizedScopes.size;
     const rp = window.TwinReceptionPassport;
     const persp = rp?.getState?.()?.perspective || { round: 1, cards: [], corrections: [] };
@@ -1588,29 +1590,29 @@
     const thesis = hasCustomDir && persp.corrections[0]?.note
       ? persp.corrections[0].note
       : (choiceRec?.thesisByLayer?.[layer] || (choiceRec?.isCustom && choiceRec?.costPaid
-        ? `你愿意付出「${choiceRec.costPaid}」的代价去坚持「${choiceRec.choice || '这条底线'}」，已经清楚说明这里真正重要的是——${base.thesis}`
+        ? `Because you were willing to pay "${choiceRec.costPaid}" to stick with "${choiceRec.choice || 'that choice'}", what matters most here is clear: ${base.thesis}`
         : base.thesis));
 
-    // 严格按授权来源因果过滤：未勾选的 Google 来源绝不出现
+    // Filter clues strictly by authorized Google scopes
     const allLayerSignals = SCOPED_SIGNALS_BY_LAYER[layer] || SCOPED_SIGNALS_BY_LAYER.mid;
     const behaviorSignals = allLayerSignals.filter(s => STATE.authorizedScopes.has(s.scope)).slice(0, 3);
     const filteredSignals = [...behaviorSignals];
     if (choiceRec && (choiceRec.choice || choiceRec.costPaid)) {
       filteredSignals.push({
         scope: 'choice',
-        src: '看你刚选的',
-        text: choiceRec.signalText || `你选择了「${choiceRec.choice}」，为此付出了「${choiceRec.costPaid}」。`
+        src: 'Your choice',
+        text: choiceRec.signalText || `You chose "${choiceRec.choice}" and paid "${choiceRec.costPaid}".`
       });
     }
     if (!filteredSignals.length) {
       filteredSignals.push({
         scope: 'none',
-        src: '暂未连记录',
-        text: '你还没打开任何 Google 记录——点下方「看更多与调权限」就能随时打开。'
+        src: 'No sources on',
+        text: 'No Google sources are enabled yet — open "Details & sources" below to toggle any on.'
       });
     }
 
-    // 默认首屏展示最硬核的 2 条证据（优先：1 条行为痕迹 + 1 条选择与代价；否则前 2 条行为痕迹）
+    // Show the 2 strongest clues up front (1 behavior clue + 1 choice clue, or top 2 behavior clues)
     const top2Signals = [];
     if (behaviorSignals.length > 0) top2Signals.push(behaviorSignals[0]);
     const choiceSig = filteredSignals.find(s => s.scope === 'choice');
@@ -1630,18 +1632,18 @@
     const isCollapsed = STATE.collapsedSteps.has(1);
 
     if (isCollapsed) {
-      const shortThesis = thesis.length > 34 ? thesis.slice(0, 34) + '…' : thesis;
+      const shortThesis = thesis.length > 52 ? thesis.slice(0, 52) + '…' : thesis;
       return `
-        <section class="nora-turn" data-step-anchor="1" aria-label="已确认你的想法">
+        <section class="nora-turn" data-step-anchor="1" aria-label="Confirmed goal">
           <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
           <div class="nora-turn-body">
             <button type="button" class="milestone-chip" data-toggle-step-collapse="1">
               <span class="milestone-chip-left">
                 <span class="milestone-check">✓</span>
-                <b>已确认想法</b>
+                <b>Goal confirmed</b>
                 <span>· ${esc(shortThesis)}</span>
               </span>
-              <span>展开 ▾</span>
+              <span>Show ▾</span>
             </button>
           </div>
         </section>
@@ -1663,21 +1665,21 @@
       .filter(t => t.idx >= 0 && t.meta);
 
     const confTip = confInfo.isLow
-      ? `${confInfo.honestyNote} 光嘴上说「对」不算数，7 天内你真去做了才算猜中。`
-      : '光嘴上说「对」不算数，7 天内你真去做了，才算我猜中。';
+      ? `${confInfo.honestyNote} Saying "yes" doesn't count — acting within 7 days is what proves me right.`
+      : 'Saying "yes" doesn\'t count — acting within 7 days is what proves me right.';
 
     return `
-      <section class="turn-hero" data-step-anchor="1" aria-label="${esc(name)} 对你的判断">
+      <section class="turn-hero" data-step-anchor="1" aria-label="${esc(name)}'s first guess">
         <div class="turn-hero-mini">
           <canvas class="orb-24" data-orb="24" aria-label="${esc(name)}"></canvas>
-          <span><b>${esc(name)}</b> 翻完你的记录，先猜猜你真正在意什么——说错直接改：</span>
+          <span><b>${esc(name)}</b> read your records and made a first guess — fix anything that's off:</span>
         </div>
 
-        <article class="intent-card is-layer-${esc(layer)} ${isPaused ? 'is-paused' : ''}" aria-label="我对你的判断">
+        <article class="intent-card is-layer-${esc(layer)} ${isPaused ? 'is-paused' : ''}" aria-label="First guess">
           <div class="ic-body">
-            <!-- 极简单行顶栏：白话视角 Tab + 纯文字把握 + 一键直白开关 -->
+            <!-- Single-line header: plain angle tabs + quiet confidence + direct toggle -->
             <header class="ic-header">
-              <div class="ic-depth-ladder" role="tablist" aria-label="换个角度看">
+              <div class="ic-depth-ladder" role="tablist" aria-label="Angles">
                 ${orderedTabs.map(t => {
                   const isAct = !isPaused && t.idx === activeIdx;
                   return `
@@ -1694,40 +1696,40 @@
 
               <div class="ic-header-right">
                 <span class="ic-conf-quiet ${confInfo.isLow ? 'is-low' : ''}" data-tip="${esc(confTip)}">
-                  把握 ${confInfo.probPct}%
+                  ${confInfo.probPct}% sure
                 </span>
                 <button type="button"
                         class="ic-honesty-link ${isDirectOn ? 'is-on' : ''}"
                         data-set-honesty-live="${isDirectOn ? 'gentle' : 'direct'}"
-                        title="${isDirectOn ? '切回委婉提醒' : '多看一条你可能在躲的事'}">
-                  ${isDirectOn ? '直白中' : '说直白'}
+                        title="${isDirectOn ? 'Switch back to gentle tone' : 'Unlock what you may be avoiding'}">
+                  ${isDirectOn ? 'Direct on' : 'Be direct'}
                 </button>
               </div>
             </header>
 
-            <!-- 连续两次 👎 自动切回委婉横条 -->
+            <!-- Auto step-down bar after 2x thumbs-down -->
             ${isSteppedDown && !isPaused ? `
               <div class="ic-stepdown-bar" role="status">
                 <span class="ic-stepdown-copy">
                   <i class="ic-stepdown-dot" aria-hidden="true"></i>
-                  <span>看得出刚才说重了，已自动切回「委婉点」，一切按你的节奏来。</span>
+                  <span>Looks like that landed too hard — switched back to Gentle mode at your pace.</span>
                 </span>
-                <button type="button" class="ed-prov-edit" data-set-honesty-live="direct">切回说直白</button>
+                <button type="button" class="ed-prov-edit" data-set-honesty-live="direct">Back to direct</button>
               </div>
             ` : ''}
 
             ${isPaused ? `
               <div class="ic-paused-body">
-                <p class="ic-paused-title">深度提醒已暂停。</p>
-                <p class="ic-paused-copy">这段时间 ${esc(name)} 不会再对你指手画脚。你随时可以直接去挑人，或者随时恢复「委婉点」。</p>
+                <p class="ic-paused-title">Direct nudges are paused.</p>
+                <p class="ic-paused-copy">${esc(name)} won't push or critique while paused. You can still test 5 picks right away or switch back to Gentle anytime.</p>
                 <div class="ai-row" style="gap:8px;padding-top:4px">
-                  <button type="button" class="btn-primary" data-set-honesty-live="gentle">恢复委婉提醒 →</button>
-                  <button type="button" class="btn-ghost" data-guess-yes="${esc(cardId)}">直接去挑 5 个人</button>
+                  <button type="button" class="btn-primary" data-set-honesty-live="gentle">Resume gentle mode →</button>
+                  <button type="button" class="btn-ghost" data-guess-yes="${esc(cardId)}">Jump straight to 5 picks</button>
                 </div>
               </div>
             ` : `
-              <!-- 1 · 核心判断 + 现状/机会轻对比 -->
-              <section class="ic-field ic-field-guess" aria-label="核心判断">
+              <!-- 1 · Core thesis + contrast strip -->
+              <section class="ic-field ic-field-guess" aria-label="Main read">
                 <p class="ic-guess-serif">${esc(thesis)}</p>
 
                 <div class="ic-gap-strip">
@@ -1744,9 +1746,9 @@
                 ${confInfo.isLow ? `<p class="ic-conf-low-note">${esc(confInfo.honestyNote)}</p>` : ''}
               </section>
 
-              <!-- 2 · 我为什么这么猜（2 条白话事实） -->
-              <section class="ic-field" aria-label="我为什么这么猜">
-                <span class="ic-kicker">我为什么这么猜</span>
+              <!-- 2 · Why I think this (2 plain facts) -->
+              <section class="ic-field" aria-label="Why I think this">
+                <span class="ic-kicker">Why I think this</span>
                 <ul class="ic-evidence-list">
                   ${top2Signals.map(s => `
                     <li class="ic-evidence-row">
@@ -1757,12 +1759,12 @@
                 </ul>
               </section>
 
-              <!-- 3 · 今天就能做的一件小事（轻柔灰条 + 次级按钮，不与底部主按钮打架） -->
+              <!-- 3 · One small step today (soft neutral bar + secondary button) -->
               ${primaryAct ? `
-                <section class="ic-relief-zone" aria-label="今天就能做的一件小事">
+                <section class="ic-relief-zone" aria-label="One small step today">
                   <div class="ic-action-item ${primaryDone ? 'is-done' : ''}">
                     <div class="ic-action-text">
-                      <span class="ic-kicker" style="margin-bottom:2px">今天就能做的一件小事</span>
+                      <span class="ic-kicker" style="margin-bottom:2px">One small step today</span>
                       <span class="ic-action-title">${esc(primaryAct.title)}</span>
                       <span class="ic-action-meta">${esc(primaryAct.meta)}</span>
                     </div>
@@ -1771,31 +1773,31 @@
                             data-take-card-action="${esc(cardId)}"
                             data-card-action-id="${esc(primaryAct.id)}"
                             data-action-primary="0">
-                      ${primaryDone ? '已记下 ✓' : esc(primaryAct.cta)}
+                      ${primaryDone ? 'Saved ✓' : esc(primaryAct.cta)}
                     </button>
                   </div>
                 </section>
               ` : ''}
 
-              <!-- 4 · 1 行清爽折叠条（怎么算猜错 · 调权限与语气） -->
+              <!-- 4 · 1-line details & sources drawer -->
               <button type="button" class="ic-drawer-toggle" data-toggle-card-drawer aria-expanded="${STATE.cardDrawerOpen ? 'true' : 'false'}">
-                <span class="ic-drawer-summary"><b>怎么算我猜错了：</b>${esc(base.falsifierFull)}</span>
-                <span class="ic-drawer-chev">${STATE.cardDrawerOpen ? '收起 ▴' : '看更多与调权限 ▾'}</span>
+                <span class="ic-drawer-summary"><b>How to prove me wrong:</b> ${esc(base.falsifierFull)}</span>
+                <span class="ic-drawer-chev">${STATE.cardDrawerOpen ? 'Hide ▴' : 'Details & sources ▾'}</span>
               </button>
 
               ${STATE.cardDrawerOpen ? `
                 <div class="ic-drawer-body">
                   <div class="ic-drawer-sub">
                     <div class="ai-row between">
-                      <span class="ic-drawer-label">如果出现这个情况，就算我猜错了</span>
-                      <span class="ic-autocheck-pill">${esc(base.falsifierWindow || '7 天后自动核对')}</span>
+                      <span class="ic-drawer-label">What proves me wrong</span>
+                      <span class="ic-autocheck-pill">${esc(base.falsifierWindow || 'Auto-checks in 7 days')}</span>
                     </div>
                     <p class="ic-falsifier-copy">${esc(base.falsifierFull)}</p>
                   </div>
 
                   ${filteredSignals.length > top2Signals.length ? `
                     <div class="ic-drawer-sub">
-                      <span class="ic-drawer-label">全部 ${filteredSignals.length} 条线索</span>
+                      <span class="ic-drawer-label">All ${filteredSignals.length} clues</span>
                       <ul class="ic-evidence-list">
                         ${filteredSignals.map(s => `
                           <li class="ic-evidence-row">
@@ -1809,7 +1811,7 @@
 
                   ${backupActs.length ? `
                     <div class="ic-drawer-sub">
-                      <span class="ic-drawer-label">顺手还能做的事</span>
+                      <span class="ic-drawer-label">Other quick steps</span>
                       <div class="ic-action-list">
                         ${backupActs.map(act => {
                           const isDone = STATE.completedCardActions.has(`${cardId}:${act.id}`);
@@ -1824,7 +1826,7 @@
                                       data-take-card-action="${esc(cardId)}"
                                       data-card-action-id="${esc(act.id)}"
                                       data-action-primary="0">
-                                ${isDone ? '已记下 ✓' : esc(act.cta)}
+                                ${isDone ? 'Saved ✓' : esc(act.cta)}
                               </button>
                             </div>
                           `;
@@ -1835,16 +1837,16 @@
 
                   <div class="ic-drawer-sub" style="padding-top:6px;border-top:1px dashed rgba(15, 23, 42, 0.09)">
                     <div class="ai-row between">
-                      <span class="ic-drawer-label">说话风格</span>
-                      <div class="ic-dose-switch" role="group" aria-label="说话风格">
-                        <button type="button" class="ic-dose-btn ${!isPaused && !isDirectOn ? 'is-on' : ''}" data-set-honesty-live="gentle">委婉点</button>
-                        <button type="button" class="ic-dose-btn is-direct ${isDirectOn ? 'is-on' : ''}" data-set-honesty-live="direct">说直白</button>
-                        <button type="button" class="ic-dose-btn ${isPaused ? 'is-on' : ''}" data-set-honesty-live="paused">先别猜</button>
+                      <span class="ic-drawer-label">Tone</span>
+                      <div class="ic-dose-switch" role="group" aria-label="Tone">
+                        <button type="button" class="ic-dose-btn ${!isPaused && !isDirectOn ? 'is-on' : ''}" data-set-honesty-live="gentle">Gentle</button>
+                        <button type="button" class="ic-dose-btn is-direct ${isDirectOn ? 'is-on' : ''}" data-set-honesty-live="direct">Direct</button>
+                        <button type="button" class="ic-dose-btn ${isPaused ? 'is-on' : ''}" data-set-honesty-live="paused">Pause</button>
                       </div>
                     </div>
                     <div class="ai-row between" style="margin-top:4px">
-                      <span class="ic-drawer-label">开关我能看的记录（点了马上重算）</span>
-                      <span class="ic-boundary-lock">🔒 健康 / 家庭 / 个人账单：默认绝不碰</span>
+                      <span class="ic-drawer-label">Google read-only sources (updates live)</span>
+                      <span class="ic-boundary-lock">🔒 Health · Family · Personal finances: off by default</span>
                     </div>
                     <div class="ob-scope-row">
                       ${BEHAVIOR_SOURCES.map(src => {
@@ -1856,21 +1858,21 @@
                 </div>
               ` : ''}
 
-              <!-- 5 · 全卡唯一黑色主按钮 + 轻惊喜链接 + 悬停 👍/👎 -->
+              <!-- 5 · Single black CTA + surprise link + hover thumbs -->
               <footer class="ic-footer">
                 <div class="ic-footer-left">
                   <button type="button" class="btn-primary ${isConfirmed ? 'is-kept' : ''}" data-guess-yes="${esc(cardId)}">
-                    ${isConfirmed ? '已确认 · 去挑 5 个人 ✓' : '猜得准，去挑 5 个人试试 →'}
+                    ${isConfirmed ? 'Confirmed · test 5 picks ✓' : 'Spot on — test 5 picks →'}
                   </button>
                   <button type="button"
                           class="btn-surprise ${isUnexpectedTrue ? 'is-on' : ''}"
                           data-unexpected-true="${esc(cardId)}">
-                    ${isUnexpectedTrue ? '✓ 已记下：真说中了' : '没想到，但真说中了'}
+                    ${isUnexpectedTrue ? '✓ Logged: surprised me, but true' : 'Surprised me, but true'}
                   </button>
                 </div>
 
                 <div class="ic-footer-right">
-                  ${renderFeedbackPair('guess', cardId, { label: '这条判断' })}
+                  ${renderFeedbackPair('guess', cardId, { label: 'this guess' })}
                 </div>
               </footer>
             `}
@@ -1881,7 +1883,7 @@
   }
 
   /* ============================================================================
-   * 第 2 轮：先做这件小事（轻条） + 试挑 5 个人（唯一黑色主按钮）
+   * Stage 2: One Smart Move + 5 Quick Picks (single black CTA)
    * ============================================================================ */
   function renderCalibrationTurn() {
     if (STATE.phase !== 'chat' || STATE.maxStepUnlocked < 2) return '';
@@ -1892,7 +1894,7 @@
     const curIv = allIvs.length ? allIvs[STATE.ivCursor % allIvs.length] : null;
     const curIvIdx = allIvs.length ? (STATE.ivCursor % allIvs.length) + 1 : 0;
     const ivCopy = curIv ? (IV_EN_BY_ID[curIv.id] || {
-      cat: curIv.categoryLabel || '小建议',
+      cat: curIv.categoryLabel || 'Smart move',
       where: curIv.leverChanged || curIv.moveSummary || '',
       impact: curIv.impact || '',
       falsifier: curIv.falsifier || ''
@@ -1909,10 +1911,10 @@
             <button type="button" class="milestone-chip" data-toggle-step-collapse="2">
               <span class="milestone-chip-left">
                 <span class="milestone-check">✓</span>
-                <b>眼光已对准</b>
-                <span>· 采纳了 ${(intentState.intent?.moves || []).length} 条建议 · 点头 ${tp.agreedCount}/5 位</span>
+                <b>Taste calibrated</b>
+                <span>· ${(intentState.intent?.moves || []).length} move saved · ${tp.agreedCount}/5 agreed</span>
               </span>
-              <span>展开 ▾</span>
+              <span>Show ▾</span>
             </button>
           </div>
         </section>
@@ -1920,29 +1922,29 @@
     }
 
     return `
-      <section class="nora-turn" data-step-anchor="2" aria-label="小建议与试挑 5 个人">
+      <section class="nora-turn" data-step-anchor="2" aria-label="One smart move and 5 quick picks">
         <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
         <div class="nora-turn-body">
           <div class="ai-row between">
-            <p class="nora-say">正式挑人前做两件小事：先看 1 条最省力的小建议，再给这 5 个人点个赞或踩，帮我对准你的眼光。</p>
-            ${STATE.maxStepUnlocked >= 3 ? `<button type="button" class="btn-ghost muted" data-toggle-step-collapse="2">收起 ▴</button>` : ''}
+            <p class="nora-say">Two quick checks before I scout: 1 smart move that lifts your odds, and 5 quick picks to lock in your taste.</p>
+            ${STATE.maxStepUnlocked >= 3 ? `<button type="button" class="btn-ghost muted" data-toggle-step-collapse="2">Hide ▴</button>` : ''}
           </div>
 
           ${curIv && ivCopy ? `
             <div class="v19-advice-box">
               <div class="v19-advice-head">
-                <span><b>先做这件小事</b> · ${esc(ivCopy.cat)}${curIv.measuredDeltaPp ? ` · 成功率 +${curIv.measuredDeltaPp}%` : ''}</span>
+                <span><b>One smart move</b> · ${esc(ivCopy.cat)}${curIv.measuredDeltaPp ? ` · +${curIv.measuredDeltaPp}% odds` : ''}</span>
                 <span>${curIvIdx} / ${allIvs.length}</span>
               </div>
               <p class="v19-advice-main">${esc(ivCopy.where)}</p>
               <p class="v19-advice-meta">${esc(ivCopy.impact)}</p>
-              ${ivCopy.falsifier ? `<p class="v19-advice-fail">失效线：${esc(ivCopy.falsifier)}</p>` : ''}
+              ${ivCopy.falsifier ? `<p class="v19-advice-fail">Stop if: ${esc(ivCopy.falsifier)}</p>` : ''}
               <div class="ai-row between" style="padding-top:4px">
                 <div class="ai-row" style="gap:6px">
                   <button type="button" class="btn-outline sm ${curIvKept ? 'is-accent' : ''}" data-iv-accept="${esc(curIv.id)}">
-                    ${curIvKept ? '已采纳 ✓' : '好，就这么办'}
+                    ${curIvKept ? 'Saved ✓' : 'Use this move'}
                   </button>
-                  <button type="button" class="btn-ghost muted" data-iv-next>换一条 →</button>
+                  <button type="button" class="btn-ghost muted" data-iv-next>Next idea →</button>
                 </div>
                 ${renderFeedbackPair('move', curIv.id, { label: ivCopy.cat })}
               </div>
@@ -1952,10 +1954,10 @@
           <div class="ed-section-block">
             <div class="ed-block-head">
               <span class="ed-block-kicker">
-                <span>先试挑 5 个人，看我懂不懂你</span>
-                <span style="font-size:12px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums">你点头了 ${tp.agreedCount}/5 位</span>
+                <span>5 quick picks to test my taste</span>
+                <span style="font-size:12px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums">${tp.agreedCount}/5 agreed</span>
               </span>
-              <button type="button" class="btn-ghost muted" data-reset-trypick style="height:22px">重置</button>
+              <button type="button" class="btn-ghost muted" data-reset-trypick style="height:22px">Reset</button>
             </div>
 
             <div class="tp-bar-track" aria-hidden="true"><div class="tp-bar-fill" style="width:${barPct}%"></div></div>
@@ -1981,7 +1983,7 @@
                         <div class="tp-top">
                           <span class="pcard-name" style="font-size:13.5px">${esc(p.name)}</span>
                           <span style="font-size:12px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
-                          ${item.isExplorer ? `<span class="tp-tag-quiet">· 换个圈子试试</span>` : ''}
+                          ${item.isExplorer ? `<span class="tp-tag-quiet">· Outside pick</span>` : ''}
                         </div>
                         <p class="tp-reason">${esc(reasonEn)}</p>
                       </div>
@@ -1993,8 +1995,8 @@
             </div>
 
             <div class="ai-row between" style="padding-top:10px">
-              <span class="ed-cal-meta">${tp.passedLine ? '摸准你的眼光了，可以挑出本周 3 位。' : '点 👍 / 👎 帮我对准感觉，也可直接往下走。'}</span>
-              <button type="button" class="btn-primary" data-launch-scout>挑出本周最值得见的 3 个人 →</button>
+              <span class="ed-cal-meta">${tp.passedLine ? 'Taste dialed in — ready to pick your Top 3.' : 'Vote up or down to tune my taste, or continue now.'}</span>
+              <button type="button" class="btn-primary" data-launch-scout>Find my Top 3 this week →</button>
             </div>
           </div>
         </div>
@@ -2035,12 +2037,12 @@
   }
 
   /* ============================================================================
-   * 第 3 轮：本周 Top 3 手风琴卡片（自我进化邮件 Agent + 接待分身）
+   * Stage 3: Weekly Top 3 Accordions (Self-Improving Email + Reception Assistant)
    * ============================================================================ */
   function renderPersonAccordionDetail(item, mind, p1) {
-    const name = STATE.twinNameInput || mind.twinName || '诺拉';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
     const p = item.person;
-    const first = (p.name || '对方').split(' ')[0];
+    const first = (p.name || 'them').split(' ')[0];
     const slug = slugForPerson(p);
     const copyEn = localizeFptReasons(item);
     const fpt = item.fpt;
@@ -2049,7 +2051,7 @@
     const sortMode = p1?.playSortMode || 'ev';
     const plays = getSortedPlays(item, sortMode);
     const activePlay = getSelectedPlay(item, p1);
-    const activePlayEn = activePlay ? (PLAY_EN_MAP[activePlay.id] || { title: activePlay.title, hint: '', upside: activePlay.upsideLabel, downside: activePlay.downside, horizon: '21 天' }) : null;
+    const activePlayEn = activePlay ? (PLAY_EN_MAP[activePlay.id] || { title: activePlay.title, hint: '', upside: activePlay.upsideLabel, downside: activePlay.downside, horizon: '~21 days' }) : null;
     const variants = activePlay?.variants || [];
     const activeVariant = getSelectedVariant(item, activePlay, p1);
     const variantIdx = Math.max(0, variants.findIndex(v => v.id === activeVariant?.id));
@@ -2076,17 +2078,17 @@
     if (isSent && recvOpen) {
       const session = window.TwinReceptionPassport.getOrCreateReception(p);
       const brief = window.TwinReceptionPassport.buildPreMeetingBrief(p.key, p);
-      const agendaZh = localizePreMeetingAgenda(brief);
+      const agendaEn = localizePreMeetingAgenda(brief);
       const chips = [
-        '你们是怎么从 40 家真实收款里提前看出客户要流失的？',
-        '你们现在估值要多少？能保证每年赚 25% 吗？',
-        '还有哪些投资方也在看你们？'
+        'How did your 40-company billing audit catch early churn?',
+        'What\'s your valuation and can you guarantee 25% IRR?',
+        'Which other investors are looking at this round?'
       ];
       recvHtml = `
         <div class="inline-recv-box">
           <div class="ai-row between">
-            <span class="brief-label">你的接待助理 · 替你先答常见基础问题（把 1 小时初聊缩成半小时）</span>
-            <button type="button" class="btn-ghost muted" data-close-inline-recv>收起 ▴</button>
+            <span class="brief-label">Your reception assistant · handles first-round Q&amp;A (turns a 60-min intro into 30 min)</span>
+            <button type="button" class="btn-ghost muted" data-close-inline-recv>Hide ▴</button>
           </div>
 
           <div class="recv-thread">
@@ -2094,17 +2096,17 @@
               if (m.sender === 'twin') {
                 return `
                   <div class="recv-turn is-twin">
-                    <span class="ai-nora-tag">${esc(name)} · AI 助理</span>
+                    <span class="ai-nora-tag">${esc(name)} · AI assistant</span>
                     <div class="ai-nora-text" style="font-size:13px">${esc(localizeReceptionText(m.text, name))}</div>
                     <div class="recv-turn-foot">
-                      <span class="stream-cite">${m.escalated ? '已转交给你本人' : '按授权资料回答'}</span>
-                      ${renderFeedbackPair('reception', `${p.key}:${m.id || idx}`, { label: '这条接待回复' })}
+                      <span class="stream-cite">${m.escalated ? 'Forwarded to you' : 'Answered from approved notes'}</span>
+                      ${renderFeedbackPair('reception', `${p.key}:${m.id || idx}`, { label: 'this reception reply' })}
                     </div>
                   </div>
                 `;
               }
               if (m.sender === 'guest') return `<div class="recv-turn is-guest"><div class="ai-user-bubble" style="font-size:13px">${esc(m.text)}</div></div>`;
-              if (m.sender === 'owner') return `<div class="recv-turn is-owner"><div class="recv-owner-note"><span class="ai-nora-tag">你 · 本人回复</span><span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span></div></div>`;
+              if (m.sender === 'owner') return `<div class="recv-turn is-owner"><div class="recv-owner-note"><span class="ai-nora-tag">You · Direct reply</span><span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span></div></div>`;
               return `<div class="recv-turn is-system">${esc(localizeReceptionText(m.text, name))}</div>`;
             }).join('')}
           </div>
@@ -2114,30 +2116,30 @@
               ${chips.map((q, i) => `<button type="button" class="ai-hint-chip" data-test-q="${esc(p.key)}::${i}">${esc(q)}</button>`).join('')}
             </div>
             <form class="ai-capsule compact" data-guest-ask="${esc(p.key)}">
-              <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="试试站在 ${esc(first)} 的角度问 ${esc(name)} 一个问题…">
-              <button type="submit" class="ai-send-btn" style="width:28px;height:28px;font-size:12px" aria-label="提问">↑</button>
+              <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} a question as ${esc(first)}…">
+              <button type="submit" class="ai-send-btn" style="width:28px;height:28px;font-size:12px" aria-label="Ask">↑</button>
             </form>
           ` : ''}
 
           <div class="brief-drawer">
             <div class="ai-row between">
-              <span class="brief-label">见面之前看一眼 · 已帮答 ${brief.clearedCount} 个基础问题 · 留给你回 ${brief.pendingEscalations.length} 个</span>
+              <span class="brief-label">Before you meet · ${brief.clearedCount} handled · ${brief.pendingEscalations.length} waiting for you</span>
               <div class="ai-row" style="gap:2px">
-                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:direct_owner">改我直聊</button>
-                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:do_not_contact">停掉链接</button>
+                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:direct_owner">Direct to me</button>
+                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:do_not_contact">Close link</button>
               </div>
             </div>
             ${brief.pendingEscalations.map(eq => `
               <div class="brief-esc-box">
-                <span style="font-size:11.5px;color:#92400e">● 涉及底线，等你本人亲自回</span>
-                <p class="brief-esc-q">「${esc(eq.question)}」</p>
+                <span style="font-size:11.5px;color:#92400e">● Sensitive topic — waiting for your personal reply</span>
+                <p class="brief-esc-q">"${esc(eq.question)}"</p>
                 <form class="ai-inline-pill" data-owner-reply="${esc(p.key)}:${esc(eq.id)}">
-                  <input type="text" data-owner-reply-inp placeholder="以你本人身份直接回复…">
-                  <button type="submit" class="btn-primary" style="height:26px;padding:0 11px">回复</button>
+                  <input type="text" data-owner-reply-inp placeholder="Reply directly as yourself…">
+                  <button type="submit" class="btn-primary" style="height:26px;padding:0 11px">Reply</button>
                 </form>
               </div>
             `).join('')}
-            <ul class="brief-list">${agendaZh.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+            <ul class="brief-list">${agendaEn.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
           </div>
         </div>
       `;
@@ -2147,36 +2149,36 @@
       <div class="path-acc-body">
         <div class="focus-sec">
           <div class="ai-row between">
-            <span class="brief-label">为什么选 ${esc(first)}</span>
+            <span class="brief-label">Why ${esc(first)}</span>
             <div class="ai-row" style="gap:6px">
-              ${primarySource ? `<a class="focus-ext-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">出处 ↗</a>` : ''}
+              ${primarySource ? `<a class="focus-ext-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}
               ${renderFeedbackPair('top3', item.key, { label: p.name, tipBottom: true })}
             </div>
           </div>
 
           <div class="v19-reason-list">
-            <div class="v19-reason-row"><b>合拍</b><span>${esc(copyEn?.fit || fpt.fit.why)}</span></div>
+            <div class="v19-reason-row"><b>Fit</b><span>${esc(copyEn?.fit || fpt.fit.why)}</span></div>
             <div class="v19-reason-row">
-              <b>搭线</b>
+              <b>Route</b>
               <span>
                 ${esc(copyEn?.path || fpt.path.why)}
                 ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
-                  <button type="button" class="v19-inline-nudge-btn" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">我发过了，记一笔</button>
+                  <button type="button" class="v19-inline-nudge-btn" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent &amp; log</button>
                 ` : ''}
               </span>
             </div>
-            <div class="v19-reason-row"><b>空档</b><span>${esc(copyEn?.timing || fpt.timing.why)}</span></div>
+            <div class="v19-reason-row"><b>Timing</b><span>${esc(copyEn?.timing || fpt.timing.why)}</span></div>
           </div>
         </div>
 
         ${item.playbookBundle?.unsure ? `
           <div class="focus-sec">
-            <span class="brief-label">信息不够，不瞎猜——由你决定</span>
+            <span class="brief-label">Not enough info to guess — your call</span>
             <p class="approach-note">${esc(item.playbookBundle.unsureReason)}</p>
           </div>
         ` : `
           <div class="focus-sec">
-            <span class="brief-label">打算怎么开口</span>
+            <span class="brief-label">How to approach</span>
 
             <div class="v19-play-pills">
               ${plays.map(pl => {
@@ -2193,9 +2195,9 @@
 
             ${activePlay && activePlayEn ? `
               <div class="play-inline-summary">
-                <span>潜在合作 <b>${esc(activePlayEn.upside)}</b> · ${esc(activePlayEn.downside)} · ${esc(activePlayEn.horizon)}</span>
+                <span>Upside <b>${esc(activePlayEn.upside)}</b> · ${esc(activePlayEn.downside)} · ${esc(activePlayEn.horizon)}</span>
               </div>
-              ${item.playbookBundle?.belowFloor ? `<p class="ic-conf-low-note">几条路子机会都偏低，建议先找熟人搭桥再开口。</p>` : ''}
+              ${item.playbookBundle?.belowFloor ? `<p class="ic-conf-low-note">Odds look low on every angle — best to warm up an intro before reaching out.</p>` : ''}
             ` : ''}
           </div>
         `}
@@ -2204,42 +2206,42 @@
           <div class="focus-sec is-email-sec">
             <div class="ea-head-row">
               <div class="ai-row" style="gap:8px;flex-wrap:wrap">
-                <span class="brief-label">第一封信（你亲自发，助理绝不代发）</span>
-                <span class="ea-meta-quiet">第 ${eaGen} 版${liveScore ? ` · 估计 ${liveScore.replyOddsPct}% 会回` : ''}</span>
+                <span class="brief-label">First email (you send it — never auto-sent)</span>
+                <span class="ea-meta-quiet">Version ${eaGen}${liveScore ? ` · ~${liveScore.replyOddsPct}% reply odds` : ''}</span>
               </div>
               <div class="ai-row" style="gap:4px">
                 ${variants.length > 1 ? `
-                  <div class="draft-toggle-pair" role="group" aria-label="草稿版本">
+                  <div class="draft-toggle-pair" role="group" aria-label="Draft versions">
                     ${variants.slice(0, 2).map((v, idx) => `
                       <button type="button" class="draft-tab-btn ${activeVariant?.id === v.id ? 'is-on' : ''}" data-select-variant="${esc(item.key)}:${esc(v.id)}">${idx === 0 ? 'A' : 'B'}</button>
                     `).join('')}
                   </div>
                 ` : ''}
-                ${renderFeedbackPair('draft', `${item.key}||${draftKey}`, { label: `给 ${first} 的第 ${eaGen} 版草稿`, tipBottom: true })}
+                ${renderFeedbackPair('draft', `${item.key}||${draftKey}`, { label: `Version ${eaGen} draft for ${first}`, tipBottom: true })}
               </div>
             </div>
 
             ${(eaGen > 1 || STATE.evolvedDraftKeys.has(draftKey)) ? `
-              <p class="ea-diff-line"><b>这一版改了啥：</b>${esc(eaSummary)}</p>
+              <p class="ea-diff-line"><b>What improved:</b> ${esc(eaSummary)}</p>
             ` : ''}
 
             <div class="ea-email-sheet">
-              <div class="ea-sheet-subj"><b>主题</b><span data-draft-subj="${esc(draftKey)}">${esc(eaSubject)}</span></div>
-              <textarea class="draft-box" rows="3" data-draft-input="${esc(draftKey)}" placeholder="用你自己的口吻写给 ${esc(first)}…">${esc(draftVal)}</textarea>
+              <div class="ea-sheet-subj"><b>Subject</b><span data-draft-subj="${esc(draftKey)}">${esc(eaSubject)}</span></div>
+              <textarea class="draft-box" rows="3" data-draft-input="${esc(draftKey)}" placeholder="Edit in your own voice for ${esc(first)}…">${esc(draftVal)}</textarea>
             </div>
 
             <div class="ai-row between">
               <div class="ai-row" style="gap:6px;flex-wrap:wrap">
                 <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:2px;font-size:12px">
-                  <span>${passport?.attachByDefault ? `☑ 附上靠谱记录（${passport.verifiedCount} 次兑现）` : '☐ 附靠谱记录'}</span>
+                  <span>${passport?.attachByDefault ? `☑ Attach track record (${passport.verifiedCount} verified)` : '☐ Attach track record'}</span>
                 </button>
                 <button type="button" class="btn-ghost muted" data-evolve-draft="${esc(item.key)}" data-draft-key="${esc(draftKey)}" data-variant-idx="${variantIdx}" style="font-size:12px">
-                  帮我改顺一版 ↻
+                  Improve version ↻
                 </button>
               </div>
 
               <button type="button" class="btn-primary" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
-                ${justCopied ? '已复制，下次会写得更像你 ✓' : isSent ? '已发 · 再复制一次' : '复制邮件，记为已发'}
+                ${justCopied ? 'Copied — I\'ll match your style ✓' : isSent ? 'Sent · Copy again' : 'Copy email & mark sent'}
               </button>
             </div>
           </div>
@@ -2248,7 +2250,7 @@
         ${isSent ? `
           <div class="focus-sent-bar">
             <button type="button" class="btn-outline sm" data-toggle-inline-recv="${esc(item.key)}">
-              ${recvOpen ? '收起接待助理 ▴' : '打开接待助理（替你先答基础问题）→'}
+              ${recvOpen ? 'Hide reception assistant ▴' : 'Open reception assistant (handles first-round Q&A) →'}
             </button>
           </div>
         ` : ''}
@@ -2260,20 +2262,20 @@
 
   function renderShortlistTurn(mind, p1) {
     if (STATE.phase !== 'chat' || STATE.maxStepUnlocked < 3) return '';
-    const name = STATE.twinNameInput || mind.twinName || '诺拉';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
 
     if (STATE.scoutPhase === 'scouting') {
       const steps = [
-        { n: 1, text: '正在逐个核对 12 位候选人：避开你不想要的类型，确认都有真本事…' },
-        { n: 2, text: '正在翻看你的熟人关系，找最省力的引荐路线…' },
-        { n: 3, text: '正在让你的助理去和对方助理打探档期…' }
+        { n: 1, text: 'Checking 12 candidates: filtering out your skip list and verifying real operating records…' },
+        { n: 2, text: 'Mapping warm routes through people you already know…' },
+        { n: 3, text: 'Asking their assistants about timing and availability…' }
       ];
       return `
         <section class="nora-turn" data-step-anchor="3" aria-live="polite">
           <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
           <div class="nora-turn-body">
             <div class="scout-stream-card">
-              <div class="scout-stream-head"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} 正在挑本周最值得见的 3 个人…</span></div>
+              <div class="scout-stream-head"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} is picking your Top 3 for this week…</span></div>
               <div class="scout-steps">
                 ${steps.map(st => {
                   const cls = STATE.scoutStep > st.n ? 'is-done' : STATE.scoutStep === st.n ? 'is-active' : '';
@@ -2292,21 +2294,21 @@
     const totalScanned = p1?.totalScanned || (top3.length + skipped.length);
 
     return `
-      <section class="nora-turn" data-step-anchor="3" aria-label="本周最值得见的 3 个人">
+      <section class="nora-turn" data-step-anchor="3" aria-label="Your Top 3 this week">
         <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
         <div class="nora-turn-body">
-          <p class="nora-say">本周最值得见的 ${top3.length} 个人挑好了——右边你的助理正在替你打探档期。点开任意一位就能看怎么搭线、拿第一封信：</p>
+          <p class="nora-say">Here are your Top ${top3.length} for this week — your assistant is checking timing on the right. Open any card to see the warm route and first email:</p>
 
           <div class="ai-thinking">
             <button type="button" class="ai-thinking-trigger" data-toggle-thinking aria-expanded="${STATE.thinkingOpen ? 'true' : 'false'}">
-              <span>翻了 ${totalScanned} 份资料 · 筛掉 ${skipped.length} 位不合适的 · 看筛选过程 ${STATE.thinkingOpen ? '▴' : '▾'}</span>
+              <span>Checked ${totalScanned} profiles · filtered out ${skipped.length} · see how ${STATE.thinkingOpen ? '▴' : '▾'}</span>
             </button>
 
             ${STATE.thinkingOpen ? `
               <div class="ai-thinking-body">
                 <div class="ai-think-step">
-                  <strong>1. 先筛掉不合适的</strong>
-                  <span>逐个检查了 ${totalScanned} 份资料，避开你不要的类型并核实公开实绩——筛掉 ${skipped.length} 位：</span>
+                  <strong>1. Filtered out mismatches</strong>
+                  <span>Reviewed ${totalScanned} profiles against your skip list and verified real operating records — filtered out ${skipped.length}:</span>
                   ${skipped.length ? `
                     <div class="ai-think-filtered">
                       ${skipped.map(g => `
@@ -2318,15 +2320,15 @@
                     </div>
                   ` : ''}
                 </div>
-                <div class="ai-think-step"><strong>2. 找熟人牵线的路</strong><span>先找认识的共同熟人，提醒还欠着的资料，再看对方近期有没有空档。</span></div>
-                <div class="ai-think-step"><strong>3. 挑最容易约上的话术</strong><span>帮每位对比了 3 种开口方式，删掉了所有让人反感的 AI 套话。</span></div>
+                <div class="ai-think-step"><strong>2. Mapped warm routes</strong><span>Checked shared contacts, flagged any promised deliverables first, and lined up real timing windows.</span></div>
+                <div class="ai-think-step"><strong>3. Picked the cleanest opener</strong><span>Compared 3 ways in for each person and stripped out generic AI fluff.</span></div>
               </div>
             ` : ''}
           </div>
 
           <div class="path-accordion-list">
             ${!top3.length ? `
-              <div class="chat-widget"><div class="widget-sec"><p class="approach-note">这轮条件太严，暂时没筛出同时符合的人。在下方告诉 ${esc(name)} 放宽哪一条就行。</p></div></div>
+              <div class="chat-widget"><div class="widget-sec"><p class="approach-note">Your filters were too strict to match anyone this round. Tell ${esc(name)} below which filter to relax.</p></div></div>
             ` : top3.map(item => {
               const p = item.person;
               const bestPath = item?.fpt?.exchange?.bestPath;
@@ -2334,8 +2336,8 @@
               const isOpen = STATE.expandedPersonKey === item.key;
               const isSent = STATE.sentKeys.has(item.key);
               const routePlain = bestPath?.introducerName
-                ? `熟人 ${bestPath.introducerName.split(' (')[0]} 可牵线${bestPath.overduePromise ? '（先把答应他的表发过去）' : ''}`
-                : '已核实可直接联系';
+                ? `Warm intro via ${bestPath.introducerName.split(' (')[0]}${bestPath.overduePromise ? ' (send promised sheet first)' : ''}`
+                : 'Verified direct contact';
               return `
                 <article class="path-acc-card ${isOpen ? 'is-open' : ''}" data-person-card="${esc(item.key)}">
                   <button type="button" class="path-acc-head" data-toggle-person="${esc(item.key)}" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -2346,12 +2348,12 @@
                           ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
                         </span>
                         <div class="pcard-meta">
-                          <span class="pcard-name">${esc(p.name)}${isSent ? ` <span class="soft-pill is-ok" style="margin-left:5px">已发 ✓</span>` : ''}</span>
+                          <span class="pcard-name">${esc(p.name)}${isSent ? ` <span class="soft-pill is-ok" style="margin-left:5px">Sent ✓</span>` : ''}</span>
                           <span class="pcard-role">${esc(localizeRoleShort(p.role))}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
                         </div>
                       </div>
                       <div class="pcard-odds-wrap">
-                        <span class="pcard-odds">${activePlay ? `聊深机会 ${activePlay.probPct}%` : '信息不够'}</span>
+                        <span class="pcard-odds">${activePlay ? `~${activePlay.probPct}% odds` : 'Not enough info'}</span>
                         <span class="pcard-chev" aria-hidden="true">▾</span>
                       </div>
                     </div>
@@ -2372,53 +2374,53 @@
   }
 
   /* ============================================================================
-   * 按需展开：完整 7 项信任护照与托付额度阶梯（《折叠 1.0》）
+   * On-Demand Inline View: Full Track Record & Trust Limit
    * ============================================================================ */
   function renderFullPassportInChat() {
     if (!STATE.passportExpandedInChat) return '';
     const p = window.TwinReceptionPassport.getTrackRecordPassport();
     const l = window.TwinReceptionPassport.getDelegationLadder();
     const streakPct = Math.round((l.progressInCycle / 5) * 100);
-    const covZh = COVENANT_ZH[l.covenant.id];
-    const covTitle = covZh?.title || l.covenant.title;
-    const covPreds = covZh?.predicates || l.covenant.predicateTemplate;
-    const capStatusZh = l.withinCap
-      ? `符合当前单笔上限（${fmtUsd(l.covenant.amountUsd)} ≤ ${fmtUsd(l.firstRecommendedUsd)}），可由已核验履约记录直接承托。`
-      : `超出当前单笔上限（${fmtUsd(l.covenant.amountUsd)} > ${fmtUsd(l.firstRecommendedUsd)}），需拆分小额试跑或再积累按期履约解锁下一档。`;
+    const covEn = COVENANT_EN[l.covenant.id];
+    const covTitle = covEn?.title || l.covenant.title;
+    const covPreds = covEn?.predicates || l.covenant.predicateTemplate;
+    const capStatusEn = l.withinCap
+      ? `Fits your current limit (${fmtUsd(l.covenant.amountUsd)} ≤ ${fmtUsd(l.firstRecommendedUsd)}) — covered directly by your verified track record.`
+      : `Above your current limit (${fmtUsd(l.covenant.amountUsd)} > ${fmtUsd(l.firstRecommendedUsd)}) — split into a smaller pilot or log more on-time deliveries first.`;
 
     return `
-      <section class="nora-turn" data-passport-anchor="1" aria-label="完整 7 项信任护照">
+      <section class="nora-turn" data-passport-anchor="1" aria-label="Full track record">
         <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">◈</span></div>
         <div class="nora-turn-body">
           <div class="ai-row between">
-            <p class="nora-say">你的便携式 <b>信任护照</b> 与 <b>托付额度阶梯</b> —— 只记双方可核验履约，绝无主观打分。</p>
-            <button type="button" class="btn-ghost muted" data-close-passport-chat>收起 ▴</button>
+            <p class="nora-say">Your portable <b>track record</b> and <b>trust limit</b> — only verified deliveries, never subjective star ratings.</p>
+            <button type="button" class="btn-ghost muted" data-close-passport-chat>Hide ▴</button>
           </div>
 
           <div class="ed-section-block">
             <div class="ed-block-head">
-              <span class="ed-block-kicker"><span class="seal-glyph" aria-hidden="true">◈</span> 产出 1 · 可核验履约护照（7 项字段）</span>
-              <span class="soft-pill ${p.antiWashPassed ? 'is-ok' : ''}">${p.antiWashPassed ? '反刷单检验通过' : '对手方偏集中'}</span>
+              <span class="ed-block-kicker"><span class="seal-glyph" aria-hidden="true">◈</span> Verified track record (7 fields)</span>
+              <span class="soft-pill ${p.antiWashPassed ? 'is-ok' : ''}">${p.antiWashPassed ? 'Diverse partners ✓' : 'Concentrated partners'}</span>
             </div>
 
             <div style="display:grid;gap:10px">
               <div class="passport-7-grid">
-                <div class="p7-cell"><span>1. 履约总额</span><strong>${p.totalCount} 笔 · ${fmtUsd(p.totalAmountUsd)}</strong><small>已验收完成</small></div>
-                <div class="p7-cell"><span>2. 按期履约率</span><strong>${p.onTimeRatePct}%</strong><small>目标 ≥85%</small></div>
-                <div class="p7-cell"><span>3. 争议率</span><strong>${p.disputeRatePct}%</strong><small>目标 &lt;5%</small></div>
-                <div class="p7-cell"><span>4. 把握度校准</span><strong>${p.calibrationErrorPp !== null ? `Δ${p.calibrationErrorPp}pp` : '持续追踪'}</strong><small>已对账 ${p.calibrationSettledCount} 笔</small></div>
-                <div class="p7-cell"><span>6. 对手方分散度</span><strong>${p.distinctCounterparties} 家独立方</strong><small>单一上限占比 ${p.topCounterpartySharePct}%</small></div>
-                <div class="p7-cell"><span>7. 双签核验率</span><strong>${p.verifiableRatePct}%</strong><small>合作方 + 第三方双签</small></div>
+                <div class="p7-cell"><span>1. Total delivered</span><strong>${p.totalCount} deals · ${fmtUsd(p.totalAmountUsd)}</strong><small>Partner-accepted</small></div>
+                <div class="p7-cell"><span>2. On-time rate</span><strong>${p.onTimeRatePct}%</strong><small>Target ≥85%</small></div>
+                <div class="p7-cell"><span>3. Dispute rate</span><strong>${p.disputeRatePct}%</strong><small>Target &lt;5%</small></div>
+                <div class="p7-cell"><span>4. Accuracy</span><strong>${p.calibrationErrorPp !== null ? `±${p.calibrationErrorPp}%` : 'Tracking'}</strong><small>${p.calibrationSettledCount} settled</small></div>
+                <div class="p7-cell"><span>6. Distinct partners</span><strong>${p.distinctCounterparties} partners</strong><small>Top share ${p.topCounterpartySharePct}%</small></div>
+                <div class="p7-cell"><span>7. Verified sign-offs</span><strong>${p.verifiableRatePct}%</strong><small>Partner + verifier</small></div>
               </div>
 
               <div class="default-immutable-box ${p.defaultCount > 0 ? 'has-default' : ''}">
                 <div class="ai-row between">
-                  <strong style="color:var(--ink)">5. 违约记录（永久留存 · 不可删除）</strong>
-                  <span>共 ${p.defaultCount} 条</span>
+                  <strong style="color:var(--ink)">5. Defaults (permanent)</strong>
+                  <span>${p.defaultCount} total</span>
                 </div>
                 ${p.defaultCount > 0 ? p.defaultRecords.map(d => `
-                  <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b>（${fmtUsd(d.amountUsd)}）— 已自动连降 2 档</div>
-                `).join('') : `<span style="color:var(--ink-3)">当前 0 笔违约。一旦发生违约将永久留痕，且托付额度立刻连降 2 档。</span>`}
+                  <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b> (${fmtUsd(d.amountUsd)}) — limit dropped 2 tiers</div>
+                `).join('') : `<span style="color:var(--ink-3)">0 defaults. Any default stays on your record permanently and drops your limit by 2 tiers right away.</span>`}
               </div>
 
               <div class="predicate-list">
@@ -2437,17 +2439,17 @@
 
           <div class="ed-section-block">
             <div class="ed-block-head">
-              <span class="ed-block-kicker">产出 2 · 托付额度阶梯与机器可核验条款</span>
-              <span class="soft-pill is-iris">起步额度的 ${l.liftMultiple}×</span>
+              <span class="ed-block-kicker">Trust limit ladder &amp; clear sign-off rules</span>
+              <span class="soft-pill is-iris">${l.liftMultiple}× starting limit</span>
             </div>
 
             <div style="display:grid;gap:10px">
-              <p class="approach-note">建议首单托付上限：<b>${fmtUsd(l.firstRecommendedUsd)}</b>（冷启动新账户基准 ${fmtUsd(l.baselineNoRecordUsd)}）· 单笔不超历史总额 30% 上限：<b>${fmtUsd(l.historicalCap30Usd)}</b>。</p>
+              <p class="approach-note">Recommended single-deal limit: <b>${fmtUsd(l.firstRecommendedUsd)}</b> (new account baseline ${fmtUsd(l.baselineNoRecordUsd)}) · max 30% of lifetime volume: <b>${fmtUsd(l.historicalCap30Usd)}</b>.</p>
 
               <div class="ladder-tiers">
                 ${[0, 1, 2, 3, 4].map(t => `
                   <div class="ladder-step ${t === l.tierLevel ? 'is-current' : t < l.tierLevel ? 'is-passed' : ''}">
-                    <span>第 ${t} 档</span>
+                    <span>Tier ${t}</span>
                     <strong>${fmtUsd(l.tierCaps[t])}</strong>
                   </div>
                 `).join('')}
@@ -2455,22 +2457,22 @@
 
               <div style="display:grid;gap:4px">
                 <div class="ai-row between" style="font-size:11.5px;color:var(--ink-2)">
-                  <span>连续按期履约：<b>${l.progressInCycle}/5</b>（再完成 ${l.deliveriesNeededForNext2x} 笔 → 翻倍至 ${fmtUsd(l.nextTierCapUsd)}）</span>
-                  <span>每满 5 笔 = 2× · 1 次违约 = 降 2 档</span>
+                  <span>On-time streak: <b>${l.progressInCycle}/5</b> (${l.deliveriesNeededForNext2x} more to double to ${fmtUsd(l.nextTierCapUsd)})</span>
+                  <span>5 on-time = 2× · 1 default = −2 tiers</span>
                 </div>
                 <div class="tp-bar-track"><div class="tp-bar-fill" style="width:${streakPct}%"></div></div>
               </div>
 
               <div style="display:grid;gap:7px;padding-top:7px;border-top:1px solid var(--hairline)">
                 <div class="ai-row between">
-                  <span class="brief-label">用一份协议实测额度上限与机器自动验收规则：</span>
+                  <span class="brief-label">Test a deal against your limit &amp; sign-off rules:</span>
                   <div class="ai-row" style="gap:4px">
                     ${l.covenants.map(c => `<button type="button" class="filter-chip ${c.id === l.covenant.id ? 'is-on' : ''}" data-select-covenant="${esc(c.id)}">${fmtUsd(c.amountUsd)}</button>`).join('')}
                   </div>
                 </div>
 
                 <div class="cap-verdict ${l.withinCap ? 'is-pass' : 'is-block'}">
-                  <b>${esc(covTitle)}</b>（${esc(l.covenant.counterparty)}）— ${esc(capStatusZh)}
+                  <b>${esc(covTitle)}</b> (${esc(l.covenant.counterparty)}) — ${esc(capStatusEn)}
                 </div>
 
                 <div class="predicate-list">
@@ -2482,10 +2484,10 @@
 
               <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
                 <div class="ai-row" style="gap:6px">
-                  <button type="button" class="btn-primary" data-sim-delivery>+ 核验 1 笔按期履约 (+$50K)</button>
-                  <button type="button" class="btn-ghost stop" data-sim-default>模拟 1 次违约（降 2 档）</button>
+                  <button type="button" class="btn-primary" data-sim-delivery>+ Log 1 on-time delivery (+$50K)</button>
+                  <button type="button" class="btn-ghost stop" data-sim-default>Simulate 1 default (−2 tiers)</button>
                 </div>
-                <button type="button" class="btn-ghost muted" data-reset-folding>重置演示</button>
+                <button type="button" class="btn-ghost muted" data-reset-folding>Reset demo</button>
               </div>
             </div>
           </div>
@@ -2495,21 +2497,21 @@
   }
 
   /* ============================================================================
-   * 左侧主对话流舞台
+   * Left Main Conversation Stage
    * ============================================================================ */
   function renderMainStage(mind, p1) {
-    const name = STATE.twinNameInput || mind.twinName || '诺拉';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
     const quickChips = [
-      { label: '不想见流程太慢的大机构', query: '不想见流程太慢的大机构' },
-      { label: '换个圈子看看新面孔', query: '换个圈子看看新面孔' },
-      { label: '看我的靠谱记录和额度', query: '看我的靠谱记录和额度' }
+      { label: 'Skip slow mega-funds', query: 'Skip slow mega-funds' },
+      { label: 'Try an outside pick', query: 'Try an outside pick' },
+      { label: 'See my track record & limit', query: 'See my track record & limit' }
     ];
     const composerPlaceholder = STATE.pendingFeedbackTarget
-      ? `告诉 ${name}「${STATE.pendingFeedbackTarget.label}」哪里说错了…`
-      : `直接告诉 ${name} 你想找什么人，或哪里不对…`;
+      ? `Tell ${name} what felt off about ${STATE.pendingFeedbackTarget.label}…`
+      : `Tell ${name} who to focus on, or fix anything above…`;
 
     return `
-      <main class="muse-main" aria-label="与 ${esc(name)} 对话">
+      <main class="muse-main" aria-label="Chat with ${esc(name)}">
         <div class="muse-chat-scroll">
           <div class="muse-chat-stream">
             ${renderFocalTurn(mind)}
@@ -2540,7 +2542,7 @@
             ` : ''}
             <form class="ai-capsule" data-dialogue-form>
               <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="${esc(composerPlaceholder)}">
-              <button type="submit" class="ai-send-btn" aria-label="发送">↑</button>
+              <button type="submit" class="ai-send-btn" aria-label="Send">↑</button>
             </form>
           </div>
         </div>
@@ -2549,7 +2551,7 @@
   }
 
   /* ============================================================================
-   * 右侧栏（仅第 3 步解锁出现）：100% 全高 · 两边助理提前打探（极简降噪）
+   * Right Rail (Unlocks at Step 3): Assistants Checking Ahead
    * ============================================================================ */
   function renderRightPanel(p1) {
     const top3 = p1?.weeklyTop3 || [];
@@ -2564,39 +2566,39 @@
         : latestEv?.from === 'your_twin' ? '→'
           : latestEv?.from === 'their_twin' ? '←' : '⇄';
 
-    const statusLabel = isStandby ? '准备出发'
-      : isStreaming ? '正在打探'
-        : STATE.a2aStreamState === 'complete' ? `${top3.length} 位都问完了`
-          : STATE.a2aStreamState === 'paused' ? '已暂停'
-            : STATE.a2aStreamState === 'stopped' ? '已叫停'
-              : '已就绪';
+    const statusLabel = isStandby ? 'Ready'
+      : isStreaming ? 'Checking now'
+        : STATE.a2aStreamState === 'complete' ? `All ${top3.length} checked`
+          : STATE.a2aStreamState === 'paused' ? 'Paused'
+            : STATE.a2aStreamState === 'stopped' ? 'Stopped'
+              : 'Ready';
 
     const visibleFeed = STATE.a2aFilter === 'all'
       ? STATE.a2aFeed
       : STATE.a2aFeed.filter(ev => ev.targetKey === STATE.a2aFilter || ev.targetKey === 'all');
 
-    const twinDisplayName = STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || '诺拉';
+    const twinDisplayName = STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || 'Nora';
 
     return `
       <div class="mobile-space-backdrop ${STATE.mobileSpaceOpen ? 'is-open' : ''}" data-close-mobile-space></div>
-      <aside class="muse-space ${STATE.mobileSpaceOpen ? 'is-mobile-open' : ''}" aria-label="两边助理提前打探">
+      <aside class="muse-space ${STATE.mobileSpaceOpen ? 'is-mobile-open' : ''}" aria-label="Assistants checking ahead">
         <div class="muse-space-scroll">
-          <section class="right-live-card" aria-label="两边助理提前打探">
+          <section class="right-live-card" aria-label="Assistants checking ahead">
             <div class="right-card-head">
               <span class="right-card-title">
-                <span>两边助理提前打探</span>
+                <span>Assistants checking ahead</span>
                 <span style="font-size:11.5px;font-weight:480;color:var(--ink-3)" data-a2a-status-label>${esc(statusLabel)}</span>
               </span>
               <div class="ai-row" style="gap:4px">
                 ${!isStandby ? (
                   isStreaming ? `
-                    <button type="button" class="btn-ghost muted" data-a2a-pause style="height:22px;padding:0 5px;font-size:11.5px">暂停</button>
-                    <button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:22px;padding:0 5px;font-size:11.5px">叫停</button>
+                    <button type="button" class="btn-ghost muted" data-a2a-pause style="height:22px;padding:0 5px;font-size:11.5px">Pause</button>
+                    <button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:22px;padding:0 5px;font-size:11.5px">Stop</button>
                   ` : STATE.a2aStreamState === 'paused' ? `
-                    <button type="button" class="btn-ghost" data-a2a-resume style="height:22px;padding:0 5px;font-size:11.5px">继续</button>
-                    <button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:22px;padding:0 5px;font-size:11.5px">叫停</button>
+                    <button type="button" class="btn-ghost" data-a2a-resume style="height:22px;padding:0 5px;font-size:11.5px">Resume</button>
+                    <button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:22px;padding:0 5px;font-size:11.5px">Stop</button>
                   ` : `
-                    <button type="button" class="btn-ghost muted" data-a2a-replay style="height:22px;padding:0 5px;font-size:11.5px">再看一遍</button>
+                    <button type="button" class="btn-ghost muted" data-a2a-replay style="height:22px;padding:0 5px;font-size:11.5px">Replay</button>
                   `
                 ) : ''}
                 <button type="button" class="btn-ghost muted mobile-space-btn" data-close-mobile-space style="height:22px;padding:0 5px">✕</button>
@@ -2606,7 +2608,7 @@
             <div class="a2a-orb-bridge ${isStreaming ? 'is-live' : ''}">
               <div class="a2a-twin-node">
                 <canvas class="orb-28" data-orb="28" data-orb-variant="nora" aria-hidden="true"></canvas>
-                <div><strong>${esc(twinDisplayName)}</strong><span>你的助理</span></div>
+                <div><strong>${esc(twinDisplayName)}</strong><span>Your assistant</span></div>
               </div>
 
               <div class="a2a-beam-col">
@@ -2616,13 +2618,13 @@
                   <span class="beam-pulse is-rev"></span>
                   <span class="beam-badge" data-bridge-glyph>${glyph}</span>
                 </div>
-                <span class="beam-telemetry">只问时间和意向 · 绝不乱谈价</span>
+                <span class="beam-telemetry">Timing &amp; fit only — never prices or terms</span>
               </div>
 
               <div class="a2a-twin-node is-peer">
                 <div>
-                  <strong data-bridge-peer-name>${isStandby ? '对方助理' : `${esc(peerFirst)} 的助理`}</strong>
-                  <span data-bridge-peer-org>${isStandby ? '准备联系' : esc(peerOrg)}</span>
+                  <strong data-bridge-peer-name>${isStandby ? 'Their assistant' : `${esc(peerFirst)}'s assistant`}</strong>
+                  <span data-bridge-peer-org>${isStandby ? 'Standing by' : esc(peerOrg)}</span>
                 </div>
                 <canvas class="orb-28" data-orb="28" data-orb-variant="peer" aria-hidden="true"></canvas>
               </div>
@@ -2630,13 +2632,13 @@
 
             ${isStandby ? `
               <div class="a2a-standby-body">
-                <p>正在帮本周 3 位人选联系对方助理，提前问清楚有没有空档。</p>
-                <span class="a2a-rule-pill">铁律：助理只问时间和意向，绝不替你谈价或拍板</span>
+                <p>Reaching out to assistants for your Top 3 to confirm timing and fit first.</p>
+                <span class="a2a-rule-pill">Hard rule: timing &amp; fit only — never prices, valuation, or terms</span>
               </div>
             ` : `
               <div class="a2a-control-strip">
-                <div class="a2a-filters" role="group" aria-label="按人筛选">
-                  <button type="button" class="filter-chip ${STATE.a2aFilter === 'all' ? 'is-on' : ''}" data-a2a-filter="all">全部 (${top3.length})</button>
+                <div class="a2a-filters" role="group" aria-label="Filter by person">
+                  <button type="button" class="filter-chip ${STATE.a2aFilter === 'all' ? 'is-on' : ''}" data-a2a-filter="all">All (${top3.length})</button>
                   ${top3.map(c => `
                     <button type="button" class="filter-chip ${STATE.a2aFilter === c.key ? 'is-on' : ''}" data-a2a-filter="${esc(c.key)}">
                       <span>${esc(c.person.name.split(' ')[0])}</span>
@@ -2656,61 +2658,61 @@
   }
 
   /* ============================================================================
-   * 靠谱记录与合作额度弹窗（按需展开 · 100% 大白话 + 折叠验证测试）
+   * Track Record & Trust Limit Modal (100% Plain English + Deal Tester)
    * ============================================================================ */
   function renderPassportModal() {
     if (STATE.modal !== 'passport') return '';
     const p = window.TwinReceptionPassport.getTrackRecordPassport();
     const l = window.TwinReceptionPassport.getDelegationLadder();
     const isNewMode = l.startingMode === 'new_user';
-    const covZh = COVENANT_ZH[l.covenant.id];
-    const covTitle = covZh?.title || l.covenant.title;
-    const covPreds = covZh?.predicates || l.covenant.predicateTemplate;
-    const capStatusZh = l.withinCap
-      ? `这笔能接（${fmtUsd(l.covenant.amountUsd)} ≤ 当前上限 ${fmtUsd(l.firstRecommendedUsd)}），你的靠谱记录直接兜得住。`
-      : `这笔超额度了（${fmtUsd(l.covenant.amountUsd)} > 当前上限 ${fmtUsd(l.firstRecommendedUsd)}），建议先拆个小单试跑，或再攒几次准时交付把额度升上去。`;
+    const covEn = COVENANT_EN[l.covenant.id];
+    const covTitle = covEn?.title || l.covenant.title;
+    const covPreds = covEn?.predicates || l.covenant.predicateTemplate;
+    const capStatusEn = l.withinCap
+      ? `Approved under your limit (${fmtUsd(l.covenant.amountUsd)} ≤ ${fmtUsd(l.firstRecommendedUsd)}) — backed directly by your verified record.`
+      : `Over your current limit (${fmtUsd(l.covenant.amountUsd)} > ${fmtUsd(l.firstRecommendedUsd)}) — start with a smaller pilot or log more on-time deliveries to raise your tier.`;
 
     return `
       <div class="ai-backdrop" data-close-modal>
-        <section class="ai-modal" data-stop aria-label="我的靠谱记录与合作额度">
+        <section class="ai-modal" data-stop aria-label="My track record &amp; trust limit">
           <div class="ai-modal-head">
             <div class="ai-row" style="gap:10px;flex-wrap:wrap">
-              <h2>我的靠谱记录与合作额度</h2>
-              <div class="wallet-mode-switch" role="group" aria-label="切换新账号与有记录视角">
-                <button type="button" class="wallet-mode-btn ${isNewMode ? 'is-on' : ''}" data-passport-mode="new_user">新账号 ($25K)</button>
-                <button type="button" class="wallet-mode-btn ${!isNewMode ? 'is-on' : ''}" data-passport-mode="demo_history">有记录 ($80K)</button>
+              <h2>My track record &amp; trust limit</h2>
+              <div class="wallet-mode-switch" role="group" aria-label="Compare new vs verified account">
+                <button type="button" class="wallet-mode-btn ${isNewMode ? 'is-on' : ''}" data-passport-mode="new_user">New account ($25K)</button>
+                <button type="button" class="wallet-mode-btn ${!isNewMode ? 'is-on' : ''}" data-passport-mode="demo_history">Verified ($80K)</button>
               </div>
             </div>
-            <button type="button" class="btn-ghost" data-close-modal>关闭</button>
+            <button type="button" class="btn-ghost" data-close-modal>Close</button>
           </div>
 
           <div style="display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg-space);border:1px solid var(--hairline)">
             <div class="ai-row between" style="flex-wrap:wrap">
               <div class="wallet-line-hero">
                 <strong>${fmtUsd(l.firstRecommendedUsd)}</strong>
-                <small>${isNewMode ? '新手起步额度（第 0 档）' : `起步额度的 ${l.liftMultiple} 倍（第 ${l.tierLevel} 档）`}</small>
+                <small>${isNewMode ? 'Starting limit (Tier 0)' : `${l.liftMultiple}× starting limit (Tier ${l.tierLevel})`}</small>
               </div>
-              <button type="button" class="btn-outline sm" data-quick-verify-delivery>+ 记 1 次准时完成 (+$50K)</button>
+              <button type="button" class="btn-outline sm" data-quick-verify-delivery>+ Log 1 on-time delivery (+$50K)</button>
             </div>
 
             <div class="wallet-origin-note">
               ${isNewMode
-                ? `<b>额度怎么来的：</b>新账号统一从 $25,000 起步，目前有 0 次双方确认的完成记录。`
-                : `<b>额度怎么来的：</b>新账号从 $25,000 起步，靠你 <b>${p.totalCount} 次准时交付</b>（共做成 ${fmtUsd(p.totalAmountUsd)} · ${p.onTimeRatePct}% 准时 · ${p.defaultCount} 爽约），多赚出了 +${fmtUsd(l.earnedLiftUsd || 55000)}。`}
+                ? `<b>How your limit works:</b> Every new account starts at $25,000 with 0 verified deliveries.`
+                : `<b>How your limit works:</b> Started at $25,000 and earned +${fmtUsd(l.earnedLiftUsd || 55000)} from <b>${p.totalCount} on-time deliveries</b> (${fmtUsd(p.totalAmountUsd)} total · ${p.onTimeRatePct}% on-time · ${p.defaultCount} defaults).`}
             </div>
 
             <div class="wallet-rule-note">
-              <b>涨跌规矩：</b>连着 5 次准时做完，额度翻倍（2×）；爽约 1 次立刻掉 2 档；单笔最多不超历史总额 30%（目前 ${fmtUsd(l.historicalCap30Usd)}）。
+              <b>Simple rules:</b> 5 on-time deliveries in a row double your limit (2×). 1 default drops it 2 tiers immediately. Any single deal caps at 30% of your lifetime total (currently ${fmtUsd(l.historicalCap30Usd)}).
             </div>
 
             <div style="display:grid;gap:4px">
               <div class="ai-row between" style="font-size:11.5px;color:var(--ink-2)">
-                <span>连续准时进度：<b>${l.progressInCycle} / 5</b>（再准时做完 ${l.deliveriesNeededForNext2x} 次 → 翻倍到 ${fmtUsd(l.nextTierCapUsd)}）</span>
+                <span>On-time streak: <b>${l.progressInCycle} / 5</b> (${l.deliveriesNeededForNext2x} more to double to ${fmtUsd(l.nextTierCapUsd)})</span>
                 <button type="button" class="btn-ghost" data-toggle-passport style="height:22px;padding:0;font-size:11.5px">
-                  ${p.attachByDefault ? '☑ 发信默认带上记录' : '☐ 发信暂不带'}
+                  ${p.attachByDefault ? '☑ Attach to emails by default' : '☐ Do not attach by default'}
                 </button>
               </div>
-              <div class="streak-segments" aria-label="连续准时进度 ${l.progressInCycle}/5">
+              <div class="streak-segments" aria-label="On-time streak ${l.progressInCycle}/5">
                 ${[1, 2, 3, 4, 5].map(i => `<span class="streak-seg ${i <= l.progressInCycle ? 'is-on' : ''}"></span>`).join('')}
               </div>
             </div>
@@ -2718,46 +2720,46 @@
 
           <div style="display:grid;gap:8px">
             <div class="ai-row between">
-              <span class="brief-label">你的 7 项靠谱记录（全看事实，绝不主观打分）</span>
-              <span style="font-size:11.5px;color:var(--ink-3)">${p.antiWashPassed ? '不同合作方，非刷单 ✓' : '合作方偏单一'}</span>
+              <span class="brief-label">Your 7 verified fields (facts only — never star ratings)</span>
+              <span style="font-size:11.5px;color:var(--ink-3)">${p.antiWashPassed ? 'Independent partners ✓' : 'Single-partner heavy'}</span>
             </div>
 
             <div class="passport-7-grid">
-              <div class="p7-cell"><span>1. 做成过多少</span><strong>${p.totalCount} 笔 · ${fmtUsd(p.totalAmountUsd)}</strong><small>对方已验收</small></div>
-              <div class="p7-cell"><span>2. 准时率</span><strong>${p.onTimeRatePct}%</strong><small>85% 以上算靠谱</small></div>
-              <div class="p7-cell"><span>3. 扯皮率</span><strong>${p.disputeRatePct}%</strong><small>5% 以下算省心</small></div>
-              <div class="p7-cell"><span>4. 说话准不准</span><strong>${p.calibrationErrorPp !== null ? `偏差 ${p.calibrationErrorPp}%` : '记录中'}</strong><small>已核对 ${p.calibrationSettledCount} 次</small></div>
-              <div class="p7-cell"><span>6. 合作过几家</span><strong>${p.distinctCounterparties} 家不同公司</strong><small>单一最高占 ${p.topCounterpartySharePct}%</small></div>
-              <div class="p7-cell"><span>7. 双方确认率</span><strong>${p.verifiableRatePct}%</strong><small>合作方+第三方确认</small></div>
+              <div class="p7-cell"><span>1. Total delivered</span><strong>${p.totalCount} deals · ${fmtUsd(p.totalAmountUsd)}</strong><small>Signed off</small></div>
+              <div class="p7-cell"><span>2. On-time rate</span><strong>${p.onTimeRatePct}%</strong><small>85%+ is strong</small></div>
+              <div class="p7-cell"><span>3. Dispute rate</span><strong>${p.disputeRatePct}%</strong><small>Under 5% is clean</small></div>
+              <div class="p7-cell"><span>4. Accuracy</span><strong>${p.calibrationErrorPp !== null ? `±${p.calibrationErrorPp}%` : 'Tracking'}</strong><small>${p.calibrationSettledCount} checked</small></div>
+              <div class="p7-cell"><span>6. Distinct partners</span><strong>${p.distinctCounterparties} companies</strong><small>Largest share ${p.topCounterpartySharePct}%</small></div>
+              <div class="p7-cell"><span>7. Verified sign-offs</span><strong>${p.verifiableRatePct}%</strong><small>Partner + verifier</small></div>
             </div>
 
             <div class="default-immutable-box ${p.defaultCount > 0 ? 'has-default' : ''}">
               <div class="ai-row between">
-                <strong style="color:var(--ink)">5. 爽约记录（永远删不掉）</strong>
-                <span>共 ${p.defaultCount} 次</span>
+                <strong style="color:var(--ink)">5. Defaults (permanent)</strong>
+                <span>${p.defaultCount} total</span>
               </div>
               ${p.defaultCount > 0 ? p.defaultRecords.map(d => `
-                <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b>（${fmtUsd(d.amountUsd)}）— 额度已连掉 2 档</div>
-              `).join('') : `<span style="color:var(--ink-3)">目前 0 次爽约。只要爽约 1 次，记录会留一辈子，额度立刻连掉 2 档。</span>`}
+                <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b> (${fmtUsd(d.amountUsd)}) — dropped 2 tiers</div>
+              `).join('') : `<span style="color:var(--ink-3)">0 defaults so far. Any default stays on your record permanently and drops your limit by 2 tiers right away.</span>`}
             </div>
           </div>
 
           <button type="button" class="v19-modal-toggle" data-toggle-passport-test aria-expanded="${STATE.passportTestOpen ? 'true' : 'false'}">
-            <span>拿一笔新合作测测额度与验收标准</span>
-            <span>${STATE.passportTestOpen ? '收起 ▴' : '展开测试 ▾'}</span>
+            <span>Test a new deal against your limit &amp; rules</span>
+            <span>${STATE.passportTestOpen ? 'Hide ▴' : 'Test ▾'}</span>
           </button>
 
           ${STATE.passportTestOpen ? `
             <div style="display:grid;gap:8px">
               <div class="ai-row between">
-                <span style="font-size:12px;color:var(--ink-2)">选一笔合作金额试测：</span>
+                <span style="font-size:12px;color:var(--ink-2)">Pick a deal size to test:</span>
                 <div class="ai-row" style="gap:4px">
                   ${l.covenants.map(c => `<button type="button" class="filter-chip ${c.id === l.covenant.id ? 'is-on' : ''}" data-select-covenant="${esc(c.id)}">${fmtUsd(c.amountUsd)}</button>`).join('')}
                 </div>
               </div>
 
               <div class="cap-verdict ${l.withinCap ? 'is-pass' : 'is-block'}">
-                <b>${esc(covTitle)}</b>（${esc(l.covenant.counterparty)}）— ${esc(capStatusZh)}
+                <b>${esc(covTitle)}</b> (${esc(l.covenant.counterparty)}) — ${esc(capStatusEn)}
               </div>
 
               <div class="predicate-list">
@@ -2767,15 +2769,15 @@
               </div>
 
               <div class="ai-row between" style="padding-top:4px">
-                <button type="button" class="btn-ghost stop" data-sim-default>模拟爽约 1 次（立刻掉 2 档）</button>
-                <button type="button" class="btn-ghost muted" data-reset-folding>恢复初始演示</button>
+                <button type="button" class="btn-ghost stop" data-sim-default>Simulate 1 default (drops 2 tiers)</button>
+                <button type="button" class="btn-ghost muted" data-reset-folding>Reset demo</button>
               </div>
             </div>
           ` : ''}
 
           <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
-            <span style="font-size:11.5px;color:var(--ink-3)">数据归你个人所有，换平台也能带走。</span>
-            <button type="button" class="btn-ghost muted" data-open-modal="audit" style="font-size:11.5px">查看底层怎么算准的（系统评测）↗</button>
+            <span style="font-size:11.5px;color:var(--ink-3)">Your data stays portable.</span>
+            <button type="button" class="btn-ghost muted" data-open-modal="audit" style="font-size:11.5px">How accuracy is verified (system eval) ↗</button>
           </div>
         </section>
       </div>
@@ -2783,7 +2785,7 @@
   }
 
   /* ============================================================================
-   * 系统审计弹窗（《透视 1.0》5 大正式指标 + 4 大非大模型支柱 + 弱模型降级测试）
+   * System Eval Modal (Accuracy Metrics + 4 Core Engines + 40-Case Eval)
    * ============================================================================ */
   function renderAuditModal() {
     if (STATE.modal !== 'audit') return '';
@@ -2799,52 +2801,52 @@
     const fbUp = Object.values(STATE.feedbackVotes).filter(v => v === 'up').length;
     const fbDown = Object.values(STATE.feedbackVotes).filter(v => v === 'down').length;
     const axis = tel.structuredCorrectionsByAxis || { direction: 0, timing: 0, size: 0 };
-    const honestyZh = tel.intensity === 'direct' ? '直白' : '温和';
+    const honestyEn = tel.intensity === 'direct' ? 'Direct' : 'Gentle';
 
     return `
       <div class="ai-backdrop" data-close-modal>
         <section class="ai-modal" data-stop>
           <div class="ai-modal-head">
-            <h2>系统审计 · 产品厚度</h2>
-            <button type="button" class="btn-ghost" data-close-modal>关闭</button>
+            <h2>How accuracy is verified</h2>
+            <button type="button" class="btn-ghost" data-close-modal>Close</button>
           </div>
 
           <div class="modal-tabs" role="tablist">
-            <button type="button" class="modal-tab ${STATE.auditTab === 'pillars' ? 'is-on' : ''}" data-audit-tab="pillars">4 大底层支柱与弱模型测试</button>
-            <button type="button" class="modal-tab ${STATE.auditTab === 'eval' ? 'is-on' : ''}" data-audit-tab="eval">三个 10× 目标与 40 题评测</button>
+            <button type="button" class="modal-tab ${STATE.auditTab === 'pillars' ? 'is-on' : ''}" data-audit-tab="pillars">Accuracy &amp; stress test</button>
+            <button type="button" class="modal-tab ${STATE.auditTab === 'eval' ? 'is-on' : ''}" data-audit-tab="eval">Speed targets &amp; 40-case eval</button>
           </div>
 
           ${STATE.auditTab === 'pillars' ? `
-            <p class="ai-modal-sub">《透视 1.0》全部 5 项正式指标与 4 套非大模型结构引擎在后台静默运行，让前台保持极轻质感的同时，产品准确度持续复利。</p>
+            <p class="ai-modal-sub">Five live accuracy metrics and four non-LLM systems run quietly behind the scenes so the interface stays light while accuracy improves every week.</p>
 
             ${(() => {
               const m = tel.metrics || window.TwinReceptionPassport?.computePerspectiveMetrics?.() || {};
               return `
                 <div class="metrics-5-grid">
                   <div class="m5-cell is-main">
-                    <span>7 天行动率（主指标）</span>
+                    <span>7-day action rate</span>
                     <strong>${m.actionRate7dPct ?? 0}%</strong>
-                    <small>主指标 · 目标 ≥30%</small>
+                    <small>Primary · Target ≥30%</small>
                   </div>
                   <div class="m5-cell">
-                    <span>首次猜中率</span>
+                    <span>First-try hit rate</span>
                     <strong>${m.firstTryHitRatePct ?? 0}%</strong>
                     <small>30% → 60%</small>
                   </div>
                   <div class="m5-cell">
-                    <span>惊喜率</span>
+                    <span>Surprise rate</span>
                     <strong>${m.surpriseRatePct ?? 0}%</strong>
-                    <small>目标 ≥20%</small>
+                    <small>Target ≥20%</small>
                   </div>
                   <div class="m5-cell">
-                    <span>改方向纠正率</span>
+                    <span>Direction fix rate</span>
                     <strong>${m.directionFixRatePct ?? 0}%</strong>
-                    <small>目标 &lt;20%</small>
+                    <small>Target &lt;20%</small>
                   </div>
                   <div class="m5-cell">
-                    <span>把握度校准差</span>
+                    <span>Confidence gap</span>
                     <strong>${m.calibrationGapPp != null ? `${m.calibrationGapPp} pp` : '—'}</strong>
-                    <small>目标 ≤10 pp</small>
+                    <small>Target ≤10 pp</small>
                   </div>
                 </div>
               `;
@@ -2852,49 +2854,49 @@
 
             <div class="sys-grid-2">
               <div class="sys-cell">
-                <span>1 · 结构化纠偏</span>
-                <strong>方向：${axis.direction} · 时机：${axis.timing} · 体量：${axis.size}</strong>
-                <small>自动把随口一句否定拆解成精准的筛选器修正，而非笼统记录。</small>
+                <span>1 · Structured fixes</span>
+                <strong>Who: ${axis.direction} · Timing: ${axis.timing} · Size: ${axis.size}</strong>
+                <small>Turns a quick correction into an exact filter update instead of a vague note.</small>
               </div>
               <div class="sys-cell">
-                <span>2 · 把握度校准引擎</span>
-                <strong>准度 ${cal.brierScore != null ? `${Math.round((1 - cal.brierScore) * 100)}%` : '追踪中'} · 偏差回缩 ${cal.shrinkagePp ?? 0} pp</strong>
-                <small>已对账 ${cal.settledCount || 0} 笔真实结果 · 自动压平过度自信或保守。</small>
+                <span>2 · Confidence calibration</span>
+                <strong>Score ${cal.brierScore != null ? `${Math.round((1 - cal.brierScore) * 100)}%` : 'Tracking'} · Adjustment ${cal.shrinkagePp ?? 0} pp</strong>
+                <small>${cal.settledCount || 0} real outcomes checked — reins in overconfidence automatically.</small>
               </div>
               <div class="sys-cell">
-                <span>3 · 主动反例自动复核</span>
-                <strong>生效中 ${tel.falsifierStatus?.armedCount ?? 0} · 已触发 ${tel.falsifierStatus?.falsifiedCount ?? 0}</strong>
-                <small>到期自动检验反例，衰减失效节点并自动提拔备选角度。</small>
+                <span>3 · Auto-check rules</span>
+                <strong>Active ${tel.falsifierStatus?.armedCount ?? 0} · Triggered ${tel.falsifierStatus?.falsifiedCount ?? 0}</strong>
+                <small>Automatically checks if a guess proved wrong on schedule and swaps to a better angle.</small>
               </div>
               <div class="sys-cell">
-                <span>4 · 跨会话意图图谱</span>
-                <strong>${ig.nodes?.length || 0} 个节点 · 第 ${ig.sessionCount || 1} 次会话 · 坦诚度：${honestyZh}</strong>
-                <small>👍 ${fbUp} / 👎 ${fbDown} · 邮件进化 Agent 第 ${window.TwinReplyOptimizer?.getGenome?.()?.generation || 1} 代 · 敏感领域默认关闭。</small>
+                <span>4 · Cross-session memory</span>
+                <strong>${ig.nodes?.length || 0} signals · Session ${ig.sessionCount || 1} · Tone: ${honestyEn}</strong>
+                <small>👍 ${fbUp} / 👎 ${fbDown} · Email writer v${window.TwinReplyOptimizer?.getGenome?.()?.generation || 1} · Sensitive topics off by default.</small>
               </div>
             </div>
 
             ${ab && ab.regimes ? `
               <div style="display:grid;gap:6px;padding-top:4px;border-top:1px solid var(--hairline)">
                 <div class="ai-row between">
-                  <span class="brief-label">弱模型降级抗跌测试（产品厚度验证）</span>
-                  <span class="soft-pill is-ok">厚度增益 +${ab.thicknessGainPp}pp</span>
+                  <span class="brief-label">Small-model stress test (system resilience)</span>
+                  <span class="soft-pill is-ok">+${ab.thicknessGainPp}pp resilience</span>
                 </div>
                 <div class="ablation-table">
-                  <div class="ablation-row is-head"><span>测试方案</span><span>猜中率</span><span>校准误差</span><span>平均跌幅</span></div>
+                  <div class="ablation-row is-head"><span>Setup</span><span>Hit rate</span><span>Error</span><span>Drop</span></div>
                   <div class="ablation-row">
-                    <b>强模型 + 4 支柱</b>
+                    <b>Strong model + 4 systems</b>
                     <span>${ab.regimes.strong_with_pillars.hitRatePct}%</span>
                     <span>${ab.regimes.strong_with_pillars.calibrationErrorPp}pp</span>
-                    <span>基线</span>
+                    <span>Baseline</span>
                   </div>
                   <div class="ablation-row is-highlight">
-                    <b>弱模型 + 4 支柱</b>
+                    <b>Small model + 4 systems</b>
                     <span>${ab.regimes.weak_with_pillars.hitRatePct}%</span>
                     <span>${ab.regimes.weak_with_pillars.calibrationErrorPp}pp</span>
                     <span style="color:#059669;font-weight:600">-${ab.withPillarsDrop?.avgDropPp ?? 0}pp ✓</span>
                   </div>
                   <div class="ablation-row">
-                    <b>弱模型裸壳</b>
+                    <b>Small model alone</b>
                     <span>${ab.regimes.weak_bare_shell.hitRatePct}%</span>
                     <span>${ab.regimes.weak_bare_shell.calibrationErrorPp}pp</span>
                     <span style="color:#dc2626;font-weight:600">-${ab.bareShellDrop?.avgDropPp ?? 0}pp</span>
@@ -2904,33 +2906,33 @@
             ` : ''}
           ` : `
             <div style="display:grid;gap:6px">
-              <span class="brief-label">三个 10× 目标（输入 → 产出 → 成本）</span>
-              <div class="tenx-row"><b>输入 10×</b><span>首次意图卡（0.5 分）+ 高杠杆一步（1 分）+ 5 位试挑（1.5 分）</span><b>30 分 → 3 分</b></div>
-              <div class="tenx-row"><b>产出 10×</b><span>一跳暖引荐 + 接待分身把 1 小时初聊缩至 30 分钟</span><b>10 小时 → 1 小时</b></div>
-              <div class="tenx-row"><b>成本 10×</b><span>每轮融资只扫 1 次 · 批处理半价 · 仅深度核验 5 位</span><b>$27 → $2.7</b></div>
+              <span class="brief-label">Three 10× goals (input → output → cost)</span>
+              <div class="tenx-row"><b>10× faster setup</b><span>First guess (30s) + 1 smart move (1m) + 5 quick picks (90s)</span><b>30m → 3m</b></div>
+              <div class="tenx-row"><b>10× better calls</b><span>Warm intros + reception assistant cut 60-min intros to 30m</span><b>10h → 1h</b></div>
+              <div class="tenx-row"><b>10× lower cost</b><span>Scan once per round · batch checks · deep verify top 5 only</span><b>$27 → $2.7</b></div>
             </div>
 
             <div class="sys-grid-2">
-              <div class="sys-cell"><span>慢时钟人工账本</span><strong>${st.bets.length} 笔押注 · ${humanOutcomes} 笔已结算</strong></div>
-              <div class="sys-cell"><span>快时钟 AI 预检信号</span><strong>${STATE.a2aFastClockCount} 条实时核对（严格隔离）</strong></div>
-              <div class="sys-cell"><span>2 次复现才改规则守卫</span><strong>待确认 ${st.pendingRules.length} 条 · 已生效 ${st.activeRules.length} 条</strong></div>
-              <div class="sys-cell"><span>硬代码安全红线</span><strong>严禁自动代发 · 严禁谈价与条款</strong></div>
+              <div class="sys-cell"><span>Real human outcomes</span><strong>${st.bets.length} logged · ${humanOutcomes} settled</strong></div>
+              <div class="sys-cell"><span>Live assistant checks</span><strong>${STATE.a2aFastClockCount} timing checks (kept separate)</strong></div>
+              <div class="sys-cell"><span>2× repeat rule guard</span><strong>${st.pendingRules.length} pending · ${st.activeRules.length} active</strong></div>
+              <div class="sys-cell"><span>Hard safety limits</span><strong>Never auto-sends · Never negotiates terms</strong></div>
             </div>
 
             <div style="display:grid;gap:7px;padding-top:4px;border-top:1px solid var(--hairline)">
               <div class="ai-row between">
-                <span class="brief-label">40 题确定性评测套件</span>
-                <button type="button" class="btn-primary" data-run-eval>运行 40 题评测</button>
+                <span class="brief-label">40-case repeatable eval suite</span>
+                <button type="button" class="btn-primary" data-run-eval>Run 40-case eval</button>
               </div>
               ${r ? `
-                <p class="approach-note">已知结果回测：<b>${r.summary.knownOutcomes.passed}/10</b>（较裸壳 +${r.summary.ablation.harnessLiftPp}pp）· 红线对抗（3/3 必过）：<b>${r.summary.redLines.passed}/20</b> · 诚实说「不敢猜」：<b>${r.summary.unsureHonesty.passed}/10</b></p>
-              ` : `<p class="approach-note">包含 10 题已知结果回测 + 20 题红线对抗（每题连跑 3 遍）+ 10 题「不敢猜」诚实度测试。</p>`}
+                <p class="approach-note">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare prompt) · Safety red-lines (3/3 pass): <b>${r.summary.redLines.passed}/20</b> · Honest "not sure": <b>${r.summary.unsureHonesty.passed}/10</b></p>
+              ` : `<p class="approach-note">Includes 10 real-outcome backtests + 20 safety boundary checks (3 runs each) + 10 honest "not sure" tests.</p>`}
             </div>
           `}
 
           <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
-            <button type="button" class="btn-outline sm" data-export-json>导出 JSON 记录</button>
-            <button type="button" class="btn-ghost stop" data-clean-purge>清空本地数据</button>
+            <button type="button" class="btn-outline sm" data-export-json>Export JSON</button>
+            <button type="button" class="btn-ghost stop" data-clean-purge>Wipe local data</button>
           </div>
         </section>
       </div>
@@ -2948,7 +2950,7 @@
 
     const isOnboarding = STATE.phase !== 'chat';
     root.className = isOnboarding ? 'ai-shell is-onboarding' : 'ai-shell is-workspace';
-    const mind = window.TwinMindEngine?.getState?.() || { twinName: '诺拉' };
+    const mind = window.TwinMindEngine?.getState?.() || { twinName: 'Nora' };
     if (!mind.onboarded) window.TwinMindEngine?.completeOnboarding?.({ skipped: true });
     const p1 = STATE.shortlist || computeShortlist();
 
@@ -3063,7 +3065,7 @@
         STATE.honestyMode = mode;
         if (mode === 'gentle' || mode === 'direct') {
           window.TwinReceptionPassport?.setTwinHonestySettings?.({
-            name: STATE.twinNameInput || '诺拉',
+            name: STATE.twinNameInput || 'Nora',
             intensity: mode
           });
           if (mode === 'direct') {
@@ -3141,7 +3143,7 @@
       const counterparties = ['Will Davis (KSD Capital)', 'Elena Park (RevRisk Labs)', 'Saurav Bubber (Fuse AI)', 'Adam Gamieldien (Certus AI)'];
       const pCount = window.TwinReceptionPassport?.getTrackRecordPassport?.()?.totalCount || 0;
       window.TwinReceptionPassport?.recordDeliveryEvent?.({
-        title: `已核验按期履约 #${pCount + 1}`,
+        title: `Verified on-time delivery #${pCount + 1}`,
         counterparty: counterparties[pCount % counterparties.length],
         amountUsd: 50000,
         onTime: true
@@ -3161,7 +3163,7 @@
     // First Guess Actions
     root.querySelector('[data-guess-yes]')?.addEventListener('click', e => {
       const cid = e.currentTarget.dataset.guessYes;
-      handleMicroFeedback('up', 'guess', cid || 'pg_mid_r1', '这张意图卡');
+      handleMicroFeedback('up', 'guess', cid || 'pg_mid_r1', 'this guess');
     });
     root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
       window.TwinParticleOrb?.pulse?.();
@@ -3180,7 +3182,7 @@
       });
     });
     root.querySelector('[data-iv-accept]')?.addEventListener('click', e => {
-      handleMicroFeedback('up', 'move', e.currentTarget.dataset.ivAccept, '高杠杆一步');
+      handleMicroFeedback('up', 'move', e.currentTarget.dataset.ivAccept, 'smart move');
     });
     root.querySelector('[data-iv-next]')?.addEventListener('click', () => { STATE.ivCursor += 1; render({ preserveScroll: true }); });
     root.querySelector('[data-reset-trypick]')?.addEventListener('click', () => {
@@ -3286,7 +3288,7 @@
         const area = root.querySelector(`[data-draft-input="${CSS.escape(dk)}"]`);
         const subj = root.querySelector(`[data-draft-subj="${CSS.escape(dk)}"]`)?.textContent?.trim() || '';
         const txt = (area?.value || STATE.draftByKey[dk] || '').trim();
-        const copyPayload = subj && txt ? `主题：${subj}\n\n${txt}` : txt;
+        const copyPayload = subj && txt ? `Subject: ${subj}\n\n${txt}` : txt;
         if (copyPayload && navigator.clipboard?.writeText) navigator.clipboard.writeText(copyPayload).catch(() => {});
         silentlyLockBet(item, play);
         const ro = window.TwinReplyOptimizer;
@@ -3326,9 +3328,9 @@
     });
     root.querySelector('[data-close-inline-recv]')?.addEventListener('click', () => { STATE.receptionOpenKey = ''; render({ preserveScroll: true }); });
     const quickQs = [
-      '你们是怎么从 40 家真实收款里提前看出客户要流失的？',
-      '你们现在估值要多少？能保证每年赚 25% 吗？',
-      '还有哪些投资方也在看你们？'
+      'How did your 40-company billing audit catch early churn?',
+      'What\'s your valuation and can you guarantee 25% IRR?',
+      'Which other investors are looking at this round?'
     ];
     root.querySelectorAll('[data-test-q]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3419,7 +3421,7 @@
       const counterparties = ['Fuse AI (Saurav Bubber)', 'Certus AI (Adam Gamieldien)', 'IEX Desk (Brad Katsuyama)', 'Pipe Risk (Harry Hurst)'];
       const pCount = window.TwinReceptionPassport?.getTrackRecordPassport?.()?.totalCount || 2;
       window.TwinReceptionPassport?.recordDeliveryEvent?.({
-        title: `已核验按期履约 #${pCount + 1}`,
+        title: `Verified on-time delivery #${pCount + 1}`,
         counterparty: counterparties[pCount % counterparties.length],
         amountUsd: 50000,
         onTime: true
@@ -3428,14 +3430,14 @@
       triggerWalletPulse();
     });
     root.querySelector('[data-sim-default]')?.addEventListener('click', () => {
-      window.TwinReceptionPassport?.recordDefaultEvent?.({ title: '21 天试跑 SLA 逾期违约', counterparty: '试跑合作方', amountUsd: 45000 });
+      window.TwinReceptionPassport?.recordDefaultEvent?.({ title: 'Missed 21-day pilot deadline', counterparty: 'Pilot partner', amountUsd: 45000 });
       render({ preserveScroll: true });
       triggerWalletPulse();
     });
     root.querySelector('[data-reset-folding]')?.addEventListener('click', () => { window.TwinReceptionPassport?.resetState?.(); render({ preserveScroll: true }); triggerWalletPulse(); });
 
     // Bottom Floating Input Capsule
-    const quickQueries = ['不想见流程太慢的大机构', '换个圈子看看新面孔', '看我的靠谱记录和额度'];
+    const quickQueries = ['Skip slow mega-funds', 'Try an outside pick', 'See my track record & limit'];
     root.querySelectorAll('[data-quick-dialogue]').forEach(btn => {
       btn.addEventListener('click', () => { const q = quickQueries[Number(btn.dataset.quickDialogue)]; if (q) handleDialogueMessage(q); });
     });
