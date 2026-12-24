@@ -2061,6 +2061,9 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   outline: none;
 }
 
+#day1TwinApp .ob-name-field:focus-visible,
+#day1TwinApp .ob-custom-inp:focus-visible { outline: none; }
+
 #day1TwinApp .ob-name-field::placeholder { color: var(--ink-muted); font-weight: 400; }
 
 #day1TwinApp .ob-name-submit {
