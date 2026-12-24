@@ -1871,13 +1871,13 @@ body.day1-twin-shell > :not(#day1TwinApp) {
     border-right: none;
   }
 
-  .ai-workspace[data-mobile-view="people"] aside.ai-left,
-  .ai-workspace[data-mobile-view="a2a"] aside.ai-left,
-  .ai-workspace[data-mobile-view="receive"] aside.ai-left {
+  #day1TwinApp .ai-workspace[data-mobile-view="people"] aside.ai-left,
+  #day1TwinApp .ai-workspace[data-mobile-view="a2a"] aside.ai-left,
+  #day1TwinApp .ai-workspace[data-mobile-view="receive"] aside.ai-left {
     display: none;
   }
 
-  .ai-workspace[data-mobile-view="nora"] main.ai-right {
+  #day1TwinApp .ai-workspace[data-mobile-view="nora"] main.ai-right {
     display: none;
   }
 
