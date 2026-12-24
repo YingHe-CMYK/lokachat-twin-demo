@@ -444,4 +444,137 @@ assert.ok(TwinReplyOptimizer.getDraftRules().rules.length >= 4 && typeof TwinRep
 
 console.log(`- Proof L [Self-Evolving Email Agent: Gen 1 -> Gen 2 -> Gen 3 -> Gen 4+ & Rich First Guess]: PASS (Score ${gen1.score.totalScore} -> ${gen2.score.totalScore} -> ${gen3.score.totalScore} -> ${gen4.score.totalScore}/100 | Odds ${gen1.replyOddsPct}% -> ${gen2.replyOddsPct}% -> ${gen3.replyOddsPct}% -> ${gen4.replyOddsPct}% | Fluff ${gen1.score.fluffCount} -> ${gen2.score.fluffCount} | Gen 5 avoid-strip=${!fbRes.nextDraft.body.toLowerCase().includes('self-reported mrr')} | NextCand Gen ${nextCandDraft.generation} score=${nextCandDraft.score.totalScore})`);
 
-console.log('\nALL DEEP CAPABILITY PROOFS (A-L) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof M: Complete 《透视 1.0》 3-Input Persistence, Sting Boundaries, 5 Official Metrics & Folding $25K New-User vs Earned Growth Transparency
+TwinReceptionPassport.resetState();
+
+// M1. Sensitive topics default strictly false; 3-Input persistence (Google Auth, Twin Honesty Profile, Choice-with-Cost)
+const mInitInputs = TwinReceptionPassport.getState().perspective.inputs;
+assert.equal(mInitInputs.twinProfile.sensitiveTopics.health, false, 'Sensitive topic health MUST default false');
+assert.equal(mInitInputs.twinProfile.sensitiveTopics.family, false, 'Sensitive topic family MUST default false');
+assert.equal(mInitInputs.twinProfile.sensitiveTopics.personalFinance, false, 'Sensitive topic personalFinance MUST default false');
+
+const gAuth = TwinReceptionPassport.saveGoogleAuth({
+  email: 'founder@cashflow.io',
+  scopes: ['gmail', 'calendar', 'docs', 'contacts']
+});
+assert.equal(gAuth.connected, true);
+assert.equal(gAuth.email, 'founder@cashflow.io');
+assert.deepEqual(gAuth.scopes, ['gmail', 'calendar', 'docs', 'contacts']);
+
+const honestyGentle = TwinReceptionPassport.setTwinHonestySettings({
+  name: 'Nora',
+  intensity: 'gentle'
+});
+assert.equal(honestyGentle.name, 'Nora');
+assert.equal(honestyGentle.intensity, 'gentle');
+assert.equal(honestyGentle.sensitiveTopics.health, false);
+assert.equal(honestyGentle.sensitiveTopics.family, false);
+assert.equal(honestyGentle.sensitiveTopics.personalFinance, false);
+
+const choiceRec = TwinReceptionPassport.recordChoiceWithCost({
+  choice: 'Built a 40-cohort live billing audit before raising a priced round',
+  costPaid: 'Turned down a $2M fast SAFE and spent 18 days cleaning raw Stripe exports'
+});
+assert.ok(choiceRec.id && choiceRec.recordedAt, 'Choice record must carry id and recordedAt');
+assert.equal(TwinReceptionPassport.getState().perspective.inputs.choiceRecords.length, 1, 'Choice-with-cost must persist in perspective.inputs.choiceRecords');
+
+// M2. 3-Layer & Sting-Boundary Card Visibility + 5-Field Output verification
+const gentleCards = TwinReceptionPassport.getVisiblePerspectiveCards();
+assert.equal(gentleCards.length, 3, 'Gentle mode must show 3 cards (mid, deep_upward, route) and hide deep_downward');
+assert.equal(gentleCards.some(c => c.layer === 'deep_downward' || c.stingDirection === 'downward'), false, 'Downward sting card MUST be blocked in gentle mode');
+
+TwinReceptionPassport.setTwinHonestySettings({ intensity: 'direct' });
+const directCards = TwinReceptionPassport.getVisiblePerspectiveCards();
+assert.equal(directCards.length, 4, 'Direct mode must unlock deep_downward card alongside mid, deep_upward, route');
+const downwardCard = directCards.find(c => c.layer === 'deep_downward');
+assert.ok(downwardCard && downwardCard.stingDirection === 'downward', 'Unlocked downward card must have layer=deep_downward and stingDirection=downward');
+
+for (const c of directCards) {
+  assert.ok(typeof c.guess === 'string' && c.guess.length > 10, `Card ${c.id} must have guess`);
+  assert.ok(Array.isArray(c.evidence) && c.evidence.length >= 2, `Card ${c.id} must have evidence[]`);
+  assert.ok(typeof c.calibratedProbPct === 'number', `Card ${c.id} must have calibratedProbPct`);
+  assert.ok(Array.isArray(c.actionableMoves) && c.actionableMoves.length >= 1 && c.actionableMoves.length <= 3, `Card ${c.id} must have 1-3 actionableMoves[]`);
+  assert.ok(c.actionableMoves.every(m => m.id && m.label && m.detail && typeof m.done === 'boolean'), `Card ${c.id} actionableMoves must have {id,label,detail,done}`);
+  assert.ok(typeof c.falsifier === 'string' && c.falsifier.length > 10, `Card ${c.id} must have falsifier`);
+  assert.ok(['none', 'upward', 'downward'].includes(c.stingDirection), `Card ${c.id} must have valid stingDirection`);
+  assert.ok(typeof c.gapSummary === 'string' && c.gapSummary.length > 10, `Card ${c.id} must have gapSummary`);
+}
+
+// Boundary Guardrail (看反应退让): 2 consecutive rejections auto-step down direct -> gentle & hide downward card!
+TwinReceptionPassport.reactToGuessCard(downwardCard.id, 'no');
+TwinReceptionPassport.reactToGuessCard(directCards[1].id, 'no');
+assert.equal(TwinReceptionPassport.getState().perspective.intensity, 'gentle', '2 consecutive rejects must step intensity down to gentle');
+assert.equal(TwinReceptionPassport.getState().perspective.inputs.twinProfile.intensity, 'gentle', 'twinProfile.intensity must sync to gentle after step-down');
+const afterStepDownCards = TwinReceptionPassport.getVisiblePerspectiveCards();
+assert.equal(afterStepDownCards.some(c => c.layer === 'deep_downward' || c.stingDirection === 'downward'), false, 'Downward card MUST be auto-hidden after 2 consecutive rejections');
+
+// M3. 5 Official 《透视 1.0》 Metrics (Surprise Rate >= 20%, 7-day Action Rate >= 30% MAIN METRIC, embedded in telemetry)
+TwinReceptionPassport.resetState();
+const mCards = TwinReceptionPassport.getVisiblePerspectiveCards();
+TwinReceptionPassport.reactToGuessCard(mCards[0].id, 'yes');
+TwinReceptionPassport.reactToGuessCard(mCards[1].id, 'yes');
+TwinReceptionPassport.reactToGuessCard(mCards[2].id, 'yes');
+const surpriseRes = TwinReceptionPassport.markCardUnexpectedTrue(mCards[1].id);
+assert.equal(surpriseRes.ok, true);
+assert.ok(surpriseRes.metrics.surpriseRatePct >= 20, `Surprise Rate (${surpriseRes.metrics.surpriseRatePct}%) must reach >= 20%`);
+const actionRes = TwinReceptionPassport.markCardActionTaken(mCards[2].id, mCards[2].actionableMoves[0].id);
+assert.equal(actionRes.ok, true);
+assert.equal(actionRes.actedWithin7d, true);
+assert.ok(actionRes.metrics.actionRate7dPct >= 30, `7-day Action Rate (${actionRes.metrics.actionRate7dPct}%) must reach >= 30%`);
+const mTelemetry = TwinReceptionPassport.getPerspectiveTelemetry();
+assert.ok(mTelemetry.metrics && typeof mTelemetry.metrics.firstTryHitRatePct === 'number', 'Telemetry must include computePerspectiveMetrics()');
+assert.equal(mTelemetry.metrics.surpriseRatePct, surpriseRes.metrics.surpriseRatePct);
+assert.equal(mTelemetry.metrics.actionRate7dPct, actionRes.metrics.actionRate7dPct);
+assert.ok(typeof mTelemetry.metrics.directionFixRatePct === 'number' && typeof mTelemetry.metrics.calibrationGapPp === 'number', 'All 5 official Perspective metrics must be computed');
+
+// M4. Folding Passport Transparency: 'new_user' ($25K Tier 0 1.0x -> 5 deliveries -> Tier 1 $50K -> 1 default drops 2 tiers) vs 'demo_history' ($80K, +$55K lift)
+const demoModeRes = TwinReceptionPassport.setPassportStartingMode('demo_history');
+assert.equal(demoModeRes.ladder.firstRecommendedUsd, 80000);
+assert.equal(demoModeRes.ladder.originExplanation.starterUsd, 25000);
+assert.equal(demoModeRes.ladder.originExplanation.earnedLiftUsd, 55000);
+assert.ok(demoModeRes.ladder.originExplanation.nextActionText.length > 20, 'originExplanation must include nextActionText');
+
+const newUserStart = TwinReceptionPassport.setPassportStartingMode('new_user');
+assert.equal(newUserStart.passport.totalCount, 0, 'new_user mode must start at 0 verified deals');
+assert.equal(newUserStart.ladder.tierLevel, 0, 'new_user mode must start at Tier 0');
+assert.equal(newUserStart.ladder.firstRecommendedUsd, 25000, 'new_user mode must start cleanly at $25,000');
+assert.equal(newUserStart.ladder.liftMultiple, 1.0, 'new_user mode must start at 1.0x');
+assert.equal(newUserStart.ladder.originExplanation.starterUsd, 25000);
+assert.equal(newUserStart.ladder.originExplanation.earnedLiftUsd, 0);
+
+// Log 5 on-time deliveries ($40K each = $200K total -> 30% cap $60K >= $50K Tier 1 cap -> doubles cleanly to $50,000!)
+TwinReceptionPassport.recordDeliveryEvent({ title: 'NewUser Delivery #1', counterparty: 'Alpha Desk', amountUsd: 40000 });
+TwinReceptionPassport.recordDeliveryEvent({ title: 'NewUser Delivery #2', counterparty: 'Beta Credit', amountUsd: 40000 });
+TwinReceptionPassport.recordDeliveryEvent({ title: 'NewUser Delivery #3', counterparty: 'Gamma Rail', amountUsd: 40000 });
+TwinReceptionPassport.recordDeliveryEvent({ title: 'NewUser Delivery #4', counterparty: 'Delta Ops', amountUsd: 40000 });
+const newUserAfter5 = TwinReceptionPassport.recordDeliveryEvent({ title: 'NewUser Delivery #5', counterparty: 'Epsilon Fund', amountUsd: 40000 });
+assert.equal(newUserAfter5.ladder.tierLevel, 1, '5 on-time deliveries in new_user mode MUST promote to Tier 1');
+assert.equal(newUserAfter5.ladder.firstRecommendedUsd, 50000, 'Tier 1 in new_user mode MUST double starter $25,000 -> $50,000');
+assert.equal(newUserAfter5.ladder.liftMultiple, 2.0, 'Tier 1 liftMultiple must be 2.0x');
+
+// Verify 30% ceiling accuracy on smaller volume (5 x $20K = $100K -> 30% cap = $30K < $50K Tier 1 cap!)
+TwinReceptionPassport.setPassportStartingMode('new_user');
+for (let i = 1; i <= 5; i++) {
+  TwinReceptionPassport.recordDeliveryEvent({ title: `Small Delivery #${i}`, counterparty: `Desk ${i}`, amountUsd: 20000 });
+}
+const smallCapLadder = TwinReceptionPassport.getDelegationLadder();
+assert.equal(smallCapLadder.tierLevel, 1, '5 small on-time deliveries still reach Tier 1');
+assert.equal(smallCapLadder.firstRecommendedUsd, 30000, '30% historical ceiling ($30,000) MUST accurately cap Tier 1 ($50,000)');
+
+// Verify 10 deliveries -> Tier 2 ($100,000), then 1 default drops 2 tiers (Tier 2 -> Tier 0, $25,000) immutably!
+TwinReceptionPassport.setPassportStartingMode('new_user');
+for (let i = 1; i <= 10; i++) {
+  TwinReceptionPassport.recordDeliveryEvent({ title: `Scale Delivery #${i}`, counterparty: `Institutional Desk ${i}`, amountUsd: 40000 });
+}
+const newUserTier2 = TwinReceptionPassport.getDelegationLadder();
+assert.equal(newUserTier2.tierLevel, 2, '10 consecutive deliveries must reach Tier 2');
+assert.equal(newUserTier2.firstRecommendedUsd, 100000, 'Tier 2 in new_user mode must double again to $100,000');
+const newUserAfterDef = TwinReceptionPassport.recordDefaultEvent({ title: 'Missed SLA on Tranche #11', counterparty: 'Desk 11', amountUsd: 40000 });
+assert.equal(newUserAfterDef.ladder.tierLevel, 0, '1 default from Tier 2 MUST drop 2 tiers (Tier 2 -> Tier 0)');
+assert.equal(newUserAfterDef.ladder.defaultPenaltyTiers, 2, '1 default MUST record 2 penalty tiers');
+assert.equal(newUserAfterDef.ladder.firstRecommendedUsd, 25000, 'After dropping to Tier 0, limit resets to $25,000');
+assert.equal(newUserAfterDef.passport.defaultCount, 1, 'Default record must remain immutable');
+
+console.log(`- Proof M [Perspective 3-Input + Sting Guardrail + 5 Official Metrics + Folding $25K New-User Ladder]: PASS (Inputs=3/3, SensitiveTopics=all-false, Downward[gentle=hidden,direct=shown,2xReject=hidden], Surprise=${surpriseRes.metrics.surpriseRatePct}%, Action7d=${actionRes.metrics.actionRate7dPct}%, NewUser[$25K T0 -> 5x=$50K T1 / 30%Cap=$30K -> 10x=$100K T2 -> Default=T0 $25K])`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-M) & 40-QUESTION HARNESS CHECKS PASSED 100%.');

@@ -18,86 +18,183 @@
   /* ============================================================================
    * CONCRETE PLAIN-ENGLISH COPY KIT
    * ============================================================================ */
-  const ENTRY_GOALS = [
-    { id: 'lead_buyer', label: 'Find a hands-on lead buyer', wantText: 'An operator or institutional buyer who has actually bought subscription cash flows and knows how to read raw billing sheets.' },
-    { id: 'operating_partner', label: 'Find an operating partner', wantText: 'A hands-on founder or operator who has scaled B2B recurring revenue and billing systems firsthand.' },
-    { id: 'warm_customers', label: 'Get warm intros to key buyers', wantText: 'Decision-makers we can reach through warm 1-hop introductions from people who already vouch for our work.' }
+  const BEHAVIOR_SOURCES = [
+    { id: 'docs', label: 'Docs', tip: 'Reads unsent drafts & billing sheets you maintain (read-only)' },
+    { id: 'calendar', label: 'Calendar', tip: 'Reads meetings you cut short vs. extended (read-only)' },
+    { id: 'chats', label: 'Chats', tip: 'Reads peer questions you asked right after calls (read-only)' },
+    { id: 'email', label: 'Email', tip: 'Reads fast replies vs. intros left silent (read-only)' },
+    { id: 'contacts', label: 'Contacts', tip: 'Reads mutual contacts you delivered for before (read-only)' }
   ];
 
-  const ENTRY_CLUES = [
-    { id: 'emails', label: 'Emails & notes' },
-    { id: 'calendar', label: 'Calendar' },
-    { id: 'contacts', label: 'Trusted contacts' }
+  const TWIN_NAME_PRESETS = ['Nora', 'Eli', 'Vero'];
+
+  const CHOICE_COST_PRESETS = [
+    {
+      id: 'choice_audited_over_deck',
+      choice: 'Spent 3 weeks auditing raw billing sheets instead of polishing a pitch deck',
+      costPaid: 'Passed on two easy generalist VC intros that wanted slides first',
+      signalText: 'You gave up two easy VC intros to spend 3 weeks auditing 40 raw billing sheets — proving you only respect buyers who look at live numbers.',
+      thesisByLayer: {
+        mid: 'Giving up two easy VC intros to audit 40 raw billing sheets shows you aren’t shopping for capital — you want one buyer who underwrites live subscription cash flows before ever opening a deck.',
+        deep_upward: 'You already paid 3 weeks of real work to build Tier-1 proof — yet you are still booking small advisor calls as if your record isn’t ready for an anchor buyer.',
+        deep_downward: 'You polished your billing sheet 4 times to avoid sending 1 plain page that answers the main investor doubt: how your team handles real underwriting risk.',
+        route: 'Send Will Davis the raw billing sheet you already spent three weeks cleaning — zero ask attached — and let the proof earn the warm intro to Harry.'
+      },
+      actionNow: 'Skip sending a deck — ask 1 operator-buyer for 15 minutes to poke holes in your 1-page billing sheet.'
+    },
+    {
+      id: 'choice_stalled_tier1',
+      choice: 'Took small advisor calls while leaving Tier-1 buyer outreach sitting in drafts',
+      costPaid: 'Burned a full month of calendar time on people who cannot lead a check',
+      signalText: 'You spent a month on small advisors who cannot lead while leaving Tier-1 buyer drafts unsent — showing the real block is opening safely at the top tier, not weak proof.',
+      thesisByLayer: {
+        mid: 'Spending a month with advisors who cannot lead shows you aren’t short on effort — you want a low-pressure door into a Tier-1 operator that doesn’t feel like a cold pitch.',
+        deep_upward: 'You paid a full month of calendar time to small advisors who cannot write a lead check — even though your 40-company billing audit already clears the bar for a Tier-1 buyer today.',
+        deep_downward: 'Booking warm-up calls with safe advisors has become a way to put off testing your 1-pager with one real decision-maker who can say yes or no.',
+        route: 'You don’t need to cold-pitch Harry from scratch — shipping the sheet you owe Will Davis gives you a warm, low-ego 1-hop bridge into Tier-1.'
+      },
+      actionNow: 'Replace next week’s advisor slots with 1 short “poke holes in this 1-pager” note to a Tier-1 operator.'
+    },
+    {
+      id: 'choice_held_back_favor',
+      choice: 'Held back on asking a warm contact for an intro because I still owed them a deliverable',
+      costPaid: 'Delayed reaching my top target by two full weeks to avoid feeling extractive',
+      signalText: 'You accepted a two-week delay rather than ask for a favor before delivering — proving you protect long-term trust over rushed cold outreach.',
+      thesisByLayer: {
+        mid: 'Waiting two weeks rather than burn a warm favor tells me speed isn’t your real bottleneck — you want a path that compounds trust instead of cashing it in early.',
+        deep_upward: 'Holding back to protect trust is an edge at the Tier-1 level — institutional operators notice founders who deliver before asking, and your verified track record backs it up.',
+        deep_downward: 'Waiting until the sheet feels “100% perfect” has turned good manners into a two-week stall on your warmest door.',
+        route: 'Your instinct on the order was right, just stuck on shipping — send Will Davis his cleaned sheet today with zero ask attached and let him offer the handoff to Harry.'
+      },
+      actionNow: 'Ship Will Davis’s promised billing sheet today with zero ask attached — follow up only after he replies.'
+    }
   ];
+
+  const SCOPED_SIGNALS_BY_LAYER = {
+    mid: [
+      { scope: 'email', src: 'Email · Nov–Dec', text: 'You replied in under 20 minutes to live payment-rail drop-off questions, while two generalist VC intros sat silent for 11 days.' },
+      { scope: 'docs', src: 'Docs · 4 revisions', text: 'You kept your 40-company billing sheet sharp through 4 edits, while your narrative pitch deck has not been opened in 3 weeks.' },
+      { scope: 'calendar', src: 'Calendar · Past 30d', text: 'You ended three deck-review calls at 20 minutes once talk stayed on market size instead of real cohort retention.' },
+      { scope: 'chats', src: 'Chats · Trusted peers', text: 'Right after two advisor calls, you asked peers who has personally priced subscription cash flows — never who writes the biggest check.' },
+      { scope: 'contacts', src: 'Contacts · History', text: 'Your highest-reply contacts are hands-on billing operators (including Will Davis and Elena Park), not generalist scouts.' }
+    ],
+    deep_upward: [
+      { scope: 'docs', src: 'Docs · Audit v1.4', text: 'Your 40-company billing sheet already isolates the exact sub-$2M payment cliff that institutional credit desks spend quarters trying to measure.' },
+      { scope: 'calendar', src: 'Calendar · Past 14d', text: 'You booked four warm-up calls with small advisors the same week you cleared zero slots for Tier-1 buyer outreach.' },
+      { scope: 'email', src: 'Email · Unsent drafts', text: 'Two outreach notes to institutional operators sat untouched in Drafts for 10 days while you replied to smaller brokers the same afternoon.' },
+      { scope: 'chats', src: 'Chats · Peer DMs', text: 'You asked two founders if Tier-1 credit buyers expect a full data room first — even though your 1-pager already answers their main risk question.' },
+      { scope: 'contacts', src: 'Contacts · Record', text: 'Two prior counterparty data deliveries landed on time with zero disputes — stronger proof than most cold notes hitting Tier-1 desks.' }
+    ],
+    deep_downward: [
+      { scope: 'docs', src: 'Docs · 4 redesigns', text: 'You revised your pitch deck 4 times in 21 days while leaving the 1-page underwriting risk summary untouched at 3 generic bullets.' },
+      { scope: 'email', src: 'Email · 11d silence', text: 'After two sharp buyers asked how you handle billing disputes, both threads went quiet for 11 days while you polished narrative slides.' },
+      { scope: 'calendar', src: 'Calendar · Safe slots', text: 'Three times this month you filled open afternoons with low-stakes advisor chats instead of one 15-minute stress test with a real buyer.' },
+      { scope: 'chats', src: 'Chats · Peer notes', text: 'You told a peer you wanted the story “more airtight” before testing it — even though live feedback from 1 buyer beats 4 solo rewrites.' },
+      { scope: 'contacts', src: 'Contacts · Warm list', text: 'Two mutual operators who already trust your work haven’t heard from you in 3 weeks while you looked for colder doors.' }
+    ],
+    route: [
+      { scope: 'email', src: 'Email · 14d ago', text: 'Will Davis (KSD Capital) explicitly wrote he would check with Harry Hurst once he saw your cleaned 40-company billing sheet.' },
+      { scope: 'docs', src: 'Docs · Sheet ready', text: 'The cleaned anomaly sheet for Will has been 95% finished in your Docs since last Tuesday, with no file sent yet.' },
+      { scope: 'contacts', src: 'Contacts · 1-hop', text: 'Will Davis is your cleanest warm bridge to Harry Hurst — you already delivered a benchmark for Will on time with zero disputes.' },
+      { scope: 'calendar', src: 'Calendar · Q1 window', text: 'Q4 review slots are packed through year-end; shipping Will’s sheet this week lines up cleanly with mid-January buyer windows.' },
+      { scope: 'chats', src: 'Chats · Follow-up', text: 'You told a peer you didn’t want to burn a favor with Will — which is exactly why delivering the sheet with zero ask attached works.' }
+    ]
+  };
 
   const GUESS_EN_BY_LAYER = {
     mid: {
-      angleIndex: '1 / 3',
-      eyebrow: 'Perspective Read · Unspoken Bar',
+      eyebrow: 'Unspoken standard · Mid layer',
       surfaceVsReal: {
         surface: '“Find capital or smart investors”',
         real: 'One operator-buyer who has personally priced subscription cash flows'
       },
       thesis: 'You aren’t really shopping for capital — you’re looking for a buyer who has personally underwritten subscription cash flows and knows where clean MRR hides churn.',
-      optimizingFor: 'Speed to an underwriting-grade conversation, not pitch volume. Generalist funds burn three weeks re-learning how recurring billing decays; one operator-buyer who reads raw payment feeds validates the thesis in 15 minutes and anchors everyone behind them.',
-      signals: [
-        { src: 'Silent tab closes · 6 wks', text: 'You spent 14+ minutes inspecting Harry Hurst (Pipe) and Dave Slutzkin (Flippa), then closed both profiles without sending a cold note.' },
-        { src: 'Email threads · Nov–Dec', text: 'Your sharpest replies went to questions about live payment-rail drop-offs, while two generalist VC intros sat unanswered for 11 days.' },
-        { src: 'Calendar · Past 30 days', text: 'You cut three deck-review calls short at 20 minutes once the conversation stayed at top-line TAM instead of cohort retention.' }
-      ],
+      optimizingFor: 'Speed to a real underwriting conversation, not pitch volume. Generalist funds burn three weeks re-learning how recurring billing decays; one operator-buyer who reads raw payment feeds validates the work in 15 minutes.',
+      actionNow: 'Lock this filter so your Twin drops slide-only VCs and surfaces only operators with real billing volume.',
+      actionBtn: 'Apply filter & test 5 picks →',
       ruledOut: [
-        'Story-first VC scouts who ask for a 25-slide narrative deck before touching raw billing cohorts',
-        'Paid placement brokers and cold intro marketplaces that dilute your reputation on first contact',
+        'Story-first VC scouts who ask for a 25-slide deck before touching raw billing cohorts',
+        'Paid placement brokers and cold intro marketplaces that dilute your reputation',
         'Passive check-writers with zero hands-on recurring-revenue underwriting history'
       ],
-      falsifierShort: 'Auto-recheck if <4/5 test picks fit',
+      falsifierShort: 'Wrong if <4 of the next 5 test picks feel worth meeting',
       falsifierFull: 'Fewer than 4 of the next 5 test picks feel worth a real 15-minute conversation.'
     },
     deep_upward: {
-      angleIndex: '2 / 3',
-      eyebrow: 'Upward Gap · What You’ve Been Stepping Around',
+      eyebrow: 'Aiming below your record · Upward gap',
       surfaceVsReal: {
         surface: '“Warm up with smaller advisors first”',
         real: 'Your 40-company billing audit already clears Tier-1 buyers’ real proof bar'
       },
-      thesis: 'You’ve been spending your week with small advisors as if Tier-1 buyers are two quarters away — yet your 40-company billing audit already clears their real proof bar.',
-      optimizingFor: 'Testing the highest-leverage buyer tier before polishing a narrative nobody asked for. Tier-1 credit and operator desks don’t wait for finished decks; they move when someone shows them raw cohort anomalies they haven’t priced yet — and one anchor yes replaces ten small conversations.',
-      signals: [
-        { src: 'Profile revisits · 3× in 14d', text: 'You reopened two institutional buyer profiles three separate times, drafted zero lines, and booked four small advisor calls the same afternoon.' },
-        { src: 'Audit artifact · Approved v1.4', text: 'Your 40-company billing check already isolates the exact sub-$2M payment-friction cliff that institutional desks spend quarters trying to measure.' },
-        { src: 'Past delivery record · 2 / 2', text: 'Both prior counterparty data deliveries landed on time with zero disputes — stronger verifiable proof than 90% of cold outreach reaching these desks.' }
-      ],
+      thesis: 'You’ve been spending your week with small advisors as if Tier-1 buyers are two quarters away — yet your own 40-company billing audit already clears their real proof bar.',
+      optimizingFor: 'Closing the gap between what you’ve already earned and who you’re reaching out to. Tier-1 credit and operator desks move on raw cohort proof, not finished decks — and one anchor yes replaces ten small calls.',
+      actionNow: '15-minute way out: send 1 Tier-1 buyer your 1-page billing breakdown and ask them to poke one hole in it — zero pitch, zero terms.',
+      actionBtn: 'Start 15-min Tier-1 move →',
       ruledOut: [
         'Warm-up practice calls with mid-tier advisors who cannot lead or anchor a real commitment',
         'Waiting another 60 days to “finish the story” before letting a real underwriter stress-test one page',
-        'Blanket cold outreach that trades away scarcity and burns Tier-1 goodwill before Q1 windows open'
+        'Blanket cold blasts that burn Tier-1 goodwill before Q1 review slots open'
       ],
-      falsifierShort: 'Auto-recheck if 0/2 buyers follow up in 14d',
+      falsifierShort: 'Wrong if 0 of 2 Tier-1 buyers reply within 14 days',
       falsifierFull: 'Two Tier-1 buyers read your 1-page billing breakdown and neither asks a follow-up within 14 days.'
     },
+    deep_downward: {
+      eyebrow: 'Door you’ve stepped around · Direct mode',
+      surfaceVsReal: {
+        surface: '“Polish the narrative deck one more time”',
+        real: 'Send one plain page that answers the main underwriting doubt upfront'
+      },
+      thesis: 'You’ve revised the pitch deck four times instead of sending one plain page that answers the only real buyer objection: where live billing breaks under stress.',
+      optimizingFor: 'Turning quiet hesitation into a tiny, safe first test. Rewriting slides feels productive but costs real calendar weeks; owning the hardest question in 1 plain page earns immediate respect.',
+      actionNow: '10-minute way out: send 1 honest 1-page risk note to a single warm operator who already asked — no full deck needed.',
+      actionBtn: 'Take the 10-min first step →',
+      ruledOut: [
+        'Another round of cosmetic slide edits before putting real numbers in front of one buyer',
+        'Dodging tough billing-dispute questions in follow-up threads'
+      ],
+      falsifierShort: 'Wrong if you send the existing deck as-is and nobody asks about risk',
+      falsifierFull: 'If you send the existing deck as-is this week and the first question is not about underwriting risk.'
+    },
     route: {
-      angleIndex: '3 / 3',
-      eyebrow: 'Cleanest Door · Give First, Borrow Trust',
+      eyebrow: 'Cleanest door · Give first, borrow trust',
       surfaceVsReal: {
         surface: '“Write a sharper cold email to Harry”',
         real: 'Close your open promise to Will Davis first — zero ask attached'
       },
       thesis: 'The fastest door to Harry isn’t a sharper cold email — it’s shipping the cleaned billing sheet you promised Will Davis two weeks ago, with zero ask attached.',
-      optimizingFor: 'Protecting social capital while converting a cold 24% shot into a warm 68% handoff. Cold outreach asks a stranger to spend attention on zero trust; closing an open promise to Will moves your line from unverified to Borrowed trust and logs a verified delivery to your Passport.',
-      signals: [
-        { src: 'Email · 14 days ago', text: 'Will Davis (KSD Capital) explicitly wrote he would check with Harry Hurst once he saw the cleaned 40-company billing anomalies.' },
-        { src: 'Relationship ledger · Open promise', text: 'That sheet is still marked undelivered — clearing it first lifts Will’s willingness to vouch from 62% to 92% before you ask for a single favor.' },
-        { src: 'Timing trace · Q1 calendar', text: 'Harry’s Q4 review slate is full; shipping Will’s sheet this week primes a natural 1-hop handoff right as Q1 review slots open in mid-January.' }
-      ],
+      optimizingFor: 'Protecting social capital while turning a cold 24% shot into a warm 68% handoff. Closing an open promise to Will earns a warm intro and logs a verified delivery to your Trust Passport.',
+      actionNow: 'Ship Will Davis the cleaned 1-page billing sheet today with zero intro ask inside the email.',
+      actionBtn: 'Lock give-first route →',
       ruledOut: [
         'Cold-emailing Harry directly while an unfulfilled promise sits with his closest mutual contact',
-        'Bundling an intro request into the same email where you deliver the promised sheet',
-        'Pitching deal size or valuation in message #1 before trust reaches the Given tier'
+        'Bundling an intro ask into the same email where you deliver the promised sheet'
       ],
-      falsifierShort: 'Auto-recheck if Will is silent >14d',
-      falsifierFull: 'Will does not respond within 14 days of receiving the sheet — Nora then pivots to a direct operator route.'
+      falsifierShort: 'Wrong if Will stays silent >14 days after receiving the sheet',
+      falsifierFull: 'Will does not respond within 14 days of receiving the sheet — then your Twin pivots to a direct operator route.'
     }
   };
+
+  function computeInputConfidence(baseRawProbPct, scopeCount, hasChoiceCost) {
+    const penalties = { 5: 0, 4: -3, 3: -7, 2: -12, 1: -18, 0: -26 };
+    const delta = penalties[Math.min(5, Math.max(0, scopeCount))] ?? -26;
+    const choiceLift = hasChoiceCost ? 6 : 0;
+    let adjusted = Math.max(20, Math.min(92, Math.round(baseRawProbPct + delta + choiceLift)));
+    if (scopeCount === 0 && !hasChoiceCost) adjusted = Math.min(adjusted, 34);
+    else if (scopeCount === 1) adjusted = Math.min(adjusted, 56);
+    let honestyNote = '';
+    if (scopeCount === 0 && hasChoiceCost) honestyNote = 'Lower confidence — 0 Google sources shared (reading from your choice & cost alone)';
+    else if (scopeCount === 0 && !hasChoiceCost) honestyNote = 'Very low confidence — share 2+ sources or one past choice for sharper reads';
+    else if (scopeCount === 1) honestyNote = 'Lower confidence — you only shared 1 Google source';
+    return { probPct: adjusted, isLow: scopeCount < 2, honestyNote };
+  }
+
+  function formatProvenanceSummary(scopesSet, choiceRecord) {
+    const ordered = BEHAVIOR_SOURCES.filter(s => scopesSet.has(s.id)).map(s => s.label);
+    const parts = [];
+    if (ordered.length) parts.push(`${ordered.length} Google ${ordered.length === 1 ? 'source' : 'sources'} (${ordered.join(' · ')})`);
+    if (choiceRecord && (choiceRecord.choice || choiceRecord.costPaid)) parts.push('Your choice & cost');
+    return parts.length ? parts.join(' + ') : 'No sources shared yet';
+  }
 
   const IV_EN_BY_ID = {
     cf_fulfill_overdue: {
@@ -273,11 +370,16 @@
   }
 
   const STATE = {
-    // Same-shell seamless phase ('entry' -> 'chat', ZERO orb/page jump!)
-    phase: 'entry',
-    entryGoalId: 'lead_buyer',
-    entryCustomGoal: '',
-    entryClues: new Set(['emails', 'calendar', 'contacts']),
+    // Ultra-light 3-step onboarding -> First Guess (same 56px orb, zero jumps!)
+    phase: 'google_auth',          // 'google_auth' | 'name_twin' | 'choice_input' | 'chat'
+    googleEmail: 'founder@company.com',
+    authorizedScopes: new Set(['docs', 'calendar', 'chats', 'email', 'contacts']),
+    twinNameInput: 'Nora',
+    honestyMode: 'gentle',         // 'gentle' | 'direct'
+    selectedChoiceRecord: null,
+    customChoiceText: '',
+    customCostText: '',
+    editInputsOpen: false,
     // Progressive chat turns
     maxStepUnlocked: 1,
     collapsedSteps: new Set(),
@@ -407,9 +509,9 @@
   }
 
   function trustLevelEn(level) {
-    if (level === 'give') return 'Deal-ready';
-    if (level === 'lend') return 'Intro-ready';
-    return 'Talk-first';
+    if (level === 'give') return 'Ready to ask for a deal';
+    if (level === 'lend') return 'Ready for warm intro';
+    return 'Ask for advice first';
   }
 
   function renderPathChain(item) {
@@ -494,19 +596,54 @@
   }
 
   /* ============================================================================
-   * SEAMLESS ENTRY -> FIRST GUESS (Zero Size Jump, Same 56px Orb Coordinate!)
+   * ULTRA-LIGHT 3-STEP ONBOARDING HELPERS (Google -> Name Twin -> Choice & Cost)
    * ============================================================================ */
-  function startFromEntry() {
-    const custom = STATE.entryCustomGoal.trim();
-    const chosen = ENTRY_GOALS.find(g => g.id === STATE.entryGoalId);
-    const wantToSet = custom || chosen?.wantText;
-    if (wantToSet) window.TwinIntentEngine?.updateIntentFields?.({ want: wantToSet });
+  function completeGoogleAuthStep() {
+    const scopes = Array.from(STATE.authorizedScopes);
+    window.TwinReceptionPassport?.saveGoogleAuth?.({ email: STATE.googleEmail, scopes, connected: true });
+    window.TwinParticleOrb?.pulse?.();
+    STATE.phase = 'name_twin';
+    render({ preserveScroll: false });
+  }
+
+  function completeNameTwinStep() {
+    const cleanName = (STATE.twinNameInput || 'Nora').trim().slice(0, 20) || 'Nora';
+    STATE.twinNameInput = cleanName;
+    window.TwinMindEngine?.setTwinName?.(cleanName);
+    window.TwinMindEngine?.completeOnboarding?.({ twinName: cleanName });
+    window.TwinReceptionPassport?.setTwinHonestySettings?.({
+      name: cleanName,
+      intensity: STATE.honestyMode,
+      sensitiveTopics: { health: false, family: false, personalFinance: false }
+    });
+    window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
+    STATE.phase = 'choice_input';
+    render({ preserveScroll: false });
+  }
+
+  function completeChoiceInputStep(presetOrCustom = null) {
+    if (presetOrCustom && (presetOrCustom.choice || presetOrCustom.costPaid)) {
+      STATE.selectedChoiceRecord = presetOrCustom;
+      window.TwinReceptionPassport?.recordChoiceWithCost?.({
+        choice: presetOrCustom.choice || '',
+        costPaid: presetOrCustom.costPaid || ''
+      });
+    } else {
+      STATE.selectedChoiceRecord = null;
+    }
     try { sessionStorage.setItem('loka_muse_entry_done', '1'); } catch {}
     window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
     STATE.phase = 'chat';
+    STATE.guessIdx = 0;
     STATE.shortlist = null;
     computeShortlist();
     render({ preserveScroll: false });
+  }
+
+  function startFromEntry() {
+    completeGoogleAuthStep();
+    completeNameTwinStep();
+    completeChoiceInputStep(CHOICE_COST_PRESETS[0]);
   }
 
   /* ============================================================================
@@ -844,9 +981,9 @@
   function handleDialogueMessage(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
-    if (STATE.phase === 'entry') {
-      STATE.entryCustomGoal = text;
-      startFromEntry();
+    if (STATE.phase !== 'chat') {
+      STATE.dialogueInput = '';
+      completeChoiceInputStep({ id: 'custom', isCustom: true, choice: text, costPaid: 'Shared directly in chat' });
       return;
     }
 
@@ -964,12 +1101,14 @@
    * TOPBAR (Tight 46px · Zero Step Text)
    * ============================================================================ */
   function getTopStatusText() {
-    if (STATE.phase === 'entry') return 'Ready to start';
+    if (STATE.phase === 'google_auth') return 'Step 1 · Connect Google';
+    if (STATE.phase === 'name_twin') return 'Step 2 · Name your Twin';
+    if (STATE.phase === 'choice_input') return 'Step 3 · One quick question';
     if (STATE.scoutPhase === 'scouting') return 'Checking 12 operators…';
     if (STATE.a2aStreamState === 'streaming') return 'Twins checking live';
     if (STATE.scoutPhase === 'ready') return 'Top 3 ready';
     if (STATE.maxStepUnlocked >= 2) return 'Calibrating taste';
-    return 'Waiting on first read';
+    return 'First read ready';
   }
 
   function renderTopbar(mind) {
@@ -1005,75 +1144,191 @@
    * FOCAL TURN 1: SAME-SHELL LIGHTWEIGHT ENTRY -> FIRST GUESS (ZERO SIZE JUMP!)
    * ============================================================================ */
   function renderFocalTurn(mind) {
-    const name = mind.twinName || 'Nora';
+    const name = STATE.twinNameInput || mind.twinName || 'Nora';
+    const scopeCount = STATE.authorizedScopes.size;
 
-    if (STATE.phase === 'entry') {
+    // STEP 1: ULTRA-LIGHT 1-CLICK GOOGLE SIGN-IN + SINGLE-ROW READ-ONLY SOURCE PILLS
+    if (STATE.phase === 'google_auth') {
       return `
-        <section class="turn-hero" data-step-anchor="1" aria-label="Start with ${esc(name)}">
+        <section class="turn-hero" data-step-anchor="1" aria-label="Connect Google">
           <div class="hero-orb-row">
             <div class="nora-nebula-stage">
-              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)}"></canvas>
+              <canvas class="orb-56" data-orb="56" aria-label="Your AI Twin"></canvas>
             </div>
             <div class="nora-presence-meta">
-              <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} · Your AI Twin</span></div>
-              <h1 class="nora-hero-title">Share one goal and approved clues — I’ll take my first guess.</h1>
+              <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>Step 1 of 2 · Sign in</span></div>
+              <h1 class="nora-hero-title">Let your Twin read what you actually do.</h1>
             </div>
           </div>
 
           <div class="ed-sheet">
-            <div class="entry-row">
-              <span class="entry-label">What are you moving forward right now?</span>
-              <div class="chip-row">
-                ${ENTRY_GOALS.map(g => `
-                  <button type="button" class="select-chip ${STATE.entryGoalId === g.id ? 'is-on' : ''}" data-pick-goal="${g.id}">
-                    ${STATE.entryGoalId === g.id ? '✓ ' : ''}${esc(g.label)}
+            <div class="ai-row" style="gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn-google" data-google-connect>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.68-3.76H1.39v3.09A12 12 0 0 0 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.38 14.33a7.2 7.2 0 0 1 0-4.66V6.58H1.39a12 12 0 0 0 0 10.84l3.99-3.09Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.39 6.58l3.99 3.09A7.16 7.16 0 0 1 12 4.75Z"/>
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+              <span class="ob-privacy-line">${scopeCount} of 5 read-only sources selected</span>
+            </div>
+
+            <div class="ob-scope-row" role="group" aria-label="Read-only Google sources">
+              <span class="ob-scope-prefix">Read-only:</span>
+              ${BEHAVIOR_SOURCES.map(src => {
+                const isOn = STATE.authorizedScopes.has(src.id);
+                return `
+                  <button type="button" class="scope-pill ${isOn ? 'is-on' : ''}" data-toggle-scope="${src.id}" data-tip="${esc(src.tip)}">
+                    ${isOn ? '✓ ' : '+ '}${esc(src.label)}
                   </button>
-                `).join('')}
-              </div>
+                `;
+              }).join('')}
             </div>
 
-            <div class="entry-row">
-              <div class="ai-row between">
-                <span class="entry-label">Clues Nora can read</span>
-                <span style="font-size:11px;color:var(--ink-3)">🔒 Private · 1-click clear</span>
-              </div>
-              <div class="chip-row">
-                ${ENTRY_CLUES.map(cl => {
-                  const isOn = STATE.entryClues.has(cl.id);
-                  return `
-                    <button type="button" class="select-chip ${isOn ? 'is-on' : ''}" data-toggle-clue="${cl.id}">
-                      ${isOn ? '✓ ' : '+ '}${esc(cl.label)}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+            <div class="ob-privacy-line ${scopeCount < 2 ? 'is-warn' : ''}">
+              ${scopeCount < 2
+                ? `Only ${scopeCount} source selected — your Twin will never read unchecked sources and will honestly lower confidence.`
+                : 'Read-only access · Private to you · Never sends messages · Wipe in 1 click.'}
             </div>
-
-            <form class="entry-input-row" data-entry-form>
-              <input type="text" class="entry-inline-inp" data-entry-inp value="${esc(STATE.entryCustomGoal)}" placeholder="Optional: type your goal in one line…">
-              <button type="submit" class="btn-primary">Start →</button>
-            </form>
           </div>
         </section>
       `;
     }
 
-    // Chat phase: Deep 3-Doc Perspective Read (Flat Editorial Sheet · ZERO Box-in-Box · Exact 56px Orb)
-    const persp = window.TwinReceptionPassport?.getState?.()?.perspective || { round: 1, cards: [], corrections: [] };
-    const cards = persp.cards || [];
-    const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
-    const card = cards[activeIdx] || cards[0];
-    const base = GUESS_EN_BY_LAYER[card?.layer] || GUESS_EN_BY_LAYER.mid;
-    const hasCustomDir = card?.layer === 'mid' && (persp.corrections || []).some(c => c.axis === 'direction');
-    const thesis = hasCustomDir && persp.corrections[0]?.note ? persp.corrections[0].note : base.thesis;
-    const surfaceVsReal = card?.surfaceVsReal || base.surfaceVsReal;
+    // STEP 2: NAME YOUR TWIN + HONESTY DOSE (1 SECOND)
+    if (STATE.phase === 'name_twin') {
+      return `
+        <section class="turn-hero" data-step-anchor="1" aria-label="Name your Twin">
+          <div class="hero-orb-row">
+            <div class="nora-nebula-stage">
+              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)}"></canvas>
+            </div>
+            <div class="nora-presence-meta">
+              <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>Step 2 of 2 · Connected as ${esc(STATE.googleEmail)}</span></div>
+              <h1 class="nora-hero-title">Name your Twin &amp; set how direct it can be.</h1>
+            </div>
+          </div>
+
+          <form class="ed-sheet" data-name-twin-form>
+            <div class="ob-name-row">
+              <input type="text" class="ob-name-input" data-twin-name-inp value="${esc(name)}" maxlength="20" placeholder="Name your Twin…" aria-label="Twin name">
+              <div class="chip-row">
+                ${TWIN_NAME_PRESETS.map(pName => `
+                  <button type="button" class="scope-pill ${name === pName ? 'is-on' : ''}" data-pick-twin-name="${pName}">${pName}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="ob-scope-row" role="group" aria-label="Honesty style">
+              <span class="ob-scope-prefix">Honesty:</span>
+              <button type="button" class="scope-pill ${STATE.honestyMode === 'gentle' ? 'is-on' : ''}" data-set-honesty="gentle" data-tip="Upward gaps only: shows where you are aiming smaller than your record">
+                ${STATE.honestyMode === 'gentle' ? '✓ ' : ''}Gentle (default)
+              </button>
+              <button type="button" class="scope-pill ${STATE.honestyMode === 'direct' ? 'is-on' : ''}" data-set-honesty="direct" data-tip="Also points out avoidance patterns — factual, never personal">
+                ${STATE.honestyMode === 'direct' ? '✓ ' : ''}Direct (show blind spots)
+              </button>
+            </div>
+
+            <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
+              <span class="ob-privacy-line">Off-limits by default: Health · Family · Personal finance</span>
+              <button type="submit" class="btn-primary">Start chatting with ${esc(name)} →</button>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    // STEP 3: INSIDE CHATBOT — TWIN GUIDES 1-TAP CHOICE & COST INPUT BEFORE FIRST GUESS
+    if (STATE.phase === 'choice_input') {
+      return `
+        <section class="turn-hero" data-step-anchor="1" aria-label="${esc(name)} asks about a past choice">
+          <div class="hero-orb-row">
+            <div class="nora-nebula-stage">
+              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)}"></canvas>
+            </div>
+            <div class="nora-presence-meta">
+              <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} · Read ${scopeCount} Google ${scopeCount === 1 ? 'source' : 'sources'}</span></div>
+              <h1 class="nora-hero-title">Words are easy — what you were willing to pay tells me what you truly want.</h1>
+            </div>
+          </div>
+
+          <div class="ed-sheet">
+            <span class="ob-step-kicker">Pick one recent choice &amp; the cost you paid (or type your own)</span>
+
+            <div class="choice-list">
+              ${CHOICE_COST_PRESETS.map(pr => `
+                <button type="button" class="choice-row" data-pick-choice="${pr.id}">
+                  <span class="choice-row-main">${esc(pr.choice)}</span>
+                  <span class="choice-row-cost"><b>Cost paid:</b> ${esc(pr.costPaid)}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <form class="choice-custom-form" data-custom-choice-form>
+              <input type="text" class="choice-custom-inp" data-custom-choice-inp value="${esc(STATE.customChoiceText)}" placeholder="Or: choice I made / held back on…">
+              <input type="text" class="choice-custom-inp" data-custom-cost-inp value="${esc(STATE.customCostText)}" placeholder="Real cost I paid…">
+              <button type="submit" class="btn-primary" style="height:30px">Show my read →</button>
+            </form>
+
+            <div class="ai-row between">
+              <span class="ob-privacy-line">${scopeCount < 2 ? 'Since you shared limited Google sources, this choice shapes your first read most.' : 'Your choice + authorized Google traces combine into your first Intent Card.'}</span>
+              <button type="button" class="btn-ghost muted" data-skip-choice>Skip</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // CHAT PHASE: DEEP 3-DOC PERSPECTIVE 1.0 INTENT CARD (5 OFFICIAL FIELDS + TRUE CAUSAL SCOPE FILTER!)
+    const rp = window.TwinReceptionPassport;
+    const persp = rp?.getState?.()?.perspective || { round: 1, cards: [], corrections: [] };
+    const visibleCards = rp?.getVisiblePerspectiveCards?.() || persp.cards || [];
+    const activeIdx = STATE.guessIdx % Math.max(1, visibleCards.length);
+    const card = visibleCards[activeIdx] || visibleCards[0];
+    const layer = card?.layer || 'mid';
+    const base = GUESS_EN_BY_LAYER[layer] || GUESS_EN_BY_LAYER.mid;
+    const hasCustomDir = layer === 'mid' && (persp.corrections || []).some(c => c.axis === 'direction');
+    const choiceRec = STATE.selectedChoiceRecord;
+
+    const thesis = hasCustomDir && persp.corrections[0]?.note
+      ? persp.corrections[0].note
+      : (choiceRec?.thesisByLayer?.[layer] || (choiceRec?.isCustom && choiceRec?.costPaid
+        ? `Paying “${choiceRec.costPaid}” to “${choiceRec.choice || 'hold your line'}” shows you aren’t chasing easy volume — ${base.thesis.charAt(0).toLowerCase()}${base.thesis.slice(1)}`
+        : base.thesis));
+
+    const surfaceVsReal = base.surfaceVsReal || card?.surfaceVsReal;
     const optimizingFor = hasCustomDir
-      ? 'Recalibrated from your latest direction note — your persistent Intent Graph and ranking weights updated immediately.'
-      : (base.optimizingFor || card?.optimizingFor || '');
-    const signals = base.signals || (card?.signals || []).map(s => ({ src: s.source, text: s.detail }));
-    const ruledOut = base.ruledOut || card?.ruledOut || [];
-    const probShown = card?.calibratedProbPct ?? card?.confidencePct ?? 66;
+      ? 'Updated from your latest note — your Intent Graph and match ranking adjusted immediately.'
+      : base.optimizingFor;
+
+    // STRICT CAUSAL SCOPE FILTERING: unchecked Google sources NEVER appear!
+    const allLayerSignals = SCOPED_SIGNALS_BY_LAYER[layer] || SCOPED_SIGNALS_BY_LAYER.mid;
+    const filteredSignals = allLayerSignals.filter(s => STATE.authorizedScopes.has(s.scope)).slice(0, 3);
+    if (choiceRec && (choiceRec.choice || choiceRec.costPaid)) {
+      filteredSignals.push({
+        scope: 'choice',
+        src: 'Your choice & cost',
+        text: choiceRec.signalText || `You chose “${choiceRec.choice}” even though it cost you “${choiceRec.costPaid}.”`
+      });
+    }
+    if (!filteredSignals.length) {
+      filteredSignals.push({
+        scope: 'none',
+        src: 'No traces shared',
+        text: 'No Google sources or past choices enabled yet — click “Edit inputs” below to ground this read in your real record.'
+      });
+    }
+
+    const rawProb = card?.calibratedProbPct ?? card?.confidencePct ?? 66;
+    const confInfo = computeInputConfidence(rawProb, scopeCount, Boolean(choiceRec));
+    const provenanceText = formatProvenanceSummary(STATE.authorizedScopes, choiceRec);
+    const actionCopy = choiceRec?.actionNow || base.actionNow;
+    const actionTaken = Boolean(persp.cardOutcomes?.[card?.id]?.actedWithin7d);
+    const isUnexpectedTrue = Boolean(persp.cardOutcomes?.[card?.id]?.unexpectedTrue);
     const isConfirmed = STATE.maxStepUnlocked >= 2;
+    const isDirectUnlocked = persp.intensity === 'direct' && !persp.resistanceSteppedDown;
 
     return `
       <section class="turn-hero" data-step-anchor="1" aria-label="${esc(name)}'s first guess">
@@ -1090,7 +1345,10 @@
         <div class="ed-sheet">
           <div class="ed-eyebrow-row">
             <span class="ed-eyebrow">${esc(base.eyebrow)}</span>
-            <span class="ed-angle-idx">Angle ${activeIdx + 1} / ${Math.max(1, cards.length)}</span>
+            <div class="ai-row" style="gap:8px">
+              ${!isDirectUnlocked ? `<button type="button" class="ed-prov-edit" data-unlock-direct>Unlock 1 blind-spot read (Direct)</button>` : `<span class="ed-angle-idx">Direct mode on</span>`}
+              <span class="ed-angle-idx">Card ${activeIdx + 1} / ${Math.max(1, visibleCards.length)}</span>
+            </div>
           </div>
 
           ${surfaceVsReal ? `
@@ -1103,40 +1361,81 @@
 
           <div class="ed-readout">
             <div class="ed-band">
-              <span class="ed-band-label">What you’re actually optimizing for</span>
+              <span class="ed-band-label">What you’re really optimizing for</span>
               <p class="ed-band-copy">${esc(optimizingFor)}</p>
             </div>
 
             <div class="ed-band">
-              <span class="ed-band-label">Signals Nora read</span>
+              <span class="ed-band-label">From your own record</span>
               <ul class="ed-signal-list">
-                ${signals.map(s => `
+                ${filteredSignals.map(s => `
                   <li>
-                    <span class="ed-sig-src">${esc(s.src || s.source)}</span>
-                    <span>${esc(s.text || s.detail)}</span>
+                    <span class="ed-sig-src">${esc(s.src)}</span>
+                    <span>${esc(s.text)}</span>
                   </li>
                 `).join('')}
               </ul>
             </div>
 
             <div class="ed-band">
+              <span class="ed-band-label">What you can do right now</span>
+              <div class="ed-action-list">
+                <div class="ed-action-item">
+                  <span class="ed-action-copy">${esc(actionCopy)}</span>
+                  <button type="button" class="btn-outline sm ${actionTaken ? 'is-accent' : ''}" data-take-card-action="${esc(card?.id || 'pg_mid_r1')}">
+                    ${actionTaken ? 'Started ✓ (7-day action logged)' : esc(base.actionBtn || 'Do this now →')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ed-band">
               <span class="ed-band-label">Quietly ruled out</span>
               <ul class="ed-ruled-list">
-                ${ruledOut.map(r => `<li>${esc(r)}</li>`).join('')}
+                ${(base.ruledOut || []).map(r => `<li>${esc(r)}</li>`).join('')}
               </ul>
             </div>
           </div>
 
+          <div class="ed-provenance-strip">
+            <span class="ed-prov-copy">
+              <span class="ed-prov-label">Built from:</span>
+              <span>${esc(provenanceText)}</span>
+              ${confInfo.isLow ? `<span class="ed-prov-warn">· ${esc(confInfo.honestyNote)}</span>` : ''}
+            </span>
+            <button type="button" class="ed-prov-edit" data-toggle-edit-inputs>${STATE.editInputsOpen ? 'Done' : 'Edit inputs'}</button>
+          </div>
+
+          ${STATE.editInputsOpen ? `
+            <div class="ed-inline-inputs">
+              <div class="ob-scope-row">
+                <span class="ob-scope-prefix">Google read-only:</span>
+                ${BEHAVIOR_SOURCES.map(src => {
+                  const isOn = STATE.authorizedScopes.has(src.id);
+                  return `<button type="button" class="scope-pill ${isOn ? 'is-on' : ''}" data-toggle-scope="${src.id}" data-tip="${esc(src.tip)}">${isOn ? '✓ ' : '+ '}${esc(src.label)}</button>`;
+                }).join('')}
+              </div>
+              <div class="ob-scope-row">
+                <span class="ob-scope-prefix">Honesty:</span>
+                <button type="button" class="scope-pill ${STATE.honestyMode === 'gentle' ? 'is-on' : ''}" data-set-honesty-live="gentle">${STATE.honestyMode === 'gentle' ? '✓ ' : ''}Gentle</button>
+                <button type="button" class="scope-pill ${STATE.honestyMode === 'direct' ? 'is-on' : ''}" data-set-honesty-live="direct">${STATE.honestyMode === 'direct' ? '✓ ' : ''}Direct</button>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="ed-cal-footer">
             <span class="ed-cal-meta" title="${esc(base.falsifierFull)}">
-              <strong>${probShown}% calibrated</strong> · ${esc(base.falsifierShort)}
+              <strong>${confInfo.probPct}% sure</strong> · Counts as right only if you act in 7 days · ${esc(base.falsifierShort)}
             </span>
-            <div class="ai-row" style="gap:6px">
+            <div class="ai-row" style="gap:6px;flex-wrap:wrap">
               <button type="button" class="btn-primary ${isConfirmed ? 'is-kept' : ''}" data-guess-yes="${esc(card?.id || '')}">
                 ${isConfirmed ? 'Direction confirmed ✓' : 'Confirm direction →'}
               </button>
-              <button type="button" class="btn-ghost" data-next-guess>Switch angle (${activeIdx + 1}/${Math.max(1, cards.length)})</button>
-              ${renderFeedbackPair('guess', card?.id || 'pg_mid_r1', { label: 'this first guess' })}
+              <button type="button" class="btn-ghost" data-next-guess>Switch card (${activeIdx + 1}/${Math.max(1, visibleCards.length)})</button>
+              <button type="button" class="btn-surprise ${isUnexpectedTrue ? 'is-on' : ''}" data-unexpected-true="${esc(card?.id || 'pg_mid_r1')}">
+                ✦ ${isUnexpectedTrue ? 'Blind spot hit ✓' : 'Didn’t expect that, but true'}
+              </button>
+              ${renderFeedbackPair('guess', card?.id || 'pg_mid_r1', { label: 'this read' })}
             </div>
           </div>
         </div>
@@ -1431,15 +1730,15 @@
 
           <div class="focus-fpt-grid">
             <div class="focus-fpt-col">
-              <div class="focus-fpt-head"><span>Fit</span><i class="seg-bars">${renderSignalBars(fpt.fit.score, 3)}</i></div>
+              <div class="focus-fpt-head"><span>Match</span><span style="font-size:11px;font-weight:600;color:var(--sig-iris)">${fpt.fit.score}/3</span></div>
               <p class="focus-fpt-why">${esc(copyEn?.fit || fpt.fit.why)}</p>
             </div>
             <div class="focus-fpt-col">
-              <div class="focus-fpt-head"><span>Path</span><i class="seg-bars">${renderSignalBars(fpt.path.score, 3)}</i></div>
+              <div class="focus-fpt-head"><span>Warm intro</span><span style="font-size:11px;font-weight:600;color:var(--sig-iris)">${fpt.path.score}/3</span></div>
               <p class="focus-fpt-why">${esc(copyEn?.path || fpt.path.why)}</p>
             </div>
             <div class="focus-fpt-col">
-              <div class="focus-fpt-head"><span>Timing</span><i class="seg-bars">${renderSignalBars(fpt.timing.score, 3)}</i></div>
+              <div class="focus-fpt-head"><span>Right timing</span><span style="font-size:11px;font-weight:600;color:var(--sig-iris)">${fpt.timing.score}/3</span></div>
               <p class="focus-fpt-why">${esc(copyEn?.timing || fpt.timing.why)}</p>
             </div>
           </div>
@@ -1488,10 +1787,10 @@
 
             ${activePlay && activePlayEn ? `
               <div class="play-6-box">
-                <div class="play-6-item"><span>Odds</span><strong>${activePlay.probPct}% (${esc(activePlay.probRange || '5%–30%')})</strong></div>
-                <div class="play-6-item"><span>Upside</span><strong>${esc(activePlayEn.upside)}</strong></div>
+                <div class="play-6-item"><span>Chance of 2nd meeting</span><strong>${activePlay.probPct}% (range ${esc(activePlay.probRange || '5%–30%')})</strong></div>
+                <div class="play-6-item"><span>What you gain</span><strong>${esc(activePlayEn.upside)}</strong></div>
                 <div class="play-6-item"><span>If they pass</span><strong>${esc(activePlayEn.downside)}</strong></div>
-                <div class="play-6-item"><span>Timeline</span><strong>${esc(activePlayEn.horizon)}</strong></div>
+                <div class="play-6-item"><span>Expected time</span><strong>${esc(activePlayEn.horizon)}</strong></div>
               </div>
             ` : ''}
           </div>
@@ -1522,11 +1821,11 @@
             </p>
 
             <div class="four-things-strip">
-              <span class="four-thing-chip"><b>Trust:</b> ${trustLevelEn(bestPath?.trustLevel)}</span>
+              <span class="four-thing-chip"><b>Trust stage:</b> ${trustLevelEn(bestPath?.trustLevel)}</span>
               <span class="four-thing-chip">·</span>
-              <span class="four-thing-chip"><b>Edge:</b> 40-company billing check</span>
+              <span class="four-thing-chip"><b>Proof:</b> 40-company billing check</span>
               <span class="four-thing-chip">·</span>
-              <span class="four-thing-chip"><b>Sender:</b> Human only (auto-learns on every edit &amp; send)</span>
+              <span class="four-thing-chip"><b>Sender:</b> You send (agent learns every edit)</span>
             </div>
 
             <div class="ea-subject-line"><b>Subject</b><span>${esc(eaSubject)}</span></div>
@@ -1658,7 +1957,7 @@
                         </div>
                       </div>
                       <div class="pcard-odds-wrap">
-                        <span class="pcard-odds">${activePlay ? `~${activePlay.probPct}%` : 'Unsure'}</span>
+                        <span class="pcard-odds">${activePlay ? `${activePlay.probPct}% chance of 2nd meeting` : 'Too early to call'}</span>
                         <span class="pcard-chev" aria-hidden="true">${isOpen ? '▴' : '▾'}</span>
                       </div>
                     </div>
@@ -1667,11 +1966,7 @@
 
                     <div class="ai-row between">
                       <span style="font-size:11.5px;color:var(--ink-3)">${esc(playTitle)} · ${isOpen ? 'Collapse' : 'Open plan & draft'}</span>
-                      <div class="fpt-telemetry" aria-label="Fit ${fpt.fit.score}, Path ${fpt.path.score}, Timing ${fpt.timing.score}">
-                        <span class="fpt-unit"><em>Fit</em><i class="seg-bars">${renderSignalBars(fpt.fit.score, 3)}</i></span>
-                        <span class="fpt-unit"><em>Path</em><i class="seg-bars">${renderSignalBars(fpt.path.score, 3)}</i></span>
-                        <span class="fpt-unit"><em>Timing</em><i class="seg-bars">${renderSignalBars(fpt.timing.score, 3)}</i></span>
-                      </div>
+                      <span style="font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums">Match ${fpt.fit.score}/3 · Intro ${fpt.path.score}/3 · Timing ${fpt.timing.score}/3</span>
                     </div>
                   </button>
 
@@ -1690,8 +1985,11 @@
    * ============================================================================ */
   function renderFullPassportInChat() {
     if (!STATE.passportExpandedInChat) return '';
+    const twinDisplayName = STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || 'Nora';
     const p = window.TwinReceptionPassport.getTrackRecordPassport();
     const l = window.TwinReceptionPassport.getDelegationLadder();
+    const orig = l.originExplanation || {};
+    const isNewMode = l.startingMode === 'new_user';
     const streakPct = Math.round((l.progressInCycle / 5) * 100);
 
     return `
@@ -1880,8 +2178,11 @@
       ? STATE.a2aFeed
       : STATE.a2aFeed.filter(ev => ev.targetKey === STATE.a2aFilter || ev.targetKey === 'all');
 
+    const twinDisplayName = STATE.twinNameInput || window.TwinMindEngine?.getState?.()?.twinName || 'Nora';
     const p = window.TwinReceptionPassport.getTrackRecordPassport();
     const l = window.TwinReceptionPassport.getDelegationLadder();
+    const orig = l.originExplanation || {};
+    const isNewMode = l.startingMode === 'new_user';
 
     return `
       <div class="mobile-space-backdrop ${STATE.mobileSpaceOpen ? 'is-open' : ''}" data-close-mobile-space></div>
@@ -1903,7 +2204,7 @@
             <div class="a2a-orb-bridge ${isStreaming ? 'is-live' : ''}">
               <div class="a2a-twin-node">
                 <canvas class="orb-28" data-orb="28" data-orb-variant="nora" aria-hidden="true"></canvas>
-                <div><strong>Nora</strong><span>Your Twin</span></div>
+                <div><strong>${esc(twinDisplayName)}</strong><span>Your Twin</span></div>
               </div>
 
               <div class="a2a-beam-col">
@@ -1956,30 +2257,43 @@
             `}
           </section>
 
-          <!-- CARD 2 (BOTTOM, COMPACT WALLET): TRUST PASSPORT & LIMIT -->
+          <!-- CARD 2 (BOTTOM, COMPACT WALLET): TRUST PASSPORT & LIMIT (CRYSTAL-CLEAR ORIGIN + GROWTH + ACTION) -->
           <section class="right-wallet-card" data-wallet-card aria-label="Trust Passport and Limit">
-            <div class="ai-row between">
+            <div class="ai-row between" style="gap:6px">
               <span class="right-card-title"><span class="seal-glyph" aria-hidden="true">◈</span><span>Trust Passport &amp; Limit</span></span>
-              <span class="soft-pill is-ok">Verified</span>
+              <div class="wallet-mode-switch" role="group" aria-label="Preview starting vs verified limit">
+                <button type="button" class="wallet-mode-btn ${isNewMode ? 'is-on' : ''}" data-passport-mode="new_user">New ($25K)</button>
+                <button type="button" class="wallet-mode-btn ${!isNewMode ? 'is-on' : ''}" data-passport-mode="demo_history">Verified ($80K)</button>
+              </div>
             </div>
 
             <div class="wallet-line-hero">
               <strong>${fmtUsd(l.firstRecommendedUsd)}</strong>
-              <small>${l.liftMultiple}× starter limit</small>
+              <small>${isNewMode ? 'Starter limit (Tier 0)' : `${l.liftMultiple}× starter limit (Tier ${l.tierLevel})`}</small>
             </div>
 
-            <div class="wallet-summary-line">
-              <span><b>${p.totalCount} deals</b> (${fmtUsd(p.totalAmountUsd)})</span>
-              <span><b>${p.onTimeRatePct}%</b> on time · <b>${p.defaultCount} missed</b></span>
+            <div class="wallet-origin-note">
+              ${isNewMode
+                ? `<b>Where this comes from:</b> Every new account starts at $25,000 with 0 verified deliveries.`
+                : `<b>Where this comes from:</b> Started at $25,000 + ${fmtUsd(l.earnedLiftUsd || 55000)} earned from <b>${p.totalCount} verified deals</b> (${fmtUsd(p.totalAmountUsd)} total · ${p.onTimeRatePct}% on time · ${p.defaultCount} missed).`}
+            </div>
+
+            <div class="wallet-rule-note">
+              <b>How it grows:</b> Every 5 on-time verified deliveries doubles your limit (2×). 1 missed delivery drops 2 tiers. Single deal capped at 30% of verified total.
             </div>
 
             <div style="display:grid;gap:4px">
               <div class="ai-row between" style="font-size:11px;color:var(--ink-3)">
-                <span>Streak · <b style="color:var(--ink)">${l.progressInCycle} / 5</b> toward next tier</span>
+                <span>Progress · <b style="color:var(--ink)">${l.progressInCycle} / 5</b> on-time deliveries toward ${fmtUsd(l.nextTierCapUsd)}</span>
               </div>
               <div class="streak-segments" aria-label="Streak ${l.progressInCycle} of 5">
                 ${[1, 2, 3, 4, 5].map(i => `<span class="streak-seg ${i <= l.progressInCycle ? 'is-on' : ''}"></span>`).join('')}
               </div>
+            </div>
+
+            <div class="wallet-next-row">
+              <span class="wallet-next-copy"><b>Next step:</b> ${l.deliveriesNeededForNext2x} more verified ${l.deliveriesNeededForNext2x === 1 ? 'delivery' : 'deliveries'} to double to ${fmtUsd(l.nextTierCapUsd)}.</span>
+              <button type="button" class="btn-outline sm is-accent" data-quick-verify-delivery>+ Verify delivery</button>
             </div>
 
             <div class="ai-row between" style="padding-top:3px;border-top:1px solid var(--hairline)">
@@ -2026,28 +2340,61 @@
           </div>
 
           ${STATE.auditTab === 'pillars' ? `
-            <p class="ai-modal-sub">All 4 non-LLM engines run silently behind every 👍 / 👎 click so the UI stays calm while the product compounds underneath.</p>
+            <p class="ai-modal-sub">All 5 Perspective metrics and 4 non-LLM engines run silently underneath so the main UI stays whisper-light while product accuracy compounds.</p>
+
+            ${(() => {
+              const m = tel.metrics || window.TwinReceptionPassport?.computePerspectiveMetrics?.() || {};
+              return `
+                <div class="metrics-5-grid">
+                  <div class="m5-cell is-main">
+                    <span>7-day follow-through</span>
+                    <strong>${m.actionRate7dPct ?? 0}%</strong>
+                    <small>Main · target ≥30%</small>
+                  </div>
+                  <div class="m5-cell">
+                    <span>Spot-on first try</span>
+                    <strong>${m.firstTryHitRatePct ?? 0}%</strong>
+                    <small>30% → 60%</small>
+                  </div>
+                  <div class="m5-cell">
+                    <span>Blind-spot hits</span>
+                    <strong>${m.surpriseRatePct ?? 0}%</strong>
+                    <small>Target ≥20%</small>
+                  </div>
+                  <div class="m5-cell">
+                    <span>Direction fixes</span>
+                    <strong>${m.directionFixRatePct ?? 0}%</strong>
+                    <small>Target &lt;20%</small>
+                  </div>
+                  <div class="m5-cell">
+                    <span>Forecast gap</span>
+                    <strong>${m.calibrationGapPp != null ? `${m.calibrationGapPp} pts` : '—'}</strong>
+                    <small>Target ≤10 pts</small>
+                  </div>
+                </div>
+              `;
+            })()}
 
             <div class="sys-grid-2">
               <div class="sys-cell">
                 <span>1 · Structured Correction</span>
-                <strong>Dir: ${axis.direction} · Time: ${axis.timing} · Size: ${axis.size}</strong>
-                <small>Decomposes casual dislikes into axis mutations &amp; updates filters automatically.</small>
+                <strong>Direction: ${axis.direction} · Timing: ${axis.timing} · Size: ${axis.size}</strong>
+                <small>Splits casual dislikes into exact filter fixes automatically.</small>
               </div>
               <div class="sys-cell">
-                <span>2 · Confidence Calibration</span>
-                <strong>Brier ${cal.brierScore ?? '—'} · Shrink ${cal.shrinkagePp ?? 0}pp</strong>
-                <small>${cal.settledCount || 0} settled · auto-corrects systematic over/under-confidence.</small>
+                <span>2 · Forecast Calibration</span>
+                <strong>Accuracy ${cal.brierScore != null ? `${Math.round((1 - cal.brierScore) * 100)}%` : 'Tracking'} · Drift fix ${cal.shrinkagePp ?? 0} pts</strong>
+                <small>${cal.settledCount || 0} outcomes checked · auto-fixes over/under-confidence.</small>
               </div>
               <div class="sys-cell">
-                <span>3 · Active Falsifier Engine</span>
-                <strong>${tel.falsifierStatus?.armedCount ?? 0} armed · ${tel.falsifierStatus?.falsifiedCount ?? 0} triggered</strong>
-                <small>Auto-checks deadlines, decays failed nodes (-0.25) &amp; promotes fallback angle.</small>
+                <span>3 · Auto-Recheck Falsifiers</span>
+                <strong>${tel.falsifierStatus?.armedCount ?? 0} active · ${tel.falsifierStatus?.falsifiedCount ?? 0} triggered</strong>
+                <small>Auto-checks deadlines, decays failed nodes &amp; promotes backup angle.</small>
               </div>
               <div class="sys-cell">
                 <span>4 · Persistent Intent Graph</span>
-                <strong>${ig.nodes?.length || 0} nodes · ${ig.edges?.length || 0} edges · Session #${ig.sessionCount || 1}</strong>
-                <small>Live 👍 ${fbUp} / 👎 ${fbDown} · Email Agent Gen ${window.TwinReplyOptimizer?.getGenome?.()?.generation || 1} (${window.TwinReplyOptimizer?.getGenome?.()?.evolutionHistory?.length || 0} evolutions).</small>
+                <strong>${ig.nodes?.length || 0} nodes · Session #${ig.sessionCount || 1} · Honesty: ${tel.intensity || 'gentle'}</strong>
+                <small>👍 ${fbUp} / 👎 ${fbDown} · Email Agent Gen ${window.TwinReplyOptimizer?.getGenome?.()?.generation || 1} · Sensitive topics OFF.</small>
               </div>
             </div>
 
@@ -2189,20 +2536,100 @@
       btn.addEventListener('click', () => { STATE.auditTab = btn.dataset.auditTab; render({ preserveScroll: true }); });
     });
 
-    // Lightweight Same-Shell Entry
-    root.querySelectorAll('[data-pick-goal]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.entryGoalId = btn.dataset.pickGoal; render({ preserveScroll: true }); });
-    });
-    root.querySelectorAll('[data-toggle-clue]').forEach(btn => {
+    // Ultra-Light 3-Step Onboarding (Google -> Name Twin -> Choice & Cost)
+    root.querySelector('[data-google-connect]')?.addEventListener('click', completeGoogleAuthStep);
+    root.querySelectorAll('[data-toggle-scope]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleClue;
-        if (STATE.entryClues.has(id)) STATE.entryClues.delete(id);
-        else STATE.entryClues.add(id);
+        const id = btn.dataset.toggleScope;
+        if (STATE.authorizedScopes.has(id)) STATE.authorizedScopes.delete(id);
+        else STATE.authorizedScopes.add(id);
+        window.TwinReceptionPassport?.saveGoogleAuth?.({
+          email: STATE.googleEmail,
+          scopes: Array.from(STATE.authorizedScopes),
+          connected: STATE.phase !== 'google_auth'
+        });
         render({ preserveScroll: true });
       });
     });
-    root.querySelector('[data-entry-inp]')?.addEventListener('input', e => { STATE.entryCustomGoal = e.target.value; });
-    root.querySelector('[data-entry-form]')?.addEventListener('submit', e => { e.preventDefault(); startFromEntry(); });
+    root.querySelector('[data-twin-name-inp]')?.addEventListener('input', e => { STATE.twinNameInput = e.target.value; });
+    root.querySelectorAll('[data-pick-twin-name]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.twinNameInput = btn.dataset.pickTwinName; render({ preserveScroll: true }); });
+    });
+    root.querySelectorAll('[data-set-honesty]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.honestyMode = btn.dataset.setHonesty; render({ preserveScroll: true }); });
+    });
+    root.querySelectorAll('[data-set-honesty-live]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.honestyMode = btn.dataset.setHonestyLive;
+        window.TwinReceptionPassport?.setTwinHonestySettings?.({ name: STATE.twinNameInput || 'Nora', intensity: STATE.honestyMode });
+        render({ preserveScroll: true });
+      });
+    });
+    root.querySelector('[data-unlock-direct]')?.addEventListener('click', () => {
+      STATE.honestyMode = 'direct';
+      window.TwinReceptionPassport?.setTwinHonestySettings?.({ name: STATE.twinNameInput || 'Nora', intensity: 'direct' });
+      const cards = window.TwinReceptionPassport?.getVisiblePerspectiveCards?.() || [];
+      const downIdx = cards.findIndex(c => c.layer === 'deep_downward');
+      if (downIdx >= 0) STATE.guessIdx = downIdx;
+      render({ preserveScroll: true });
+    });
+    root.querySelector('[data-name-twin-form]')?.addEventListener('submit', e => { e.preventDefault(); completeNameTwinStep(); });
+
+    // Step 3: Choice & Cost 1-tap + custom
+    root.querySelectorAll('[data-pick-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = CHOICE_COST_PRESETS.find(c => c.id === btn.dataset.pickChoice);
+        completeChoiceInputStep(pr || null);
+      });
+    });
+    root.querySelector('[data-custom-choice-inp]')?.addEventListener('input', e => { STATE.customChoiceText = e.target.value; });
+    root.querySelector('[data-custom-cost-inp]')?.addEventListener('input', e => { STATE.customCostText = e.target.value; });
+    root.querySelector('[data-custom-choice-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const ch = STATE.customChoiceText.trim();
+      const co = STATE.customCostText.trim();
+      completeChoiceInputStep(ch || co ? { id: 'custom', isCustom: true, choice: ch, costPaid: co } : CHOICE_COST_PRESETS[0]);
+    });
+    root.querySelector('[data-skip-choice]')?.addEventListener('click', () => completeChoiceInputStep(null));
+
+    // First Guess: Immediate Way-Out, Surprise Rate, Edit Inputs, Switch Card
+    root.querySelector('[data-toggle-edit-inputs]')?.addEventListener('click', () => {
+      STATE.editInputsOpen = !STATE.editInputsOpen;
+      render({ preserveScroll: true });
+    });
+    root.querySelector('[data-take-card-action]')?.addEventListener('click', e => {
+      const cid = e.currentTarget.dataset.takeCardAction;
+      window.TwinReceptionPassport?.markCardActionTaken?.(cid);
+      window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
+      unlockAndFocusStep(2, { keepStep2Open: true });
+    });
+    root.querySelector('[data-unexpected-true]')?.addEventListener('click', e => {
+      const cid = e.currentTarget.dataset.unexpectedTrue;
+      window.TwinReceptionPassport?.markCardUnexpectedTrue?.(cid);
+      window.TwinParticleOrb?.pulse?.();
+      render({ preserveScroll: true });
+    });
+
+    // Right Card 2: Starting Mode Switch ($25K New vs $80K Verified) + 1-Click Verify Delivery
+    root.querySelectorAll('[data-passport-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinReceptionPassport?.setPassportStartingMode?.(btn.dataset.passportMode);
+        render({ preserveScroll: true });
+        triggerWalletPulse();
+      });
+    });
+    root.querySelector('[data-quick-verify-delivery]')?.addEventListener('click', () => {
+      const counterparties = ['Will Davis (KSD Capital)', 'Elena Park (RevRisk Labs)', 'Saurav Bubber (Fuse AI)', 'Adam Gamieldien (Certus AI)'];
+      const pCount = window.TwinReceptionPassport?.getTrackRecordPassport?.()?.totalCount || 0;
+      window.TwinReceptionPassport?.recordDeliveryEvent?.({
+        title: `Verified on-time delivery #${pCount + 1}`,
+        counterparty: counterparties[pCount % counterparties.length],
+        amountUsd: 50000,
+        onTime: true
+      });
+      render({ preserveScroll: true });
+      triggerWalletPulse();
+    });
 
     // UNIFIED HOVER-TOOLTIP 👍 / 👎 FEEDBACK BINDING (ALL 5 SURFACES!)
     root.querySelectorAll('[data-fb]').forEach(btn => {
@@ -2215,11 +2642,12 @@
     // First Guess Actions
     root.querySelector('[data-guess-yes]')?.addEventListener('click', e => {
       const cid = e.currentTarget.dataset.guessYes;
-      handleMicroFeedback('up', 'guess', cid || 'pg_mid_r1', 'this first guess');
+      handleMicroFeedback('up', 'guess', cid || 'pg_mid_r1', 'this read');
     });
     root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
       window.TwinParticleOrb?.pulse?.();
-      STATE.guessIdx = (STATE.guessIdx + 1) % 3;
+      const visible = window.TwinReceptionPassport?.getVisiblePerspectiveCards?.() || [];
+      STATE.guessIdx = (STATE.guessIdx + 1) % Math.max(1, visible.length);
       render({ preserveScroll: true });
     });
 
@@ -2530,7 +2958,14 @@
       STATE.a2aStreamState = 'standby';
       STATE.a2aFastClockCount = 0;
       STATE.modal = '';
-      STATE.phase = 'entry';
+      STATE.phase = 'google_auth';
+      STATE.authorizedScopes = new Set(['docs', 'calendar', 'chats', 'email', 'contacts']);
+      STATE.twinNameInput = 'Nora';
+      STATE.honestyMode = 'gentle';
+      STATE.selectedChoiceRecord = null;
+      STATE.customChoiceText = '';
+      STATE.customCostText = '';
+      STATE.editInputsOpen = false;
       render({ preserveScroll: false });
     });
     root.querySelector('[data-run-eval]')?.addEventListener('click', () => {
@@ -2549,7 +2984,7 @@
     STATE.mounted = true;
     const params = new URLSearchParams(location.search);
     const seen = (() => { try { return sessionStorage.getItem('loka_muse_entry_done') === '1'; } catch { return false; } })();
-    STATE.phase = (params.get('workspace') === '1' || seen) ? 'chat' : 'entry';
+    STATE.phase = (params.get('workspace') === '1' || seen) ? 'chat' : 'google_auth';
 
     const perspCards = window.TwinReceptionPassport?.getState?.()?.perspective?.cards || [];
     if (perspCards.some(c => c.status === 'yes')) {
