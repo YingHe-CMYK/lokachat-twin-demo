@@ -1,6 +1,6 @@
-/* LokaChat AI Twin · Pure Flagship AI Workbench (Monochrome Calm + Master → Detail)
- * Left Pane:  Pure Muse Conversation with Nora (56px Luminous Particle Orb · First-Sentence Guess · Living Thread · Always-Docked Input Capsule)
- * Right Pane: Calm Contact Stream & Agent Space (1. People · 3 Master→Detail | 2. Agent ↔ Agent | 3. Single-Column Receive + Expandable Brief)
+/* LokaChat AI Twin · Obsidian Spatial Intelligence v8
+ * Left Pane:  Deep Twin Chamber (96px Bioluminescent 3D Particle Orb · 3-Stage Relay · Uncanny First Read · Always-Docked Glass Input)
+ * Right Pane: People Discovery Radar (1. People · 3 + Precision Signal Bars + Portable Record Seal | 2. Twin ⇄ Twin Dual-Orb Beam | 3. Receive Lounge)
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -16,17 +16,17 @@
     rightTab: 'people',           // 'people' | 'a2a' | 'receive'
     mobileView: 'nora',           // 'nora' | 'people' | 'a2a' | 'receive' (<= 920px)
     guessIdx: 0,
-    guessWhyOpen: false,          // Collapsible "Why? ▾"
+    guessWhyOpen: false,
     tweakOpen: false,
     tweakAxis: 'direction',       // 'direction' | 'timing' | 'size'
     tweakText: '',
     dialogueInput: '',
-    hintsOpen: false,             // Quiet prompt hints (shown on input focus)
+    hintsOpen: false,
     isThinking: false,
-    thinkingOpen: false,          // Collapsible LLM thinking line
-    dialogueMessages: [],         // { id, sender: 'user'|'nora', text }
+    thinkingOpen: false,
+    dialogueMessages: [],
     shortlist: null,
-    focusedPersonKey: null,       // null = clean 3-card Master list; string = Person Detail Focus View
+    focusedPersonKey: null,       // null = 3-card Master radar; string = Person Focus Detail
     openRationaleKeys: new Set(),
     draftByKey: {},
     skeletonOriginByKey: {},
@@ -35,7 +35,7 @@
     a2aKey: '',
     receiveKey: '',
     receiveInput: '',
-    briefOpen: false,             // Expandable Pre-meeting brief above single-column Receive chat
+    briefOpen: false,
     editIntentOpen: false,
     editWantText: '',
     editAvoidText: '',
@@ -61,6 +61,21 @@
     el.className = 'ai-shell';
     document.body.prepend(el);
     return el;
+  }
+
+  function currentRelayStage() {
+    if (STATE.rightTab === 'receive') return 'receive';
+    if (STATE.rightTab === 'people' && STATE.focusedPersonKey) return 'open';
+    return 'scout';
+  }
+
+  function renderSignalBars(score, max = 3) {
+    const n = Math.max(0, Math.min(max, Number(score) || 0));
+    let out = '';
+    for (let i = 1; i <= max; i++) {
+      out += `<span class="seg-bar ${i <= n ? 'is-on' : ''}"></span>`;
+    }
+    return out;
   }
 
   function computeShortlist() {
@@ -200,11 +215,16 @@
     } catch {}
   }
 
+  /* Idempotent pushDialogue (Bug B guard: never append duplicate consecutive messages) */
   function pushDialogue(sender, text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const last = STATE.dialogueMessages[STATE.dialogueMessages.length - 1];
+    if (last && last.sender === sender && last.text === clean) return;
     STATE.dialogueMessages.push({
       id: 'dlg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       sender,
-      text
+      text: clean
     });
     if (STATE.dialogueMessages.length > 24) {
       STATE.dialogueMessages = STATE.dialogueMessages.slice(-24);
@@ -225,7 +245,6 @@
     el.style.height = Math.max(92, Math.min(200, el.scrollHeight)) + 'px';
   }
 
-  /* Live Natural-Language Dialogue Handler */
   async function handleDialogueMessage(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
@@ -257,25 +276,25 @@
       const topNames = top3.map(c => c.person.name.split(' ')[0]).join(', ');
       STATE.rightTab = 'people';
       STATE.focusedPersonKey = null;
-      pushDialogue('nora', `Filtered out “${targetTerm}” and refreshed your shortlist${topNames ? ` — keeping ${topNames}` : ''}.`);
+      pushDialogue('nora', `Filtered out “${targetTerm}” and re-scanned your radar${topNames ? ` — keeping ${topNames}` : ''}.`);
     } else if (/higher odds|highest odds|probability|prob\b|概率|成功率/.test(low)) {
       pb?.setPlaySortMode?.('prob');
       STATE.shortlist = null;
       computeShortlist();
       STATE.rightTab = 'people';
-      pushDialogue('nora', 'Prioritized highest-odds plays across all three people so you can compare the cleanest paths first.');
+      pushDialogue('nora', 'Prioritized highest-odds plays across all three people so you see the cleanest paths first.');
     } else if (/best upside|upside|expected|ev\b|期望|收益/.test(low)) {
       pb?.setPlaySortMode?.('ev');
       STATE.shortlist = null;
       computeShortlist();
       STATE.rightTab = 'people';
       pushDialogue('nora', 'Switched approach ranking back to highest expected upside.');
-    } else if (/agent.*agent|a2a|pre-?check|分身对话|双分身/.test(low)) {
+    } else if (/agent.*agent|twin.*twin|a2a|pre-?check|分身对话|双分身/.test(low)) {
       STATE.rightTab = 'a2a';
-      pushDialogue('nora', 'Opened the live Agent ↔ Agent pre-check on the right.');
+      pushDialogue('nora', 'Opened the live Twin ⇄ Twin pre-check on the right.');
     } else if (/receive|reception|接待|会前/.test(low)) {
       STATE.rightTab = 'receive';
-      pushDialogue('nora', 'Opened the private Receive room on the right.');
+      pushDialogue('nora', 'Opened the private Receive lounge on the right.');
     } else {
       ie?.updateIntentFields?.({ want: text });
       window.TwinReceptionPassport?.nextGuessRound?.();
@@ -285,7 +304,7 @@
       STATE.rightTab = 'people';
       STATE.focusedPersonKey = null;
       if (top3.length) {
-        pushDialogue('nora', `Re-ranked ${p1.totalScanned} profiles around that angle. Your top pick is now ${top3[0].person.name} (${top3[0].person.organization}).`);
+        pushDialogue('nora', `Re-ranked ${p1.totalScanned} profiles around that angle. Top match on your radar is now ${top3[0].person.name} (${top3[0].person.organization}).`);
       } else {
         pushDialogue('nora', 'Updated your intent, though current Avoid rules filtered out the pool. Open Memory in the top bar to widen results.');
       }
@@ -305,7 +324,7 @@
   }
 
   /* ============================================================================
-   * TOPBAR (48px · Pure Minimal · [Orb] Nora | Memory · Track Record · 2)
+   * TOPBAR (48px · Obsidian Glass)
    * ============================================================================ */
   function renderTopbar(mind, top3Count) {
     const name = mind.twinName || 'Nora';
@@ -315,11 +334,15 @@
         <button type="button" class="ai-brand" data-focus-nora>
           <canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas>
           <span class="ai-brand-name">${esc(name)}</span>
+          <span class="ai-brand-sub">AI Twin</span>
         </button>
 
         <div class="ai-top-right">
           <button type="button" class="ai-top-link" data-open-modal="memory">Memory</button>
-          <button type="button" class="ai-top-link" data-open-modal="record">Track Record · ${passport?.verifiedCount || 2}</button>
+          <button type="button" class="ai-top-link is-seal" data-open-modal="record" title="Verifiable Track Record Passport">
+            <span class="seal-glyph" aria-hidden="true">◈</span>
+            <span>Record · ${passport?.verifiedCount || 2}</span>
+          </button>
           ${isDebug() ? `<button type="button" class="ai-top-link" data-open-modal="debug">Eval</button>` : ''}
         </div>
       </header>
@@ -327,14 +350,14 @@
       <nav class="ai-mobile-nav" role="tablist" aria-label="Mobile view">
         <button type="button" class="ai-tab ${STATE.mobileView === 'nora' ? 'is-on' : ''}" data-mobile-view="nora">${esc(name)}</button>
         <button type="button" class="ai-tab ${STATE.mobileView === 'people' ? 'is-on' : ''}" data-mobile-view="people">People · ${top3Count}</button>
-        <button type="button" class="ai-tab ${STATE.mobileView === 'a2a' ? 'is-on' : ''}" data-mobile-view="a2a">A2A</button>
+        <button type="button" class="ai-tab ${STATE.mobileView === 'a2a' ? 'is-on' : ''}" data-mobile-view="a2a">Twin ⇄</button>
         <button type="button" class="ai-tab ${STATE.mobileView === 'receive' ? 'is-on' : ''}" data-mobile-view="receive">Receive</button>
       </nav>
     `;
   }
 
   /* ============================================================================
-   * LEFT PANE: PURE MUSE CONVERSATION (#FFFFFF · Zero Top Toolbar · Pure Air)
+   * LEFT PANE: DEEP TWIN CHAMBER (96px Hero Orb · 3-Stage Relay · First Read · Docked Glass Capsule)
    * ============================================================================ */
   function renderLeftPane(mind) {
     const name = mind.twinName || 'Nora';
@@ -345,9 +368,11 @@
     const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
     const card = cards[activeIdx] || cards[0];
     const spec = enrichGuessSpec(card, intentState);
+    const stage = currentRelayStage();
 
     const headlineText = card?.headline || card?.guess || intent.want;
     const obsText = card?.observation || '';
+    const isKept = card?.status === 'yes';
 
     const quickChips = [
       { label: 'Highest odds', query: 'Prioritize highest odds' },
@@ -358,18 +383,35 @@
     return `
       <aside class="ai-left" aria-label="Conversation with ${esc(name)}">
         <div class="ai-left-scroll">
-          <!-- NORA'S FIRST-SENTENCE "GUESS YOU" (Pure space, zero badges, zero tables) -->
           <section class="nora-first-read" aria-label="${esc(name)}'s opening read">
-            <div class="nora-orb-anchor">
-              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)} AI Twin"></canvas>
+            <!-- 1. HERO VOLUMETRIC TWIN PRESENCE + 3-STAGE RELAY -->
+            <div class="nora-presence-head">
+              <div class="nora-nebula-stage">
+                <canvas class="orb-96" data-orb="96" aria-label="${esc(name)} AI Twin"></canvas>
+              </div>
+              <div class="nora-presence-meta">
+                <div class="nora-status-line">
+                  <i class="dot-live" aria-hidden="true"></i>
+                  <span>${STATE.isThinking ? `${esc(name)} is scanning…` : `${esc(name)} · Your Twin · 6w traces`}</span>
+                </div>
+                <div class="twin-relay-strip" role="status" aria-label="Twin relay stage">
+                  <span class="relay-step ${stage === 'scout' ? 'is-on' : ''}">1 Scout</span>
+                  <span class="relay-sep">·</span>
+                  <span class="relay-step ${stage === 'open' ? 'is-on' : ''}">2 You open</span>
+                  <span class="relay-sep">·</span>
+                  <span class="relay-step ${stage === 'receive' ? 'is-on' : ''}">3 Receive</span>
+                </div>
+              </div>
             </div>
 
+            <!-- 2. UNCANNY FIRST-SENTENCE "GUESS YOU" (《透视 1.0》) -->
             <h1 class="nora-voice">${esc(headlineText)}</h1>
             ${obsText ? `<p class="nora-subvoice">${esc(obsText)}</p>` : ''}
 
+            <!-- 3. 1-TAP CALIBRATION (Bug B Idempotent!) -->
             <div class="nora-react-bar">
-              <button type="button" class="btn-primary" data-guess-yes="${esc(card?.id || '')}">
-                ${card?.status === 'yes' ? 'Kept ✓' : 'Yes, that’s it'}
+              <button type="button" class="btn-primary ${isKept ? 'is-kept' : ''}" data-guess-yes="${esc(card?.id || '')}" aria-pressed="${isKept ? 'true' : 'false'}">
+                ${isKept ? 'Kept ✓' : 'Yes, that’s it'}
               </button>
               <button type="button" class="btn-outline ${STATE.tweakOpen ? 'is-active' : ''}" data-toggle-tweak>Adjust</button>
               <button type="button" class="btn-ghost" data-next-guess>Another angle</button>
@@ -393,6 +435,7 @@
               </form>
             ` : ''}
 
+            <!-- 4. COLLAPSIBLE 4-DIMENSION EVIDENCE -->
             <div>
               <button type="button" class="ai-why-link" data-toggle-why aria-expanded="${STATE.guessWhyOpen ? 'true' : 'false'}">
                 <span>Why?</span>
@@ -409,7 +452,7 @@
             </div>
           </section>
 
-          <!-- ONGOING LIVING CONVERSATION -->
+          <!-- 5. LIVING CONVERSATION THREAD -->
           ${STATE.dialogueMessages.length ? `
             <div class="ai-thread" aria-label="Dialogue history">
               ${STATE.dialogueMessages.map(m => m.sender === 'user' ? `
@@ -426,7 +469,7 @@
           ` : ''}
         </div>
 
-        <!-- ALWAYS-DOCKED BOTTOM FLOATING INPUT CAPSULE -->
+        <!-- 6. ALWAYS-DOCKED FROSTED GLASS INPUT CAPSULE -->
         <div class="ai-composer-dock">
           ${STATE.hintsOpen ? `
             <div class="ai-prompt-hints">
@@ -435,7 +478,7 @@
           ` : ''}
           <form class="ai-capsule" data-dialogue-form>
             <button type="button" class="ai-plus-btn" data-open-modal="memory" title="Memory &amp; 5-person check" aria-label="Open Memory">+</button>
-            <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="Ask ${esc(name)} anything…">
+            <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="Ask ${esc(name)} to shift the search…">
             <button type="submit" class="ai-send-btn" aria-label="Send">↑</button>
           </form>
         </div>
@@ -444,7 +487,7 @@
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 1A: PEOPLE MASTER LIST (3 Ultra-Clean Airy Cards)
+   * RIGHT PANE TAB 1A: PEOPLE MASTER RADAR (3 Glass Cards + Signal Bars + Portable Record Seal)
    * ============================================================================ */
   function renderPeopleMaster(mind, p1) {
     const name = mind.twinName || 'Nora';
@@ -452,6 +495,7 @@
     const skipped = p1?.gatedOut || [];
     const totalScanned = p1?.totalScanned || (top3.length + skipped.length);
     const intent = window.TwinIntentEngine?.getState?.()?.intent || { avoid: [] };
+    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
 
     const warmCand = top3.find(c => c.fpt?.exchange?.bestPath?.introducerName);
     const warmLabel = warmCand
@@ -459,11 +503,11 @@
       : 'verified direct channels';
 
     return `
-      <!-- SINGLE WHISPER COLLAPSIBLE LLM THINKING LINE -->
+      <!-- COLLAPSIBLE LLM THINKING TELEMETRY PILL -->
       <div class="ai-thinking">
         <button type="button" class="ai-thinking-trigger" data-toggle-thinking aria-expanded="${STATE.thinkingOpen ? 'true' : 'false'}">
           <span class="ai-spark" aria-hidden="true">✦</span>
-          <span>Thought through ${totalScanned} people · ${top3.length} shortlisted</span>
+          <span>${esc(name)} scanned ${totalScanned} profiles · ${top3.length} shortlisted</span>
           <span>${STATE.thinkingOpen ? '▴' : '▾'}</span>
         </button>
 
@@ -530,16 +574,32 @@
                 ${route.warn ? `<i class="dot-warn" aria-hidden="true"></i>` : ''}
                 <span>${esc(route.text)}</span>
               </span>
-              <span class="pcard-fpt">Fit ${fpt.fit.score} · Path ${fpt.path.score} · Timing ${fpt.timing.score}</span>
+              <div class="fpt-telemetry" aria-label="Fit ${fpt.fit.score}, Path ${fpt.path.score}, Timing ${fpt.timing.score}">
+                <span class="fpt-unit"><em>Fit</em><i class="seg-bars">${renderSignalBars(fpt.fit.score, 3)}</i></span>
+                <span class="fpt-unit"><em>Path</em><i class="seg-bars">${renderSignalBars(fpt.path.score, 3)}</i></span>
+                <span class="fpt-unit"><em>Timing</em><i class="seg-bars">${renderSignalBars(fpt.timing.score, 3)}</i></span>
+              </div>
             </div>
           </button>
         `;
       }).join('')}
+
+      <!-- PORTABLE VERIFIED RECORD SEAL (《折叠 1.0》always quietly alive on radar!) -->
+      ${passport ? `
+        <button type="button" class="passport-strip" data-open-modal="record">
+          <span class="passport-strip-left">
+            <span class="seal-glyph" aria-hidden="true">◈</span>
+            <b>Verified Record</b>
+            <span>· ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · ${passport.disputeCount} disputes</span>
+          </span>
+          <span class="passport-strip-right">Travels with your Twin →</span>
+        </button>
+      ` : ''}
     `;
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 1B: PERSON FOCUS DETAIL VIEW (← Back to 3 people)
+   * RIGHT PANE TAB 1B: PERSON FOCUS DETAIL VIEW (Stage 2: You Open First)
    * ============================================================================ */
   function renderPersonFocus(item, p1) {
     const p = item.person;
@@ -567,7 +627,7 @@
       </div>
 
       <article class="ai-card" aria-label="${esc(p.name)}">
-        <!-- 1. HEADER -->
+        <!-- 1. HEADER & PRECISION SIGNAL BARS -->
         <div class="focus-sec">
           <div class="ai-row between" style="align-items:flex-start">
             <div class="pcard-id">
@@ -584,7 +644,7 @@
               </div>
             </div>
 
-            <div class="ai-row" style="gap:8px">
+            <div class="ai-row" style="gap:10px">
               <button type="button" class="btn-ghost" data-toggle-rationale="${esc(item.key)}" style="font-variant-numeric:tabular-nums">
                 <span>Fit ${fpt.fit.score}/3 · Path ${fpt.path.score}/3 · Timing ${fpt.timing.score}/3</span>
                 <span>${rationaleOpen ? '▴' : '▾'}</span>
@@ -596,33 +656,33 @@
           ${rationaleOpen ? `
             <div class="focus-fpt-grid">
               <div class="focus-fpt-col">
-                <div class="focus-fpt-head"><span>Fit</span><span>${fpt.fit.score}/3</span></div>
+                <div class="focus-fpt-head"><span>Fit</span><i class="seg-bars">${renderSignalBars(fpt.fit.score, 3)}</i></div>
                 <p class="focus-fpt-why">${esc(fpt.fit.why)}</p>
               </div>
               <div class="focus-fpt-col">
-                <div class="focus-fpt-head"><span>Path</span><span>${fpt.path.score}/3</span></div>
+                <div class="focus-fpt-head"><span>Path</span><i class="seg-bars">${renderSignalBars(fpt.path.score, 3)}</i></div>
                 <p class="focus-fpt-why">${esc(fpt.path.why)}</p>
               </div>
               <div class="focus-fpt-col">
-                <div class="focus-fpt-head"><span>Timing</span><span>${fpt.timing.score}/3</span></div>
+                <div class="focus-fpt-head"><span>Timing</span><i class="seg-bars">${renderSignalBars(fpt.timing.score, 3)}</i></div>
                 <p class="focus-fpt-why">${esc(fpt.timing.why)}</p>
               </div>
             </div>
           ` : ''}
         </div>
 
-        <!-- 2. OVERDUE PROMISE NUDGE (1 clean line) -->
+        <!-- 2. OVERDUE PROMISE NUDGE -->
         ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
           <div class="focus-nudge" role="status">
             <span class="focus-nudge-copy">
               <i class="dot-warn" aria-hidden="true"></i>
               <span>Send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the promised <b>${esc(bestPath.overduePromise)}</b> first.</span>
             </span>
-            <button type="button" class="btn-ghost" data-fulfill-edge="${esc(bestPath.edgeIds[0])}" style="color:var(--ink);font-weight:500">Mark sent</button>
+            <button type="button" class="btn-outline" style="height:28px;padding:0 11px" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
           </div>
         ` : ''}
 
-        <!-- 3. THREE APPROACH PILLS -->
+        <!-- 3. THREE APPROACH TILES -->
         ${item.playbookBundle?.unsure ? `
           <div class="focus-sec">
             <p class="approach-note">${esc(item.playbookBundle.unsureReason)}</p>
@@ -650,7 +710,7 @@
           </div>
         `}
 
-        <!-- 4. FIRST MESSAGE COMPOSER -->
+        <!-- 4. HUMAN FIRST MESSAGE COMPOSER -->
         ${activePlay ? `
           <div class="focus-sec">
             <div class="ai-row between">
@@ -668,11 +728,12 @@
 
             <div class="ai-row between" style="padding-top:4px">
               <div class="ai-row" style="gap:4px">
-                <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:4px;${passport?.attachByDefault ? 'color:var(--ink)' : ''}">
-                  ${passport?.attachByDefault ? `Verified Record (${passport.verifiedCount}) ✓` : 'Attach Record'}
+                <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:4px;${passport?.attachByDefault ? 'color:var(--sig-cyan)' : ''}">
+                  <span class="seal-glyph" aria-hidden="true">◈</span>
+                  <span>${passport?.attachByDefault ? `Record (${passport.verifiedCount}) ✓` : 'Attach Record'}</span>
                 </button>
-                <button type="button" class="btn-ghost" data-open-a2a="${esc(item.key)}">Agent ↔ Agent</button>
-                <button type="button" class="btn-ghost" data-open-receive="${esc(item.key)}">Receive room</button>
+                <button type="button" class="btn-ghost" data-open-a2a="${esc(item.key)}">Twin ⇄ Twin</button>
+                <button type="button" class="btn-ghost" data-open-receive="${esc(item.key)}">Receive</button>
               </div>
 
               <button type="button" class="btn-primary" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
@@ -701,12 +762,13 @@
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 2: AGENT ↔ AGENT (Pure Minimal Dual-AI Conversation)
+   * RIGHT PANE TAB 2: TWIN ⇄ TWIN (Signature Dual-Orb Live Signal Beam!)
    * ============================================================================ */
   function renderA2AView(p1) {
     const top3 = p1?.weeklyTop3 || [];
     const cand = top3.find(c => c.key === STATE.a2aKey) || top3[0];
     const target = cand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
+    const first = (target.name || 'Target').split(' ')[0];
     const session = window.TwinReceptionPassport.getOrCreateA2A(target);
     const isActive = session.status === 'active';
     const statusText = session.status === 'handed_off' ? 'Handed off'
@@ -724,11 +786,36 @@
 
         <span class="a2a-status-text">
           ${isActive ? `<i class="dot-live" aria-hidden="true"></i>` : ''}
-          <span>${esc(statusText)} · Turn ${session.turnCount}/${session.maxTurns}</span>
+          <span>${esc(statusText)} · Turn ${session.turnCount}/${session.maxTurns} · 5-msg protocol</span>
         </span>
       </div>
 
-      <section class="ai-card" aria-label="Agent to Agent stream">
+      <section class="ai-card" aria-label="Twin to Twin live relay">
+        <!-- DUAL-ORB LIVE SIGNAL BRIDGE -->
+        <div class="a2a-orb-bridge ${isActive ? 'is-live' : ''}">
+          <div class="a2a-twin-node">
+            <canvas class="orb-28" data-orb="28" data-orb-variant="nora" aria-hidden="true"></canvas>
+            <div>
+              <strong>Nora</strong>
+              <span>Your Twin</span>
+            </div>
+          </div>
+
+          <div class="a2a-signal-beam" aria-hidden="true">
+            <span class="beam-line"></span>
+            <span class="beam-badge">⇄</span>
+            <span class="beam-pulse"></span>
+          </div>
+
+          <div class="a2a-twin-node is-peer">
+            <div>
+              <strong>${esc(first)}’s Twin</strong>
+              <span>${esc(target.organization || 'Counterparty')}</span>
+            </div>
+            <canvas class="orb-28" data-orb="28" data-orb-variant="peer" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
         <div class="a2a-stream">
           ${session.messages.map(m => {
             if (m.from === 'your_twin') {
@@ -782,7 +869,7 @@
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 3: SINGLE-COLUMN RECEIVE LOUNGE + EXPANDABLE BRIEF DRAWER
+   * RIGHT PANE TAB 3: RECEIVE (Stage 3: Twin Receives Guest + Expandable Brief)
    * ============================================================================ */
   function renderReceiveView(mind, p1) {
     const name = mind.twinName || 'Nora';
@@ -855,9 +942,9 @@
 
       <section class="ai-card" aria-label="Private guest room">
         <div class="recv-head">
-          <div class="ai-row" style="gap:9px">
-            <canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas>
-            <span style="font-size:14.5px;font-weight:550;color:var(--ink)">Invite for ${esc(target.name)}</span>
+          <div class="ai-row" style="gap:10px">
+            <canvas class="orb-28" data-orb="28" aria-hidden="true"></canvas>
+            <span style="font-size:14.5px;font-weight:560;color:var(--ink)">Invite for ${esc(target.name)}</span>
           </div>
           <div class="ai-row" style="gap:2px">
             <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(target.key)}:direct_owner">Switch to founder</button>
@@ -867,8 +954,11 @@
         </div>
 
         <div class="recv-record-strip">
-          <span>Verified Record · ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · 0 disputes</span>
-          <button type="button" class="btn-ghost" data-open-modal="record" style="height:24px;padding:0 6px;color:var(--ink)">Inspect</button>
+          <span style="display:inline-flex;align-items:center;gap:7px">
+            <span class="seal-glyph" aria-hidden="true">◈</span>
+            <span>Verified Record · ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · ${passport.disputeCount} disputes</span>
+          </span>
+          <button type="button" class="btn-ghost" data-open-modal="record" style="height:24px;padding:0 6px;color:var(--sig-cyan)">Inspect</button>
         </div>
 
         <div class="recv-thread">
@@ -879,7 +969,7 @@
                   <span class="ai-nora-tag">${esc(name)} · AI Twin</span>
                   <div class="ai-nora-text">${esc(m.text)}</div>
                   ${m.citationVersion ? `<span class="a2a-cite">${esc(m.citationVersion)}</span>` : ''}
-                  ${m.escalated ? `<span class="a2a-cite" style="display:inline-flex;align-items:center;gap:6px"><i class="dot-warn" aria-hidden="true"></i>Escalated to founder</span>` : ''}
+                  ${m.escalated ? `<span class="a2a-cite" style="display:inline-flex;align-items:center;gap:6px;color:var(--dot-warn)"><i class="dot-warn" aria-hidden="true"></i>Escalated to founder</span>` : ''}
                 </div>
               `;
             }
@@ -942,11 +1032,11 @@
     }
 
     return `
-      <main class="ai-right" aria-label="Contact stream and agent space">
+      <main class="ai-right" aria-label="People discovery radar">
         <div class="ai-tabs-wrap">
           <nav class="ai-tabs-inner" role="tablist" aria-label="Space tabs">
             <button type="button" class="ai-tab ${STATE.rightTab === 'people' ? 'is-on' : ''}" data-right-tab="people">People · ${top3.length}</button>
-            <button type="button" class="ai-tab ${STATE.rightTab === 'a2a' ? 'is-on' : ''}" data-right-tab="a2a">Agent ↔ Agent</button>
+            <button type="button" class="ai-tab ${STATE.rightTab === 'a2a' ? 'is-on' : ''}" data-right-tab="a2a">Twin ⇄ Twin</button>
             <button type="button" class="ai-tab ${STATE.rightTab === 'receive' ? 'is-on' : ''}" data-right-tab="receive">Receive</button>
           </nav>
         </div>
@@ -1016,7 +1106,7 @@
               </div>
             ` : ''}
 
-            <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
+            <div class="ai-row between" style="padding-top:10px;border-top:1px solid var(--hairline)">
               <span style="font-size:12.5px;color:var(--ink-3)">Calibrate taste on 5 sample people</span>
               <button type="button" class="btn-outline" data-open-modal="trypick">${esc(tpLabel)}</button>
             </div>
@@ -1085,7 +1175,7 @@
         <div class="ai-backdrop" data-close-modal>
           <section class="ai-modal" data-stop>
             <div class="ai-modal-head">
-              <h2>Track Record</h2>
+              <h2><span class="seal-glyph" aria-hidden="true">◈</span> Verified Record</h2>
               <button type="button" class="btn-ghost" data-close-modal>Close</button>
             </div>
             <p class="ai-modal-sub">Portable verifiable deeds only — zero star-rating inflation. ${esc(p.trustTier)}.</p>
@@ -1161,7 +1251,6 @@
   }
 
   function bind(root) {
-    // Topbar & Mobile Navigation
     root.querySelector('[data-focus-nora]')?.addEventListener('click', () => {
       STATE.mobileView = 'nora';
       render();
@@ -1189,7 +1278,7 @@
     });
     root.querySelector('[data-stop]')?.addEventListener('click', e => e.stopPropagation());
 
-    // LEFT PANE: First Read & Dialogue
+    // LEFT PANE: First Read & Dialogue (Bug B Idempotent!)
     root.querySelector('[data-toggle-why]')?.addEventListener('click', () => {
       STATE.guessWhyOpen = !STATE.guessWhyOpen;
       render();
@@ -1199,6 +1288,17 @@
       const perspBefore = window.TwinReceptionPassport?.getState?.()?.perspective;
       const card = perspBefore?.cards?.find(c => c.id === cid);
       window.TwinParticleOrb?.pulse?.();
+
+      // Idempotent guard: never spam dialogue if already kept!
+      if (card?.status === 'yes') {
+        const nextPending = (perspBefore?.cards || []).findIndex((c, i) => i !== STATE.guessIdx && c.status !== 'yes');
+        if (nextPending >= 0) {
+          STATE.guessIdx = nextPending;
+          render();
+        }
+        return;
+      }
+
       if (cid) window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'yes');
       if (card && card.layer === 'mid' && card.nextAction) {
         const ie = window.TwinIntentEngine;
@@ -1218,7 +1318,14 @@
       STATE.tweakOpen = false;
       STATE.shortlist = null;
       computeShortlist();
-      pushDialogue('nora', 'Got it — tuned your shortlist on the right to match that line.');
+
+      const replyByLayer = {
+        mid: 'Locked in — tuned your three matches on the right to this operator line.',
+        deep_upward: 'Locked in — elevated Tier-1 institutional buyers using your cohort audit.',
+        route: 'Locked in — prioritized Will Davis’s warm intro path on your radar.'
+      };
+      pushDialogue('nora', replyByLayer[card?.layer] || 'Locked in — refreshed your radar on the right.');
+
       const cardsAfter = window.TwinReceptionPassport?.getState?.()?.perspective?.cards || [];
       const nextPending = cardsAfter.findIndex((c, i) => i !== STATE.guessIdx && c.status !== 'yes');
       if (nextPending >= 0) STATE.guessIdx = nextPending;
@@ -1246,7 +1353,7 @@
       STATE.shortlist = null;
       computeShortlist();
       pushDialogue('user', val);
-      pushDialogue('nora', `Adjusted your ${STATE.tweakAxis} and refreshed the shortlist.`);
+      pushDialogue('nora', `Adjusted your ${STATE.tweakAxis} and refreshed your radar.`);
       render();
       scrollLeftFeedToBottom();
     });
@@ -1300,7 +1407,7 @@
       render();
     });
 
-    // RIGHT PANE TAB 1: Master → Detail Focus
+    // RIGHT PANE TAB 1: Master -> Detail Focus
     root.querySelectorAll('[data-open-person]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.focusedPersonKey = btn.dataset.openPerson;
@@ -1433,7 +1540,7 @@
       });
     });
 
-    // TAB 2: Agent ↔ Agent
+    // TAB 2: Twin ⇄ Twin
     root.querySelectorAll('[data-switch-a2a]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.a2aKey = btn.dataset.switchA2a; render(); });
     });
@@ -1547,7 +1654,7 @@
       STATE.focusedPersonKey = null;
       STATE.shortlist = null;
       computeShortlist();
-      pushDialogue('nora', 'Updated your Memory and refreshed your shortlist.');
+      pushDialogue('nora', 'Updated your Memory and refreshed your radar.');
       render();
       scrollLeftFeedToBottom();
     });

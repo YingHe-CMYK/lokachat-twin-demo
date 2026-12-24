@@ -18,17 +18,24 @@
   const TWO_PI = Math.PI * 2;
   const CONVERGE_DURATION_MS = 700;
 
-  // Flagship Luminous AI Orb Palette (jewel on pure #FFFFFF canvas)
-  // 0: Deep obsidian-indigo core (#1A1D38) — 3D volumetric contrast
-  // 1: Electric iris indigo (#4F46E5)      — modern AI core luminance
-  // 2: Luminous sky-cyan (#38BDF8)         — airy refraction transition
-  // 3: Pearl-violet specular (#C4B5FD)     — crisp iridescent glint
-  const PALETTE = [
-    [26, 29, 56],
-    [79, 70, 229],
-    [56, 189, 248],
-    [196, 181, 253]
-  ];
+  // Deep Spatial Obsidian Holographic Dual Palettes (glowing on #07090F space)
+  // Nora (Your Twin): Electric Iris -> Electric Cyan-Ice -> Sky Glint -> Pure Starlight
+  // Peer (Counterparty Twin in A2A): Deep Violet -> Luminous Lavender -> Pale Iris -> Pure Starlight
+  const PALETTES = {
+    nora: [
+      [99, 102, 241],
+      [56, 189, 248],
+      [125, 211, 252],
+      [248, 250, 252]
+    ],
+    peer: [
+      [124, 58, 237],
+      [167, 139, 250],
+      [196, 181, 253],
+      [248, 250, 252]
+    ]
+  };
+  const PALETTE = PALETTES.nora;
 
   // Key light vector (upper-left-front, unit length)
   const LIGHT_X = -0.52;
@@ -117,7 +124,7 @@
    * Drawing pre-rendered soft bokeh sprites avoids per-particle gradient alloc
    * and gives silky optical Depth-of-Field on light #f6f8fc backgrounds.
    * -------------------------------------------------------------------------- */
-  let spriteBank = null;
+  const spriteBanks = { nora: null, peer: null };
 
   function buildSpriteCanvas(rgb, mode) {
     const dim = 32;
@@ -132,30 +139,27 @@
     const grad = g.createRadialGradient(half, half, 0, half, half, half);
 
     if (mode === 'sharp') {
-      // Front-focus crisp luminous grain with subtle anti-aliased edge
-      grad.addColorStop(0.0, `rgba(${r},${gr},${b},1)`);
-      grad.addColorStop(0.46, `rgba(${r},${gr},${b},0.96)`);
-      grad.addColorStop(0.72, `rgba(${r},${gr},${b},0.42)`);
-      grad.addColorStop(0.92, `rgba(${r},${gr},${b},0.07)`);
+      // Pinpoint starlight grain on dark obsidian canvas
+      grad.addColorStop(0.0, 'rgba(255,255,255,0.96)');
+      grad.addColorStop(0.28, `rgba(${r},${gr},${b},1)`);
+      grad.addColorStop(0.66, `rgba(${r},${gr},${b},0.36)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else if (mode === 'mid') {
-      // Mid-depth atmospheric particle
       grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.94)`);
-      grad.addColorStop(0.32, `rgba(${r},${gr},${b},0.78)`);
-      grad.addColorStop(0.68, `rgba(${r},${gr},${b},0.22)`);
+      grad.addColorStop(0.32, `rgba(${r},${gr},${b},0.74)`);
+      grad.addColorStop(0.68, `rgba(${r},${gr},${b},0.20)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else if (mode === 'soft') {
-      // Back-hemisphere / halo soft DoF bokeh
-      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.74)`);
-      grad.addColorStop(0.28, `rgba(${r},${gr},${b},0.48)`);
-      grad.addColorStop(0.64, `rgba(${r},${gr},${b},0.14)`);
+      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.68)`);
+      grad.addColorStop(0.30, `rgba(${r},${gr},${b},0.38)`);
+      grad.addColorStop(0.68, `rgba(${r},${gr},${b},0.10)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else {
-      // Crisp pearl-violet -> sky-cyan specular pinpoint glint
-      grad.addColorStop(0.0, 'rgba(224,231,255,1)');
-      grad.addColorStop(0.24, 'rgba(196,181,253,0.85)');
-      grad.addColorStop(0.55, 'rgba(56,189,248,0.28)');
-      grad.addColorStop(1.0, 'rgba(56,189,248,0)');
+      // Crisp starlight specular pinpoint glint
+      grad.addColorStop(0.0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.20, 'rgba(224,242,254,0.9)');
+      grad.addColorStop(0.52, `rgba(${r},${gr},${b},0.28)`);
+      grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     }
 
     g.fillStyle = grad;
@@ -163,23 +167,25 @@
     return c;
   }
 
-  function ensureSpriteBank() {
-    if (spriteBank || typeof document === 'undefined') return spriteBank;
+  function ensureSpriteBank(variant = 'nora') {
+    const key = variant === 'peer' ? 'peer' : 'nora';
+    if (spriteBanks[key] || typeof document === 'undefined') return spriteBanks[key];
+    const pal = PALETTES[key] || PALETTES.nora;
     const sharp = [];
     const mid = [];
     const soft = [];
-    for (let i = 0; i < PALETTE.length; i++) {
-      sharp.push(buildSpriteCanvas(PALETTE[i], 'sharp'));
-      mid.push(buildSpriteCanvas(PALETTE[i], 'mid'));
-      soft.push(buildSpriteCanvas(PALETTE[i], 'soft'));
+    for (let i = 0; i < pal.length; i++) {
+      sharp.push(buildSpriteCanvas(pal[i], 'sharp'));
+      mid.push(buildSpriteCanvas(pal[i], 'mid'));
+      soft.push(buildSpriteCanvas(pal[i], 'soft'));
     }
-    spriteBank = {
+    spriteBanks[key] = {
       sharp,
       mid,
       soft,
-      glint: buildSpriteCanvas(PALETTE[3], 'glint')
+      glint: buildSpriteCanvas(pal[1], 'glint')
     };
-    return spriteBank;
+    return spriteBanks[key];
   }
 
   /* --------------------------------------------------------------------------
@@ -191,16 +197,16 @@
   const cloudCache = new Map();
 
   function densityForSize(size) {
-    if (size >= 110) {
-      // Hero 116px–140px+ (420 particles at 140px, gracefully capped at 520)
-      return clamp(Math.round(350 + (size - 110) * 2.3), 360, 520);
+    if (size >= 90) {
+      // Hero 96px–140px+ (~330 particles at 96px, capped at 520)
+      return clamp(Math.round(315 + (size - 90) * 2.4), 315, 520);
     }
     if (size >= 44) {
-      // Medium 52px–56px (~185 particles)
-      return clamp(Math.round(148 + (size - 44) * 2.8), 156, 260);
+      // Medium 52px–64px (~195 particles)
+      return clamp(Math.round(156 + (size - 44) * 2.8), 156, 260);
     }
-    // Mini 24px–26px (~78 particles, clean & jewel-sharp)
-    return clamp(Math.round(64 + (size - 20) * 2.2), 68, 116);
+    // Mini 24px–28px (~82 particles, crisp jewel-sharp)
+    return clamp(Math.round(68 + (size - 20) * 2.4), 68, 120);
   }
 
   function getCloud(count) {
@@ -408,7 +414,7 @@
   /* --------------------------------------------------------------------------
    * Instance Creation & Caching
    * -------------------------------------------------------------------------- */
-  function createInstance(canvas, size, dpr) {
+  function createInstance(canvas, size, dpr, variant) {
     const count = densityForSize(size);
     const cloud = getCloud(count);
     const n = cloud.length;
@@ -440,6 +446,7 @@
       ctx: canvas.getContext('2d'),
       size,
       dpr,
+      variant: variant === 'peer' ? 'peer' : 'nora',
       count,
       cloud,
       slots,
@@ -549,11 +556,12 @@
    * Volumetric 3D Render for a Single Orb Instance
    * -------------------------------------------------------------------------- */
   function renderInstance(inst, now, dt, conv) {
-    const { ctx, size, dpr, cloud, slots, order } = inst;
+    const { ctx, size, dpr, cloud, slots, order, variant } = inst;
     if (!ctx) return;
 
-    const sprites = ensureSpriteBank();
+    const sprites = ensureSpriteBank(variant);
     if (!sprites) return;
+    const isPeer = variant === 'peer';
 
     updateParallax(inst, now, dt);
 
@@ -580,64 +588,68 @@
     const parallaxPy = -inst.tiltX * size * 0.055;
 
     // ========================================================================
-    // PASS 1: Soft Ambient Radial Aura Behind Sphere (Establishes 3D Volume)
+    // PASS 1: Deep-Space Holographic Nebula Aura (Additive Lighter Glow!)
     // ========================================================================
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     if (!isMini) {
-      // Wide cool atmospheric mist halo
       const outerHaloR = size * 0.49;
       const gHalo = ctx.createRadialGradient(
-        cx - parallaxPx * 0.35,
-        cy - parallaxPy * 0.35,
-        rad * 0.12,
+        cx - parallaxPx * 0.3,
+        cy - parallaxPy * 0.3,
+        rad * 0.08,
         cx,
         cy,
         outerHaloR
       );
-      gHalo.addColorStop(0.0, `rgba(79, 70, 229, ${(0.11 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(0.45, `rgba(56, 189, 248, ${(0.075 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(0.76, `rgba(196, 181, 253, ${(0.025 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
+      if (isPeer) {
+        gHalo.addColorStop(0.0, `rgba(139, 92, 246, ${(0.22 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(0.48, `rgba(167, 139, 250, ${(0.10 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(1.0, 'rgba(167, 139, 250, 0)');
+      } else {
+        gHalo.addColorStop(0.0, `rgba(99, 102, 241, ${(0.22 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(0.46, `rgba(56, 189, 248, ${(0.11 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(0.78, `rgba(125, 211, 252, ${(0.03 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+      }
       ctx.fillStyle = gHalo;
       ctx.beginPath();
       ctx.arc(cx, cy, outerHaloR, 0, TWO_PI);
       ctx.fill();
 
-      // Subtle sculpted obsidian-indigo core tint (clean on #FFFFFF ground)
-      const shadowCx = cx + rad * 0.14 + parallaxPx * 0.25;
-      const shadowCy = cy + rad * 0.16 + parallaxPy * 0.25;
-      const shadowR = rad * 0.96;
-      const gShadow = ctx.createRadialGradient(shadowCx, shadowCy, 0, shadowCx, shadowCy, shadowR);
-      gShadow.addColorStop(0.0, `rgba(26, 29, 56, ${(0.065 * auraGain).toFixed(4)})`);
-      gShadow.addColorStop(0.52, `rgba(79, 70, 229, ${(0.035 * auraGain).toFixed(4)})`);
-      gShadow.addColorStop(1.0, 'rgba(79, 70, 229, 0)');
-      ctx.fillStyle = gShadow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad * 1.18, 0, TWO_PI);
-      ctx.fill();
-
-      // Upper-left luminous pearl-violet key-light bloom
-      const keyCx = cx - rad * 0.26 - parallaxPx * 0.3;
-      const keyCy = cy - rad * 0.28 - parallaxPy * 0.3;
-      const keyR = rad * 0.88;
-      const gKey = ctx.createRadialGradient(keyCx, keyCy, 0, keyCx, keyCy, keyR);
-      gKey.addColorStop(0.0, `rgba(196, 181, 253, ${(0.22 * auraGain).toFixed(4)})`);
-      gKey.addColorStop(0.55, `rgba(56, 189, 248, ${(0.07 * auraGain).toFixed(4)})`);
-      gKey.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = gKey;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad * 1.12, 0, TWO_PI);
-      ctx.fill();
+      // Delicate holographic orbital precision ring on hero orb
+      if (isHero) {
+        ctx.strokeStyle = isPeer ? 'rgba(196, 181, 253, 0.14)' : 'rgba(125, 211, 252, 0.13)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          cy,
+          rad * 1.18,
+          rad * 1.06,
+          Math.sin(t * 0.25) * 0.18 - 0.32,
+          0,
+          TWO_PI
+        );
+        ctx.stroke();
+      }
     } else {
-      // Mini orb clean single ambient aura
-      const gMini = ctx.createRadialGradient(cx - rad * 0.15, cy - rad * 0.15, 0, cx, cy, size * 0.48);
-      gMini.addColorStop(0.0, `rgba(79, 70, 229, ${(0.16 * auraGain).toFixed(4)})`);
-      gMini.addColorStop(0.6, `rgba(56, 189, 248, ${(0.065 * auraGain).toFixed(4)})`);
-      gMini.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
+      const gMini = ctx.createRadialGradient(cx - rad * 0.12, cy - rad * 0.12, 0, cx, cy, size * 0.49);
+      if (isPeer) {
+        gMini.addColorStop(0.0, `rgba(139, 92, 246, ${(0.28 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(0.6, `rgba(167, 139, 250, ${(0.10 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(1.0, 'rgba(167, 139, 250, 0)');
+      } else {
+        gMini.addColorStop(0.0, `rgba(56, 189, 248, ${(0.28 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(0.6, `rgba(99, 102, 241, ${(0.10 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(1.0, 'rgba(99, 102, 241, 0)');
+      }
       ctx.fillStyle = gMini;
       ctx.beginPath();
-      ctx.arc(cx, cy, size * 0.48, 0, TWO_PI);
+      ctx.arc(cx, cy, size * 0.49, 0, TWO_PI);
       ctx.fill();
     }
+    ctx.restore();
 
     // ========================================================================
     // PASS 2: 3D Layer Kinematics, Organic Curl/Wave Displacement & Projection
@@ -850,19 +862,22 @@
     }
 
     // ========================================================================
-    // PASS 4: Draw Back Hemisphere -> Inner Atmospheric Veil -> Front Hemisphere
-    // Inserting a whisper-soft luminous core veil at z = 0 gives genuine 3D
-    // volumetric depth separation on light (#f6f8fc) backgrounds.
+    // PASS 4: Back Hemisphere (source-over) -> Equatorial Veil -> Front Hemisphere (additive lighter!)
     // ========================================================================
     let veilDrawn = isMini;
+    let additiveOn = false;
 
     for (let i = 0; i < n; i++) {
       const s = order[i];
 
-      // Draw translucent inner core veil right at the equatorial depth plane (z >= 0)
       if (!veilDrawn && s.z >= 0) {
         veilDrawn = true;
-        drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero);
+        ctx.globalCompositeOperation = 'lighter';
+        additiveOn = true;
+        drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer);
+      } else if (!additiveOn && s.z >= 0) {
+        ctx.globalCompositeOperation = 'lighter';
+        additiveOn = true;
       }
 
       if (s.a <= 0.015) continue;
@@ -871,10 +886,10 @@
       const sprite = spriteSet[s.c];
       const d = s.r * 2.65;
 
-      ctx.globalAlpha = s.a;
+      // Balanced alpha so front hemisphere glows cleanly without washing out
+      ctx.globalAlpha = additiveOn ? clamp(s.a * 0.86, 0.24, 0.88) : clamp(s.a * 0.62, 0.18, 0.54);
       ctx.drawImage(sprite, s.x - d * 0.5, s.y - d * 0.5, d, d);
 
-      // Optional crisp ice-blue specular glint on bright key-lit front crests
       if (s.glint > 0.06) {
         const gd = d * 1.55;
         ctx.globalAlpha = s.glint * 0.72;
@@ -883,8 +898,10 @@
     }
 
     if (!veilDrawn) {
-      drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero);
+      ctx.globalCompositeOperation = 'lighter';
+      drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer);
     }
+    ctx.globalCompositeOperation = 'source-over';
 
     // ========================================================================
     // PASS 5: Ephemeral Precision Ring on Converge / Harmonic Wave on Receiving
@@ -919,8 +936,7 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero) {
-    // Whisper-soft translucent atmospheric core veil separating back from front hemisphere
+  function drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer) {
     const veilCx = cx - rad * 0.14;
     const veilCy = cy - rad * 0.16;
     const veilR = rad * 0.84;
@@ -929,21 +945,26 @@
 
     ctx.globalAlpha = 1;
     const gVeil = ctx.createRadialGradient(veilCx, veilCy, 0, cx, cy, veilR);
-    gVeil.addColorStop(0.0, `rgba(196, 181, 253, ${clamp(0.14 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
-    gVeil.addColorStop(0.55, `rgba(56, 189, 248, ${clamp(0.055 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
-    gVeil.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+    if (isPeer) {
+      gVeil.addColorStop(0.0, `rgba(196, 181, 253, ${clamp(0.16 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
+      gVeil.addColorStop(0.55, `rgba(139, 92, 246, ${clamp(0.07 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
+      gVeil.addColorStop(1.0, 'rgba(139, 92, 246, 0)');
+    } else {
+      gVeil.addColorStop(0.0, `rgba(125, 211, 252, ${clamp(0.16 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
+      gVeil.addColorStop(0.55, `rgba(99, 102, 241, ${clamp(0.07 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
+      gVeil.addColorStop(1.0, 'rgba(99, 102, 241, 0)');
+    }
 
     ctx.fillStyle = gVeil;
     ctx.beginPath();
     ctx.arc(cx, cy, veilR, 0, TWO_PI);
     ctx.fill();
 
-    // Subtle crisp Fresnel edge ring on hero orb for volumetric silhouette definition
     if (isHero) {
       const gRim = ctx.createRadialGradient(cx, cy, rad * 0.72, cx, cy, rad * 1.02);
-      gRim.addColorStop(0.0, 'rgba(196, 181, 253, 0)');
-      gRim.addColorStop(0.78, `rgba(196, 181, 253, ${clamp(0.055 * auraGain + coreFlash * 0.3, 0, 0.22).toFixed(4)})`);
-      gRim.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
+      gRim.addColorStop(0.0, 'rgba(125, 211, 252, 0)');
+      gRim.addColorStop(0.78, `rgba(${isPeer ? '196, 181, 253' : '125, 211, 252'}, ${clamp(0.08 * auraGain + coreFlash * 0.3, 0, 0.24).toFixed(4)})`);
+      gRim.addColorStop(1.0, 'rgba(125, 211, 252, 0)');
       ctx.fillStyle = gRim;
       ctx.beginPath();
       ctx.arc(cx, cy, rad * 1.02, 0, TWO_PI);
@@ -1060,19 +1081,20 @@
 
     engine.reducedMotion = checkReducedMotion();
     bindGlobalListeners();
-    ensureSpriteBank();
+    const variant = (opts && opts.variant) || (canvas.dataset && canvas.dataset.orbVariant) === 'peer' ? 'peer' : 'nora';
+    ensureSpriteBank(variant);
 
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
     const size = parseCanvasSize(canvas, opts && opts.size);
 
     const existing = instances.get(canvas);
-    if (existing && existing.size === size && existing.dpr === dpr) {
+    if (existing && existing.size === size && existing.dpr === dpr && existing.variant === variant) {
       existing.rectDirty = true;
       ensureLoop();
       return existing;
     }
 
-    const inst = createInstance(canvas, size, dpr);
+    const inst = createInstance(canvas, size, dpr, variant);
     instances.set(canvas, inst);
     ensureLoop();
     return inst;
@@ -1151,7 +1173,8 @@
     unmountAll();
     unbindGlobalListeners();
     cloudCache.clear();
-    spriteBank = null;
+    spriteBanks.nora = null;
+    spriteBanks.peer = null;
   }
 
   const api = {
