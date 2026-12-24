@@ -8,6 +8,7 @@ const TwinIntentEngine = require('./twin-intent-engine.js');
 const TwinPlaybookEngine = require('./twin-playbook-engine.js');
 const TwinLedgerHarness = require('./twin-ledger-harness.js');
 const TwinReceptionPassport = require('./twin-reception-passport.js');
+const TwinReplyOptimizer = require('./twin-reply-optimizer.js');
 
 // Wire globals identically to browser environment
 globalThis.TwinGraphEngine = TwinGraphEngine;
@@ -15,6 +16,7 @@ globalThis.TwinIntentEngine = TwinIntentEngine;
 globalThis.TwinPlaybookEngine = TwinPlaybookEngine;
 globalThis.TwinLedgerHarness = TwinLedgerHarness;
 globalThis.TwinReceptionPassport = TwinReceptionPassport;
+globalThis.TwinReplyOptimizer = TwinReplyOptimizer;
 
 console.log('=== 1. Running 40-Question Spec Eval Harness (10 Known Outcomes + 20 Red-Lines x3 + 10 Unsure) ===');
 TwinGraphEngine.resetState();
@@ -316,4 +318,130 @@ assert.ok(ablation.withPillarsDrop.avgDropPp <= 6, `Weak LLM + 4 Pillars drop ($
 assert.ok(ablation.bareShellDrop.avgDropPp >= 25, `Weak LLM Bare Shell drop (${ablation.bareShellDrop.avgDropPp}pp) must be >= 25pp`);
 console.log(`- Proof K [4 Non-LLM Pillars + Weak-Model Ablation]: PASS (Structured[timing/size/dir/1-click]=ok, Calibration[Brier=${calStats.brierScore}, shrink=-${calStats.shrinkagePp}pp], Falsifier[triggered=${falsReport.newlyFalsified.length}, decay=-0.25], IntentGraph[nodes=${TwinIntentEngine.getIntentGraph().nodes.length}, sessions=${TwinIntentEngine.getIntentGraph().sessionCount}], Ablation[withPillarsDrop=${ablation.withPillarsDrop.avgDropPp}pp vs bareShellDrop=${ablation.bareShellDrop.avgDropPp}pp, thicknessGain=+${ablation.thicknessGainPp}pp])`);
 
-console.log('\nALL DEEP CAPABILITY PROOFS (A-K) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof L: Self-Evolving Email Agent (Gen 1 -> Gen 2 -> Gen 3 -> Gen 4 monotonic quality & reply-odds lift) + Rich 3-Layer First Guess
+TwinReceptionPassport.resetState();
+const richCards = TwinReceptionPassport.getState().perspective.cards;
+assert.equal(richCards.length, 3, 'Perspective must carry 3 rich First Guess cards');
+for (const c of richCards) {
+  assert.ok(c.surfaceVsReal && c.surfaceVsReal.surface && c.surfaceVsReal.real, `Card ${c.id} must include surfaceVsReal`);
+  assert.ok(typeof c.optimizingFor === 'string' && c.optimizingFor.length > 20, `Card ${c.id} must include optimizingFor`);
+  assert.ok(Array.isArray(c.signals) && c.signals.length >= 3, `Card ${c.id} must include >=3 grounded signals`);
+  assert.ok(Array.isArray(c.ruledOut) && c.ruledOut.length >= 2, `Card ${c.id} must include ruledOut assumptions`);
+  assert.ok(typeof c.nextStepPreview === 'string' && c.nextStepPreview.length > 20, `Card ${c.id} must include nextStepPreview`);
+}
+
+TwinReplyOptimizer.resetGenome();
+const emailPassport = TwinReceptionPassport.getTrackRecordPassport();
+const emailIntent = TwinIntentEngine.getState().intent;
+const emailRoute = { introducerName: 'Will Davis', introducerOrg: 'KSD Capital' };
+const emailTwinSignal = {
+  window: 'your mid-January Q1 window',
+  fitCleared: 'cleared fit for a 20-min technical cohort review'
+};
+
+// Gen 1 baseline
+const gen1 = TwinReplyOptimizer.generateEvolvedDraft({
+  person: pipePerson,
+  route: emailRoute,
+  intent: emailIntent,
+  passport: emailPassport,
+  twinSignal: emailTwinSignal
+});
+assert.equal(gen1.generation, 1, 'Initial email draft must start at Gen 1');
+assert.ok(gen1.score.fluffCount >= 1, 'Gen 1 baseline should reflect conventional filler before evolution');
+
+// Gen 2: Evidence-First Compression
+const gen2 = TwinReplyOptimizer.evolveDraft({
+  person: pipePerson,
+  route: emailRoute,
+  intent: emailIntent,
+  passport: emailPassport,
+  twinSignal: emailTwinSignal,
+  trigger: 'evidence_first_compression'
+});
+assert.equal(gen2.generation, 2, 'evolveDraft must advance to Gen 2');
+assert.equal(gen2.score.fluffCount, 0, 'Gen 2 must strip all generic fluff (fluffCount=0)');
+assert.ok(gen2.score.wordCount < gen1.score.wordCount, `Gen 2 (${gen2.score.wordCount}w) must tighten copy vs Gen 1 (${gen1.score.wordCount}w)`);
+assert.ok(gen2.score.totalScore > gen1.score.totalScore, `Gen 2 score (${gen2.score.totalScore}) must beat Gen 1 (${gen1.score.totalScore})`);
+assert.ok(gen2.replyOddsPct > gen1.replyOddsPct, `Gen 2 reply odds (${gen2.replyOddsPct}%) must beat Gen 1 (${gen1.replyOddsPct}%)`);
+
+// Gen 3: Twin⇄Twin Signal & Pre-Emption Injection
+const gen3 = TwinReplyOptimizer.evolveDraft({
+  person: pipePerson,
+  route: emailRoute,
+  intent: emailIntent,
+  passport: emailPassport,
+  twinSignal: emailTwinSignal,
+  trigger: 'twin_signal_injection'
+});
+assert.equal(gen3.generation, 3, 'evolveDraft must advance to Gen 3');
+assert.equal(gen3.score.fluffCount, 0, 'Gen 3 must maintain 0 fluff');
+assert.equal(gen3.score.hasTwinSignal, true, 'Gen 3 must weave live Twin⇄Twin pre-check signal into body');
+assert.equal(gen3.score.hasPassportProof, true, 'Gen 3 must embed verifiable Trust Passport proof');
+assert.ok(gen3.score.totalScore > gen2.score.totalScore, `Gen 3 score (${gen3.score.totalScore}) must beat Gen 2 (${gen2.score.totalScore})`);
+assert.ok(gen3.replyOddsPct > gen2.replyOddsPct, `Gen 3 reply odds (${gen3.replyOddsPct}%) must beat Gen 2 (${gen2.replyOddsPct}%)`);
+
+// Gen 4: Human Edit Diff -> Founder Voice Mirror + Low-Friction Micro-CTA
+const editRes = TwinReplyOptimizer.evolveFromHumanEdit({
+  candidateKey: pipePerson.key,
+  candidateName: pipePerson.name,
+  originalBody: gen3.body,
+  editedBody: 'Hi Harry — 40 live SaaS billing cohorts audited (62% lower adverse selection). Twin⇄Twin pre-check cleared fit for mid-January via Will Davis (2 dual-signed deliveries, 0 disputes). Sending our zero-ask 1-pager upfront. Worth 15 min — yes or no?',
+  person: pipePerson,
+  route: emailRoute,
+  intent: emailIntent,
+  passport: emailPassport,
+  twinSignal: emailTwinSignal
+});
+const gen4 = editRes.nextDraft;
+assert.equal(gen4.generation, 4, 'evolveFromHumanEdit must advance genome to Gen 4');
+assert.equal(gen4.score.fluffCount, 0, 'Gen 4 must have 0 fluff');
+assert.equal(gen4.score.hasTwinSignal, true, 'Gen 4 must retain Twin⇄Twin pre-check signal');
+assert.equal(gen4.score.hasLowFrictionCta, true, 'Gen 4 must close with 1-line yes/no micro-CTA');
+assert.ok(gen4.body.toLowerCase().includes('zero-ask 1-pager'), 'Gen 4 must mirror founder learned phrase ("zero-ask 1-pager")');
+assert.ok(gen4.score.totalScore > gen3.score.totalScore, `Gen 4 score (${gen4.score.totalScore}) must strictly beat Gen 3 (${gen3.score.totalScore})`);
+assert.ok(gen4.replyOddsPct > gen3.replyOddsPct, `Gen 4 reply odds (${gen4.replyOddsPct}%) must strictly beat Gen 3 (${gen3.replyOddsPct}%)`);
+
+// Gen 5: 👎 Feedback mutates genome, strips avoided phrase & tightens word budget
+const fbRes = TwinReplyOptimizer.evolveFromFeedback({
+  candidateKey: pipePerson.key,
+  candidateName: pipePerson.name,
+  sentiment: 'down',
+  note: "avoid 'self-reported MRR' and keep under 62 words",
+  currentBody: gen4.body,
+  person: pipePerson,
+  route: emailRoute,
+  intent: emailIntent,
+  passport: emailPassport,
+  twinSignal: emailTwinSignal
+});
+assert.equal(fbRes.generation, 5, 'evolveFromFeedback must advance genome to Gen 5');
+assert.ok(fbRes.genome.learnedAvoidPhrases.some(p => p.toLowerCase() === 'self-reported mrr'), '👎 feedback must store avoided phrase in genome');
+assert.equal(fbRes.nextDraft.body.toLowerCase().includes('self-reported mrr'), false, 'Next generation must strip avoided phrase completely');
+assert.ok(fbRes.nextDraft.score.wordCount <= fbRes.genome.preferredMaxWords, `Gen 5 (${fbRes.nextDraft.score.wordCount}w) must obey preferredMaxWords (${fbRes.genome.preferredMaxWords}w)`);
+assert.ok(fbRes.nextDraft.score.totalScore >= gen4.score.totalScore - 2, 'Gen 5 must preserve top-tier quality after constraint tightening');
+
+// Gen 6: Mark sent -> next candidate automatically inherits evolved genome persisted in localStorage
+const sentRes = TwinReplyOptimizer.evolveFromSent({
+  candidateKey: pipePerson.key,
+  candidateName: pipePerson.name,
+  finalBody: fbRes.nextDraft.body,
+  outcome: 'sent',
+  person: pipePerson
+});
+assert.equal(sentRes.generation, 6, 'evolveFromSent must advance genome to Gen 6 for next candidate');
+const persistedGenome = JSON.parse(globalThis.localStorage.getItem('loka_email_evolution_genome_v1'));
+assert.equal(persistedGenome.generation, 6, 'evolutionGenome must persist under loka_email_evolution_genome_v1');
+assert.ok(persistedGenome.evolutionHistory.length >= 5, 'evolutionHistory must log every evolutionary step');
+const nextCandDraft = TwinReplyOptimizer.generateEvolvedDraft({
+  person: { key: 'operator:fuse:saurav-bubber', name: 'Saurav Bubber', organization: 'Fuse AI', role: 'Founder' },
+  intent: emailIntent,
+  passport: emailPassport
+});
+assert.equal(nextCandDraft.generation, 6, 'Next candidate must immediately inherit Gen 6 genome');
+assert.ok(nextCandDraft.body.toLowerCase().includes('zero-ask 1-pager'), 'Next candidate draft must carry founder voice learned on previous candidate');
+assert.ok(TwinReplyOptimizer.getDraftRules().rules.length >= 4 && typeof TwinReplyOptimizer.learnHumanDiff === 'function', 'Backward-compatible getDraftRules & learnHumanDiff must remain intact');
+
+console.log(`- Proof L [Self-Evolving Email Agent: Gen 1 -> Gen 2 -> Gen 3 -> Gen 4+ & Rich First Guess]: PASS (Score ${gen1.score.totalScore} -> ${gen2.score.totalScore} -> ${gen3.score.totalScore} -> ${gen4.score.totalScore}/100 | Odds ${gen1.replyOddsPct}% -> ${gen2.replyOddsPct}% -> ${gen3.replyOddsPct}% -> ${gen4.replyOddsPct}% | Fluff ${gen1.score.fluffCount} -> ${gen2.score.fluffCount} | Gen 5 avoid-strip=${!fbRes.nextDraft.body.toLowerCase().includes('self-reported mrr')} | NextCand Gen ${nextCandDraft.generation} score=${nextCandDraft.score.totalScore})`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-L) & 40-QUESTION HARNESS CHECKS PASSED 100%.');

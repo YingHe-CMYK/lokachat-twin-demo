@@ -252,6 +252,33 @@
         canonicalWant: hasDirCorrection && lastNote ? lastNote : want,
         guess: hasDirCorrection && lastNote ? lastNote : want,
         evidence: 'From six weeks of underwriting traces and two buyer profiles you studied closely without cold-messaging.',
+        surfaceVsReal: {
+          surface: '“Find fintech investors or SaaS advisors for my recurring-revenue platform.”',
+          real: hasDirCorrection && lastNote
+            ? lastNote
+            : 'An operator who has personally underwritten recurring-revenue bids and reads raw billing decay before ever opening a pitch deck.'
+        },
+        optimizingFor: 'Underwriting truth per hour — cutting 10 hours of polite advisor coffee chats down to 1 high-conviction operator who can spot where your billing cohorts actually break.',
+        signals: [
+          {
+            source: 'Behavioral trace · 6 weeks',
+            detail: 'Opened two institutional buyer profiles, inspected their past recurring-revenue bids, and closed both tabs with 0 cold messages sent.'
+          },
+          {
+            source: 'Revealed choice cost',
+            detail: 'Spent 18 days auditing 40 raw SaaS billing cohorts instead of polishing fundraising slides — your calendar shows you optimize for data proof, not narrative polish.'
+          },
+          {
+            source: 'Avoid pattern · Intent Graph',
+            detail: 'Consistently filtered out pure pitch-deck advisors and multi-committee buyout funds without firsthand transaction volume.'
+          }
+        ],
+        ruledOut: [
+          'Generic early-stage VCs who evaluate decks before inspecting live billing telemetry',
+          'High-volume outbound lists (>3 intros/week) that dilute preparation and burn warm credibility',
+          'Advisory-only brokers with no personal capital or underwriting P&L on the line'
+        ],
+        nextStepPreview: 'Lock a 3-person operator shortlist backed by two independent deed sources each, then run a 5-pick calibration check before any message goes out.',
         rawModelProbPct: calMid.rawModelProbPct,
         calibratedProbPct: calMid.calibratedProbPct,
         exAnteProbPct: calMid.exAnteProbPct,
@@ -289,6 +316,35 @@
           ? `Anchoring around a $${floor}M check may actually slow you down — one reference operator who validates the model unlocks multiple institutional bids behind them.`
           : 'You’ve been circling smaller advisors because Tier-1 institutional buyers feel too early — yet your recurring-revenue cohort audit already clears their real proof bar.',
         evidence: 'Your traces show you paused twice before messaging institutional buyers while spending cycles on smaller advisors.',
+        surfaceVsReal: {
+          surface: hasSizeCorrection
+            ? `“Wait until I can anchor a clean $${floor}M+ institutional check directly.”`
+            : '“Start with smaller advisors first — Tier-1 institutional buyers are still too early for us.”',
+          real: hasSizeCorrection
+            ? `One reference operator validating your $${floor}M+ underwriting logic triggers follow-on institutional bids faster than pitching funds cold.`
+            : 'Your 40-cohort payment-rail audit (62% adverse-selection drop) already clears the real Tier-1 technical bar — circling smaller advisors costs momentum without de-risking the model.'
+        },
+        optimizingFor: 'Closing the upward gap without ego risk — trading a Level-3 commitment pitch for a Level-1 peer stress-test where your raw cohort proof already earns a seat at the table.',
+        signals: [
+          {
+            source: 'Own record · Folding Passport',
+            detail: '2 dual-signed counterparty deliveries ($280K verified volume, 0 disputes) — already above the cold-start proof threshold for a bounded pilot.'
+          },
+          {
+            source: 'Hesitation trace · Past 30 days',
+            detail: 'Paused twice right before messaging institutional credit operators while booking cycles with lower-bar advisors.'
+          },
+          {
+            source: 'Bilateral exchange fit',
+            detail: 'Institutional underwriting desks actively hunt anonymized billing decay curves; what you already hold is scarce on their side of the table.'
+          }
+        ],
+        ruledOut: [
+          'Pitching valuation, terms, or a large allocation on Meeting 1 (mismatched to Level-1 Say trust)',
+          'Spending another month refining narrative slides before putting raw cohort anomalies in front of a real buyer',
+          'Assuming you need a warm check commitment before asking an institutional operator to poke holes in your data'
+        ],
+        nextStepPreview: 'Invite one Tier-1 operator to stress-test your 1-page cohort breakdown (with one past underwriting miss disclosed candidly) — zero terms pitched on Meeting 1.',
         rawModelProbPct: calDeep.rawModelProbPct,
         calibratedProbPct: calDeep.calibratedProbPct,
         exAnteProbPct: calDeep.exAnteProbPct,
@@ -326,6 +382,35 @@
           ? 'Rather than waiting passively for Q1 calendars to open, clear the promised note to Will Davis now so his warm intro is primed the day windows unlock.'
           : 'The cleanest door to Harry isn’t a clever cold message — it’s clearing the cohort anomaly note you promised Will Davis two weeks ago, with zero ask attached.',
         evidence: 'Will Davis explicitly offered to check with Harry once you send the cleaned cohort anomalies.',
+        surfaceVsReal: {
+          surface: hasTimingCorrection
+            ? '“Wait quietly until Q1 calendars open, then send a fresh cold outreach wave.”'
+            : '“Craft a sharper cold email to reach Harry Hurst at Pipe directly.”',
+          real: hasTimingCorrection
+            ? 'Use the pre-Q1 window right now to fulfill your open promise to Will Davis so your warm handoff lands on Day 1 of January allocations.'
+            : 'Fulfill the 14-day overdue cohort anomaly note to Will Davis with zero ask attached — upgrading that single edge from Say to Lend unlocks Harry at ~3x cold odds.'
+        },
+        optimizingFor: 'Trust compounding & favor preservation — settling an existing micro-commitment first so every introducer lends their name gladly instead of feeling extracted.',
+        signals: [
+          {
+            source: 'Graph Ledger · seg_01',
+            detail: 'Will Davis (KSD Capital) explicitly offered to check with Harry once he sees the cleaned 40-cohort anomaly sheet — currently 1/2 fulfilled (1 overdue).'
+          },
+          {
+            source: 'Dated timing quote · seg_02',
+            detail: 'Q4 institutional allocations are locked; fresh Q1 underwriting windows open second week of January (confirmed via Twin⇄Twin Fast-Clock).'
+          },
+          {
+            source: 'Counterfactual simulation',
+            detail: 'Clearing Will’s overdue promise before asking lifts introducer willingness 62% → 92% and avoids burning a scarce 1-hop warm line.'
+          }
+        ],
+        ruledOut: [
+          'Cold-messaging Harry directly while a 1-hop warm path through Will Davis sits unclaimed',
+          'Asking Will for the intro in the same email before delivering the promised anomaly sheet',
+          'Sending formal allocation asks into a closed Q4 window where rejections are purely calendar-driven'
+        ],
+        nextStepPreview: 'Ship the cleaned anomaly sheet to Will Davis today with zero ask attached, then let Nora’s Self-Evolving Email Agent draft the mid-January warm handoff.',
         rawModelProbPct: calRoute.rawModelProbPct,
         calibratedProbPct: calRoute.calibratedProbPct,
         exAnteProbPct: calRoute.exAnteProbPct,
@@ -447,8 +532,8 @@
     const saved = safeStorageGet(STORAGE_KEY);
     if (saved && saved.version === 1 && saved.perspective && saved.passport) {
       let dirty = false;
-      // Seamless upgrade if older cached cards lacked Muse headline/observation or 4-pillar fields
-      if (!saved.perspective.cards?.[0]?.headline || !saved.perspective.cards?.[0]?.falsifierCheck) {
+      // Seamless upgrade if older cached cards lacked Muse headline/observation, 4-pillar fields, or rich 3-layer First Guess fields
+      if (!saved.perspective.cards?.[0]?.headline || !saved.perspective.cards?.[0]?.falsifierCheck || !saved.perspective.cards?.[0]?.surfaceVsReal) {
         const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
         if (!Array.isArray(saved.perspective.calibrationLedger)) saved.perspective.calibrationLedger = [];
         saved.perspective.cards = buildPerspectiveCards(

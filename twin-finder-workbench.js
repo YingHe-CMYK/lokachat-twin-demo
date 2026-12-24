@@ -32,22 +32,70 @@
 
   const GUESS_EN_BY_LAYER = {
     mid: {
-      layerLabel: 'First guess',
-      headline: 'You don’t want another slide-deck investor — you want someone who has actually bought subscription cash flows and reads raw billing sheets.',
-      evidence: 'Over the past 6 weeks, you inspected two real buyer profiles closely, then closed both tabs without sending a cold note.',
-      falsifier: 'Fewer than 4 of the next 5 test picks feel worth meeting.'
+      angleIndex: '1 / 3',
+      eyebrow: 'Perspective Read · Unspoken Bar',
+      surfaceVsReal: {
+        surface: '“Find capital or smart investors”',
+        real: 'One operator-buyer who has personally priced subscription cash flows'
+      },
+      thesis: 'You aren’t really shopping for capital — you’re looking for a buyer who has personally underwritten subscription cash flows and knows where clean MRR hides churn.',
+      optimizingFor: 'Speed to an underwriting-grade conversation, not pitch volume. Generalist funds burn three weeks re-learning how recurring billing decays; one operator-buyer who reads raw payment feeds validates the thesis in 15 minutes and anchors everyone behind them.',
+      signals: [
+        { src: 'Silent tab closes · 6 wks', text: 'You spent 14+ minutes inspecting Harry Hurst (Pipe) and Dave Slutzkin (Flippa), then closed both profiles without sending a cold note.' },
+        { src: 'Email threads · Nov–Dec', text: 'Your sharpest replies went to questions about live payment-rail drop-offs, while two generalist VC intros sat unanswered for 11 days.' },
+        { src: 'Calendar · Past 30 days', text: 'You cut three deck-review calls short at 20 minutes once the conversation stayed at top-line TAM instead of cohort retention.' }
+      ],
+      ruledOut: [
+        'Story-first VC scouts who ask for a 25-slide narrative deck before touching raw billing cohorts',
+        'Paid placement brokers and cold intro marketplaces that dilute your reputation on first contact',
+        'Passive check-writers with zero hands-on recurring-revenue underwriting history'
+      ],
+      falsifierShort: 'Auto-recheck if <4/5 test picks fit',
+      falsifierFull: 'Fewer than 4 of the next 5 test picks feel worth a real 15-minute conversation.'
     },
     deep_upward: {
-      layerLabel: 'Aiming too small',
-      headline: 'You’ve been talking to small advisors because big buyers feel too early — yet your 40-company billing check already passes their real bar.',
-      evidence: 'You opened two top-tier buyer profiles twice and stopped, then spent the week with smaller middlemen.',
-      falsifier: 'Two buyers read your 1-page billing check and neither asks a follow-up within two weeks.'
+      angleIndex: '2 / 3',
+      eyebrow: 'Upward Gap · What You’ve Been Stepping Around',
+      surfaceVsReal: {
+        surface: '“Warm up with smaller advisors first”',
+        real: 'Your 40-company billing audit already clears Tier-1 buyers’ real proof bar'
+      },
+      thesis: 'You’ve been spending your week with small advisors as if Tier-1 buyers are two quarters away — yet your 40-company billing audit already clears their real proof bar.',
+      optimizingFor: 'Testing the highest-leverage buyer tier before polishing a narrative nobody asked for. Tier-1 credit and operator desks don’t wait for finished decks; they move when someone shows them raw cohort anomalies they haven’t priced yet — and one anchor yes replaces ten small conversations.',
+      signals: [
+        { src: 'Profile revisits · 3× in 14d', text: 'You reopened two institutional buyer profiles three separate times, drafted zero lines, and booked four small advisor calls the same afternoon.' },
+        { src: 'Audit artifact · Approved v1.4', text: 'Your 40-company billing check already isolates the exact sub-$2M payment-friction cliff that institutional desks spend quarters trying to measure.' },
+        { src: 'Past delivery record · 2 / 2', text: 'Both prior counterparty data deliveries landed on time with zero disputes — stronger verifiable proof than 90% of cold outreach reaching these desks.' }
+      ],
+      ruledOut: [
+        'Warm-up practice calls with mid-tier advisors who cannot lead or anchor a real commitment',
+        'Waiting another 60 days to “finish the story” before letting a real underwriter stress-test one page',
+        'Blanket cold outreach that trades away scarcity and burns Tier-1 goodwill before Q1 windows open'
+      ],
+      falsifierShort: 'Auto-recheck if 0/2 buyers follow up in 14d',
+      falsifierFull: 'Two Tier-1 buyers read your 1-page billing breakdown and neither asks a follow-up within 14 days.'
     },
     route: {
-      layerLabel: 'Cleanest door',
-      headline: 'The cleanest door to Harry isn’t a cold email — it’s sending Will Davis the cleaned billing sheet you promised two weeks ago, with zero ask attached.',
-      evidence: 'Will already said he’d check with Harry once he sees the cleaned numbers.',
-      falsifier: 'Will doesn’t reply within 14 days — then we switch to a direct operator route.'
+      angleIndex: '3 / 3',
+      eyebrow: 'Cleanest Door · Give First, Borrow Trust',
+      surfaceVsReal: {
+        surface: '“Write a sharper cold email to Harry”',
+        real: 'Close your open promise to Will Davis first — zero ask attached'
+      },
+      thesis: 'The fastest door to Harry isn’t a sharper cold email — it’s shipping the cleaned billing sheet you promised Will Davis two weeks ago, with zero ask attached.',
+      optimizingFor: 'Protecting social capital while converting a cold 24% shot into a warm 68% handoff. Cold outreach asks a stranger to spend attention on zero trust; closing an open promise to Will moves your line from unverified to Borrowed trust and logs a verified delivery to your Passport.',
+      signals: [
+        { src: 'Email · 14 days ago', text: 'Will Davis (KSD Capital) explicitly wrote he would check with Harry Hurst once he saw the cleaned 40-company billing anomalies.' },
+        { src: 'Relationship ledger · Open promise', text: 'That sheet is still marked undelivered — clearing it first lifts Will’s willingness to vouch from 62% to 92% before you ask for a single favor.' },
+        { src: 'Timing trace · Q1 calendar', text: 'Harry’s Q4 review slate is full; shipping Will’s sheet this week primes a natural 1-hop handoff right as Q1 review slots open in mid-January.' }
+      ],
+      ruledOut: [
+        'Cold-emailing Harry directly while an unfulfilled promise sits with his closest mutual contact',
+        'Bundling an intro request into the same email where you deliver the promised sheet',
+        'Pitching deal size or valuation in message #1 before trust reaches the Given tier'
+      ],
+      falsifierShort: 'Auto-recheck if Will is silent >14d',
+      falsifierFull: 'Will does not respond within 14 days of receiving the sheet — Nora then pivots to a direct operator route.'
     }
   };
 
@@ -247,6 +295,7 @@
     thinkingOpen: false,
     expandedPersonKey: '',
     draftByKey: {},
+    emailDraftBundleByKey: {},
     skeletonOriginByKey: {},
     sentKeys: new Set(),
     justCopiedKey: '',
@@ -487,6 +536,40 @@
       STATE.pendingFeedbackTarget = { type: targetType, id: targetId, label: label || targetType };
     } else if (STATE.pendingFeedbackTarget?.id === targetId) {
       STATE.pendingFeedbackTarget = null;
+    }
+
+    if (targetType === 'draft') {
+      const [itemKey, draftKey] = String(targetId || '').split('||');
+      const p1 = STATE.shortlist || computeShortlist();
+      const item = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])].find(c => c.key === itemKey);
+      const ro = window.TwinReplyOptimizer;
+      if (item && ro?.evolveFromFeedback) {
+        const curBody = STATE.draftByKey[draftKey] || STATE.emailDraftBundleByKey[draftKey]?.body || '';
+        const baseBody = STATE.skeletonOriginByKey[draftKey] || curBody;
+        const ev = ro.evolveFromFeedback({
+          candidateKey: item.key,
+          candidateName: item.person?.name || '',
+          sentiment: sentiment === 'good' ? 'good' : 'bad',
+          note: sentiment === 'bad' ? 'tighten opening and remove generic fluff' : 'keep sharp concrete style',
+          currentBody: curBody,
+          baseBody,
+          candidate: item,
+          person: item.person,
+          route: item.fpt?.exchange?.bestPath || null,
+          intent: window.TwinIntentEngine?.getState?.()?.intent || null,
+          passport: window.TwinReceptionPassport?.getTrackRecordPassport?.() || null,
+          twinSignal: getTwinSignalForTarget(item.key)
+        });
+        if (ev?.nextDraft) {
+          STATE.emailDraftBundleByKey[draftKey] = ev.nextDraft;
+          if (sentiment === 'bad') {
+            STATE.draftByKey[draftKey] = ev.nextDraft.body;
+            STATE.skeletonOriginByKey[draftKey] = ev.nextDraft.body;
+          }
+        }
+      }
+      render({ preserveScroll: true });
+      return;
     }
 
     // Natural UX progression per surface (ZERO modal popups, ZERO messy inline forms!)
@@ -776,10 +859,41 @@
     const ie = window.TwinIntentEngine;
     const pb = window.TwinPlaybookEngine;
 
-    // If user just clicked 👎 on a card/item, route directly into the Structured Correction Engine!
+    // If user just clicked 👎 on a card/item, route directly into the Structured Correction or Email Evolution Engine!
     if (STATE.pendingFeedbackTarget) {
       const target = STATE.pendingFeedbackTarget;
       STATE.pendingFeedbackTarget = null;
+      if (target.type === 'draft') {
+        const [itemKey, draftKey] = String(target.id || '').split('||');
+        const p1 = STATE.shortlist || computeShortlist();
+        const item = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])].find(c => c.key === itemKey);
+        const ro = window.TwinReplyOptimizer;
+        if (item && ro?.evolveFromFeedback) {
+          const curBody = STATE.draftByKey[draftKey] || STATE.emailDraftBundleByKey[draftKey]?.body || '';
+          const ev = ro.evolveFromFeedback({
+            candidateKey: item.key,
+            candidateName: item.person?.name || '',
+            sentiment: 'bad',
+            note: text,
+            currentBody: curBody,
+            baseBody: STATE.skeletonOriginByKey[draftKey] || curBody,
+            candidate: item,
+            person: item.person,
+            route: item.fpt?.exchange?.bestPath || null,
+            intent: window.TwinIntentEngine?.getState?.()?.intent || null,
+            passport: window.TwinReceptionPassport?.getTrackRecordPassport?.() || null,
+            twinSignal: getTwinSignalForTarget(item.key)
+          });
+          if (ev?.nextDraft) {
+            STATE.emailDraftBundleByKey[draftKey] = ev.nextDraft;
+            STATE.draftByKey[draftKey] = ev.nextDraft.body;
+            STATE.skeletonOriginByKey[draftKey] = ev.nextDraft.body;
+          }
+          pushDialogue('nora', `Evolved Email Agent to Gen ${ev?.generation || ''} — ${ev?.deltaSummary || 'applied your feedback to this and all future drafts.'}`);
+          render({ preserveScroll: true });
+          return;
+        }
+      }
       const corr = window.TwinReceptionPassport?.classifyAndApplyStructuredCorrection?.({
         cardId: target.id,
         rawText: text,
@@ -906,7 +1020,7 @@
             </div>
           </div>
 
-          <div class="tight-card">
+          <div class="ed-sheet">
             <div class="entry-row">
               <span class="entry-label">What are you moving forward right now?</span>
               <div class="chip-row">
@@ -944,15 +1058,20 @@
       `;
     }
 
-    // Chat phase: First Guess Card (exact same 56px Orb coordinate — ZERO jump!)
+    // Chat phase: Deep 3-Doc Perspective Read (Flat Editorial Sheet · ZERO Box-in-Box · Exact 56px Orb)
     const persp = window.TwinReceptionPassport?.getState?.()?.perspective || { round: 1, cards: [], corrections: [] };
     const cards = persp.cards || [];
     const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
     const card = cards[activeIdx] || cards[0];
     const base = GUESS_EN_BY_LAYER[card?.layer] || GUESS_EN_BY_LAYER.mid;
     const hasCustomDir = card?.layer === 'mid' && (persp.corrections || []).some(c => c.axis === 'direction');
-    const headline = hasCustomDir && persp.corrections[0]?.note ? persp.corrections[0].note : base.headline;
-    const evidence = hasCustomDir ? 'Updated from your latest note — Intent Graph and ranking adjusted.' : base.evidence;
+    const thesis = hasCustomDir && persp.corrections[0]?.note ? persp.corrections[0].note : base.thesis;
+    const surfaceVsReal = card?.surfaceVsReal || base.surfaceVsReal;
+    const optimizingFor = hasCustomDir
+      ? 'Recalibrated from your latest direction note — your persistent Intent Graph and ranking weights updated immediately.'
+      : (base.optimizingFor || card?.optimizingFor || '');
+    const signals = base.signals || (card?.signals || []).map(s => ({ src: s.source, text: s.detail }));
+    const ruledOut = base.ruledOut || card?.ruledOut || [];
     const probShown = card?.calibratedProbPct ?? card?.confidencePct ?? 66;
     const isConfirmed = STATE.maxStepUnlocked >= 2;
 
@@ -964,28 +1083,61 @@
           </div>
           <div class="nora-presence-meta">
             <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} · Your AI Twin</span></div>
-            <h1 class="nora-hero-title">Here’s my first read from your approved clues.</h1>
+            <h1 class="nora-hero-title">Here’s my read between the lines — correct anything that’s off.</h1>
           </div>
         </div>
 
-        <div class="tight-card">
-          <div class="guess-card-top">
-            <span class="guess-layer-tag">${esc(base.layerLabel)}</span>
-            <span class="guess-conf-pill">${probShown}% sure</span>
+        <div class="ed-sheet">
+          <div class="ed-eyebrow-row">
+            <span class="ed-eyebrow">${esc(base.eyebrow)}</span>
+            <span class="ed-angle-idx">Angle ${activeIdx + 1} / ${Math.max(1, cards.length)}</span>
           </div>
 
-          <p class="guess-headline">${esc(headline)}</p>
-          <p class="guess-why-line"><b>Why:</b> ${esc(evidence)}</p>
-          <p class="guess-falsifier-line"><b>If wrong:</b> ${esc(base.falsifier)}</p>
+          ${surfaceVsReal ? `
+            <p class="ed-contrast-line">
+              <s>${esc(surfaceVsReal.surface)}</s> → <strong>${esc(surfaceVsReal.real)}</strong>
+            </p>
+          ` : ''}
 
-          <div class="ai-row between" style="padding-top:2px">
+          <p class="ed-thesis">${esc(thesis)}</p>
+
+          <div class="ed-readout">
+            <div class="ed-band">
+              <span class="ed-band-label">What you’re actually optimizing for</span>
+              <p class="ed-band-copy">${esc(optimizingFor)}</p>
+            </div>
+
+            <div class="ed-band">
+              <span class="ed-band-label">Signals Nora read</span>
+              <ul class="ed-signal-list">
+                ${signals.map(s => `
+                  <li>
+                    <span class="ed-sig-src">${esc(s.src || s.source)}</span>
+                    <span>${esc(s.text || s.detail)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="ed-band">
+              <span class="ed-band-label">Quietly ruled out</span>
+              <ul class="ed-ruled-list">
+                ${ruledOut.map(r => `<li>${esc(r)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="ed-cal-footer">
+            <span class="ed-cal-meta" title="${esc(base.falsifierFull)}">
+              <strong>${probShown}% calibrated</strong> · ${esc(base.falsifierShort)}
+            </span>
             <div class="ai-row" style="gap:6px">
               <button type="button" class="btn-primary ${isConfirmed ? 'is-kept' : ''}" data-guess-yes="${esc(card?.id || '')}">
                 ${isConfirmed ? 'Direction confirmed ✓' : 'Confirm direction →'}
               </button>
-              <button type="button" class="btn-ghost" data-next-guess>Another angle (${activeIdx + 1}/${Math.max(1, cards.length)})</button>
+              <button type="button" class="btn-ghost" data-next-guess>Switch angle (${activeIdx + 1}/${Math.max(1, cards.length)})</button>
+              ${renderFeedbackPair('guess', card?.id || 'pg_mid_r1', { label: 'this first guess' })}
             </div>
-            ${renderFeedbackPair('guess', card?.id || 'pg_mid_r1', { label: 'this first guess' })}
           </div>
         </div>
       </section>
@@ -1037,96 +1189,123 @@
         <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
         <div class="nora-turn-body">
           <div class="ai-row between">
-            <p class="nora-say">Before scouting everyone: one move that lifts your odds, plus 5 quick picks to lock in your taste.</p>
+            <p class="nora-say">Before scouting everyone: one high-leverage move that lifts your odds, plus 5 quick picks to lock in your taste.</p>
             ${STATE.maxStepUnlocked >= 3 ? `<button type="button" class="btn-ghost muted" data-toggle-step-collapse="2">Collapse ▴</button>` : ''}
           </div>
 
           ${curIv && ivCopy ? `
-            <div class="chat-widget">
-              <div class="widget-head-bar">
-                <span class="widget-head-title">
-                  <span>Smart move</span>
+            <div class="ed-section-block">
+              <div class="ed-block-head">
+                <span class="ed-block-kicker">
+                  <span>Smart Move</span>
                   <span class="soft-pill is-iris">${esc(ivCopy.cat)}</span>
                   ${curIv.measuredDeltaPp ? `<span class="soft-pill is-ok">+${curIv.measuredDeltaPp}% odds</span>` : ''}
                 </span>
-                <span style="font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums">${curIvIdx} / ${allIvs.length}</span>
+                <span class="ed-angle-idx">${curIvIdx} / ${allIvs.length}</span>
               </div>
 
-              <div class="widget-sec">
-                <div class="iv-deck-card">
-                  <div class="iv-four-grid">
-                    <div class="iv-four-row"><b>What to do</b><span>${esc(ivCopy.where)}</span></div>
-                    <div class="iv-four-row"><b>What changes</b><span>${esc(ivCopy.impact)}</span></div>
-                    <div class="iv-four-row"><b>What it costs</b><span>${esc(ivCopy.cost)}</span></div>
-                    <div class="iv-four-row"><b>If it misses</b><span>${esc(ivCopy.falsifier)}</span></div>
-                  </div>
+              <div class="ed-move-rail">
+                <div class="ed-kv-table">
+                  <div class="ed-kv-row"><b>Move</b><span>${esc(ivCopy.where)}</span></div>
+                  <div class="ed-kv-row"><b>What shifts</b><span>${esc(ivCopy.impact)}</span></div>
+                  <div class="ed-kv-row"><b>Trade-off</b><span>${esc(ivCopy.cost)}</span></div>
+                  <div class="ed-kv-row"><b>Falsifier</b><span>${esc(ivCopy.falsifier)}</span></div>
+                </div>
 
-                  <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
-                    <div class="ai-row" style="gap:6px">
-                      <button type="button" class="btn-primary ${curIvKept ? 'is-kept' : ''}" data-iv-accept="${esc(curIv.id)}">
-                        ${curIvKept ? 'Locked ✓' : 'Use move'}
-                      </button>
-                      <button type="button" class="btn-ghost" data-iv-next>Next →</button>
-                    </div>
-                    ${renderFeedbackPair('move', curIv.id, { label: ivCopy.cat })}
+                <div class="ai-row between" style="padding-top:4px">
+                  <div class="ai-row" style="gap:6px">
+                    <button type="button" class="btn-primary ${curIvKept ? 'is-kept' : ''}" data-iv-accept="${esc(curIv.id)}">
+                      ${curIvKept ? 'Move locked ✓' : 'Use move'}
+                    </button>
+                    <button type="button" class="btn-ghost" data-iv-next>Next move →</button>
                   </div>
+                  ${renderFeedbackPair('move', curIv.id, { label: ivCopy.cat })}
                 </div>
               </div>
             </div>
           ` : ''}
 
-          <div class="chat-widget">
-            <div class="widget-head-bar">
-              <span class="widget-head-title">
-                <span>5 test picks</span>
+          <div class="ed-section-block">
+            <div class="ed-block-head">
+              <span class="ed-block-kicker">
+                <span>5 Test Picks</span>
                 <span class="soft-pill ${tp.passedLine ? 'is-ok' : ''}">${tp.agreedCount}/5 agreed</span>
               </span>
               <button type="button" class="btn-ghost muted" data-reset-trypick style="height:22px">Reset</button>
             </div>
 
-            <div class="widget-sec">
-              <div class="tp-bar-track" aria-hidden="true"><div class="tp-bar-fill" style="width:${barPct}%"></div></div>
+            <div class="tp-bar-track" aria-hidden="true"><div class="tp-bar-fill" style="width:${barPct}%"></div></div>
 
-              <div>
-                ${tp.items.map(item => {
-                  const p = item.person;
-                  const reasonEn = TRYPICK_EN_BY_KEY[item.key] || item.whyOneLine;
-                  // Sync feedback visual with existing tryPick verdict if not yet explicitly voted
-                  const fbKey = `trypick:${item.key}`;
-                  if (!STATE.feedbackVotes[fbKey] && item.verdict?.status) {
-                    STATE.feedbackVotes[fbKey] = item.verdict.status === 'yes' ? 'up' : 'down';
-                  }
-                  return `
-                    <div class="tp-row">
-                      <div class="tp-main">
-                        <span class="ai-avatar">
-                          <span>${esc(initialsOf(p.name))}</span>
-                          ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                        </span>
-                        <div class="tp-copy">
-                          <div class="tp-top">
-                            <span class="pcard-name" style="font-size:13px">${esc(p.name)}</span>
-                            <span style="font-size:11.5px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
-                            ${item.isExplorer ? `<span class="tp-tag">Wildcard</span>` : ''}
-                          </div>
-                          <p class="tp-reason">${esc(reasonEn)}</p>
+            <div>
+              ${tp.items.map(item => {
+                const p = item.person;
+                const reasonEn = TRYPICK_EN_BY_KEY[item.key] || item.whyOneLine;
+                const fbKey = `trypick:${item.key}`;
+                if (!STATE.feedbackVotes[fbKey] && item.verdict?.status) {
+                  STATE.feedbackVotes[fbKey] = item.verdict.status === 'yes' ? 'up' : 'down';
+                }
+                return `
+                  <div class="tp-row">
+                    <div class="tp-main">
+                      <span class="ai-avatar">
+                        <span>${esc(initialsOf(p.name))}</span>
+                        ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                      </span>
+                      <div class="tp-copy">
+                        <div class="tp-top">
+                          <span class="pcard-name" style="font-size:13px">${esc(p.name)}</span>
+                          <span style="font-size:11.5px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
+                          ${item.isExplorer ? `<span class="tp-tag">Wildcard</span>` : ''}
                         </div>
-                        ${renderFeedbackPair('trypick', item.key, { label: p.name })}
+                        <p class="tp-reason">${esc(reasonEn)}</p>
                       </div>
+                      ${renderFeedbackPair('trypick', item.key, { label: p.name })}
                     </div>
-                  `;
-                }).join('')}
-              </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
 
-              <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
-                <span style="font-size:12px;color:var(--ink-3)">${tp.passedLine ? '4+ confirmed — ready for your Top 3.' : 'Thumb up/down or jump straight to your Top 3.'}</span>
-                <button type="button" class="btn-primary" data-launch-scout>Find my Top 3 →</button>
-              </div>
+            <div class="ai-row between" style="padding-top:8px;border-top:1px solid var(--hairline)">
+              <span class="ed-cal-meta">${tp.passedLine ? '4+ confirmed — taste locked for your Top 3.' : 'Thumb up/down to tune, or jump straight to your Top 3.'}</span>
+              <button type="button" class="btn-primary" data-launch-scout>Find my Top 3 →</button>
             </div>
           </div>
         </div>
       </section>
     `;
+  }
+
+  function getTwinSignalForTarget(targetKey) {
+    const entries = (STATE.a2aFeed || []).filter(m => m.targetKey === targetKey);
+    const verdict = entries.find(m => m.type === 'verdict' || m.type === 'answer');
+    if (verdict?.text) return verdict.text;
+    return 'Q4 slate full; Q1 review slots open mid-January — zero-pitch billing cohort check fits best';
+  }
+
+  function getOrBuildEvolvedDraft(item, draftKey, variantIdx, { forceNextGen = false, trigger = 'draft_compose' } = {}) {
+    const ro = window.TwinReplyOptimizer;
+    const genome = ro?.getGenome?.();
+    const cached = STATE.emailDraftBundleByKey[draftKey];
+    if (!forceNextGen && cached && genome && cached.generation === genome.generation) {
+      return cached;
+    }
+    if (ro?.generateEvolvedDraft) {
+      const bundle = ro.generateEvolvedDraft({
+        candidate: item,
+        person: item.person,
+        route: item.fpt?.exchange?.bestPath || null,
+        intent: window.TwinIntentEngine?.getState?.()?.intent || null,
+        passport: window.TwinReceptionPassport?.getTrackRecordPassport?.() || null,
+        twinSignal: getTwinSignalForTarget(item.key),
+        forceNextGen,
+        trigger,
+        variantIndex: variantIdx
+      });
+      STATE.emailDraftBundleByKey[draftKey] = bundle;
+      return bundle;
+    }
+    return null;
   }
 
   /* ============================================================================
@@ -1149,8 +1328,18 @@
     const activeVariant = getSelectedVariant(item, activePlay, p1);
     const variantIdx = Math.max(0, variants.findIndex(v => v.id === activeVariant?.id));
     const draftKey = `${item.key}::${activePlay?.id || 'none'}::${activeVariant?.id || '0'}`;
-    const defaultDraft = (copyEn?.drafts?.[variantIdx]) || (activeVariant?.text || '');
+    const eaBundle = getOrBuildEvolvedDraft(item, draftKey, variantIdx);
+    const defaultDraft = eaBundle?.body || (copyEn?.drafts?.[variantIdx]) || (activeVariant?.text || '');
     const draftVal = STATE.draftByKey[draftKey] !== undefined ? STATE.draftByKey[draftKey] : defaultDraft;
+    const liveScore = window.TwinReplyOptimizer?.scoreDraftQuality?.(draftVal, {
+      person: p,
+      route: bestPath,
+      passport,
+      twinSignal: getTwinSignalForTarget(item.key)
+    }) || eaBundle?.score || null;
+    const eaGen = eaBundle?.generation || window.TwinReplyOptimizer?.getGenome?.()?.generation || 1;
+    const eaSummary = eaBundle?.evolutionSummary || 'Baseline draft grounded in warm path, verified Passport & zero valuation/terms.';
+    const eaSubject = eaBundle?.subject || `Quick 1-page billing check for ${first}`;
     const isSent = STATE.sentKeys.has(item.key);
     const justCopied = STATE.justCopiedKey === item.key;
     const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
@@ -1310,33 +1499,53 @@
 
         ${activePlay ? `
           <div class="focus-sec">
-            <div class="ai-row between">
-              <span class="brief-label">First message (Nora never auto-sends)</span>
-              ${variants.length > 1 ? `
-                <div class="draft-toggle-pair" role="group" aria-label="Draft options">
-                  ${variants.slice(0, 2).map((v, idx) => `
-                    <button type="button" class="draft-tab-btn ${activeVariant?.id === v.id ? 'is-on' : ''}" data-select-variant="${esc(item.key)}:${esc(v.id)}">Draft ${idx === 0 ? 'A' : 'B'}</button>
-                  `).join('')}
-                </div>
-              ` : ''}
+            <div class="ea-head-row">
+              <div class="ai-row" style="gap:8px;flex-wrap:wrap">
+                <span class="brief-label">First message</span>
+                <span class="ea-gen-badge">✦ Email Agent · Gen ${eaGen}</span>
+                ${liveScore ? `<span class="ea-score-meta">${liveScore.totalScore}/100 · ~${liveScore.replyOddsPct}% reply odds${eaBundle?.deltaReplyOddsPct > 0 ? ` (+${eaBundle.deltaReplyOddsPct}pp)` : ''}</span>` : ''}
+              </div>
+              <div class="ai-row" style="gap:4px">
+                ${variants.length > 1 ? `
+                  <div class="draft-toggle-pair" role="group" aria-label="Draft options">
+                    ${variants.slice(0, 2).map((v, idx) => `
+                      <button type="button" class="draft-tab-btn ${activeVariant?.id === v.id ? 'is-on' : ''}" data-select-variant="${esc(item.key)}:${esc(v.id)}">Draft ${idx === 0 ? 'A' : 'B'}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${renderFeedbackPair('draft', `${item.key}||${draftKey}`, { label: `Email Agent Gen ${eaGen} draft for ${first}`, tipBottom: true })}
+              </div>
             </div>
+
+            <p class="ea-diff-line">
+              <b>${eaGen > 1 ? `Evolved since Gen ${eaGen - 1}:` : 'Agent Gen 1:'}</b> ${esc(eaSummary)}
+            </p>
 
             <div class="four-things-strip">
               <span class="four-thing-chip"><b>Trust:</b> ${trustLevelEn(bestPath?.trustLevel)}</span>
+              <span class="four-thing-chip">·</span>
               <span class="four-thing-chip"><b>Edge:</b> 40-company billing check</span>
-              <span class="four-thing-chip"><b>Sender:</b> Human only</span>
+              <span class="four-thing-chip">·</span>
+              <span class="four-thing-chip"><b>Sender:</b> Human only (auto-learns on every edit &amp; send)</span>
             </div>
+
+            <div class="ea-subject-line"><b>Subject</b><span>${esc(eaSubject)}</span></div>
 
             <textarea class="draft-box" rows="3" data-draft-input="${esc(draftKey)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
 
             <div class="ai-row between">
-              <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:2px;${passport?.attachByDefault ? 'color:var(--sig-iris)' : ''}">
-                <span class="seal-glyph" aria-hidden="true">◈</span>
-                <span>${passport?.attachByDefault ? `Passport attached (${passport.verifiedCount}) ✓` : 'Attach Passport'}</span>
-              </button>
+              <div class="ai-row" style="gap:4px;flex-wrap:wrap">
+                <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:2px;${passport?.attachByDefault ? 'color:var(--sig-iris)' : ''}">
+                  <span class="seal-glyph" aria-hidden="true">◈</span>
+                  <span>${passport?.attachByDefault ? `Passport attached (${passport.verifiedCount}) ✓` : 'Attach Passport'}</span>
+                </button>
+                <button type="button" class="btn-ghost" data-evolve-draft="${esc(item.key)}" data-draft-key="${esc(draftKey)}" data-variant-idx="${variantIdx}">
+                  Evolve draft (Gen ${eaGen + 1}) ↻
+                </button>
+              </div>
 
               <button type="button" class="btn-primary" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
-                ${justCopied ? 'Copied ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}
+                ${justCopied ? 'Copied · Agent evolved ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}
               </button>
             </div>
           </div>
@@ -1494,13 +1703,13 @@
             <button type="button" class="btn-ghost muted" data-close-passport-chat>Hide ▴</button>
           </div>
 
-          <div class="chat-widget">
-            <div class="widget-head-bar">
-              <span class="widget-head-title"><span class="seal-glyph" aria-hidden="true">◈</span> Output 1 · Verifiable Record Passport (7 fields)</span>
+          <div class="ed-section-block">
+            <div class="ed-block-head">
+              <span class="ed-block-kicker"><span class="seal-glyph" aria-hidden="true">◈</span> Output 1 · Verifiable Record Passport (7 fields)</span>
               <span class="soft-pill ${p.antiWashPassed ? 'is-ok' : ''}">${p.antiWashPassed ? 'Anti-wash verified' : 'Concentrated'}</span>
             </div>
 
-            <div class="widget-sec">
+            <div style="display:grid;gap:10px">
               <div class="passport-7-grid">
                 <div class="p7-cell"><span>1. Volume</span><strong>${p.totalCount} · ${fmtUsd(p.totalAmountUsd)}</strong><small>Completed deals</small></div>
                 <div class="p7-cell"><span>2. On-time rate</span><strong>${p.onTimeRatePct}%</strong><small>Target ≥85%</small></div>
@@ -1529,13 +1738,15 @@
                 `).join('')}
               </div>
             </div>
+          </div>
 
-            <div class="widget-head-bar" style="border-top:1px solid var(--hairline);border-radius:0">
-              <span class="widget-head-title">Output 2 · Limit Ladder &amp; Machine-Checkable Terms</span>
+          <div class="ed-section-block">
+            <div class="ed-block-head">
+              <span class="ed-block-kicker">Output 2 · Limit Ladder &amp; Machine-Checkable Terms</span>
               <span class="soft-pill is-iris">${l.liftMultiple}× starter limit</span>
             </div>
 
-            <div class="widget-sec">
+            <div style="display:grid;gap:10px">
               <p class="approach-note">Suggested first-deal limit: <b>${fmtUsd(l.firstRecommendedUsd)}</b> (vs ${fmtUsd(l.baselineNoRecordUsd)} cold start) · 30% single-deal cap: <b>${fmtUsd(l.historicalCap30Usd)}</b>.</p>
 
               <div class="ladder-tiers">
@@ -1836,7 +2047,7 @@
               <div class="sys-cell">
                 <span>4 · Persistent Intent Graph</span>
                 <strong>${ig.nodes?.length || 0} nodes · ${ig.edges?.length || 0} edges · Session #${ig.sessionCount || 1}</strong>
-                <small>Live 👍 ${fbUp} / 👎 ${fbDown} mutations persisted across sessions.</small>
+                <small>Live 👍 ${fbUp} / 👎 ${fbDown} · Email Agent Gen ${window.TwinReplyOptimizer?.getGenome?.()?.generation || 1} (${window.TwinReplyOptimizer?.getGenome?.()?.evolutionHistory?.length || 0} evolutions).</small>
               </div>
             </div>
 
@@ -2099,6 +2310,23 @@
         triggerWalletPulse();
       });
     });
+    root.querySelectorAll('[data-evolve-draft]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.evolveDraft;
+        const dk = btn.dataset.draftKey;
+        const vIdx = Number(btn.dataset.variantIdx || 0);
+        const p1 = STATE.shortlist || computeShortlist();
+        const item = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])].find(c => c.key === k);
+        if (!item) return;
+        const evolved = getOrBuildEvolvedDraft(item, dk, vIdx, { forceNextGen: true, trigger: 'manual_evolve' });
+        if (evolved?.body) {
+          STATE.draftByKey[dk] = evolved.body;
+          STATE.skeletonOriginByKey[dk] = evolved.body;
+        }
+        window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
+        render({ preserveScroll: true });
+      });
+    });
     root.querySelectorAll('[data-send-manual]').forEach(btn => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.sendManual;
@@ -2110,8 +2338,25 @@
         const txt = (area?.value || STATE.draftByKey[dk] || '').trim();
         if (txt && navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
         silentlyLockBet(item, play);
+        const ro = window.TwinReplyOptimizer;
+        const ctxPayload = {
+          candidateKey: k,
+          candidateName: item?.person?.name || '',
+          candidate: item,
+          person: item?.person,
+          route: item?.fpt?.exchange?.bestPath || null,
+          intent: window.TwinIntentEngine?.getState?.()?.intent || null,
+          passport: window.TwinReceptionPassport?.getTrackRecordPassport?.() || null,
+          twinSignal: getTwinSignalForTarget(k)
+        };
         if (STATE.skeletonOriginByKey[dk] && txt && STATE.skeletonOriginByKey[dk] !== txt) {
           window.TwinPlaybookEngine?.recordDraftDiff?.(k, STATE.skeletonOriginByKey[dk], txt);
+          ro?.evolveFromHumanEdit?.({ ...ctxPayload, originalBody: STATE.skeletonOriginByKey[dk], editedBody: txt });
+        }
+        // Always evolve the Email Agent on send so the very next candidate automatically starts at Gen N+1!
+        const sentEv = ro?.evolveFromSent?.({ ...ctxPayload, finalBody: txt, outcome: 'sent' });
+        if (sentEv?.nextDraft) {
+          STATE.emailDraftBundleByKey[dk] = sentEv.nextDraft;
         }
         STATE.sentKeys.add(k);
         STATE.justCopiedKey = k;
@@ -2263,11 +2508,15 @@
     root.querySelector('[data-clean-purge]')?.addEventListener('click', () => {
       window.TwinReceptionPassport?.resetState?.();
       window.TwinIntentEngine?.resetTryPick?.();
+      window.TwinReplyOptimizer?.resetGenome?.();
       try { sessionStorage.removeItem('loka_muse_entry_done'); } catch {}
       STATE.dialogueMessages = [];
       STATE.sentKeys.clear();
       STATE.dismissedIvIds.clear();
       STATE.feedbackVotes = {};
+      STATE.draftByKey = {};
+      STATE.emailDraftBundleByKey = {};
+      STATE.skeletonOriginByKey = {};
       STATE.pendingFeedbackTarget = null;
       STATE.ivCursor = 0;
       STATE.expandedPersonKey = '';
