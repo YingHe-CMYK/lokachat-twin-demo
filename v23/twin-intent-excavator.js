@@ -1349,7 +1349,9 @@
       ? `Pattern (${session.evidencePool[0].sourceType}): ${safeSnippet(session.evidencePool[0].detail, 110)}`
       : 'Pattern: self-report only (no connected trace scopes)';
     const deepLine = `Current read: ${BLOCKER_LABELS[cls.top1Blocker]} (${Math.round(cls.top1Prob * 100)}%) · runner-up: ${BLOCKER_LABELS[cls.top2Blocker]} (${Math.round(cls.top2Prob * 100)}%)`;
-    const confidenceShift = `${BLOCKER_LABELS[prevTop]} ${Math.round(prevProb * 100)}% → ${BLOCKER_LABELS[cls.top1Blocker]} ${Math.round(cls.top1Prob * 100)}%`;
+    const confidenceShift = prevTop === cls.top1Blocker
+      ? `${BLOCKER_LABELS[cls.top1Blocker]}: ${Math.round(prevProb * 100)}% → ${Math.round(cls.top1Prob * 100)}%`
+      : `${BLOCKER_LABELS[prevTop]} ${Math.round(prevProb * 100)}% → ${BLOCKER_LABELS[cls.top1Blocker]} ${Math.round(cls.top1Prob * 100)}%`;
 
     const beat2Options = buildBeat2Options(cls.top1Blocker, session.domainMode);
     const beat2Question = cls.isAmbiguous

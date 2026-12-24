@@ -607,12 +607,13 @@
     // Gen 1: Structured personalized opening + warm path/evidence + generic softeners + ask + optional passport
     if (level <= 1) {
       const shortGoal = cleanGoalPhrase(ctx.goalPhrase, 36);
+      const timingNoteG1 = twinEnabled && ctx.timingWindow ? ` Saw your window opens ${ctx.timingWindow}.` : '';
       const subject = isAngleB
         ? `Following up on ${ctx.org} & ${shortGoal}`
         : `Quick intro regarding ${ctx.org} & ${shortGoal}`;
       const body = isAngleB
-        ? `Hi ${ctx.firstName} — hope this finds you well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} backed by a 40-company billing audit. ${warmSentenceG1}${passportLongG1} Would love to pick your brain if you have a moment to chat sometime soon about how you evaluate early accounts.`
-        : `Hi ${ctx.firstName} — hope your week is going well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} with a 40-company billing cohort audit. ${warmSentenceG1}${passportLongG1} Would love to pick your brain sometime soon if you have a moment to chat about how you approached early institutional bids.`;
+        ? `Hi ${ctx.firstName} — hope this finds you well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} backed by a 40-company billing audit. ${warmSentenceG1}${timingNoteG1}${passportLongG1} Would love to pick your brain if you have a moment to chat sometime soon about how you evaluate early accounts.`
+        : `Hi ${ctx.firstName} — hope your week is going well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} with a 40-company billing cohort audit. ${warmSentenceG1}${timingNoteG1}${passportLongG1} Would love to pick your brain sometime soon if you have a moment to chat about how you approached early institutional bids.`;
       return {
         subject,
         body,
@@ -627,12 +628,13 @@
 
     // Gen 2: Evidence-First Compression (Line 1 quantified proof, 0 fluff, ~20% tighter)
     if (level === 2) {
+      const timingAskG2 = twinEnabled && ctx.timingWindow ? ` in ${ctx.timingWindow}` : '';
       const subject = isAngleB
         ? `${ctx.org} edge cases: 40-cohort billing audit (${warmClause})`
         : `40-cohort billing audit (${warmClause}) — ${ctx.org}`;
       const body = isAngleB
-        ? `Hi ${ctx.firstName} — we ${ctx.proofLead}. Given ${ctx.operatorHook}, ${ctx.hasWarmIntro ? `${ctx.introName} noted you’d spot the edge cases fastest` : `your team has the clearest lens on live buyer signals`}.${passportClauseG2} Open to 15 minutes to compare notes on ${ctx.topicNoun}?`
-        : `Hi ${ctx.firstName} — we ${ctx.proofLead}. ${ctx.hasWarmIntro ? `${ctx.introName} (${ctx.introOrg}) is reviewing the cleaned sheet and noted you’d have the sharpest underwriting eye from ${ctx.org}` : `Given ${ctx.operatorHook}, your lens on early drop-off signals is directly relevant`}.${passportClauseG2} Open to 15 minutes to compare notes on ${ctx.topicNoun}?`;
+        ? `Hi ${ctx.firstName} — we ${ctx.proofLead}. Given ${ctx.operatorHook}, ${ctx.hasWarmIntro ? `${ctx.introName} noted you’d spot the edge cases fastest` : `your team has the clearest lens on live buyer signals`}.${passportClauseG2} Open to 15 minutes${timingAskG2} to compare notes on ${ctx.topicNoun}?`
+        : `Hi ${ctx.firstName} — we ${ctx.proofLead}. ${ctx.hasWarmIntro ? `${ctx.introName} (${ctx.introOrg}) is reviewing the cleaned sheet and noted you’d have the sharpest underwriting eye from ${ctx.org}` : `Given ${ctx.operatorHook}, your lens on early drop-off signals is directly relevant`}.${passportClauseG2} Open to 15 minutes${timingAskG2} to compare notes on ${ctx.topicNoun}?`;
       return {
         subject,
         body: scrubPhrases(body, GENERIC_FLUFF_PHRASES),
@@ -640,6 +642,7 @@
           'Evidence-first Line 1 (quantified proof)',
           '0 generic filler stripped',
           '~20% tighter executive copy',
+          twinEnabled ? 'Live Twin timing window woven in' : 'Twin timing signal paused',
           ctx.passportAttached ? 'Track record verified' : 'Trust Passport detached'
         ],
         evolutionSummary: 'Evolved to Gen 2: led Line 1 with quantified 40-cohort proof, stripped all generic filler, and cut word count by ~20%.'

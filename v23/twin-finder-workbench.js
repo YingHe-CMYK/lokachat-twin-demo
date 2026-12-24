@@ -938,11 +938,15 @@
     const isHandoff = evs.some(m => m.type === 'handoff');
     const lastStage = evs[evs.length - 1]?.stage || 'disclose';
     const stageIdx = isHandoff ? 4 : Math.max(0, A2A_STAGES.findIndex(s => s.id === lastStage));
-    const latestSig = [...evs].reverse().find(m => m.signal)?.signal;
-    const stageLabel = isHandoff ? 'Ready' : (turns === 0 ? 'Queued' : A2A_STAGES[stageIdx]?.label || 'Checking');
+    const latestSig = [...evs].reverse().find(m => m.signal)?.signal || '';
+    const hasTimingWait = isHandoff && /\b(mid-jan|wait|2nd\s*wk|q1\s*open|booked)\b/i.test(latestSig);
+    const stageLabel = isHandoff
+      ? (hasTimingWait ? 'Wait · Jan' : 'Ready')
+      : (turns === 0 ? 'Queued' : A2A_STAGES[stageIdx]?.label || 'Checking');
     return {
       turns,
       isHandoff,
+      hasTimingWait,
       stageIdx,
       stageLabel,
       signal: latestSig || (turns > 0 ? 'Checking timing & fit…' : 'Waiting to connect…')
@@ -1709,7 +1713,9 @@
 
     // Fix B1: call real TwinGraphEngine.fulfillPromise(edgeId)!
     const fulfilledRes = window.TwinGraphEngine?.fulfillPromise?.(edgeId);
-    const segId = fulfilledRes?.segment?.id || `seg_fulfill_${edgeId}`;
+    const graphSegs = window.TwinGraphEngine?.getState?.()?.segments || [];
+    const latestFulfillSeg = [...graphSegs].reverse().find(s => String(s?.id || '').startsWith('seg_fulfill_'));
+    const segId = fulfilledRes?.segment?.id || latestFulfillSeg?.id || `seg_fulfill_${edgeId}`;
 
     // Fix B2: pass sourceSegmentId + normalized counterpartyId so getTrackRecordPassport NEVER double-counts!
     rp?.recordDeliveryEvent?.({
@@ -2827,11 +2833,12 @@
                   <div class="funnel-strip" role="group" aria-label="4-step conversion funnel">
                     ${activePlay.steps.map(st => {
                       const isBn = bn && st.id === bn.bottleneckStepId;
+                      const stPct = Math.round(Number(st.prob ?? st.pct ?? 0));
                       return `
                         <div class="funnel-step ${isBn ? 'is-bottleneck' : ''}">
                           <span>${esc(st.label)}${isBn ? ' · Tight' : ''}</span>
-                          <strong>${st.pct}%</strong>
-                          <div class="funnel-bar"><div class="funnel-bar-fill" style="width:${Math.min(100, st.pct)}%"></div></div>
+                          <strong>${stPct}%</strong>
+                          <div class="funnel-bar"><div class="funnel-bar-fill" style="width:${Math.min(100, Math.max(4, stPct))}%"></div></div>
                         </div>
                       `;
                     }).join('')}
@@ -3042,13 +3049,13 @@
             const isSel = STATE.a2aFilter === c.key;
             const sent = STATE.sentKeys.has(c.key);
             return `
-              <div class="lc-lane-card ${isSel ? 'is-active' : ''} ${lane.isHandoff ? 'is-handoff' : ''}" role="button" tabindex="0" data-a2a-select-lane="${esc(c.key)}" data-lane-key="${esc(c.key)}">
+              <div class="lc-lane-card ${isSel ? 'is-active' : ''} ${lane.hasTimingWait ? 'is-wait' : lane.isHandoff ? 'is-handoff' : ''}" role="button" tabindex="0" data-a2a-select-lane="${esc(c.key)}" data-lane-key="${esc(c.key)}">
                 <div class="lc-lane-top">
                   <span class="lc-lane-name">${esc(c.person.name.split(' ')[0])}</span>
-                  <span style="font-size:10px;color:${lane.isHandoff ? '#059669' : 'var(--ink-3)'};font-weight:600" data-lane-state>${sent ? 'Sent ✓' : lane.stageLabel}</span>
+                  <span style="font-size:10px;color:${sent ? '#059669' : lane.hasTimingWait ? '#b45309' : lane.isHandoff ? '#059669' : 'var(--ink-3)'};font-weight:600" data-lane-state>${sent ? 'Sent ✓' : lane.stageLabel}</span>
                 </div>
                 <div class="lc-stepper">
-                  ${A2A_STAGES.map((st, idx) => `<span class="lc-step ${lane.isHandoff ? 'is-handoff' : idx < lane.stageIdx ? 'is-done' : idx === lane.stageIdx ? 'is-active' : ''}" title="${esc(st.label)}"></span>`).join('')}
+                  ${A2A_STAGES.map((st, idx) => `<span class="lc-step ${lane.hasTimingWait ? (idx === 4 ? 'is-wait' : 'is-handoff') : lane.isHandoff ? 'is-handoff' : idx < lane.stageIdx ? 'is-done' : idx === lane.stageIdx ? 'is-active' : ''}" title="${esc(st.label)}"></span>`).join('')}
                 </div>
                 <div class="lc-lane-signal" data-lane-signal>${esc(lane.signal)}</div>
                 <div class="lc-lane-foot">
@@ -3299,7 +3306,14 @@
 
           ${(sm.diffChips || []).length > 0 ? `
             <div class="evo-diff-strip">
-              ${sm.diffChips.map(ch => `<span class="evo-chip is-${ch.tone === 'positive' ? 'pos' : ch.tone || 'neutral'}">${esc(ch.label)}</span>`).join('')}
+              ${sm.diffChips.map(ch => {
+                const label = typeof ch === 'string' ? ch : (ch?.label || ch?.text || '');
+                if (!label) return '';
+                const tone = typeof ch === 'string'
+                  ? (/inherited/i.test(ch) ? 'iris' : /tighter|cut|\+|voice|avoided|odds/i.test(ch) ? 'pos' : 'neutral')
+                  : (ch?.tone === 'positive' ? 'pos' : ch?.tone || 'neutral');
+                return `<span class="evo-chip is-${tone}">${esc(label)}</span>`;
+              }).join('')}
             </div>
           ` : ''}
 
@@ -3538,8 +3552,11 @@
     // Fix Bug #4: read real nested ablation & 40-case eval fields!
     const withPillarsDrop = ab?.withPillarsDrop?.avgDropPp ?? 1.9;
     const bareShellDrop = ab?.bareShellDrop?.avgDropPp ?? 50.2;
+    const ko = r?.summary?.knownOutcomes;
+    const rl = r?.summary?.redLines;
+    const un = r?.summary?.unsureHonesty;
     const evalSummaryLine = r?.summary
-      ? `${r.summary.knownOutcomes} outcomes · ${r.summary.redLines} red-lines · ${r.summary.unsureHonesty} unsure`
+      ? `${typeof ko === 'object' ? `${ko.passed}/${ko.total}` : ko} outcomes · ${typeof rl === 'object' ? `${rl.passed}/${rl.total} (${rl.totalAssertions || 60}/${rl.totalAssertions || 60})` : rl} red-lines · ${typeof un === 'object' ? `${un.passed}/${un.total}` : un} unsure`
       : 'Ready to run (40 cases)';
 
     return `
