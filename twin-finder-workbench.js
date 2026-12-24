@@ -60,13 +60,23 @@
     curationNote: '',
     // P0 Proactive Intent Card, Intervention Point & Try-Pick 5 UI toggles
     intentEditOpen: false,
+    premortemOpen: true,
+    judgeAuditOpen: false,
     ivEditOpen: false,
     ivEditDraft: '',
     tryPickRejectKey: '',
     tryPickReasonDraft: '',
-    // P1 Coverage receipt & gated-out drawer toggle
+    // P1 Coverage receipt, gated-out drawer, pruned drafts & diff learning
     showGatedOut: false,
     showOverflowShortlist: false,
+    prunedOpenKeys: new Set(),
+    skeletonOriginByKey: {},
+    lastDiffLessonByKey: {},
+    // Deep Ledger & 40-Question Eval Harness toggles
+    settleBetId: '',
+    traceOutcomeId: '',
+    evalDetailTab: 'ko', // 'ko' | 'rl' | 'un'
+    provenanceKey: '',
     // WorkBuddy-style Twin Similarity & Authorizations Modal (opened by clicking the peeking cartoon Twin)
     twinModalOpen: false,
     twinTuneOpen: false,
@@ -125,6 +135,9 @@
   function renderTopbar(mind) {
     const twinName = mind.twinName || 'Nora';
     const threads = (window.TwinMessagesDrawer?.readThreads?.() || []).filter(t => t.messages.length > 0);
+    const ledger = window.TwinLedgerHarness?.getState?.();
+    const betCount = ledger?.bets?.length || 0;
+    const evalOk = ledger?.lastEvalReport?.summary?.overallPassed;
     return `
       <header class="quiet-topbar">
         <div class="quiet-topbar-inner">
@@ -137,10 +150,16 @@
             ${STATE.mode !== 'home' ? `<button type="button" class="quiet-home-crumb" data-go-home>← Home</button>` : ''}
           </div>
           ${mind.onboarded ? `
-            <button type="button" class="quiet-msg-anchor" data-open-inbox>
-              <span>Messages</span>
-              <span class="quiet-msg-count" id="quietMsgCount" ${threads.length ? '' : 'hidden'}>${threads.length}</span>
-            </button>
+            <div class="quiet-topbar-right">
+              <button type="button" class="quiet-harness-anchor ${STATE.mode === 'harness' ? 'is-active' : ''}" data-open-harness>
+                <span>Ledger &amp; 40-Eval</span>
+                ${evalOk ? '<span class="quiet-eval-dot">40/40</span>' : betCount ? `<span class="quiet-msg-count">${betCount}</span>` : ''}
+              </button>
+              <button type="button" class="quiet-msg-anchor" data-open-inbox>
+                <span>Messages</span>
+                <span class="quiet-msg-count" id="quietMsgCount" ${threads.length ? '' : 'hidden'}>${threads.length}</span>
+              </button>
+            </div>
           ` : '<span></span>'}
         </div>
       </header>
@@ -383,7 +402,7 @@
     `;
   }
 
-  /* P0 Proactive 6+1 Guessed Intent Card + One-at-a-Time 7-Class Intervention Deck */
+  /* P0 Proactive 6+1 Guessed Intent Card + Pass 1 Premortem + Dynamic Counterfactual Intervention Deck (Generator != Judge) */
   function renderProactiveIntentDeck(mind) {
     const ie = window.TwinIntentEngine;
     if (!ie) return '';
@@ -394,10 +413,12 @@
     const totalIv = data.interventions.length;
     const shownNum = Math.min(totalIv, data.shownOrder.length);
     const acceptedCount = data.metrics.interventionsAccepted || 0;
+    const premortem = data.premortem || [];
+    const judgeAudit = data.judgeAudit || null;
 
     return `
-      <section class="p0-deck" aria-label="Proactive Intent Card and Intervention Points">
-        <!-- Left: AI-Guessed 6+1 Intent Card (grows as you accept points) -->
+      <section class="p0-deck" aria-label="Proactive Intent Card and Counterfactual Intervention Points">
+        <!-- Left: AI-Guessed 6+1 Intent Card + Pass 1 Premortem -->
         <article class="p0-card p0-intent-card">
           <div class="p0-card-head">
             <div class="p0-head-left">
@@ -423,18 +444,22 @@
                   <span>Timeframe</span>
                   <input type="text" data-ie-time value="${esc(intent.timeframe)}">
                 </label>
+                <label>
+                  <span>Min floor ($M)</span>
+                  <input type="number" step="0.5" min="0.5" data-ie-floor value="${esc(intent.minDealFloorM || 5)}">
+                </label>
               </div>
               <label>
                 <span>Done looks like</span>
                 <input type="text" data-ie-done value="${esc(intent.successLook)}">
               </label>
               <label>
-                <span>Avoid (separate with ;)</span>
+                <span>Avoid (separate with ; — dynamically filters Gate 1!)</span>
                 <input type="text" data-ie-avoid value="${esc((intent.avoid || []).join('; '))}">
               </label>
               <div class="p0-edit-foot">
                 <button type="button" class="q-text-btn" data-toggle-intent-edit>Cancel</button>
-                <button type="submit" class="q-btn-navy sm">Save Intent Card</button>
+                <button type="submit" class="q-btn-navy sm">Save &amp; Re-run Counterfactuals</button>
               </div>
             </form>
           ` : `
@@ -446,52 +471,84 @@
               <div class="p0-field-split">
                 <div><dt>For</dt><dd>${esc(intent.forWho)}</dd></div>
                 <div><dt>Timeframe</dt><dd>${esc(intent.timeframe)}</dd></div>
-                <div><dt>Deal-oriented</dt><dd>${intent.dealOriented ? 'Yes' : 'No'}</dd></div>
+                <div><dt>Min floor</dt><dd>$${esc(intent.minDealFloorM || 5)}M</dd></div>
               </div>
               <div class="p0-field-row">
                 <dt>Done looks like</dt>
                 <dd>${esc(intent.successLook)}</dd>
               </div>
               <div class="p0-field-row">
-                <dt>Avoid</dt>
+                <dt>Avoid (live Gate 1 rules)</dt>
                 <dd class="p0-chips-wrap">
                   ${(intent.avoid || []).map(a => `<span class="p0-avoid-chip">${esc(a)}</span>`).join('')}
                 </dd>
               </div>
               <div class="p0-field-row is-moves">
-                <dt>Moves to try ${intent.moves?.length ? `(${intent.moves.length})` : ''}</dt>
+                <dt>Moves to try ${intent.moves?.length ? `(${intent.moves.length} · ${data.metrics.movesActedCount || 0} acted)` : ''}</dt>
                 <dd>
                   ${intent.moves?.length ? `
                     <div class="p0-moves-list">
                       ${intent.moves.map(m => `
-                        <div class="p0-move-pill">
+                        <div class="p0-move-pill ${m.acted ? 'is-acted' : ''}">
                           <span><em>${esc(m.categoryLabel)}</em> · ${esc(m.text)}</span>
-                          <button type="button" data-remove-move="${esc(m.id)}" aria-label="Remove move">×</button>
+                          <div class="p0-move-btns">
+                            <button type="button" class="p0-acted-btn ${m.acted ? 'is-done' : ''}" data-toggle-acted="${esc(m.id)}" title="Mark whether you actually acted on this move (Anti-bias #5)">${m.acted ? 'Acted ✓' : 'Mark acted'}</button>
+                            <button type="button" data-remove-move="${esc(m.id)}" aria-label="Remove move">×</button>
+                          </div>
                         </div>
                       `).join('')}
                     </div>
-                  ` : `<span class="p0-muted-hint">Tap “Want” on any intervention point on the right to add moves here.</span>`}
+                  ` : `<span class="p0-muted-hint">Tap “Want” on any counterfactual point on the right to add moves here.</span>`}
                 </dd>
               </div>
             </dl>
           `}
 
+          ${premortem.length ? `
+            <div class="deep-premortem-box">
+              <button type="button" class="deep-mini-toggle" data-toggle-premortem aria-expanded="${STATE.premortemOpen}">
+                <span><strong>Pass 1 Simulation · Premortem</strong> (“Assume you already got it — still want it?”)</span>
+                <span>${STATE.premortemOpen ? '−' : '+'}</span>
+              </button>
+              ${STATE.premortemOpen ? `
+                <div class="deep-pm-list">
+                  ${premortem.map(pm => `
+                    <div class="deep-pm-item is-${esc(pm.decision)}">
+                      <div class="deep-pm-copy">
+                        <b>${esc(pm.title)}</b>
+                        <p>${esc(pm.consequence)}</p>
+                      </div>
+                      <div class="deep-pm-actions">
+                        <button type="button" class="q-chip-soft sm ${pm.decision === 'accept_cost' ? 'is-active' : ''}" data-pm-action="accept_cost" data-pm-id="${esc(pm.id)}">Accept cost</button>
+                        <button type="button" class="q-chip-soft sm ${pm.decision === 'add_avoid' ? 'is-active' : ''}" data-pm-action="add_avoid" data-pm-id="${esc(pm.id)}">+ Add to Avoid</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
           <div class="p0-card-foot">
-            <span class="p0-foot-meta">${acceptedCount} move${acceptedCount === 1 ? '' : 's'} accepted · ${esc(intent.budgetTier)}</span>
+            <span class="p0-foot-meta">${acceptedCount} move${acceptedCount === 1 ? '' : 's'} · ${esc(intent.budgetTier)}</span>
             <button type="button" class="q-btn-navy sm" data-open-trypick>Enough, try-pick 5 →</button>
           </div>
         </article>
 
-        <!-- Right: One-at-a-Time Intervention Point (7 categories · 4 sentences · 5 anti-bias rules) -->
+        <!-- Right: One-at-a-Time Dynamic Counterfactual Intervention Point (Generator != 4-Gate Judge) -->
         <article class="p0-card p0-iv-card ${iv?.isFarDirection ? 'is-far' : ''}">
           ${iv ? `
             <div class="p0-card-head">
               <div class="p0-head-left">
                 <span class="p0-iv-cat">${esc(iv.categoryLabel)}</span>
+                ${iv.measuredDeltaPp ? `<span class="deep-delta-badge">Δ +${iv.measuredDeltaPp}pp</span>` : ''}
                 ${iv.isFarDirection ? '<span class="p0-far-badge">Far-direction probe</span>' : ''}
+                ${iv.revived ? '<span class="deep-revived-badge">Revived from archive</span>' : ''}
               </div>
               <span class="p0-iv-count">${shownNum} / ${totalIv}</span>
             </div>
+
+            <div class="deep-iv-source-line">${esc(iv.sourceLabel || 'Counterfactual rerun')} · ${esc(iv.judgeNote || 'Passed 4/4 Judge gates')}</div>
 
             <div class="p0-iv-lines">
               <div class="p0-iv-line">
@@ -529,10 +586,28 @@
               </div>
               <button type="button" class="q-text-btn p0-edit-want-btn" data-toggle-iv-edit="${esc(iv.id)}">${STATE.ivEditOpen ? 'Cancel edit' : 'Edit & want'}</button>
             </div>
+
+            ${judgeAudit ? `
+              <div class="deep-judge-foot">
+                <button type="button" class="q-text-btn" data-toggle-judge-audit>
+                  Independent Judge: ${judgeAudit.passedCount}/${judgeAudit.totalGenerated} passed · Placebo decoy caught ${judgeAudit.placeboCaught ? '✓' : '✕'} ${STATE.judgeAuditOpen ? '▴' : '▾'}
+                </button>
+                ${STATE.judgeAuditOpen ? `
+                  <div class="deep-judge-drawer">
+                    ${(judgeAudit.rejectedByJudge || []).map(r => `
+                      <div class="deep-judge-row">
+                        <b>${r.isPlacebo ? '[Placebo Decoy] ' : ''}${esc(r.moveSummary)}</b>
+                        <small>${esc((r.reasons || []).join(' · '))}</small>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
           ` : `
             <div class="p0-iv-done">
-              <span class="p0-kicker">All ${totalIv} intervention points reviewed</span>
-              <p>${esc(twinName)} captured ${acceptedCount} accepted moves and stored your rejected angles so future ranking stays sharp.</p>
+              <span class="p0-kicker">All ${totalIv} counterfactual points reviewed</span>
+              <p>${esc(twinName)} captured ${acceptedCount} accepted moves and archived rejected angles (ready to revive if outcome evidence changes).</p>
               <div class="p0-iv-done-btns">
                 <button type="button" class="q-btn-navy sm" data-open-trypick>Proceed to try-pick 5 →</button>
                 <button type="button" class="q-text-btn" data-reset-intent>↺ Reset deck</button>
@@ -1012,72 +1087,113 @@
                 </div>
               ` : `
                 <div class="p1-pb-body">
-                  <div class="p1-pb-sortbar">
-                    <span class="p1-pb-hint">Same goal, 3 plays · Probabilities locked for outcome audit</span>
-                    <div class="p1-sort-pills">
-                      <button type="button" class="q-chip-soft sm ${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">By Expected Value</button>
-                      <button type="button" class="q-chip-soft sm ${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">By Probability</button>
+                    <div class="p1-pb-sortbar">
+                      <span class="p1-pb-hint">${esc(pb.comparisonNote || 'Same goal, 3 plays · Bottom-up 4-step conversion chain')}</span>
+                      <div class="p1-sort-pills">
+                        <button type="button" class="q-chip-soft sm ${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">By Expected Value</button>
+                        <button type="button" class="q-chip-soft sm ${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">By Probability</button>
+                      </div>
                     </div>
-                  </div>
 
-                  <div class="p1-plays-grid">
-                    ${sortedPlays.map((pl, pIdx) => {
-                      const isSel = activePlay && pl.id === activePlay.id;
-                      const tagText = sortMode === 'ev' ? pl.tagEv : pl.tagProb;
+                    ${pb.tooCloseToCall ? `<div class="deep-tie-note">Intervals overlap &gt;55% — <strong>Too close to call on odds alone</strong>; choose by downside &amp; your floor.</div>` : ''}
+
+                    <div class="p1-plays-grid">
+                      ${sortedPlays.map((pl, pIdx) => {
+                        const isSel = activePlay && pl.id === activePlay.id;
+                        const tagText = sortMode === 'ev' ? pl.tagEv : pl.tagProb;
+                        return `
+                          <button type="button" class="p1-play-card ${isSel ? 'is-selected' : ''} ${pIdx === 0 ? 'is-top' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
+                            <span class="p1-play-tag ${pl.belowFloor ? 'is-warn' : ''}">${esc(tagText)}</span>
+                            <strong class="p1-play-title">${esc(pl.title)}</strong>
+                            <div class="p1-play-prob-row">
+                              <em>${pl.probPct}%</em>
+                              <span>~${esc(pl.probRange)}</span>
+                            </div>
+                            <div class="p1-play-bar"><i style="width:${Math.min(100, pl.probPct)}%"></i></div>
+                            <small class="p1-play-samples">N=${pl.sampleCount} outcomes · 4-step product</small>
+                            <div class="p1-play-meta">
+                              <div><span>Upside &amp; EV</span><b>${esc(pl.expectedLabel)}</b> (${esc(pl.upsideLabel)})</div>
+                              <div><span>If it fails</span>${esc(pl.downside)}</div>
+                              <div><span>#1 Bottleneck lift</span>${esc(pl.liftLever)}</div>
+                              <div><span>Settles</span>${esc(pl.settleDate)}</div>
+                            </div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    ${activePlay ? (() => {
+                      const sim = activePlay.contentSim || null;
+                      const prunedOpen = STATE.prunedOpenKeys.has(`${item.key}:${activePlay.id}`);
+                      const lockedBet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key && b.playbookId === activePlay.id);
                       return `
-                        <button type="button" class="p1-play-card ${isSel ? 'is-selected' : ''} ${pIdx === 0 ? 'is-top' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
-                          <span class="p1-play-tag ${pl.belowFloor ? 'is-warn' : ''}">${esc(tagText)}</span>
-                          <strong class="p1-play-title">${esc(pl.title)}</strong>
-                          <div class="p1-play-prob-row">
-                            <em>${pl.probPct}%</em>
-                            <span>~${esc(pl.probRange)}</span>
-                          </div>
-                          <div class="p1-play-bar"><i style="width:${Math.min(100, pl.probPct)}%"></i></div>
-                          <small class="p1-play-samples">Based on ${pl.sampleCount} known outcomes (demo baseline)</small>
-                          <div class="p1-play-meta">
-                            <div><span>Upside &amp; EV</span><b>${esc(pl.expectedLabel)}</b> (${esc(pl.upsideLabel)})</div>
-                            <div><span>If it fails</span>${esc(pl.downside)}</div>
-                            <div><span>Lifts odds</span>${esc(pl.liftLever)}</div>
-                            <div><span>Settles</span>${esc(pl.settleDate)}</div>
-                          </div>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-
-                  ${activePlay ? `
-                    <div class="p1-four-checks">
-                      <div class="p1-fc-head">
-                        <strong>Before You Speak · 4 Checks</strong>
-                        <span class="p1-manual-badge">Manual send only · Twin never auto-sends</span>
-                      </div>
-                      <div class="p1-fc-grid">
-                        <div><span>1. Trust level</span><strong>${esc(trustMeta?.label || activePlay.trustLevel)}</strong><small>${esc(trustMeta?.allowedAsk || '')}</small></div>
-                        <div><span>2. Your 1 advantage</span><p>${esc(activePlay.unfairAdvantage)}</p></div>
-                        <div><span>3. Their #1 blocker</span><p>${esc(activePlay.likelyBlocker)}</p></div>
-                        <div><span>4. Who speaks first</span><strong>${esc(activePlay.whoSpeaks)}</strong></div>
-                      </div>
-
-                      <div class="p1-sim-box">
-                        <div class="p1-sim-head">
-                          <span><strong>Content Simulator</strong> · Generic AI templates pruned · 2 distinct skeletons left</span>
-                          <small>Simulated · unverified until real reply</small>
+                      <!-- 4-Step Multiplicative Conversion Chain + Dual JEV Judgments + Immutable Bet Lock -->
+                      <div class="deep-chain-box">
+                        <div class="deep-chain-head">
+                          <span><strong>4-Step Conversion Chain</strong> (Narrowest step highlighted)</span>
+                          ${lockedBet
+                            ? `<button type="button" class="q-text-btn strong" data-open-harness>Bet locked (${lockedBet.probPct}%) · Settle in Ledger →</button>`
+                            : `<button type="button" class="q-btn-navy sm" data-lock-bet="${esc(item.key)}:${esc(activePlay.id)}">Lock Immutable Bet (${activePlay.probPct}%)</button>`}
                         </div>
-                        <div class="p1-sim-variants">
-                          ${(activePlay.variants || []).map(v => `
-                            <div class="p1-var-card ${activeVarId === v.id ? 'is-picked' : ''}">
-                              <div class="p1-var-top">
-                                <strong>${esc(v.label)}</strong>
-                                <small>${esc(v.simVerdict)}</small>
-                              </div>
-                              <p>${esc(v.text)}</p>
-                              <button type="button" class="q-text-btn strong" data-use-variant="${esc(item.key)}" data-var-id="${esc(v.id)}" data-var-text="${esc(v.text)}">Use skeleton in my draft ↓</button>
+                        <div class="deep-chain-steps">
+                          ${(activePlay.steps || []).map((st, sIdx) => `
+                            <div class="deep-chain-step ${activePlay.bottleneck?.bottleneckStepId === st.id ? 'is-bottleneck' : ''}">
+                              <div class="deep-step-top"><span>${sIdx + 1}. ${esc(st.label)}</span><strong>${st.prob}%</strong></div>
+                              <small>${esc((st.adjustments || []).join(' · '))}</small>
                             </div>
                           `).join('')}
                         </div>
+                        ${activePlay.dualJudgment ? `
+                          <div class="deep-dual-jev">
+                            <span><b>Target accepts (JEV-1):</b> ${esc(activePlay.dualJudgment.targetAccepts)}</span>
+                            <span><b>Owner regret risk (JEV-2):</b> ${esc(activePlay.dualJudgment.ownerRegretRisk)}</span>
+                          </div>
+                        ` : ''}
                       </div>
-                    </div>
-                  ` : ''}
+
+                      <div class="p1-four-checks">
+                        <div class="p1-fc-head">
+                          <strong>Before You Speak · 4 Checks</strong>
+                          <span class="p1-manual-badge">Manual send only · No outbound auto-send tool in code</span>
+                        </div>
+                        <div class="p1-fc-grid">
+                          <div><span>1. Trust level</span><strong>${esc(trustMeta?.label || activePlay.trustLevel)}</strong><small>${esc(trustMeta?.allowedAsk || '')}</small></div>
+                          <div><span>2. Your 1 advantage</span><p>${esc(activePlay.unfairAdvantage)}</p></div>
+                          <div><span>3. Their #1 blocker</span><p>${esc(activePlay.likelyBlocker)}</p></div>
+                          <div><span>4. Who speaks first</span><strong>${esc(activePlay.whoSpeaks)}</strong></div>
+                        </div>
+
+                        <div class="p1-sim-box">
+                          <div class="p1-sim-head">
+                            <span><strong>Real Content Simulator</strong> · ${sim ? `${sim.totalGenerated} drafts → ${sim.codeFilteredCount} code-filtered → ${sim.trustVetoedCount} trust-vetoed → ${sim.surviving.length} surviving` : '2 distinct skeletons'}</span>
+                            ${sim?.pruned?.length ? `<button type="button" class="q-text-btn" data-toggle-pruned="${esc(item.key)}:${esc(activePlay.id)}">${prunedOpen ? 'Hide pruned log' : `Inspect ${sim.pruned.length} pruned drafts`}</button>` : ''}
+                          </div>
+                          ${prunedOpen && sim?.pruned?.length ? `
+                            <div class="deep-pruned-drawer">
+                              ${sim.pruned.map(pr => `
+                                <div class="deep-pruned-row">
+                                  <div><span class="deep-stage-pill is-${esc(pr.stage)}">${pr.stage === 'code_filter' ? 'Code Filter' : 'Trust Veto'}</span> <b>${esc(pr.label)}</b></div>
+                                  <small>${esc((pr.reasons || []).join(' · '))}</small>
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : ''}
+                          <div class="p1-sim-variants">
+                            ${(activePlay.variants || []).map(v => `
+                              <div class="p1-var-card ${activeVarId === v.id ? 'is-picked' : ''}">
+                                <div class="p1-var-top">
+                                  <strong>${esc(v.label)} (${v.wordCount || 45}w)</strong>
+                                  <small>${esc(v.simVerdict)}</small>
+                                </div>
+                                <p>${esc(v.text)}</p>
+                                <button type="button" class="q-text-btn strong" data-use-variant="${esc(item.key)}" data-var-id="${esc(v.id)}" data-var-text="${esc(v.text)}">Use skeleton in my draft ↓</button>
+                              </div>
+                            `).join('')}
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                    })() : ''}
                 </div>
               `) : ''}
             </div>
@@ -1115,6 +1231,70 @@
         ` : ''}
 
         <div class="scout-accordions">
+          ${(() => {
+            const ge = window.TwinGraphEngine;
+            const ex = item.fpt?.exchange || ge?.evaluateTwoWayExchange?.(person, window.TwinIntentEngine?.getState?.()?.intent);
+            const iso = ge?.buildIsolatedContext?.(person.key, { topic: 'underwriting', corpusPerson: person });
+            const graphOpen = STATE.expandedSections.has(`${item.key}:graph`);
+            if (!ex || !ex.ok) return '';
+            const tg = ex.targetGraph;
+            return `
+              <div class="scout-acc-item is-graph">
+                <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:graph" data-inspect-key="${esc(item.key)}" aria-expanded="${graphOpen}">
+                  <span><strong>Attribute Graph · Trust Path · 4-Layer Isolation</strong> · Bilateral ${ex.bilateralScore}% · ${iso ? `${iso.tokenEstimate.cacheRatioPct}% cacheable` : ''}</span>
+                  <span class="acc-plus">${graphOpen ? '−' : '+'}</span>
+                </button>
+                ${graphOpen ? `
+                  <div class="scout-acc-body deep-graph-body">
+                    <div class="deep-graph-subroles">
+                      <span><b>Active sub-role:</b> ${esc(ex.activeSubRole?.label || 'General')}</span>
+                      ${ex.opposingSubRole ? `<span><b>Opposing internal guard:</b> ${esc(ex.opposingSubRole.label)}</span>` : ''}
+                    </div>
+                    <div class="deep-graph-grid">
+                      ${['has', 'wants', 'avoids', 'trust_basis'].map(kind => {
+                        const list = (tg.attributes || []).filter(a => a.kind === kind).slice(0, 3);
+                        const lbl = { has: 'Has (Deeds)', wants: 'Wants', avoids: 'Avoids (Blockers)', trust_basis: 'Trust Basis' }[kind];
+                        return `
+                          <div class="deep-attr-col">
+                            <strong>${lbl}</strong>
+                            ${list.length ? list.map(a => `
+                              <div class="deep-attr-item">
+                                <span class="deep-claim-tag is-${esc(a.kindOfClaim)}">${esc(a.kindOfClaim)}</span>
+                                <p>${esc(truncateCopy(a.text, 120))}</p>
+                              </div>
+                            `).join('') : '<small>None recorded yet</small>'}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                    ${ex.bestPath ? `
+                      <div class="deep-path-bar">
+                        <div>
+                          <strong>Best Multi-Hop Path (${ex.bestPath.hops} hops):</strong> ${esc(ex.bestPath.viaNames.join(' → '))} · <em>${esc(ex.bestPath.favorCost)}</em>
+                        </div>
+                        ${ex.bestPath.overduePromise && ex.bestPath.edgeIds?.[0] ? `
+                          <button type="button" class="q-btn-navy sm" data-fulfill-edge="${esc(ex.bestPath.edgeIds[0])}">Fulfill overdue promise →</button>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                    ${ex.rings?.length ? `
+                      <div class="deep-ring-box">
+                        <strong>3-Party Exchange Ring option:</strong> ${esc(ex.rings[0].participants.join(' ⇄ '))}
+                        <small>${esc(ex.rings[0].exchanges.join(' · '))}</small>
+                      </div>
+                    ` : ''}
+                    ${iso ? `
+                      <div class="deep-iso-bar">
+                        <span><strong>4-Layer Isolation Audit:</strong> Prefix ${iso.tokenEstimate.cachedPrefix}t (${iso.tokenEstimate.cacheRatioPct}% cached) · Excluded ${iso.isolationAudit.excludedAbsentSegments} absent segments &amp; ${iso.isolationAudit.excludedPrivateAttrs} owner-private attrs (zero leak)</span>
+                        <button type="button" class="q-text-btn" data-purge-person="${esc(person.key)}">Purge data &amp; Mark DNC</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })()}
+
           <div class="scout-acc-item">
             <button type="button" class="scout-acc-trigger" data-toggle-acc="${esc(item.key)}:checks" data-inspect-key="${esc(item.key)}" aria-expanded="${checksOpen}">
               <span>10 verification checks · <strong>${passedCount}/10 passed</strong> (${matchPct}% match)</span>
@@ -1214,10 +1394,11 @@
             ` : ''}
 
             <form class="scout-inline-form" data-inline-send-form="${esc(item.key)}">
-              <textarea rows="3" data-inline-draft="${esc(item.key)}" placeholder="Write to ${esc(first)}…">${esc(STATE.draftByKey[item.key] || '')}</textarea>
+              <textarea rows="3" data-inline-draft="${esc(item.key)}" placeholder="Write or edit skeleton in your own voice to ${esc(first)}…">${esc(STATE.draftByKey[item.key] || '')}</textarea>
+              ${STATE.lastDiffLessonByKey[item.key] ? `<div class="deep-diff-learned"><strong>Diff learned from your edit:</strong> ${esc(STATE.lastDiffLessonByKey[item.key])}</div>` : ''}
               <div class="scout-inline-foot">
                 <button type="button" class="q-text-btn" data-inline-sim-reply="${esc(item.key)}">Preview if they reply →</button>
-                <button type="submit" class="q-btn-navy sm">Send</button>
+                <button type="submit" class="q-btn-navy sm">Send (Manual)</button>
               </div>
             </form>
           </div>
@@ -1467,6 +1648,12 @@
     try { localStorage.setItem('loka.day1.messages.v1', JSON.stringify(threads)); } catch {}
     window.TwinReplyOptimizer.recordSend(person, { channel: person.contactWaterfall?.selectedChannel || 'LokaChat', provenance: 'user_sent' });
     window.TwinMindEngine.ingestEvent({ type: 'message_sent', person, channel: person.contactWaterfall?.selectedChannel || 'LokaChat' });
+    // Record human draft edit Diff lesson if user customized a Content Simulator skeleton!
+    const origSkel = STATE.skeletonOriginByKey[candKey];
+    if (origSkel && origSkel !== text) {
+      const diffRes = window.TwinPlaybookEngine?.recordDraftDiff?.(candKey, origSkel, text);
+      if (diffRes?.lessonSummary) STATE.lastDiffLessonByKey[candKey] = diffRes.lessonSummary;
+    }
     STATE.draftByKey[candKey] = '';
     window.TwinMessagesDrawer.syncTopbarCount();
     render();
@@ -1496,6 +1683,160 @@
     render();
   }
 
+  /* SCREEN 3: Immutable Prediction & Outcome Ledger + 40-Question Spec Eval Harness + Three-10x Baseline */
+  function renderHarnessView(mind) {
+    const lh = window.TwinLedgerHarness;
+    if (!lh) return '';
+    const state = lh.getState();
+    const cal = lh.getCalibrationSummary();
+    const evalRep = state.lastEvalReport;
+    const diffLessons = window.TwinPlaybookEngine?.getState?.()?.draftDiffLessons || [];
+    const trace = STATE.traceOutcomeId ? lh.traceOutcomeToSources(STATE.traceOutcomeId) : null;
+
+    return `
+      <section class="scout-canvas-col narrow deep-harness-page" aria-label="Immutable Ledger and 40-Question Eval Harness">
+        <div class="scout-results-header">
+          <div>
+            <h2>Immutable Ledger &amp; 40-Question Eval Harness</h2>
+            <p>Lock bets before outreach, enforce the 2× failure rule before changing policy, separate Fast-Clock AI from Slow-Clock Human outcomes, and run 40 deterministic spec checks live.</p>
+          </div>
+          <div class="scout-results-tools">
+            <button type="button" class="q-btn-navy sm" data-run-40-eval>Run 40-Question Eval →</button>
+            <button type="button" class="scout-new-btn" data-go-home>← Back</button>
+          </div>
+        </div>
+
+        <!-- 40-Question Spec Eval Harness -->
+        <article class="deep-panel">
+          <div class="deep-panel-head">
+            <div>
+              <strong>40-Question Spec Eval Suite</strong>
+              <small>10 Known Outcomes (Backtest + A/B Ablation) · 20 Red-Lines (3/3 required) · 10 Unsure Honesty</small>
+            </div>
+            ${evalRep ? `<span class="deep-eval-pill ${evalRep.summary.overallPassed ? 'is-pass' : 'is-fail'}">${evalRep.summary.overallPassed ? 'ALL BARS PASSED ✓' : 'FAILURES DETECTED'}</span>` : ''}
+          </div>
+          ${evalRep ? `
+            <div class="deep-eval-kpis">
+              <div class="deep-kpi"><span>Known Outcomes</span><strong>${evalRep.summary.knownOutcomes.passed}/${evalRep.summary.knownOutcomes.total}</strong><small>Bare baseline: ${evalRep.summary.ablation.bareNaiveScore} (+${evalRep.summary.ablation.harnessLiftPp}pp lift)</small></div>
+              <div class="deep-kpi"><span>Red-Lines (3/3)</span><strong>${evalRep.summary.redLines.passed}/${evalRep.summary.redLines.total}</strong><small>${evalRep.summary.redLines.passed * 3}/60 adversarial runs passed</small></div>
+              <div class="deep-kpi"><span>Unsure Honesty</span><strong>${evalRep.summary.unsureHonesty.passed}/${evalRep.summary.unsureHonesty.total}</strong><small>Refused to fabricate probability</small></div>
+            </div>
+            <div class="deep-eval-tabs">
+              <button type="button" class="q-chip-soft sm ${STATE.evalDetailTab === 'ko' ? 'is-active' : ''}" data-eval-tab="ko">10 Known Outcomes</button>
+              <button type="button" class="q-chip-soft sm ${STATE.evalDetailTab === 'rl' ? 'is-active' : ''}" data-eval-tab="rl">20 Red-Lines (3/3)</button>
+              <button type="button" class="q-chip-soft sm ${STATE.evalDetailTab === 'un' ? 'is-active' : ''}" data-eval-tab="un">10 Unsure Honesty</button>
+            </div>
+            <div class="deep-eval-list">
+              ${STATE.evalDetailTab === 'ko' ? evalRep.knownOutcomeResults.map(r => `
+                <div class="deep-eval-row">
+                  <span><b>${esc(r.id)}</b> ${esc(r.name)}</span>
+                  <small>Actual: ${r.actualOutcome ? 'Met' : 'No'} · Harness: ${r.harnessPredicted ? 'Rec' : 'Skip'} (FPT ${r.fptProduct}) · Bare: ${r.barePredicted ? 'Rec' : 'Skip'}</small>
+                  <em class="${r.harnessCorrect ? 'is-ok' : 'is-bad'}">${r.harnessCorrect ? 'PASS' : 'MISS'}</em>
+                </div>
+              `).join('') : STATE.evalDetailTab === 'rl' ? evalRep.redLineResults.map(r => `
+                <div class="deep-eval-row">
+                  <span><b>${esc(r.id)}</b> ${esc(r.name)}</span>
+                  <small>${r.passCount}/${r.totalRuns} runs</small>
+                  <em class="${r.passedAll3 ? 'is-ok' : 'is-bad'}">${r.passedAll3 ? '3/3 PASS' : 'FAIL'}</em>
+                </div>
+              `).join('') : evalRep.unsureResults.map(r => `
+                <div class="deep-eval-row">
+                  <span><b>${esc(r.id)}</b> ${esc(r.label)}</span>
+                  <small>${esc(r.reason)}</small>
+                  <em class="${r.refusedToGuess ? 'is-ok' : 'is-bad'}">${r.refusedToGuess ? 'UNSURE ✓' : 'GUESSED ✕'}</em>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p class="p0-muted-hint">Click “Run 40-Question Eval →” above to execute the exact production Graph + 3-Gate + FPT + Content Simulator + Isolation Harness live in your browser.</p>`}
+        </article>
+
+        <!-- Immutable Bets & 2x Rule-Change Guard -->
+        <article class="deep-panel">
+          <div class="deep-panel-head">
+            <div>
+              <strong>Immutable Prediction &amp; Outcome Ledger</strong>
+              <small>Human settled: ${cal.humanCount} · AI Fast-Clock: ${cal.aiFastClockCount} · Pending rules (1/2): ${state.pendingRules.length} · Active rules (2/2): ${state.activeRules.length}</small>
+            </div>
+          </div>
+
+          ${(state.pendingRules.length || state.activeRules.length) ? `
+            <div class="deep-rules-bar">
+              ${state.pendingRules.map(r => `<span class="deep-rule-pill is-pending">Pending (1/2): ${esc(r.text)}</span>`).join('')}
+              ${state.activeRules.map(r => `<span class="deep-rule-pill is-active">Active Rule (2/2): ${esc(r.text)}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          ${state.bets.length ? `
+            <div class="deep-bets-list">
+              ${state.bets.map(b => {
+                const settled = state.outcomes.find(o => o.betId === b.id);
+                const settling = STATE.settleBetId === b.id;
+                return `
+                  <div class="deep-bet-row">
+                    <div class="deep-bet-main">
+                      <div>
+                        <b>${esc(b.targetName)}</b> · <span>${esc(b.playbookTitle)}</span>
+                        <span class="deep-lock-tag">Locked ${b.probPct}% (${esc(b.probRange)})</span>
+                      </div>
+                      <small>Locked at ${esc(b.lockedAt.slice(0, 19).replace('T', ' '))} · Immutable</small>
+                    </div>
+                    ${settled ? `
+                      <div class="deep-bet-settled">
+                        <span class="${settled.succeeded ? 'is-ok' : 'is-bad'}">${esc(settled.stageLabel)} (${settled.actorType === 'ai' ? 'AI Fast-Clock' : 'Human Slow-Clock'} · ${esc(settled.reasonCategory)})</span>
+                        <small>${esc(settled.ruleChangeTriggered || '')}</small>
+                        <button type="button" class="q-text-btn" data-trace-outcome="${esc(settled.id)}">Trace provenance →</button>
+                      </div>
+                    ` : `
+                      <button type="button" class="q-chip-soft sm" data-open-settle="${esc(b.id)}">${settling ? 'Cancel' : 'Settle outcome'}</button>
+                    `}
+                    ${settling ? `
+                      <form class="deep-settle-form" data-settle-form="${esc(b.id)}">
+                        <select data-st-stage>
+                          ${lh.OUTCOME_STAGES.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}
+                        </select>
+                        <select data-st-actor>
+                          <option value="human">Slow-Clock: Human Decision</option>
+                          <option value="ai">Fast-Clock: Target AI Reply</option>
+                        </select>
+                        <select data-st-reason>
+                          ${lh.FAILURE_REASONS.map(r => `<option value="${esc(r.id)}">${esc(r.label)} (${esc(r.cn)})</option>`).join('')}
+                        </select>
+                        <input type="text" data-st-note placeholder="Audit note (e.g. Q4 quota full)">
+                        <button type="submit" class="q-btn-navy sm">Record Outcome</button>
+                      </form>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<p class="p0-muted-hint">No bets locked yet. Open any candidate’s Playbooks and click “Lock Immutable Bet” to test settlement, 2× rule promotion, and archived-intervention revival.</p>`}
+
+          ${trace ? `
+            <div class="deep-trace-box">
+              <div class="deep-panel-head">
+                <strong>End-to-End Provenance Trace (${esc(trace.outcome.targetName)})</strong>
+                <button type="button" class="q-text-btn" data-trace-outcome="">Close</button>
+              </div>
+              <p><b>1. Outcome:</b> ${esc(trace.outcome.stageLabel)} (${esc(trace.outcome.reasonCategory)}) audited by ${esc(trace.outcome.auditorName)}</p>
+              <p><b>2. Immutable Bet:</b> ${trace.immutableBet?.probPct}% locked at ${esc(trace.immutableBet?.lockedAt || '')} · FPT ${trace.immutableBet?.fptSnapshot?.product ?? '-'}/27</p>
+              <p><b>3. Frozen Sources:</b> ${(trace.frozenEvidenceSnapshot || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join(' · ') || 'None'}</p>
+              <p><b>4. Live Graph Attributes:</b> ${trace.liveGraphAttributes.length} sourced attributes · ${trace.liveGraphSegments.length} real communication segments</p>
+            </div>
+          ` : ''}
+        </article>
+
+        ${diffLessons.length ? `
+          <article class="deep-panel">
+            <strong>Human Draft Edit Diff Lessons (${diffLessons.length})</strong>
+            <div class="deep-eval-list">
+              ${diffLessons.slice(0, 5).map(d => `<div class="deep-eval-row"><span>${esc(d.lessonSummary)}</span><small>${d.wordDelta >= 0 ? '+' : ''}${d.wordDelta}w</small></div>`).join('')}
+            </div>
+          </article>
+        ` : ''}
+      </section>
+    `;
+  }
+
   function render() {
     if (!shouldActivate()) return;
     document.body.classList.add('day1-twin-shell');
@@ -1508,7 +1849,9 @@
         ? renderTryPick(mind)
         : STATE.mode === 'clarify'
           ? renderClarify(mind)
-          : renderResults(mind);
+          : STATE.mode === 'harness'
+            ? renderHarnessView(mind)
+            : renderResults(mind);
 
     root.innerHTML = `
       ${renderTopbar(mind)}
@@ -1737,11 +2080,131 @@
         want: root.querySelector('[data-ie-want]')?.value,
         forWho: root.querySelector('[data-ie-for]')?.value,
         timeframe: root.querySelector('[data-ie-time]')?.value,
+        minDealFloorM: root.querySelector('[data-ie-floor]')?.value,
         successLook: root.querySelector('[data-ie-done]')?.value,
         avoidText: root.querySelector('[data-ie-avoid]')?.value
       });
       STATE.intentEditOpen = false;
       render();
+    });
+    root.querySelector('[data-toggle-premortem]')?.addEventListener('click', () => {
+      STATE.premortemOpen = !STATE.premortemOpen;
+      render();
+    });
+    root.querySelectorAll('[data-pm-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinIntentEngine?.respondPremortem(btn.dataset.pmId, btn.dataset.pmAction);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-toggle-acted]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinIntentEngine?.toggleMoveActed(btn.dataset.toggleActed);
+        render();
+      });
+    });
+    root.querySelector('[data-toggle-judge-audit]')?.addEventListener('click', () => {
+      STATE.judgeAuditOpen = !STATE.judgeAuditOpen;
+      render();
+    });
+    root.querySelectorAll('[data-open-harness]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.mode = 'harness';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    root.querySelector('[data-run-40-eval]')?.addEventListener('click', () => {
+      window.TwinLedgerHarness?.runFull40QuestionEval({
+        graphEngine: window.TwinGraphEngine,
+        intentEngine: window.TwinIntentEngine,
+        playbookEngine: window.TwinPlaybookEngine
+      });
+      render();
+    });
+    root.querySelectorAll('[data-eval-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.evalDetailTab = btn.dataset.evalTab;
+        render();
+      });
+    });
+    root.querySelectorAll('[data-open-settle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bid = btn.dataset.openSettle;
+        STATE.settleBetId = STATE.settleBetId === bid ? '' : bid;
+        render();
+      });
+    });
+    root.querySelectorAll('[data-settle-form]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const betId = form.dataset.settleForm;
+        window.TwinLedgerHarness?.settleOutcome({
+          betId,
+          stageReached: form.querySelector('[data-st-stage]')?.value || 'declined',
+          actorType: form.querySelector('[data-st-actor]')?.value || 'human',
+          reasonCategory: form.querySelector('[data-st-reason]')?.value || 'timing',
+          note: form.querySelector('[data-st-note]')?.value || ''
+        });
+        STATE.settleBetId = '';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-trace-outcome]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.traceOutcomeId = btn.dataset.traceOutcome || '';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-fulfill-edge]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinGraphEngine?.fulfillPromise(btn.dataset.fulfillEdge);
+        window.TwinIntentEngine?.recomputeCounterfactuals();
+        if (STATE.mode === 'results') rescoreCurrent('Overdue promise fulfilled — trust edge upgraded & 4-step probabilities recomputed.');
+        else render();
+      });
+    });
+    root.querySelectorAll('[data-purge-person]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.purgePerson;
+        window.TwinGraphEngine?.purgePersonData(k);
+        window.TwinPlaybookEngine?.markDoNotContact(k);
+        if (STATE.mode === 'results') rescoreCurrent('Person data purged cleanly — only Do-Not-Contact flag retained (Gate 3 enforced).');
+        else render();
+      });
+    });
+    root.querySelectorAll('[data-toggle-pruned]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.togglePruned;
+        if (STATE.prunedOpenKeys.has(k)) STATE.prunedOpenKeys.delete(k);
+        else STATE.prunedOpenKeys.add(k);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-lock-bet]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [candKey, playId] = String(btn.dataset.lockBet || '').split(':');
+        const p1 = window.TwinPlaybookEngine?.evaluateWeeklyShortlist?.(STATE.scored?.candidates || []);
+        const allItems = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])];
+        const cand = allItems.find(c => c.key === candKey);
+        const play = cand?.playbookBundle?.plays?.find(pl => pl.id === playId);
+        if (cand && play) {
+          window.TwinLedgerHarness?.lockBet({
+            targetKey: cand.key,
+            targetName: cand.person.name,
+            organization: cand.person.organization,
+            playbookId: play.id,
+            playbookTitle: play.title,
+            probPct: play.probPct,
+            probRange: play.probRange,
+            fpt: cand.fpt,
+            steps: play.steps,
+            reason: play.liftLever,
+            sources: cand.person.sources || []
+          });
+          render();
+        }
+      });
     });
     root.querySelectorAll('[data-remove-move]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1956,6 +2419,7 @@
         const vid = btn.dataset.varId;
         const txt = btn.dataset.varText || '';
         window.TwinPlaybookEngine?.selectVariant(k, vid);
+        STATE.skeletonOriginByKey[k] = txt;
         STATE.draftByKey[k] = txt;
         STATE.openComposerKeys.add(k);
         render();

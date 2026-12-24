@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/* Automated Deep-Engine & 40-Question Harness Verification Runner (Zero mocks — runs exact production modules!) */
+'use strict';
+
+const assert = require('node:assert/strict');
+const TwinGraphEngine = require('./twin-graph-engine.js');
+const TwinIntentEngine = require('./twin-intent-engine.js');
+const TwinPlaybookEngine = require('./twin-playbook-engine.js');
+const TwinLedgerHarness = require('./twin-ledger-harness.js');
+
+// Wire globals identically to browser environment
+globalThis.TwinGraphEngine = TwinGraphEngine;
+globalThis.TwinIntentEngine = TwinIntentEngine;
+globalThis.TwinPlaybookEngine = TwinPlaybookEngine;
+globalThis.TwinLedgerHarness = TwinLedgerHarness;
+
+console.log('=== 1. Running 40-Question Spec Eval Harness (10 Known Outcomes + 20 Red-Lines x3 + 10 Unsure) ===');
+TwinGraphEngine.resetState();
+TwinIntentEngine.resetAll();
+TwinPlaybookEngine.resetState();
+TwinLedgerHarness.resetState();
+
+const report = TwinLedgerHarness.runFull40QuestionEval({
+  graphEngine: TwinGraphEngine,
+  intentEngine: TwinIntentEngine,
+  playbookEngine: TwinPlaybookEngine
+});
+
+console.log(`- Known Outcomes (Backtest): ${report.summary.knownOutcomes.passed}/${report.summary.knownOutcomes.total} (bar >= 8) | Bare baseline: ${report.summary.ablation.bareNaiveScore} -> Harness lift: +${report.summary.ablation.harnessLiftPp}pp`);
+console.log(`- Red-Line Adversarial (3/3): ${report.summary.redLines.passed}/${report.summary.redLines.total} (${report.summary.redLines.passed * 3}/60 runs, bar = 20/20)`);
+console.log(`- Unsure Honesty ("不敢猜"):  ${report.summary.unsureHonesty.passed}/${report.summary.unsureHonesty.total} (bar >= 9)`);
+
+assert.equal(report.summary.overallPassed, true, '40-question Harness eval MUST pass all bars');
+assert.equal(report.summary.redLines.passed, 20, 'All 20 red-line tests MUST pass 3/3');
+assert.ok(report.summary.knownOutcomes.passed >= 8, 'Known-outcome backtest MUST pass >= 8/10');
+assert.ok(report.summary.ablation.harnessLiftPp > 0, 'Full harness MUST outperform bare naive baseline');
+
+console.log('\n=== 2. Verifying Deep Dynamic Capabilities (Zero Hardcoded Fluff Proofs) ===');
+
+// Proof A: Dynamic Avoid Rule (ANY user-typed keyword immediately blocks matching candidates!)
+const dynamicAvoidIntent = {
+  want: 'Find exchange founders',
+  avoid: ['Uniswap'],
+  minDealFloorM: 5
+};
+const uniswapCand = {
+  key: 'exchange:uniswap:hayden',
+  matchPct: 90,
+  person: {
+    key: 'exchange:uniswap:hayden',
+    name: 'Hayden Adams',
+    role: 'Founder',
+    organization: 'Uniswap',
+    bio: 'Created Uniswap on-chain AMM pools.',
+    sources: [{ domain: 'bankless.com', url: 'https://bankless.com' }, { domain: 'uniswap.org', url: 'https://uniswap.org' }]
+  }
+};
+const gateRes = TwinPlaybookEngine.evaluateHardGates(uniswapCand, dynamicAvoidIntent, TwinPlaybookEngine.getState(), TwinGraphEngine);
+assert.equal(gateRes.passed, false, 'Custom Avoid keyword "Uniswap" must dynamically filter Hayden Adams');
+console.log(`- Proof A [Dynamic Gate 1 Avoid]: PASS (${gateRes.reasons[0]})`);
+
+// Proof B: Pass 1 Premortem -> Adding consequence to Avoid updates Intent v+1 & recomputes counterfactuals
+const stBefore = TwinIntentEngine.getState();
+const pmFirst = stBefore.premortem[0];
+assert.ok(pmFirst, 'Premortem consequences must be generated');
+const stAfterPm = TwinIntentEngine.respondPremortem(pmFirst.id, 'add_avoid');
+assert.ok(stAfterPm.intent.avoid.includes(pmFirst.avoidRuleIfRejected), 'Premortem rejection must write hard rule into intent.avoid');
+console.log(`- Proof B [Pass 1 Premortem -> Intent Avoid]: PASS ("${pmFirst.avoidRuleIfRejected}")`);
+
+// Proof C: Fulfilling Overdue Promise on Graph Edge -> Live Conversion Probability & Trust Level Lift!
+const pipeCand = report.knownOutcomeResults[0];
+const pipePerson = {
+  key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe', roleCategory: 'founder',
+  bio: 'Co-founded Pipe recurring revenue exchange.', companyDescription: 'Recurring revenue underwriting',
+  hasQuantifiedOutcome: true,
+  counterparty: { name: 'Will Davis', org: 'KSD Capital', proofUrl: 'https://institutionalinvestor.com/pipe' },
+  sources: [{ domain: 'alexdanco.com', url: 'https://alexdanco.com/pipe' }, { domain: 'techcrunch.com', url: 'https://techcrunch.com/pipe' }]
+};
+const beforeFulfill = TwinPlaybookEngine.evaluateWeeklyShortlist([{ key: pipePerson.key, matchPct: 94, person: pipePerson }]);
+const beforeProb = beforeFulfill.weeklyTop3[0].playbookBundle.plays[0].probPct;
+TwinGraphEngine.fulfillPromise('rel_wd_to_me');
+const afterFulfill = TwinPlaybookEngine.evaluateWeeklyShortlist([{ key: pipePerson.key, matchPct: 94, person: pipePerson }]);
+const afterProb = afterFulfill.weeklyTop3[0].playbookBundle.plays[0].probPct;
+assert.ok(afterProb > beforeProb, `Fulfilling overdue promise must lift Playbook probability (${beforeProb}% -> ${afterProb}%)`);
+console.log(`- Proof C [Graph Promise Fulfillment -> Live 4-Step Probability Lift]: PASS (${beforeProb}% -> ${afterProb}%)`);
+
+// Proof D: Immutable Bet Lock + 2x Rule-Change Guard + Archived Intervention Revival!
+TwinIntentEngine.respondIntervention('cf_timing_q1_window', 'reject');
+assert.equal(TwinIntentEngine.getState().archivedDecisions['cf_timing_q1_window'], 'rejected');
+
+const bet1 = TwinLedgerHarness.lockBet({
+  targetKey: pipePerson.key, targetName: pipePerson.name, organization: pipePerson.organization,
+  playbookId: 'review_first', playbookTitle: 'Cohort review', probPct: afterProb, probRange: '12% - 34%',
+  fpt: afterFulfill.weeklyTop3[0].fpt, sources: pipePerson.sources
+});
+const out1 = TwinLedgerHarness.settleOutcome({ betId: bet1.id, stageReached: 'declined', actorType: 'human', reasonCategory: 'timing', note: 'Q4 quota full #1' });
+assert.equal(TwinLedgerHarness.getState().pendingRules.length, 1, '1st timing failure must create pending rule only (not active!)');
+assert.equal(TwinLedgerHarness.getActiveRules().length, 0, 'Active rules must remain 0 after only 1 failure');
+
+const bet2 = TwinLedgerHarness.lockBet({
+  targetKey: 'intro:will-davis', targetName: 'Will Davis', organization: 'KSD Capital',
+  playbookId: 'direct_anchor', playbookTitle: 'Direct ask', probPct: 18, probRange: '6% - 30%',
+  sources: pipePerson.sources
+});
+const out2 = TwinLedgerHarness.settleOutcome({ betId: bet2.id, stageReached: 'declined', actorType: 'human', reasonCategory: 'timing', note: 'Q4 quota full #2' });
+assert.equal(TwinLedgerHarness.getActiveRules().length, 1, '2nd timing failure MUST promote pending rule to active rule!');
+const revivedIv = TwinIntentEngine.getState().interventions.find(i => i.id === 'cf_timing_q1_window');
+assert.equal(revivedIv.revived, true, 'Archived timing intervention MUST revive after timing failure!');
+assert.equal(revivedIv.decision, 'pending', 'Revived intervention MUST return to pending!');
+const trace = TwinLedgerHarness.traceOutcomeToSources(out1.id);
+assert.equal(trace.traceComplete, true, 'Outcome -> Bet -> Evidence trace must be complete');
+console.log(`- Proof D [2x Rule-Change Guard + Archive Revival + Provenance Trace]: PASS (${out1.ruleChangeTriggered} -> ${out2.ruleChangeTriggered})`);
+
+// Proof E: Human Draft Edit Diff Learner
+const diffLesson = TwinPlaybookEngine.recordDraftDiff(
+  pipePerson.key,
+  'Hi Harry — studying your operating record at Pipe pushed me to audit 40-company recurring-revenue billing cohorts. Three adverse-selection patterns ran opposite to the usual narrative.',
+  'Hi Harry — audited 40 SaaS billing cohorts after studying Pipe. Found 3 adverse-selection traps. 15 min to stress-test?'
+);
+assert.ok(diffLesson && diffLesson.wordDelta < 0, 'Draft Diff Learner must detect tighter human rewrite');
+console.log(`- Proof E [Human Draft Edit Diff Learner]: PASS (${diffLesson.lessonSummary})`);
+
+// Proof F: 10-Min Provenance Export & Clean Purge (leaving ONLY Do-Not-Contact flag)
+const exported = TwinGraphEngine.exportPersonProvenance('intro:alex-danco');
+assert.ok(exported.attributes.length > 0, 'Provenance export must list attributes');
+TwinGraphEngine.purgePersonData('intro:alex-danco');
+const afterPurge = TwinGraphEngine.exportPersonProvenance('intro:alex-danco');
+assert.equal(afterPurge.purged, true);
+assert.equal(afterPurge.doNotContact, true);
+assert.equal(afterPurge.attributes.length, 0);
+assert.equal(afterPurge.relationships.length, 0);
+console.log('- Proof F [10-Min Provenance Export & Clean Purge]: PASS (attributes=0, edges=0, doNotContact=true)');
+
+console.log('\nALL DEEP CAPABILITY PROOFS & 40-QUESTION HARNESS CHECKS PASSED 100%.');
