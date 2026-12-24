@@ -18,16 +18,16 @@
   const TWO_PI = Math.PI * 2;
   const CONVERGE_DURATION_MS = 700;
 
-  // Strict Cool LokaChat AI Palette (on #f6f8fc cool-white/fog-blue ground)
-  // 0: Deep ink navy (#0f1c2e)
-  // 1: Luminous steel blue (#2b5b84)
-  // 2: Soft atmospheric cerulean (#4a86bd)
-  // 3: Crisp ice-blue specular (#9cc5eb)
+  // Flagship Luminous AI Orb Palette (jewel on pure #FFFFFF canvas)
+  // 0: Deep obsidian-indigo core (#1A1D38) — 3D volumetric contrast
+  // 1: Electric iris indigo (#4F46E5)      — modern AI core luminance
+  // 2: Luminous sky-cyan (#38BDF8)         — airy refraction transition
+  // 3: Pearl-violet specular (#C4B5FD)     — crisp iridescent glint
   const PALETTE = [
-    [15, 28, 46],
-    [43, 91, 132],
-    [74, 134, 189],
-    [156, 197, 235]
+    [26, 29, 56],
+    [79, 70, 229],
+    [56, 189, 248],
+    [196, 181, 253]
   ];
 
   // Key light vector (upper-left-front, unit length)
@@ -151,11 +151,11 @@
       grad.addColorStop(0.64, `rgba(${r},${gr},${b},0.14)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else {
-      // Crisp ice-blue specular pinpoint glint (#9cc5eb -> #4a86bd)
-      grad.addColorStop(0.0, 'rgba(156,197,235,1)');
-      grad.addColorStop(0.24, 'rgba(156,197,235,0.88)');
-      grad.addColorStop(0.55, 'rgba(74,134,189,0.28)');
-      grad.addColorStop(1.0, 'rgba(74,134,189,0)');
+      // Crisp pearl-violet -> sky-cyan specular pinpoint glint
+      grad.addColorStop(0.0, 'rgba(224,231,255,1)');
+      grad.addColorStop(0.24, 'rgba(196,181,253,0.85)');
+      grad.addColorStop(0.55, 'rgba(56,189,248,0.28)');
+      grad.addColorStop(1.0, 'rgba(56,189,248,0)');
     }
 
     g.fillStyle = grad;
@@ -593,36 +593,36 @@
         cy,
         outerHaloR
       );
-      gHalo.addColorStop(0.0, `rgba(74, 134, 189, ${(0.125 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(0.45, `rgba(156, 197, 235, ${(0.085 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(0.76, `rgba(156, 197, 235, ${(0.028 * auraGain).toFixed(4)})`);
-      gHalo.addColorStop(1.0, 'rgba(156, 197, 235, 0)');
+      gHalo.addColorStop(0.0, `rgba(79, 70, 229, ${(0.11 * auraGain).toFixed(4)})`);
+      gHalo.addColorStop(0.45, `rgba(56, 189, 248, ${(0.075 * auraGain).toFixed(4)})`);
+      gHalo.addColorStop(0.76, `rgba(196, 181, 253, ${(0.025 * auraGain).toFixed(4)})`);
+      gHalo.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
       ctx.fillStyle = gHalo;
       ctx.beginPath();
       ctx.arc(cx, cy, outerHaloR, 0, TWO_PI);
       ctx.fill();
 
-      // Deep cool sculpted core shadow-tint (shifted opposite top-left key light)
+      // Subtle sculpted obsidian-indigo core tint (clean on #FFFFFF ground)
       const shadowCx = cx + rad * 0.14 + parallaxPx * 0.25;
       const shadowCy = cy + rad * 0.16 + parallaxPy * 0.25;
       const shadowR = rad * 0.96;
       const gShadow = ctx.createRadialGradient(shadowCx, shadowCy, 0, shadowCx, shadowCy, shadowR);
-      gShadow.addColorStop(0.0, `rgba(15, 28, 46, ${(0.095 * auraGain).toFixed(4)})`);
-      gShadow.addColorStop(0.52, `rgba(43, 91, 132, ${(0.052 * auraGain).toFixed(4)})`);
-      gShadow.addColorStop(1.0, 'rgba(43, 91, 132, 0)');
+      gShadow.addColorStop(0.0, `rgba(26, 29, 56, ${(0.065 * auraGain).toFixed(4)})`);
+      gShadow.addColorStop(0.52, `rgba(79, 70, 229, ${(0.035 * auraGain).toFixed(4)})`);
+      gShadow.addColorStop(1.0, 'rgba(79, 70, 229, 0)');
       ctx.fillStyle = gShadow;
       ctx.beginPath();
       ctx.arc(cx, cy, rad * 1.18, 0, TWO_PI);
       ctx.fill();
 
-      // Upper-left luminous ice-blue atmospheric key-light bloom
+      // Upper-left luminous pearl-violet key-light bloom
       const keyCx = cx - rad * 0.26 - parallaxPx * 0.3;
       const keyCy = cy - rad * 0.28 - parallaxPy * 0.3;
       const keyR = rad * 0.88;
       const gKey = ctx.createRadialGradient(keyCx, keyCy, 0, keyCx, keyCy, keyR);
-      gKey.addColorStop(0.0, `rgba(156, 197, 235, ${(0.23 * auraGain).toFixed(4)})`);
-      gKey.addColorStop(0.55, `rgba(74, 134, 189, ${(0.065 * auraGain).toFixed(4)})`);
-      gKey.addColorStop(1.0, 'rgba(74, 134, 189, 0)');
+      gKey.addColorStop(0.0, `rgba(196, 181, 253, ${(0.22 * auraGain).toFixed(4)})`);
+      gKey.addColorStop(0.55, `rgba(56, 189, 248, ${(0.07 * auraGain).toFixed(4)})`);
+      gKey.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = gKey;
       ctx.beginPath();
       ctx.arc(cx, cy, rad * 1.12, 0, TWO_PI);
@@ -630,9 +630,9 @@
     } else {
       // Mini orb clean single ambient aura
       const gMini = ctx.createRadialGradient(cx - rad * 0.15, cy - rad * 0.15, 0, cx, cy, size * 0.48);
-      gMini.addColorStop(0.0, `rgba(74, 134, 189, ${(0.18 * auraGain).toFixed(4)})`);
-      gMini.addColorStop(0.6, `rgba(156, 197, 235, ${(0.07 * auraGain).toFixed(4)})`);
-      gMini.addColorStop(1.0, 'rgba(156, 197, 235, 0)');
+      gMini.addColorStop(0.0, `rgba(79, 70, 229, ${(0.16 * auraGain).toFixed(4)})`);
+      gMini.addColorStop(0.6, `rgba(56, 189, 248, ${(0.065 * auraGain).toFixed(4)})`);
+      gMini.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
       ctx.fillStyle = gMini;
       ctx.beginPath();
       ctx.arc(cx, cy, size * 0.48, 0, TWO_PI);
@@ -895,7 +895,7 @@
       const ringA = Math.sin(rp * Math.PI) * (1 - rp) * 0.42 * engine.convergeStrength;
       if (ringA > 0.01) {
         ctx.globalAlpha = ringA;
-        ctx.strokeStyle = 'rgb(74, 134, 189)';
+        ctx.strokeStyle = 'rgb(79, 70, 229)';
         ctx.lineWidth = isHero ? 1.25 : 0.9;
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, TWO_PI);
@@ -908,7 +908,7 @@
       const waveA = Math.sin(waveP * Math.PI) * (1 - waveP) * 0.22 * (P.rippleAmp / 0.072);
       if (waveA > 0.008) {
         ctx.globalAlpha = waveA;
-        ctx.strokeStyle = 'rgb(156, 197, 235)';
+        ctx.strokeStyle = 'rgb(56, 189, 248)';
         ctx.lineWidth = 1.05;
         ctx.beginPath();
         ctx.arc(cx, cy, waveR, 0, TWO_PI);
@@ -929,9 +929,9 @@
 
     ctx.globalAlpha = 1;
     const gVeil = ctx.createRadialGradient(veilCx, veilCy, 0, cx, cy, veilR);
-    gVeil.addColorStop(0.0, `rgba(156, 197, 235, ${clamp(0.14 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
-    gVeil.addColorStop(0.55, `rgba(74, 134, 189, ${clamp(0.055 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
-    gVeil.addColorStop(1.0, 'rgba(74, 134, 189, 0)');
+    gVeil.addColorStop(0.0, `rgba(196, 181, 253, ${clamp(0.14 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
+    gVeil.addColorStop(0.55, `rgba(56, 189, 248, ${clamp(0.055 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
+    gVeil.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
 
     ctx.fillStyle = gVeil;
     ctx.beginPath();
@@ -941,9 +941,9 @@
     // Subtle crisp Fresnel edge ring on hero orb for volumetric silhouette definition
     if (isHero) {
       const gRim = ctx.createRadialGradient(cx, cy, rad * 0.72, cx, cy, rad * 1.02);
-      gRim.addColorStop(0.0, 'rgba(156, 197, 235, 0)');
-      gRim.addColorStop(0.78, `rgba(156, 197, 235, ${clamp(0.055 * auraGain + coreFlash * 0.3, 0, 0.22).toFixed(4)})`);
-      gRim.addColorStop(1.0, 'rgba(156, 197, 235, 0)');
+      gRim.addColorStop(0.0, 'rgba(196, 181, 253, 0)');
+      gRim.addColorStop(0.78, `rgba(196, 181, 253, ${clamp(0.055 * auraGain + coreFlash * 0.3, 0, 0.22).toFixed(4)})`);
+      gRim.addColorStop(1.0, 'rgba(196, 181, 253, 0)');
       ctx.fillStyle = gRim;
       ctx.beginPath();
       ctx.arc(cx, cy, rad * 1.02, 0, TWO_PI);

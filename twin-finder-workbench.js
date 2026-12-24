@@ -1,6 +1,6 @@
-/* LokaChat AI Twin · Meta Muse Benchmark 2-Pane Split Workbench
- * Left Pane:  Living AI Conversation with Nora (Borderless First-Sentence Guess · Collapsible Memory Strip · Persistent Floating Input Capsule)
- * Right Pane: Nora's Live Agent Space (1. People · 3 scannable cards + Collapsible LLM Thinking | 2. Agent ↔ Agent Live Relay | 3. Private Receive Lounge)
+/* LokaChat AI Twin · Pure Flagship AI Workbench (Monochrome Calm + Master → Detail)
+ * Left Pane:  Pure Muse Conversation with Nora (56px Luminous Particle Orb · First-Sentence Guess · Living Thread · Always-Docked Input Capsule)
+ * Right Pane: Calm Contact Stream & Agent Space (1. People · 3 Master→Detail | 2. Agent ↔ Agent | 3. Single-Column Receive + Expandable Brief)
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -14,23 +14,20 @@
 
   const STATE = {
     rightTab: 'people',           // 'people' | 'a2a' | 'receive'
-    mobilePane: 'left',           // 'left' | 'right' (<= 920px: start on Nora's First Read!)
+    mobileView: 'nora',           // 'nora' | 'people' | 'a2a' | 'receive' (<= 920px)
     guessIdx: 0,
-    guessEvidenceOpen: false,     // Collapsible "How I read this ▾" (collapsed by default!)
+    guessWhyOpen: false,          // Collapsible "Why? ▾"
     tweakOpen: false,
     tweakAxis: 'direction',       // 'direction' | 'timing' | 'size'
     tweakText: '',
-    memoryBarOpen: false,         // Collapsible top Memory strip (collapsed by default!)
-    editIntentOpen: false,
-    editWantText: '',
-    editAvoidText: '',
     dialogueInput: '',
+    hintsOpen: false,             // Quiet prompt hints (shown on input focus)
     isThinking: false,
-    thinkingOpen: false,          // Collapsible LLM-style thinking bar (collapsed by default!)
-    dialogueMessages: [],         // { id, sender: 'user'|'nora', text, badge? }
+    thinkingOpen: false,          // Collapsible LLM thinking line
+    dialogueMessages: [],         // { id, sender: 'user'|'nora', text }
     shortlist: null,
-    selectedPersonKey: '',        // Expanded focus person in People (3) (default: top3[0])
-    openRationaleKeys: new Set(), // Fit/Path/Timing rationale (collapsed by default!)
+    focusedPersonKey: null,       // null = clean 3-card Master list; string = Person Detail Focus View
+    openRationaleKeys: new Set(),
     draftByKey: {},
     skeletonOriginByKey: {},
     sentKeys: new Set(),
@@ -38,9 +35,13 @@
     a2aKey: '',
     receiveKey: '',
     receiveInput: '',
+    briefOpen: false,             // Expandable Pre-meeting brief above single-column Receive chat
+    editIntentOpen: false,
+    editWantText: '',
+    editAvoidText: '',
     tryPickRejectKey: '',
     tryPickRejectNote: '',
-    modal: '',                    // '' | 'trypick' | 'record' | 'debug'
+    modal: '',                    // '' | 'memory' | 'trypick' | 'record' | 'debug'
     mounted: false
   };
 
@@ -57,7 +58,7 @@
     if (el) return el;
     el = document.createElement('div');
     el.id = 'day1TwinApp';
-    el.className = 'split-shell';
+    el.className = 'ai-shell';
     document.body.prepend(el);
     return el;
   }
@@ -78,7 +79,9 @@
     STATE.shortlist = pb.evaluateWeeklyShortlist(scored.candidates);
     const top3 = STATE.shortlist?.weeklyTop3 || [];
     if (top3.length) {
-      if (!top3.some(c => c.key === STATE.selectedPersonKey)) STATE.selectedPersonKey = top3[0].key;
+      if (STATE.focusedPersonKey && !top3.some(c => c.key === STATE.focusedPersonKey)) {
+        STATE.focusedPersonKey = null;
+      }
       if (!top3.some(c => c.key === STATE.a2aKey)) STATE.a2aKey = top3[0].key;
       if (!top3.some(c => c.key === STATE.receiveKey)) STATE.receiveKey = top3[0].key;
     }
@@ -109,7 +112,7 @@
     return variants.find(v => v.id === savedId) || variants[0];
   }
 
-  function compactPlayChipLabel(play) {
+  function compactPlayLabel(play) {
     if (!play) return 'Approach';
     if (play.id === 'review_first') return 'Cohort stress-test';
     if (play.id === 'small_pilot') return '21-day pilot';
@@ -117,7 +120,7 @@
     return String(play.title || 'Approach').slice(0, 22);
   }
 
-  function compactPlayTag(play) {
+  function compactPlayHint(play) {
     if (!play) return '';
     if (play.id === 'review_first') return 'Best upside';
     if (play.id === 'small_pilot') return 'Highest odds';
@@ -125,25 +128,17 @@
     return '';
   }
 
-  function formatSourceBadge(source) {
-    if (!source) return '';
-    const lbl = String(source.label || '').toLowerCase();
-    const dom = String(source.domain || '').replace(/^www\./, '');
-    if (lbl.includes('interview') || dom === 'alexdanco.com') {
-      return `Interview · ${dom || 'Source'}`;
-    }
-    return dom || 'Source';
-  }
-
-  function formatRouteSummary(item) {
+  function routeLineFor(item) {
     const bestPath = item?.fpt?.exchange?.bestPath;
     if (bestPath?.introducerName) {
-      const introShort = bestPath.introducerName.split(' (')[0];
-      return `Warm intro via ${introShort}`;
+      const intro = bestPath.introducerName.split(' (')[0];
+      if (bestPath.overduePromise) {
+        return { warn: true, text: `Warm intro via ${intro} · Clear overdue note first` };
+      }
+      return { warn: false, text: `Warm intro via ${intro}` };
     }
-    if (bestPath?.summary) return bestPath.summary;
     const why = String(item?.fpt?.path?.why || '').split('·')[0].trim();
-    return why || 'Direct verified channel';
+    return { warn: false, text: why || 'Direct verified channel' };
   }
 
   function enrichGuessSpec(card, intentState) {
@@ -152,7 +147,7 @@
     if (!card) {
       return {
         why: 'From your recent underwriting traces.',
-        impact: 'Focuses Nora’s weekly shortlist to three high-signal people.',
+        impact: 'Focuses your weekly shortlist to three high-signal people.',
         tradeOff: 'Skips broad cold outreach in favor of depth.',
         wrongIf: 'Fewer than four of five calibration picks feel worth meeting.'
       };
@@ -161,22 +156,22 @@
       return {
         why: card.evidence,
         impact: overdueIv?.impact || 'Lifts warm-intro willingness ~62% → 92% before spending any ask.',
-        tradeOff: card.tradeOff || overdueIv?.cost || 'Half a day to ship the anomaly sheet to Will Davis with zero ask attached.',
+        tradeOff: card.tradeOff || overdueIv?.cost || 'Half a day to send the anomaly sheet with zero ask attached.',
         wrongIf: card.falsifier
       };
     }
     if (card.layer === 'deep_upward') {
       return {
         why: card.evidence,
-        impact: card.nextAction || 'Opens Tier-1 institutional buyers directly by leading with raw cohort evidence.',
-        tradeOff: card.tradeOff || 'Higher scrutiny on raw cohort data; requires sharing one past miss candidly.',
+        impact: card.nextAction || 'Opens Tier-1 institutional conversations directly with raw cohort proof.',
+        tradeOff: card.tradeOff || 'Invites sharper scrutiny on raw data; requires sharing one past miss candidly.',
         wrongIf: card.falsifier
       };
     }
     return {
       why: card.evidence,
-      impact: card.nextAction || 'Sharpens who Nora filters in and out before generating your weekly three.',
-      tradeOff: card.tradeOff || 'Caps outreach at three verified operators per week and filters out generic advisors.',
+      impact: card.nextAction || 'Focuses your weekly shortlist to three verified operators.',
+      tradeOff: card.tradeOff || 'Caps outreach at three people per week and filters out generic advisors.',
       wrongIf: card.falsifier
     };
   }
@@ -205,12 +200,11 @@
     } catch {}
   }
 
-  function pushDialogue(sender, text, badge = '') {
+  function pushDialogue(sender, text) {
     STATE.dialogueMessages.push({
       id: 'dlg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       sender,
-      text,
-      badge
+      text
     });
     if (STATE.dialogueMessages.length > 24) {
       STATE.dialogueMessages = STATE.dialogueMessages.slice(-24);
@@ -228,15 +222,16 @@
   function autoGrowTextarea(el) {
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = Math.max(70, Math.min(180, el.scrollHeight)) + 'px';
+    el.style.height = Math.max(92, Math.min(200, el.scrollHeight)) + 'px';
   }
 
-  /* Live Natural-Language Dialogue Handler (Left Pane Composer → Updates Engines & Right Space!) */
+  /* Live Natural-Language Dialogue Handler */
   async function handleDialogueMessage(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
     pushDialogue('user', text);
     STATE.dialogueInput = '';
+    STATE.hintsOpen = false;
     STATE.isThinking = true;
     syncOrbMode();
     window.TwinParticleOrb?.pulse?.();
@@ -261,41 +256,26 @@
       const top3 = p1?.weeklyTop3 || [];
       const topNames = top3.map(c => c.person.name.split(' ')[0]).join(', ');
       STATE.rightTab = 'people';
-      pushDialogue(
-        'nora',
-        `Filtered out “${targetTerm}” and re-screened your pool${topNames ? ` — keeping ${topNames}` : ''}.`,
-        `Shortlist refreshed · ${top3.length} people`
-      );
+      STATE.focusedPersonKey = null;
+      pushDialogue('nora', `Filtered out “${targetTerm}” and refreshed your shortlist${topNames ? ` — keeping ${topNames}` : ''}.`);
     } else if (/higher odds|highest odds|probability|prob\b|概率|成功率/.test(low)) {
       pb?.setPlaySortMode?.('prob');
       STATE.shortlist = null;
       computeShortlist();
       STATE.rightTab = 'people';
-      pushDialogue(
-        'nora',
-        'Shifted every candidate’s plays to lead with highest reply odds so you can see the lowest-friction entry first.',
-        'Sorted by highest odds'
-      );
+      pushDialogue('nora', 'Prioritized highest-odds plays across all three people so you can compare the cleanest paths first.');
     } else if (/best upside|upside|expected|ev\b|期望|收益/.test(low)) {
       pb?.setPlaySortMode?.('ev');
       STATE.shortlist = null;
       computeShortlist();
       STATE.rightTab = 'people';
-      pushDialogue('nora', 'Switched approach ranking back to highest expected upside.', 'Sorted by best upside');
+      pushDialogue('nora', 'Switched approach ranking back to highest expected upside.');
     } else if (/agent.*agent|a2a|pre-?check|分身对话|双分身/.test(low)) {
       STATE.rightTab = 'a2a';
-      pushDialogue(
-        'nora',
-        'Opened the live Agent ↔ Agent relay on the right — step through turns or hit Stop anytime.',
-        'Relay live'
-      );
+      pushDialogue('nora', 'Opened the live Agent ↔ Agent pre-check on the right.');
     } else if (/receive|reception|接待|会前/.test(low)) {
       STATE.rightTab = 'receive';
-      pushDialogue(
-        'nora',
-        'Opened the private Receive room and live pre-meeting brief on the right.',
-        'Receive room ready'
-      );
+      pushDialogue('nora', 'Opened the private Receive room on the right.');
     } else {
       ie?.updateIntentFields?.({ want: text });
       window.TwinReceptionPassport?.nextGuessRound?.();
@@ -303,19 +283,11 @@
       const p1 = computeShortlist();
       const top3 = p1?.weeklyTop3 || [];
       STATE.rightTab = 'people';
+      STATE.focusedPersonKey = null;
       if (top3.length) {
-        STATE.selectedPersonKey = top3[0].key;
-        pushDialogue(
-          'nora',
-          `Re-ranked ${p1.totalScanned} verified profiles around that angle. Top match on the right is now ${top3[0].person.name} (${top3[0].person.organization}).`,
-          `Shortlist refreshed · ${top3.length} people`
-        );
+        pushDialogue('nora', `Re-ranked ${p1.totalScanned} profiles around that angle. Your top pick is now ${top3[0].person.name} (${top3[0].person.organization}).`);
       } else {
-        pushDialogue(
-          'nora',
-          'Updated your intent, though current Avoid rules filtered out the pool. Open Memory above to remove a filter.',
-          '0 matches'
-        );
+        pushDialogue('nora', 'Updated your intent, though current Avoid rules filtered out the pool. Open Memory in the top bar to widen results.');
       }
     }
 
@@ -327,46 +299,42 @@
 
   function scrollLeftFeedToBottom() {
     requestAnimationFrame(() => {
-      const feed = document.querySelector('.left-scroll');
+      const feed = document.querySelector('.ai-left-scroll');
       if (feed) feed.scrollTop = feed.scrollHeight;
     });
   }
 
   /* ============================================================================
-   * TOPBAR (48px · Calm Translucent Muse Header)
+   * TOPBAR (48px · Pure Minimal · [Orb] Nora | Memory · Track Record · 2)
    * ============================================================================ */
   function renderTopbar(mind, top3Count) {
     const name = mind.twinName || 'Nora';
     const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
     return `
-      <header class="split-top">
-        <div class="split-top-inner">
-          <button type="button" class="split-brand" data-focus-left>
-            <canvas class="thin-orb-sm" data-orb="22" aria-hidden="true"></canvas>
-            <span class="split-brand-name">${esc(name)}</span>
-            <span class="split-brand-status"><i class="t-dot-live" aria-hidden="true"></i>Active</span>
-          </button>
+      <header class="ai-top">
+        <button type="button" class="ai-brand" data-focus-nora>
+          <canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas>
+          <span class="ai-brand-name">${esc(name)}</span>
+        </button>
 
-          <div class="split-top-right">
-            <button type="button" class="thin-record-pill" data-open-modal="record" title="Portable Verifiable Track Record">
-              <i class="t-dot-signal" aria-hidden="true"></i>
-              <span>Track Record · ${passport?.verifiedCount || 2}</span>
-            </button>
-            ${isDebug() ? `<button type="button" class="t-btn-ghost" data-open-modal="debug">Eval</button>` : ''}
-          </div>
+        <div class="ai-top-right">
+          <button type="button" class="ai-top-link" data-open-modal="memory">Memory</button>
+          <button type="button" class="ai-top-link" data-open-modal="record">Track Record · ${passport?.verifiedCount || 2}</button>
+          ${isDebug() ? `<button type="button" class="ai-top-link" data-open-modal="debug">Eval</button>` : ''}
         </div>
       </header>
-      <div class="split-mobile-bar">
-        <div class="io-mini-seg" role="tablist" aria-label="Switch pane">
-          <button type="button" class="${STATE.mobilePane === 'left' ? 'is-on' : ''}" data-mobile-pane="left">${esc(name)}</button>
-          <button type="button" class="${STATE.mobilePane === 'right' ? 'is-on' : ''}" data-mobile-pane="right">Space (${top3Count})</button>
-        </div>
-      </div>
+
+      <nav class="ai-mobile-nav" role="tablist" aria-label="Mobile view">
+        <button type="button" class="ai-tab ${STATE.mobileView === 'nora' ? 'is-on' : ''}" data-mobile-view="nora">${esc(name)}</button>
+        <button type="button" class="ai-tab ${STATE.mobileView === 'people' ? 'is-on' : ''}" data-mobile-view="people">People · ${top3Count}</button>
+        <button type="button" class="ai-tab ${STATE.mobileView === 'a2a' ? 'is-on' : ''}" data-mobile-view="a2a">A2A</button>
+        <button type="button" class="ai-tab ${STATE.mobileView === 'receive' ? 'is-on' : ''}" data-mobile-view="receive">Receive</button>
+      </nav>
     `;
   }
 
   /* ============================================================================
-   * LEFT PANE: MUSE LIVING CONVERSATION (Borderless First Read + Memory Strip + Docked Capsule)
+   * LEFT PANE: PURE MUSE CONVERSATION (#FFFFFF · Zero Top Toolbar · Pure Air)
    * ============================================================================ */
   function renderLeftPane(mind) {
     const name = mind.twinName || 'Nora';
@@ -377,14 +345,9 @@
     const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
     const card = cards[activeIdx] || cards[0];
     const spec = enrichGuessSpec(card, intentState);
-    const tp = window.TwinIntentEngine?.getTryPickFive?.();
-    const tpBtnText = tp?.decidedCount ? `5-person (${tp.agreedCount}/5)` : '5-person check';
 
-    const avoidCount = (intent.avoid || []).length;
-    const movesCount = (intent.moves || []).length;
-    const shortWant = (intent.want || '').length > 34
-      ? (intent.want || '').slice(0, 34).trim() + '…'
-      : (intent.want || 'Recurring-rev operators');
+    const headlineText = card?.headline || card?.guess || intent.want;
+    const obsText = card?.observation || '';
 
     const quickChips = [
       { label: 'Highest odds', query: 'Prioritize highest odds' },
@@ -392,162 +355,88 @@
       { label: 'AI infra founders', query: 'Switch to AI infra founders' }
     ];
 
-    const headlineText = card?.headline || card?.guess || intent.want;
-    const obsText = card?.observation || '';
-
     return `
-      <aside class="split-left" aria-label="Conversation with ${esc(name)}">
-        <!-- ZONE 1: SINGLE-LINE COLLAPSIBLE MEMORY STRIP (Zero duplication!) -->
-        <div class="memory-bar-wrap">
-          <div class="memory-bar">
-            <button type="button" class="memory-bar-toggle" data-toggle-memory aria-expanded="${STATE.memoryBarOpen ? 'true' : 'false'}">
-              <span class="memory-spark" aria-hidden="true">✦</span>
-              <span class="memory-summary"><b>Memory</b> · ${esc(shortWant)}${avoidCount ? ` · ${avoidCount} avoid` : ''}${movesCount ? ` · ${movesCount} kept` : ''}</span>
-            </button>
-            <div class="memory-bar-actions">
-              <button type="button" class="t-btn-ghost accent xs" data-open-modal="trypick">${esc(tpBtnText)}</button>
-              <button type="button" class="t-btn-ghost xs" data-toggle-memory>${STATE.memoryBarOpen ? 'Hide ▴' : 'Edit ▾'}</button>
-            </div>
-          </div>
-
-          ${STATE.memoryBarOpen ? `
-            <div class="memory-drawer">
-              <div class="memory-drawer-head">
-                <span class="muse-micro-label">Looking for</span>
-                ${!STATE.editIntentOpen ? `<button type="button" class="t-btn-ghost xs" data-open-edit-intent>Edit text</button>` : ''}
-              </div>
-              ${STATE.editIntentOpen ? `
-                <form class="io-inline-editor" data-save-intent-form>
-                  <textarea rows="2" data-edit-want-inp>${esc(STATE.editWantText)}</textarea>
-                  <input type="text" data-edit-avoid-inp value="${esc(STATE.editAvoidText)}" placeholder="Avoid rules (separate with ;)">
-                  <div class="thin-actions">
-                    <button type="submit" class="t-btn-dark sm">Save</button>
-                    <button type="button" class="t-btn-ghost" data-close-edit-intent>Cancel</button>
-                  </div>
-                </form>
-              ` : `
-                <p class="memory-want-copy">${esc(intent.want)}</p>
-              `}
-
-              ${avoidCount ? `
-                <div class="memory-section">
-                  <span class="muse-micro-label">Avoiding</span>
-                  <div class="io-chip-list">
-                    ${intent.avoid.map(av => `<span class="io-quiet-chip">${esc(av)}</span>`).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              ${movesCount ? `
-                <div class="memory-section">
-                  <span class="muse-micro-label">Moves kept (${movesCount})</span>
-                  ${intent.moves.map(m => `
-                    <div class="io-move-chip">
-                      <span>${esc(m.text)}</span>
-                      <button type="button" class="t-btn-ghost xs" data-remove-move="${esc(m.id)}" title="Remove">×</button>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
-        </div>
-
-        <!-- ZONE 2: LIVING BORDERLESS CONVERSATION STREAM -->
-        <div class="left-scroll">
-          <!-- MUSE OPENING FIRST-SENTENCE GUESS (No box, no spreadsheet table!) -->
-          <section class="muse-opening" aria-label="${esc(name)}'s opening read">
-            <div class="muse-presence">
-              <div class="left-orb-wrap">
-                <canvas class="thin-orb-md" data-orb="52" aria-label="${esc(name)} AI Twin"></canvas>
-              </div>
-              <div class="muse-presence-meta">
-                <div class="muse-presence-top">
-                  <span class="left-head-name">${esc(name)}</span>
-                  <span class="muse-read-pill">${STATE.isThinking ? 'Thinking…' : `${esc(card?.layerLabel || 'First read')} · ${card?.confidencePct || 66}%`}</span>
-                </div>
-                <span class="muse-presence-sub">Round ${persp.round} · Reading your recent traces</span>
-              </div>
+      <aside class="ai-left" aria-label="Conversation with ${esc(name)}">
+        <div class="ai-left-scroll">
+          <!-- NORA'S FIRST-SENTENCE "GUESS YOU" (Pure space, zero badges, zero tables) -->
+          <section class="nora-first-read" aria-label="${esc(name)}'s opening read">
+            <div class="nora-orb-anchor">
+              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)} AI Twin"></canvas>
             </div>
 
-            <div class="muse-guess-block">
-              <h2 class="muse-guess-headline">${esc(headlineText)}</h2>
-              ${obsText ? `<p class="muse-guess-obs">${esc(obsText)}</p>` : ''}
-            </div>
+            <h1 class="nora-voice">${esc(headlineText)}</h1>
+            ${obsText ? `<p class="nora-subvoice">${esc(obsText)}</p>` : ''}
 
-            <div class="muse-react-row">
-              <button type="button" class="t-btn-dark sm" data-guess-yes="${esc(card?.id || '')}">
-                ${card?.status === 'yes' ? 'Spot on ✓' : 'Spot on'}
+            <div class="nora-react-bar">
+              <button type="button" class="btn-primary" data-guess-yes="${esc(card?.id || '')}">
+                ${card?.status === 'yes' ? 'Kept ✓' : 'Yes, that’s it'}
               </button>
-              <button type="button" class="t-btn-light sm ${STATE.tweakOpen ? 'is-selected' : ''}" data-toggle-tweak>Shift it</button>
-              <button type="button" class="t-btn-ghost" data-next-guess>
-                <span class="io-dots-group" aria-hidden="true">
-                  ${[0, 1, 2].map(i => `<i class="io-dot-pip ${i === activeIdx ? 'is-on' : ''}"></i>`).join('')}
-                </span>
-                <span>Another angle</span>
-              </button>
+              <button type="button" class="btn-outline ${STATE.tweakOpen ? 'is-active' : ''}" data-toggle-tweak>Adjust</button>
+              <button type="button" class="btn-ghost" data-next-guess>Another angle</button>
             </div>
 
             ${STATE.tweakOpen ? `
-              <form class="io-tweak-panel" data-tweak-form="${esc(card?.id || '')}">
-                <div class="io-axis-row">
+              <form class="ai-adjust-box" data-tweak-form="${esc(card?.id || '')}">
+                <div class="ai-axis-pills">
                   ${[
                     { id: 'direction', label: 'Direction' },
                     { id: 'timing', label: 'Timing' },
                     { id: 'size', label: 'Size' }
                   ].map(ax => `
-                    <button type="button" class="t-btn-light sm ${STATE.tweakAxis === ax.id ? 'is-selected' : ''}" data-tweak-axis="${ax.id}">${ax.label}</button>
+                    <button type="button" class="btn-outline ${STATE.tweakAxis === ax.id ? 'is-active' : ''}" style="height:28px;padding:0 11px" data-tweak-axis="${ax.id}">${ax.label}</button>
                   `).join('')}
                 </div>
-                <div class="io-pill-input compact">
-                  <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="What feels closer? Updates right space…" autofocus>
-                  <button type="submit" class="t-btn-dark sm">Update</button>
+                <div class="ai-inline-pill">
+                  <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="What feels closer?" autofocus>
+                  <button type="submit" class="btn-primary" style="height:30px;padding:0 12px">Update</button>
                 </div>
               </form>
             ` : ''}
 
-            <div class="muse-evidence-wrap">
-              <button type="button" class="muse-evidence-toggle" data-toggle-guess-evidence aria-expanded="${STATE.guessEvidenceOpen ? 'true' : 'false'}">
-                <span>How I read this</span>
-                <span>${STATE.guessEvidenceOpen ? '▴' : '▾'}</span>
+            <div>
+              <button type="button" class="ai-why-link" data-toggle-why aria-expanded="${STATE.guessWhyOpen ? 'true' : 'false'}">
+                <span>Why?</span>
+                <span>${STATE.guessWhyOpen ? '▴' : '▾'}</span>
               </button>
-              ${STATE.guessEvidenceOpen ? `
-                <div class="muse-evidence-panel">
-                  <div class="muse-ev-row"><span>Why</span><p>${esc(spec.why)}</p></div>
-                  <div class="muse-ev-row"><span>Impact</span><p>${esc(spec.impact)}</p></div>
-                  <div class="muse-ev-row"><span>Trade-off</span><p>${esc(spec.tradeOff)}</p></div>
-                  <div class="muse-ev-row"><span>Wrong if</span><p>${esc(spec.wrongIf)}</p></div>
+              ${STATE.guessWhyOpen ? `
+                <div class="ai-why-panel" style="margin-top:8px">
+                  <div class="ai-why-row"><span>Why</span><p>${esc(spec.why)}</p></div>
+                  <div class="ai-why-row"><span>Impact</span><p>${esc(spec.impact)}</p></div>
+                  <div class="ai-why-row"><span>Trade-off</span><p>${esc(spec.tradeOff)}</p></div>
+                  <div class="ai-why-row"><span>Wrong if</span><p>${esc(spec.wrongIf)}</p></div>
                 </div>
               ` : ''}
             </div>
           </section>
 
-          <!-- ONGOING CONVERSATION THREAD -->
+          <!-- ONGOING LIVING CONVERSATION -->
           ${STATE.dialogueMessages.length ? `
-            <div class="chat-thread" aria-label="Dialogue history">
+            <div class="ai-thread" aria-label="Dialogue history">
               ${STATE.dialogueMessages.map(m => m.sender === 'user' ? `
-                <div class="chat-turn is-user">
-                  <div class="chat-user-bubble">${esc(m.text)}</div>
+                <div class="ai-msg is-user">
+                  <div class="ai-user-bubble">${esc(m.text)}</div>
                 </div>
               ` : `
-                <div class="chat-turn is-nora">
-                  <span class="chat-nora-label"><i class="t-dot-signal" aria-hidden="true"></i>${esc(name)}</span>
-                  <div class="chat-nora-prose">${esc(m.text)}</div>
-                  ${m.badge ? `<span class="chat-status-pill">${esc(m.badge)}</span>` : ''}
+                <div class="ai-msg is-nora">
+                  <span class="ai-nora-tag">${esc(name)}</span>
+                  <div class="ai-nora-text">${esc(m.text)}</div>
                 </div>
               `).join('')}
             </div>
           ` : ''}
         </div>
 
-        <!-- ZONE 3: ALWAYS-DOCKED MUSE FLOATING INPUT CAPSULE -->
-        <div class="left-composer">
-          <div class="thin-chips">
-            ${quickChips.map((ch, idx) => `<button type="button" class="thin-chip" data-quick-dialogue="${idx}">${esc(ch.label)}</button>`).join('')}
-          </div>
-          <form class="muse-capsule" data-dialogue-form>
-            <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="Ask ${esc(name)} to shift the shortlist, skip someone, or change strategy…">
-            <button type="submit" class="t-btn-circle" aria-label="Send">↑</button>
+        <!-- ALWAYS-DOCKED BOTTOM FLOATING INPUT CAPSULE -->
+        <div class="ai-composer-dock">
+          ${STATE.hintsOpen ? `
+            <div class="ai-prompt-hints">
+              ${quickChips.map((ch, idx) => `<button type="button" class="ai-hint-chip" data-quick-dialogue="${idx}">${esc(ch.label)}</button>`).join('')}
+            </div>
+          ` : ''}
+          <form class="ai-capsule" data-dialogue-form>
+            <button type="button" class="ai-plus-btn" data-open-modal="memory" title="Memory &amp; 5-person check" aria-label="Open Memory">+</button>
+            <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="Ask ${esc(name)} anything…">
+            <button type="submit" class="ai-send-btn" aria-label="Send">↑</button>
           </form>
         </div>
       </aside>
@@ -555,268 +444,264 @@
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 1: PEOPLE (3) — Thinking Bar + 1 Focused Card + 2 Crisp Summary Rows
+   * RIGHT PANE TAB 1A: PEOPLE MASTER LIST (3 Ultra-Clean Airy Cards)
    * ============================================================================ */
-  function renderPeopleFeed(mind, p1) {
+  function renderPeopleMaster(mind, p1) {
     const name = mind.twinName || 'Nora';
     const top3 = p1?.weeklyTop3 || [];
     const skipped = p1?.gatedOut || [];
     const totalScanned = p1?.totalScanned || (top3.length + skipped.length);
-    const sortMode = p1?.playSortMode || 'ev';
     const intent = window.TwinIntentEngine?.getState?.()?.intent || { avoid: [] };
-    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
 
-    const warmPathCandidate = top3.find(c => c.fpt?.exchange?.bestPath?.introducerName);
-    const warmPathLabel = warmPathCandidate
-      ? `${warmPathCandidate.fpt.exchange.bestPath.introducerName.split(' (')[0]} → ${warmPathCandidate.person.name}`
+    const warmCand = top3.find(c => c.fpt?.exchange?.bestPath?.introducerName);
+    const warmLabel = warmCand
+      ? `${warmCand.fpt.exchange.bestPath.introducerName.split(' (')[0]} → ${warmCand.person.name}`
       : 'verified direct channels';
 
-    const selectedKey = top3.some(c => c.key === STATE.selectedPersonKey)
-      ? STATE.selectedPersonKey
-      : (top3[0]?.key || '');
-
     return `
-      <!-- COLLAPSIBLE LLM-STYLE THINKING PROCESS BAR (36px quiet pill, expands on click) -->
-      <div class="thinking-disclosure">
-        <button type="button" class="thinking-toggle" data-toggle-thinking aria-expanded="${STATE.thinkingOpen ? 'true' : 'false'}">
-          <span class="thinking-toggle-left">
-            <span class="thinking-spark" aria-hidden="true">✦</span>
-            <span>${esc(name)} screened ${totalScanned} profiles · ${skipped.length} filtered · ${top3.length} shortlisted</span>
-          </span>
+      <!-- SINGLE WHISPER COLLAPSIBLE LLM THINKING LINE -->
+      <div class="ai-thinking">
+        <button type="button" class="ai-thinking-trigger" data-toggle-thinking aria-expanded="${STATE.thinkingOpen ? 'true' : 'false'}">
+          <span class="ai-spark" aria-hidden="true">✦</span>
+          <span>Thought through ${totalScanned} people · ${top3.length} shortlisted</span>
           <span>${STATE.thinkingOpen ? '▴' : '▾'}</span>
         </button>
 
         ${STATE.thinkingOpen ? `
-          <div class="thinking-trace">
-            <div class="thinking-step">
+          <div class="ai-thinking-body">
+            <div class="ai-think-step">
               <strong>1. Screened &amp; filtered</strong>
-              <span>Checked ${totalScanned} verified profiles against your Live Intent &amp; ${(intent.avoid || []).length} Avoid rules → filtered out ${skipped.length}.</span>
+              <span>Checked ${totalScanned} verified profiles against your intent and ${(intent.avoid || []).length} avoid rules — filtered out ${skipped.length}.</span>
               ${skipped.length ? `
-                <div class="thinking-filtered-list">
+                <div class="ai-think-filtered">
                   ${skipped.map(g => `
-                    <div class="thinking-filtered-row">
-                      <b>${esc(g.person.name)}</b>
-                      <span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · '))}</span>
+                    <div class="ai-think-frow">
+                      <span><b>${esc(g.person.name)}</b></span>
+                      <span style="color:var(--ink-3)">${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · '))}</span>
                     </div>
                   `).join('')}
                 </div>
               ` : ''}
             </div>
-            <div class="thinking-step">
-              <strong>2. Verified paths &amp; timing</strong>
-              <span>Mapped warm multi-hop routes (e.g. ${esc(warmPathLabel)}), flagged overdue introducer promises, and scored Fit × Path × Timing.</span>
+            <div class="ai-think-step">
+              <strong>2. Verified routes &amp; timing</strong>
+              <span>Mapped warm paths (e.g. ${esc(warmLabel)}), checked overdue introducer promises, and scored Fit × Path × Timing.</span>
             </div>
-            <div class="thinking-step">
-              <strong>3. Simulated approaches &amp; scrubbed drafts</strong>
-              <span>Ran four-step conversion odds per approach and filtered generic AI / trust-risk drafts via three-reader checks.</span>
+            <div class="ai-think-step">
+              <strong>3. Simulated plays &amp; drafts</strong>
+              <span>Estimated four-step reply odds per approach and filtered generic openers via isolated reader checks.</span>
             </div>
           </div>
         ` : ''}
       </div>
 
       ${!top3.length ? `
-        <section class="floating-card empty-card">
-          <p class="io-fpt-why">No candidates cleared all hard gates with your current Avoid rules. Open Memory in the left pane to relax a rule.</p>
+        <section class="ai-card">
+          <div class="focus-sec">
+            <p class="approach-note">No candidates cleared all rules. Open <b>Memory</b> in the top bar to adjust your avoid filters.</p>
+          </div>
         </section>
-      ` : top3.map((item, idx) => {
+      ` : top3.map(item => {
         const p = item.person;
-        const first = (p.name || 'Target').split(' ')[0];
         const fpt = item.fpt;
-        const bestPath = fpt?.exchange?.bestPath || null;
-        const primarySource = p.sources?.[0];
-        const plays = getSortedPlays(item, sortMode);
         const activePlay = getSelectedPlay(item, p1);
-        const variants = activePlay?.variants || [];
-        const activeVariant = getSelectedVariant(item, activePlay, p1);
-        const draftKey = `${item.key}::${activePlay?.id || 'none'}::${activeVariant?.id || '0'}`;
-        const draftVal = STATE.draftByKey[draftKey] !== undefined ? STATE.draftByKey[draftKey] : (activeVariant?.text || '');
-        const isSent = STATE.sentKeys.has(item.key);
-        const justCopied = STATE.justCopiedKey === item.key;
-        const rationaleOpen = STATE.openRationaleKeys.has(item.key);
-        const isExpanded = item.key === selectedKey;
-        const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
-        const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
-
-        // Compact scannable summary row for non-selected people (#2 & #3 visible right below #1!)
-        if (!isExpanded) {
-          return `
-            <button type="button" class="person-summary-row" data-select-person="${esc(item.key)}" aria-label="Open ${esc(p.name)}">
-              <div class="person-id">
-                <span class="thin-avatar sm">
-                  <span>${esc(initialsOf(p.name))}</span>
-                  ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                </span>
-                <div class="summary-copy">
-                  <div class="person-name-row">
-                    <span class="person-name sm">${esc(p.name)}</span>
-                    <span class="summary-org">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
-                  </div>
-                  <div class="summary-sub">${esc(formatRouteSummary(item))}${activePlay ? ` · ${esc(compactPlayChipLabel(activePlay))}` : ''}</div>
-                </div>
-              </div>
-              <div class="summary-right">
-                <span class="summary-fpt-pill">Fit ${fpt.fit.score} · Path ${fpt.path.score} · Timing ${fpt.timing.score}</span>
-                <span class="odds-badge sm">${activePlay ? `~${activePlay.probPct}%` : 'Unsure'}</span>
-                <span class="summary-chev" aria-hidden="true">›</span>
-              </div>
-            </button>
-          `;
-        }
-
-        // Focused Muse Floating Card (default #1 Harry Hurst)
+        const route = routeLineFor(item);
         return `
-          <article class="floating-card is-focused" aria-label="${esc(p.name)}">
-            <!-- COMPACT HEADER -->
-            <div class="person-card-head">
-              <div class="person-id">
-                <span class="thin-avatar">
+          <button type="button" class="person-feed-card" data-open-person="${esc(item.key)}" aria-label="Open ${esc(p.name)}">
+            <div class="pcard-row1">
+              <div class="pcard-id">
+                <span class="ai-avatar">
                   <span>${esc(initialsOf(p.name))}</span>
                   ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
                 </span>
-                <div>
-                  <div class="person-name-row">
-                    <span class="person-name">${esc(p.name)}</span>
-                    ${primarySource ? `<a class="thin-source-a" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">${esc(formatSourceBadge(primarySource))} ↗</a>` : ''}
-                  </div>
-                  <div class="person-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</div>
+                <div class="pcard-meta">
+                  <span class="pcard-name">${esc(p.name)}</span>
+                  <span class="pcard-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
                 </div>
               </div>
-
-              <div class="person-scores-right">
-                <button type="button" class="score-pill-btn ${rationaleOpen ? 'is-open' : ''}" data-toggle-rationale="${esc(item.key)}" title="Inspect Fit, Path, and Timing rationale">
-                  <span>Fit ${fpt.fit.score}/3 · Path ${fpt.path.score}/3 · Timing ${fpt.timing.score}/3</span>
-                  <span>${rationaleOpen ? '▴' : '▾'}</span>
-                </button>
-                <span class="odds-badge">${activePlay ? `~${activePlay.probPct}%` : 'Unsure'}</span>
+              <div class="pcard-odds-wrap">
+                <span class="pcard-odds">${activePlay ? `${activePlay.probPct}%` : 'Unsure'}</span>
+                <span class="pcard-chev" aria-hidden="true">›</span>
               </div>
             </div>
 
-            <!-- COLLAPSIBLE FIT / PATH / TIMING 3-COL RATIONALE (Hidden by default so card breathes!) -->
-            ${rationaleOpen ? `
-              <div class="io-fpt-grid">
-                <div class="io-fpt-col">
-                  <div class="io-fpt-top"><span class="io-fpt-label">Fit</span><span class="io-fpt-score">${fpt.fit.score}/3</span></div>
-                  <p class="io-fpt-why">${esc(fpt.fit.why)}</p>
-                </div>
-                <div class="io-fpt-col">
-                  <div class="io-fpt-top"><span class="io-fpt-label">Path</span><span class="io-fpt-score">${fpt.path.score}/3</span></div>
-                  <p class="io-fpt-why">${esc(fpt.path.why)}</p>
-                </div>
-                <div class="io-fpt-col">
-                  <div class="io-fpt-top"><span class="io-fpt-label">Timing</span><span class="io-fpt-score">${fpt.timing.score}/3</span></div>
-                  <p class="io-fpt-why">${esc(fpt.timing.why)}</p>
-                </div>
-              </div>
-            ` : ''}
-
-            <!-- QUIET OVERDUE PROMISE NUDGE (No yellow banner!) -->
-            ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
-              <div class="thin-whisper-note" role="status">
-                <span class="thin-whisper-copy">
-                  <i class="t-dot-amber" aria-hidden="true"></i>
-                  <span>Send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the promised <b>${esc(bestPath.overduePromise)}</b> before asking for an intro.</span>
-                </span>
-                <button type="button" class="t-btn-light sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
-              </div>
-            ` : ''}
-
-            <!-- 3 SLEEK HORIZONTAL APPROACH CHIPS + 1 WHISPER SUMMARY LINE -->
-            ${item.playbookBundle?.unsure ? `
-              <div class="approach-section">
-                <p class="io-fpt-why">${esc(item.playbookBundle.unsureReason)}</p>
-              </div>
-            ` : `
-              <div class="approach-section">
-                <div class="approach-head">
-                  <span class="muse-micro-label">Approach · ${esc(activePlay?.title || '')}</span>
-                  <div class="io-mini-seg xs" role="group" aria-label="Sort approaches">
-                    <button type="button" class="${sortMode === 'ev' ? 'is-on' : ''}" data-sort-plays="ev">Best upside</button>
-                    <button type="button" class="${sortMode === 'prob' ? 'is-on' : ''}" data-sort-plays="prob">Highest odds</button>
-                  </div>
-                </div>
-
-                <div class="approach-chips-row">
-                  ${plays.map(pl => {
-                    const isSel = activePlay && pl.id === activePlay.id;
-                    return `
-                      <button type="button" class="approach-chip ${isSel ? 'is-selected' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
-                        <span class="approach-chip-top">
-                          <span class="approach-chip-name">${esc(compactPlayChipLabel(pl))}</span>
-                          <span class="approach-chip-pct">~${pl.probPct}%</span>
-                        </span>
-                        <span class="approach-chip-meta">${esc(pl.probRange)} · ${esc(compactPlayTag(pl))}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-
-                ${activePlay ? `
-                  <p class="approach-whisper">
-                    <b>Upside:</b> ${esc(activePlay.upsideLabel)} (EV ${esc(activePlay.expectedLabel)}) · <b>Trade-off:</b> ${esc(activePlay.downside)}
-                  </p>
-                ` : ''}
-              </div>
-            `}
-
-            <!-- MUSE INLINE APPROVAL / FIRST MESSAGE CARD (Human sends first!) -->
-            ${activePlay ? `
-              <div class="muse-approval-box">
-                <div class="muse-approval-head">
-                  <span class="muse-approval-label">You send the first message · <b>${esc(activePlay.whoSpeaks)}</b></span>
-                  ${variants.length > 1 ? `
-                    <div class="io-mini-seg xs" role="group" aria-label="Message options">
-                      ${variants.slice(0, 2).map((v, vIdx) => `
-                        <button type="button" class="${activeVariant?.id === v.id ? 'is-on' : ''}" data-select-variant="${esc(item.key)}:${esc(v.id)}">Option ${vIdx + 1}</button>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-
-                <textarea class="thin-draft-area" rows="3" data-draft-input="${esc(draftKey)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
-
-                <div class="muse-approval-foot">
-                  <div class="thin-actions">
-                    <button type="button" class="t-btn-light sm ${passport?.attachByDefault ? 'is-selected' : ''}" data-toggle-passport>
-                      <i class="t-dot-signal" aria-hidden="true"></i>
-                      <span>${passport?.attachByDefault ? `Verified Record (${passport.verifiedCount})` : 'Attach Record'}</span>
-                    </button>
-                    <button type="button" class="t-btn-ghost xs" data-open-a2a="${esc(item.key)}">Pre-check ⇄</button>
-                    <button type="button" class="t-btn-ghost xs" data-open-receive="${esc(item.key)}">Receive →</button>
-                  </div>
-
-                  <div class="thin-actions">
-                    <button type="button" class="t-btn-ghost xs" data-purge="${esc(p.key)}">Skip</button>
-                    <button type="button" class="t-btn-dark sm" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
-                      ${justCopied ? 'Copied ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ` : ''}
-
-            ${isSent ? `
-              <div class="io-sent-strip">
-                <span class="thin-whisper-copy">
-                  <i class="t-dot-signal" aria-hidden="true"></i>
-                  <span>${settled ? `Outcome logged: <b>${esc(settled.stageLabel)}</b>` : `Sent to <b>${esc(first)}</b> — log outcome or open Receive room.`}</span>
-                </span>
-                <div class="thin-actions">
-                  ${!settled && bet ? `
-                    <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:second_meet:other">Met</button>
-                    <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
-                    <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:declined:fit">Not a fit</button>
-                  ` : ''}
-                </div>
-              </div>
-            ` : ''}
-          </article>
+            <div class="pcard-row2">
+              <span class="pcard-route">
+                ${route.warn ? `<i class="dot-warn" aria-hidden="true"></i>` : ''}
+                <span>${esc(route.text)}</span>
+              </span>
+              <span class="pcard-fpt">Fit ${fpt.fit.score} · Path ${fpt.path.score} · Timing ${fpt.timing.score}</span>
+            </div>
+          </button>
         `;
       }).join('')}
     `;
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 2: AGENT ↔ AGENT (Muse Secure-VM Style Live Relay Viewer)
+   * RIGHT PANE TAB 1B: PERSON FOCUS DETAIL VIEW (← Back to 3 people)
+   * ============================================================================ */
+  function renderPersonFocus(item, p1) {
+    const p = item.person;
+    const first = (p.name || 'Target').split(' ')[0];
+    const fpt = item.fpt;
+    const bestPath = fpt?.exchange?.bestPath || null;
+    const primarySource = p.sources?.[0];
+    const plays = getSortedPlays(item, p1?.playSortMode || 'ev');
+    const activePlay = getSelectedPlay(item, p1);
+    const variants = activePlay?.variants || [];
+    const activeVariant = getSelectedVariant(item, activePlay, p1);
+    const draftKey = `${item.key}::${activePlay?.id || 'none'}::${activeVariant?.id || '0'}`;
+    const draftVal = STATE.draftByKey[draftKey] !== undefined ? STATE.draftByKey[draftKey] : (activeVariant?.text || '');
+    const isSent = STATE.sentKeys.has(item.key);
+    const justCopied = STATE.justCopiedKey === item.key;
+    const rationaleOpen = STATE.openRationaleKeys.has(item.key);
+    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
+    const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
+    const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
+
+    return `
+      <div class="focus-topbar">
+        <button type="button" class="btn-ghost" data-back-people style="padding-left:2px">← Back to ${(p1?.weeklyTop3 || []).length} people</button>
+        <button type="button" class="btn-ghost muted" data-purge="${esc(p.key)}">Skip</button>
+      </div>
+
+      <article class="ai-card" aria-label="${esc(p.name)}">
+        <!-- 1. HEADER -->
+        <div class="focus-sec">
+          <div class="ai-row between" style="align-items:flex-start">
+            <div class="pcard-id">
+              <span class="ai-avatar">
+                <span>${esc(initialsOf(p.name))}</span>
+                ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+              </span>
+              <div class="pcard-meta">
+                <div class="ai-row" style="gap:7px">
+                  <h2 class="focus-name">${esc(p.name)}</h2>
+                  ${primarySource ? `<a class="focus-ext-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer" title="${esc(primarySource.label || primarySource.domain || 'Source')}">↗</a>` : ''}
+                </div>
+                <span class="pcard-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
+              </div>
+            </div>
+
+            <div class="ai-row" style="gap:8px">
+              <button type="button" class="btn-ghost" data-toggle-rationale="${esc(item.key)}" style="font-variant-numeric:tabular-nums">
+                <span>Fit ${fpt.fit.score}/3 · Path ${fpt.path.score}/3 · Timing ${fpt.timing.score}/3</span>
+                <span>${rationaleOpen ? '▴' : '▾'}</span>
+              </button>
+              <span class="pcard-odds">${activePlay ? `~${activePlay.probPct}%` : 'Unsure'}</span>
+            </div>
+          </div>
+
+          ${rationaleOpen ? `
+            <div class="focus-fpt-grid">
+              <div class="focus-fpt-col">
+                <div class="focus-fpt-head"><span>Fit</span><span>${fpt.fit.score}/3</span></div>
+                <p class="focus-fpt-why">${esc(fpt.fit.why)}</p>
+              </div>
+              <div class="focus-fpt-col">
+                <div class="focus-fpt-head"><span>Path</span><span>${fpt.path.score}/3</span></div>
+                <p class="focus-fpt-why">${esc(fpt.path.why)}</p>
+              </div>
+              <div class="focus-fpt-col">
+                <div class="focus-fpt-head"><span>Timing</span><span>${fpt.timing.score}/3</span></div>
+                <p class="focus-fpt-why">${esc(fpt.timing.why)}</p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- 2. OVERDUE PROMISE NUDGE (1 clean line) -->
+        ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
+          <div class="focus-nudge" role="status">
+            <span class="focus-nudge-copy">
+              <i class="dot-warn" aria-hidden="true"></i>
+              <span>Send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the promised <b>${esc(bestPath.overduePromise)}</b> first.</span>
+            </span>
+            <button type="button" class="btn-ghost" data-fulfill-edge="${esc(bestPath.edgeIds[0])}" style="color:var(--ink);font-weight:500">Mark sent</button>
+          </div>
+        ` : ''}
+
+        <!-- 3. THREE APPROACH PILLS -->
+        ${item.playbookBundle?.unsure ? `
+          <div class="focus-sec">
+            <p class="approach-note">${esc(item.playbookBundle.unsureReason)}</p>
+          </div>
+        ` : `
+          <div class="focus-sec">
+            <div class="approach-row">
+              ${plays.map(pl => {
+                const isSel = activePlay && pl.id === activePlay.id;
+                return `
+                  <button type="button" class="approach-pill ${isSel ? 'is-on' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
+                    <span class="approach-top">
+                      <span class="approach-name">${esc(compactPlayLabel(pl))}</span>
+                      <span class="approach-pct">${pl.probPct}%</span>
+                    </span>
+                    <span class="approach-sub">${esc(compactPlayHint(pl))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${activePlay ? `
+              <p class="approach-note">Upside ${esc(activePlay.upsideLabel)} · ${esc(activePlay.downside)}</p>
+            ` : ''}
+          </div>
+        `}
+
+        <!-- 4. FIRST MESSAGE COMPOSER -->
+        ${activePlay ? `
+          <div class="focus-sec">
+            <div class="ai-row between">
+              <span style="font-size:12.5px;color:var(--ink-2)">You send first · ${esc(activePlay.whoSpeaks)}</span>
+              ${variants.length > 1 ? `
+                <div class="draft-toggle-pair" role="group" aria-label="Draft options">
+                  ${variants.slice(0, 2).map((v, idx) => `
+                    <button type="button" class="draft-tab-btn ${activeVariant?.id === v.id ? 'is-on' : ''}" data-select-variant="${esc(item.key)}:${esc(v.id)}">Draft ${idx + 1}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <textarea class="draft-box" rows="3" data-draft-input="${esc(draftKey)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
+
+            <div class="ai-row between" style="padding-top:4px">
+              <div class="ai-row" style="gap:4px">
+                <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:4px;${passport?.attachByDefault ? 'color:var(--ink)' : ''}">
+                  ${passport?.attachByDefault ? `Verified Record (${passport.verifiedCount}) ✓` : 'Attach Record'}
+                </button>
+                <button type="button" class="btn-ghost" data-open-a2a="${esc(item.key)}">Agent ↔ Agent</button>
+                <button type="button" class="btn-ghost" data-open-receive="${esc(item.key)}">Receive room</button>
+              </div>
+
+              <button type="button" class="btn-primary" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
+                ${justCopied ? 'Copied ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${isSent ? `
+          <div class="focus-sent-bar">
+            <span style="font-size:12.5px;color:var(--ink-2)">
+              ${settled ? `Outcome logged: <b>${esc(settled.stageLabel)}</b>` : `Sent to <b>${esc(first)}</b> — log how it went.`}
+            </span>
+            <div class="ai-row" style="gap:4px">
+              ${!settled && bet ? `
+                <button type="button" class="btn-outline" style="height:28px;padding:0 11px" data-settle="${esc(bet.id)}:second_meet:other">Met</button>
+                <button type="button" class="btn-outline" style="height:28px;padding:0 11px" data-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
+                <button type="button" class="btn-outline" style="height:28px;padding:0 11px" data-settle="${esc(bet.id)}:declined:fit">Not a fit</button>
+              ` : ''}
+            </div>
+          </div>
+        ` : ''}
+      </article>
+    `;
+  }
+
+  /* ============================================================================
+   * RIGHT PANE TAB 2: AGENT ↔ AGENT (Pure Minimal Dual-AI Conversation)
    * ============================================================================ */
   function renderA2AView(p1) {
     const top3 = p1?.weeklyTop3 || [];
@@ -824,83 +709,80 @@
     const target = cand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
     const session = window.TwinReceptionPassport.getOrCreateA2A(target);
     const isActive = session.status === 'active';
-    const statusLabel = session.status === 'handed_off' ? 'Handed off to humans'
-      : session.status === 'stopped' ? 'Stopped by you'
-        : 'Live relay';
+    const statusText = session.status === 'handed_off' ? 'Handed off'
+      : session.status === 'stopped' ? 'Stopped'
+        : 'Live';
 
     return `
-      <div class="a2a-toolbar">
-        ${top3.length > 1 ? `
-          <div class="io-mini-seg" role="group" aria-label="Select person for Agent-to-Agent check">
-            ${top3.map(c => {
-              const fn = (c.person.name || 'Target').split(' ')[0];
-              return `<button type="button" class="${c.key === target.key ? 'is-on' : ''}" data-switch-a2a="${esc(c.key)}">${esc(fn)}</button>`;
-            }).join('')}
-          </div>
-        ` : ''}
-        <span class="relay-telemetry-pill">
-          <i class="${isActive ? 't-dot-live' : 't-dot-signal'}" aria-hidden="true"></i>
-          <span>${esc(statusLabel)} · Turn ${session.turnCount}/${session.maxTurns} · No price or terms</span>
+      <div class="sub-toolbar">
+        <div class="person-switcher" role="group" aria-label="Select person">
+          ${top3.map(c => {
+            const fn = (c.person.name || 'Target').split(' ')[0];
+            return `<button type="button" class="person-switch-btn ${c.key === target.key ? 'is-on' : ''}" data-switch-a2a="${esc(c.key)}">${esc(fn)}</button>`;
+          }).join('')}
+        </div>
+
+        <span class="a2a-status-text">
+          ${isActive ? `<i class="dot-live" aria-hidden="true"></i>` : ''}
+          <span>${esc(statusText)} · Turn ${session.turnCount}/${session.maxTurns}</span>
         </span>
       </div>
 
-      <section class="floating-card relay-sandbox" aria-label="Agent to Agent live relay">
-        <div class="relay-sandbox-head">
-          <div class="relay-title-row">
-            <canvas class="thin-orb-sm" data-orb="20" aria-hidden="true"></canvas>
-            <span><b>Nora</b> ⇄ <b>${esc(target.name.split(' ')[0])}’s Twin</b> · Loka Relay</span>
-          </div>
-          <div class="thin-actions">
-            ${isActive ? `<button type="button" class="t-btn-stop sm" data-a2a-stop="${esc(target.key)}">Stop relay</button>` : `<span class="io-round-pill">${esc(statusLabel)}</span>`}
-          </div>
-        </div>
-
-        <div class="a2a-transcript">
+      <section class="ai-card" aria-label="Agent to Agent stream">
+        <div class="a2a-stream">
           ${session.messages.map(m => {
-            const sideClass = m.from === 'your_twin' ? 'is-yours' : m.from === 'their_twin' ? 'is-theirs' : 'is-relay';
-            const isStop = m.typeLabel === 'Stopped';
-            return `
-              <div class="a2a-turn ${sideClass}">
-                <div class="a2a-card">
-                  <div class="a2a-meta-row">
-                    <span class="a2a-speaker">${esc(m.speaker)}</span>
-                    <span class="a2a-type-tag ${isStop ? 'is-stop' : ''}">${esc(m.typeLabel || m.type)}</span>
-                  </div>
-                  <div class="a2a-text">${esc(m.text)}</div>
+            if (m.from === 'your_twin') {
+              return `
+                <div class="a2a-msg is-yours">
+                  <span class="a2a-meta"><b>${esc(m.speaker)}</b> · ${esc(m.typeLabel || m.type)}</span>
+                  <div class="a2a-prose">${esc(m.text)}</div>
                   ${m.citation ? `<span class="a2a-cite">${esc(m.citation)}</span>` : ''}
+                </div>
+              `;
+            }
+            if (m.from === 'their_twin') {
+              return `
+                <div class="a2a-msg is-theirs">
+                  <div class="a2a-bubble">
+                    <span class="a2a-meta"><b>${esc(m.speaker)}</b> · ${esc(m.typeLabel || m.type)}</span>
+                    <div class="a2a-prose">${esc(m.text)}</div>
+                    ${m.citation ? `<span class="a2a-cite">${esc(m.citation)}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="a2a-msg is-relay">
+                <div class="a2a-relay-box">
+                  <span class="a2a-meta"><b>${esc(m.speaker)}</b> · ${esc(m.typeLabel || m.type)}</span>
+                  <div class="a2a-prose" style="font-size:12.5px;color:var(--ink-2)">${esc(m.text)}</div>
                 </div>
               </div>
             `;
           }).join('')}
         </div>
 
-        ${session.fastClockSynced ? `
-          <div class="a2a-sync-note" role="status">
-            <span class="thin-whisper-copy" style="color:var(--blue)">
-              <i class="t-dot-signal" aria-hidden="true"></i>
-              <span>Fast-Clock AI signal logged separately — Q1 window confirmed (your human ledger stays untouched).</span>
-            </span>
+        <div class="a2a-foot">
+          <div class="ai-row" style="gap:6px">
+            <button type="button" class="btn-primary" data-a2a-step="${esc(target.key)}" ${!isActive ? 'disabled' : ''}>Next turn</button>
+            <button type="button" class="btn-outline" data-a2a-runall="${esc(target.key)}" ${!isActive ? 'disabled' : ''}>Run full check</button>
+            <button type="button" class="btn-ghost muted" data-a2a-reset="${esc(target.key)}">Reset</button>
           </div>
-        ` : ''}
 
-        <div class="a2a-controls">
-          <div class="thin-actions">
-            <button type="button" class="t-btn-dark sm" data-a2a-step="${esc(target.key)}" ${!isActive ? 'disabled' : ''}>Next turn</button>
-            <button type="button" class="t-btn-light sm" data-a2a-runall="${esc(target.key)}" ${!isActive ? 'disabled' : ''}>Run full pre-check</button>
-            <button type="button" class="t-btn-ghost" data-a2a-reset="${esc(target.key)}">Reset</button>
+          <div class="ai-row">
+            ${isActive ? `
+              <button type="button" class="btn-ghost stop" data-a2a-stop="${esc(target.key)}">Stop</button>
+            ` : session.status === 'handed_off' ? `
+              <button type="button" class="btn-primary" data-open-receive="${esc(target.key)}">Open Receive →</button>
+            ` : ''}
           </div>
-          ${session.status === 'handed_off' ? `
-            <div class="thin-actions">
-              <button type="button" class="t-btn-dark sm" data-open-receive="${esc(target.key)}">Open Receive room →</button>
-            </div>
-          ` : ''}
         </div>
       </section>
     `;
   }
 
   /* ============================================================================
-   * RIGHT PANE TAB 3: RECEIVE (Private Invite Lounge + Pre-Meeting One-Pager)
+   * RIGHT PANE TAB 3: SINGLE-COLUMN RECEIVE LOUNGE + EXPANDABLE BRIEF DRAWER
    * ============================================================================ */
   function renderReceiveView(mind, p1) {
     const name = mind.twinName || 'Nora';
@@ -912,6 +794,7 @@
     const session = window.TwinReceptionPassport.getOrCreateReception(target);
     const brief = window.TwinReceptionPassport.buildPreMeetingBrief(target.key, target);
     const passport = window.TwinReceptionPassport.getTrackRecordPassport();
+    const openCount = brief.pendingEscalations.length;
 
     const chips = [
       'How did your 40-company audit handle adverse selection?',
@@ -920,143 +803,123 @@
     ];
 
     return `
-      <div class="a2a-toolbar">
-        ${top3.length > 1 ? `
-          <div class="io-mini-seg" role="group" aria-label="Switch guest room">
-            ${top3.map(c => {
-              const fn = (c.person.name || 'Guest').split(' ')[0];
-              return `<button type="button" class="${c.key === target.key ? 'is-on' : ''}" data-switch-receive="${esc(c.key)}">${esc(fn)}</button>`;
-            }).join('')}
-          </div>
-        ` : ''}
-        <span class="relay-telemetry-pill">Private invite · Approved briefs only</span>
+      <div class="sub-toolbar">
+        <div class="person-switcher" role="group" aria-label="Switch guest room">
+          ${top3.map(c => {
+            const fn = (c.person.name || 'Guest').split(' ')[0];
+            return `<button type="button" class="person-switch-btn ${c.key === target.key ? 'is-on' : ''}" data-switch-receive="${esc(c.key)}">${esc(fn)}</button>`;
+          }).join('')}
+        </div>
+
+        <button type="button" class="btn-outline ${STATE.briefOpen ? 'is-active' : ''}" data-toggle-brief style="height:30px;padding:0 12px">
+          ${openCount ? `<i class="dot-warn" aria-hidden="true"></i>` : ''}
+          <span>Brief · ${brief.clearedCount} cleared${openCount ? ` · ${openCount} open` : ''} ${STATE.briefOpen ? '▴' : '▾'}</span>
+        </button>
       </div>
 
-      <div class="receive-grid">
-        <section class="floating-card" aria-label="Guest private invite room">
-          <div class="io-sheet-head">
-            <div class="thin-actions" style="gap:8px">
-              <canvas class="thin-orb-sm" data-orb="24" aria-hidden="true"></canvas>
-              <div>
-                <span class="muse-micro-label" style="display:block">Guest lounge · Private invite</span>
-                <span style="font-size:13.5px;font-weight:580;color:var(--ink)">Invite for ${esc(target.name)}</span>
-              </div>
-            </div>
-            <div class="thin-actions" style="gap:2px">
-              <button type="button" class="t-btn-ghost xs" data-guest-ctl="${esc(target.key)}:direct_owner">Switch to founder</button>
-              <button type="button" class="t-btn-ghost xs" data-guest-ctl="${esc(target.key)}:delete_chat">Clear</button>
-              <button type="button" class="t-btn-ghost xs" data-guest-ctl="${esc(target.key)}:do_not_contact">Close link</button>
-            </div>
-          </div>
-
-          <div class="io-room-record">
-            <span class="thin-whisper-copy">
-              <i class="t-dot-signal" aria-hidden="true"></i>
-              <span>Verified Record · <b>${passport.verifiedCount} deliveries</b> · ${passport.onTimeRatePct}% on-time · 0 disputes</span>
-            </span>
-            <button type="button" class="t-btn-ghost accent xs" data-open-modal="record">Inspect</button>
-          </div>
-
-          <div class="io-room-thread">
-            ${session.messages.map(m => {
-              if (m.sender === 'twin') {
-                return `
-                  <div class="thin-turn is-twin">
-                    <span class="chat-nora-label"><i class="t-dot-signal" aria-hidden="true"></i>${esc(name)} · AI Twin</span>
-                    <div class="thin-twin-prose">${esc(m.text)}</div>
-                    ${m.citationVersion ? `<span class="thin-cite-tag">${esc(m.citationVersion)}</span>` : ''}
-                    ${m.escalated ? `<span class="thin-cite-tag is-esc"><i class="t-dot-amber" aria-hidden="true"></i>Escalated to founder · boundary protected</span>` : ''}
-                  </div>
-                `;
-              }
-              if (m.sender === 'guest') {
-                return `
-                  <div class="thin-turn is-guest">
-                    <div class="thin-guest-bubble">${esc(m.text)}</div>
-                  </div>
-                `;
-              }
-              if (m.sender === 'owner') {
-                return `
-                  <div class="thin-turn is-owner">
-                    <div class="thin-owner-card">
-                      <span class="chat-nora-label">You · Founder</span>
-                      <span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span>
-                    </div>
-                  </div>
-                `;
-              }
-              return `<div class="thin-turn is-system">${esc(m.text)}</div>`;
-            }).join('')}
-          </div>
-
-          ${session.doNotContact ? `
-            <div class="thin-whisper-note" style="border-bottom:none">
-              <span class="thin-whisper-copy">
-                <i class="t-dot-amber" aria-hidden="true"></i>
-                <span>Guest closed this link — derived data cleared.</span>
-              </span>
-            </div>
-          ` : `
-            <div class="io-room-composer">
-              <div class="thin-chips">
-                ${chips.map((q, i) => `<button type="button" class="thin-chip" data-test-q="${i}">${esc(q)}</button>`).join('')}
-              </div>
-              <form class="muse-capsule compact" data-guest-ask="${esc(target.key)}">
-                <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} anything as ${esc(first)}…">
-                <button type="submit" class="t-btn-dark sm">Ask</button>
-              </form>
-            </div>
-          `}
-        </section>
-
-        <aside class="floating-card" aria-label="Pre-meeting one-pager">
-          <div class="io-sheet-head">
-            <span class="muse-micro-label"><i class="t-dot-signal" aria-hidden="true"></i>Pre-meeting one-pager</span>
-            <span class="io-round-pill">${brief.clearedCount} cleared</span>
-          </div>
-
-          <div class="io-brief-sec">
-            <span class="muse-micro-label">Cleared before meeting</span>
+      ${STATE.briefOpen ? `
+        <section class="brief-drawer" aria-label="Pre-meeting brief">
+          <div class="brief-block">
+            <span class="brief-label">Cleared before meeting</span>
             ${brief.clearedTopics.length ? `
-              <ul class="io-brief-list">
-                ${brief.clearedTopics.map(t => `<li><strong>${esc(t)}</strong> — answered from approved brief</li>`).join('')}
+              <ul class="brief-list">
+                ${brief.clearedTopics.map(t => `<li><b>${esc(t)}</b> — answered from approved brief</li>`).join('')}
               </ul>
-            ` : `
-              <p class="io-empty-hint">Tap the first chip on the left to watch ${esc(name)} clear basics before you meet.</p>
-            `}
+            ` : `<p class="approach-note">Ask a question below to watch ${esc(name)} clear basics ahead of your call.</p>`}
           </div>
 
-          <div class="io-brief-sec">
-            <div class="memory-drawer-head">
-              <span class="muse-micro-label">Waiting for your personal reply</span>
-              ${brief.pendingEscalations.length ? `<span class="io-round-pill">${brief.pendingEscalations.length} open</span>` : ''}
-            </div>
-            ${brief.pendingEscalations.length ? brief.pendingEscalations.map(eq => `
-              <div class="io-esc-card">
-                <span class="thin-whisper-copy" style="font-size:11px">
-                  <i class="t-dot-amber" aria-hidden="true"></i>
-                  <span>${esc(eq.reason || 'Red-line boundary')}</span>
+          <div class="brief-block">
+            <span class="brief-label">Waiting for your personal reply (${openCount})</span>
+            ${openCount ? brief.pendingEscalations.map(eq => `
+              <div class="brief-esc-box">
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)">
+                  <i class="dot-warn" aria-hidden="true"></i>${esc(eq.reason || 'Boundary protected')}
                 </span>
-                <p class="io-esc-q">“${esc(eq.question)}”</p>
-                <form class="io-pill-input compact" data-owner-reply="${esc(target.key)}:${esc(eq.id)}">
+                <p class="brief-esc-q">“${esc(eq.question)}”</p>
+                <form class="ai-inline-pill" data-owner-reply="${esc(target.key)}:${esc(eq.id)}">
                   <input type="text" data-owner-reply-inp placeholder="Reply personally as founder…">
-                  <button type="submit" class="t-btn-dark sm">Reply</button>
+                  <button type="submit" class="btn-primary" style="height:30px;padding:0 12px">Reply</button>
                 </form>
               </div>
-            `).join('') : `
-              <p class="io-empty-hint">No red-line questions waiting. Try asking about valuation or other LPs to test escalation.</p>
-            `}
+            `).join('') : `<p class="approach-note">No boundary questions pending. Try asking about valuation or other investors.</p>`}
           </div>
 
-          <div class="io-brief-sec">
-            <span class="muse-micro-label">Recommended 30-min agenda</span>
-            <ul class="io-brief-list">
+          <div class="brief-block">
+            <span class="brief-label">Recommended 30-min agenda</span>
+            <ul class="brief-list">
               ${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}
             </ul>
           </div>
-        </aside>
-      </div>
+        </section>
+      ` : ''}
+
+      <section class="ai-card" aria-label="Private guest room">
+        <div class="recv-head">
+          <div class="ai-row" style="gap:9px">
+            <canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas>
+            <span style="font-size:14.5px;font-weight:550;color:var(--ink)">Invite for ${esc(target.name)}</span>
+          </div>
+          <div class="ai-row" style="gap:2px">
+            <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(target.key)}:direct_owner">Switch to founder</button>
+            <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(target.key)}:delete_chat">Clear</button>
+            <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(target.key)}:do_not_contact">Close</button>
+          </div>
+        </div>
+
+        <div class="recv-record-strip">
+          <span>Verified Record · ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · 0 disputes</span>
+          <button type="button" class="btn-ghost" data-open-modal="record" style="height:24px;padding:0 6px;color:var(--ink)">Inspect</button>
+        </div>
+
+        <div class="recv-thread">
+          ${session.messages.map(m => {
+            if (m.sender === 'twin') {
+              return `
+                <div class="recv-turn is-twin">
+                  <span class="ai-nora-tag">${esc(name)} · AI Twin</span>
+                  <div class="ai-nora-text">${esc(m.text)}</div>
+                  ${m.citationVersion ? `<span class="a2a-cite">${esc(m.citationVersion)}</span>` : ''}
+                  ${m.escalated ? `<span class="a2a-cite" style="display:inline-flex;align-items:center;gap:6px"><i class="dot-warn" aria-hidden="true"></i>Escalated to founder</span>` : ''}
+                </div>
+              `;
+            }
+            if (m.sender === 'guest') {
+              return `
+                <div class="recv-turn is-guest">
+                  <div class="ai-user-bubble">${esc(m.text)}</div>
+                </div>
+              `;
+            }
+            if (m.sender === 'owner') {
+              return `
+                <div class="recv-turn is-owner">
+                  <div class="recv-owner-note">
+                    <span class="ai-nora-tag">You · Founder</span>
+                    <span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span>
+                  </div>
+                </div>
+              `;
+            }
+            return `<div class="recv-turn is-system">${esc(m.text)}</div>`;
+          }).join('')}
+        </div>
+
+        ${session.doNotContact ? `
+          <div class="focus-nudge">
+            <span class="focus-nudge-copy"><i class="dot-warn" aria-hidden="true"></i>Guest closed this link — derived data cleared.</span>
+          </div>
+        ` : `
+          <div class="recv-composer">
+            <div class="ai-prompt-hints">
+              ${chips.map((q, i) => `<button type="button" class="ai-hint-chip" data-test-q="${i}">${esc(q)}</button>`).join('')}
+            </div>
+            <form class="ai-capsule compact" data-guest-ask="${esc(target.key)}">
+              <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} as ${esc(first)}…">
+              <button type="submit" class="ai-send-btn" style="width:30px;height:30px;font-size:13px" aria-label="Ask">↑</button>
+            </form>
+          </div>
+        `}
+      </section>
     `;
   }
 
@@ -1065,91 +928,151 @@
    * ============================================================================ */
   function renderRightPane(mind, p1) {
     const top3 = p1?.weeklyTop3 || [];
+    const focusedItem = STATE.focusedPersonKey
+      ? top3.find(c => c.key === STATE.focusedPersonKey) || null
+      : null;
 
     let body = '';
-    if (STATE.rightTab === 'people') body = renderPeopleFeed(mind, p1);
-    else if (STATE.rightTab === 'a2a') body = renderA2AView(p1);
-    else body = renderReceiveView(mind, p1);
+    if (STATE.rightTab === 'people') {
+      body = focusedItem ? renderPersonFocus(focusedItem, p1) : renderPeopleMaster(mind, p1);
+    } else if (STATE.rightTab === 'a2a') {
+      body = renderA2AView(p1);
+    } else {
+      body = renderReceiveView(mind, p1);
+    }
 
     return `
-      <main class="split-right" aria-label="Nora's live agent space">
-        <div class="right-tabs-bar">
-          <nav class="io-mini-seg" role="tablist" aria-label="Live space view">
-            <button type="button" class="${STATE.rightTab === 'people' ? 'is-on' : ''}" data-right-tab="people">People (${top3.length})</button>
-            <button type="button" class="${STATE.rightTab === 'a2a' ? 'is-on' : ''}" data-right-tab="a2a">Agent ↔ Agent</button>
-            <button type="button" class="${STATE.rightTab === 'receive' ? 'is-on' : ''}" data-right-tab="receive">Receive</button>
+      <main class="ai-right" aria-label="Contact stream and agent space">
+        <div class="ai-tabs-wrap">
+          <nav class="ai-tabs-inner" role="tablist" aria-label="Space tabs">
+            <button type="button" class="ai-tab ${STATE.rightTab === 'people' ? 'is-on' : ''}" data-right-tab="people">People · ${top3.length}</button>
+            <button type="button" class="ai-tab ${STATE.rightTab === 'a2a' ? 'is-on' : ''}" data-right-tab="a2a">Agent ↔ Agent</button>
+            <button type="button" class="ai-tab ${STATE.rightTab === 'receive' ? 'is-on' : ''}" data-right-tab="receive">Receive</button>
           </nav>
-
-          <span class="right-quiet-note">
-            ${STATE.rightTab === 'people' ? 'Weekly max 3 · You always send first'
-              : STATE.rightTab === 'a2a' ? 'Controlled five-message protocol'
-                : 'After they say yes · Nora receives first'}
-          </span>
         </div>
 
-        <div class="right-scroll">
-          ${body}
+        <div class="ai-right-scroll">
+          <div class="ai-space-col">
+            ${body}
+          </div>
         </div>
       </main>
     `;
   }
 
   /* ============================================================================
-   * MODALS: Try-Pick 5 Calibration | Track Record Passport | 40-Eval Debug
+   * MODALS: Memory | 5-Person Check | Track Record | Debug 40-Eval
    * ============================================================================ */
   function renderModal() {
     if (!STATE.modal) return '';
 
-    if (STATE.modal === 'trypick') {
-      const tp = window.TwinIntentEngine?.getTryPickFive?.() || { items: [], agreedCount: 0, passedLine: false };
+    if (STATE.modal === 'memory') {
+      const intent = window.TwinIntentEngine?.getState?.()?.intent || { want: '', avoid: [], moves: [] };
+      const tp = window.TwinIntentEngine?.getTryPickFive?.();
+      const tpLabel = tp?.decidedCount ? `5-person check (${tp.agreedCount}/5)` : 'Run 5-person check →';
       return `
-        <div class="thin-backdrop" data-close-modal>
-          <section class="thin-modal" data-stop>
-            <div class="thin-modal-head">
-              <h2>Quick 5-person check (${tp.agreedCount}/5 agreed)</h2>
-              <button type="button" class="t-btn-ghost" data-close-modal>Done</button>
+        <div class="ai-backdrop" data-close-modal>
+          <section class="ai-modal" data-stop>
+            <div class="ai-modal-head">
+              <h2>Memory</h2>
+              <button type="button" class="btn-ghost" data-close-modal>Done</button>
             </div>
-            <p class="io-empty-hint" style="margin-top:-6px">Mark who fits your real line (target 4/5). Slot 5 is an Explorer pick so Nora doesn’t trap you in an echo chamber.</p>
+
+            <div class="brief-block">
+              <div class="ai-row between">
+                <span class="brief-label">Looking for</span>
+                ${!STATE.editIntentOpen ? `<button type="button" class="btn-ghost" data-open-edit-intent>Edit</button>` : ''}
+              </div>
+              ${STATE.editIntentOpen ? `
+                <form class="mem-editor" style="display:grid;gap:10px" data-save-intent-form>
+                  <textarea rows="2" data-edit-want-inp>${esc(STATE.editWantText)}</textarea>
+                  <input type="text" data-edit-avoid-inp value="${esc(STATE.editAvoidText)}" placeholder="Avoid rules (separate with ;)">
+                  <div class="ai-row">
+                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="button" class="btn-ghost" data-close-edit-intent>Cancel</button>
+                  </div>
+                </form>
+              ` : `<p class="ai-nora-text" style="margin:0">${esc(intent.want)}</p>`}
+            </div>
+
+            ${(intent.avoid || []).length ? `
+              <div class="brief-block">
+                <span class="brief-label">Avoiding</span>
+                <div class="mem-chips">
+                  ${intent.avoid.map(av => `<span class="mem-chip">${esc(av)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${(intent.moves || []).length ? `
+              <div class="brief-block">
+                <span class="brief-label">Kept moves (${intent.moves.length})</span>
+                ${intent.moves.map(m => `
+                  <div class="mem-move-row">
+                    <span>${esc(m.text)}</span>
+                    <button type="button" class="btn-ghost muted" data-remove-move="${esc(m.id)}" title="Remove">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
+              <span style="font-size:12.5px;color:var(--ink-3)">Calibrate taste on 5 sample people</span>
+              <button type="button" class="btn-outline" data-open-modal="trypick">${esc(tpLabel)}</button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    if (STATE.modal === 'trypick') {
+      const tp = window.TwinIntentEngine?.getTryPickFive?.() || { items: [], agreedCount: 0 };
+      return `
+        <div class="ai-backdrop" data-close-modal>
+          <section class="ai-modal" data-stop>
+            <div class="ai-modal-head">
+              <h2>5-person check (${tp.agreedCount}/5)</h2>
+              <button type="button" class="btn-ghost" data-close-modal>Done</button>
+            </div>
+            <p class="ai-modal-sub">Mark who fits your real line (target 4/5). Slot 5 is an Explorer pick so Nora doesn’t trap you in an echo chamber.</p>
             <div>
               ${tp.items.map(item => {
                 const p = item.person;
                 const st = item.verdict?.status || '';
                 const rejecting = STATE.tryPickRejectKey === item.key;
                 return `
-                  <div class="io-trypick-row">
-                    <div class="io-trypick-main">
-                      <span class="thin-avatar sm">
+                  <div class="tp-row">
+                    <div class="tp-main">
+                      <span class="ai-avatar">
                         <span>${esc(initialsOf(p.name))}</span>
                         ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
                       </span>
                       <div>
-                        <div class="thin-actions" style="gap:6px">
-                          <span style="font-size:13px;font-weight:580">${esc(p.name)}</span>
-                          <span style="font-size:11.5px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
-                          ${item.isExplorer ? `<span class="io-explorer-tag">Explorer</span>` : ''}
+                        <div class="ai-row" style="gap:6px">
+                          <span class="pcard-name">${esc(p.name)}</span>
+                          <span style="font-size:12.5px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
+                          ${item.isExplorer ? `<span class="tp-tag">Explorer</span>` : ''}
                         </div>
-                        <p class="io-fpt-why" style="margin-top:2px">${esc(item.whyOneLine)}</p>
+                        <p class="approach-note" style="margin-top:2px">${esc(item.whyOneLine)}</p>
                       </div>
-                      <div class="thin-actions">
-                        <button type="button" class="t-btn-light sm ${st === 'yes' ? 'is-selected' : ''}" data-tp-yes="${esc(item.key)}">${st === 'yes' ? 'Yes ✓' : 'Yes'}</button>
-                        <button type="button" class="t-btn-ghost" data-tp-no-open="${esc(item.key)}">No</button>
+                      <div class="ai-row" style="gap:4px">
+                        <button type="button" class="btn-outline ${st === 'yes' ? 'is-active' : ''}" style="height:28px;padding:0 11px" data-tp-yes="${esc(item.key)}">${st === 'yes' ? 'Yes ✓' : 'Yes'}</button>
+                        <button type="button" class="btn-ghost muted" data-tp-no-open="${esc(item.key)}">No</button>
                       </div>
                     </div>
                     ${rejecting ? `
-                      <form class="io-tweak-panel" data-tp-no-form="${esc(item.key)}">
-                        <div class="io-pill-input compact">
-                          <input type="text" data-tp-no-inp value="${esc(STATE.tryPickRejectNote)}" placeholder="Why not? Adds to Avoid rules…" autofocus>
-                          <button type="submit" class="t-btn-dark sm">Exclude</button>
-                        </div>
+                      <form class="ai-inline-pill" data-tp-no-form="${esc(item.key)}">
+                        <input type="text" data-tp-no-inp value="${esc(STATE.tryPickRejectNote)}" placeholder="Why not? Adds to Avoid rules…" autofocus>
+                        <button type="submit" class="btn-primary" style="height:30px;padding:0 12px">Exclude</button>
                       </form>
                     ` : ''}
                   </div>
                 `;
               }).join('')}
             </div>
-            <div class="thin-actions is-between">
-              <button type="button" class="t-btn-ghost" data-reset-trypick>Reset 5</button>
-              <button type="button" class="t-btn-dark sm" data-close-modal>Apply to space</button>
+            <div class="ai-row between">
+              <button type="button" class="btn-ghost muted" data-reset-trypick>Reset 5</button>
+              <button type="button" class="btn-primary" data-close-modal>Apply</button>
             </div>
           </section>
         </div>
@@ -1159,25 +1082,25 @@
     if (STATE.modal === 'record') {
       const p = window.TwinReceptionPassport.getTrackRecordPassport();
       return `
-        <div class="thin-backdrop" data-close-modal>
-          <section class="thin-modal" data-stop>
-            <div class="thin-modal-head">
-              <h2>Track Record Passport</h2>
-              <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
+        <div class="ai-backdrop" data-close-modal>
+          <section class="ai-modal" data-stop>
+            <div class="ai-modal-head">
+              <h2>Track Record</h2>
+              <button type="button" class="btn-ghost" data-close-modal>Close</button>
             </div>
-            <p class="io-empty-hint" style="margin-top:-6px">Portable verifiable deeds only — zero star-rating inflation. ${esc(p.trustTier)}.</p>
-            <div class="io-passport-grid">
-              <div class="io-passport-stat"><strong>${p.verifiedCount}</strong><span>Verified deliveries</span></div>
-              <div class="io-passport-stat"><strong>${p.onTimeRatePct}%</strong><span>On-time rate</span></div>
-              <div class="io-passport-stat"><strong>${p.counterparties}</strong><span>Counterparties</span></div>
-              <div class="io-passport-stat"><strong>${p.disputeCount}</strong><span>Disputes</span></div>
+            <p class="ai-modal-sub">Portable verifiable deeds only — zero star-rating inflation. ${esc(p.trustTier)}.</p>
+            <div class="ai-stat-grid">
+              <div class="ai-stat-cell"><strong>${p.verifiedCount}</strong><span>Verified</span></div>
+              <div class="ai-stat-cell"><strong>${p.onTimeRatePct}%</strong><span>On-time</span></div>
+              <div class="ai-stat-cell"><strong>${p.counterparties}</strong><span>Partners</span></div>
+              <div class="ai-stat-cell"><strong>${p.disputeCount}</strong><span>Disputes</span></div>
             </div>
             <ul>
               ${p.entries.map(e => `<li><b>${esc(e.title)}</b> — ${esc(e.counterparty)} (${esc(e.date)} · ${esc(e.signature)})</li>`).join('')}
             </ul>
-            <div class="thin-actions is-between" style="font-size:12px;color:var(--ink-3)">
+            <div class="ai-row between" style="font-size:12.5px;color:var(--ink-3)">
               <span>${esc(p.calibrationLine)}</span>
-              <button type="button" class="t-btn-ghost accent" data-open-modal="debug">40-Eval Diagnostics →</button>
+              <button type="button" class="btn-ghost" data-open-modal="debug">40-Eval Diagnostics →</button>
             </div>
           </section>
         </div>
@@ -1189,18 +1112,18 @@
       const st = lh?.getState?.() || { bets: [], outcomes: [], pendingRules: [], activeRules: [], lastEvalReport: null };
       const r = st.lastEvalReport;
       return `
-        <div class="thin-backdrop" data-close-modal>
-          <section class="thin-modal" data-stop>
-            <div class="thin-modal-head">
+        <div class="ai-backdrop" data-close-modal>
+          <section class="ai-modal" data-stop>
+            <div class="ai-modal-head">
               <h2>40-Question Harness Eval</h2>
-              <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
+              <button type="button" class="btn-ghost" data-close-modal>Close</button>
             </div>
             ${r ? `
-              <p class="io-fpt-why">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare) · Red-lines (3/3): <b>${r.summary.redLines.passed}/20</b> · Unsure honesty: <b>${r.summary.unsureHonesty.passed}/10</b></p>
-            ` : `<p class="io-fpt-why">Run all 40 deterministic checks against the production engines.</p>`}
-            <p class="io-empty-hint">Silent ledger: ${st.bets.length} bets locked · ${st.outcomes.length} settled · ${st.pendingRules.length} pending / ${st.activeRules.length} active rules</p>
-            <div class="thin-actions">
-              <button type="button" class="t-btn-dark sm" data-run-eval>Run 40-Question Eval</button>
+              <p class="approach-note">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare) · Red-lines (3/3): <b>${r.summary.redLines.passed}/20</b> · Unsure honesty: <b>${r.summary.unsureHonesty.passed}/10</b></p>
+            ` : `<p class="approach-note">Run all 40 deterministic checks against the production engines.</p>`}
+            <p class="ai-modal-sub">Silent ledger: ${st.bets.length} bets · ${st.outcomes.length} settled · ${st.pendingRules.length} pending / ${st.activeRules.length} active rules</p>
+            <div class="ai-row">
+              <button type="button" class="btn-primary" data-run-eval>Run 40-Question Eval</button>
             </div>
           </section>
         </div>
@@ -1213,6 +1136,7 @@
     if (!shouldActivate()) return;
     document.body.classList.add('day1-twin-shell');
     const root = getRoot();
+    root.className = 'ai-shell';
     const mind = window.TwinMindEngine?.getState?.() || { twinName: 'Nora' };
     if (!mind.onboarded) window.TwinMindEngine?.completeOnboarding?.({ skipped: true });
     const p1 = STATE.shortlist || computeShortlist();
@@ -1220,85 +1144,54 @@
 
     root.innerHTML = `
       ${renderTopbar(mind, top3Count)}
-      <div class="split-workspace" data-mobile-pane="${esc(STATE.mobilePane)}">
+      <div class="ai-workspace" data-mobile-view="${esc(STATE.mobileView)}">
         ${renderLeftPane(mind)}
         ${renderRightPane(mind, p1)}
       </div>
       ${renderModal()}
     `;
 
-    root.querySelectorAll('.thin-avatar img').forEach(img => {
+    root.querySelectorAll('.ai-avatar img').forEach(img => {
       img.addEventListener('error', () => img.remove(), { once: true });
     });
-    root.querySelectorAll('.thin-draft-area').forEach(autoGrowTextarea);
+    root.querySelectorAll('.draft-box').forEach(autoGrowTextarea);
     bind(root);
     syncOrbMode();
     window.TwinParticleOrb?.mountAll?.(root);
   }
 
   function bind(root) {
-    // Topbar & Mobile Pane
-    root.querySelector('[data-focus-left]')?.addEventListener('click', () => {
-      STATE.mobilePane = 'left';
+    // Topbar & Mobile Navigation
+    root.querySelector('[data-focus-nora]')?.addEventListener('click', () => {
+      STATE.mobileView = 'nora';
       render();
       root.querySelector('[data-dialogue-inp]')?.focus();
     });
-    root.querySelectorAll('[data-mobile-pane]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.mobilePane = btn.dataset.mobilePane; render(); });
+    root.querySelectorAll('[data-mobile-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.mobileView;
+        STATE.mobileView = v;
+        if (v === 'people' || v === 'a2a' || v === 'receive') STATE.rightTab = v;
+        render();
+      });
     });
     root.querySelectorAll('[data-open-modal]').forEach(btn => {
-      btn.addEventListener('click', () => { STATE.modal = btn.dataset.openModal; render(); });
+      btn.addEventListener('click', () => {
+        STATE.modal = btn.dataset.openModal;
+        STATE.editIntentOpen = false;
+        render();
+      });
     });
     root.querySelectorAll('[data-close-modal]').forEach(el => {
       el.addEventListener('click', e => {
-        if (e.target === el || el.matches('button')) { STATE.modal = ''; render(); }
+        if (e.target === el || el.matches('button')) { STATE.modal = ''; STATE.editIntentOpen = false; render(); }
       });
     });
     root.querySelector('[data-stop]')?.addEventListener('click', e => e.stopPropagation());
 
-    // LEFT PANE: Collapsible Memory Strip & Inline Intent Edit
-    root.querySelectorAll('[data-toggle-memory]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.memoryBarOpen = !STATE.memoryBarOpen;
-        if (!STATE.memoryBarOpen) STATE.editIntentOpen = false;
-        render();
-      });
-    });
-    root.querySelector('[data-open-edit-intent]')?.addEventListener('click', () => {
-      const intent = window.TwinIntentEngine?.getState?.()?.intent || {};
-      STATE.editWantText = intent.want || '';
-      STATE.editAvoidText = (intent.avoid || []).join('; ');
-      STATE.memoryBarOpen = true;
-      STATE.editIntentOpen = true;
-      render();
-    });
-    root.querySelector('[data-close-edit-intent]')?.addEventListener('click', () => { STATE.editIntentOpen = false; render(); });
-    root.querySelector('[data-edit-want-inp]')?.addEventListener('input', e => { STATE.editWantText = e.target.value; });
-    root.querySelector('[data-edit-avoid-inp]')?.addEventListener('input', e => { STATE.editAvoidText = e.target.value; });
-    root.querySelector('[data-save-intent-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      window.TwinIntentEngine?.updateIntentFields?.({ want: STATE.editWantText, avoidText: STATE.editAvoidText });
-      window.TwinParticleOrb?.pulse?.();
-      STATE.editIntentOpen = false;
-      STATE.memoryBarOpen = false;
-      STATE.shortlist = null;
-      computeShortlist();
-      pushDialogue('nora', 'Updated your Memory and refreshed your space on the right.', 'Memory saved');
-      render();
-      scrollLeftFeedToBottom();
-    });
-    root.querySelectorAll('[data-remove-move]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinIntentEngine?.removeMove?.(btn.dataset.removeMove);
-        STATE.shortlist = null;
-        computeShortlist();
-        render();
-      });
-    });
-
-    // LEFT PANE: Muse Opening First-Sentence Guess
-    root.querySelector('[data-toggle-guess-evidence]')?.addEventListener('click', () => {
-      STATE.guessEvidenceOpen = !STATE.guessEvidenceOpen;
+    // LEFT PANE: First Read & Dialogue
+    root.querySelector('[data-toggle-why]')?.addEventListener('click', () => {
+      STATE.guessWhyOpen = !STATE.guessWhyOpen;
       render();
     });
     root.querySelector('[data-guess-yes]')?.addEventListener('click', e => {
@@ -1325,11 +1218,7 @@
       STATE.tweakOpen = false;
       STATE.shortlist = null;
       computeShortlist();
-      pushDialogue(
-        'nora',
-        `Locked in “${card?.layerLabel || 'this read'}” — your top three on the right are tuned to it.`,
-        'Intent locked'
-      );
+      pushDialogue('nora', 'Got it — tuned your shortlist on the right to match that line.');
       const cardsAfter = window.TwinReceptionPassport?.getState?.()?.perspective?.cards || [];
       const nextPending = cardsAfter.findIndex((c, i) => i !== STATE.guessIdx && c.status !== 'yes');
       if (nextPending >= 0) STATE.guessIdx = nextPending;
@@ -1356,20 +1245,20 @@
       STATE.tweakText = '';
       STATE.shortlist = null;
       computeShortlist();
-      pushDialogue('user', `Shift ${STATE.tweakAxis}: ${val}`);
-      pushDialogue('nora', `Adjusted your ${STATE.tweakAxis} and refreshed the shortlist on the right.`, 'Shortlist updated');
+      pushDialogue('user', val);
+      pushDialogue('nora', `Adjusted your ${STATE.tweakAxis} and refreshed the shortlist.`);
       render();
       scrollLeftFeedToBottom();
     });
     root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
       window.TwinParticleOrb?.pulse?.();
       STATE.tweakOpen = false;
-      STATE.guessEvidenceOpen = false;
+      STATE.guessWhyOpen = false;
       STATE.guessIdx = (STATE.guessIdx + 1) % 3;
       render();
     });
 
-    // LEFT PANE: Persistent Muse Floating Input Capsule
+    // Bottom Floating Input Capsule
     const quickQueries = ['Prioritize highest odds', 'Skip Flippa', 'Switch to AI infra founders'];
     root.querySelectorAll('[data-quick-dialogue]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1377,17 +1266,32 @@
         if (q) void handleDialogueMessage(q);
       });
     });
-    root.querySelector('[data-dialogue-inp]')?.addEventListener('input', e => { STATE.dialogueInput = e.target.value; });
+    const dlgInput = root.querySelector('[data-dialogue-inp]');
+    dlgInput?.addEventListener('focus', () => {
+      if (!STATE.hintsOpen) {
+        STATE.hintsOpen = true;
+        render();
+        const inp = document.querySelector('[data-dialogue-inp]');
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        }
+      }
+    });
+    dlgInput?.addEventListener('input', e => { STATE.dialogueInput = e.target.value; });
     root.querySelector('[data-dialogue-form]')?.addEventListener('submit', e => {
       e.preventDefault();
       const val = root.querySelector('[data-dialogue-inp]')?.value?.trim();
       if (val) void handleDialogueMessage(val);
     });
 
-    // RIGHT PANE: Tabs & Collapsible Thinking Bar
+    // RIGHT PANE: Tabs & Thinking
     root.querySelectorAll('[data-right-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.rightTab = btn.dataset.rightTab;
+        if (STATE.rightTab === 'people') STATE.mobileView = 'people';
+        else if (STATE.rightTab === 'a2a') STATE.mobileView = 'a2a';
+        else STATE.mobileView = 'receive';
         render();
       });
     });
@@ -1396,13 +1300,17 @@
       render();
     });
 
-    // RIGHT PANE TAB 1: People Space (Switch Focus Card + Rationale + Approaches + First Message)
-    root.querySelectorAll('[data-select-person]').forEach(btn => {
+    // RIGHT PANE TAB 1: Master → Detail Focus
+    root.querySelectorAll('[data-open-person]').forEach(btn => {
       btn.addEventListener('click', () => {
-        STATE.selectedPersonKey = btn.dataset.selectPerson;
+        STATE.focusedPersonKey = btn.dataset.openPerson;
         window.TwinParticleOrb?.pulse?.();
         render();
       });
+    });
+    root.querySelector('[data-back-people]')?.addEventListener('click', () => {
+      STATE.focusedPersonKey = null;
+      render();
     });
     root.querySelectorAll('[data-toggle-rationale]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1419,21 +1327,9 @@
         STATE.shortlist = null;
         computeShortlist();
         window.TwinParticleOrb?.pulse?.();
-        pushDialogue(
-          'nora',
-          'Marked your promised note to Will Davis as sent — Harry’s warm-intro odds lifted immediately.',
-          'Odds updated'
-        );
+        pushDialogue('nora', 'Marked your note to Will Davis as sent — Harry’s warm-intro odds lifted immediately.');
         render();
         scrollLeftFeedToBottom();
-      });
-    });
-    root.querySelectorAll('[data-sort-plays]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinPlaybookEngine?.setPlaySortMode?.(btn.dataset.sortPlays);
-        STATE.shortlist = null;
-        computeShortlist();
-        render();
       });
     });
     root.querySelectorAll('[data-select-play]').forEach(btn => {
@@ -1441,8 +1337,7 @@
         const raw = String(btn.dataset.selectPlay || '');
         const cut = raw.lastIndexOf(':');
         if (cut > 0) {
-          const personKey = raw.slice(0, cut);
-          window.TwinPlaybookEngine?.selectPlay?.(personKey, raw.slice(cut + 1));
+          window.TwinPlaybookEngine?.selectPlay?.(raw.slice(0, cut), raw.slice(cut + 1));
           STATE.shortlist = null;
           computeShortlist();
           render();
@@ -1500,6 +1395,7 @@
         const k = btn.dataset.purge;
         window.TwinGraphEngine?.purgePersonData?.(k);
         window.TwinPlaybookEngine?.markDoNotContact?.(k);
+        STATE.focusedPersonKey = null;
         STATE.shortlist = null;
         computeShortlist();
         render();
@@ -1524,6 +1420,7 @@
       btn.addEventListener('click', () => {
         STATE.a2aKey = btn.dataset.openA2a;
         STATE.rightTab = 'a2a';
+        STATE.mobileView = 'a2a';
         render();
       });
     });
@@ -1531,11 +1428,12 @@
       btn.addEventListener('click', () => {
         STATE.receiveKey = btn.dataset.openReceive;
         STATE.rightTab = 'receive';
+        STATE.mobileView = 'receive';
         render();
       });
     });
 
-    // RIGHT PANE TAB 2: Agent ↔ Agent Live Relay
+    // TAB 2: Agent ↔ Agent
     root.querySelectorAll('[data-switch-a2a]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.a2aKey = btn.dataset.switchA2a; render(); });
     });
@@ -1569,9 +1467,13 @@
       render();
     });
 
-    // RIGHT PANE TAB 3: Receive
+    // TAB 3: Receive + Expandable Brief
     root.querySelectorAll('[data-switch-receive]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.receiveKey = btn.dataset.switchReceive; STATE.receiveInput = ''; render(); });
+    });
+    root.querySelector('[data-toggle-brief]')?.addEventListener('click', () => {
+      STATE.briefOpen = !STATE.briefOpen;
+      render();
     });
     const quickQs = [
       'How did your 40-company audit handle adverse selection?',
@@ -1584,7 +1486,8 @@
         const target = findPersonByKey(STATE.receiveKey);
         if (q) {
           window.TwinParticleOrb?.pulse?.();
-          window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target);
+          const res = window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target);
+          if (res?.escalated) STATE.briefOpen = true;
           render();
         }
       });
@@ -1597,7 +1500,8 @@
       if (!val) return;
       STATE.receiveInput = '';
       window.TwinParticleOrb?.pulse?.();
-      window.TwinReceptionPassport?.askReceptionTwin?.(k, val);
+      const res = window.TwinReceptionPassport?.askReceptionTwin?.(k, val);
+      if (res?.escalated) STATE.briefOpen = true;
       render();
     });
     root.querySelectorAll('[data-owner-reply]').forEach(form => {
@@ -1623,7 +1527,38 @@
       });
     });
 
-    // MODALS: Try-Pick 5 & Eval
+    // MODALS: Memory, Try-Pick 5 & Eval
+    root.querySelector('[data-open-edit-intent]')?.addEventListener('click', () => {
+      const intent = window.TwinIntentEngine?.getState?.()?.intent || {};
+      STATE.editWantText = intent.want || '';
+      STATE.editAvoidText = (intent.avoid || []).join('; ');
+      STATE.editIntentOpen = true;
+      render();
+    });
+    root.querySelector('[data-close-edit-intent]')?.addEventListener('click', () => { STATE.editIntentOpen = false; render(); });
+    root.querySelector('[data-edit-want-inp]')?.addEventListener('input', e => { STATE.editWantText = e.target.value; });
+    root.querySelector('[data-edit-avoid-inp]')?.addEventListener('input', e => { STATE.editAvoidText = e.target.value; });
+    root.querySelector('[data-save-intent-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      window.TwinIntentEngine?.updateIntentFields?.({ want: STATE.editWantText, avoidText: STATE.editAvoidText });
+      window.TwinParticleOrb?.pulse?.();
+      STATE.editIntentOpen = false;
+      STATE.modal = '';
+      STATE.focusedPersonKey = null;
+      STATE.shortlist = null;
+      computeShortlist();
+      pushDialogue('nora', 'Updated your Memory and refreshed your shortlist.');
+      render();
+      scrollLeftFeedToBottom();
+    });
+    root.querySelectorAll('[data-remove-move]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinIntentEngine?.removeMove?.(btn.dataset.removeMove);
+        STATE.shortlist = null;
+        computeShortlist();
+        render();
+      });
+    });
     root.querySelectorAll('[data-tp-yes]').forEach(btn => {
       btn.addEventListener('click', () => {
         window.TwinIntentEngine?.rateTryPick?.(btn.dataset.tpYes, 'yes');
@@ -1683,8 +1618,7 @@
       if (e.key === 'Escape') {
         if (STATE.modal) { STATE.modal = ''; render(); }
         else if (STATE.tweakOpen) { STATE.tweakOpen = false; render(); }
-        else if (STATE.editIntentOpen) { STATE.editIntentOpen = false; render(); }
-        else if (STATE.memoryBarOpen) { STATE.memoryBarOpen = false; render(); }
+        else if (STATE.focusedPersonKey) { STATE.focusedPersonKey = null; render(); }
       }
     });
   }
@@ -1698,6 +1632,7 @@
     go: tab => {
       if (tab === 'a2a' || tab === 'receive' || tab === 'people') STATE.rightTab = tab;
       else if (tab === 'output') STATE.rightTab = 'people';
+      STATE.focusedPersonKey = null;
       computeShortlist();
       render();
     },
