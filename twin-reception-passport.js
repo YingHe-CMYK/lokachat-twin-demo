@@ -67,7 +67,7 @@
 
   /* Synthesize up to 3 Perspective Guess Cards (《透视 1.0》: 每次不超过3张 · 表层不抢 · 主攻中层与温和向上深层落差) */
   function buildPerspectiveCards(round = 1, intensity = 'gentle', corrections = [], intent = null) {
-    const want = intent?.want || '1 operator or institutional buyer who actually underwrote recurring-revenue bids from day one';
+    const want = intent?.want || 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.';
     const floor = Number(intent?.minDealFloorM || 5);
     const hasDirCorrection = corrections.some(c => c.axis === 'direction');
     const hasTimingCorrection = corrections.some(c => c.axis === 'timing');
@@ -82,7 +82,7 @@
         layer: 'mid',
         layerLabel: 'Core guess',
         guess: hasDirCorrection && lastNote
-          ? `Refined from your note: ${lastNote}`
+          ? lastNote
           : want,
         evidence: 'From your 6-week underwriting traces and 2 profiles you inspected closely without cold-messaging.',
         confidencePct: Math.min(91, 66 + roundBoost),

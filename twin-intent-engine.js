@@ -427,7 +427,7 @@
 
     const intent = {
       id: 'intent_active_1',
-      want: '1 operator or institutional buyer who actually underwrote recurring-revenue bids from day one',
+      want: 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.',
       forWho: `${role} · Cash-flow exchange`,
       successLook: 'Verified live meeting with clear underwriting criteria & buyer path',
       avoid: ['Pure pitch-deck advisors without real transaction volume', 'Mature late-stage buyout funds'],

@@ -1,11 +1,6 @@
-/* LokaChat AI Twin · Ultra-Thin Minimal Experience
- * Thick computational engines run silently in the flow ("所有思考计算都是在过程中进行"):
- *   - TwinGraphEngine (Attribute Graph, Trust Edges, Multi-Hop Paths, 4-Layer Isolation)
- *   - TwinIntentEngine (Premortem, Dynamic Counterfactuals, 4-Gate Independent Judge)
- *   - TwinPlaybookEngine (Dynamic 3 Hard Gates, 4-Step Bottleneck, Real Content Simulator, Diff Learning)
- *   - TwinLedgerHarness (Silent Immutable Bets, 2x Rule Guard, 40-Question Eval Harness)
- *   - TwinReceptionPassport (Perspective 猜-改, Folding Verified Record, Reception Guardrails & Brief)
- * On screen: ONLY 1 living 3D scattered particle orb + 1 simple human moment at a time.
+/* LokaChat AI Twin · Flagship Ultra-Thin Experience
+ * Volumetric 3D Scattered Particle Orb (TwinParticleOrb) + Editorial Dual-Voice Typography
+ * All 5 deep engines run silently in the flow; zero dashboard clutter on screen.
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -17,6 +12,8 @@
 
   const initialsOf = name => String(name || '?').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase() || '?';
 
+  const countWord = n => ({ 1: 'One', 2: 'Two', 3: 'Three' }[n] || String(n));
+
   const STATE = {
     view: 'guess',          // 'guess' | 'thinking' | 'people' | 'person' | 'receive'
     guessIdx: 0,
@@ -25,118 +22,17 @@
     thinkingStep: 0,
     shortlist: null,
     activePersonKey: '',
-    playCycleByKey: {},     // Quiet angle cycler (0..2) without a 3-box matrix!
+    playCycleByKey: {},
     draftByKey: {},
     skeletonOriginByKey: {},
     sentKeys: new Set(),
+    justCopiedKey: '',
     showSkipped: false,
     receiveKey: '',
     receiveInput: '',
     modal: '',              // '' | 'brief' | 'record' | 'debug'
-    orbPulseUntil: 0,
     mounted: false
   };
-
-  /* ============================================================================
-   * 3D SCATTERED PARTICLE ORB (散点粒子球 · Deep Navy / Steel Blue / Ice Blue)
-   * ============================================================================ */
-  const ORB = { rafId: 0, cache: new Map() };
-
-  function pointsFor(count) {
-    if (ORB.cache.has(count)) return ORB.cache.get(count);
-    const pts = [];
-    const ga = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const th = ga * i;
-      const jitter = 0.86 + ((i * 41) % 27) / 100;
-      pts.push({
-        x: Math.cos(th) * r * jitter,
-        y: y * jitter,
-        z: Math.sin(th) * r * jitter,
-        col: i % 3,
-        ph: (i * 0.37) % (Math.PI * 2)
-      });
-    }
-    ORB.cache.set(count, pts);
-    return pts;
-  }
-
-  function runOrbs(root) {
-    if (ORB.rafId) cancelAnimationFrame(ORB.rafId);
-    const canvases = [...root.querySelectorAll('canvas[data-orb]')];
-    if (!canvases.length) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const specs = canvases.map(c => {
-      const size = Number(c.dataset.orb) || 116;
-      const count = size >= 90 ? 240 : size >= 44 ? 120 : 64;
-      c.width = Math.round(size * dpr);
-      c.height = Math.round(size * dpr);
-      return { ctx: c.getContext('2d'), size, count };
-    });
-
-    const palette = [
-      [15, 28, 46],
-      [43, 91, 132],
-      [104, 156, 204]
-    ];
-
-    function tick(now) {
-      const t = now * 0.0005;
-      const thinking = STATE.view === 'thinking' || now < STATE.orbPulseUntil;
-      const scalePulse = thinking ? 0.86 + 0.14 * Math.sin(now * 0.015) : 1 + 0.03 * Math.sin(t * 2);
-
-      for (const sp of specs) {
-        const { ctx, size, count } = sp;
-        if (!ctx) continue;
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, size, size);
-
-        const cx = size / 2;
-        const cy = size / 2;
-        const rad = size * 0.4 * scalePulse;
-        const pts = pointsFor(count);
-
-        const ry = t * (thinking ? 2.6 : 0.78);
-        const rx = 0.25 + Math.sin(t * 0.65) * 0.14;
-        const cyr = Math.cos(ry), syr = Math.sin(ry);
-        const cxr = Math.cos(rx), sxr = Math.sin(rx);
-
-        const proj = [];
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          const b = 1 + 0.04 * Math.sin(t * 2.2 + p.ph);
-          const x1 = p.x * b * cyr - p.z * b * syr;
-          const z1 = p.x * b * syr + p.z * b * cyr;
-          const y2 = p.y * b * cxr - z1 * sxr;
-          const z2 = p.y * b * sxr + z1 * cxr;
-          proj.push({ sx: cx + x1 * rad, sy: cy + y2 * rad, d: (z2 + 1.35) / 2.7, col: p.col });
-        }
-        proj.sort((a, b) => a.d - b.d);
-
-        const dotBase = size >= 90 ? 1.65 : size >= 44 ? 1.25 : 0.95;
-        for (let i = 0; i < proj.length; i++) {
-          const pr = proj[i];
-          const [r, g, b] = palette[pr.col];
-          const a = Math.max(0.14, Math.min(0.95, 0.15 + pr.d * 0.82));
-          ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(pr.sx, pr.sy, dotBase * (0.52 + pr.d * 0.8), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      ORB.rafId = requestAnimationFrame(tick);
-    }
-    ORB.rafId = requestAnimationFrame(tick);
-  }
-
-  function pulseOrb() {
-    STATE.orbPulseUntil = performance.now() + 750;
-  }
 
   function shouldActivate() {
     return new URLSearchParams(location.search).get('home') !== '1';
@@ -202,27 +98,49 @@
     } catch {}
   }
 
-  /* Smooth thinking transition: thick engines compute in the flow! */
+  function syncOrbMode() {
+    const orb = window.TwinParticleOrb;
+    if (!orb) return;
+    if (STATE.view === 'thinking') orb.setState('thinking');
+    else if (STATE.view === 'receive') orb.setState('receiving');
+    else orb.setState('idle');
+  }
+
+  /* 3-Step Streaming Thinking Choreography ("所有思考计算都是在过程中进行") */
   async function thinkThenShowPeople() {
     STATE.view = 'thinking';
     STATE.thinkingStep = 0;
+    syncOrbMode();
     render();
     await window.TwinPeopleCorpus?.ensureDirectoryLoaded?.();
-    await new Promise(r => setTimeout(r, 380));
+    await new Promise(r => setTimeout(r, 440));
     STATE.thinkingStep = 1;
     computeShortlist();
     render();
+    await new Promise(r => setTimeout(r, 460));
+    STATE.thinkingStep = 2;
+    render();
     await new Promise(r => setTimeout(r, 420));
     STATE.view = 'people';
+    syncOrbMode();
     render();
   }
 
+  function autoGrowTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.max(112, el.scrollHeight) + 'px';
+  }
+
   /* ============================================================================
-   * TOPBAR: Ultra-Quiet (Nora on left · Finding / Receiving on right)
+   * WHISPER TOPBAR
    * ============================================================================ */
   function renderTopbar(mind) {
     const name = mind.twinName || 'Nora';
     const isFinding = STATE.view !== 'receive';
+    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
+    const showRecord = STATE.view !== 'guess' || isDebug();
+
     return `
       <header class="thin-top">
         <div class="thin-top-inner">
@@ -231,40 +149,51 @@
             <span class="thin-brand-name">${esc(name)}</span>
           </button>
 
-          <nav class="thin-nav" aria-label="Mode">
-            <button type="button" class="thin-nav-btn ${isFinding ? 'is-active' : ''}" data-go="${STATE.shortlist ? 'people' : 'guess'}">Finding</button>
-            <button type="button" class="thin-nav-btn ${!isFinding ? 'is-active' : ''}" data-go="receive">Receiving</button>
-            <button type="button" class="thin-nav-btn" data-open-modal="record">Record</button>
-            ${isDebug() ? `<button type="button" class="thin-nav-btn" data-open-modal="debug">Eval</button>` : ''}
-          </nav>
+          <div class="thin-top-right">
+            <nav class="thin-seg-rail" aria-label="Mode">
+              <button type="button" class="thin-seg-btn ${isFinding ? 'is-active' : ''}" data-go="${STATE.shortlist ? 'people' : 'guess'}">Finding</button>
+              <button type="button" class="thin-seg-btn ${!isFinding ? 'is-active' : ''}" data-go="receive">Receiving</button>
+            </nav>
+            ${showRecord ? `
+              <button type="button" class="thin-record-link" data-open-modal="record" title="Verified Record">
+                <i class="t-dot-signal" aria-hidden="true"></i>
+                <span>${passport?.verifiedCount || 2}</span>
+              </button>
+            ` : ''}
+            ${isDebug() ? `<button type="button" class="thin-record-link" data-open-modal="debug">Eval</button>` : ''}
+          </div>
         </div>
       </header>
     `;
   }
 
   /* ============================================================================
-   * MOMENT 1: GUESS (1 Orb · 1 Sentence · 2 Buttons — Pure AI Simplicity)
+   * MOMENT 1: HERO 140px VOLUMETRIC ORB + EDITORIAL GUESS
    * ============================================================================ */
   function renderGuess(mind) {
     const persp = window.TwinReceptionPassport?.getState?.()?.perspective || { round: 1, cards: [] };
     const cards = persp.cards || [];
-    const card = cards[STATE.guessIdx % Math.max(1, cards.length)] || cards[0];
+    const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
+    const card = cards[activeIdx] || cards[0];
+    const kicker = persp.round > 1
+      ? `Refined · Round ${persp.round}`
+      : (activeIdx === 0 ? 'Nora’s read' : card?.layerLabel || 'Nora’s read');
 
     return `
       <main class="thin-stage is-centered">
         <div class="thin-orb-block">
           <div class="thin-orb-wrap">
-            <canvas class="thin-orb-lg" data-orb="116" aria-label="${esc(mind.twinName || 'Nora')}"></canvas>
+            <canvas class="thin-orb-lg" data-orb="140" aria-label="${esc(mind.twinName || 'Nora')} AI Twin"></canvas>
           </div>
 
           <div class="thin-guess-copy">
-            <span class="thin-kicker">${persp.round > 1 ? `Updated guess · Round ${persp.round}` : esc(card?.layerLabel || 'Nora’s guess')}</span>
-            <h1 class="thin-statement">${esc(card?.guess || 'You want an operator who actually underwrote recurring-revenue bids.')}</h1>
-            <p class="thin-sub">${esc(card?.evidence || 'From your recent traces.')}</p>
+            <span class="thin-kicker"><i class="t-dot-signal" aria-hidden="true"></i>${esc(kicker)}</span>
+            <h1 class="thin-statement">${esc(card?.guess || 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.')}</h1>
+            <p class="thin-sub">${esc(card?.evidence || 'From your recent underwriting traces.')}</p>
           </div>
 
           ${STATE.adjustOpen ? `
-            <form class="thin-input-row" data-adjust-form="${esc(card?.id || '')}">
+            <form class="thin-pill-input" data-adjust-form="${esc(card?.id || '')}">
               <input type="text" data-adjust-input value="${esc(STATE.adjustText)}" placeholder="Tell Nora what’s closer…" autofocus>
               <button type="submit" class="t-btn-dark sm">Update</button>
             </form>
@@ -276,7 +205,12 @@
           `}
 
           <div class="thin-actions">
-            <button type="button" class="t-btn-ghost" data-next-guess>Another angle</button>
+            <button type="button" class="t-btn-ghost" data-next-guess>
+              <span class="thin-angle-dots" aria-hidden="true">
+                ${[0, 1, 2].map(i => `<i class="thin-angle-dot ${i === activeIdx ? 'is-on' : ''}"></i>`).join('')}
+              </span>
+              <span>Another angle</span>
+            </button>
             ${STATE.adjustOpen ? `<button type="button" class="t-btn-ghost" data-close-adjust>Cancel</button>` : ''}
           </div>
         </div>
@@ -285,82 +219,98 @@
   }
 
   /* ============================================================================
-   * MOMENT 2: THINKING IN THE FLOW ("所有思考计算都是在过程中进行")
+   * MOMENT 2: 3-STEP STREAMING THINKING IN THE FLOW
    * ============================================================================ */
   function renderThinking() {
     const lines = [
-      'Checking paths and verified records quietly…',
-      'Narrowing to the 3 people most worth your time…'
+      'Reading your recent underwriting traces…',
+      'Checking warm paths and verified track records…',
+      'Selecting the three people most worth your time…'
     ];
+    const pct = [32, 68, 96][STATE.thinkingStep] || 32;
     return `
       <main class="thin-stage is-centered">
         <div class="thin-orb-block">
           <div class="thin-orb-wrap">
-            <canvas class="thin-orb-lg" data-orb="116" aria-label="Thinking"></canvas>
+            <canvas class="thin-orb-lg" data-orb="140" aria-label="Thinking"></canvas>
           </div>
-          <p class="thin-thinking">${esc(lines[STATE.thinkingStep] || lines[0])}</p>
+          <div class="thin-thinking-wrap">
+            <p class="thin-thinking-text">${esc(lines[STATE.thinkingStep] || lines[0])}</p>
+            <div class="thin-progress-hair"><i style="width:${pct}%"></i></div>
+          </div>
         </div>
       </main>
     `;
   }
 
   /* ============================================================================
-   * MOMENT 3: 3 PEOPLE WORTH MEETING (1 Glance · Tap Anyone to Reach Out)
+   * MOMENT 3: GALLERY-GRADE UNIFIED SHEET (3 People Worth Meeting)
    * ============================================================================ */
   function renderPeople(mind) {
+    const name = mind.twinName || 'Nora';
     const p1 = STATE.shortlist || computeShortlist();
     const top3 = p1?.weeklyTop3 || [];
     const skipped = p1?.gatedOut || [];
 
     return `
       <main class="thin-stage">
-        <div class="thin-list-head">
-          <div class="thin-orb-wrap is-md">
-            <canvas class="thin-orb-md" data-orb="52" aria-hidden="true"></canvas>
+        <div class="thin-editorial-head">
+          <div class="thin-eyebrow-row">
+            <canvas class="thin-orb-sm" data-orb="22" aria-hidden="true"></canvas>
+            <span class="thin-kicker">${esc(name)} · This week’s shortlist</span>
           </div>
-          <div>
-            <h1>${top3.length} people worth meeting this week</h1>
-            <p>You make the first move. Tap anyone to see the cleanest way in.</p>
-          </div>
+          <h1>${countWord(top3.length)} people worth meeting this week</h1>
+          <p>You make the first move. Select someone to prepare your note.</p>
         </div>
 
-        <div class="thin-people-list">
+        <section class="thin-people-sheet" aria-label="Weekly shortlist">
           ${top3.map(item => {
             const p = item.person;
             const play = getActivePlay(item);
             const path = item.fpt?.exchange?.bestPath;
             const sent = STATE.sentKeys.has(item.key);
-            const oneLine = path?.introducerName
-              ? `Warm path via ${path.introducerName.split(' (')[0]} · ${play ? play.title : 'Verified match'}`
-              : (play ? `${play.title} · ~${play.probPct}% odds` : (p.companyDescription || 'Verified record'));
+            const pathHtml = path?.introducerName
+              ? `Warm intro via <b>${esc(path.introducerName.split(' (')[0])}</b> · ${esc(play?.title || 'Verified match')}`
+              : esc(play?.title || p.companyDescription || 'Verified record');
+            const rightSignal = play ? `~${play.probPct}% est.` : 'Verified';
 
             return `
               <button type="button" class="thin-person-row" data-open-person="${esc(item.key)}">
-                <div class="thin-row-left">
-                  <span class="thin-avatar">
-                    <span>${esc(initialsOf(p.name))}</span>
-                    ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-                  </span>
-                  <div class="thin-row-info">
+                <span class="thin-avatar">
+                  <span>${esc(initialsOf(p.name))}</span>
+                  ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                </span>
+                <div class="thin-row-body">
+                  <div class="thin-row-top">
                     <span class="thin-row-name">${esc(p.name)}</span>
                     <span class="thin-row-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
-                    <span class="thin-row-why">${esc(oneLine)}</span>
                   </div>
+                  <span class="thin-row-why">${pathHtml}</span>
                 </div>
-                ${sent ? '<span class="thin-row-badge">Sent</span>' : '<span class="thin-row-arrow">→</span>'}
+                <div class="thin-row-right">
+                  ${sent
+                    ? '<span class="t-sent-pill"><i class="t-dot-signal"></i>Sent</span>'
+                    : `<span class="t-num-pill">${esc(rightSignal)}</span>`}
+                  <span class="thin-row-arrow" aria-hidden="true">→</span>
+                </div>
               </button>
             `;
           }).join('')}
-        </div>
+        </section>
 
         <div class="thin-quiet-foot">
-          <button type="button" class="t-btn-ghost" data-go="guess">← Adjust what Nora’s looking for</button>
-          ${skipped.length ? `<button type="button" class="t-btn-ghost" data-toggle-skipped>${STATE.showSkipped ? 'Hide skipped' : `${skipped.length} skipped`}</button>` : ''}
+          <button type="button" class="t-btn-ghost" data-go="guess">← Refine with ${esc(name)}</button>
+          ${skipped.length ? `<button type="button" class="t-btn-ghost" data-toggle-skipped>${STATE.showSkipped ? 'Hide filtered' : `${skipped.length} filtered out`}</button>` : ''}
         </div>
 
         ${STATE.showSkipped && skipped.length ? `
-          <div class="thin-card">
-            ${skipped.map(g => `<div class="thin-quiet-foot"><b>${esc(g.person.name)}</b><span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · '))}</span></div>`).join('')}
+          <div class="thin-filtered-list">
+            ${skipped.map(g => `
+              <div class="thin-filtered-row">
+                <b>${esc(g.person.name)}</b>
+                <span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · '))}</span>
+              </div>
+            `).join('')}
           </div>
         ` : ''}
       </main>
@@ -368,7 +318,7 @@
   }
 
   /* ============================================================================
-   * MOMENT 4: FOCUSED SINGLE-PERSON OUTREACH (1 Recommendation · 1 Clean Draft)
+   * MOMENT 4A: ELEVATED LETTER SHEET (Zero-border Document Composer)
    * ============================================================================ */
   function renderPersonDetail(mind) {
     const p1 = STATE.shortlist || computeShortlist();
@@ -384,6 +334,7 @@
     const variant = play?.variants?.[0] || null;
     const draftVal = STATE.draftByKey[item.key] !== undefined ? STATE.draftByKey[item.key] : (variant?.text || '');
     const isSent = STATE.sentKeys.has(item.key);
+    const justCopied = STATE.justCopiedKey === item.key;
     const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
     const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
     const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
@@ -391,17 +342,17 @@
     return `
       <main class="thin-stage">
         <div>
-          <button type="button" class="t-btn-ghost" data-go="people">← 3 people</button>
+          <button type="button" class="t-btn-ghost" data-go="people">← Shortlist</button>
         </div>
 
-        <article class="thin-card">
-          <div class="thin-detail-head">
-            <div class="thin-row-left">
+        <article class="thin-sheet">
+          <div class="thin-sheet-head">
+            <div class="thin-sheet-id">
               <span class="thin-avatar">
                 <span>${esc(initialsOf(p.name))}</span>
                 ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
               </span>
-              <div class="thin-row-info">
+              <div class="thin-row-body">
                 <span class="thin-row-name">${esc(p.name)}</span>
                 <span class="thin-row-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
               </div>
@@ -410,51 +361,66 @@
           </div>
 
           ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
-            <div class="thin-nudge">
-              <span>Send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the ${esc(bestPath.overduePromise)} first.</span>
+            <div class="thin-whisper-note" role="status">
+              <span class="thin-whisper-copy">
+                <i class="t-dot-amber" aria-hidden="true"></i>
+                <span>Before asking <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> for an intro, send the promised ${esc(bestPath.overduePromise)}.</span>
+              </span>
               <button type="button" class="t-btn-light sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
             </div>
           ` : ''}
 
           ${play ? `
-            <p class="thin-strategy-line">
-              <b>${esc(play.title)}</b> (~${play.probPct}% · ${esc(play.whoSpeaks)}). ${esc(play.downside)}
-            </p>
+            <div class="thin-strategy-sec">
+              <div class="thin-meta-line">
+                <strong>${esc(play.whoSpeaks)}</strong>
+                <span>·</span>
+                <span>~${play.probPct}% est. response</span>
+              </div>
+              <p class="thin-strategy-copy"><b>${esc(play.title)}</b> — ${esc(play.downside)}</p>
+            </div>
 
-            <textarea class="thin-draft-area" rows="4" data-draft-input="${esc(item.key)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
+            <div class="thin-letter-body">
+              <textarea class="thin-draft-area" rows="4" data-draft-input="${esc(item.key)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
+            </div>
 
-            <div class="thin-card-foot">
-              <button type="button" class="t-btn-ghost accent" data-cycle-angle="${esc(item.key)}">Try another angle</button>
-              <button type="button" class="t-btn-dark sm" data-send-manual="${esc(item.key)}">${isSent ? 'Copied & sent ✓' : 'Copy & mark sent'}</button>
+            <div class="thin-sheet-foot">
+              <button type="button" class="t-btn-ghost accent" data-cycle-angle="${esc(item.key)}">↻ Try another angle</button>
+              <button type="button" class="t-btn-dark sm" data-send-manual="${esc(item.key)}">${justCopied ? 'Copied ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}</button>
             </div>
           ` : `
-            <p class="thin-strategy-line">Not enough verified evidence yet — Nora won’t guess odds for ${esc(first)}.</p>
+            <div class="thin-letter-body">
+              <p class="thin-strategy-copy">Not enough verified evidence yet — Nora won’t guess odds for ${esc(first)}.</p>
+            </div>
           `}
 
-          <div class="thin-quiet-foot">
-            <span>Includes your verified record (${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time)</span>
-            <button type="button" class="t-btn-ghost" data-purge="${esc(p.key)}">Skip forever</button>
-          </div>
-
           ${isSent ? `
-            <div class="thin-sent-banner">
-              <span>${settled ? `Noted: ${esc(settled.stageLabel)}` : `Sent to ${esc(first)}. Once they say yes, let Nora receive first.`}</span>
+            <div class="thin-sent-strip">
+              <span class="thin-sent-copy">
+                <i class="t-dot-signal" aria-hidden="true"></i>
+                <span>${settled ? `Noted: <b>${esc(settled.stageLabel)}</b>` : `Sent to <b>${esc(first)}</b>. Once they say yes, let Nora receive first.`}</span>
+              </span>
               <div class="thin-actions is-left">
                 ${!settled && bet ? `
                   <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:second_meet:other">Met</button>
-                  <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
+                  <button type="button" class="t-btn-light sm" data-settle="${esc(bet.id)}:declined:timing">Not now</button>
                 ` : ''}
                 <button type="button" class="t-btn-dark sm" data-open-receive="${esc(item.key)}">Preview Reception →</button>
               </div>
             </div>
           ` : ''}
         </article>
+
+        <div class="thin-quiet-foot">
+          <button type="button" class="t-btn-ghost" data-open-modal="record">Includes your verified record · ${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time</button>
+          <button type="button" class="t-btn-ghost" data-purge="${esc(p.key)}">Don’t show again</button>
+        </div>
       </main>
     `;
   }
 
   /* ============================================================================
-   * MOMENT 5: RECEIVING (Single Clean Stream — Nora Handles First-Round Q&A!)
+   * MOMENT 4B: EDITORIAL RECEIVING THREAD
    * ============================================================================ */
   function renderReceive(mind) {
     const name = mind.twinName || 'Nora';
@@ -476,30 +442,53 @@
 
     return `
       <main class="thin-stage">
-        <div class="thin-list-head">
-          <div class="thin-orb-wrap is-md">
-            <canvas class="thin-orb-md" data-orb="52" aria-hidden="true"></canvas>
+        <div class="thin-editorial-head">
+          <div class="thin-eyebrow-row">
+            <canvas class="thin-orb-sm" data-orb="22" aria-hidden="true"></canvas>
+            <span class="thin-kicker">Reception room · Private invite</span>
           </div>
-          <div>
-            <h1>${esc(name)} receives ${esc(first)} first</h1>
-            <p>Private invite link · Verified record attached (${passport.verifiedCount} deliveries · 0 disputes)</p>
-          </div>
+          <h1>${esc(name)} receives ${esc(first)} first</h1>
+          <p>Answers only from approved briefs · ${passport.verifiedCount} verified deliveries attached</p>
         </div>
 
-        <div class="thin-chat">
-          ${session.messages.map(m => `
-            <div class="thin-msg is-${esc(m.sender)}">
-              <span>${esc(m.text)}</span>
-              ${m.citationVersion ? `<span class="thin-msg-meta">${esc(m.citationVersion)}</span>` : ''}
-              ${m.escalated ? `<span class="thin-msg-meta">Escalated to you</span>` : ''}
-            </div>
-          `).join('')}
+        <div class="thin-thread">
+          ${session.messages.map(m => {
+            if (m.sender === 'twin') {
+              return `
+                <div class="thin-turn is-twin">
+                  <span class="thin-turn-label"><i class="t-dot-signal" aria-hidden="true"></i>${esc(name)}</span>
+                  <div class="thin-twin-prose">${esc(m.text)}</div>
+                  ${m.citationVersion ? `<span class="thin-cite-tag">${esc(m.citationVersion)}</span>` : ''}
+                  ${m.escalated ? `<span class="thin-cite-tag">Forwarded to founder · boundary protected</span>` : ''}
+                </div>
+              `;
+            }
+            if (m.sender === 'guest') {
+              return `
+                <div class="thin-turn is-guest">
+                  <div class="thin-guest-bubble">${esc(m.text)}</div>
+                </div>
+              `;
+            }
+            if (m.sender === 'owner') {
+              return `
+                <div class="thin-turn is-owner">
+                  <div class="thin-owner-card">
+                    <span class="thin-turn-label">You · Founder</span>
+                    <span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span>
+                  </div>
+                </div>
+              `;
+            }
+            return `<div class="thin-turn is-system">${esc(m.text)}</div>`;
+          }).join('')}
         </div>
 
         ${brief.pendingEscalations.length ? brief.pendingEscalations.map(eq => `
-          <div class="thin-esc-inline">
-            <span><b>Waiting for you personally:</b> “${esc(eq.question)}”</span>
-            <form class="thin-input-row is-full" data-owner-reply="${esc(target.key)}:${esc(eq.id)}">
+          <div class="thin-esc-sheet">
+            <div class="thin-esc-head"><i class="t-dot-amber" aria-hidden="true"></i><span>Needs your personal reply</span></div>
+            <p class="thin-esc-q">“${esc(eq.question)}”</p>
+            <form class="thin-pill-input is-full" data-owner-reply="${esc(target.key)}:${esc(eq.id)}">
               <input type="text" data-owner-reply-inp placeholder="Reply personally as founder…">
               <button type="submit" class="t-btn-dark sm">Send</button>
             </form>
@@ -507,24 +496,26 @@
         `).join('') : ''}
 
         ${session.doNotContact ? `
-          <div class="thin-nudge"><span>Guest stopped contact — link closed and data cleared.</span></div>
+          <div class="thin-whisper-note" style="border-radius:14px;border:none">
+            <span class="thin-whisper-copy"><i class="t-dot-amber" aria-hidden="true"></i><span>Guest closed this link — derived data cleared.</span></span>
+          </div>
         ` : `
           <div class="thin-chips">
             ${chips.map((q, i) => `<button type="button" class="thin-chip" data-test-q="${i}">${esc(q)}</button>`).join('')}
           </div>
 
-          <form class="thin-input-row is-full" data-guest-ask="${esc(target.key)}">
+          <form class="thin-pill-input is-full" data-guest-ask="${esc(target.key)}">
             <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} anything as ${esc(first)}…">
             <button type="submit" class="t-btn-dark sm">Ask</button>
           </form>
         `}
 
         <div class="thin-quiet-foot">
-          <button type="button" class="t-btn-ghost accent" data-open-modal="brief">View 30-min pre-meeting brief (${brief.clearedCount} cleared)</button>
+          <button type="button" class="t-btn-ghost accent" data-open-modal="brief">Pre-meeting brief (${brief.clearedCount} cleared)</button>
           <div class="thin-actions is-left">
-            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:direct_owner">Talk to founder</button>
+            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:direct_owner">Switch to founder</button>
             <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:delete_chat">Clear</button>
-            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:do_not_contact">Stop</button>
+            <button type="button" class="t-btn-ghost" data-guest-ctl="${esc(target.key)}:do_not_contact">Close link</button>
           </div>
         </div>
       </main>
@@ -532,7 +523,7 @@
   }
 
   /* ============================================================================
-   * LIGHTWEIGHT MODALS (Brief / Portable Record / Debug 40-Eval)
+   * QUIET MODALS
    * ============================================================================ */
   function renderModal() {
     if (!STATE.modal) return '';
@@ -543,7 +534,7 @@
       return `
         <div class="thin-backdrop" data-close-modal>
           <section class="thin-modal" data-stop>
-            <div class="thin-detail-head">
+            <div class="thin-modal-head">
               <h2>Pre-meeting brief · ${esc(brief.targetName)}</h2>
               <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
@@ -557,7 +548,7 @@
       return `
         <div class="thin-backdrop" data-close-modal>
           <section class="thin-modal" data-stop>
-            <div class="thin-detail-head">
+            <div class="thin-modal-head">
               <h2>Verified Record</h2>
               <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
@@ -578,7 +569,7 @@
       return `
         <div class="thin-backdrop" data-close-modal>
           <section class="thin-modal" data-stop>
-            <div class="thin-detail-head">
+            <div class="thin-modal-head">
               <h2>40-Question Harness Eval</h2>
               <button type="button" class="t-btn-ghost" data-close-modal>Close</button>
             </div>
@@ -614,8 +605,10 @@
     root.querySelectorAll('.thin-avatar img').forEach(img => {
       img.addEventListener('error', () => img.remove(), { once: true });
     });
+    root.querySelectorAll('.thin-draft-area').forEach(autoGrowTextarea);
     bind(root);
-    runOrbs(root);
+    syncOrbMode();
+    window.TwinParticleOrb?.mountAll?.(root);
   }
 
   function bind(root) {
@@ -640,7 +633,7 @@
     // Moment 1: Guess
     root.querySelector('[data-confirm-guess]')?.addEventListener('click', e => {
       const cid = e.currentTarget.dataset.confirmGuess;
-      pulseOrb();
+      window.TwinParticleOrb?.pulse?.();
       if (cid) window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'yes');
       void thinkThenShowPeople();
     });
@@ -652,7 +645,7 @@
       const cid = e.currentTarget.dataset.adjustForm;
       const val = root.querySelector('[data-adjust-input]')?.value?.trim();
       if (!val) return;
-      pulseOrb();
+      window.TwinParticleOrb?.pulse?.();
       window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'tweak', { axis: 'direction', note: val });
       STATE.adjustOpen = false;
       STATE.adjustText = '';
@@ -660,13 +653,13 @@
       render();
     });
     root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
-      pulseOrb();
+      window.TwinParticleOrb?.pulse?.();
       STATE.adjustOpen = false;
       STATE.guessIdx = (STATE.guessIdx + 1) % 3;
       render();
     });
 
-    // Moment 3: People list
+    // Moment 3: People
     root.querySelectorAll('[data-open-person]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.activePersonKey = btn.dataset.openPerson;
@@ -677,7 +670,7 @@
     });
     root.querySelector('[data-toggle-skipped]')?.addEventListener('click', () => { STATE.showSkipped = !STATE.showSkipped; render(); });
 
-    // Moment 4: Person detail
+    // Moment 4A: Single Person Letter Sheet
     root.querySelectorAll('[data-fulfill-edge]').forEach(btn => {
       btn.addEventListener('click', () => {
         window.TwinGraphEngine?.fulfillPromise?.(btn.dataset.fulfillEdge);
@@ -698,7 +691,10 @@
     root.querySelectorAll('[data-draft-input]').forEach(area => {
       const k = area.dataset.draftInput;
       if (STATE.skeletonOriginByKey[k] === undefined) STATE.skeletonOriginByKey[k] = area.value;
-      area.addEventListener('input', e => { STATE.draftByKey[k] = e.target.value; });
+      area.addEventListener('input', e => {
+        STATE.draftByKey[k] = e.target.value;
+        autoGrowTextarea(e.target);
+      });
     });
     root.querySelectorAll('[data-send-manual]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -714,7 +710,11 @@
           window.TwinPlaybookEngine?.recordDraftDiff?.(k, STATE.skeletonOriginByKey[k], txt);
         }
         STATE.sentKeys.add(k);
+        STATE.justCopiedKey = k;
         render();
+        setTimeout(() => {
+          if (STATE.justCopiedKey === k) { STATE.justCopiedKey = ''; render(); }
+        }, 1600);
       });
     });
     root.querySelectorAll('[data-purge]').forEach(btn => {
@@ -746,7 +746,7 @@
       });
     });
 
-    // Moment 5: Receiving
+    // Moment 4B: Receiving
     const quickQs = [
       'How did your 40-company audit handle adverse selection?',
       'What’s your valuation and can you guarantee 25% IRR?',
@@ -804,7 +804,10 @@
     render();
     window.TwinPeopleCorpus?.ensureDirectoryLoaded?.();
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && STATE.modal) { STATE.modal = ''; render(); }
+      if (e.key === 'Escape') {
+        if (STATE.modal) { STATE.modal = ''; render(); }
+        else if (STATE.adjustOpen) { STATE.adjustOpen = false; render(); }
+      }
     });
   }
 
