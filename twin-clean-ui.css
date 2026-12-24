@@ -444,11 +444,13 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 }
 
 /* Step 1 Hero Turn (Centered Open Air Muse First Read) */
-.turn-hero {
+#day1TwinApp section.turn-hero {
+  flex: none;
   padding: 8px 4px 6px;
   display: flex;
   flex-direction: column;
   gap: 15px;
+  scroll-margin-top: 18px;
   animation: fadeRise 280ms var(--ease) both;
 }
 
@@ -523,12 +525,15 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 }
 
 /* Sequential In-Stream Nora Turns (Steps 2–5) */
+#day1TwinApp section.nora-turn,
 .nora-turn {
+  flex: none;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
   position: relative;
+  scroll-margin-top: 18px;
   animation: fadeRise 260ms var(--ease) both;
 }
 
@@ -1287,15 +1292,16 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   gap: 10px;
 }
 
-.path-acc-card {
+#day1TwinApp article.path-acc-card {
   border-radius: 16px;
   background: var(--glass-2);
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  scroll-margin-top: 18px;
   transition: box-shadow 180ms ease;
 }
 
-.path-acc-card.is-open {
+#day1TwinApp article.path-acc-card.is-open {
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -1938,7 +1944,8 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   flex-direction: column;
 }
 
-.stream-row {
+#day1TwinApp article.stream-row {
+  flex: none;
   padding: 11px 16px;
   border-bottom: 1px solid var(--hairline);
   display: grid;
@@ -1947,10 +1954,10 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   align-items: start;
 }
 
-.stream-row:last-child { border-bottom: none; }
-.stream-row.is-new { animation: slideInTop 220ms var(--ease) both; }
-.stream-row.is-type-handoff { background: rgba(16, 185, 129, 0.055); }
-.stream-row.is-stopped { background: rgba(239, 68, 68, 0.055); }
+#day1TwinApp article.stream-row:last-child { border-bottom: none; }
+#day1TwinApp article.stream-row.is-new { animation: slideInTop 220ms var(--ease) both; }
+#day1TwinApp article.stream-row.is-type-handoff { background: rgba(16, 185, 129, 0.055); }
+#day1TwinApp article.stream-row.is-stopped { background: rgba(239, 68, 68, 0.055); }
 
 .stream-dot {
   width: 7px;
@@ -2192,7 +2199,8 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   gap: 10px;
 }
 
-.muse-space-card {
+#day1TwinApp section.muse-space-card {
+  flex: none;
   border-radius: 14px;
   background: var(--glass-2);
   border: 1px solid var(--hairline);
@@ -2203,7 +2211,7 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.muse-space-card.is-pulsing {
+#day1TwinApp section.muse-space-card.is-pulsing {
   animation: spacePulse 900ms var(--ease);
 }
 
@@ -2538,6 +2546,7 @@ body.day1-twin-shell > :not(#day1TwinApp) {
     font-size: 19px;
   }
 
+  #day1TwinApp section.nora-turn,
   .nora-turn {
     grid-template-columns: 1fr;
     gap: 8px;
