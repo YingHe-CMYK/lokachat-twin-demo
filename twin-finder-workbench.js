@@ -49,7 +49,7 @@
   };
 
   const STATE = {
-    mode: 'home',              // 'home' | 'clarify' | 'results'
+    mode: 'home',              // 'home' | 'trypick' | 'clarify' | 'results'
     query: '',
     clarification: null,
     searchResult: null,
@@ -58,6 +58,12 @@
     iteratingAuto: false,
     iterationHistory: [],
     curationNote: '',
+    // P0 Proactive Intent Card, Intervention Point & Try-Pick 5 UI toggles
+    intentEditOpen: false,
+    ivEditOpen: false,
+    ivEditDraft: '',
+    tryPickRejectKey: '',
+    tryPickReasonDraft: '',
     // WorkBuddy-style Twin Similarity & Authorizations Modal (opened by clicking the peeking cartoon Twin)
     twinModalOpen: false,
     twinTuneOpen: false,
@@ -374,7 +380,168 @@
     `;
   }
 
-  /* SCREEN 2A (Home State — WorkBuddy Clean Centered Main Canvas, Zero Left Sidebar) */
+  /* P0 Proactive 6+1 Guessed Intent Card + One-at-a-Time 7-Class Intervention Deck */
+  function renderProactiveIntentDeck(mind) {
+    const ie = window.TwinIntentEngine;
+    if (!ie) return '';
+    const twinName = mind.twinName || 'Nora';
+    const data = ie.getState();
+    const intent = data.intent;
+    const iv = ie.getCurrentIntervention(data);
+    const totalIv = data.interventions.length;
+    const shownNum = Math.min(totalIv, data.shownOrder.length);
+    const acceptedCount = data.metrics.interventionsAccepted || 0;
+
+    return `
+      <section class="p0-deck" aria-label="Proactive Intent Card and Intervention Points">
+        <!-- Left: AI-Guessed 6+1 Intent Card (grows as you accept points) -->
+        <article class="p0-card p0-intent-card">
+          <div class="p0-card-head">
+            <div class="p0-head-left">
+              <span class="p0-kicker">Step 1 · Guessed Intent Card</span>
+              <span class="p0-ver-tag">v${intent.version}</span>
+            </div>
+            <button type="button" class="q-text-btn" data-toggle-intent-edit>${STATE.intentEditOpen ? 'Close' : 'Edit'}</button>
+          </div>
+          <p class="p0-basis">${esc(intent.guessedBecause)}</p>
+
+          ${STATE.intentEditOpen ? `
+            <form class="p0-edit-form" data-intent-edit-form>
+              <label>
+                <span>Want</span>
+                <input type="text" data-ie-want value="${esc(intent.want)}">
+              </label>
+              <div class="p0-edit-row">
+                <label>
+                  <span>For</span>
+                  <input type="text" data-ie-for value="${esc(intent.forWho)}">
+                </label>
+                <label>
+                  <span>Timeframe</span>
+                  <input type="text" data-ie-time value="${esc(intent.timeframe)}">
+                </label>
+              </div>
+              <label>
+                <span>Done looks like</span>
+                <input type="text" data-ie-done value="${esc(intent.successLook)}">
+              </label>
+              <label>
+                <span>Avoid (separate with ;)</span>
+                <input type="text" data-ie-avoid value="${esc((intent.avoid || []).join('; '))}">
+              </label>
+              <div class="p0-edit-foot">
+                <button type="button" class="q-text-btn" data-toggle-intent-edit>Cancel</button>
+                <button type="submit" class="q-btn-navy sm">Save Intent Card</button>
+              </div>
+            </form>
+          ` : `
+            <dl class="p0-fields">
+              <div class="p0-field-row">
+                <dt>Want</dt>
+                <dd><strong>${esc(intent.want)}</strong></dd>
+              </div>
+              <div class="p0-field-split">
+                <div><dt>For</dt><dd>${esc(intent.forWho)}</dd></div>
+                <div><dt>Timeframe</dt><dd>${esc(intent.timeframe)}</dd></div>
+                <div><dt>Deal-oriented</dt><dd>${intent.dealOriented ? 'Yes' : 'No'}</dd></div>
+              </div>
+              <div class="p0-field-row">
+                <dt>Done looks like</dt>
+                <dd>${esc(intent.successLook)}</dd>
+              </div>
+              <div class="p0-field-row">
+                <dt>Avoid</dt>
+                <dd class="p0-chips-wrap">
+                  ${(intent.avoid || []).map(a => `<span class="p0-avoid-chip">${esc(a)}</span>`).join('')}
+                </dd>
+              </div>
+              <div class="p0-field-row is-moves">
+                <dt>Moves to try ${intent.moves?.length ? `(${intent.moves.length})` : ''}</dt>
+                <dd>
+                  ${intent.moves?.length ? `
+                    <div class="p0-moves-list">
+                      ${intent.moves.map(m => `
+                        <div class="p0-move-pill">
+                          <span><em>${esc(m.categoryLabel)}</em> · ${esc(m.text)}</span>
+                          <button type="button" data-remove-move="${esc(m.id)}" aria-label="Remove move">×</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<span class="p0-muted-hint">Tap “Want” on any intervention point on the right to add moves here.</span>`}
+                </dd>
+              </div>
+            </dl>
+          `}
+
+          <div class="p0-card-foot">
+            <span class="p0-foot-meta">${acceptedCount} move${acceptedCount === 1 ? '' : 's'} accepted · ${esc(intent.budgetTier)}</span>
+            <button type="button" class="q-btn-navy sm" data-open-trypick>Enough, try-pick 5 →</button>
+          </div>
+        </article>
+
+        <!-- Right: One-at-a-Time Intervention Point (7 categories · 4 sentences · 5 anti-bias rules) -->
+        <article class="p0-card p0-iv-card ${iv?.isFarDirection ? 'is-far' : ''}">
+          ${iv ? `
+            <div class="p0-card-head">
+              <div class="p0-head-left">
+                <span class="p0-iv-cat">${esc(iv.categoryLabel)}</span>
+                ${iv.isFarDirection ? '<span class="p0-far-badge">Far-direction probe</span>' : ''}
+              </div>
+              <span class="p0-iv-count">${shownNum} / ${totalIv}</span>
+            </div>
+
+            <div class="p0-iv-lines">
+              <div class="p0-iv-line">
+                <span>Change</span>
+                <p><strong>${esc(iv.where)}</strong></p>
+              </div>
+              <div class="p0-iv-line">
+                <span>What shifts</span>
+                <p>${esc(iv.impact)}</p>
+              </div>
+              <div class="p0-iv-line">
+                <span>Cost</span>
+                <p>${esc(iv.cost)}</p>
+              </div>
+              <div class="p0-iv-line is-falsifier">
+                <span>When it’s wrong</span>
+                <p>${esc(iv.falsifier)}</p>
+              </div>
+            </div>
+
+            <p class="p0-iv-basis">${esc(iv.basis)}</p>
+
+            ${STATE.ivEditOpen ? `
+              <form class="p0-iv-edit-form" data-iv-edit-form="${esc(iv.id)}">
+                <input type="text" data-iv-edit-input value="${esc(STATE.ivEditDraft || iv.moveSummary)}" placeholder="Adjust this move in your own words…">
+                <button type="submit" class="q-btn-navy sm">Save &amp; Want</button>
+              </form>
+            ` : ''}
+
+            <div class="p0-iv-actions">
+              <div class="p0-iv-main-btns">
+                <button type="button" class="q-btn-navy sm" data-iv-action="want" data-iv-id="${esc(iv.id)}">Want</button>
+                <button type="button" class="q-btn-soft sm" data-iv-action="reject" data-iv-id="${esc(iv.id)}">Not for me</button>
+                <button type="button" class="q-text-btn" data-iv-action="switch_angle" data-iv-id="${esc(iv.id)}">Different angle →</button>
+              </div>
+              <button type="button" class="q-text-btn p0-edit-want-btn" data-toggle-iv-edit="${esc(iv.id)}">${STATE.ivEditOpen ? 'Cancel edit' : 'Edit & want'}</button>
+            </div>
+          ` : `
+            <div class="p0-iv-done">
+              <span class="p0-kicker">All ${totalIv} intervention points reviewed</span>
+              <p>${esc(twinName)} captured ${acceptedCount} accepted moves and stored your rejected angles so future ranking stays sharp.</p>
+              <div class="p0-iv-done-btns">
+                <button type="button" class="q-btn-navy sm" data-open-trypick>Proceed to try-pick 5 →</button>
+                <button type="button" class="q-text-btn" data-reset-intent>↺ Reset deck</button>
+              </div>
+            </div>
+          `}
+        </article>
+      </section>
+    `;
+  }
+
+  /* SCREEN 2A (Home State — WorkBuddy Clean Centered Main Canvas + P0 Proactive Intent & Intervention Deck) */
   function renderHome(mind) {
     const twinName = mind.twinName || 'Nora';
     const nine = window.TwinPeopleCorpus.getDay1Directory();
@@ -402,6 +569,8 @@
         </div>
 
         ${renderWorkBuddyComposer(mind)}
+
+        ${renderProactiveIntentDeck(mind)}
 
         <!-- WorkBuddy-Style Clean Left-Aligned Suggestion Pills with ↗ -->
         <div class="wb-suggestions" aria-label="Suggested actions from your Twin">
@@ -449,6 +618,98 @@
             </div>
           </section>
         ` : ''}
+      </section>
+    `;
+  }
+
+  /* SCREEN 2-CALIBRATE: Step 2 Try-Pick 5 Calibration (4 aligned + 1 explicit Explorer Pick + Live Re-rank) */
+  function renderTryPick(mind) {
+    const ie = window.TwinIntentEngine;
+    if (!ie) return '';
+    const twinName = mind.twinName || 'Nora';
+    const data = ie.getState();
+    const tp = ie.getTryPickFive(data);
+    const reasonPresets = [
+      'Only backed mature funds',
+      'No buyer-side underwriting proof',
+      'No credible intro path'
+    ];
+
+    return `
+      <section class="scout-canvas-col narrow p0-trypick-col" aria-label="Step 2: Try-pick 5 calibration">
+        <div class="p0-tp-header">
+          <div>
+            <span class="p0-kicker">Step 2 · Try-pick 5 calibration · Round ${tp.round}</span>
+            <h1>Do these 5 people match your Intent?</h1>
+            <p>Mark who fits and who doesn’t — any “Not a fit” writes a hard rule to your Intent Card and re-ranks immediately. Slot #5 is an intentional explorer pick.</p>
+          </div>
+          <div class="p0-tp-meter ${tp.passedLine ? 'is-pass' : ''}">
+            <strong>${tp.agreedCount} / 5 agreed</strong>
+            <small>${tp.passedLine ? '✓ Calibration target met (≥ 4/5)' : 'Target: agree on ≥ 4/5'}</small>
+          </div>
+        </div>
+
+        <div class="p0-tp-intent-strip">
+          <span><strong>Active Intent:</strong> ${esc(data.intent.want)}</span>
+          ${data.intent.avoid?.length ? `<small>Avoid: ${esc(data.intent.avoid.slice(0, 2).join(' · '))}</small>` : ''}
+        </div>
+
+        <div class="p0-tp-list">
+          ${tp.items.map((item, idx) => {
+            const p = item.person;
+            const isYes = item.verdict?.status === 'yes';
+            const rejectOpen = STATE.tryPickRejectKey === item.key;
+            return `
+              <article class="p0-tp-card ${isYes ? 'is-agreed' : ''} ${item.isExplorer ? 'is-explorer' : ''}">
+                <div class="p0-tp-top">
+                  <div class="p0-tp-id">
+                    <span class="q-avatar" aria-hidden="true">
+                      <span>${esc(initialsOf(p.name))}</span>
+                      ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                    </span>
+                    <div>
+                      <div class="p0-tp-name-row">
+                        <strong>${esc(p.name)}</strong>
+                        ${item.isExplorer ? '<span class="p0-explorer-badge">Explorer pick · Twin unsure</span>' : `<span class="p0-slot-num">#${idx + 1}</span>`}
+                      </div>
+                      <span class="p0-tp-role">${esc(p.role)}${p.organization ? ' · ' + esc(p.organization) : ''}</span>
+                    </div>
+                  </div>
+                  <div class="p0-tp-btns">
+                    <button type="button" class="scout-yn-btn ${isYes ? 'is-picked' : ''}" data-tp-yes="${esc(item.key)}">${isYes ? '✓ Right person' : 'Right person'}</button>
+                    <button type="button" class="scout-yn-btn" data-tp-open-no="${esc(item.key)}">Not a fit</button>
+                  </div>
+                </div>
+                <p class="p0-tp-why">${esc(item.whyOneLine)}</p>
+
+                ${rejectOpen ? `
+                  <div class="p0-tp-reject-box">
+                    <small>Why not a fit? (Saved to Intent Card → Avoid, replaces this slot immediately)</small>
+                    <div class="p0-tp-reason-chips">
+                      ${reasonPresets.map(r => `
+                        <button type="button" class="q-chip-soft sm" data-tp-confirm-no="${esc(item.key)}" data-tp-reason="${esc(r)}">${esc(r)}</button>
+                      `).join('')}
+                    </div>
+                    <form class="whisper-revise-form" data-tp-custom-no="${esc(item.key)}">
+                      <input type="text" data-tp-custom-input value="${esc(STATE.tryPickReasonDraft)}" placeholder="Or write your own hard exclusion rule…">
+                      <button type="submit" class="q-text-btn strong">Exclude &amp; re-rank</button>
+                    </form>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="p0-tp-foot">
+          <div class="p0-tp-foot-left">
+            <button type="button" class="q-text-btn" data-go-home>← Back to Intent Card</button>
+            ${tp.decidedCount > 0 ? `<button type="button" class="q-text-btn" data-reset-trypick>↺ Reset picks</button>` : ''}
+          </div>
+          <button type="button" class="q-btn-navy" data-run-from-trypick>
+            ${tp.passedLine ? `Calibrated (${tp.agreedCount}/5) · Run 10-check search →` : `Run 10-check search with ${esc(twinName)} →`}
+          </button>
+        </div>
       </section>
     `;
   }
@@ -1081,9 +1342,11 @@
 
     const mainHtml = STATE.mode === 'home'
       ? (mind.onboarded ? renderHome(mind) : renderOnboarding(mind))
-      : STATE.mode === 'clarify'
-        ? renderClarify(mind)
-        : renderResults(mind);
+      : STATE.mode === 'trypick'
+        ? renderTryPick(mind)
+        : STATE.mode === 'clarify'
+          ? renderClarify(mind)
+          : renderResults(mind);
 
     root.innerHTML = `
       ${renderTopbar(mind)}
@@ -1298,6 +1561,112 @@
       });
     });
     root.querySelector('[data-close-agent-preview]')?.addEventListener('click', () => { STATE.previewAgentId = null; render(); });
+
+    // P0 Proactive Intent Card, Intervention Points & Step 2 Try-Pick 5 handlers
+    root.querySelectorAll('[data-toggle-intent-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.intentEditOpen = !STATE.intentEditOpen;
+        render();
+      });
+    });
+    root.querySelector('[data-intent-edit-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      window.TwinIntentEngine?.updateIntentFields({
+        want: root.querySelector('[data-ie-want]')?.value,
+        forWho: root.querySelector('[data-ie-for]')?.value,
+        timeframe: root.querySelector('[data-ie-time]')?.value,
+        successLook: root.querySelector('[data-ie-done]')?.value,
+        avoidText: root.querySelector('[data-ie-avoid]')?.value
+      });
+      STATE.intentEditOpen = false;
+      render();
+    });
+    root.querySelectorAll('[data-remove-move]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinIntentEngine?.removeMove(btn.dataset.removeMove);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-iv-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.ivEditOpen = false;
+        STATE.ivEditDraft = '';
+        window.TwinIntentEngine?.respondIntervention(btn.dataset.ivId, btn.dataset.ivAction);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-toggle-iv-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.ivEditOpen = !STATE.ivEditOpen;
+        STATE.ivEditDraft = '';
+        render();
+      });
+    });
+    root.querySelector('[data-iv-edit-input]')?.addEventListener('input', e => { STATE.ivEditDraft = e.target.value; });
+    root.querySelector('[data-iv-edit-form]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const ivId = e.currentTarget.dataset.ivEditForm;
+      const val = root.querySelector('[data-iv-edit-input]')?.value?.trim();
+      if (!val) return;
+      STATE.ivEditOpen = false;
+      STATE.ivEditDraft = '';
+      window.TwinIntentEngine?.respondIntervention(ivId, 'want', { editedText: val });
+      render();
+    });
+    root.querySelector('[data-reset-intent]')?.addEventListener('click', () => {
+      window.TwinIntentEngine?.resetAll();
+      render();
+    });
+    root.querySelectorAll('[data-open-trypick]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await window.TwinPeopleCorpus.ensureDirectoryLoaded();
+        STATE.mode = 'trypick';
+        STATE.tryPickRejectKey = '';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    root.querySelectorAll('[data-tp-yes]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.tryPickRejectKey = '';
+        window.TwinIntentEngine?.rateTryPick(btn.dataset.tpYes, 'yes');
+        render();
+      });
+    });
+    root.querySelectorAll('[data-tp-open-no]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.tpOpenNo;
+        STATE.tryPickRejectKey = STATE.tryPickRejectKey === k ? '' : k;
+        STATE.tryPickReasonDraft = '';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-tp-confirm-no]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.tryPickRejectKey = '';
+        window.TwinIntentEngine?.rateTryPick(btn.dataset.tpConfirmNo, 'no', btn.dataset.tpReason);
+        render();
+      });
+    });
+    root.querySelector('[data-tp-custom-input]')?.addEventListener('input', e => { STATE.tryPickReasonDraft = e.target.value; });
+    root.querySelector('[data-tp-custom-no]')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const k = e.currentTarget.dataset.tpCustomNo;
+      const reason = root.querySelector('[data-tp-custom-input]')?.value?.trim() || 'Not a fit for active Intent';
+      STATE.tryPickRejectKey = '';
+      STATE.tryPickReasonDraft = '';
+      window.TwinIntentEngine?.rateTryPick(k, 'no', reason);
+      render();
+    });
+    root.querySelector('[data-reset-trypick]')?.addEventListener('click', () => {
+      STATE.tryPickRejectKey = '';
+      window.TwinIntentEngine?.resetTryPick();
+      render();
+    });
+    root.querySelector('[data-run-from-trypick]')?.addEventListener('click', () => {
+      const q = window.TwinIntentEngine?.buildSearchQueryFromIntent() || window.TwinMindEngine.getState().currentGoal;
+      void runSearch(q, { bypassClarify: true });
+    });
 
     // Home suggestions
     const homeQueries = [

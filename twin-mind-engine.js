@@ -408,6 +408,12 @@
       markTaskDone(s, 't_search');
     }
 
+    if (event.type === 'intent_intervention_accepted' && event.label) {
+      markTaskDone(s, 't_tom');
+      s.attention.lastFlash = `Added move to Intent Card: ${clipWords(event.label, 54)}`;
+      addMemory(s, `Accepted intervention move: ${clipWords(event.label, 68)}`);
+    }
+
     if (event.type === 'batch_iterated' && event.round) {
       markTaskDone(s, 't_iterate');
       s.attention.lastFlash = `Auto-iterated low-match batch → ${event.avgMatch}% avg match.`;
