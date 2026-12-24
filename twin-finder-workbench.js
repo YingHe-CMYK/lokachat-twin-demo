@@ -440,14 +440,14 @@
     if (/Switched to direct founder contact/i.test(s)) {
       return '已为你切回老板本人直接联系——AI 助理先退下了。';
     }
+    if (/Hi — I[’']m an AI Twin representing the founder/i.test(s)) {
+      return `你好，我是 ${twinName}，老板的 AI 助理（不是本人）。我只按老板给的资料回答基础问题，绝不乱报价、不谈条件、不画大饼；聊天记录老板都能看到，涉及底线的问题会直接转给老板本人回你。`;
+    }
     if (/forwarded|escalat|cannot discuss|valuation|IRR|other investors|not covered in my approved/i.test(s)) {
       return '估值、保底收益和其他投资方的隐私，老板定死规矩我不能代答。我已经原封不动转给老板本人，放在下面「见面之前看一眼」里等他亲自回你。';
     }
     if (/40-company|40 recurring-revenue|billing|cohort|adverse selection|payment/i.test(s)) {
       return '按最新核对的资料：我们翻了 40 家订阅公司过去 18 个月的真实收款流水，发现掉单大户主要集中在小客户里；直接看真实收款后，踩坑率降了 62%。1 页脱敏清单随时可以发你核对。';
-    }
-    if (/I am an AI Twin|AI Twin representing the founder|AI Twin \(not the founder/i.test(s)) {
-      return `你好，我是 ${twinName}，老板的 AI 助理（不是本人）。我只按老板给的资料回答基础问题，绝不乱报价、不谈条件、不画大饼；聊天记录老板都能看到，涉及底线的问题会直接转给老板本人回你。`;
     }
     return s;
   }

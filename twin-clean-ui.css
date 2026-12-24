@@ -3380,9 +3380,9 @@ body.day1-twin-shell {
 }
 .v19-reason-row b { font-size: 12px; font-weight: 600; color: var(--ink-3); }
 .v19-reason-row span { color: var(--ink); }
-.v19-inline-nudge-btn {
+#day1TwinApp .v19-inline-nudge-btn {
   margin-left: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 560;
   color: var(--sig-iris);
   text-decoration: underline;
