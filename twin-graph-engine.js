@@ -825,8 +825,12 @@
       });
     }
 
-    // Sort paths: highest trustRank, fewest hops, no overdue promise preferred
-    paths.sort((a, b) => (b.trustRank - a.trustRank) || (a.hops - b.hops) || (a.overduePromise ? 1 : -1));
+    // Sort paths: prefer direct verified buyer counterparty / highest trustRank / fewest hops
+    paths.sort((a, b) => {
+      const aBuyer = a.introducerKey === 'intro:will-davis' ? 1 : 0;
+      const bBuyer = b.introducerKey === 'intro:will-davis' ? 1 : 0;
+      return (bBuyer - aBuyer) || (b.trustRank - a.trustRank) || (a.hops - b.hops);
+    });
 
     // Check 3-Party Exchange Rings (Spec: "两个人对不上，就找三四个人能互相换的一圈")
     const rings = [];

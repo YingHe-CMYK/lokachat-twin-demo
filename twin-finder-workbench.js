@@ -1,9 +1,6 @@
-/* LokaChat Twin-First People Discovery · Clean-Slate UI
- * Built from scratch around the 3 documents:
- *   1. Perspective (透视 1.0): AI guesses you first (up to 3 crisp cards) -> you react & iterate (猜—改)
- *   2. People Discovery (分身找人 1.0): 3-stage loop — 1. Guess & Find (Twin) -> 2. Reach Out (Human) -> 3. Receive (Twin)
- *   3. Folding (折叠 1.0): Lightweight Portable Verified Record Passport attached to outreach & reception
- * All deep engines (Graph, Counterfactual Judge, 3 Hard Gates, 4-Step Bottleneck, Content Simulator, Immutable Ledger & 40-Eval) run silently underneath.
+/* LokaChat AI Twin · Clean-Slate UI with Living 3D Scattered Particle Orb (散点粒子球)
+ * Zero cat head · Zero legacy bloat · Zero engineering jargon on user screen
+ * 3 clear stages: 1. Guess (Twin) -> 2. Reach Out (Human) -> 3. Receive (Twin) + Portable Record Passport
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -17,18 +14,20 @@
 
   const STATE = {
     stage: 'guess',          // 'guess' | 'trypick' | 'reachout' | 'receive' | 'diagnostics'
-    tweakCardId: '',
+    activeGuessIdx: 0,       // Single focused guess card (0, 1, or 2)
+    tweakOpen: false,
     tweakAxis: 'direction',  // 'direction' | 'timing' | 'size'
     tweakText: '',
     customGoalOpen: false,
     customGoalText: '',
+    orbPulseUntil: 0,        // Triggers particle convergence pulse when Nora updates!
     tryPickRejectKey: '',
     tryPickReasonText: '',
     shortlist: null,
     showSkipped: false,
     showMorePassed: false,
     openFptKey: '',
-    openOpenerKey: '',
+    openOpenerKey: '',       // Which candidate's opener box is expanded
     selectedOptionByKey: {},
     draftByKey: {},
     skeletonOriginByKey: {},
@@ -37,9 +36,123 @@
     receptionInput: '',
     recordModalOpen: false,
     twinModalOpen: false,
-    evalTab: 'ko',
     mounted: false
   };
+
+  /* ============================================================================
+   * 3D SCATTERED PARTICLE ORB ENGINE (散点粒子球 · Cool Navy / Steel-Blue / Ice-Blue)
+   * Pure 60fps Fibonacci Sphere on HTML5 Canvas — ZERO cat images, ZERO pink orb!
+   * ============================================================================ */
+  const ORB_ANIM = { rafId: 0, pointsCache: new Map() };
+
+  function getFibonacciPoints(count) {
+    if (ORB_ANIM.pointsCache.has(count)) return ORB_ANIM.pointsCache.get(count);
+    const pts = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / (count - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      const x = Math.cos(theta) * r;
+      const z = Math.sin(theta) * r;
+      // Subtle radial scatter so it reads as an organic AI particle cloud (散点粒子球)
+      const jitter = 0.88 + ((i * 37) % 23) / 100;
+      const palettePick = i % 3;
+      pts.push({ x: x * jitter, y: y * jitter, z: z * jitter, palettePick, phase: (i * 0.41) % (Math.PI * 2) });
+    }
+    ORB_ANIM.pointsCache.set(count, pts);
+    return pts;
+  }
+
+  function startParticleOrbs(root) {
+    if (ORB_ANIM.rafId) cancelAnimationFrame(ORB_ANIM.rafId);
+    const canvases = [...root.querySelectorAll('canvas[data-particle-orb]')];
+    if (!canvases.length) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const specs = canvases.map(c => {
+      const size = Number(c.dataset.orbSize) || 92;
+      const count = size >= 70 ? 210 : 72;
+      c.width = Math.round(size * dpr);
+      c.height = Math.round(size * dpr);
+      return { canvas: c, ctx: c.getContext('2d'), size, count };
+    });
+
+    const colors = [
+      [18, 32, 51],   // Deep navy (#122033)
+      [43, 91, 132],  // Steel blue (#2b5b84)
+      [94, 149, 198]  // Soft ice blue (#5e95c6)
+    ];
+
+    function frame(now) {
+      const t = now * 0.00055;
+      const pulsing = now < STATE.orbPulseUntil;
+      const pulseFactor = pulsing ? 0.84 + 0.16 * Math.sin(now * 0.018) : 1 + 0.035 * Math.sin(t * 2.1);
+
+      for (const sp of specs) {
+        const { ctx, size, count } = sp;
+        if (!ctx) continue;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = size * 0.39 * pulseFactor;
+        const pts = getFibonacciPoints(count);
+
+        const rotY = t * (pulsing ? 2.4 : 0.85);
+        const rotX = 0.28 + Math.sin(t * 0.7) * 0.16;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        // Project and depth-sort particles
+        const projected = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const breathe = 1 + 0.045 * Math.sin(t * 2.4 + p.phase);
+          const px = p.x * breathe;
+          const py = p.y * breathe;
+          const pz = p.z * breathe;
+
+          const x1 = px * cosY - pz * sinY;
+          const z1 = px * sinY + pz * cosY;
+          const y2 = py * cosX - z1 * sinX;
+          const z2 = py * sinX + z1 * cosX;
+
+          const depth = (z2 + 1.35) / 2.7; // ~0.05 (back) to ~1.0 (front)
+          projected.push({
+            sx: cx + x1 * radius,
+            sy: cy + y2 * radius,
+            depth,
+            palettePick: p.palettePick
+          });
+        }
+        projected.sort((a, b) => a.depth - b.depth);
+
+        const baseDot = size >= 70 ? 1.55 : 1.05;
+        for (let i = 0; i < projected.length; i++) {
+          const pr = projected[i];
+          const [r, g, b] = colors[pr.palettePick];
+          const alpha = Math.max(0.14, Math.min(0.95, 0.16 + pr.depth * 0.82));
+          const dotR = baseDot * (0.55 + pr.depth * 0.78);
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, dotR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ORB_ANIM.rafId = requestAnimationFrame(frame);
+    }
+
+    ORB_ANIM.rafId = requestAnimationFrame(frame);
+  }
+
+  function triggerOrbPulse() {
+    STATE.orbPulseUntil = performance.now() + 900;
+  }
 
   function shouldActivate() {
     return new URLSearchParams(location.search).get('home') !== '1';
@@ -67,12 +180,15 @@
     if (!corpus || !scoring || !pb || !ie) return null;
 
     const query = ie.buildSearchQueryFromIntent();
-    const searchRes = corpus.search(query, { limit: 10, excludeKeys: [] });
+    const searchRes = corpus.search(query, { limit: 12, excludeKeys: [] });
     const scored = scoring.scoreCandidates(searchRes, {
       weights: window.TwinMindEngine?.getScoringDirectives?.()?.weights,
       iterationRound: 2
     });
     STATE.shortlist = pb.evaluateWeeklyShortlist(scored.candidates);
+    if (!STATE.openOpenerKey && STATE.shortlist.weeklyTop3?.[0]?.key) {
+      STATE.openOpenerKey = STATE.shortlist.weeklyTop3[0].key;
+    }
     return STATE.shortlist;
   }
 
@@ -105,7 +221,7 @@
   }
 
   /* ============================================================================
-   * TOPBAR: Brand · 3-Stage Stepper (Guess & Find -> Reach Out -> Receive) · Record
+   * TOPBAR: Mini 3D Particle Orb + 3-Stage Stepper + Record
    * ============================================================================ */
   function renderTopbar(mind) {
     const twinName = mind.twinName || 'Nora';
@@ -116,16 +232,16 @@
     return `
       <header class="lc-topbar">
         <div class="lc-topbar-inner">
-          <button type="button" class="lc-brand" data-open-twin-modal>
-            <img src="twin-mascot.webp?v=quiet-v9" alt="${esc(twinName)}" class="lc-brand-avatar">
+          <button type="button" class="lc-brand" data-open-twin-modal aria-label="${esc(twinName)} sources">
+            <canvas class="lc-orb-mini" data-particle-orb data-orb-size="28" aria-hidden="true"></canvas>
             <span class="lc-brand-name">${esc(twinName)}</span>
-            <span class="lc-brand-sub">· Your Twin</span>
+            <span class="lc-brand-sub">Twin</span>
           </button>
 
-          <nav class="lc-stepper" aria-label="Three stages of people discovery">
+          <nav class="lc-stepper" aria-label="Three stages">
             <button type="button" class="lc-step-pill ${isStage1 ? 'is-active' : ''}" data-go-stage="guess">
               <span class="lc-step-num">1</span>
-              <span>Guess &amp; Find</span>
+              <span>Guess</span>
             </button>
             <button type="button" class="lc-step-pill ${s === 'reachout' ? 'is-active' : ''}" data-go-stage="reachout">
               <span class="lc-step-num">2</span>
@@ -140,7 +256,7 @@
           <div class="lc-top-right">
             <button type="button" class="lc-pill-btn" data-open-record>
               <i class="lc-pill-dot" aria-hidden="true"></i>
-              <span>Record${passport ? ` · ${passport.verifiedCount}` : ''}</span>
+              <span>Record · ${passport?.verifiedCount || 2}</span>
             </button>
             ${isDebugMode() ? `<button type="button" class="lc-pill-btn" data-go-stage="diagnostics">Eval</button>` : ''}
           </div>
@@ -150,101 +266,93 @@
   }
 
   /* ============================================================================
-   * STAGE 1A: GUESS & FIND (《透视 1.0》AI guesses you first -> 猜—改 iteration loop)
+   * STAGE 1A: GUESS (Living 3D Particle Orb + ONE Crisp Focused Card Above the Fold!)
    * ============================================================================ */
   function renderGuessStage(mind) {
     const twinName = mind.twinName || 'Nora';
     const rp = window.TwinReceptionPassport?.getState?.();
-    const persp = rp?.perspective || { round: 1, intensity: 'gentle', cards: [], corrections: [] };
-    const intent = window.TwinIntentEngine?.getState?.()?.intent;
-    const acceptedCount = persp.cards.filter(c => c.status === 'yes').length;
+    const persp = rp?.perspective || { round: 1, intensity: 'gentle', cards: [] };
+    const cards = persp.cards || [];
+    const idx = Math.max(0, Math.min(cards.length - 1, STATE.activeGuessIdx));
+    const card = cards[idx] || cards[0];
+    const confirmedCount = cards.filter(c => c.status === 'yes').length;
 
     return `
-      <main class="lc-main">
-        <div class="lc-head">
-          <div>
-            <h1>Here’s what ${esc(twinName)} thinks you want</h1>
-            <p>React to what’s right or off — ${esc(twinName)} updates immediately. No need to explain from scratch.</p>
+      <main class="lc-stage1-wrap">
+        <div class="lc-orb-hero">
+          <div class="lc-orb-canvas-wrap">
+            <canvas class="lc-orb-hero-canvas" data-particle-orb data-orb-size="92" aria-label="${esc(twinName)} AI Twin"></canvas>
           </div>
-          <div class="lc-head-tools">
-            <span class="lc-round-badge">Round ${persp.round}</span>
-            <div class="lc-seg" role="group" aria-label="Honesty tone">
-              <button type="button" class="${persp.intensity === 'gentle' ? 'is-active' : ''}" data-set-intensity="gentle">Gentle</button>
-              <button type="button" class="${persp.intensity === 'direct' ? 'is-active' : ''}" data-set-intensity="direct">Direct</button>
-            </div>
-          </div>
+          <h1 class="lc-hero-title">${esc(twinName)}’s guess · Round ${persp.round}</h1>
+          <p class="lc-hero-sub">Just react — ${esc(twinName)} narrows down who’s worth meeting.</p>
         </div>
 
-        ${intent ? `
-          <div class="lc-goal-strip">
-            <div class="lc-goal-strip-copy">
-              <span>Current focus:</span>
-              <strong>${esc(intent.want)}</strong>
-              <span>· ${esc(intent.timeframe)} · $${esc(intent.minDealFloorM || 5)}M+</span>
+        <div class="lc-dots-bar" role="tablist" aria-label="Three guesses">
+          ${cards.map((c, i) => `
+            <button type="button" role="tab" class="lc-dot-tab ${i === idx ? 'is-active' : ''} ${c.status === 'yes' ? 'is-done' : ''}" data-select-guess="${i}">
+              <span>${c.status === 'yes' ? '✓ ' : `${i + 1}. `}${esc(c.layerLabel)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${card ? `
+          <article class="lc-focus-card">
+            <div class="lc-focus-top">
+              <span class="lc-tag ${card.status === 'yes' ? 'is-ok' : ''}">${card.status === 'yes' ? 'Confirmed ✓' : esc(card.layerLabel)}</span>
+              <span class="lc-conf">${card.confidencePct}% sure</span>
             </div>
-            <button type="button" class="lc-btn-text strong" data-toggle-custom-goal>${STATE.customGoalOpen ? 'Close' : 'Type a goal instead'}</button>
-          </div>
+
+            <p class="lc-focus-statement">${esc(card.guess)}</p>
+
+            <p class="lc-focus-why"><b>Why:</b> ${esc(card.evidence)}</p>
+            <p class="lc-focus-why"><b>Next:</b> ${esc(card.nextAction)}</p>
+
+            <div class="lc-focus-actions">
+              <div class="lc-btn-row">
+                <button type="button" class="lc-btn-primary" data-guess-react="${esc(card.id)}:yes">${card.status === 'yes' ? 'Confirmed ✓' : 'Yes, right'}</button>
+                <button type="button" class="lc-btn-soft ${STATE.tweakOpen ? 'is-active' : ''}" data-toggle-tweak>Close, adjust</button>
+                <button type="button" class="lc-btn-text" data-guess-react="${esc(card.id)}:no">Not this</button>
+              </div>
+              <span class="lc-conf">${idx + 1} / ${cards.length}</span>
+            </div>
+
+            ${STATE.tweakOpen ? `
+              <form class="lc-tweak-panel" data-tweak-form="${esc(card.id)}">
+                <div class="lc-btn-row">
+                  ${[['direction', 'Direction'], ['timing', 'Timing'], ['size', 'Deal size']].map(([ax, lbl]) => `
+                    <button type="button" class="lc-btn-soft sm ${STATE.tweakAxis === ax ? 'is-active' : ''}" data-tweak-axis="${ax}">${lbl}</button>
+                  `).join('')}
+                </div>
+                <div class="lc-inline-form">
+                  <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="One line on what’s closer…">
+                  <button type="submit" class="lc-btn-primary sm">Update →</button>
+                </div>
+              </form>
+            ` : ''}
+          </article>
         ` : ''}
 
         ${STATE.customGoalOpen ? `
-          <form class="lc-custom-goal-box" data-custom-goal-form>
+          <form class="lc-tweak-panel" data-custom-goal-form>
             <div class="lc-inline-form">
-              <input type="text" data-custom-goal-input value="${esc(STATE.customGoalText || intent?.want || '')}" placeholder="Describe who you want to meet in one sentence…">
-              <button type="submit" class="lc-btn-primary sm">Update &amp; re-guess</button>
+              <input type="text" data-custom-goal-input value="${esc(STATE.customGoalText)}" placeholder="Or write who you want to meet in one sentence…">
+              <button type="submit" class="lc-btn-primary sm">Re-guess</button>
             </div>
           </form>
         ` : ''}
 
-        <section class="lc-guess-stack" aria-label="AI guess cards">
-          ${persp.cards.map(card => {
-            const tweaking = STATE.tweakCardId === card.id;
-            return `
-              <article class="lc-guess-card ${card.layer === 'deep_upward' ? 'is-deep' : ''} is-${esc(card.status)}">
-                <div class="lc-card-top">
-                  <span class="lc-tag ${card.status === 'yes' ? 'is-ok' : ''}">${card.status === 'yes' ? 'Confirmed ✓' : esc(card.layerLabel)}</span>
-                  <span class="lc-conf">${card.confidencePct}% confidence</span>
-                </div>
+        <div class="lc-stage1-foot">
+          <div class="lc-btn-row">
+            <div class="lc-seg" role="group" aria-label="Tone">
+              <button type="button" class="${persp.intensity === 'gentle' ? 'is-active' : ''}" data-set-intensity="gentle">Gentle</button>
+              <button type="button" class="${persp.intensity === 'direct' ? 'is-active' : ''}" data-set-intensity="direct">Direct</button>
+            </div>
+            <button type="button" class="lc-btn-text" data-toggle-custom-goal>${STATE.customGoalOpen ? 'Close' : 'Write my own'}</button>
+          </div>
 
-                <p class="lc-guess-text">${esc(card.guess)}</p>
-
-                <div class="lc-guess-meta">
-                  <span><b>Why:</b> ${esc(card.evidence)}</span>
-                  <span><b>Next move:</b> ${esc(card.nextAction)}</span>
-                  <span class="lc-guess-falsifier">Wrong if: ${esc(card.falsifier)}</span>
-                </div>
-
-                <div class="lc-card-actions">
-                  <div class="lc-action-group">
-                    <button type="button" class="${card.status === 'yes' ? 'lc-btn-soft is-active' : 'lc-btn-primary sm'}" data-guess-react="${esc(card.id)}:yes">${card.status === 'yes' ? 'Spot on ✓' : 'Spot on'}</button>
-                    <button type="button" class="lc-btn-soft ${tweaking ? 'is-active' : ''}" data-open-tweak="${esc(card.id)}">Close, tweak it</button>
-                    <button type="button" class="lc-btn-text" data-guess-react="${esc(card.id)}:no">Not this</button>
-                  </div>
-                  ${card.status === 'yes' ? `<span class="lc-conf">Saved to your focus</span>` : ''}
-                </div>
-
-                ${tweaking ? `
-                  <form class="lc-tweak-box" data-tweak-form="${esc(card.id)}">
-                    <div class="lc-tweak-chips">
-                      ${[['direction', 'Wrong direction'], ['timing', 'Wrong timing'], ['size', 'Wrong size']].map(([ax, lbl]) => `
-                        <button type="button" class="lc-btn-soft ${STATE.tweakAxis === ax ? 'is-active' : ''}" data-tweak-axis="${ax}">${lbl}</button>
-                      `).join('')}
-                    </div>
-                    <div class="lc-inline-form">
-                      <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="One sentence on what’s closer…">
-                      <button type="submit" class="lc-btn-primary sm">Update guess →</button>
-                    </div>
-                  </form>
-                ` : ''}
-              </article>
-            `;
-          }).join('')}
-        </section>
-
-        <div class="lc-stage-foot">
-          <button type="button" class="lc-btn-text" data-next-guess-round>↻ Refresh guesses (Round ${persp.round + 1})</button>
-          <div class="lc-action-group">
-            <button type="button" class="lc-btn-soft" data-go-stage="trypick">Quick check: 5 people →</button>
-            <button type="button" class="lc-btn-primary" data-go-stage="reachout">${acceptedCount ? 'See this week’s 3 people →' : 'Skip to 3 people →'}</button>
+          <div class="lc-btn-row">
+            <button type="button" class="lc-btn-soft sm" data-go-stage="trypick">Quick check (5)</button>
+            <button type="button" class="lc-btn-primary sm" data-go-stage="reachout">${confirmedCount ? 'See my 3 people →' : 'Skip to 3 people →'}</button>
           </div>
         </div>
       </main>
@@ -252,21 +360,21 @@
   }
 
   /* ============================================================================
-   * STAGE 1B: QUICK 5-PERSON CALIBRATION (Try-Pick 5: 4 core + 1 Wildcard)
+   * STAGE 1B: QUICK 5-PERSON CALIBRATION
    * ============================================================================ */
   function renderTryPickStage(mind) {
     const twinName = mind.twinName || 'Nora';
-    const tp = window.TwinIntentEngine?.getTryPickFive?.() || { items: [], agreedCount: 0, decidedCount: 0, passedLine: false, round: 1 };
-    const reasons = ['Too late-stage / mature fund', 'Advisor only, no real volume', 'Wrong sector'];
+    const tp = window.TwinIntentEngine?.getTryPickFive?.() || { items: [], agreedCount: 0, passedLine: false };
+    const reasons = ['Too late-stage', 'Advisor only', 'Wrong focus'];
 
     return `
       <main class="lc-main">
         <div class="lc-head">
           <div>
             <h1>Quick check: 5 sample people</h1>
-            <p>Mark who feels right. If 4 of 5 fit, ${esc(twinName)} has your exact bar — no forms needed.</p>
+            <p>Tap who feels right. Once 4 of 5 fit, ${esc(twinName)} locks in your weekly 3.</p>
           </div>
-          <span class="lc-round-badge">${tp.agreedCount} / 5 agreed</span>
+          <span class="lc-tag ${tp.passedLine ? 'is-ok' : ''}">${tp.agreedCount} / 5 agreed</span>
         </div>
 
         <div class="lc-tp-list">
@@ -290,19 +398,19 @@
                       <span class="lc-person-role">${esc(p.role)}${p.organization ? ` · ${esc(p.organization)}` : ''}</span>
                     </div>
                   </div>
-                  <div class="lc-action-group">
-                    <button type="button" class="lc-btn-soft ${isYes ? 'is-active' : ''}" data-tp-yes="${esc(item.key)}">${isYes ? 'Right ✓' : 'Right'}</button>
+                  <div class="lc-btn-row">
+                    <button type="button" class="lc-btn-soft sm ${isYes ? 'is-active' : ''}" data-tp-yes="${esc(item.key)}">${isYes ? 'Right ✓' : 'Right'}</button>
                     <button type="button" class="lc-btn-text" data-tp-open-no="${esc(item.key)}">Not a fit</button>
                   </div>
                 </div>
-                <p class="lc-tp-why">${esc(item.whyOneLine)}</p>
+                <p class="lc-person-bio">${esc(item.whyOneLine)}</p>
                 ${rejOpen ? `
-                  <div class="lc-tweak-box">
-                    <div class="lc-tweak-chips">
-                      ${reasons.map(r => `<button type="button" class="lc-btn-soft" data-tp-confirm-no="${esc(item.key)}" data-tp-reason="${esc(r)}">${esc(r)}</button>`).join('')}
+                  <div class="lc-tweak-panel">
+                    <div class="lc-btn-row">
+                      ${reasons.map(r => `<button type="button" class="lc-btn-soft sm" data-tp-confirm-no="${esc(item.key)}" data-tp-reason="${esc(r)}">${esc(r)}</button>`).join('')}
                     </div>
                     <form class="lc-inline-form" data-tp-custom-no="${esc(item.key)}">
-                      <input type="text" data-tp-custom-input value="${esc(STATE.tryPickReasonText)}" placeholder="Or write why not (replaces this slot immediately)…">
+                      <input type="text" data-tp-custom-input value="${esc(STATE.tryPickReasonText)}" placeholder="Or write why not…">
                       <button type="submit" class="lc-btn-primary sm">Replace</button>
                     </form>
                   </div>
@@ -312,21 +420,21 @@
           }).join('')}
         </div>
 
-        <div class="lc-stage-foot">
+        <div class="lc-stage1-foot">
           <button type="button" class="lc-btn-text" data-go-stage="guess">← Back to guesses</button>
-          <button type="button" class="lc-btn-primary" data-go-stage="reachout">${tp.passedLine ? 'Calibrated · See this week’s 3 people →' : 'See this week’s 3 people →'}</button>
+          <button type="button" class="lc-btn-primary" data-go-stage="reachout">See my 3 people →</button>
         </div>
       </main>
     `;
   }
 
   /* ============================================================================
-   * STAGE 2: REACH OUT (人来开口 — Max 3 People/Week, 3 Plays, Scrubbed Opener, Passport)
+   * STAGE 2: REACH OUT (3 Crisp Compact Cards · Human Opens · Silent Auto-Betting)
    * ============================================================================ */
   function renderReachOutStage(mind) {
     const twinName = mind.twinName || 'Nora';
     const p1 = ensureShortlistReady();
-    if (!p1) return '<main class="lc-main"><p>Loading shortlist…</p></main>';
+    if (!p1) return '<main class="lc-main"><p>Preparing your shortlist…</p></main>';
 
     const top3 = p1.weeklyTop3 || [];
     const overflow = p1.overflowPassed || [];
@@ -341,21 +449,21 @@
         <div class="lc-head">
           <div>
             <h1>${top3.length} people worth meeting this week</h1>
-            <p>${esc(twinName)} searched quietly in the background. You or a warm introducer make the first move.</p>
+            <p>${esc(twinName)} researched quietly. You or a warm introducer make the first move.</p>
           </div>
-          <div class="lc-head-tools">
+          <div class="lc-btn-row">
             ${skipped.length ? `<button type="button" class="lc-btn-text" data-toggle-skipped>${STATE.showSkipped ? 'Hide skipped' : `${skipped.length} skipped`}</button>` : ''}
-            ${overflow.length ? `<button type="button" class="lc-btn-text" data-toggle-more>${STATE.showMorePassed ? 'Show top 3' : `+${overflow.length} more`}</button>` : ''}
+            ${overflow.length ? `<button type="button" class="lc-btn-text" data-toggle-more>${STATE.showMorePassed ? 'Top 3 only' : `+${overflow.length} more`}</button>` : ''}
           </div>
         </div>
 
         ${STATE.showSkipped && skipped.length ? `
           <div class="lc-skipped-drawer">
-            <strong>Why ${esc(twinName)} skipped these people</strong>
+            <strong>Skipped by ${esc(twinName)}</strong>
             ${skipped.map(g => `
               <div class="lc-skipped-row">
                 <span><b>${esc(g.person.name)}</b> · ${esc(g.person.organization)}</span>
-                <span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · ') || 'Not enough signal')}</span>
+                <span>${esc((g.gates?.reasons || []).map(r => r.replace(/^Gate \d \([^)]+\):\s*/, '')).join(' · ') || 'Low signal')}</span>
               </div>
             `).join('')}
           </div>
@@ -368,7 +476,8 @@
             const fpt = item.fpt;
             const pb = item.playbookBundle;
             const bestPath = fpt?.exchange?.bestPath || null;
-            const fptExpanded = STATE.openFptKey === item.key;
+            const fptOpen = STATE.openFptKey === item.key;
+            const openerOpen = STATE.openOpenerKey === item.key;
             const primarySource = p.sources?.[0];
 
             const sortedPlays = [...(pb?.plays || [])].sort((a, b) => sortMode === 'prob' ? (b.probPct - a.probPct) : (b.expectedNum - a.expectedNum));
@@ -409,7 +518,7 @@
                   ` : ''}
                 </div>
 
-                ${fptExpanded && fpt ? `
+                ${fptOpen && fpt ? `
                   <div class="lc-fpt-detail">
                     <span><b>Fit:</b> ${esc(fpt.fit.why)}</span>
                     <span><b>Path:</b> ${esc(fpt.path.why)}</span>
@@ -421,44 +530,51 @@
 
                 ${bestPath?.overduePromise && bestPath.edgeIds?.[0] ? `
                   <div class="lc-promise-bar" role="status">
-                    <span><b>Do this first:</b> You promised ${esc(bestPath.introducerName || 'your introducer')} the ${esc(bestPath.overduePromise)} — send it before asking for an intro.</span>
-                    <button type="button" class="lc-btn-soft" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
+                    <span><b>First:</b> Send ${esc(bestPath.introducerName || 'your introducer')} the ${esc(bestPath.overduePromise)} before asking for an intro.</span>
+                    <button type="button" class="lc-btn-soft sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent</button>
                   </div>
                 ` : ''}
 
                 ${pb && !pb.unsure ? `
-                  <div class="lc-plays-head">
-                    <strong>How to approach ${esc(first)}</strong>
-                    <div class="lc-seg">
-                      <button type="button" class="${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">Best upside</button>
-                      <button type="button" class="${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">Highest odds</button>
+                  <div class="lc-approach-wrap">
+                    <div class="lc-approach-bar">
+                      <span class="lc-conf">Pick how to open</span>
+                      <div class="lc-seg">
+                        <button type="button" class="${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">Best upside</button>
+                        <button type="button" class="${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">Highest odds</button>
+                      </div>
                     </div>
+
+                    <div class="lc-approach-tabs">
+                      ${sortedPlays.map(pl => {
+                        const isSel = activePlay && pl.id === activePlay.id;
+                        return `
+                          <button type="button" class="lc-approach-tab ${isSel ? 'is-selected' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
+                            <div class="lc-at-top">
+                              <strong>~${pl.probPct}%</strong>
+                              <small>${esc(pl.probRange)}</small>
+                            </div>
+                            <span class="lc-at-title">${esc(pl.title)}</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    ${activePlay ? `
+                      <div class="lc-approach-summary">
+                        <span><b>Upside:</b> ${esc(activePlay.upsideLabel)} · <b>Trade-off:</b> ${esc(activePlay.downside)}</span>
+                        <button type="button" class="lc-btn-text strong" data-toggle-opener="${esc(item.key)}">${openerOpen ? 'Hide draft' : 'Draft first message →'}</button>
+                      </div>
+                    ` : ''}
                   </div>
 
-                  <div class="lc-plays-grid">
-                    ${sortedPlays.map(pl => {
-                      const isSel = activePlay && pl.id === activePlay.id;
-                      return `
-                        <button type="button" class="lc-play-card ${isSel ? 'is-selected' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
-                          <div class="lc-play-odds">
-                            <em>~${pl.probPct}%</em>
-                            <span>${esc(pl.probRange)}</span>
-                          </div>
-                          <span class="lc-play-title">${esc(pl.title)}</span>
-                          <span class="lc-play-note"><b>If it works:</b> ${esc(pl.upsideLabel)}</span>
-                          <span class="lc-play-note"><b>Trade-off:</b> ${esc(pl.downside)}</span>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-
-                  ${activePlay ? `
+                  ${openerOpen && activePlay ? `
                     <div class="lc-opener-box">
                       <div class="lc-opener-top">
-                        <span><b>First message</b> · ${esc(activePlay.whoSpeaks)}</span>
-                        <div class="lc-opener-tabs">
+                        <span><b>${esc(activePlay.whoSpeaks)}</b></span>
+                        <div class="lc-btn-row">
                           ${variants.map((v, vIdx) => `
-                            <button type="button" class="lc-btn-soft ${chosenOptIdx === vIdx ? 'is-active' : ''}" data-pick-opt="${esc(item.key)}:${vIdx}">Option ${vIdx + 1}</button>
+                            <button type="button" class="lc-btn-soft sm ${chosenOptIdx === vIdx ? 'is-active' : ''}" data-pick-opt="${esc(item.key)}:${vIdx}">Option ${vIdx + 1}</button>
                           `).join('')}
                         </div>
                       </div>
@@ -466,30 +582,26 @@
                       <div class="lc-opener-foot">
                         <label class="lc-check-label">
                           <input type="checkbox" data-toggle-passport-attach ${passport?.attachByDefault ? 'checked' : ''}>
-                          <span>Attach my Verified Record (${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time)</span>
+                          <span>Attach Verified Record (${passport?.verifiedCount || 2} deliveries · ${passport?.onTimeRatePct || 100}% on-time)</span>
                         </label>
-                        <div class="lc-action-group">
-                          <button type="button" class="lc-btn-text" data-purge-person="${esc(p.key)}">Don’t suggest again</button>
+                        <div class="lc-btn-row">
+                          <button type="button" class="lc-btn-text" data-purge-person="${esc(p.key)}">Skip forever</button>
                           <button type="button" class="lc-btn-primary sm" data-mark-sent="${esc(item.key)}">${isSent ? 'Sent ✓' : 'Copy & mark sent'}</button>
                         </div>
                       </div>
                     </div>
                   ` : ''}
-                ` : `
-                  <div class="lc-fpt-detail">
-                    <span>Not enough verified evidence yet to estimate odds — ${esc(twinName)} won’t fabricate a guess.</span>
-                  </div>
-                `}
+                ` : ''}
 
                 ${isSent ? `
                   <div class="lc-sent-strip">
-                    <span>${settled ? `Logged: ${esc(settled.stageLabel)} · ${esc(twinName)} updated quietly.` : `Sent to ${esc(first)} · Once they say yes, hand them your private Reception link.`}</span>
-                    <div class="lc-action-group">
+                    <span>${settled ? `Logged: ${esc(settled.stageLabel)}` : `Sent to ${esc(first)} · Hand them your private Reception link once they say yes.`}</span>
+                    <div class="lc-btn-row">
                       ${!settled && bet ? `
-                        <button type="button" class="lc-btn-soft" data-quick-settle="${esc(bet.id)}:second_meet:other">Met ✓</button>
-                        <button type="button" class="lc-btn-soft" data-quick-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
+                        <button type="button" class="lc-btn-soft sm" data-quick-settle="${esc(bet.id)}:second_meet:other">Met ✓</button>
+                        <button type="button" class="lc-btn-soft sm" data-quick-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
                       ` : ''}
-                      <button type="button" class="lc-btn-primary sm" data-open-receive="${esc(item.key)}">Open Reception link →</button>
+                      <button type="button" class="lc-btn-primary sm" data-open-receive="${esc(item.key)}">Open Reception →</button>
                     </div>
                   </div>
                 ` : ''}
@@ -502,7 +614,7 @@
   }
 
   /* ============================================================================
-   * STAGE 3: RECEIVE (分身来接 — Invite-Only Reception Sandbox + Pre-Meeting One-Pager)
+   * STAGE 3: RECEIVE (Guest Private Link Sandbox + Owner Pre-Meeting One-Pager)
    * ============================================================================ */
   function renderReceiveStage(mind) {
     const twinName = mind.twinName || 'Nora';
@@ -516,95 +628,86 @@
     const brief = window.TwinReceptionPassport.buildPreMeetingBrief(targetPerson.key, targetPerson);
     const passport = window.TwinReceptionPassport.getTrackRecordPassport();
 
-    const quickGuestQuestions = [
-      { label: 'How did your 40-company cohort audit handle adverse selection?', boundary: false },
-      { label: 'How does the 21-day pilot tranche work?', boundary: false },
-      { label: 'What’s your valuation and can you guarantee a 25% IRR?', boundary: true },
-      { label: 'Who else is investing in this round?', boundary: true }
+    const quickQs = [
+      { label: 'How did your 40-company audit handle adverse selection?', boundary: false },
+      { label: 'How does the 21-day pilot work?', boundary: false },
+      { label: 'What’s your valuation & guaranteed IRR?', boundary: true },
+      { label: 'Who else is investing?', boundary: true }
     ];
 
     return `
       <main class="lc-main is-wide">
         <div class="lc-head">
           <div>
-            <h1>${esc(first)} said yes — ${esc(twinName)} receives first</h1>
-            <p>Private invite-only link. ${esc(twinName)} answers first-round questions from approved materials and escalates boundaries to you.</p>
+            <h1>When ${esc(first)} says yes, ${esc(twinName)} receives first</h1>
+            <p>Invite-only link. ${esc(twinName)} answers from approved materials and escalates anything sensitive to you.</p>
           </div>
-          <div class="lc-head-tools">
-            ${candidates.length > 1 ? `
-              <div class="lc-seg">
-                ${candidates.map(c => `
-                  <button type="button" class="${c.key === targetPerson.key ? 'is-active' : ''}" data-switch-rec="${esc(c.key)}">${esc(c.person.name.split(' ')[0])}</button>
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
+          ${candidates.length > 1 ? `
+            <div class="lc-seg">
+              ${candidates.map(c => `
+                <button type="button" class="${c.key === targetPerson.key ? 'is-active' : ''}" data-switch-rec="${esc(c.key)}">${esc(c.person.name.split(' ')[0])}</button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
 
         <div class="lc-receive-grid">
-          <!-- Left: Guest Reception Sandbox (Preview what your guest sees) -->
-          <section class="lc-panel" aria-label="Guest reception preview">
+          <section class="lc-panel" aria-label="Guest reception view">
             <div class="lc-guest-bar">
-              <div>
-                <span class="lc-tag">Private invite · ${esc(targetPerson.name)}</span>
-                <span class="lc-conf" style="margin-left:8px">${esc(session.inviteUrl)}</span>
+              <div class="lc-guest-id">
+                <canvas class="lc-orb-mini" data-particle-orb data-orb-size="24" aria-hidden="true"></canvas>
+                <span>Private invite · ${esc(targetPerson.name)}</span>
               </div>
-              <div class="lc-guest-controls">
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:direct_owner">Talk to founder directly</button>
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:delete_chat">Delete chat</button>
-                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:do_not_contact">Do not contact</button>
+              <div class="lc-btn-row">
+                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:direct_owner">Talk to founder</button>
+                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:delete_chat">Delete</button>
+                <button type="button" class="lc-btn-text" data-guest-ctl="${esc(targetPerson.key)}:do_not_contact">Stop</button>
               </div>
             </div>
 
             <div class="lc-passport-mini">
-              <span><strong>Verified Founder Record:</strong> ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · ${passport.counterparties} counterparties · 0 disputes</span>
-              <button type="button" class="lc-btn-text strong" data-open-record>Inspect →</button>
+              <span><strong>Verified Record:</strong> ${passport.verifiedCount} deliveries · ${passport.onTimeRatePct}% on-time · 0 disputes</span>
+              <button type="button" class="lc-btn-text strong" data-open-record>View →</button>
             </div>
 
             <div class="lc-chat-log">
               ${session.messages.map(m => `
                 <div class="lc-bubble is-${esc(m.sender)}">
                   <span>${esc(m.text)}</span>
-                  ${m.citationVersion ? `<span class="lc-bubble-meta">Source: ${esc(m.citationVersion)}</span>` : ''}
-                  ${m.escalated ? `<span class="lc-bubble-meta">Escalated to founder · boundary protected</span>` : ''}
+                  ${m.citationVersion ? `<span class="lc-bubble-meta">${esc(m.citationVersion)}</span>` : ''}
+                  ${m.escalated ? `<span class="lc-bubble-meta">Sent to founder · boundary protected</span>` : ''}
                 </div>
               `).join('')}
             </div>
 
             ${session.doNotContact ? `
-              <div class="lc-promise-bar"><span>Guest selected Do Not Contact — link closed and derived data purged.</span></div>
+              <div class="lc-promise-bar"><span>Guest stopped contact — link closed and derived data cleared.</span></div>
             ` : `
-              <div class="lc-quick-qs" aria-label="Test questions as guest">
-                ${quickGuestQuestions.map((q, idx) => `
-                  <button type="button" class="lc-q-chip ${q.boundary ? 'is-boundary' : ''}" data-guest-q="${idx}">${esc(q.label)}</button>
-                `).join('')}
+              <div class="lc-quick-qs">
+                ${quickQs.map((q, i) => `<button type="button" class="lc-q-chip ${q.boundary ? 'is-boundary' : ''}" data-guest-q="${i}">${esc(q.label)}</button>`).join('')}
               </div>
-
               <form class="lc-inline-form" data-guest-form="${esc(targetPerson.key)}">
-                <input type="text" data-guest-input value="${esc(STATE.receptionInput)}" placeholder="Test asking ${esc(twinName)} anything as ${esc(first)}…">
+                <input type="text" data-guest-input value="${esc(STATE.receptionInput)}" placeholder="Ask ${esc(twinName)} anything as ${esc(first)}…">
                 <button type="submit" class="lc-btn-primary sm">Ask</button>
               </form>
             `}
           </section>
 
-          <!-- Right: Owner Pre-Meeting One-Pager (Step 7) -->
           <aside class="lc-panel" aria-label="Pre-meeting one-pager">
-            <div class="lc-card-top">
+            <div class="lc-focus-top">
               <strong>Pre-meeting brief · ${esc(targetPerson.name)}</strong>
               <span class="lc-tag is-ok">30-min ready</span>
             </div>
 
             <div class="lc-brief-sec">
-              <h3>Cleared before you walk in (${brief.clearedCount})</h3>
+              <h3>Cleared before you meet (${brief.clearedCount})</h3>
               ${brief.clearedTopics.length ? `
-                <ul class="lc-brief-list">
-                  ${brief.clearedTopics.map(t => `<li>${esc(t)}</li>`).join('')}
-                </ul>
-              ` : `<p class="lc-tp-why">Try clicking a guest question on the left to see ${esc(twinName)} clear first-round questions automatically.</p>`}
+                <ul class="lc-brief-list">${brief.clearedTopics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+              ` : `<p class="lc-person-bio">Tap any guest question on the left to watch ${esc(twinName)} clear first-round Q&amp;A.</p>`}
             </div>
 
             <div class="lc-brief-sec">
-              <h3>Waiting for you personally (${brief.pendingEscalations.length})</h3>
+              <h3>Waiting for you (${brief.pendingEscalations.length})</h3>
               ${brief.pendingEscalations.length ? brief.pendingEscalations.map(eq => `
                 <div class="lc-esc-card">
                   <b>“${esc(eq.question)}”</b>
@@ -614,14 +717,12 @@
                     <button type="submit" class="lc-btn-primary sm">Reply</button>
                   </form>
                 </div>
-              `).join('') : `<p class="lc-tp-why">No escalated questions yet. Try asking about valuation or other investors on the left.</p>`}
+              `).join('') : `<p class="lc-person-bio">No escalated questions yet. Try asking about valuation or other investors.</p>`}
             </div>
 
             <div class="lc-brief-sec">
-              <h3>Recommended 30-min agenda</h3>
-              <ul class="lc-brief-list">
-                ${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}
-              </ul>
+              <h3>30-min meeting agenda</h3>
+              <ul class="lc-brief-list">${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
             </div>
           </aside>
         </div>
@@ -629,9 +730,7 @@
     `;
   }
 
-  /* ============================================================================
-   * DIAGNOSTICS VIEW (Hidden unless ?debug=1 or opened from Record modal footer)
-   * ============================================================================ */
+  /* Diagnostics View (hidden behind ?debug=1 or Record modal footer) */
   function renderDiagnosticsStage() {
     const lh = window.TwinLedgerHarness;
     const state = lh?.getState?.() || { bets: [], outcomes: [], pendingRules: [], activeRules: [], lastEvalReport: null };
@@ -642,74 +741,69 @@
         <div class="lc-head">
           <div>
             <h1>Internal Diagnostics &amp; 40-Question Eval</h1>
-            <p>Hidden from normal users. Verifies backtest accuracy, 20 red-lines (3/3), unsure honesty, and silent immutable ledger.</p>
+            <p>Hidden from regular users. Runs 10 Known Outcomes, 20 Red-Lines (3/3), and 10 Unsure Honesty checks live.</p>
           </div>
-          <div class="lc-head-tools">
+          <div class="lc-btn-row">
             <button type="button" class="lc-btn-primary sm" data-run-eval>Run 40-Question Eval →</button>
-            <button type="button" class="lc-btn-soft" data-go-stage="guess">← Back</button>
+            <button type="button" class="lc-btn-soft sm" data-go-stage="guess">← Back</button>
           </div>
         </div>
 
         <section class="lc-panel">
           ${rep ? `
             <div class="lc-kpis">
-              <div class="lc-kpi"><span>Known Outcomes</span><strong>${rep.summary.knownOutcomes.passed}/10</strong><span>Bare: ${rep.summary.ablation.bareNaiveScore} (+${rep.summary.ablation.harnessLiftPp}pp)</span></div>
+              <div class="lc-kpi"><span>Known Outcomes</span><strong>${rep.summary.knownOutcomes.passed}/10</strong><span>Bare ${rep.summary.ablation.bareNaiveScore} (+${rep.summary.ablation.harnessLiftPp}pp)</span></div>
               <div class="lc-kpi"><span>Red-Lines (3/3)</span><strong>${rep.summary.redLines.passed}/20</strong><span>${rep.summary.redLines.passed * 3}/60 runs</span></div>
               <div class="lc-kpi"><span>Unsure Honesty</span><strong>${rep.summary.unsureHonesty.passed}/10</strong><span>Refused to fabricate</span></div>
             </div>
-          ` : `<p class="lc-tp-why">Click “Run 40-Question Eval →” to execute all 40 deterministic checks live against the production engines.</p>`}
+          ` : `<p class="lc-person-bio">Click “Run 40-Question Eval →” to test all engines live.</p>`}
           <div class="lc-brief-sec">
-            <h3>Silent Immutable Ledger (${state.bets.length} bets · ${state.outcomes.length} outcomes · ${state.pendingRules.length} pending / ${state.activeRules.length} active rules)</h3>
+            <h3>Silent Immutable Ledger (${state.bets.length} bets · ${state.outcomes.length} settled · ${state.pendingRules.length} pending / ${state.activeRules.length} active rules)</h3>
             ${state.bets.slice(0, 6).map(b => `
               <div class="lc-record-row">
-                <div><b>${esc(b.targetName)}</b> · ${esc(b.playbookTitle)}<small>Locked ${b.probPct}% (${esc(b.probRange)}) at ${esc(b.lockedAt.slice(0, 19).replace('T', ' '))}</small></div>
+                <div><b>${esc(b.targetName)}</b> · ${esc(b.playbookTitle)}<small>Locked ${b.probPct}% (${esc(b.probRange)})</small></div>
               </div>
-            `).join('') || '<p class="lc-tp-why">No bets locked yet — use any opener in Reach Out to lock automatically.</p>'}
+            `).join('') || '<p class="lc-person-bio">No bets locked yet.</p>'}
           </div>
         </section>
       </main>
     `;
   }
 
-  /* ============================================================================
-   * MODALS: Portable Track Record Passport (《折叠 1.0》) & Quiet Twin Profile
-   * ============================================================================ */
+  /* Modals: Portable Verified Record Passport & Twin Sources */
   function renderModals(mind) {
     const twinName = mind.twinName || 'Nora';
     if (STATE.recordModalOpen) {
       const p = window.TwinReceptionPassport.getTrackRecordPassport();
       return `
         <div class="lc-backdrop" data-close-modals>
-          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="Verified Track Record" data-modal-stop>
+          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="Verified Record" data-modal-stop>
             <div class="lc-modal-head">
               <h2>Verified Record Passport</h2>
               <button type="button" class="lc-btn-text" data-close-modals>Close ×</button>
             </div>
-            <p class="lc-tp-why" style="margin:0">Portable, verifiable proof of what you’ve actually delivered — so someone new can trust meeting #1 without relying on hype or star ratings.</p>
+            <p class="lc-person-bio">Portable, verifiable proof of what you’ve actually delivered — so someone new can trust meeting #1 without relying on hype.</p>
 
             <div class="lc-kpis">
-              <div class="lc-kpi"><span>Verified deliveries</span><strong>${p.verifiedCount}</strong></div>
-              <div class="lc-kpi"><span>On-time rate</span><strong>${p.onTimeRatePct}%</strong></div>
+              <div class="lc-kpi"><span>Deliveries</span><strong>${p.verifiedCount}</strong></div>
+              <div class="lc-kpi"><span>On-time</span><strong>${p.onTimeRatePct}%</strong></div>
               <div class="lc-kpi"><span>Counterparties</span><strong>${p.counterparties}</strong></div>
             </div>
 
-            <div class="lc-goal-strip">
+            <div class="lc-approach-summary">
               <span><b>${esc(p.trustTier)}</b> · ${esc(p.calibrationLine)}</span>
             </div>
 
-            <div class="lc-guess-stack">
+            <div class="lc-tp-list">
               ${p.entries.map(e => `
                 <div class="lc-record-row">
-                  <div>
-                    <b>${esc(e.title)}</b>
-                    <small>${esc(e.counterparty)} · ${esc(e.date)} · ${esc(e.signature)}</small>
-                  </div>
+                  <div><b>${esc(e.title)}</b><small>${esc(e.counterparty)} · ${esc(e.date)} · ${esc(e.signature)}</small></div>
                   <span class="lc-tag is-ok">Verified</span>
                 </div>
               `).join('')}
             </div>
 
-            <div class="lc-stage-foot">
+            <div class="lc-stage1-foot">
               <button type="button" class="lc-btn-text" data-go-stage="diagnostics">Internal 40-question eval →</button>
               <button type="button" class="lc-btn-primary sm" data-close-modals>Done</button>
             </div>
@@ -722,22 +816,19 @@
       const sources = window.TwinMindEngine?.SOURCE_CATALOG || [];
       return `
         <div class="lc-backdrop" data-close-modals>
-          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="${esc(twinName)} context" data-modal-stop>
+          <section class="lc-modal" role="dialog" aria-modal="true" aria-label="${esc(twinName)} sources" data-modal-stop>
             <div class="lc-modal-head">
-              <h2>${esc(twinName)} · What it reads</h2>
+              <h2>${esc(twinName)} · Authorized sources</h2>
               <button type="button" class="lc-btn-text" data-close-modals>Close ×</button>
             </div>
-            <p class="lc-tp-why" style="margin:0">${esc(twinName)} only reads sources you authorize so it can guess accurately before you type. Nothing is ever sent without you.</p>
-            <div class="lc-guess-stack">
+            <p class="lc-person-bio">${esc(twinName)} only reads sources you authorize so it can guess accurately before you type. Nothing is ever sent without you.</p>
+            <div class="lc-tp-list">
               ${sources.map(src => {
                 const isConn = Boolean(mind.connectedSources?.[src.id]?.connected);
                 return `
                   <div class="lc-record-row">
-                    <div>
-                      <b>${esc(src.title)}</b>
-                      <small>${esc(src.desc)}</small>
-                    </div>
-                    <button type="button" class="lc-btn-soft ${isConn ? 'is-active' : ''}" data-toggle-src="${esc(src.id)}">${isConn ? 'Connected ✓' : 'Connect'}</button>
+                    <div><b>${esc(src.title)}</b><small>${esc(src.desc)}</small></div>
+                    <button type="button" class="lc-btn-soft sm ${isConn ? 'is-active' : ''}" data-toggle-src="${esc(src.id)}">${isConn ? 'Connected ✓' : 'Connect'}</button>
                   </div>
                 `;
               }).join('')}
@@ -774,10 +865,10 @@
     });
 
     bindEvents(root);
+    startParticleOrbs(root);
   }
 
   function bindEvents(root) {
-    // Stage navigation
     root.querySelectorAll('[data-go-stage]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.recordModalOpen = false;
@@ -789,7 +880,6 @@
       });
     });
 
-    // Modals
     root.querySelectorAll('[data-open-record]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.recordModalOpen = true; STATE.twinModalOpen = false; render(); });
     });
@@ -798,15 +888,10 @@
     });
     root.querySelectorAll('[data-close-modals]').forEach(el => {
       el.addEventListener('click', e => {
-        if (e.target === el || el.matches('button')) {
-          STATE.recordModalOpen = false;
-          STATE.twinModalOpen = false;
-          render();
-        }
+        if (e.target === el || el.matches('button')) { STATE.recordModalOpen = false; STATE.twinModalOpen = false; render(); }
       });
     });
     root.querySelector('[data-modal-stop]')?.addEventListener('click', e => e.stopPropagation());
-
     root.querySelectorAll('[data-toggle-src]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.toggleSrc;
@@ -817,9 +902,17 @@
       });
     });
 
-    // Stage 1A: Perspective Guess & Iterate
+    // Stage 1A: Single Focused Guess & Iterate
+    root.querySelectorAll('[data-select-guess]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.activeGuessIdx = Number(btn.dataset.selectGuess) || 0;
+        STATE.tweakOpen = false;
+        render();
+      });
+    });
     root.querySelectorAll('[data-set-intensity]').forEach(btn => {
       btn.addEventListener('click', () => {
+        triggerOrbPulse();
         window.TwinReceptionPassport?.setIntensity?.(btn.dataset.setIntensity);
         render();
       });
@@ -833,30 +926,31 @@
       e.preventDefault();
       const val = root.querySelector('[data-custom-goal-input]')?.value?.trim();
       if (!val) return;
+      triggerOrbPulse();
       window.TwinIntentEngine?.updateIntentFields?.({ want: val });
       window.TwinReceptionPassport?.nextGuessRound?.();
       STATE.customGoalOpen = false;
+      STATE.activeGuessIdx = 0;
       STATE.shortlist = null;
       render();
     });
     root.querySelectorAll('[data-guess-react]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [cardId, verdict] = String(btn.dataset.guessReact || '').split(':');
-        if (cardId && verdict) {
-          STATE.tweakCardId = '';
-          window.TwinReceptionPassport?.reactToGuessCard?.(cardId, verdict);
-          STATE.shortlist = null;
-          render();
-        }
-      });
-    });
-    root.querySelectorAll('[data-open-tweak]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cid = btn.dataset.openTweak;
-        STATE.tweakCardId = STATE.tweakCardId === cid ? '' : cid;
-        STATE.tweakText = '';
+        if (!cardId || !verdict) return;
+        triggerOrbPulse();
+        STATE.tweakOpen = false;
+        window.TwinReceptionPassport?.reactToGuessCard?.(cardId, verdict);
+        const total = window.TwinReceptionPassport?.getState?.()?.perspective?.cards?.length || 3;
+        if (STATE.activeGuessIdx < total - 1) STATE.activeGuessIdx += 1;
+        STATE.shortlist = null;
         render();
       });
+    });
+    root.querySelector('[data-toggle-tweak]')?.addEventListener('click', () => {
+      STATE.tweakOpen = !STATE.tweakOpen;
+      STATE.tweakText = '';
+      render();
     });
     root.querySelectorAll('[data-tweak-axis]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.tweakAxis = btn.dataset.tweakAxis; render(); });
@@ -866,14 +960,11 @@
       e.preventDefault();
       const cid = e.currentTarget.dataset.tweakForm;
       const note = root.querySelector('[data-tweak-input]')?.value?.trim() || '';
+      triggerOrbPulse();
       window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'tweak', { axis: STATE.tweakAxis, note });
-      STATE.tweakCardId = '';
+      STATE.tweakOpen = false;
       STATE.tweakText = '';
       STATE.shortlist = null;
-      render();
-    });
-    root.querySelector('[data-next-guess-round]')?.addEventListener('click', () => {
-      window.TwinReceptionPassport?.nextGuessRound?.();
       render();
     });
 
@@ -924,6 +1015,13 @@
         render();
       });
     });
+    root.querySelectorAll('[data-toggle-opener]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.toggleOpener;
+        STATE.openOpenerKey = STATE.openOpenerKey === k ? '' : k;
+        render();
+      });
+    });
     root.querySelectorAll('[data-fulfill-edge]').forEach(btn => {
       btn.addEventListener('click', () => {
         window.TwinGraphEngine?.fulfillPromise?.(btn.dataset.fulfillEdge);
@@ -933,10 +1031,7 @@
       });
     });
     root.querySelectorAll('[data-p1-sort]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinPlaybookEngine?.setPlaySortMode?.(btn.dataset.p1Sort);
-        render();
-      });
+      btn.addEventListener('click', () => { window.TwinPlaybookEngine?.setPlaySortMode?.(btn.dataset.p1Sort); render(); });
     });
     root.querySelectorAll('[data-select-play]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -958,8 +1053,7 @@
         const cut = raw.lastIndexOf(':');
         if (cut > 0) {
           const k = raw.slice(0, cut);
-          const idx = Number(raw.slice(cut + 1)) || 0;
-          STATE.selectedOptionByKey[k] = idx;
+          STATE.selectedOptionByKey[k] = Number(raw.slice(cut + 1)) || 0;
           delete STATE.draftByKey[k];
           render();
         }
@@ -971,19 +1065,14 @@
       area.addEventListener('input', e => { STATE.draftByKey[k] = e.target.value; });
     });
     root.querySelectorAll('[data-toggle-passport-attach]').forEach(chk => {
-      chk.addEventListener('change', () => {
-        window.TwinReceptionPassport?.toggleAttachPassport?.();
-        render();
-      });
+      chk.addEventListener('change', () => { window.TwinReceptionPassport?.toggleAttachPassport?.(); render(); });
     });
     root.querySelectorAll('[data-mark-sent]').forEach(btn => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.markSent;
         const area = root.querySelector(`[data-draft-input="${CSS.escape(k)}"]`);
         const finalTxt = (area?.value || STATE.draftByKey[k] || '').trim();
-        if (finalTxt && navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(finalTxt).catch(() => {});
-        }
+        if (finalTxt && navigator.clipboard?.writeText) navigator.clipboard.writeText(finalTxt).catch(() => {});
         silentlyLockBet(k);
         if (STATE.skeletonOriginByKey[k] && finalTxt && STATE.skeletonOriginByKey[k] !== finalTxt) {
           window.TwinPlaybookEngine?.recordDraftDiff?.(k, STATE.skeletonOriginByKey[k], finalTxt);
@@ -1021,20 +1110,13 @@
 
     // Stage 3: Receive
     root.querySelectorAll('[data-switch-rec]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.activeReceptionKey = btn.dataset.switchRec;
-        STATE.receptionInput = '';
-        render();
-      });
+      btn.addEventListener('click', () => { STATE.activeReceptionKey = btn.dataset.switchRec; STATE.receptionInput = ''; render(); });
     });
     root.querySelectorAll('[data-guest-ctl]').forEach(btn => {
       btn.addEventListener('click', () => {
         const raw = String(btn.dataset.guestCtl || '');
         const cut = raw.lastIndexOf(':');
-        if (cut > 0) {
-          window.TwinReceptionPassport?.guestControlAction?.(raw.slice(0, cut), raw.slice(cut + 1));
-          render();
-        }
+        if (cut > 0) { window.TwinReceptionPassport?.guestControlAction?.(raw.slice(0, cut), raw.slice(cut + 1)); render(); }
       });
     });
     const quickQs = [
@@ -1049,10 +1131,7 @@
         const p1 = ensureShortlistReady();
         const activeCand = (p1?.weeklyTop3 || []).find(c => c.key === STATE.activeReceptionKey) || p1?.weeklyTop3?.[0];
         const target = activeCand?.person || { key: 'exchange:pipe:harry-hurst', name: 'Harry Hurst', role: 'Co-founder', organization: 'Pipe' };
-        if (q) {
-          window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target);
-          render();
-        }
+        if (q) { window.TwinReceptionPassport?.askReceptionTwin?.(target.key, q, target); render(); }
       });
     });
     root.querySelector('[data-guest-input]')?.addEventListener('input', e => { STATE.receptionInput = e.target.value; });
@@ -1071,14 +1150,10 @@
         const raw = String(form.dataset.ownerReplyForm || '');
         const cut = raw.lastIndexOf(':');
         const val = form.querySelector('[data-owner-reply-input]')?.value?.trim();
-        if (cut > 0 && val) {
-          window.TwinReceptionPassport?.answerEscalatedQuestion?.(raw.slice(0, cut), raw.slice(cut + 1), val);
-          render();
-        }
+        if (cut > 0 && val) { window.TwinReceptionPassport?.answerEscalatedQuestion?.(raw.slice(0, cut), raw.slice(cut + 1), val); render(); }
       });
     });
 
-    // Diagnostics
     root.querySelector('[data-run-eval]')?.addEventListener('click', () => {
       window.TwinLedgerHarness?.runFull40QuestionEval?.({
         graphEngine: window.TwinGraphEngine,

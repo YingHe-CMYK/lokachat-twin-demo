@@ -430,7 +430,7 @@
       want: '1 operator or institutional buyer who actually underwrote recurring-revenue bids from day one',
       forWho: `${role} · Cash-flow exchange`,
       successLook: 'Verified live meeting with clear underwriting criteria & buyer path',
-      avoid: ['Pure pitch-deck advisors without real transaction volume', 'Generic warm intros with zero underwriting proof'],
+      avoid: ['Pure pitch-deck advisors without real transaction volume', 'Mature late-stage buyout funds'],
       dealOriented: true,
       timeframe: '90 days',
       minDealFloorM: 5, // $5M editable deal floor!
