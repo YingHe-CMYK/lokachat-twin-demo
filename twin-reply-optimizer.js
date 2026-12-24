@@ -286,7 +286,9 @@
   }
 
   function cleanGoalPhrase(goal, maxLen = 78) {
-    const clause = String(goal || '')
+    const raw = String(goal || '').trim();
+    if (/^an operator or institutional buyer/i.test(raw)) return 'recurring-revenue underwriting';
+    const clause = raw
       .split(/[.!?]/)[0]
       .replace(/^(?:(?:please|can you|help me)\s+)?(?:find|looking for|we need|i need|we build|we're building|we are building|we're working on)\s+/i, '')
       .replace(/\bwho should we meet\b/i, '')
@@ -320,12 +322,13 @@
       attachByDefault: true
     };
 
-    // Infer warm introducer / path cleanly
-    const introName = route?.introducerName
+    // Infer warm introducer / path cleanly (strip any trailing "(Org)" suffix so org never duplicates!)
+    const rawIntroName = route?.introducerName
       || route?.viaName
       || candidate?.bestPath?.viaName
       || p.counterparty?.name
       || (slug.includes('harry-hurst') ? 'Will Davis' : '');
+    const introName = String(rawIntroName || '').split(' (')[0].trim();
     const introOrg = route?.introducerOrg
       || route?.viaOrg
       || candidate?.bestPath?.viaOrg

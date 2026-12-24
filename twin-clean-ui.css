@@ -8,19 +8,19 @@
  * ============================================================================ */
 
 :root {
-  /* Typography */
+  /* Typography — 100% Crisp Modern AI UI Sans-Serif (ZERO document/essay serif!) */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --w-reg: 400;
   --w-med: 500;
   --w-semi: 600;
 
-  --t-display: clamp(28px, 3.2vw, 38px);
-  --t-insight: 21.5px;
-  --t-title: 16px;
-  --t-body: 14.5px;
+  --t-display: clamp(26px, 2.8vw, 34px);
+  --t-insight: 18px;
+  --t-title: 15.5px;
+  --t-body: 14px;
   --t-ui: 13.5px;
   --t-meta: 12.5px;
   --t-micro: 11.5px;
@@ -484,17 +484,16 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 
 .ob-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
+  font-family: var(--font-sans);
   font-size: var(--t-display);
-  font-weight: var(--w-reg);
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  font-weight: var(--w-semi);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   color: var(--ink-1);
   text-wrap: balance;
 }
-.ob-frame[data-ob-step="3"] .ob-title { font-size: clamp(23px, 2.5vw, 29px); }
-.ob-title em { font-style: italic; font-weight: var(--w-med); color: var(--sig-iris); white-space: nowrap; }
+.ob-frame[data-ob-step="3"] .ob-title { font-size: clamp(21px, 2.2vw, 26px); }
+.ob-title em { font-style: normal; font-weight: var(--w-semi); color: var(--sig-iris); white-space: nowrap; }
 
 .ob-subtitle {
   margin: 12px 0 0;
@@ -767,7 +766,7 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px 24px 28px;
+  padding: 18px 22px 22px;
 }
 
 .chat-stream {
@@ -776,27 +775,49 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
-/* Pure Conversation Turns (ZERO nested boxes!) */
+/* AI Chat Input / Output Bubbles (Crisp Modern Sans-Serif, Unmistakable Chat UI!) */
 .turn-twin {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
   align-items: start;
   animation: fadeRise var(--dur-base) var(--ease-apple) both;
 }
-.turn-twin-body { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
-.turn-twin-name { font-size: var(--t-micro); font-weight: var(--w-semi); color: var(--ink-3); }
-.turn-prose { margin: 0; font-size: var(--t-body); line-height: 1.62; color: var(--ink-1); }
-.turn-prose.is-serif {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.48;
-  letter-spacing: -0.01em;
+.turn-twin-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 13px 16px;
+  border-radius: 6px 18px 18px 18px;
+  background: #f8f9fb;
+  box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.065);
 }
-.turn-prose.is-muted { font-size: var(--t-ui); color: var(--ink-2); }
+.turn-twin-name {
+  font-size: 11px;
+  font-weight: var(--w-semi);
+  letter-spacing: -0.005em;
+  color: var(--ink-3);
+}
+.turn-prose {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  color: var(--ink-1);
+}
+.turn-prose.is-serif {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: var(--w-semi);
+  line-height: 1.44;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+.turn-prose.is-muted { font-size: var(--t-meta); color: var(--ink-3); }
 
 .turn-user {
   display: flex;
@@ -804,24 +825,27 @@ body.day1-twin-shell > :not(#day1TwinApp) {
   animation: fadeRise var(--dur-micro) var(--ease-apple) both;
 }
 .user-bubble {
-  max-width: 82%;
-  padding: 9px 14px;
-  border-radius: 16px 16px 4px 16px;
-  background: var(--surface-tray);
-  box-shadow: inset 0 0 0 1px var(--edge-subtle);
+  max-width: 80%;
+  padding: 10px 15px;
+  border-radius: 18px 18px 4px 18px;
+  background: #111827;
+  color: #ffffff;
   font-size: var(--t-body);
-  line-height: 1.5;
-  color: var(--ink-1);
+  font-weight: var(--w-med);
+  line-height: 1.46;
+  letter-spacing: -0.006em;
+  box-shadow: 0 6px 16px -10px rgba(17, 24, 39, 0.45);
 }
 
-/* Deep Intent Excavation Contradiction Strip (Clean, Zero Border Clutter) */
+/* Deep Intent Excavation Contradiction Strip inside Twin Output Bubble */
 .exc-gap-card {
-  padding: 13px 15px;
-  border-radius: var(--r-card);
-  background: var(--surface-tray);
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.075);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+  gap: 8px;
   align-items: start;
 }
 .exc-gap-col { display: grid; gap: 3px; }
@@ -937,29 +961,96 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 .artifact-chip-right { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-micro); font-weight: var(--w-med); color: var(--ink-2); }
 #day1TwinApp .artifact-chip:hover .artifact-chip-right { color: var(--ink-1); }
 
-/* Single Global Composer Dock (ONLY composer in main workspace!) */
+/* Flagship AI Product Chatbox (Claude / ChatGPT / Muse Style) */
 .composer-dock {
   flex: none;
-  padding: 10px 24px 16px;
-  background: linear-gradient(to top, #ffffff 78%, rgba(255, 255, 255, 0));
+  padding: 10px 24px 18px;
+  background: linear-gradient(to top, #ffffff 82%, rgba(255, 255, 255, 0));
 }
-.composer-inner { width: 100%; max-width: var(--stream-max); margin: 0 auto; display: grid; gap: 7px; }
+.composer-inner { width: 100%; max-width: var(--stream-max); margin: 0 auto; display: grid; gap: 8px; }
 .composer-hints { display: flex; gap: 6px; flex-wrap: wrap; }
 #day1TwinApp .hint-chip {
-  height: 26px; padding: 0 10px; border-radius: var(--r-pill);
+  height: 27px; padding: 0 11px; border-radius: var(--r-pill);
   background: var(--surface-tray); box-shadow: inset 0 0 0 1px var(--edge-subtle);
   font-size: var(--t-micro); color: var(--ink-2);
+  transition: background var(--dur-micro) ease, color var(--dur-micro) ease, box-shadow var(--dur-micro) ease;
 }
 #day1TwinApp .hint-chip:hover { background: #ffffff; color: var(--ink-1); box-shadow: inset 0 0 0 1px var(--edge-strong); }
 
+.composer-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 12px 10px 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 0 0 1px rgba(11, 13, 18, 0.12),
+    0 12px 32px -14px rgba(11, 13, 18, 0.14),
+    0 2px 6px -2px rgba(11, 13, 18, 0.04);
+  transition: box-shadow var(--dur-micro) var(--ease-apple);
+}
+.composer-box:focus-within {
+  box-shadow:
+    0 0 0 1.5px var(--ink-1),
+    0 16px 36px -16px rgba(11, 13, 18, 0.22);
+}
+#day1TwinApp .composer-textarea {
+  width: 100%;
+  min-height: 44px;
+  max-height: 140px;
+  resize: none;
+  font-size: var(--t-body);
+  line-height: 1.52;
+  color: var(--ink-1);
+}
+#day1TwinApp .composer-textarea::placeholder { color: var(--ink-4); }
+
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+.composer-tools-left,
+.composer-tools-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#day1TwinApp .composer-tool-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tray);
+  box-shadow: inset 0 0 0 1px var(--edge-subtle);
+  color: var(--ink-2);
+  font-size: var(--t-micro);
+  font-weight: var(--w-med);
+  gap: 5px;
+  transition: background var(--dur-micro) ease, color var(--dur-micro) ease;
+}
+#day1TwinApp .composer-tool-pill:hover {
+  background: #eff1f5;
+  color: var(--ink-1);
+}
+.composer-key-hint {
+  font-size: 11px;
+  color: var(--ink-4);
+  padding-right: 4px;
+}
+
 .composer-capsule {
   width: 100%;
-  height: 46px;
+  height: 42px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 6px 5px 15px;
-  border-radius: 23px;
+  padding: 5px 6px 5px 14px;
+  border-radius: 21px;
   background: #ffffff;
   box-shadow: var(--shadow-capsule);
   transition: box-shadow var(--dur-micro) ease;
@@ -967,13 +1058,15 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 .composer-capsule:focus-within {
   box-shadow: 0 0 0 1.5px var(--ink-1), 0 10px 28px -14px rgba(11, 13, 18, 0.22);
 }
-.composer-capsule input { flex: 1; min-width: 0; height: 32px; font-size: var(--t-body); }
+.composer-capsule input { flex: 1; min-width: 0; height: 30px; font-size: var(--t-meta); }
 .composer-capsule input::placeholder { color: var(--ink-4); }
 #day1TwinApp .composer-send {
   width: 34px; height: 34px; border-radius: 50%;
-  background: var(--ink-1); color: #ffffff; font-size: 14px; font-weight: var(--w-semi); flex: none;
+  background: var(--ink-1); color: #ffffff; font-size: 15px; font-weight: var(--w-semi); flex: none;
+  transition: background var(--dur-micro) ease, transform var(--dur-micro) ease;
 }
-#day1TwinApp .composer-send:hover { background: #1e232e; }
+#day1TwinApp .composer-send:hover { background: #1e232e; transform: scale(1.03); }
+#day1TwinApp .composer-send:active { transform: scale(0.95); }
 
 /* ============================================================================
  * RIGHT FLOATING ARTIFACT ISLAND (4 Progressive Views · Zero Nested Dialogs)
@@ -1050,12 +1143,17 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 
 .ic-thesis {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--t-insight);
-  font-weight: var(--w-reg);
-  line-height: 1.44;
-  letter-spacing: -0.014em;
+  font-weight: var(--w-semi);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
   color: var(--ink-1);
+}
+
+.canvas-pane .exc-gap-card {
+  background: var(--surface-tray);
+  box-shadow: none;
 }
 
 .ic-section { display: grid; gap: 8px; }
@@ -1397,10 +1495,10 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .modal-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: var(--w-med);
-  letter-spacing: -0.014em;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: var(--w-semi);
+  letter-spacing: -0.02em;
   color: var(--ink-1);
 }
 .modal-sub { margin: 3px 0 0; font-size: var(--t-meta); color: var(--ink-3); }
@@ -1591,11 +1689,11 @@ body.day1-twin-shell > :not(#day1TwinApp) {
 
 /* Mobile Backdrop & Responsive */
 .mobile-backdrop { display: none; }
-.mobile-only { display: none; }
+#day1TwinApp .mobile-only { display: none; }
 
 @media (max-width: 960px) {
-  .desktop-only { display: none !important; }
-  .mobile-only { display: inline-flex; }
+  #day1TwinApp .desktop-only { display: none !important; }
+  #day1TwinApp .mobile-only { display: inline-flex; }
   .ai-workspace { grid-template-columns: minmax(0, 1fr) 0px; padding: 0; }
   #day1TwinApp main.chat-rail { border-radius: 0; box-shadow: none; }
   .mobile-backdrop.is-open {

@@ -1597,7 +1597,9 @@
 
     // User's Beat 1 Reply Bubble
     if (sess?.beat1Response) {
-      blocks.push(`<div class="turn-user"><div class="user-bubble">${esc(sess.beat1Response.text)}</div></div>`);
+      const b1Opt = (sess.beat1?.options || []).find(o => o.id === sess.beat1Response.optionId);
+      const b1Text = sess.beat1Response.freeText || b1Opt?.label || sess.beat1Response.classifiedText || '';
+      if (b1Text) blocks.push(`<div class="turn-user"><div class="user-bubble">${esc(b1Text)}</div></div>`);
     }
 
     // Safety Circuit Breaker (if crisis triggered in Beat 1)
@@ -1621,6 +1623,15 @@
       const b2 = sess.beat2;
       const isBeat2Active = sess.status === 'beat2';
       const rt = b2.reasoningTrace || {};
+      const stripLabel = s => String(s || '').replace(/^(?:Surface|Pattern(?:\s*\([^)]+\))?|Current read|Ruled out)\s*:\s*/i, '');
+      const cleanShift = String(rt.confidenceShift || 'Narrowing hypothesis')
+        .replace(/\s*\(H\s*[\d.]+\s*→\s*[\d.]+\s*bits\)/i, '')
+        .replace(/perfectionism_stall/g, 'Perfectionism stall')
+        .replace(/rejection_fear/g, 'Rejection fear')
+        .replace(/favor_debt_anxiety/g, 'Favor-debt friction')
+        .replace(/decision_maker_gap/g, 'Aiming too low')
+        .replace(/metric_unvalidated/g, 'Unvalidated proof')
+        .replace(/clarity_cold_start/g, 'Open direction');
       blocks.push(`
         <section class="turn-twin" aria-label="Intent excavation round 2">
           <canvas class="orb-22" data-orb="22" aria-hidden="true"></canvas>
@@ -1629,14 +1640,14 @@
             <p class="turn-prose">${esc(b2.reflection)}</p>
             <div class="trace-block">
               <button type="button" class="trace-toggle" data-toggle-exc-trace aria-expanded="${STATE.excavationTraceOpen}">
-                <span>✦ Read your pattern · ${esc(rt.confidenceShift || 'Narrowing hypothesis')} · ${STATE.excavationTraceOpen ? 'Hide ▴' : 'See reasoning ▾'}</span>
+                <span>✦ Read your pattern · ${esc(cleanShift)} · ${STATE.excavationTraceOpen ? 'Hide ▴' : 'See reasoning ▾'}</span>
               </button>
               ${STATE.excavationTraceOpen ? `
                 <div class="trace-body">
-                  ${rt.surfaceLine ? `<div><b>Surface:</b> ${esc(rt.surfaceLine)}</div>` : ''}
-                  ${rt.midLine ? `<div><b>Pattern:</b> ${esc(rt.midLine)}</div>` : ''}
-                  ${rt.deepLine ? `<div><b>Core signal:</b> ${esc(rt.deepLine)}</div>` : ''}
-                  ${rt.ruledOut ? `<div><b>Ruled out:</b> ${esc(rt.ruledOut)}</div>` : ''}
+                  ${rt.surfaceLine ? `<div><b>Surface:</b> ${esc(stripLabel(rt.surfaceLine))}</div>` : ''}
+                  ${rt.midLine ? `<div><b>Pattern:</b> ${esc(stripLabel(rt.midLine))}</div>` : ''}
+                  ${rt.deepLine ? `<div><b>Core signal:</b> ${esc(stripLabel(rt.deepLine))}</div>` : ''}
+                  ${rt.ruledOut ? `<div><b>Ruled out:</b> ${esc(stripLabel(rt.ruledOut))}</div>` : ''}
                 </div>
               ` : ''}
             </div>
@@ -1661,7 +1672,9 @@
 
     // User's Beat 2 Reply Bubble
     if (sess?.beat2Response && !sess.beat2Response.skipped) {
-      blocks.push(`<div class="turn-user"><div class="user-bubble">${esc(sess.beat2Response.text)}</div></div>`);
+      const b2Opt = (sess.beat2?.options || []).find(o => o.id === sess.beat2Response.optionId);
+      const b2Text = sess.beat2Response.freeText || b2Opt?.label || sess.beat2Response.classification?.rawText || '';
+      if (b2Text) blocks.push(`<div class="turn-user"><div class="user-bubble">${esc(b2Text)}</div></div>`);
     }
 
     // 3. Post-Excavation Pure Chat Turns & 1-Line Shimmer Artifact Chips
@@ -1708,12 +1721,13 @@
     else if (sess?.status === 'beat2') placeholder = 'Or describe what feels true in one honest line…';
     else if (STATE.pendingFeedbackTarget) placeholder = `Tell ${name} what felt off about ${STATE.pendingFeedbackTarget.label}…`;
 
-    const showHints = STATE.hintsOpen && sess?.status === 'completed';
+    const showHints = sess?.status === 'completed';
     const quickHints = [
       'Why Harry?',
       'Skip slow mega-funds',
       'Show my track record & limit'
     ];
+    const modeLabel = STATE.honestyMode === 'direct' ? 'Direct' : STATE.honestyMode === 'paused' ? 'Paused' : 'Gentle';
 
     return `
       <div class="chat-scroll" data-chat-scroll>
@@ -1726,9 +1740,23 @@
               ${quickHints.map((q, i) => `<button type="button" class="hint-chip" data-quick-hint="${i}">${esc(q)}</button>`).join('')}
             </div>
           ` : ''}
-          <form class="composer-capsule" data-dialogue-form>
-            <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="${esc(placeholder)}" aria-label="Message your 1:1 Twin">
-            <button type="submit" class="composer-send" aria-label="Send">↑</button>
+          <form class="composer-box" data-dialogue-form>
+            <textarea class="composer-textarea" rows="2" data-dialogue-inp placeholder="${esc(placeholder)}" aria-label="Message your 1:1 Twin">${esc(STATE.dialogueInput)}</textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <button type="button" class="composer-tool-pill" data-composer-sources title="Manage read-only Google sources">
+                  <i class="dot-live" aria-hidden="true"></i>
+                  <span>${STATE.authorizedScopes.size}/5 Google sources</span>
+                </button>
+                <button type="button" class="composer-tool-pill" data-composer-mode title="Switch Twin honesty intensity">
+                  <span>1:1 Twin · ${esc(modeLabel)}</span>
+                </button>
+              </div>
+              <div class="composer-tools-right">
+                <span class="composer-key-hint desktop-only">↵ Send</span>
+                <button type="submit" class="composer-send" aria-label="Send message">↑</button>
+              </div>
+            </div>
           </form>
         </div>
       </div>
@@ -1814,8 +1842,8 @@
 
         <div class="ic-action-tray">
           <div>
-            <div class="ic-action-title">${esc(firstMove.title || firstMove)}</div>
-            ${firstMove.meta ? `<div class="ic-action-meta">${esc(firstMove.meta)}</div>` : ''}
+            <div class="ic-action-title">${esc(typeof firstMove === 'string' ? firstMove : (firstMove.label || firstMove.title || card.nextAction || 'Ship 1 concrete page today'))}</div>
+            ${(firstMove.detail || firstMove.meta) ? `<div class="ic-action-meta">${esc(firstMove.detail || firstMove.meta)}</div>` : ''}
           </div>
           <button type="button" class="btn-outline sm ${savedAction ? 'is-active' : ''}" data-log-card-action="${esc(cardId)}">
             ${savedAction ? 'Saved ✓' : 'Save step'}
@@ -2576,8 +2604,8 @@
    * 4-SLOT PERSISTENT RENDERER (ZERO ORB THRASHING!)
    * ============================================================================ */
   function attachOrbsIn(container) {
-    if (!container || !window.TwinParticleOrb?.attachAll) return;
-    window.TwinParticleOrb.attachAll(container);
+    if (!container || !window.TwinParticleOrb?.mountAll) return;
+    window.TwinParticleOrb.mountAll(container);
     syncOrbState();
   }
 
@@ -2679,18 +2707,42 @@
 
       const inp = el.querySelector('[data-dialogue-inp]');
       if (inp) {
-        inp.addEventListener('focus', () => {
-          window.TwinParticleOrb?.setState?.('listening');
-          if (!STATE.hintsOpen && STATE.excavationSession?.status === 'completed') {
-            STATE.hintsOpen = true;
-            render({ slots: ['chat'] });
-            const nextInp = document.querySelector('[data-dialogue-inp]');
-            if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length); }
+        const autoSize = () => {
+          inp.style.height = 'auto';
+          inp.style.height = Math.max(44, Math.min(140, inp.scrollHeight)) + 'px';
+        };
+        inp.addEventListener('focus', () => window.TwinParticleOrb?.setState?.('listening'));
+        inp.addEventListener('blur', () => syncOrbState());
+        inp.addEventListener('input', e => {
+          STATE.dialogueInput = e.target.value;
+          autoSize();
+        });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            const val = inp.value.trim();
+            if (val) handleDialogueMessage(val);
           }
         });
-        inp.addEventListener('blur', () => syncOrbState());
-        inp.addEventListener('input', e => { STATE.dialogueInput = e.target.value; });
       }
+      el.querySelector('[data-composer-sources]')?.addEventListener('click', () => {
+        if (STATE.maxUnlockedTab >= 1) {
+          STATE.cardDrawerOpen = true;
+          openCanvasTab('intent');
+        } else {
+          STATE.modal = 'passport';
+          render({ slots: ['modal'] });
+        }
+      });
+      el.querySelector('[data-composer-mode]')?.addEventListener('click', () => {
+        STATE.honestyMode = STATE.honestyMode === 'direct' ? 'gentle' : 'direct';
+        window.TwinReceptionPassport?.setTwinHonestySettings?.({
+          name: getActiveTwinName(),
+          intensity: STATE.honestyMode === 'direct' ? 'direct' : 'gentle'
+        });
+        reSynthesizeExcavationCards();
+        render({ slots: ['chat', 'canvas'] });
+      });
       el.querySelector('[data-dialogue-form]')?.addEventListener('submit', e => {
         e.preventDefault();
         const val = el.querySelector('[data-dialogue-inp]')?.value?.trim();
