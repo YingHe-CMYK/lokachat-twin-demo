@@ -2183,7 +2183,10 @@
     });
     root.querySelectorAll('[data-lock-bet]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const [candKey, playId] = String(btn.dataset.lockBet || '').split(':');
+        const raw = String(btn.dataset.lockBet || '');
+        const cut = raw.lastIndexOf(':');
+        const candKey = cut > 0 ? raw.slice(0, cut) : '';
+        const playId = cut > 0 ? raw.slice(cut + 1) : '';
         const p1 = window.TwinPlaybookEngine?.evaluateWeeklyShortlist?.(STATE.scored?.candidates || []);
         const allItems = [...(p1?.weeklyTop3 || []), ...(p1?.overflowPassed || [])];
         const cand = allItems.find(c => c.key === candKey);
@@ -2408,7 +2411,10 @@
     });
     root.querySelectorAll('[data-select-play]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const [k, pid] = String(btn.dataset.selectPlay || '').split(':');
+        const raw = String(btn.dataset.selectPlay || '');
+        const cut = raw.lastIndexOf(':');
+        const k = cut > 0 ? raw.slice(0, cut) : '';
+        const pid = cut > 0 ? raw.slice(cut + 1) : '';
         if (k && pid) window.TwinPlaybookEngine?.selectPlay(k, pid);
         render();
       });
