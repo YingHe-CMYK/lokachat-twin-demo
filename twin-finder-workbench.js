@@ -64,6 +64,9 @@
     ivEditDraft: '',
     tryPickRejectKey: '',
     tryPickReasonDraft: '',
+    // P1 Coverage receipt & gated-out drawer toggle
+    showGatedOut: false,
+    showOverflowShortlist: false,
     // WorkBuddy-style Twin Similarity & Authorizations Modal (opened by clicking the peeking cartoon Twin)
     twinModalOpen: false,
     twinTuneOpen: false,
@@ -963,6 +966,124 @@
 
         ${topicTag ? `<div class="scout-topic-pill">${esc(topicTag)}</div>` : ''}
 
+        ${item.fpt ? `
+          <div class="p1-fpt-strip" aria-label="Fit times Path times Timing score">
+            <div class="p1-fpt-item">
+              <div class="p1-fpt-top"><span>Fit</span><strong>${item.fpt.fit.score}<small>/3</small></strong></div>
+              <p>${esc(item.fpt.fit.why)}</p>
+            </div>
+            <span class="p1-fpt-mul" aria-hidden="true">×</span>
+            <div class="p1-fpt-item">
+              <div class="p1-fpt-top"><span>Path</span><strong>${item.fpt.path.score}<small>/3</small></strong></div>
+              <p>${esc(item.fpt.path.why)}</p>
+            </div>
+            <span class="p1-fpt-mul" aria-hidden="true">×</span>
+            <div class="p1-fpt-item">
+              <div class="p1-fpt-top"><span>Timing</span><strong>${item.fpt.timing.score}<small>/3</small></strong></div>
+              <p>${esc(item.fpt.timing.why)}</p>
+            </div>
+            <div class="p1-fpt-total ${item.fpt.unsure ? 'is-unsure' : ''}">
+              <span>Product</span>
+              <strong>${item.fpt.unsure ? 'Unsure' : `${item.fpt.product}/27`}</strong>
+            </div>
+          </div>
+        ` : ''}
+
+        ${item.playbookBundle ? (() => {
+          const pb = item.playbookBundle;
+          const p1Open = STATE.expandedSections.has(`${item.key}:playbooks`) || (!isLowGroup && rank === 1 && !STATE.expandedSections.has(`${item.key}:playbooks_closed`));
+          const p1State = window.TwinPlaybookEngine?.getState?.() || { playSortMode: 'ev', selectedPlayByKey: {}, selectedVariantByKey: {} };
+          const sortMode = p1State.playSortMode || 'ev';
+          const sortedPlays = [...(pb.plays || [])].sort((a, b) => sortMode === 'prob' ? (b.probPct - a.probPct) : (b.expectedNum - a.expectedNum));
+          const activePlayId = p1State.selectedPlayByKey?.[item.key] || sortedPlays[0]?.id;
+          const activePlay = sortedPlays.find(pl => pl.id === activePlayId) || sortedPlays[0] || null;
+          const trustMeta = activePlay ? window.TwinPlaybookEngine?.TRUST_LEVELS?.[activePlay.trustLevel] : null;
+          const activeVarId = p1State.selectedVariantByKey?.[item.key] || activePlay?.variants?.[0]?.id;
+          return `
+            <div class="p1-playbooks-wrap">
+              <button type="button" class="scout-acc-trigger p1-pb-trigger" data-toggle-pb="${esc(item.key)}" aria-expanded="${p1Open}">
+                <span><strong>Playbooks &amp; 4-Check Outreach</strong> · ${pb.unsure ? 'Insufficient evidence (Unsure)' : `${sortedPlays.length} plays · Probability vs Expected Value`}</span>
+                <span class="acc-plus">${p1Open ? '−' : '+'}</span>
+              </button>
+              ${p1Open ? (pb.unsure ? `
+                <div class="p1-unsure-box">
+                  <strong>Can’t guess yet (honest fallback)</strong>
+                  <p>${esc(pb.unsureReason)}</p>
+                </div>
+              ` : `
+                <div class="p1-pb-body">
+                  <div class="p1-pb-sortbar">
+                    <span class="p1-pb-hint">Same goal, 3 plays · Probabilities locked for outcome audit</span>
+                    <div class="p1-sort-pills">
+                      <button type="button" class="q-chip-soft sm ${sortMode === 'ev' ? 'is-active' : ''}" data-p1-sort="ev">By Expected Value</button>
+                      <button type="button" class="q-chip-soft sm ${sortMode === 'prob' ? 'is-active' : ''}" data-p1-sort="prob">By Probability</button>
+                    </div>
+                  </div>
+
+                  <div class="p1-plays-grid">
+                    ${sortedPlays.map((pl, pIdx) => {
+                      const isSel = activePlay && pl.id === activePlay.id;
+                      const tagText = sortMode === 'ev' ? pl.tagEv : pl.tagProb;
+                      return `
+                        <button type="button" class="p1-play-card ${isSel ? 'is-selected' : ''} ${pIdx === 0 ? 'is-top' : ''}" data-select-play="${esc(item.key)}:${esc(pl.id)}">
+                          <span class="p1-play-tag ${pl.belowFloor ? 'is-warn' : ''}">${esc(tagText)}</span>
+                          <strong class="p1-play-title">${esc(pl.title)}</strong>
+                          <div class="p1-play-prob-row">
+                            <em>${pl.probPct}%</em>
+                            <span>~${esc(pl.probRange)}</span>
+                          </div>
+                          <div class="p1-play-bar"><i style="width:${Math.min(100, pl.probPct)}%"></i></div>
+                          <small class="p1-play-samples">Based on ${pl.sampleCount} known outcomes (demo baseline)</small>
+                          <div class="p1-play-meta">
+                            <div><span>Upside &amp; EV</span><b>${esc(pl.expectedLabel)}</b> (${esc(pl.upsideLabel)})</div>
+                            <div><span>If it fails</span>${esc(pl.downside)}</div>
+                            <div><span>Lifts odds</span>${esc(pl.liftLever)}</div>
+                            <div><span>Settles</span>${esc(pl.settleDate)}</div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  ${activePlay ? `
+                    <div class="p1-four-checks">
+                      <div class="p1-fc-head">
+                        <strong>Before You Speak · 4 Checks</strong>
+                        <span class="p1-manual-badge">Manual send only · Twin never auto-sends</span>
+                      </div>
+                      <div class="p1-fc-grid">
+                        <div><span>1. Trust level</span><strong>${esc(trustMeta?.label || activePlay.trustLevel)}</strong><small>${esc(trustMeta?.allowedAsk || '')}</small></div>
+                        <div><span>2. Your 1 advantage</span><p>${esc(activePlay.unfairAdvantage)}</p></div>
+                        <div><span>3. Their #1 blocker</span><p>${esc(activePlay.likelyBlocker)}</p></div>
+                        <div><span>4. Who speaks first</span><strong>${esc(activePlay.whoSpeaks)}</strong></div>
+                      </div>
+
+                      <div class="p1-sim-box">
+                        <div class="p1-sim-head">
+                          <span><strong>Content Simulator</strong> · Generic AI templates pruned · 2 distinct skeletons left</span>
+                          <small>Simulated · unverified until real reply</small>
+                        </div>
+                        <div class="p1-sim-variants">
+                          ${(activePlay.variants || []).map(v => `
+                            <div class="p1-var-card ${activeVarId === v.id ? 'is-picked' : ''}">
+                              <div class="p1-var-top">
+                                <strong>${esc(v.label)}</strong>
+                                <small>${esc(v.simVerdict)}</small>
+                              </div>
+                              <p>${esc(v.text)}</p>
+                              <button type="button" class="q-text-btn strong" data-use-variant="${esc(item.key)}" data-var-id="${esc(v.id)}" data-var-text="${esc(v.text)}">Use skeleton in my draft ↓</button>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `) : ''}
+            </div>
+          `;
+        })() : ''}
+
         <div class="scout-5dim-box" role="group" aria-label="5 evidence scores">
           ${(dimensions || []).map(d => {
             const isAct = mind.focusDimension === d.key;
@@ -1105,12 +1226,15 @@
     `;
   }
 
-  /* SCREEN 2B (Results State): WorkBuddy Main Composer + Peeking Twin + Original SCOUT 780px Cards + Auto-Iterate */
+  /* SCREEN 2B (Results State): WorkBuddy Main Composer + P1 3 Hard Gates + Weekly Top 3 + Playbooks + Original SCOUT Cards */
   function renderResults(mind) {
     if (!STATE.scored) return '';
     const twinName = mind.twinName || 'Nora';
     const { candidates, iterationRound, topMatchPct, lowBatchAvgPct } = STATE.scored;
-    const strong = candidates.filter(c => c.tier === 'verified');
+    const p1 = window.TwinPlaybookEngine?.evaluateWeeklyShortlist?.(candidates);
+    const weeklyTop3 = p1 ? p1.weeklyTop3 : candidates.filter(c => c.tier === 'verified').slice(0, 3);
+    const overflowPassed = p1 ? p1.overflowPassed : [];
+    const gatedOut = p1 ? p1.gatedOut : [];
     const lowBatch = candidates.filter(c => c.tier !== 'verified');
     const threads = window.TwinMessagesDrawer?.readThreads?.() || [];
 
@@ -1128,19 +1252,57 @@
             <p>
               ${STATE.curationNote
                 ? esc(STATE.curationNote)
-                : `Scored across 10 cross-verification questions · Top match ${topMatchPct}% · Click any dimension to re-rank.`}
+                : `Filtered via 3 Hard Gates · Ranked by Fit × Path × Timing & 10 cross-checks · Top match ${topMatchPct}%.`}
             </p>
           </div>
           <div class="scout-results-tools">
             ${mind.focusDimension ? `<button type="button" class="q-text-btn" data-focus-dim="">Reset order</button>` : ''}
-            <button type="button" class="scout-new-btn" data-go-home>New search</button>
+            <button type="button" class="scout-new-btn" data-open-trypick>Step 2: Try-pick 5</button>
+            <button type="button" class="scout-new-btn" data-go-home>Home</button>
           </div>
         </div>
 
-        ${strong.length ? `
-          <div class="scout-group-label">Strong matches · ${strong.length} people (up to ${topMatchPct}% match)</div>
+        <!-- Anti-Dumb-Subordinate Coverage Receipt (Transparent 3-Gate Filter Accounting) -->
+        ${p1 ? `
+          <div class="p1-receipt-bar" role="status">
+            <div class="p1-receipt-copy">
+              <i class="live-tiny-dot" aria-hidden="true"></i>
+              <span><strong>Weekly cap: Top ${weeklyTop3.length} of ${p1.totalScanned} scanned</strong> · ${gatedOut.length} filtered by 3 Hard Gates (Avoid / ≥2 independent sources / Dedupe)</span>
+            </div>
+            <div class="p1-receipt-actions">
+              ${overflowPassed.length ? `<button type="button" class="q-text-btn" data-toggle-overflow>${STATE.showOverflowShortlist ? 'Hide extra passed' : `+${overflowPassed.length} more passed`}</button>` : ''}
+              ${gatedOut.length ? `<button type="button" class="q-text-btn" data-toggle-gated>${STATE.showGatedOut ? 'Hide filtered' : `Inspect ${gatedOut.length} filtered`}</button>` : ''}
+            </div>
+          </div>
+
+          ${STATE.showGatedOut && gatedOut.length ? `
+            <div class="p1-gated-drawer">
+              <strong>Filtered out by 3 Hard Gates (zero silent drops)</strong>
+              <div class="p1-gated-list">
+                ${gatedOut.map(g => `
+                  <div class="p1-gated-row">
+                    <div>
+                      <b>${esc(g.person.name)}</b> · <span>${esc(g.person.role)} (${esc(g.person.organization)})</span>
+                    </div>
+                    <small>${esc((g.gates?.reasons || []).join(' · ') || 'Product score = 0')}</small>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        ` : ''}
+
+        ${weeklyTop3.length ? `
+          <div class="scout-group-label">This week’s shortlist · Top ${weeklyTop3.length} people (max 3/week · up to ${topMatchPct}% match)</div>
           <div class="scout-cards-stack">
-            ${strong.map(item => renderScoutCandidateCard(item, mind, threads)).join('')}
+            ${weeklyTop3.map((item, idx) => renderScoutCandidateCard({ ...item, rank: idx + 1 }, mind, threads)).join('')}
+          </div>
+        ` : ''}
+
+        ${STATE.showOverflowShortlist && overflowPassed.length ? `
+          <div class="scout-group-label">Additional candidates that passed 3 Hard Gates · ${overflowPassed.length} people</div>
+          <div class="scout-cards-stack">
+            ${overflowPassed.map((item, idx) => renderScoutCandidateCard({ ...item, rank: weeklyTop3.length + idx + 1 }, mind, threads)).join('')}
           </div>
         ` : ''}
 
@@ -1748,6 +1910,56 @@
       const val = root.querySelector('[data-clarify-input]')?.value?.trim();
       const combined = [STATE.clarification?.originalQuery, val].filter(Boolean).join(' — ');
       if (combined) void runSearch(combined, { bypassClarify: true });
+    });
+
+    // P1 Playbooks, Dual-Rank, 4-Check Variants & Coverage Receipt handlers
+    root.querySelector('[data-toggle-gated]')?.addEventListener('click', () => {
+      STATE.showGatedOut = !STATE.showGatedOut;
+      render();
+    });
+    root.querySelector('[data-toggle-overflow]')?.addEventListener('click', () => {
+      STATE.showOverflowShortlist = !STATE.showOverflowShortlist;
+      render();
+    });
+    root.querySelectorAll('[data-toggle-pb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.togglePb;
+        const openKey = `${k}:playbooks`;
+        const closedKey = `${k}:playbooks_closed`;
+        const isCurrentlyOpen = btn.getAttribute('aria-expanded') === 'true';
+        if (isCurrentlyOpen) {
+          STATE.expandedSections.delete(openKey);
+          STATE.expandedSections.add(closedKey);
+        } else {
+          STATE.expandedSections.delete(closedKey);
+          STATE.expandedSections.add(openKey);
+        }
+        render();
+      });
+    });
+    root.querySelectorAll('[data-p1-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.TwinPlaybookEngine?.setPlaySortMode(btn.dataset.p1Sort);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-select-play]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [k, pid] = String(btn.dataset.selectPlay || '').split(':');
+        if (k && pid) window.TwinPlaybookEngine?.selectPlay(k, pid);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-use-variant]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.useVariant;
+        const vid = btn.dataset.varId;
+        const txt = btn.dataset.varText || '';
+        window.TwinPlaybookEngine?.selectVariant(k, vid);
+        STATE.draftByKey[k] = txt;
+        STATE.openComposerKeys.add(k);
+        render();
+      });
     });
 
     // People cards & Results controls
