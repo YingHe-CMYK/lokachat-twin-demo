@@ -1328,6 +1328,7 @@
     const activeVariant = getSelectedVariant(item, activePlay, p1);
     const variantIdx = Math.max(0, variants.findIndex(v => v.id === activeVariant?.id));
     const draftKey = `${item.key}::${activePlay?.id || 'none'}::${activeVariant?.id || '0'}`;
+    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
     const eaBundle = getOrBuildEvolvedDraft(item, draftKey, variantIdx);
     const defaultDraft = eaBundle?.body || (copyEn?.drafts?.[variantIdx]) || (activeVariant?.text || '');
     const draftVal = STATE.draftByKey[draftKey] !== undefined ? STATE.draftByKey[draftKey] : defaultDraft;
@@ -1342,7 +1343,6 @@
     const eaSubject = eaBundle?.subject || `Quick 1-page billing check for ${first}`;
     const isSent = STATE.sentKeys.has(item.key);
     const justCopied = STATE.justCopiedKey === item.key;
-    const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
     const recvOpen = STATE.receptionOpenKey === item.key;
 
     let recvHtml = '';
