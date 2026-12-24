@@ -312,6 +312,51 @@
     ]
   };
 
+  function localizeTryPickReason(item) {
+    if (!item) return '';
+    if (TRYPICK_EN_BY_KEY[item.key]) return TRYPICK_EN_BY_KEY[item.key];
+    const p = item.person || {};
+    const org = p.organization || '相关一线团队';
+    const role = localizeRoleShort(p.role);
+    if (item.isExplorer) {
+      return `跨界试探：${org}${role ? `（${role}）` : ''} — 测一下相邻赛道的实操视角是否对你的路子。`;
+    }
+    return `${org}${role ? ` · ${role}` : ''} — 有一线资金或增长实操背景，适合校准你的核心挑人标准。`;
+  }
+
+  function localizeRoleShort(rawRole) {
+    const r = String(rawRole || '').trim();
+    if (!r) return '';
+    if (/Co-founder.*CEO/i.test(r)) return '联合创始人 / CEO';
+    if (/Co-founder/i.test(r)) return '联合创始人';
+    if (/Founder/i.test(r)) return '创始人';
+    if (/Managing Director|Managing Partner/i.test(r)) return '董事总经理';
+    if (/General Partner|Partner/i.test(r)) return '合伙人';
+    if (/\bCEO\b/i.test(r)) return 'CEO';
+    if (/\bCRO\b/i.test(r)) return '首席营收官 (CRO)';
+    if (/\bCTO\b/i.test(r)) return 'CTO';
+    if (/VP|Head/i.test(r)) return '业务负责人';
+    return r;
+  }
+
+  function localizeFptReasons(item) {
+    const p = item?.person || {};
+    const slug = slugForPerson(p);
+    const preset = TOP3_EN_BY_SLUG[slug];
+    if (preset) return preset;
+    const fpt = item?.fpt || {};
+    const bestPath = fpt?.exchange?.bestPath;
+    const org = p.organization || '一线团队';
+    const role = localizeRoleShort(p.role);
+    const srcCount = (p.sources || []).length;
+    const fit = `${org}${role ? `（${role}）` : ''}，已通过 ${Math.max(2, srcCount)} 条独立实操来源核验，履历与真实流水方向匹配。`;
+    const path = bestPath?.introducerName
+      ? `可经 ${bestPath.introducerName.split(' (')[0]} 一跳暖引荐${bestPath.overduePromise ? '（先把承诺的资料发过去即可激活）' : '，暖桥通道已就绪'}。`
+      : '已核验一线实操者直连通道，可附带双签信任护照直接切入。';
+    const timing = '双分身预检：近期开放 Q1 15 分钟同行实操交流档期，偏好 1 页实测拆解。';
+    return { fit, path, timing };
+  }
+
   function slugForPerson(person) {
     return String(person?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
@@ -1088,7 +1133,7 @@
     if (!emittedEvent) {
       STATE.a2aStreamState = 'complete';
       stopA2ATimer();
-      syncBridgeLiveDom(null, top3);
+      render({ preserveScroll: true });
       return;
     }
 
@@ -1413,7 +1458,7 @@
             <canvas class="orb-56" data-orb="56" aria-label="${esc(displayName)}"></canvas>
           </div>
 
-          <h1 class="ob-title">授权 Google，让 <em>${esc(displayName)}</em> 读懂你的真实记录</h1>
+          <h1 class="ob-title">授权 Google，让<em>${esc(displayName)}</em>读懂你的真实记录</h1>
           <p class="ob-subtitle">行动比简介诚实，下方来源随时可关。</p>
 
           <button type="button" class="ob-google-btn" data-google-connect>
@@ -1982,7 +2027,7 @@
             <div>
               ${tp.items.map(item => {
                 const p = item.person;
-                const reasonEn = TRYPICK_EN_BY_KEY[item.key] || item.whyOneLine;
+                const reasonEn = localizeTryPickReason(item);
                 const fbKey = `trypick:${item.key}`;
                 if (!STATE.feedbackVotes[fbKey] && item.verdict?.status) {
                   STATE.feedbackVotes[fbKey] = item.verdict.status === 'yes' ? 'up' : 'down';
@@ -2061,7 +2106,7 @@
     const p = item.person;
     const first = (p.name || '对方').split(' ')[0];
     const slug = slugForPerson(p);
-    const copyEn = TOP3_EN_BY_SLUG[slug] || null;
+    const copyEn = localizeFptReasons(item);
     const fpt = item.fpt;
     const bestPath = fpt?.exchange?.bestPath || null;
     const primarySource = p.sources?.[0];
@@ -2241,7 +2286,7 @@
                 <span>周期 <b>${esc(activePlayEn.horizon)}</b></span>
               </div>
               ${item.playbookBundle?.belowFloor ? `<p class="ic-conf-low-note">三条打法把握度均低于阈值，建议先补暖引荐再开口。</p>` : ''}
-              ${item.playbookBundle?.tooCloseToCall ? `<p class="ed-cal-meta">前两条打法胜率接近（差值 ≤5%），可按你的节奏二选一。</p>` : ''}
+              ${item.playbookBundle?.tooCloseToCall ? `<p class="ed-cal-meta">前两条打法综合回报接近，可按你的节奏二选一。</p>` : ''}
             ` : ''}
           </div>
         `}

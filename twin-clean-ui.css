@@ -1999,7 +1999,7 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
 
 .ob-title {
   margin: 0;
-  max-width: 520px;
+  max-width: 560px;
   font-family: var(--font-serif);
   font-optical-sizing: auto;
   font-size: clamp(26px, 3.6vw, 33px);
@@ -2011,7 +2011,7 @@ body.day1-twin-shell > :not(#day1TwinApp) { display: none !important; }
   overflow-wrap: break-word;
 }
 
-.ob-title em { font-style: normal; font-weight: 600; color: #4338ca; }
+.ob-title em { font-style: normal; font-weight: 600; color: #4338ca; white-space: nowrap; }
 
 .ob-subtitle {
   margin: 12px 0 0;
@@ -2766,8 +2766,10 @@ body.day1-twin-shell {
 #day1TwinApp.ai-shell.is-workspace main.muse-main {
   animation: workspaceReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
-#day1TwinApp.ai-shell.is-workspace aside.muse-space {
-  animation: railReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+@media (min-width: 881px) {
+  #day1TwinApp.ai-shell.is-workspace aside.muse-space {
+    animation: railReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  }
 }
 
 .ai-workspace.is-single-focus {
