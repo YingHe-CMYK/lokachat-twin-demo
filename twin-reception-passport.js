@@ -48,6 +48,51 @@
 
   const FIXED_AI_DISCLOSURE = 'Hi — I’m an AI Twin representing the founder. I only answer from approved materials, never quote valuation, terms, or commitments, and the founder sees this chat.';
 
+  const DEFAULT_COVENANTS = [
+    {
+      id: 'cov_pilot_21d',
+      title: '21-Day Recurring Billing Cohort Pilot',
+      counterparty: 'Harry Hurst · Pipe',
+      amountUsd: 75000,
+      naturalAsk: 'Run a bounded 21-day billing telemetry pilot before institutional allocation.',
+      deadlineDays: 21,
+      predicateTemplate: [
+        { id: 'p_deliverable', label: 'Deliverable hash', condition: 'Read-only billing feed + 40-cohort decay CSV uploaded (SHA-256 logged)', verifiable: true },
+        { id: 'p_deadline', label: 'Deadline UTC', condition: 'Delivered <= T+21d 23:59 UTC (auto-timestamped)', verifiable: true },
+        { id: 'p_signoff', label: 'Dual sign-off', condition: 'Counterparty (Pipe risk desk) + Verifier (RevRisk Labs) sign completion receipt', verifiable: true },
+        { id: 'p_dispute', label: 'Dispute window', condition: '0 formal disputes opened within 72h post-delivery window', verifiable: true }
+      ]
+    },
+    {
+      id: 'cov_anomaly_memo',
+      title: 'Cleaned 40-Cohort Anomaly Memo',
+      counterparty: 'Will Davis · KSD Capital',
+      amountUsd: 25000,
+      naturalAsk: 'Deliver the cleaned anomaly sheet with zero ask attached to unlock warm intro.',
+      deadlineDays: 3,
+      predicateTemplate: [
+        { id: 'p_deliverable', label: 'Deliverable hash', condition: '1-page anomaly sheet covering 3 adverse-selection traps attached', verifiable: true },
+        { id: 'p_deadline', label: 'Deadline UTC', condition: 'Delivered <= T+3d 23:59 UTC', verifiable: true },
+        { id: 'p_signoff', label: 'Dual sign-off', condition: 'Will Davis confirms receipt + Graph segment seg_fulfill logged', verifiable: true },
+        { id: 'p_dispute', label: 'Dispute window', condition: '0 factual accuracy disputes within 48h', verifiable: true }
+      ]
+    },
+    {
+      id: 'cov_anchor_tranche',
+      title: 'First Institutional Underwriting Tranche',
+      counterparty: 'Institutional Credit Desk',
+      amountUsd: 180000,
+      naturalAsk: 'Execute first institutional receivables tranche under verified underwriting rules.',
+      deadlineDays: 45,
+      predicateTemplate: [
+        { id: 'p_deliverable', label: 'Deliverable hash', condition: 'Signed underwriting audit + live escrow telemetry active', verifiable: true },
+        { id: 'p_deadline', label: 'Deadline UTC', condition: 'First settlement completed <= T+45d 23:59 UTC', verifiable: true },
+        { id: 'p_signoff', label: 'Dual sign-off', condition: 'Buyer desk + Independent auditor dual cryptographic sign-off', verifiable: true },
+        { id: 'p_dispute', label: 'Dispute window', condition: '0 settlement discrepancies within 5 business days', verifiable: true }
+      ]
+    }
+  ];
+
   function safeStorageGet(key) {
     try {
       if (globalScope && globalScope.localStorage) {
@@ -157,27 +202,45 @@
           surprisedHits: 0
         }
       },
-      // Folding (折叠 1.0) portable track record entries (objective deeds & fulfillments only — zero star inflation!)
+      // Folding (折叠 1.0) portable track record entries (7 spec fields + immutable defaults + delegation ladder)
       passport: {
         attachByDefault: true,
+        selectedCovenantId: 'cov_pilot_21d',
+        baselineNoRecordUsd: 25000,
+        consecutiveSinceLastDefault: 2,
+        defaultRecords: [], // Immutable default ledger — never deleted!
         entries: [
           {
             id: 'pass_01',
             title: '40-company recurring-revenue cohort anomaly audit',
             counterparty: 'RevRisk Labs (Elena Park)',
+            counterpartyId: 'expert:cohort-auditor',
+            verifier: 'Loka Relay Audit · seg_03',
+            amountUsd: 160000,
             status: 'verified',
             onTime: true,
+            disputed: false,
+            dualSigned: true,
+            verifiable: true,
+            sourceStage: 'perspective',
             date: '2026-12-02',
-            signature: 'Counterparty confirmed · seg_03'
+            signature: 'Counterparty (Elena Park) + Verifier (Loka Relay) · seg_03'
           },
           {
             id: 'pass_02',
             title: 'SaaS subscription payback benchmark summary',
             counterparty: 'KSD Capital (Will Davis)',
+            counterpartyId: 'intro:will-davis',
+            verifier: 'Loka Relay Audit · seg_01',
+            amountUsd: 120000,
             status: 'verified',
             onTime: true,
+            disputed: false,
+            dualSigned: true,
+            verifiable: true,
+            sourceStage: 'perspective',
             date: '2026-11-18',
-            signature: 'Counterparty confirmed · seg_01'
+            signature: 'Counterparty (Will Davis) + Verifier (Loka Relay) · seg_01'
           }
         ]
       },
@@ -194,6 +257,7 @@
     if (MEM_STATE) return MEM_STATE;
     const saved = safeStorageGet(STORAGE_KEY);
     if (saved && saved.version === 1 && saved.perspective && saved.passport) {
+      let dirty = false;
       // Seamless upgrade if older cached cards lacked Muse headline/observation copy
       if (!saved.perspective.cards?.[0]?.headline) {
         const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
@@ -203,8 +267,27 @@
           saved.perspective.corrections || [],
           intent
         );
-        safeStorageSet(STORAGE_KEY, saved);
+        dirty = true;
       }
+      // Seamless upgrade for Folding 1.0 7-field passport & delegation ladder fields
+      if (!Array.isArray(saved.passport.defaultRecords)) {
+        saved.passport.defaultRecords = [];
+        saved.passport.selectedCovenantId = saved.passport.selectedCovenantId || 'cov_pilot_21d';
+        saved.passport.baselineNoRecordUsd = saved.passport.baselineNoRecordUsd || 25000;
+        saved.passport.consecutiveSinceLastDefault = saved.passport.entries?.length || 2;
+        saved.passport.entries = (saved.passport.entries || []).map((e, i) => ({
+          ...e,
+          counterpartyId: e.counterpartyId || (i === 0 ? 'expert:cohort-auditor' : 'intro:will-davis'),
+          verifier: e.verifier || 'Loka Relay Audit',
+          amountUsd: Number(e.amountUsd) || (i === 0 ? 160000 : 120000),
+          disputed: Boolean(e.disputed),
+          dualSigned: e.dualSigned !== false,
+          verifiable: e.verifiable !== false,
+          sourceStage: e.sourceStage || 'perspective'
+        }));
+        dirty = true;
+      }
+      if (dirty) safeStorageSet(STORAGE_KEY, saved);
       MEM_STATE = saved;
       return MEM_STATE;
     }
@@ -323,14 +406,15 @@
     return saveState(state);
   }
 
-  /* Folding (折叠 1.0): Compute Live Verifiable Track Record Passport from real actions + graph fulfillments + ledger calibration */
+  /* Folding (折叠 1.0) Output 1: 7-Field Portable Verifiable Record Passport */
   function getTrackRecordPassport() {
     const state = readState();
     const graphState = globalScope?.TwinGraphEngine?.getState?.() || { relationships: [], segments: [] };
     const intentState = globalScope?.TwinIntentEngine?.getState?.() || { intent: { moves: [] } };
-    const cal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null };
+    const cal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null, aiFastClockCount: 0 };
 
     const entries = [...(state.passport.entries || [])];
+    const defaultRecords = [...(state.passport.defaultRecords || [])];
 
     // Pull any newly fulfilled promises from Graph segments
     for (const seg of (graphState.segments || [])) {
@@ -338,11 +422,18 @@
         entries.unshift({
           id: seg.id,
           title: seg.gave || 'Fulfilled promised delivery',
-          counterparty: 'Introducer verified',
+          counterparty: 'KSD Capital (Will Davis)',
+          counterpartyId: 'intro:will-davis',
+          verifier: 'Graph Ledger · verified',
+          amountUsd: 40000,
           status: 'verified',
           onTime: true,
+          disputed: false,
+          dualSigned: true,
+          verifiable: true,
+          sourceStage: 'scout',
           date: seg.date || new Date().toISOString().slice(0, 10),
-          signature: 'Graph fulfillment · verified'
+          signature: 'Counterparty (Will Davis) + Verifier (Graph Ledger)'
         });
       }
     }
@@ -353,9 +444,16 @@
         entries.unshift({
           id: `move_${m.id}`,
           title: m.text,
-          counterparty: 'Self-executed action',
+          counterparty: 'Perspective Action Log',
+          counterpartyId: 'action:self',
+          verifier: 'Loka Intent Audit',
+          amountUsd: 20000,
           status: 'verified',
           onTime: true,
+          disputed: false,
+          dualSigned: true,
+          verifiable: true,
+          sourceStage: 'perspective',
           date: new Date().toISOString().slice(0, 10),
           signature: 'Action logged · verifiable'
         });
@@ -364,29 +462,272 @@
 
     const overdueCount = (graphState.relationships || []).filter(r => Boolean(r.overduePromise)).length;
     const verifiedCount = entries.length;
-    const totalTracked = verifiedCount + overdueCount;
-    const onTimeRatePct = totalTracked > 0 ? Math.round((verifiedCount / totalTracked) * 100) : 100;
-    const counterparties = new Set(entries.map(e => e.counterparty)).size;
+    const totalAmountUsd = entries.reduce((sum, e) => sum + (Number(e.amountUsd) || 0), 0);
+    const onTimeDeliveries = entries.filter(e => e.onTime !== false).length;
+    const totalCommitments = entries.length + defaultRecords.length;
+    const onTimeRatePct = totalCommitments > 0 ? Math.round((onTimeDeliveries / totalCommitments) * 100) : 100;
 
-    // Suggested trust ladder tier (《折叠 1.0》额度阶梯 — 每累积兑现升级，绝无虚假五星)
-    const trustTier = verifiedCount >= 5 ? 'Tier 2 · Verified Repeat Operator'
-      : verifiedCount >= 2 ? 'Tier 1 · Starter Verified Record'
-        : 'Tier 0 · Cold Start (build first 2 deliveries)';
+    const disputeCount = entries.filter(e => Boolean(e.disputed)).length + defaultRecords.filter(d => Boolean(d.disputed)).length;
+    const disputeRatePct = totalCommitments > 0 ? Number(((disputeCount / totalCommitments) * 100).toFixed(1)) : 0;
+
+    // Distinct counterparties & concentration check (anti-wash trading)
+    const cpVolumeMap = new Map();
+    for (const e of entries) {
+      const k = e.counterpartyId || e.counterparty || 'unknown';
+      cpVolumeMap.set(k, (cpVolumeMap.get(k) || 0) + (Number(e.amountUsd) || 0));
+    }
+    const distinctCounterparties = cpVolumeMap.size;
+    const maxCpVol = cpVolumeMap.size ? Math.max(...cpVolumeMap.values()) : 0;
+    const topCounterpartySharePct = totalAmountUsd > 0 ? Math.round((maxCpVol / totalAmountUsd) * 100) : 0;
+    const antiWashPassed = distinctCounterparties >= 2 && topCounterpartySharePct <= 70;
+
+    // Dual signatures & verifiable rate (target >= 90%)
+    const verifiableCount = entries.filter(e => e.verifiable !== false && e.dualSigned !== false).length;
+    const verifiableRatePct = verifiedCount > 0 ? Math.round((verifiableCount / verifiedCount) * 100) : 100;
+
+    // Calibration delta from Traversal reconciliation
+    const calibrationErrorPp = (cal.settledCount > 0 && cal.avgPredictedPct !== null && cal.actualSuccessPct !== null)
+      ? Math.abs(Math.round(cal.actualSuccessPct - cal.avgPredictedPct))
+      : null;
 
     const calibrationLine = cal.settledCount > 0 && cal.avgPredictedPct !== null
-      ? `Predicted ${cal.avgPredictedPct}% vs Actual ${cal.actualSuccessPct}% (${cal.settledCount} settled)`
-      : 'First bets tracking live';
+      ? `Predicted ${cal.avgPredictedPct}% vs Actual ${cal.actualSuccessPct}% (${cal.settledCount} settled · Δ${calibrationErrorPp}pp)`
+      : 'Awaiting first settled outcome';
+
+    const trustTier = defaultRecords.length > 0
+      ? 'Tier 0 · Reset after default (-2 tiers)'
+      : verifiedCount >= 5 ? 'Tier 2 · Verified Repeat Operator (×2)'
+        : verifiedCount >= 2 ? 'Tier 1 · Verified Starter (3.2×)'
+          : 'Tier 0 · Cold Start';
 
     return {
+      // Backward-compatible fields (Proof H)
       attachByDefault: Boolean(state.passport.attachByDefault),
       verifiedCount,
       overdueCount,
       onTimeRatePct,
-      counterparties,
-      disputeCount: 0,
+      counterparties: distinctCounterparties,
+      disputeCount,
       trustTier,
       calibrationLine,
-      entries: entries.slice(0, 8)
+      entries: entries.slice(0, 12),
+
+      // Complete 7 Folding 1.0 Passport fields
+      totalCount: verifiedCount,
+      totalAmountUsd,
+      onTimeTargetPct: 85,
+      disputeRatePct,
+      disputeTargetPct: 5,
+      calibrationErrorPp,
+      calibrationSettledCount: cal.settledCount || 0,
+      defaultRecords,
+      defaultCount: defaultRecords.length,
+      distinctCounterparties,
+      topCounterpartySharePct,
+      antiWashPassed,
+      verifiableRatePct,
+      verifiableTargetPct: 90,
+      signatures: entries.map(e => ({
+        id: e.id,
+        title: e.title,
+        counterparty: e.counterparty,
+        verifier: e.verifier || 'Loka Relay Audit',
+        dualSigned: e.dualSigned !== false,
+        verifiable: e.verifiable !== false
+      })),
+      inputsSummary: {
+        actionRecordCount: verifiedCount,
+        reconciliationCount: cal.settledCount || 0,
+        fastClockSignals: cal.aiFastClockCount || 0
+      }
+    };
+  }
+
+  /* Folding (折叠 1.0) Output 2: Formula-Driven Delegation Ladder & Machine-Verifiable Predicate */
+  function getDelegationLadder(covenantOverride = null) {
+    const state = readState();
+    const passport = getTrackRecordPassport();
+    const baselineNoRecordUsd = state.passport.baselineNoRecordUsd || 25000;
+
+    // Count consecutive on-time deliveries since last default (includes dynamic graph fulfillments)
+    const graphFulfillBonus = (globalScope?.TwinGraphEngine?.getState?.()?.segments || [])
+      .filter(s => s.id.startsWith('seg_fulfill_')).length;
+    const baseConsec = Number.isFinite(state.passport.consecutiveSinceLastDefault)
+      ? state.passport.consecutiveSinceLastDefault
+      : passport.totalCount;
+    const consecutiveDeliveries = passport.defaultCount > 0
+      ? Math.max(0, baseConsec)
+      : Math.max(baseConsec, passport.totalCount);
+
+    // Tier formula: >=2 verified records => Tier 1 (3.2x lift); every 5 consecutive deliveries => +1 tier (x2); each default => -2 tiers!
+    const earnedTier = (passport.totalCount >= 2 ? 1 : 0) + Math.floor(consecutiveDeliveries / 5);
+    const defaultPenaltyTiers = passport.defaultCount * 2;
+    const tierLevel = Math.max(0, Math.min(5, earnedTier - defaultPenaltyTiers));
+
+    const TIER_CAPS = [25000, 80000, 160000, 320000, 640000, 1280000];
+    const TIER_NAMES = [
+      'Tier 0 · Cold Start / Reset',
+      'Tier 1 · Verified Starter (3.2×)',
+      'Tier 2 · Repeat Operator (×2)',
+      'Tier 3 · High-Trust Desk (×4)',
+      'Tier 4 · Institutional Lead (×8)',
+      'Tier 5 · Anchor Sovereign (×16)'
+    ];
+    const tierCapUsd = TIER_CAPS[tierLevel];
+    const historicalCap30Usd = passport.totalAmountUsd > 0
+      ? Math.floor(passport.totalAmountUsd * 0.30)
+      : baselineNoRecordUsd;
+
+    const firstRecommendedUsd = Math.min(tierCapUsd, Math.max(baselineNoRecordUsd, historicalCap30Usd));
+    const liftMultiple = Number((firstRecommendedUsd / baselineNoRecordUsd).toFixed(1));
+    const progressInCycle = consecutiveDeliveries % 5;
+    const deliveriesNeededForNext2x = 5 - progressInCycle;
+    const nextTierCapUsd = TIER_CAPS[Math.min(5, tierLevel + 1)];
+    const growthRateK = Number((firstRecommendedUsd / baselineNoRecordUsd).toFixed(2));
+
+    const covenant = covenantOverride
+      || DEFAULT_COVENANTS.find(c => c.id === state.passport.selectedCovenantId)
+      || DEFAULT_COVENANTS[0];
+    const withinCap = covenant.amountUsd <= firstRecommendedUsd;
+    const capStatusNote = withinCap
+      ? `Approved · $${covenant.amountUsd.toLocaleString()} ≤ recommended cap $${firstRecommendedUsd.toLocaleString()} (30% historical ceiling: $${historicalCap30Usd.toLocaleString()})`
+      : `Blocked by cap · $${covenant.amountUsd.toLocaleString()} > recommended cap $${firstRecommendedUsd.toLocaleString()}. Split into a pilot ≤ $${firstRecommendedUsd.toLocaleString()} or complete ${deliveriesNeededForNext2x} more deliveries.`;
+
+    return {
+      tierLevel,
+      tierName: TIER_NAMES[tierLevel],
+      tierCaps: TIER_CAPS,
+      baselineNoRecordUsd,
+      tierCapUsd,
+      historicalCap30Usd,
+      firstRecommendedUsd,
+      liftMultiple,
+      consecutiveDeliveries,
+      graphFulfillBonus,
+      progressInCycle,
+      deliveriesNeededForNext2x,
+      nextTierCapUsd,
+      defaultPenaltyTiers,
+      growthRateK,
+      covenant,
+      covenants: DEFAULT_COVENANTS,
+      withinCap,
+      capStatusNote
+    };
+  }
+
+  function selectCovenant(covenantId) {
+    const state = readState();
+    if (DEFAULT_COVENANTS.some(c => c.id === covenantId)) {
+      state.passport.selectedCovenantId = covenantId;
+      saveState(state);
+    }
+    return getDelegationLadder();
+  }
+
+  function recordDeliveryEvent({
+    title = 'Verified cohort benchmark delivery',
+    counterparty = 'Fuse AI (Saurav Bubber)',
+    counterpartyId = '',
+    amountUsd = 50000,
+    onTime = true,
+    sourceStage = 'folding'
+  } = {}) {
+    const state = readState();
+    const idx = (state.passport.entries || []).length + 1;
+    const cpId = counterpartyId || `cp_${idx}_${String(counterparty).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`;
+    state.passport.entries.unshift({
+      id: `pass_${Date.now()}_${idx}`,
+      title,
+      counterparty,
+      counterpartyId: cpId,
+      verifier: 'Loka Relay Dual-Sign',
+      amountUsd: Math.max(1000, Number(amountUsd) || 50000),
+      status: 'verified',
+      onTime: Boolean(onTime),
+      disputed: false,
+      dualSigned: true,
+      verifiable: true,
+      sourceStage,
+      date: new Date().toISOString().slice(0, 10),
+      signature: `Counterparty (${counterparty.split(' (')[0]}) + Verifier (Loka Relay)`
+    });
+    state.passport.consecutiveSinceLastDefault = (state.passport.consecutiveSinceLastDefault || 0) + (onTime ? 1 : 0);
+    saveState(state);
+    return { passport: getTrackRecordPassport(), ladder: getDelegationLadder() };
+  }
+
+  function recordDefaultEvent({
+    title = 'Missed agreed 21-day telemetry SLA',
+    counterparty = 'Pilot Counterparty',
+    amountUsd = 45000,
+    reason = 'Delivered 9 days late without notice — immutable penalty (-2 tiers)'
+  } = {}) {
+    const state = readState();
+    if (!Array.isArray(state.passport.defaultRecords)) state.passport.defaultRecords = [];
+    state.passport.defaultRecords.unshift({
+      id: `def_${Date.now()}`,
+      title,
+      counterparty,
+      amountUsd: Number(amountUsd) || 45000,
+      reason,
+      disputed: true,
+      immutable: true,
+      date: new Date().toISOString().slice(0, 10)
+    });
+    // Destroy faster than build: reset streak and drop 2 tiers!
+    state.passport.consecutiveSinceLastDefault = 0;
+    saveState(state);
+    return { passport: getTrackRecordPassport(), ladder: getDelegationLadder() };
+  }
+
+  /* Perspective (透视 1.0) 4 Non-LLM Structural Pillars Telemetry */
+  function getPerspectiveTelemetry() {
+    const state = readState();
+    const p = state.perspective || { round: 1, cards: [], corrections: [] };
+    const ie = globalScope?.TwinIntentEngine;
+    const intentState = ie?.getState?.() || { intent: { version: 1 } };
+    const tp = ie?.getTryPickFive?.() || { decidedCount: 0, agreedCount: 0, passedLine: false };
+    const cal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null };
+    const overdueCount = (globalScope?.TwinGraphEngine?.getState?.()?.relationships || []).filter(r => Boolean(r.overduePromise)).length;
+
+    const byAxis = { direction: 0, timing: 0, size: 0 };
+    for (const c of (p.corrections || [])) {
+      if (c.axis === 'direction') byAxis.direction += 1;
+      else if (c.axis === 'timing') byAxis.timing += 1;
+      else if (c.axis === 'size') byAxis.size += 1;
+    }
+
+    const avgExAnteConfidencePct = p.cards?.length
+      ? Math.round(p.cards.reduce((s, c) => s + (Number(c.confidencePct) || 65), 0) / p.cards.length)
+      : 66;
+    const exPostCalibrationErrorPp = (cal.settledCount > 0 && cal.avgPredictedPct !== null && cal.actualSuccessPct !== null)
+      ? Math.abs(Math.round(cal.actualSuccessPct - cal.avgPredictedPct))
+      : null;
+
+    let falsifierTriggered = false;
+    let falsifierMessage = 'Passing · 5-person bar active';
+    if (tp.decidedCount >= 3 && tp.agreedCount < Math.min(tp.decidedCount, 4)) {
+      falsifierTriggered = true;
+      falsifierMessage = `Triggered · Only ${tp.agreedCount}/${tp.decidedCount} agreed (bar: 4/5) — adjust guess`;
+    } else if (tp.passedLine) {
+      falsifierMessage = `Cleared · ${tp.agreedCount}/5 agreed (4/5 bar met)`;
+    } else if (overdueCount > 0) {
+      falsifierMessage = `Watching · 1 overdue introducer promise flagged`;
+    }
+
+    return {
+      round: p.round || 1,
+      intensity: p.intensity || 'gentle',
+      structuredCorrectionsByAxis: byAxis,
+      totalCorrections: (p.corrections || []).length,
+      avgExAnteConfidencePct,
+      exPostCalibrationErrorPp,
+      falsifierStatus: {
+        triggered: falsifierTriggered,
+        message: falsifierMessage
+      },
+      intentGraphVersion: intentState.intent?.version || 1
     };
   }
 
@@ -747,12 +1088,18 @@
     APPROVED_MATERIALS,
     FIXED_AI_DISCLOSURE,
     A2A_ALLOWED_TYPES,
+    DEFAULT_COVENANTS,
     getState: readState,
     resetState,
     setIntensity,
     reactToGuessCard,
     nextGuessRound,
     getTrackRecordPassport,
+    getDelegationLadder,
+    selectCovenant,
+    recordDeliveryEvent,
+    recordDefaultEvent,
+    getPerspectiveTelemetry,
     toggleAttachPassport,
     getOrCreateReception,
     askReceptionTwin,

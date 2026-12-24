@@ -172,4 +172,24 @@ const a2aStopped = TwinReceptionPassport.stopA2A(pipePerson.key);
 assert.equal(a2aStopped.status, 'stopped', 'Owner Stop button must immediately halt A2A protocol');
 console.log(`- Proof I [Controlled Agent-to-Agent 5-Message Protocol & Stop Override]: PASS (turns=${a2aDone.turnCount}/10, fastClock=${a2aDone.fastClockSynced}, stopOverride=ok)`);
 
-console.log('\nALL DEEP CAPABILITY PROOFS (A-I) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof J: Folding 1.0 7-Field Passport + Delegation Ladder (3.2x lift, 5-streak x2, 30% cap, default -2 tiers immutable)
+TwinReceptionPassport.resetState();
+const foldP0 = TwinReceptionPassport.getTrackRecordPassport();
+const foldL0 = TwinReceptionPassport.getDelegationLadder();
+assert.ok(foldP0.totalAmountUsd >= 280000 && foldP0.verifiableRatePct >= 90 && foldP0.distinctCounterparties >= 2, '7-field Passport must compute volume, verifiable rate, distinct counterparties');
+assert.ok(foldL0.liftMultiple >= 3.0 && foldL0.firstRecommendedUsd <= foldL0.historicalCap30Usd, 'Initial delegation cap must be >=3x no-record baseline and <=30% historical volume');
+const blockedAnchor = TwinReceptionPassport.selectCovenant('cov_anchor_tranche');
+assert.equal(blockedAnchor.withinCap, false, '$180K covenant must be blocked by 30% single-deal ceiling');
+// Deliver 3 more on-time commitments -> streak reaches 5 -> Tier 2 (x2)!
+TwinReceptionPassport.recordDeliveryEvent({ title: 'Delivery #3', counterparty: 'Fuse AI', amountUsd: 80000 });
+TwinReceptionPassport.recordDeliveryEvent({ title: 'Delivery #4', counterparty: 'Certus AI', amountUsd: 80000 });
+const after5 = TwinReceptionPassport.recordDeliveryEvent({ title: 'Delivery #5', counterparty: 'IEX Desk', amountUsd: 100000 });
+assert.equal(after5.ladder.tierLevel, 2, '5 consecutive on-time deliveries MUST promote Delegation Ladder by +1 tier (x2)');
+assert.equal(after5.ladder.firstRecommendedUsd, 160000, 'Tier 2 cap must double to $160,000 when 30% ceiling permits');
+// 1 default MUST drop 2 tiers (Tier 2 -> Tier 0) and remain immutable!
+const afterDef = TwinReceptionPassport.recordDefaultEvent({ title: 'Late SLA miss', counterparty: 'Test Desk', amountUsd: 45000 });
+assert.equal(afterDef.ladder.tierLevel, 0, '1 default MUST drop 2 tiers ("毁比建快")');
+assert.equal(afterDef.passport.defaultCount, 1, 'Default record must be appended immutably');
+console.log(`- Proof J [Folding 7-Field Passport + Delegation Ladder (3.2x / 5->x2 / 30% cap / default -2 tiers)]: PASS (Tier 1 $${foldL0.firstRecommendedUsd} -> Tier 2 $${after5.ladder.firstRecommendedUsd} -> Default Tier ${afterDef.ladder.tierLevel})`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-J) & 40-QUESTION HARNESS CHECKS PASSED 100%.');

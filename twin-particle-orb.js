@@ -18,21 +18,21 @@
   const TWO_PI = Math.PI * 2;
   const CONVERGE_DURATION_MS = 700;
 
-  // Deep Spatial Obsidian Holographic Dual Palettes (glowing on #07090F space)
-  // Nora (Your Twin): Electric Iris -> Electric Cyan-Ice -> Sky Glint -> Pure Starlight
-  // Peer (Counterparty Twin in A2A): Deep Violet -> Luminous Lavender -> Pale Iris -> Pure Starlight
+  // Daylight High-Tech Jewel Palettes (razor-sharp volumetric contrast on #FBFCFF / #F2F5FA)
+  // Nora (Your Twin): Deep Midnight Indigo -> Vivid Electric Indigo -> Electric Cyan -> Sky Glint
+  // Peer (Counterparty Twin in Twin <-> Twin): Deep Plum Violet -> Royal Violet -> Orchid -> Lavender Glint
   const PALETTES = {
     nora: [
-      [99, 102, 241],
-      [56, 189, 248],
-      [125, 211, 252],
-      [248, 250, 252]
+      [30, 27, 75],
+      [79, 70, 229],
+      [14, 165, 233],
+      [56, 189, 248]
     ],
     peer: [
+      [59, 7, 100],
       [124, 58, 237],
-      [167, 139, 250],
-      [196, 181, 253],
-      [248, 250, 252]
+      [168, 85, 247],
+      [192, 132, 252]
     ]
   };
   const PALETTE = PALETTES.nora;
@@ -139,26 +139,26 @@
     const grad = g.createRadialGradient(half, half, 0, half, half, half);
 
     if (mode === 'sharp') {
-      // Pinpoint starlight grain on dark obsidian canvas
-      grad.addColorStop(0.0, 'rgba(255,255,255,0.96)');
-      grad.addColorStop(0.28, `rgba(${r},${gr},${b},1)`);
-      grad.addColorStop(0.66, `rgba(${r},${gr},${b},0.36)`);
+      // Crisp jewel grain for bright daylight glass (no washed-out white core)
+      grad.addColorStop(0.0, `rgba(${r},${gr},${b},1)`);
+      grad.addColorStop(0.36, `rgba(${r},${gr},${b},0.92)`);
+      grad.addColorStop(0.70, `rgba(${r},${gr},${b},0.28)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else if (mode === 'mid') {
-      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.94)`);
-      grad.addColorStop(0.32, `rgba(${r},${gr},${b},0.74)`);
-      grad.addColorStop(0.68, `rgba(${r},${gr},${b},0.20)`);
+      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.88)`);
+      grad.addColorStop(0.36, `rgba(${r},${gr},${b},0.58)`);
+      grad.addColorStop(0.72, `rgba(${r},${gr},${b},0.14)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else if (mode === 'soft') {
-      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.68)`);
-      grad.addColorStop(0.30, `rgba(${r},${gr},${b},0.38)`);
-      grad.addColorStop(0.68, `rgba(${r},${gr},${b},0.10)`);
+      grad.addColorStop(0.0, `rgba(${r},${gr},${b},0.52)`);
+      grad.addColorStop(0.34, `rgba(${r},${gr},${b},0.24)`);
+      grad.addColorStop(0.72, `rgba(${r},${gr},${b},0.06)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     } else {
-      // Crisp starlight specular pinpoint glint
-      grad.addColorStop(0.0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.20, 'rgba(224,242,254,0.9)');
-      grad.addColorStop(0.52, `rgba(${r},${gr},${b},0.28)`);
+      // Crisp cyan/violet specular pinpoint glint
+      grad.addColorStop(0.0, 'rgba(255,255,255,0.98)');
+      grad.addColorStop(0.24, `rgba(${r},${gr},${b},0.92)`);
+      grad.addColorStop(0.56, `rgba(${r},${gr},${b},0.28)`);
       grad.addColorStop(1.0, `rgba(${r},${gr},${b},0)`);
     }
 
@@ -588,10 +588,10 @@
     const parallaxPy = -inst.tiltX * size * 0.055;
 
     // ========================================================================
-    // PASS 1: Deep-Space Holographic Nebula Aura (Additive Lighter Glow!)
+    // PASS 1: Daylight Optical Halo + Precision Orbital Ring (source-over!)
     // ========================================================================
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over';
     if (!isMini) {
       const outerHaloR = size * 0.49;
       const gHalo = ctx.createRadialGradient(
@@ -603,14 +603,13 @@
         outerHaloR
       );
       if (isPeer) {
-        gHalo.addColorStop(0.0, `rgba(139, 92, 246, ${(0.22 * auraGain).toFixed(4)})`);
-        gHalo.addColorStop(0.48, `rgba(167, 139, 250, ${(0.10 * auraGain).toFixed(4)})`);
-        gHalo.addColorStop(1.0, 'rgba(167, 139, 250, 0)');
+        gHalo.addColorStop(0.0, `rgba(124, 58, 237, ${(0.13 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(0.50, `rgba(168, 85, 247, ${(0.06 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(1.0, 'rgba(168, 85, 247, 0)');
       } else {
-        gHalo.addColorStop(0.0, `rgba(99, 102, 241, ${(0.22 * auraGain).toFixed(4)})`);
-        gHalo.addColorStop(0.46, `rgba(56, 189, 248, ${(0.11 * auraGain).toFixed(4)})`);
-        gHalo.addColorStop(0.78, `rgba(125, 211, 252, ${(0.03 * auraGain).toFixed(4)})`);
-        gHalo.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+        gHalo.addColorStop(0.0, `rgba(79, 70, 229, ${(0.13 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(0.50, `rgba(14, 165, 233, ${(0.06 * auraGain).toFixed(4)})`);
+        gHalo.addColorStop(1.0, 'rgba(14, 165, 233, 0)');
       }
       ctx.fillStyle = gHalo;
       ctx.beginPath();
@@ -619,8 +618,8 @@
 
       // Delicate holographic orbital precision ring on hero orb
       if (isHero) {
-        ctx.strokeStyle = isPeer ? 'rgba(196, 181, 253, 0.14)' : 'rgba(125, 211, 252, 0.13)';
-        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = isPeer ? 'rgba(124, 58, 237, 0.20)' : 'rgba(79, 70, 229, 0.18)';
+        ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.ellipse(
           cx,
@@ -636,13 +635,13 @@
     } else {
       const gMini = ctx.createRadialGradient(cx - rad * 0.12, cy - rad * 0.12, 0, cx, cy, size * 0.49);
       if (isPeer) {
-        gMini.addColorStop(0.0, `rgba(139, 92, 246, ${(0.28 * auraGain).toFixed(4)})`);
-        gMini.addColorStop(0.6, `rgba(167, 139, 250, ${(0.10 * auraGain).toFixed(4)})`);
-        gMini.addColorStop(1.0, 'rgba(167, 139, 250, 0)');
+        gMini.addColorStop(0.0, `rgba(124, 58, 237, ${(0.16 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(0.62, `rgba(168, 85, 247, ${(0.06 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(1.0, 'rgba(168, 85, 247, 0)');
       } else {
-        gMini.addColorStop(0.0, `rgba(56, 189, 248, ${(0.28 * auraGain).toFixed(4)})`);
-        gMini.addColorStop(0.6, `rgba(99, 102, 241, ${(0.10 * auraGain).toFixed(4)})`);
-        gMini.addColorStop(1.0, 'rgba(99, 102, 241, 0)');
+        gMini.addColorStop(0.0, `rgba(14, 165, 233, ${(0.16 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(0.62, `rgba(79, 70, 229, ${(0.06 * auraGain).toFixed(4)})`);
+        gMini.addColorStop(1.0, 'rgba(79, 70, 229, 0)');
       }
       ctx.fillStyle = gMini;
       ctx.beginPath();
@@ -862,22 +861,17 @@
     }
 
     // ========================================================================
-    // PASS 4: Back Hemisphere (source-over) -> Equatorial Veil -> Front Hemisphere (additive lighter!)
+    // PASS 4: Daylight Optical Depth (source-over Back -> Glass Lens Veil -> Crisp Front)
     // ========================================================================
     let veilDrawn = isMini;
-    let additiveOn = false;
+    ctx.globalCompositeOperation = 'source-over';
 
     for (let i = 0; i < n; i++) {
       const s = order[i];
 
       if (!veilDrawn && s.z >= 0) {
         veilDrawn = true;
-        ctx.globalCompositeOperation = 'lighter';
-        additiveOn = true;
         drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer);
-      } else if (!additiveOn && s.z >= 0) {
-        ctx.globalCompositeOperation = 'lighter';
-        additiveOn = true;
       }
 
       if (s.a <= 0.015) continue;
@@ -886,22 +880,19 @@
       const sprite = spriteSet[s.c];
       const d = s.r * 2.65;
 
-      // Balanced alpha so front hemisphere glows cleanly without washing out
-      ctx.globalAlpha = additiveOn ? clamp(s.a * 0.86, 0.24, 0.88) : clamp(s.a * 0.62, 0.18, 0.54);
+      ctx.globalAlpha = s.z >= 0 ? clamp(s.a * 0.96, 0.34, 0.98) : clamp(s.a * 0.56, 0.18, 0.54);
       ctx.drawImage(sprite, s.x - d * 0.5, s.y - d * 0.5, d, d);
 
       if (s.glint > 0.06) {
-        const gd = d * 1.55;
-        ctx.globalAlpha = s.glint * 0.72;
+        const gd = d * 1.5;
+        ctx.globalAlpha = s.glint * 0.82;
         ctx.drawImage(sprites.glint, s.x - gd * 0.5, s.y - gd * 0.5, gd, gd);
       }
     }
 
     if (!veilDrawn) {
-      ctx.globalCompositeOperation = 'lighter';
       drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer);
     }
-    ctx.globalCompositeOperation = 'source-over';
 
     // ========================================================================
     // PASS 5: Ephemeral Precision Ring on Converge / Harmonic Wave on Receiving
@@ -937,22 +928,25 @@
   }
 
   function drawMidPlaneVeil(ctx, cx, cy, rad, auraGain, conv, P, t, isHero, isPeer) {
-    const veilCx = cx - rad * 0.14;
+    // Translucent daylight optical glass core lens separating back from front hemisphere
+    const veilCx = cx - rad * 0.15;
     const veilCy = cy - rad * 0.16;
-    const veilR = rad * 0.84;
-    const coreFlash = conv.glow * 0.22;
-    const thinkGlow = P.twistAmp > 0.1 ? 0.04 * (0.5 + 0.5 * Math.sin(t * 3.2)) : 0;
+    const veilR = rad * 0.86;
+    const coreFlash = conv.glow * 0.18;
+    const thinkGlow = P.twistAmp > 0.1 ? 0.035 * (0.5 + 0.5 * Math.sin(t * 3.2)) : 0;
 
     ctx.globalAlpha = 1;
     const gVeil = ctx.createRadialGradient(veilCx, veilCy, 0, cx, cy, veilR);
     if (isPeer) {
-      gVeil.addColorStop(0.0, `rgba(196, 181, 253, ${clamp(0.16 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
-      gVeil.addColorStop(0.55, `rgba(139, 92, 246, ${clamp(0.07 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
-      gVeil.addColorStop(1.0, 'rgba(139, 92, 246, 0)');
+      gVeil.addColorStop(0.0, `rgba(255, 255, 255, ${clamp(0.46 + coreFlash, 0.3, 0.68).toFixed(4)})`);
+      gVeil.addColorStop(0.48, `rgba(168, 85, 247, ${clamp(0.11 * auraGain + thinkGlow, 0, 0.26).toFixed(4)})`);
+      gVeil.addColorStop(0.84, `rgba(124, 58, 237, ${clamp(0.07 * auraGain, 0, 0.18).toFixed(4)})`);
+      gVeil.addColorStop(1.0, 'rgba(124, 58, 237, 0)');
     } else {
-      gVeil.addColorStop(0.0, `rgba(125, 211, 252, ${clamp(0.16 * auraGain + coreFlash + thinkGlow, 0, 0.45).toFixed(4)})`);
-      gVeil.addColorStop(0.55, `rgba(99, 102, 241, ${clamp(0.07 * auraGain + coreFlash * 0.45, 0, 0.24).toFixed(4)})`);
-      gVeil.addColorStop(1.0, 'rgba(99, 102, 241, 0)');
+      gVeil.addColorStop(0.0, `rgba(255, 255, 255, ${clamp(0.46 + coreFlash, 0.3, 0.68).toFixed(4)})`);
+      gVeil.addColorStop(0.48, `rgba(14, 165, 233, ${clamp(0.11 * auraGain + thinkGlow, 0, 0.26).toFixed(4)})`);
+      gVeil.addColorStop(0.84, `rgba(79, 70, 229, ${clamp(0.07 * auraGain, 0, 0.18).toFixed(4)})`);
+      gVeil.addColorStop(1.0, 'rgba(79, 70, 229, 0)');
     }
 
     ctx.fillStyle = gVeil;
@@ -961,10 +955,10 @@
     ctx.fill();
 
     if (isHero) {
-      const gRim = ctx.createRadialGradient(cx, cy, rad * 0.72, cx, cy, rad * 1.02);
-      gRim.addColorStop(0.0, 'rgba(125, 211, 252, 0)');
-      gRim.addColorStop(0.78, `rgba(${isPeer ? '196, 181, 253' : '125, 211, 252'}, ${clamp(0.08 * auraGain + coreFlash * 0.3, 0, 0.24).toFixed(4)})`);
-      gRim.addColorStop(1.0, 'rgba(125, 211, 252, 0)');
+      const gRim = ctx.createRadialGradient(cx, cy, rad * 0.74, cx, cy, rad * 1.02);
+      gRim.addColorStop(0.0, 'rgba(14, 165, 233, 0)');
+      gRim.addColorStop(0.80, `rgba(${isPeer ? '124, 58, 237' : '79, 70, 229'}, ${clamp(0.09 * auraGain + coreFlash * 0.25, 0, 0.22).toFixed(4)})`);
+      gRim.addColorStop(1.0, 'rgba(14, 165, 233, 0)');
       ctx.fillStyle = gRim;
       ctx.beginPath();
       ctx.arc(cx, cy, rad * 1.02, 0, TWO_PI);
