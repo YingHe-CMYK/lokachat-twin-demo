@@ -1830,7 +1830,7 @@
               </div>
               <div class="sys-cell">
                 <span>3 · Active Falsifier Engine</span>
-                <strong>${tel.falsifierSummary?.armed || 0} armed · ${tel.falsifierSummary?.falsified || 0} triggered</strong>
+                <strong>${tel.falsifierStatus?.armedCount ?? 0} armed · ${tel.falsifierStatus?.falsifiedCount ?? 0} triggered</strong>
                 <small>Auto-checks deadlines, decays failed nodes (-0.25) &amp; promotes fallback angle.</small>
               </div>
               <div class="sys-cell">
@@ -1840,7 +1840,7 @@
               </div>
             </div>
 
-            ${ab ? `
+            ${ab && ab.regimes ? `
               <div style="display:grid;gap:6px;padding-top:4px;border-top:1px solid var(--hairline)">
                 <div class="ai-row between">
                   <span class="brief-label">Weak-Model Downgrade Resilience (Product Thickness Test)</span>
@@ -1858,13 +1858,13 @@
                     <b>Weak + 4 Pillars</b>
                     <span>${ab.regimes.weak_with_pillars.hitRatePct}%</span>
                     <span>${ab.regimes.weak_with_pillars.calibrationErrorPp}pp</span>
-                    <span style="color:#059669;font-weight:600">-${ab.degradation.weakWithPillarsAvgDropPp}pp ✓</span>
+                    <span style="color:#059669;font-weight:600">-${ab.withPillarsDrop?.avgDropPp ?? 0}pp ✓</span>
                   </div>
                   <div class="ablation-row">
                     <b>Weak Bare Shell</b>
                     <span>${ab.regimes.weak_bare_shell.hitRatePct}%</span>
                     <span>${ab.regimes.weak_bare_shell.calibrationErrorPp}pp</span>
-                    <span style="color:#dc2626;font-weight:600">-${ab.degradation.weakBareShellAvgDropPp}pp</span>
+                    <span style="color:#dc2626;font-weight:600">-${ab.bareShellDrop?.avgDropPp ?? 0}pp</span>
                   </div>
                 </div>
               </div>
