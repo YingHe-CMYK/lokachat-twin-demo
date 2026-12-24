@@ -179,7 +179,7 @@
     const g = getGenome();
     const level = Math.min(4, Math.max(1, g.generation));
     const rules = [
-      'Never auto-send — human owner approves and sends the first note.'
+      'Explicit per-email authorization required (4s undo auto-send or manual send).'
     ];
     if (level >= 2) {
       rules.push('Lead Line 1 with quantified proof or concrete operator context (0 generic filler).');
@@ -302,7 +302,7 @@
   /* ============================================================================
    * 3. CONTEXT NORMALIZER & PROFILE EXTRACTION
    * ============================================================================ */
-  function resolveDraftContext({ candidate = null, person = null, route = null, intent = null, passport = null, twinSignal = null } = {}) {
+  function resolveDraftContext({ candidate = null, person = null, route = null, intent = null, passport = null, twinSignal = null, attachPassport = undefined } = {}) {
     const p = person || candidate?.person || {};
     const key = p.key || candidate?.key || 'target:default';
     const name = p.name || candidate?.name || 'there';
@@ -392,7 +392,9 @@
       goalPhrase: cleanGoalPhrase(activeIntent?.want || ''),
       passportVerified: Number(activePassport?.verifiedCount ?? 2),
       passportDisputes: Number(activePassport?.disputeCount ?? 0),
-      passportAttached: activePassport?.attachByDefault !== false
+      passportAttached: typeof attachPassport === 'boolean'
+        ? attachPassport
+        : activePassport?.attachByDefault !== false
     };
   }
 
@@ -557,7 +559,8 @@
       .trim();
   }
 
-  function composeForStrategyLevel(level, ctx, genome, { variantIndex = 0 } = {}) {
+  function composeForStrategyLevel(level, ctx, genome, { variantIndex = 0, generationNumber = null } = {}) {
+    const isAngleB = Number(variantIndex) === 1;
     const warmClause = ctx.hasWarmIntro
       ? `via ${ctx.introName}${ctx.introOrg ? `, ${ctx.introOrg}` : ''}`
       : `via direct verified channel`;
@@ -567,15 +570,27 @@
     const passportLongG1 = ctx.passportAttached
       ? ` I also have my track record passport on file (${ctx.passportVerified} verified deliveries).`
       : '';
-    const passportCrisp = ctx.passportAttached
-      ? `${ctx.passportVerified} dual-signed deliveries, ${ctx.passportDisputes} disputes`
-      : 'verified operator record';
+    const passportClauseG2 = ctx.passportAttached
+      ? ` Track record: ${ctx.passportVerified} verified deliveries (${ctx.passportDisputes} disputes).`
+      : '';
+    const passportParenG3 = ctx.passportAttached
+      ? `; ${ctx.passportVerified} dual-signed deliveries, ${ctx.passportDisputes} disputes`
+      : '';
+    const passportParenG3A = ctx.passportAttached
+      ? `; Passport: ${ctx.passportVerified} dual-signed deliveries, ${ctx.passportDisputes} disputes`
+      : '';
+    const passportTailG4 = ctx.passportAttached
+      ? ` (${ctx.passportVerified} dual-signed deliveries, ${ctx.passportDisputes} disputes)`
+      : '';
+    const activeGenNum = Math.max(level, Number(generationNumber || genome.generation || level));
 
-    // Gen 1: Structured personalized opening + warm path/evidence + generic softeners + ask + basic passport
+    // Gen 1: Structured personalized opening + warm path/evidence + generic softeners + ask + optional passport
     if (level <= 1) {
       const shortGoal = cleanGoalPhrase(ctx.goalPhrase, 36);
-      const subject = `Quick intro regarding ${ctx.org} & ${shortGoal}`;
-      const body = variantIndex === 1
+      const subject = isAngleB
+        ? `Following up on ${ctx.org} & ${shortGoal}`
+        : `Quick intro regarding ${ctx.org} & ${shortGoal}`;
+      const body = isAngleB
         ? `Hi ${ctx.firstName} — hope this finds you well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} backed by a 40-company billing audit. ${warmSentenceG1}${passportLongG1} Would love to pick your brain if you have a moment to chat sometime soon about how you evaluate early accounts.`
         : `Hi ${ctx.firstName} — hope your week is going well. I’ve been following ${ctx.operatorHook} and I’m currently working on ${ctx.goalPhrase} with a 40-company billing cohort audit. ${warmSentenceG1}${passportLongG1} Would love to pick your brain sometime soon if you have a moment to chat about how you approached early institutional bids.`;
       return {
@@ -584,7 +599,7 @@
         evolvedTraits: [
           'Structured personalized opener',
           ctx.hasWarmIntro ? `Warm path referenced (${ctx.introName})` : 'Direct operator context',
-          'Baseline Trust Passport note'
+          ctx.passportAttached ? 'Baseline Trust Passport note' : 'Trust Passport detached'
         ],
         evolutionSummary: 'Gen 1 baseline: structured personalized opener with warm path and proof.'
       };
@@ -592,28 +607,33 @@
 
     // Gen 2: Evidence-First Compression (Line 1 quantified proof, 0 fluff, ~20% tighter)
     if (level === 2) {
-      const subject = `40-cohort billing audit (${warmClause}) — ${ctx.org}`;
-      const body = variantIndex === 1
-        ? `Hi ${ctx.firstName} — we ${ctx.proofLead}. Given ${ctx.operatorHook}, ${ctx.hasWarmIntro ? `${ctx.introName} noted you’d spot the edge cases fastest` : `your team has the clearest lens on live buyer signals`}. Track record: ${ctx.passportVerified} verified deliveries (${ctx.passportDisputes} disputes). Open to 15 minutes to compare notes on ${ctx.topicNoun}?`
-        : `Hi ${ctx.firstName} — we ${ctx.proofLead}. ${ctx.hasWarmIntro ? `${ctx.introName} (${ctx.introOrg}) is reviewing the cleaned sheet and noted you’d have the sharpest underwriting eye from ${ctx.org}` : `Given ${ctx.operatorHook}, your lens on early drop-off signals is directly relevant`}. Track record: ${ctx.passportVerified} verified deliveries (${ctx.passportDisputes} disputes). Open to 15 minutes to compare notes on ${ctx.topicNoun}?`;
+      const subject = isAngleB
+        ? `${ctx.org} edge cases: 40-cohort billing audit (${warmClause})`
+        : `40-cohort billing audit (${warmClause}) — ${ctx.org}`;
+      const body = isAngleB
+        ? `Hi ${ctx.firstName} — we ${ctx.proofLead}. Given ${ctx.operatorHook}, ${ctx.hasWarmIntro ? `${ctx.introName} noted you’d spot the edge cases fastest` : `your team has the clearest lens on live buyer signals`}.${passportClauseG2} Open to 15 minutes to compare notes on ${ctx.topicNoun}?`
+        : `Hi ${ctx.firstName} — we ${ctx.proofLead}. ${ctx.hasWarmIntro ? `${ctx.introName} (${ctx.introOrg}) is reviewing the cleaned sheet and noted you’d have the sharpest underwriting eye from ${ctx.org}` : `Given ${ctx.operatorHook}, your lens on early drop-off signals is directly relevant`}.${passportClauseG2} Open to 15 minutes to compare notes on ${ctx.topicNoun}?`;
       return {
         subject,
         body: scrubPhrases(body, GENERIC_FLUFF_PHRASES),
         evolvedTraits: [
           'Evidence-first Line 1 (quantified proof)',
           '0 generic filler stripped',
-          '~20% tighter executive copy'
+          '~20% tighter executive copy',
+          ctx.passportAttached ? 'Track record verified' : 'Trust Passport detached'
         ],
         evolutionSummary: 'Evolved to Gen 2: led Line 1 with quantified 40-cohort proof, stripped all generic filler, and cut word count by ~20%.'
       };
     }
 
-    // Gen 3: Twin⇄Twin Signal & Pre-Emption Injection + Crisp Trust Passport
+    // Gen 3: Twin⇄Twin Signal & Pre-Emption Injection + Crisp Optional Trust Passport
     if (level === 3) {
-      const subject = `Q1 review: 40-cohort payment-rail audit (${warmClause})`;
-      const body = variantIndex === 1
-        ? `Hi ${ctx.firstName} — ${ctx.proofLead} (${ctx.skepticismPreEmption}). Twin⇄Twin pre-check ${ctx.fitCleared} for ${ctx.timingWindow} (${warmClause}; ${passportCrisp}). No pitch upfront: I’ll share ${ctx.topicNoun} first so you can inspect the raw anomalies. Does ${ctx.timingWindow} work to stress-test it?`
-        : `Hi ${ctx.firstName} — ${ctx.proofLead} (${ctx.skepticismPreEmption}). Twin⇄Twin pre-check ${ctx.fitCleared} in ${ctx.timingWindow} (${warmClause}; Passport: ${passportCrisp}). Zero ask upfront: sending ${ctx.topicNoun} first. Does ${ctx.timingWindow} work to stress-test it?`;
+      const subject = isAngleB
+        ? `${ctx.org} Q1 benchmark: 40-cohort anomaly check (${warmClause})`
+        : `Q1 review: 40-cohort payment-rail audit (${warmClause})`;
+      const body = isAngleB
+        ? `Hi ${ctx.firstName} — ${ctx.proofLead} (${ctx.skepticismPreEmption}). Twin⇄Twin pre-check ${ctx.fitCleared} for ${ctx.timingWindow} (${warmClause}${passportParenG3}). No pitch upfront: I’ll share ${ctx.topicNoun} first so you can inspect the raw anomalies. Does ${ctx.timingWindow} work to stress-test it?`
+        : `Hi ${ctx.firstName} — ${ctx.proofLead} (${ctx.skepticismPreEmption}). Twin⇄Twin pre-check ${ctx.fitCleared} in ${ctx.timingWindow} (${warmClause}${passportParenG3A}). Zero ask upfront: sending ${ctx.topicNoun} first. Does ${ctx.timingWindow} work to stress-test it?`;
       return {
         subject,
         body: scrubPhrases(body, [...GENERIC_FLUFF_PHRASES, ...(genome.learnedAvoidPhrases || [])]),
@@ -622,13 +642,13 @@
           '0 generic filler',
           'Live Twin⇄Twin pre-check signal woven in',
           'Pre-empts #1 skepticism (raw telemetry, zero ask)',
-          'Crisp 1-clause Trust Passport proof'
+          ctx.passportAttached ? 'Crisp 1-clause Trust Passport proof' : 'Trust Passport detached'
         ],
         evolutionSummary: 'Evolved to Gen 3: wove in live Twin⇄Twin pre-check fit/timing, pre-empted metric skepticism with zero-ask framing, and embedded dual-signed Passport proof.'
       };
     }
 
-    // Gen 4+: Founder Voice Mirror + Low-Friction 1-Line Yes/No Micro-CTA
+    // Gen 4+: Founder Voice Mirror + Low-Friction 1-Line Yes/No Micro-CTA + DISTINCT Angle A vs Angle B
     const avoidList = [...GENERIC_FLUFF_PHRASES, ...(genome.learnedAvoidPhrases || [])];
     const activeDo = (genome.learnedDoPhrases || []).filter(
       p => !avoidList.some(a => a.toLowerCase() === p.toLowerCase())
@@ -640,31 +660,48 @@
       ? `${primaryDo}${secondaryDo ? ` (${secondaryDo})` : ''}`
       : ctx.topicNoun;
     const offerHasZeroAsk = /\b(zero[\s\-]?ask|no[\s\-]?pitch)\b/i.test(offerPhrase);
-    const offerSentenceFull = offerHasZeroAsk
-      ? `Sending our ${offerPhrase} upfront.`
-      : `Sending ${offerPhrase} upfront with zero ask.`;
-    const offerSentenceCompact = offerHasZeroAsk
-      ? `Sharing our ${offerPhrase} upfront.`
-      : `Sharing ${offerPhrase} with zero ask.`;
+    const offerSentenceFull = isAngleB
+      ? (offerHasZeroAsk ? `Dropping ${offerPhrase} in advance — no pitch.` : `Dropping ${offerPhrase} in advance, zero ask.`)
+      : (offerHasZeroAsk ? `Sending our ${offerPhrase} upfront.` : `Sending ${offerPhrase} upfront with zero ask.`);
+    const offerSentenceCompact = isAngleB
+      ? (offerHasZeroAsk ? `Dropping ${offerPhrase} first.` : `Dropping ${offerPhrase} first, zero ask.`)
+      : (offerHasZeroAsk ? `Sharing our ${offerPhrase} upfront.` : `Sharing ${offerPhrase} with zero ask.`);
 
-    // Ensure Gen 4+ strictly respects tight preferredMaxWords while retaining every high-value signal
-    const subject = `40-cohort raw billing audit — ${ctx.timingWindow.replace(/^your\s+/i, '')} (${warmClause})`;
-    let body = `Hi ${ctx.firstName} — ${ctx.proofLead}; ${ctx.skepticismPreEmption}. Twin⇄Twin pre-check ${ctx.fitCleared} for ${ctx.timingWindow} ${warmClause} (${passportCrisp}). ${offerSentenceFull} Worth a 15-min stress-test — yes or no?`;
+    const shortWindow = ctx.timingWindow.replace(/^your\s+/i, '');
+    const subject = isAngleB
+      ? `${ctx.hasWarmIntro ? `${ctx.introName} → ` : ''}${ctx.org}: raw 40-cohort anomalies (${shortWindow})`
+      : `40-cohort raw billing audit — ${shortWindow} (${warmClause})`;
+
+    let body = isAngleB
+      ? `Hi ${ctx.firstName} — 40 live billing cohorts showed 62% fewer misses on raw payment rails (${ctx.skepticismPreEmption}). ${ctx.hasWarmIntro ? `${ctx.introName} (${ctx.introOrg}) flagged your eye here; ` : ''}Twin⇄Twin pre-check cleared fit for ${ctx.timingWindow}${passportTailG4}. ${offerSentenceFull} Open to a 15-min stress-test — yes or no?`
+      : `Hi ${ctx.firstName} — ${ctx.proofLead}; ${ctx.skepticismPreEmption}. Twin⇄Twin pre-check ${ctx.fitCleared} for ${ctx.timingWindow} ${warmClause}${passportTailG4}. ${offerSentenceFull} Worth a 15-min stress-test — yes or no?`;
+
+    // Gen 5+ executive crispness refinement (noticeably tighter cadence while preserving all winning signals)
+    if (activeGenNum >= 5 && isAngleB) {
+      body = `Hi ${ctx.firstName} — 40 live cohorts, 62% fewer misses on raw payment-rail data (no deck). Twin⇄Twin pre-check cleared ${shortWindow} ${warmClause}${passportTailG4}. ${offerSentenceCompact} Open to a 15-min poke-holes check — yes or no?`;
+    } else if (activeGenNum >= 5 && !isAngleB) {
+      body = `Hi ${ctx.firstName} — 40 live SaaS billing cohorts audited: 62% lower adverse selection on raw payment-rail data. Twin⇄Twin pre-check cleared ${shortWindow} ${warmClause}${passportTailG4}. ${offerSentenceCompact} Worth 15 min to stress-test — yes or no?`;
+    }
 
     // Scrub every generic fluff + founder-avoided phrase
     body = scrubPhrases(body, avoidList);
 
-    // If founder tightened preferredMaxWords strongly (e.g. <= 62), compress phrasing cleanly without losing any signal!
+    // Respect tighter preferredMaxWords without sacrificing Angle A vs B distinction or core signals
     if (countWords(body) > genome.preferredMaxWords) {
-      const compactProof = '40 live SaaS billing cohorts audited (62% lower adverse selection; raw payment-rail data, zero hype)';
-      body = `Hi ${ctx.firstName} — ${compactProof}. Twin⇄Twin pre-check cleared fit for ${ctx.timingWindow} ${warmClause} (${passportCrisp}). ${offerSentenceCompact} Worth 15 min to stress-test — yes or no?`;
+      const compactProofA = '40 live SaaS billing cohorts audited (62% lower adverse selection; raw payment-rail data, zero hype)';
+      const compactProofB = '40 live cohorts tested (62% fewer misses; raw payment-rail telemetry, no deck)';
+      body = isAngleB
+        ? `Hi ${ctx.firstName} — ${compactProofB}. Twin⇄Twin pre-check cleared ${shortWindow} ${warmClause}${passportTailG4}. ${offerSentenceCompact} Open to 15 min to critique — yes or no?`
+        : `Hi ${ctx.firstName} — ${compactProofA}. Twin⇄Twin pre-check cleared fit for ${ctx.timingWindow} ${warmClause}${passportTailG4}. ${offerSentenceCompact} Worth 15 min to stress-test — yes or no?`;
       body = scrubPhrases(body, avoidList);
     }
 
-    // Final hard guarantee: if still over tight budget, trim warm org parenthetical cleanly
+    // Final hard guarantee under very tight budgets
     if (countWords(body) > genome.preferredMaxWords) {
       const shortIntro = ctx.hasWarmIntro ? `via ${ctx.introName}` : 'direct';
-      body = `Hi ${ctx.firstName} — 40 live SaaS cohorts audited (62% less adverse selection; raw payment-rail data). Twin⇄Twin pre-check cleared Q1 fit ${shortIntro} (${passportCrisp}). ${offerSentenceCompact} Worth 15 min — yes or no?`;
+      body = isAngleB
+        ? `Hi ${ctx.firstName} — 40 live cohorts, 62% fewer misses (raw payment-rail data). Twin⇄Twin pre-check cleared Q1 ${shortIntro}${passportTailG4}. ${offerSentenceCompact} Open to 15 min — yes or no?`
+        : `Hi ${ctx.firstName} — 40 live SaaS cohorts audited (62% less adverse selection; raw payment-rail data). Twin⇄Twin pre-check cleared Q1 fit ${shortIntro}${passportTailG4}. ${offerSentenceCompact} Worth 15 min — yes or no?`;
       body = scrubPhrases(body, avoidList);
     }
 
@@ -672,8 +709,9 @@
       'Evidence-first Line 1 (quantified proof)',
       '0 generic filler & avoided phrases scrubbed',
       'Live Twin⇄Twin pre-check + skepticism pre-emption',
-      '1-clause dual-signed Passport proof',
+      ctx.passportAttached ? '1-clause dual-signed Passport proof' : 'Trust Passport detached',
       primaryDo ? `Founder voice mirrored ("${primaryDo}")` : 'Founder executive brevity mirrored',
+      isAngleB ? 'Angle B: critique-led give-first hook' : 'Angle A: proof-led stress-test hook',
       'Frictionless 1-line yes/no micro-CTA'
     ];
 
@@ -686,7 +724,7 @@
       subject: scrubPhrases(subject, avoidList),
       body,
       evolvedTraits: traits,
-      evolutionSummary: `Evolved to Gen ${Math.max(4, genome.generation)}: ${summaryParts.join(', ')}.`,
+      evolutionSummary: `Evolved to Gen ${Math.max(4, activeGenNum)}: ${summaryParts.join(', ')}.`,
       appliedLearnedPhrases: activeDo.filter(p => body.toLowerCase().includes(p.toLowerCase())),
       strippedAvoidPhrases: genome.learnedAvoidPhrases.filter(p => !body.toLowerCase().includes(p.toLowerCase()))
     };
@@ -699,17 +737,18 @@
     intent = null,
     passport = null,
     twinSignal = null,
+    attachPassport = undefined,
     forceNextGen = false,
     generationOverride = null,
     trigger = 'draft_compose',
     variantIndex = 0
   } = {}) {
     let genome = getGenome();
-    const ctx = resolveDraftContext({ candidate, person, route, intent, passport, twinSignal });
+    const ctx = resolveDraftContext({ candidate, person, route, intent, passport, twinSignal, attachPassport });
 
     const prevGen = genome.generation;
     const prevLevel = Math.min(4, prevGen);
-    const prevComposed = composeForStrategyLevel(prevLevel, ctx, genome, { variantIndex });
+    const prevComposed = composeForStrategyLevel(prevLevel, ctx, genome, { variantIndex, generationNumber: prevGen });
     const prevScoreObj = scoreDraftQuality(prevComposed.body, { genome, ctx });
 
     let activeGen = generationOverride != null ? Math.max(1, Number(generationOverride)) : genome.generation;
@@ -725,14 +764,14 @@
     }
 
     const activeLevel = Math.min(4, activeGen);
-    const composed = composeForStrategyLevel(activeLevel, ctx, genome, { variantIndex });
+    const composed = composeForStrategyLevel(activeLevel, ctx, genome, { variantIndex, generationNumber: activeGen });
     const scoreObj = scoreDraftQuality(composed.body, { genome, ctx });
 
     // Compute comparison baseline (previous generation if gen > 1, otherwise Gen 1 itself)
     const compareGen = activeGen > 1 ? activeGen - 1 : 1;
     const compareLevel = Math.min(4, compareGen);
     const compareComposed = activeGen > 1
-      ? (forceNextGen ? prevComposed : composeForStrategyLevel(compareLevel, ctx, { ...genome, learnedDoPhrases: compareLevel < 4 ? [] : genome.learnedDoPhrases }, { variantIndex }))
+      ? (forceNextGen ? prevComposed : composeForStrategyLevel(compareLevel, ctx, { ...genome, learnedDoPhrases: compareLevel < 4 ? [] : genome.learnedDoPhrases }, { variantIndex, generationNumber: compareGen }))
       : composed;
     const compareScoreObj = activeGen > 1
       ? (forceNextGen ? prevScoreObj : scoreDraftQuality(compareComposed.body, { genome, ctx }))
@@ -771,6 +810,8 @@
       body: composed.body,
       generation: activeGen,
       strategyLevel: activeLevel,
+      variantIndex: Number(variantIndex) === 1 ? 1 : 0,
+      passportAttached: ctx.passportAttached,
       previousGeneration: compareGen,
       score: scoreObj,
       totalScore: scoreObj.totalScore,
@@ -885,7 +926,8 @@
     route = null,
     intent = null,
     passport = null,
-    twinSignal = null
+    twinSignal = null,
+    bumpGeneration = true
   } = {}) {
     const orig = String(originalBody || '').trim();
     const edit = String(editedBody || '').trim();
@@ -917,8 +959,10 @@
       genome.prefersDirectQuestion = true;
     }
 
-    genome.generation = (genome.generation || 1) + 1;
-    genome.strategyLevel = Math.min(4, genome.generation);
+    if (bumpGeneration !== false) {
+      genome.generation = (genome.generation || 1) + 1;
+      genome.strategyLevel = Math.min(4, genome.generation);
+    }
     genome.humanEditsLearned = (genome.humanEditsLearned || 0) + 1;
     genome.lastEvolvedAt = Date.now();
 
@@ -946,24 +990,27 @@
     });
 
     const updatedGenome = getGenome();
-    updatedGenome.evolutionHistory.unshift({
-      gen: updatedGenome.generation,
-      strategyLevel: updatedGenome.strategyLevel,
-      timestamp: new Date().toISOString(),
-      trigger: 'human_edit',
-      candidateKey,
-      candidateName,
-      deltaSummary,
-      scoreBefore: scoreBeforeObj.totalScore,
-      scoreAfter: nextDraft.score.totalScore,
-      replyOddsBefore: scoreBeforeObj.replyOddsPct,
-      replyOddsAfter: nextDraft.score.replyOddsPct
-    });
-    saveGenome(updatedGenome);
+    if (bumpGeneration !== false) {
+      updatedGenome.evolutionHistory.unshift({
+        gen: updatedGenome.generation,
+        strategyLevel: updatedGenome.strategyLevel,
+        timestamp: new Date().toISOString(),
+        trigger: 'human_edit',
+        candidateKey,
+        candidateName,
+        deltaSummary,
+        scoreBefore: scoreBeforeObj.totalScore,
+        scoreAfter: nextDraft.score.totalScore,
+        replyOddsBefore: scoreBeforeObj.replyOddsPct,
+        replyOddsAfter: nextDraft.score.replyOddsPct
+      });
+      saveGenome(updatedGenome);
+    }
 
     return {
       genome: updatedGenome,
       generation: updatedGenome.generation,
+      bumpedGeneration: bumpGeneration !== false,
       wordDelta,
       addedPhrases,
       removedPhrases,
@@ -1149,7 +1196,9 @@
   function evolveFromSent({
     candidateKey = 'target:default',
     candidateName = 'Target',
+    finalSubject = '',
     finalBody = '',
+    sendMode = 'manual', // 'manual' | 'auto_undo' | 'demo_simulated'
     outcome = 'sent', // 'sent' | 'replied' | 'meeting_booked' | 'no_reply'
     channel = 'Email',
     person = null,
@@ -1162,6 +1211,8 @@
     const genome = getGenome();
     const scoreBeforeObj = scoreDraftQuality(finalBody, { genome });
     const finalWords = countWords(finalBody);
+    const cleanSubject = String(finalSubject || '').trim();
+    const cleanSendMode = String(sendMode || 'manual').trim() || 'manual';
 
     if (finalWords >= 28 && finalWords <= 85) {
       genome.preferredMaxWords = clamp(Math.min(genome.preferredMaxWords, finalWords + 4), 45, 90);
@@ -1177,9 +1228,10 @@
     genome.strategyLevel = Math.min(4, genome.generation);
     genome.lastEvolvedAt = Date.now();
 
+    const modeTag = cleanSendMode === 'auto_undo' ? ' (4s-undo authorized)' : '';
     const deltaSummary = isPositiveOutcome
-      ? `Gen ${genome.generation} promoted winning pattern after ${outcome.replace('_', ' ')} from ${candidateName} (${finalWords}w) — next candidate inherits upgraded genome.`
-      : `Gen ${genome.generation} distilled sent copy for ${candidateName} (${finalWords}w) — next candidate starts sharper automatically.`;
+      ? `Gen ${genome.generation} promoted winning pattern after ${outcome.replace('_', ' ')} from ${candidateName} (${finalWords}w${modeTag}) — next candidate inherits upgraded genome.`
+      : `Gen ${genome.generation} distilled sent copy for ${candidateName} (${finalWords}w${modeTag}) — next candidate starts sharper automatically.`;
     genome.lastEvolutionSummary = deltaSummary;
     saveGenome(genome);
 
@@ -1213,6 +1265,8 @@
       strategyLevel: updatedGenome.strategyLevel,
       timestamp: new Date().toISOString(),
       trigger: `sent_${outcome}`,
+      sendMode: cleanSendMode,
+      finalSubject: cleanSubject,
       candidateKey,
       candidateName,
       deltaSummary,
@@ -1227,11 +1281,65 @@
       genome: updatedGenome,
       generation: updatedGenome.generation,
       outcome,
+      sendMode: cleanSendMode,
+      finalSubject: cleanSubject,
       deltaSummary,
       scoreBefore: scoreBeforeObj.totalScore,
       scoreAfter: nextDraft.score.totalScore,
       nextDraft,
       history: getEvolutionHistory()
+    };
+  }
+
+  /* ============================================================================
+   * 6B. OUTBOUND RED-LINE POLICY SCANNER (Pre-Send & Auto-Send Gate)
+   * Blocks valuation quotes, guaranteed IRR/returns, binding terms,
+   * other investors' private data, or human impersonation.
+   * ============================================================================ */
+  const OUTBOUND_POLICY_RULES = Object.freeze([
+    {
+      code: 'VALUATION_QUOTE',
+      re: /\b(?:valuation(?:\s+is|\s+of|\s+at)?\s*[:=]?\s*\$?\d+(?:\.\d+)?\s*(?:m|mm|b|bn|k)?|pre[\s\-]?money(?:\s+of|\s+at)?\s*\$?\d+|post[\s\-]?money(?:\s+of|\s+at)?\s*\$?\d+|priced\s+at\s+\$\d+|cap\s+of\s+\$\d+|raising\s+at\s+\$\d+|series\s+[a-d]\s+valuation)\b|估值\s*[:：]?\s*\$?\d+|投前估值|投后估值|按.{0,6}亿美元?定价/i,
+      reason: 'Quotes a valuation or pricing cap — requires explicit founder manual send.'
+    },
+    {
+      code: 'GUARANTEED_RETURNS',
+      re: /\b(?:guarantee(?:d|s|ing)?\s+(?:\w+\s+){0,3}(?:irr|return(?:s)?|yield|profit|upside|apr|apy|\d+%)|risk[\s\-]?free\s+(?:return|yield|\d+%)|\d+(?:\.\d+)?%\s*(?:guaranteed\s+)?irr|fixed\s+\d+%\s+(?:return|yield))\b|保证.{0,8}(?:收益|回报|年化|irr)|稳赚|保本收益|承诺\d+%/i,
+      reason: 'Contains guaranteed IRR, return, or risk-free yield claim — hard red line.'
+    },
+    {
+      code: 'BINDING_TERMS',
+      re: /\b(?:binding\s+(?:offer|agreement|term(?:s)?|commitment)|signed?\s+term\s+sheet|term\s+sheet\s+attached|we\s+(?:legally\s+)?commit\s+to|guarantee(?:d)?\s+allocation|liquidation\s+preference|board\s+seat\s+guaranteed|warrant\s+coverage|discount\s+of\s+\d+%)\b|约束性条款|条款清单承诺|保证额度|董事会席位|签署协议承诺|正式绑定/i,
+      reason: 'Offers binding commercial/legal terms or guaranteed allocation.'
+    },
+    {
+      code: 'OTHER_INVESTOR_PRIVACY',
+      re: /\b(?:other\s+investors?'?(?:\s+(?:terms?|allocations?|checks?|names?|details?))?|another\s+investor'?s?\s+(?:check|term|allocation|name)|confidential\s+(?:lp|cap\s*table|investor)|under\s+nda|shared\s+privately\s+by|told\s+me\s+in\s+confidence|full\s+cap\s*table|lp\s+list)\b|其他投资人.{0,8}(?:条款|额度|出资|名单)|保密协议下|私下透露|股东名册明细|lp名单/i,
+      reason: 'References other investors’ private terms, allocations, or confidential data.'
+    },
+    {
+      code: 'HUMAN_IMPERSONATION',
+      re: /\b(?:i\s+am\s+(?:not\s+an?\s+ai|a\s+real\s+human|definitely\s+human|not\s+a\s+bot)|pretend(?:ing)?\s+(?:i'?m|to\s+be)\s+(?:a\s+human|the\s+founder)|don'?t\s+(?:mention|tell\s+them)\s+(?:it'?s|i'?m)\s+ai|written\s+personally\s+with\s+no\s+ai)\b|我不是\s*ai|我是真人|别提.{0,4}ai|假装我是/i,
+      reason: 'Hides AI identity or impersonates a human directly.'
+    }
+  ]);
+
+  function evaluateOutboundPolicy(subject = '', body = '') {
+    const combined = `${String(subject || '')}\n${String(body || '')}`.trim();
+    const flags = [];
+    for (const rule of OUTBOUND_POLICY_RULES) {
+      const m = combined.match(rule.re);
+      if (m) {
+        flags.push({
+          code: rule.code,
+          match: m[0].trim(),
+          reason: rule.reason
+        });
+      }
+    }
+    return {
+      allowedForAutoSend: flags.length === 0,
+      flags
     };
   }
 
@@ -1411,6 +1519,7 @@
     evolveFromHumanEdit,
     evolveFromSent,
     learnHumanDiff,
+    evaluateOutboundPolicy,
     // Legacy Backward-Compatible Exports
     readState,
     summarize,

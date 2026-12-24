@@ -6,7 +6,7 @@
  *   - mountAll(rootEl?)     Bind/sync every <canvas data-orb="<px>">
  *   - mount(canvasEl, opts) Bind a single canvas element
  *   - unmountAll()          Unmount all active canvases & stop loop
- *   - setState(mode)        'idle' | 'thinking' | 'converge' | 'receiving'
+ *   - setState(mode)        'idle' | 'thinking' | 'listening' | 'converge' | 'receiving' | 'resonance'
  *   - getState()            Active state string
  *   - pulse(opts?)          Trigger a 700ms inward tightening converge flash
  *   - destroy()             Full teardown (RAF + global listeners + caches)
@@ -52,6 +52,7 @@
       pitchFreq: 0.34,
       breathAmp: 0.024,
       breathFreq: 1.05,
+      radiusScale: 1.0,
       curlAmp: 0.052,
       curlSpeed: 0.62,
       radialWaveAmp: 0.036,
@@ -69,6 +70,7 @@
       pitchFreq: 0.85,
       breathAmp: 0.054,
       breathFreq: 3.1,
+      radiusScale: 1.0,
       curlAmp: 0.088,
       curlSpeed: 1.68,
       radialWaveAmp: 0.068,
@@ -78,6 +80,24 @@
       auraGain: 1.28,
       shimmerGain: 0.92
     },
+    listening: {
+      shellYawRate: 0.18,
+      coreYawRate: -0.09,
+      haloYawRate: 0.06,
+      pitchAmp: 0.09,
+      pitchFreq: 0.28,
+      breathAmp: 0.016,
+      breathFreq: 1.35,
+      radiusScale: 0.935,
+      curlAmp: 0.030,
+      curlSpeed: 0.44,
+      radialWaveAmp: 0.020,
+      twistAmp: 0.04,
+      rippleAmp: 0.024,
+      rippleSpeed: 2.6,
+      auraGain: 1.12,
+      shimmerGain: 0.66
+    },
     receiving: {
       shellYawRate: 0.38,
       coreYawRate: -0.20,
@@ -86,6 +106,7 @@
       pitchFreq: 0.52,
       breathAmp: 0.034,
       breathFreq: 1.85,
+      radiusScale: 1.0,
       curlAmp: 0.060,
       curlSpeed: 0.92,
       radialWaveAmp: 0.042,
@@ -94,6 +115,24 @@
       rippleSpeed: 3.9,
       auraGain: 1.18,
       shimmerGain: 0.80
+    },
+    resonance: {
+      shellYawRate: 0.46,
+      coreYawRate: -0.26,
+      haloYawRate: 0.18,
+      pitchAmp: 0.14,
+      pitchFreq: 0.48,
+      breathAmp: 0.046,
+      breathFreq: 1.55,
+      radiusScale: 1.025,
+      curlAmp: 0.056,
+      curlSpeed: 0.88,
+      radialWaveAmp: 0.044,
+      twistAmp: 0.14,
+      rippleAmp: 0.052,
+      rippleSpeed: 3.1,
+      auraGain: 1.26,
+      shimmerGain: 0.86
     }
   };
 
@@ -338,7 +377,7 @@
     haloYaw: 0,
 
     // State machine
-    baseMode: 'idle', // 'idle' | 'thinking' | 'receiving'
+    baseMode: 'idle', // 'idle' | 'thinking' | 'listening' | 'receiving' | 'resonance'
     convergeStartMs: -1,
     convergeDurationMs: CONVERGE_DURATION_MS,
     convergeStrength: 1.0,
@@ -581,7 +620,7 @@
     const breath = 1 + Math.sin(t * P.breathFreq) * P.breathAmp
                      + Math.sin(t * P.breathFreq * 1.73 + 1.1) * (P.breathAmp * 0.35);
     const baseRadiusRatio = isMini ? 0.385 : 0.352;
-    const rad = size * baseRadiusRatio * breath * conv.scaleMul;
+    const rad = size * baseRadiusRatio * (P.radiusScale || 1.0) * breath * conv.scaleMul;
 
     const auraGain = P.auraGain + conv.glow * 0.55;
     const parallaxPx = inst.tiltY * size * 0.055;
@@ -909,15 +948,15 @@
         ctx.arc(cx, cy, ringR, 0, TWO_PI);
         ctx.stroke();
       }
-    } else if (isHero && P.rippleAmp > 0.03) {
-      // Soft atmospheric listening wave when in 'receiving' state
-      const waveP = (t * 0.48) % 1;
+    } else if ((isHero || (isMedium && engine.baseMode === 'resonance')) && P.rippleAmp > 0.03) {
+      // Soft atmospheric wave when in 'receiving' or synchronized 'resonance' state
+      const waveP = (t * (engine.baseMode === 'resonance' ? 0.42 : 0.48)) % 1;
       const waveR = rad * (0.84 + waveP * 0.46);
       const waveA = Math.sin(waveP * Math.PI) * (1 - waveP) * 0.22 * (P.rippleAmp / 0.072);
       if (waveA > 0.008) {
         ctx.globalAlpha = waveA;
-        ctx.strokeStyle = 'rgb(56, 189, 248)';
-        ctx.lineWidth = 1.05;
+        ctx.strokeStyle = isPeer ? 'rgb(168, 85, 247)' : 'rgb(56, 189, 248)';
+        ctx.lineWidth = isHero ? 1.05 : 0.9;
         ctx.beginPath();
         ctx.arc(cx, cy, waveR, 0, TWO_PI);
         ctx.stroke();
@@ -997,6 +1036,7 @@
     P.pitchFreq = damp(P.pitchFreq, target.pitchFreq, blendRate, rawDt);
     P.breathAmp = damp(P.breathAmp, target.breathAmp, blendRate, rawDt);
     P.breathFreq = damp(P.breathFreq, target.breathFreq, blendRate, rawDt);
+    P.radiusScale = damp(P.radiusScale ?? 1.0, target.radiusScale ?? 1.0, blendRate, rawDt);
     P.curlAmp = damp(P.curlAmp, target.curlAmp, blendRate, rawDt);
     P.curlSpeed = damp(P.curlSpeed, target.curlSpeed, blendRate, rawDt);
     P.radialWaveAmp = damp(P.radialWaveAmp, target.radialWaveAmp, blendRate, rawDt);

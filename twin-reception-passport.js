@@ -54,6 +54,42 @@
     family: false,
     personalFinance: false
   };
+  const SCOPE_ALIAS_MAP = Object.freeze({
+    gmail: 'email',
+    mail: 'email',
+    email: 'email',
+    inbox: 'email',
+    calendar: 'calendar',
+    cal: 'calendar',
+    docs: 'docs',
+    doc: 'docs',
+    drive: 'docs',
+    sheets: 'docs',
+    chats: 'chats',
+    chat: 'chats',
+    slack: 'chats',
+    contacts: 'contacts',
+    contact: 'contacts'
+  });
+
+  function normalizeScopeId(id) {
+    const key = String(id || '').trim().toLowerCase();
+    return SCOPE_ALIAS_MAP[key] || null;
+  }
+
+  function getNormalizedGoogleScopes() {
+    const scopes = readState()?.perspective?.inputs?.googleAuth?.scopes || [];
+    const seen = new Set();
+    const out = [];
+    for (const s of scopes) {
+      const norm = normalizeScopeId(s);
+      if (norm && !seen.has(norm)) {
+        seen.add(norm);
+        out.push(norm);
+      }
+    }
+    return out;
+  }
 
   const DEFAULT_COVENANTS = [
     {
@@ -637,6 +673,11 @@
   }
 
   function getAllPerspectiveCards(perspective) {
+    if (perspective?.excavationSession?.status === 'completed'
+      && Array.isArray(perspective.excavationSession.synthesizedCards)
+      && perspective.excavationSession.synthesizedCards.length > 0) {
+      return [...perspective.excavationSession.synthesizedCards];
+    }
     const base = Array.isArray(perspective?.cards) ? perspective.cards : [];
     return perspective?.downwardCard ? [...base, perspective.downwardCard] : [...base];
   }
@@ -729,6 +770,7 @@
         inputs: createDefaultInputs(),
         cards,
         downwardCard,
+        excavationSession: null,
         cardOutcomes: {}, // Durable map keyed by cardId: { cardId, round, layer, stingDirection, accepted, acceptedAt, unexpectedTrue, unexpectedTrueAt, actionTaken, actionTakenAt, actedWithin7d, movesDone }
         corrections: [], // { id, cardId, verdict: 'yes'|'tweak'|'no', axis: 'direction'|'timing'|'size'|'none', note, round, at }
         structuredCorrections: [], // Pillar 1: Structured mutation records
@@ -815,6 +857,10 @@
       }
       if (typeof saved.perspective.resistanceSteppedDown !== 'boolean') {
         saved.perspective.resistanceSteppedDown = (saved.perspective.consecutiveRejects || 0) >= 2;
+        dirty = true;
+      }
+      if (!('excavationSession' in saved.perspective)) {
+        saved.perspective.excavationSession = null;
         dirty = true;
       }
       if (!saved.perspective.cardOutcomes || typeof saved.perspective.cardOutcomes !== 'object') {
@@ -1513,6 +1559,28 @@
     return { ...record };
   }
 
+  function setExcavationSession(session = null) {
+    const state = readState();
+    const p = state.perspective;
+    p.excavationSession = session && typeof session === 'object'
+      ? JSON.parse(JSON.stringify(session))
+      : null;
+
+    if (p.excavationSession?.status === 'completed'
+      && Array.isArray(p.excavationSession.synthesizedCards)
+      && p.excavationSession.synthesizedCards.length > 0) {
+      const visible = p.excavationSession.synthesizedCards.filter(
+        c => isDownwardStingUnlocked(p) || (c.layer !== 'deep_downward' && c.stingDirection !== 'downward')
+      );
+      if (visible[0]?.id) p.activeCardId = visible[0].id;
+    } else if (!p.excavationSession && p.cards?.[0]?.id) {
+      p.activeCardId = p.cards[0].id;
+    }
+
+    saveState(state);
+    return p.excavationSession;
+  }
+
   function isDownwardStingUnlocked(perspective) {
     const p = perspective || readState().perspective;
     return p.intensity === 'direct'
@@ -1523,8 +1591,18 @@
   function getVisiblePerspectiveCards() {
     const state = readState();
     const p = state.perspective;
-    const baseCards = Array.isArray(p.cards) ? p.cards : [];
     const allowDownward = isDownwardStingUnlocked(p);
+
+    if (p.excavationSession?.status === 'completed'
+      && Array.isArray(p.excavationSession.synthesizedCards)
+      && p.excavationSession.synthesizedCards.length > 0) {
+      const excCards = p.excavationSession.synthesizedCards;
+      return allowDownward
+        ? [...excCards]
+        : excCards.filter(c => c.layer !== 'deep_downward' && c.stingDirection !== 'downward');
+    }
+
+    const baseCards = Array.isArray(p.cards) ? p.cards : [];
 
     if (allowDownward && p.downwardCard) {
       const out = [];
@@ -2391,6 +2469,8 @@
       downwardUnlocked: isDownwardStingUnlocked(p),
       resistanceSteppedDown: Boolean(p.resistanceSteppedDown),
       visibleCardCount: visibleCards.length,
+      excavationSession: p.excavationSession || null,
+      normalizedGoogleScopes: getNormalizedGoogleScopes(),
       inputs: ensurePerspectiveInputs(state),
       metrics: officialMetrics,
       activeCardId: p.activeCardId || p.cards?.[0]?.id || null,
@@ -2783,6 +2863,9 @@
     resetState,
     // Perspective 1.0: 3-Input Persistence, Sting Boundaries & 5 Official Metrics
     saveGoogleAuth,
+    normalizeScopeId,
+    getNormalizedGoogleScopes,
+    setExcavationSession,
     setTwinHonestySettings,
     recordChoiceWithCost,
     getVisiblePerspectiveCards,
