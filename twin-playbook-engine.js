@@ -903,6 +903,13 @@
 
     // Helper to build a Playbook from explicit 4-step conversion probabilities
     function makePlay(spec) {
+      const rawSteps = spec.steps.map(st => ({
+        ...st,
+        prob: clamp(Math.round(st.prob), 5, 95)
+      }));
+      const rawModelProd = rawSteps.reduce((acc, s) => acc * (s.prob / 100), 1);
+      const rawModelProbPct = clamp(Math.round(rawModelProd * 100), 2, 88);
+
       const steps = spec.steps.map(st => ({
         ...st,
         prob: clamp(Math.round(st.prob + (st.applyCal ? calibrationOffset : 0)), 5, 95)
@@ -922,6 +929,11 @@
         bestPath,
         steps,
         probPct,
+        exAnteProbPct: probPct,
+        rawModelProbPct,
+        calibratedProbPct: probPct,
+        outcome: null,
+        settledAt: null,
         probLow: interval.low,
         probHigh: interval.high,
         probRange: interval.rangeLabel,

@@ -16,6 +16,126 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (globalScope) {
   const STORAGE_KEY = 'loka-twin-objects-v2';
+  const INTENT_GRAPH_STORAGE_KEY = 'intentGraph';
+
+  function clampStrength(n) {
+    return Math.max(0.05, Math.min(1, Number((Number(n) || 0.5).toFixed(3))));
+  }
+
+  function slugId(prefix, text) {
+    const clean = String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 28);
+    return `${prefix}_${clean || 'node'}`;
+  }
+
+  function createSeedIntentGraph(intent, now = Date.now()) {
+    const wantLabel = intent?.want || 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.';
+    const floor = Number(intent?.minDealFloorM || 5);
+    const timeframe = intent?.timeframe || '90 days';
+    return {
+      version: 1,
+      sessionCount: 1,
+      timingHorizonWeight: 0.5,
+      createdAt: now,
+      updatedAt: now,
+      nodes: [
+        {
+          id: 'ig_want_primary',
+          kind: 'want',
+          label: wantLabel,
+          layer: 'mid',
+          source: 'trace',
+          strength: 0.72,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Seeded from 6-week underwriting traces', source: 'trace' }]
+        },
+        {
+          id: 'ig_want_institutional',
+          kind: 'want',
+          label: 'Tier-1 institutional recurring-revenue buyers clearing 40-cohort proof bar',
+          layer: 'deep',
+          source: 'trace',
+          strength: 0.58,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Deep upward gap from paused institutional buyer profiles', source: 'trace' }]
+        },
+        {
+          id: 'ig_route_will_davis',
+          kind: 'route',
+          label: 'Warm intro via Will Davis (KSD Capital) after clearing anomaly note',
+          layer: 'mid',
+          source: 'trace',
+          strength: 0.76,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Derived from Will Davis offer in seg_01', source: 'trace' }]
+        },
+        {
+          id: 'ig_avoid_advisors',
+          kind: 'avoid',
+          label: 'Pure pitch-deck advisors without real transaction volume',
+          layer: 'mid',
+          source: 'choice',
+          strength: 0.85,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Seeded from prior rejection choices', source: 'choice' }]
+        },
+        {
+          id: 'ig_avoid_buyout',
+          kind: 'avoid',
+          label: 'Mature late-stage buyout funds',
+          layer: 'mid',
+          source: 'choice',
+          strength: 0.82,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Seeded from stage mismatch choices', source: 'choice' }]
+        },
+        {
+          id: 'ig_move_timing',
+          kind: 'move',
+          label: `Timing window: ${timeframe} · Min deal floor: $${floor}M`,
+          layer: 'surface',
+          source: 'trace',
+          strength: 0.65,
+          sessionCount: 1,
+          createdAt: now,
+          updatedAt: now,
+          history: [{ at: now, delta: 0, reason: 'Initial timing and deal floor parameters', source: 'trace' }]
+        }
+      ],
+      edges: [
+        { fromId: 'ig_route_will_davis', toId: 'ig_want_primary', relation: 'supports', weight: 0.8 },
+        { fromId: 'ig_want_institutional', toId: 'ig_want_primary', relation: 'refines', weight: 0.75 },
+        { fromId: 'ig_avoid_advisors', toId: 'ig_want_primary', relation: 'conflicts', weight: 0.85 },
+        { fromId: 'ig_avoid_buyout', toId: 'ig_want_institutional', relation: 'conflicts', weight: 0.8 },
+        { fromId: 'ig_move_timing', toId: 'ig_route_will_davis', relation: 'supports', weight: 0.7 }
+      ]
+    };
+  }
+
+  function ensureIntentGraph(state) {
+    if (!state.intentGraph || !Array.isArray(state.intentGraph.nodes) || !Array.isArray(state.intentGraph.edges)) {
+      const savedGraph = safeStorageGet(INTENT_GRAPH_STORAGE_KEY);
+      if (savedGraph && Array.isArray(savedGraph.nodes) && Array.isArray(savedGraph.edges)) {
+        state.intentGraph = savedGraph;
+      } else {
+        state.intentGraph = createSeedIntentGraph(state.intent, state.updatedAt || Date.now());
+      }
+    }
+    return state.intentGraph;
+  }
 
   const PERSON_STATUSES = [
     'candidate',
@@ -454,10 +574,14 @@
       actedWithin14d: false
     }));
 
+    const intentGraph = createSeedIntentGraph(intent, now);
+
     return {
       version: 2,
       updatedAt: now,
       intent,
+      intentGraph,
+      microFeedbackLog: [],
       premortem,
       interventions,
       judgeAudit: {
@@ -494,23 +618,302 @@
   function readState() {
     if (MEM_STATE) return MEM_STATE;
     const raw = safeStorageGet(STORAGE_KEY);
+    const savedGraph = safeStorageGet(INTENT_GRAPH_STORAGE_KEY);
     if (raw && raw.version === 2 && raw.intent && Array.isArray(raw.interventions)) {
+      if (savedGraph && Array.isArray(savedGraph.nodes) && Array.isArray(savedGraph.edges)) {
+        // Hydrate cross-session persistent Intent Graph & bump session counter on fresh load
+        raw.intentGraph = (!raw.intentGraph || (savedGraph.updatedAt || 0) >= (raw.intentGraph.updatedAt || 0))
+          ? savedGraph
+          : raw.intentGraph;
+        raw.intentGraph.sessionCount = (raw.intentGraph.sessionCount || 1) + 1;
+        for (const n of raw.intentGraph.nodes) {
+          n.sessionCount = (n.sessionCount || 1) + 1;
+        }
+        safeStorageSet(INTENT_GRAPH_STORAGE_KEY, raw.intentGraph);
+      } else {
+        ensureIntentGraph(raw);
+      }
+      if (!Array.isArray(raw.microFeedbackLog)) raw.microFeedbackLog = [];
       MEM_STATE = raw;
       return MEM_STATE;
     }
     MEM_STATE = createSeedState();
+    if (savedGraph && Array.isArray(savedGraph.nodes) && Array.isArray(savedGraph.edges)) {
+      MEM_STATE.intentGraph = {
+        ...savedGraph,
+        sessionCount: (savedGraph.sessionCount || 1) + 1,
+        nodes: savedGraph.nodes.map(n => ({ ...n, sessionCount: (n.sessionCount || 1) + 1 }))
+      };
+    }
     saveState(MEM_STATE);
     return MEM_STATE;
   }
 
   function saveState(state) {
     state.updatedAt = Date.now();
+    ensureIntentGraph(state);
     MEM_STATE = state;
     safeStorageSet(STORAGE_KEY, state);
+    safeStorageSet(INTENT_GRAPH_STORAGE_KEY, state.intentGraph);
     if (globalScope && typeof globalScope.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
       globalScope.dispatchEvent(new CustomEvent('twin:intent-updated', { detail: state }));
     }
     return state;
+  }
+
+  /* ============================================================================
+   * PILLAR 4: PERSISTENT CROSS-SESSION INTENT GRAPH (《透视 1.0》意图图谱)
+   * ============================================================================ */
+  function getIntentGraph() {
+    const state = readState();
+    return ensureIntentGraph(state);
+  }
+
+  function upsertIntentGraphNode({
+    id = '',
+    kind = 'want',
+    label = '',
+    layer = 'mid',
+    source = 'correction',
+    strengthDelta = 0.1,
+    initialStrength = 0.65,
+    reason = 'Intent signal updated'
+  } = {}, { skipSave = false, stateOverride = null } = {}) {
+    const state = stateOverride || readState();
+    const ig = ensureIntentGraph(state);
+    const now = Date.now();
+    const validKinds = ['want', 'avoid', 'move', 'route'];
+    const validLayers = ['surface', 'mid', 'deep'];
+    const validSources = ['trace', 'choice', 'correction', 'try_pick', 'feedback'];
+    const safeKind = validKinds.includes(kind) ? kind : 'want';
+    const safeLayer = validLayers.includes(layer) ? layer : 'mid';
+    const safeSource = validSources.includes(source) ? source : 'correction';
+    const cleanLabel = String(label || '').trim();
+    const targetId = id || slugId(`ig_${safeKind}`, cleanLabel || safeKind);
+
+    let node = ig.nodes.find(n => n.id === targetId);
+    if (!node && cleanLabel) {
+      node = ig.nodes.find(n => n.kind === safeKind && n.label.toLowerCase() === cleanLabel.toLowerCase());
+    }
+
+    if (node) {
+      const prev = node.strength;
+      node.strength = clampStrength(prev + Number(strengthDelta || 0));
+      if (cleanLabel) node.label = cleanLabel;
+      node.source = safeSource;
+      node.updatedAt = now;
+      if (!Array.isArray(node.history)) node.history = [];
+      node.history.push({
+        at: now,
+        delta: Number((node.strength - prev).toFixed(3)),
+        reason: String(reason || 'Updated node'),
+        source: safeSource
+      });
+    } else {
+      const initStr = clampStrength(initialStrength);
+      node = {
+        id: targetId,
+        kind: safeKind,
+        label: cleanLabel || targetId,
+        layer: safeLayer,
+        source: safeSource,
+        strength: initStr,
+        sessionCount: ig.sessionCount || 1,
+        createdAt: now,
+        updatedAt: now,
+        history: [{ at: now, delta: initStr, reason: String(reason || 'Created node'), source: safeSource }]
+      };
+      ig.nodes.push(node);
+    }
+
+    ig.version = (ig.version || 1) + 1;
+    ig.updatedAt = now;
+    if (!skipSave) saveState(state);
+    return node;
+  }
+
+  function addIntentGraphEdge({ fromId, toId, relation = 'supports', weight = 0.7 } = {}, { skipSave = false, stateOverride = null } = {}) {
+    if (!fromId || !toId || fromId === toId) return null;
+    const state = stateOverride || readState();
+    const ig = ensureIntentGraph(state);
+    const validRel = ['supports', 'conflicts', 'refines'];
+    const rel = validRel.includes(relation) ? relation : 'supports';
+    const w = clampStrength(weight);
+    let edge = ig.edges.find(e => e.fromId === fromId && e.toId === toId && e.relation === rel);
+    if (edge) {
+      edge.weight = w;
+    } else {
+      edge = { fromId, toId, relation: rel, weight: w };
+      ig.edges.push(edge);
+    }
+    ig.version = (ig.version || 1) + 1;
+    ig.updatedAt = Date.now();
+    if (!skipSave) saveState(state);
+    return edge;
+  }
+
+  function decayIntentNode(nodeId, delta = -0.25, reason = 'Falsifier triggered', source = 'feedback') {
+    const state = readState();
+    const ig = ensureIntentGraph(state);
+    const now = Date.now();
+    const signedDelta = -Math.abs(Number(delta) || 0.25);
+    const node = ig.nodes.find(n => n.id === nodeId) || ig.nodes.find(n => n.id === 'ig_want_primary') || ig.nodes[0];
+    if (!node) return null;
+
+    const strengthBefore = node.strength;
+    node.strength = clampStrength(strengthBefore + signedDelta);
+    const deltaApplied = Number((node.strength - strengthBefore).toFixed(3));
+    node.updatedAt = now;
+    if (!Array.isArray(node.history)) node.history = [];
+    node.history.push({
+      at: now,
+      delta: deltaApplied,
+      reason: String(reason || 'Node decayed'),
+      source: ['trace', 'choice', 'correction', 'try_pick', 'feedback'].includes(source) ? source : 'feedback'
+    });
+    ig.version = (ig.version || 1) + 1;
+    ig.updatedAt = now;
+    saveState(state);
+    return {
+      nodeId: node.id,
+      strengthBefore,
+      strengthAfter: node.strength,
+      deltaApplied,
+      node
+    };
+  }
+
+  function setTimingHorizonWeight(weight, reason = 'Timing horizon adjusted') {
+    const state = readState();
+    const ig = ensureIntentGraph(state);
+    const prev = ig.timingHorizonWeight ?? 0.5;
+    ig.timingHorizonWeight = clampStrength(weight);
+    upsertIntentGraphNode({
+      id: 'ig_move_timing',
+      kind: 'move',
+      label: `Timing window: ${state.intent.timeframe} · Min deal floor: $${state.intent.minDealFloorM}M`,
+      layer: 'surface',
+      source: 'correction',
+      strengthDelta: Number((ig.timingHorizonWeight - prev).toFixed(3)),
+      reason
+    }, { skipSave: true, stateOverride: state });
+    saveState(state);
+    return { previousWeight: prev, updatedWeight: ig.timingHorizonWeight };
+  }
+
+  function resolveGraphNodeIdForTarget(targetType, targetId) {
+    const idStr = String(targetId || '');
+    const ig = getIntentGraph();
+    if (ig.nodes.some(n => n.id === idStr)) return idStr;
+    if (/^pg_mid_/i.test(idStr)) return 'ig_want_primary';
+    if (/^pg_deep_upward_/i.test(idStr)) return 'ig_want_institutional';
+    if (/^pg_timing_route_/i.test(idStr)) return 'ig_route_will_davis';
+    if (targetType === 'route') return 'ig_route_will_davis';
+    return 'ig_want_primary';
+  }
+
+  /* Unified Micro-Feedback Loop:
+   * Simultaneously updates Intent Graph, runs Structured Correction (on 'bad'),
+   * updates Confidence Calibration, and triggers Active Falsifier Checks!
+   */
+  function recordMicroFeedback({ targetType = 'perspective_card', targetId = '', sentiment = 'good', note = '', context = {} } = {}) {
+    const isBad = sentiment === 'bad' || sentiment === 'bad_response' || sentiment === 'down';
+    const normSentiment = isBad ? 'bad' : 'good';
+    const cleanNote = String(note || '').trim();
+    const graphNodeId = resolveGraphNodeIdForTarget(targetType, targetId);
+
+    // 1. Update Persistent Intent Graph
+    let graphUpdate;
+    if (normSentiment === 'good') {
+      const node = upsertIntentGraphNode({
+        id: graphNodeId,
+        kind: graphNodeId.startsWith('ig_route_') ? 'route' : 'want',
+        layer: graphNodeId === 'ig_want_institutional' ? 'deep' : 'mid',
+        source: 'feedback',
+        strengthDelta: 0.12,
+        reason: cleanNote ? `Micro-feedback (+): ${cleanNote}` : `Micro-feedback 👍 on ${targetId || targetType}`
+      });
+      graphUpdate = { nodeId: node.id, delta: +0.12, strengthAfter: node.strength };
+    } else {
+      graphUpdate = decayIntentNode(
+        graphNodeId,
+        -0.18,
+        cleanNote ? `Micro-feedback (-): ${cleanNote}` : `Micro-feedback 👎 on ${targetId || targetType}`,
+        'feedback'
+      );
+    }
+
+    const rp = globalScope?.TwinReceptionPassport;
+
+    // 2. Run Structured Correction on 'bad' (with or without freeform text!)
+    let structuredCorrection = null;
+    if (normSentiment === 'bad' && rp?.classifyAndApplyStructuredCorrection) {
+      structuredCorrection = rp.classifyAndApplyStructuredCorrection({
+        cardId: targetId || undefined,
+        rawText: cleanNote,
+        sourceContext: {
+          targetType,
+          sentiment: 'bad_response',
+          graphNodeId,
+          ...context
+        }
+      });
+    }
+
+    // 3. Update Confidence Calibration Ledger
+    let calibration = null;
+    if (rp?.recordCardCalibrationOutcome) {
+      calibration = rp.recordCardCalibrationOutcome(targetId || graphNodeId, normSentiment === 'good', {
+        source: 'micro_feedback',
+        targetType,
+        note: cleanNote,
+        ...context
+      });
+    }
+
+    // 4. Run Active Falsifier Checks against live system state
+    let falsifierReport = null;
+    if (rp?.runFalsifierChecks) {
+      falsifierReport = rp.runFalsifierChecks({
+        nowMs: context.nowMs || Date.now(),
+        tryPickState: context.tryPickState || null,
+        graphState: context.graphState || null,
+        ledgerState: context.ledgerState || null
+      });
+    }
+
+    const state = readState();
+    if (!Array.isArray(state.microFeedbackLog)) state.microFeedbackLog = [];
+    const entry = {
+      id: 'mfb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      targetType,
+      targetId,
+      sentiment: normSentiment,
+      note: cleanNote,
+      graphNodeId,
+      structuredCorrectionId: structuredCorrection?.id || null,
+      at: new Date().toISOString()
+    };
+    state.microFeedbackLog.unshift(entry);
+    saveState(state);
+
+    return {
+      ok: true,
+      entry,
+      targetType,
+      targetId,
+      sentiment: normSentiment,
+      graphUpdate,
+      structuredCorrection,
+      calibration,
+      falsifierReport,
+      intentGraph: getIntentGraph()
+    };
+  }
+
+  function reloadFromStorage() {
+    MEM_STATE = null;
+    return readState();
   }
 
   /* Dynamically re-synthesize & re-judge interventions whenever Intent, Graph, or Outcome Ledger changes! */
@@ -603,6 +1006,16 @@
         state.intent.avoid = [item.avoidRuleIfRejected, ...state.intent.avoid].slice(0, 8);
         state.intent.version += 1;
       }
+      const avNode = upsertIntentGraphNode({
+        kind: 'avoid',
+        label: item.avoidRuleIfRejected,
+        layer: 'mid',
+        source: 'choice',
+        initialStrength: 0.84,
+        strengthDelta: 0.1,
+        reason: `Premortem rejected: ${item.title}`
+      }, { skipSave: true, stateOverride: state });
+      addIntentGraphEdge({ fromId: avNode.id, toId: 'ig_want_primary', relation: 'conflicts', weight: 0.82 }, { skipSave: true, stateOverride: state });
     }
     return recomputeCounterfactuals(state);
   }
@@ -642,6 +1055,20 @@
       state.intent.version += 1;
       state.intent.updatedAt = now;
 
+      const node = upsertIntentGraphNode({
+        id: iv.category === 'switch_goal' ? 'ig_want_primary' : slugId('ig_move', iv.id),
+        kind: iv.category === 'switch_goal' ? 'want' : 'move',
+        label: iv.category === 'switch_goal' ? state.intent.want : label,
+        layer: iv.category === 'switch_goal' ? 'deep' : 'mid',
+        source: 'choice',
+        initialStrength: 0.78,
+        strengthDelta: 0.12,
+        reason: `Accepted intervention (${iv.categoryLabel})`
+      }, { skipSave: true, stateOverride: state });
+      if (node.id !== 'ig_want_primary') {
+        addIntentGraphEdge({ fromId: node.id, toId: 'ig_want_primary', relation: 'supports', weight: 0.78 }, { skipSave: true, stateOverride: state });
+      }
+
       globalScope?.TwinMindEngine?.ingestEvent?.({
         type: 'intent_intervention_accepted',
         label
@@ -656,6 +1083,17 @@
       if (!state.intent.avoid.includes(avoidNote)) {
         state.intent.avoid = [...state.intent.avoid, avoidNote].slice(0, 8);
       }
+      const avNode = upsertIntentGraphNode({
+        id: slugId('ig_avoid', iv.id),
+        kind: 'avoid',
+        label: avoidNote,
+        layer: 'mid',
+        source: 'choice',
+        initialStrength: 0.74,
+        strengthDelta: 0.08,
+        reason: `Rejected intervention (${iv.categoryLabel})`
+      }, { skipSave: true, stateOverride: state });
+      addIntentGraphEdge({ fromId: avNode.id, toId: 'ig_want_primary', relation: 'conflicts', weight: 0.7 }, { skipSave: true, stateOverride: state });
       state.intent.version += 1;
     } else if (action === 'switch_angle') {
       const nextId = pickNextIntervention(state, { avoidCategory: iv.category });
@@ -717,6 +1155,29 @@
     }
     state.intent.version += 1;
     state.intent.updatedAt = Date.now();
+    // Sync Intent Graph nodes with updated intent fields
+    if (patch.want !== undefined && String(patch.want).trim()) {
+      upsertIntentGraphNode({
+        id: 'ig_want_primary',
+        kind: 'want',
+        label: state.intent.want,
+        layer: 'mid',
+        source: 'correction',
+        strengthDelta: 0.08,
+        reason: 'Intent want updated'
+      }, { skipSave: true, stateOverride: state });
+    }
+    if (patch.timeframe !== undefined || patch.minDealFloorM !== undefined) {
+      upsertIntentGraphNode({
+        id: 'ig_move_timing',
+        kind: 'move',
+        label: `Timing window: ${state.intent.timeframe} · Min deal floor: $${state.intent.minDealFloorM}M`,
+        layer: 'surface',
+        source: 'correction',
+        strengthDelta: 0.06,
+        reason: 'Intent timeframe/floor updated'
+      }, { skipSave: true, stateOverride: state });
+    }
     // Dynamically refresh Pass 1 Premortem & Pass 2 Counterfactual Interventions!
     const oldPmDecisions = new Map((state.premortem || []).map(p => [p.id, p.decision]));
     state.premortem = generatePremortemConsequences(state.intent).map(p => ({
@@ -815,7 +1276,26 @@
         state.intent.avoid = [rule, ...state.intent.avoid].slice(0, 8);
         state.intent.version += 1;
       }
+      const avNode = upsertIntentGraphNode({
+        kind: 'avoid',
+        label: rule,
+        layer: 'mid',
+        source: 'try_pick',
+        initialStrength: 0.82,
+        strengthDelta: 0.1,
+        reason: `Try-Pick rejection reason on ${personKey}`
+      }, { skipSave: true, stateOverride: state });
+      addIntentGraphEdge({ fromId: avNode.id, toId: 'ig_want_primary', relation: 'conflicts', weight: 0.8 }, { skipSave: true, stateOverride: state });
       state.tryPick.round = Math.max(state.tryPick.round || 1, 2);
+    } else if (status === 'yes') {
+      upsertIntentGraphNode({
+        id: 'ig_want_primary',
+        kind: 'want',
+        layer: 'mid',
+        source: 'try_pick',
+        strengthDelta: 0.04,
+        reason: `Try-Pick confirmed fit on ${personKey}`
+      }, { skipSave: true, stateOverride: state });
     }
 
     const summary = getTryPickFive(state);
@@ -843,7 +1323,15 @@
   return Object.freeze({
     PERSON_STATUSES,
     INTERVENTION_CATEGORIES,
+    INTENT_GRAPH_STORAGE_KEY,
     getState: readState,
+    reloadFromStorage,
+    getIntentGraph,
+    upsertIntentGraphNode,
+    addIntentGraphEdge,
+    decayIntentNode,
+    setTimingHorizonWeight,
+    recordMicroFeedback,
     generatePremortemConsequences,
     synthesizeCounterfactualCandidates,
     judgeInterventions,

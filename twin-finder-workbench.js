@@ -1,8 +1,8 @@
-/* LokaChat AI Twin · Meta Muse Daylight Workbench (v12 · 100% English)
- * - Full-Bleed Muse 2-Step Guided Home Onboarding (148px Orb -> 10s Context Pick -> 0.9s Resonance)
- * - Breathable Left Chatbot Stream (Trimmed Guess Card, Featherlight 1-Line Tweak, Single Smart Move Deck,
- *   Try-Pick 5, Top 3 Reach-Path Accordions + 6-Field Playbooks + Draft Openers + Reception Twin, On-Demand 7-Field Passport)
- * - Strictly 2 Cards on the Right Rail: [Top Dominant] Twin <-> Twin Live Broadcast + [Bottom Compact] Trust Passport & Limit
+/* LokaChat AI Twin · v13 Tightened Daylight Spatial Workbench (100% English)
+ * - Same calm 2-column shell from ms 0 (Zero legacy landing flash · Zero size jumps)
+ * - Strict 3 orb sizes (24/28/56px) · Strict 4 type sizes (18/14/12.5/11px) · Uniform 14px cards
+ * - Unified Hover-Only Micro-Tooltip 👍/👎 Feedback ("Good response" / "Bad response") across every turn
+ * - Real 4 Non-LLM Structural Pillars under the hood (Structured Correction · Confidence Calibration · Active Falsifier · Persistent Intent Graph) + Weak-Model Ablation Test in System Audit
  */
 (() => {
   const esc = v => String(v ?? '')
@@ -16,186 +16,153 @@
   const fmtUsd = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
   /* ============================================================================
-   * 100% PLAIN-ENGLISH COPY KIT (Concrete, Human, Zero Textbook Jargon)
+   * CONCRETE PLAIN-ENGLISH COPY KIT
    * ============================================================================ */
-  const ONBOARD_GOALS = [
-    {
-      id: 'lead_buyer',
-      title: 'Find a hands-on lead buyer',
-      sub: 'Someone who reads real bills, not just decks',
-      wantText: 'An operator or institutional buyer who has actually bought subscription cash flows and knows how to read raw billing sheets.'
-    },
-    {
-      id: 'operating_partner',
-      title: 'Find a real operating partner',
-      sub: 'People who’ve built and scaled this before',
-      wantText: 'A hands-on founder or operator who has scaled B2B recurring revenue and billing systems firsthand.'
-    },
-    {
-      id: 'warm_customers',
-      title: 'Get warm intros to key customers',
-      sub: 'Skip cold outreach through people who trust you',
-      wantText: 'Decision-makers we can reach through warm 1-hop introductions from people who already vouch for our work.'
-    }
+  const ENTRY_GOALS = [
+    { id: 'lead_buyer', label: 'Find a hands-on lead buyer', wantText: 'An operator or institutional buyer who has actually bought subscription cash flows and knows how to read raw billing sheets.' },
+    { id: 'operating_partner', label: 'Find an operating partner', wantText: 'A hands-on founder or operator who has scaled B2B recurring revenue and billing systems firsthand.' },
+    { id: 'warm_customers', label: 'Get warm intros to key buyers', wantText: 'Decision-makers we can reach through warm 1-hop introductions from people who already vouch for our work.' }
   ];
 
-  const ONBOARD_CLUES = [
-    { id: 'emails', label: 'Recent emails & notes' },
-    { id: 'calendar', label: 'Calendar & meetings' },
+  const ENTRY_CLUES = [
+    { id: 'emails', label: 'Emails & notes' },
+    { id: 'calendar', label: 'Calendar' },
     { id: 'contacts', label: 'Trusted contacts' }
   ];
 
   const GUESS_EN_BY_LAYER = {
     mid: {
       layerLabel: 'First guess',
-      headline: 'You don’t want another slide-deck investor — you want someone who has actually bought subscription cash flows and knows how to read raw billing sheets.',
-      evidence: 'Over the past 6 weeks, you looked up two real buyers closely, then closed both tabs without sending a single cold email.',
+      headline: 'You don’t want another slide-deck investor — you want someone who has actually bought subscription cash flows and reads raw billing sheets.',
+      evidence: 'Over the past 6 weeks, you inspected two real buyer profiles closely, then closed both tabs without sending a cold note.',
       falsifier: 'Fewer than 4 of the next 5 test picks feel worth meeting.'
     },
     deep_upward: {
-      layerLabel: 'You’re aiming too small',
-      headline: 'You’ve been talking to small advisors because big buyers feel too early — but your 40-company billing check already passes their real bar.',
-      evidence: 'You opened two top-tier buyer profiles twice and stopped, then spent your week with smaller middlemen.',
-      falsifier: 'Two real buyers read your 1-page billing check and neither asks a follow-up within two weeks.'
+      layerLabel: 'Aiming too small',
+      headline: 'You’ve been talking to small advisors because big buyers feel too early — yet your 40-company billing check already passes their real bar.',
+      evidence: 'You opened two top-tier buyer profiles twice and stopped, then spent the week with smaller middlemen.',
+      falsifier: 'Two buyers read your 1-page billing check and neither asks a follow-up within two weeks.'
     },
     route: {
       layerLabel: 'Cleanest door',
-      headline: 'The best way to reach Harry isn’t a clever cold email — it’s sending Will Davis the cleaned billing sheet you promised two weeks ago, with zero ask attached.',
+      headline: 'The cleanest door to Harry isn’t a cold email — it’s sending Will Davis the cleaned billing sheet you promised two weeks ago, with zero ask attached.',
       evidence: 'Will already said he’d check with Harry once he sees the cleaned numbers.',
-      falsifier: 'Will doesn’t reply within 14 days — then we switch straight to a direct operator route.'
+      falsifier: 'Will doesn’t reply within 14 days — then we switch to a direct operator route.'
     }
   };
 
   const IV_EN_BY_ID = {
     cf_fulfill_overdue: {
       cat: 'Give first',
-      where: 'Before asking anyone for an intro, send Will Davis (KSD Capital) the 40-company billing sheet you promised two weeks ago — with zero ask attached.',
-      impact: 'Will’s odds of making the intro jump from 62% to 92%, lifting your end-to-end odds from 14% to 21% (+7%) and moving your trust from Talk to Intro.',
-      cost: 'Half a day to clean up the sheet, and holding off on any ask in that message.',
-      falsifier: 'Will doesn’t reply within 14 days, or still passes on asking Harry.'
+      where: 'Send Will Davis (KSD Capital) the 40-company billing sheet promised 2 weeks ago — zero ask attached.',
+      impact: 'Lifts Will’s intro odds 62% → 92% and end-to-end odds 14% → 21% (+7%).',
+      cost: 'Half a day to clean up the sheet and hold off on any ask.',
+      falsifier: 'Will doesn’t reply within 14 days or passes on asking Harry.'
     },
     cf_flip_direct_to_counterparty: {
       cat: 'Better door',
-      where: 'Skip cold-emailing the headline target. Go through Will Davis — a buyer they already work with — for a one-line warm check.',
-      impact: 'First-meeting odds jump from 24% (cold) to 68% (warm 1-hop intro), adding +18% overall.',
-      cost: 'Uses one warm favor from Will and adds about 4 days up front.',
+      where: 'Go through Will Davis — a buyer they already work with — instead of cold-emailing the target.',
+      impact: 'First-meeting odds jump from 24% (cold) to 68% (warm 1-hop), +18% overall.',
+      cost: 'Uses one warm favor from Will and adds ~4 days up front.',
       falsifier: 'Will hasn’t sent a quick one-line check within two weeks.'
     },
     cf_three_party_ring: {
       cat: 'Better order',
-      where: 'Trade your anonymized 40-company billing drop-off data with Elena Park (RevRisk Labs) for a short independent sign-off before meeting big buyers.',
-      impact: 'Clears doubts about self-reported numbers up front, lifting second-meeting odds from 42% to 68% (+9%).',
-      cost: 'Adds 5–7 days and means sharing anonymized billing data with an outside reviewer.',
+      where: 'Trade anonymized 40-company billing drop-off data with Elena Park (RevRisk Labs) for an independent sign-off first.',
+      impact: 'Clears data doubts up front, lifting second-meeting odds 42% → 68% (+9%).',
+      cost: 'Adds 5–7 days and shares anonymized data with an outside reviewer.',
       falsifier: 'Buyers see Elena’s sign-off and still pass over data trust.'
     },
     cf_story_cohort_review: {
       cat: 'Better opener',
-      where: 'Don’t pitch money or terms in message #1. Ask for 15 minutes to poke holes in your 1-page billing breakdown together.',
-      impact: 'Fits where trust actually stands today — boosts second-meeting odds by +14% and burns zero goodwill if they pass.',
-      cost: 'Pushes pricing and deal-size talk back by 1–2 weeks.',
-      falsifier: 'You review the 1-page breakdown and they never ask about your project or next step.'
+      where: 'Skip pitching terms in message #1 — ask for 15 minutes to poke holes in your 1-page billing breakdown.',
+      impact: 'Matches current trust level (+14% second-meeting odds) with zero goodwill burned.',
+      cost: 'Pushes deal-size talk back by 1–2 weeks.',
+      falsifier: 'You review the 1-pager and they never ask about your next step.'
     },
     cf_far_reference_node: {
       cat: 'Wildcard angle',
-      where: 'Stop chasing the single biggest check. Win one respected operator first — once they say yes, 3 other buyers will follow.',
-      impact: 'Puts the best-connected operator at #1 and lifts follow-on buyer interest by +22%.',
-      cost: 'Smaller first check ($1M–$2M) and 2–3 extra weeks before larger checks follow.',
-      falsifier: '90 days after working together, that anchor name hasn’t pulled in a single follow-on buyer.'
+      where: 'Win one respected anchor operator first — once they say yes, 3 other buyers follow.',
+      impact: 'Promotes highest-trust network anchors and lifts follow-on interest by +22%.',
+      cost: 'Smaller first check ($1M–$2M) and 2–3 extra weeks to compound.',
+      falsifier: '90 days later, that anchor hasn’t pulled in a single follow-on buyer.'
     },
     cf_terms_pilot_tranche: {
       cat: 'Lower friction',
-      where: 'Don’t ask for a full commitment on day one. Offer a 21-day small test run using a read-only billing feed and weekly check-ins.',
-      impact: 'Skips slow big-check committee approval and gets you into live testing faster (+12%).',
-      cost: 'Half the starting size, with expansion tied to proving results in 21 days.',
-      falsifier: 'Even with a low-risk 21-day test on the table, they stay silent for over 3 weeks.'
+      where: 'Offer a 21-day small read-only billing test run instead of asking for a full check on day one.',
+      impact: 'Skips slow committee approval and gets into live testing faster (+12%).',
+      cost: 'Half the starting size, with expansion tied to 21-day results.',
+      falsifier: 'Even with a low-risk 21-day test offered, they stay silent >3 weeks.'
     }
   };
 
   const TRYPICK_EN_BY_KEY = {
-    'exchange:pipe:harry-hurst': 'Co-founded Pipe — built direct banking & billing feeds so big buyers could bid on subscription cash flows. Warm 1-hop path via Will Davis.',
-    'fuseai.com|saurav-bubber': 'Co-founder & CEO at Fuse AI · helped scale Deel from $50M to $600M+ ARR. Lives inside real buyer signals and fast revenue ops.',
-    'certus-ai.com|adam-gamieldien': 'Co-founder & CRO at Certus AI (YC) · connects live POS billing across Toast, Square & Clover. Hands-on operator who closed dozens of deals directly.',
-    'exchange:acquire-com:andrew-gazdecki': 'Founded Acquire.com — grew a two-sided SaaS marketplace from scratch by checking real proof-of-funds before letting buyers in.',
-    'exchange:flippa-com:dave-slutzkin': 'Founded Flippa.com — built direct checks against raw ad and payment accounts to catch fake revenue claims fast.',
-    'exchange:iex:brad-katsuyama': 'Co-founded IEX — won skeptical institutional desks onto a brand-new exchange by proving fair execution before scaling volume.',
-    'exchange:uniswap:hayden-adams': 'Wildcard pick: Created Uniswap from a single $30K liquidity provider — testing whether cold-start liquidity builders fit your radar.'
+    'exchange:pipe:harry-hurst': 'Co-founded Pipe — direct banking & billing feeds for subscription cash flows. Warm 1-hop via Will Davis.',
+    'fuseai.com|saurav-bubber': 'CEO at Fuse AI · scaled Deel $50M → $600M+ ARR. Lives inside real buyer signals.',
+    'certus-ai.com|adam-gamieldien': 'CRO at Certus AI (YC) · live POS billing across Toast, Square & Clover.',
+    'exchange:acquire-com:andrew-gazdecki': 'Founded Acquire.com — grew a SaaS marketplace with verified buyer proof-of-funds.',
+    'exchange:flippa-com:dave-slutzkin': 'Founded Flippa.com — direct verification against raw ad & payment accounts.',
+    'exchange:iex:brad-katsuyama': 'Co-founded IEX — won skeptical institutional desks by proving fair execution first.',
+    'exchange:uniswap:hayden-adams': 'Wildcard: Built Uniswap from one $30K LP — testing if cold-start liquidity builders fit.'
   };
 
   const TOP3_EN_BY_SLUG = {
     'harry-hurst': {
-      fit: 'Built Pipe’s exact subscription-bidding playbook — knows where good-looking recurring bills actually break.',
-      path: 'Warm 1-hop intro via Will Davis (KSD Capital), who bought receivables on Pipe. Send Will’s promised sheet first.',
-      timing: 'Twin check confirmed: Q4 is full, fresh Q1 review slots open second week of January.',
+      fit: 'Built Pipe’s subscription-bidding playbook — knows where recurring bills break.',
+      path: 'Warm 1-hop intro via Will Davis (KSD Capital). Send Will’s promised sheet first.',
+      timing: 'Twin check: Q4 full, fresh Q1 review slots open second week of January.',
       drafts: [
-        'Hi Harry — I’m sending Will Davis the cleaned 40-company subscription billing sheet we worked on, and he suggested you’d have the sharpest eye for it.\n\nWe spotted 3 spots where accounts with clean top-line MRR still dropped off fast once live payment rails were checked. Not pitching a deal or terms — would you be up for a quick 15-minute call in mid-January to poke holes in the 1-page breakdown?',
-        'Hi Harry — followed your Alex Danco interview closely on what unlocked Pipe’s first real institutional bids.\n\nWe just finished auditing 40 recurring-revenue billing streams and are running a bounded 21-day read-only feed test with our first risk reviewers. Would love 15 minutes in January to hear which early red flag made you pass on an otherwise strong account.'
+        'Hi Harry — I’m sending Will Davis the cleaned 40-company subscription billing sheet we worked on, and he suggested you’d have the sharpest eye for it.\n\nWe spotted 3 spots where accounts with clean top-line MRR still dropped off fast once live payment rails were checked. Not pitching terms — would you be up for 15 minutes in mid-January to poke holes in the 1-page breakdown?',
+        'Hi Harry — followed your interview closely on what unlocked Pipe’s first real institutional bids.\n\nWe just audited 40 recurring-revenue billing streams and are running a bounded 21-day read-only feed test. Would love 15 minutes in January to hear which early red flag made you pass on an otherwise strong account.'
       ]
     },
     'saurav-bubber': {
-      fit: 'Scaled Deel’s revenue ops from $50M to $600M+ ARR and now runs Fuse AI — spots real buyer intent vs. noise immediately.',
-      path: 'Direct verified operator channel, backed by your Trust Passport (2 on-time deliveries, 0 missed).',
-      timing: 'Twin check confirmed: Actively reviewing Q1 data partnerships and pilot benchmarks right now.',
+      fit: 'Scaled Deel $50M → $600M+ ARR and runs Fuse AI — spots real buyer intent vs noise.',
+      path: 'Direct verified operator channel backed by your Trust Passport (2 on-time deals, 0 missed).',
+      timing: 'Twin check: Actively reviewing Q1 data partnerships and pilot benchmarks right now.',
       drafts: [
-        'Hi Saurav — saw your path from Deel’s $50M→$600M+ GTM ops run to building Fuse AI.\n\nWe just audited 40 subscription companies’ live billing streams and found a surprisingly tight link between early payment friction and churn — stuff that never shows up in CRM notes. Not pitching anything; would you be open to swapping 15 minutes on our 1-page findings this month?',
-        'Hi Saurav — you know better than anyone how noisy self-reported buyer intent gets at scale.\n\nWe built a lightweight 21-day read-only billing test that flags high-retention accounts from actual payment flow. Would love 15 minutes to compare notes on what signals your team actually trusts.'
+        'Hi Saurav — saw your path from Deel’s $50M→$600M+ GTM run to building Fuse AI.\n\nWe just audited 40 subscription companies’ live billing streams and found a tight link between early payment friction and churn that never shows up in CRM notes. No pitch — open to swapping 15 minutes on our 1-page findings this month?',
+        'Hi Saurav — you know how noisy self-reported buyer intent gets at scale.\n\nWe built a lightweight 21-day read-only billing test that flags high-retention accounts from actual payment flow. Would love 15 minutes to compare notes on what signals your team actually trusts.'
       ]
     },
     'adam-gamieldien': {
-      fit: 'CRO at Certus AI with live Toast/Square/Clover billing data — closed dozens of real SMB deals by hand before YC.',
-      path: 'Direct verified YC founder channel, paired with your 1-page billing anomaly breakdown.',
-      timing: 'Twin check confirmed: Open to a 20-minute Q1 peer review on real payment-feed drop-offs.',
+      fit: 'CRO at Certus AI with live Toast/Square/Clover data — hands-on operator.',
+      path: 'Direct verified YC founder channel paired with your 1-page billing breakdown.',
+      timing: 'Twin check: Open to a 20-minute Q1 peer swap on live payment-feed drop-offs.',
       drafts: [
-        'Hi Adam — loved the story behind Certus AI coming straight out of watching restaurant orders slip through missed calls.\n\nWe’ve been auditing 40 recurring-billing businesses on raw payment feeds (similar to the Toast/Square/Clover data you sit on) and found 3 clear failure patterns in sub-$2M accounts. No pitch — would you have 15 minutes in January to trade notes on our 1-page breakdown?',
-        'Hi Adam — building directly on top of Toast and Square gives you a cleaner view of real SMB cash flow than almost anyone.\n\nWe’re putting together a short 21-day read-only billing benchmark with hands-on operators and would love your take on what breaks first when verifying small-business revenue.'
+        'Hi Adam — loved how Certus AI grew directly out of watching live restaurant orders slip through.\n\nWe’ve been auditing 40 recurring-billing businesses on raw payment feeds and found 3 clear drop-off patterns in sub-$2M accounts. No pitch — would you have 15 minutes in January to trade notes on our 1-pager?',
+        'Hi Adam — building on top of Toast and Square gives you a cleaner view of real SMB cash flow than almost anyone.\n\nWe’re putting together a short 21-day read-only billing benchmark with hands-on operators and would love your take on what breaks first.'
       ]
     }
   };
 
   const PLAY_EN_MAP = {
-    review_first: {
-      title: 'Review 1-page breakdown',
-      hint: 'Best upside · Zero favor burned',
-      upside: 'Opens a path toward a ~$10M buyer line',
-      downside: 'Zero goodwill lost — easy, clean exit if they pass',
-      horizon: 'Clear signal in 14 days'
-    },
-    small_pilot: {
-      title: '21-day small test run',
-      hint: 'Highest odds of yes',
-      upside: 'Lands a ~$2.5M test run plus real proof you can show others',
-      downside: 'Smaller starting size — prove results in 21 days first',
-      horizon: 'Live results in 21 days'
-    },
-    direct_anchor: {
-      title: 'Ask for lead spot directly',
-      hint: 'All in one step · Higher risk',
-      upside: 'Locks in a $10M+ anchor buyer right away',
-      downside: 'If they say no, that warm intro line is spent',
-      horizon: 'Decision in ~30 days'
-    }
+    review_first: { title: 'Review 1-page breakdown', hint: 'Best upside · Zero favor burned', upside: 'Path toward ~$10M buyer line', downside: 'Zero goodwill lost if they pass', horizon: '14 days' },
+    small_pilot: { title: '21-day small test run', hint: 'Highest odds of yes', upside: '~$2.5M test run + live proof', downside: 'Smaller start; prove results in 21d', horizon: '21 days' },
+    direct_anchor: { title: 'Ask for lead directly', hint: 'All in one step · Higher risk', upside: '$10M+ anchor buyer right away', downside: 'Warm intro line spent if they pass', horizon: '~30 days' }
   };
 
   const A2A_SCRIPTS_EN = {
     'harry-hurst': [
-      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, an AI twin representing the founder. Checking Q1 timing and fit only. No pricing, valuation, or deal terms.', citation: 'Approved Brief v1.4' },
-      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Does Harry have room in January for a 15-min peer look at a 40-company subscription billing check? Will Davis already knows the numbers.', citation: 'Timing & route check' },
-      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'I’m Harry’s screening twin. Q4 is packed, but he opens fresh review slots the second week of January. He only takes raw billing data — no pitch decks.', citation: 'Approved Q1 Calendar Note' },
-      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Good fit for a 15-min breakdown review. Verified record (2 on-time deliveries, 0 disputes) clears his bar. Any pilot or terms stay human-to-human.', citation: 'Passport Verified · Fit' },
-      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 turns · 0 boundary issues). Mid-Jan window confirmed — handed back to you to send the first note.', citation: 'Ready for you' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, an AI twin for the founder. Checking Q1 timing and fit only. No pricing, valuation, or deal terms.', citation: 'Approved Brief v1.4' },
+      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Does Harry have room in January for a 15-min peer look at a 40-company billing check? Will Davis already knows the numbers.', citation: 'Timing & route check' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'Harry’s screening twin here. Q4 is packed, fresh review slots open second week of January. Raw billing data only — no pitch decks.', citation: 'Q1 Calendar Note' },
+      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Good fit for a 15-min breakdown review. Verified record (2 on-time, 0 missed) clears his bar. Any terms stay human-to-human.', citation: 'Passport Verified' },
+      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 · 0 boundary issues). Mid-Jan window confirmed — ready for you to send the first note.', citation: 'Ready for you' }
     ],
     'saurav-bubber': [
-      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, the founder’s AI twin. Checking whether Saurav is open to a quick peer swap on live billing vs. buyer signals. No commercial terms.', citation: 'Approved Brief v1.4' },
-      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Is Saurav looking at fresh payment-flow signals for Fuse AI this quarter, and does a 1-page audit of 40 SaaS accounts fit his radar?', citation: 'Focus & timing check' },
-      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'I’m Saurav’s screening twin. Yes — he’s actively comparing real payment signals against CRM noise this month. Short, concrete numbers get fast replies.', citation: 'Approved Q1 Focus Note' },
-      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Strong fit for a 15-min operator swap. Your on-time delivery record checks out. Any partnership or scope talk is strictly between you two directly.', citation: 'Passport Verified · Fit' },
-      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 turns · 0 boundary issues). Open window right now — handed back to you to write the first note.', citation: 'Ready for you' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, the founder’s AI twin. Checking if Saurav is open to a peer swap on live billing vs buyer signals. No commercial terms.', citation: 'Approved Brief v1.4' },
+      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Is Saurav looking at fresh payment-flow signals for Fuse AI this quarter, and does a 1-page audit of 40 SaaS accounts fit?', citation: 'Focus & timing check' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'Saurav’s screening twin here. Yes — actively comparing real payment signals against CRM noise this month. Concrete numbers get fast replies.', citation: 'Q1 Focus Note' },
+      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Strong fit for a 15-min operator swap. On-time delivery record checks out. Any scope talk stays strictly between humans.', citation: 'Passport Verified' },
+      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 · 0 boundary issues). Open window right now — ready for you to write the first note.', citation: 'Ready for you' }
     ],
     'adam-gamieldien': [
-      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, an AI twin for the founder. Just checking if Adam has space for a quick peer chat on live SMB payment feeds. Zero pitch or terms.', citation: 'Approved Brief v1.4' },
-      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Since Certus AI connects live Toast, Square, and Clover feeds, would Adam be up for a 15-min swap on our 3 small-account drop-off findings?', citation: 'Overlap & timing check' },
-      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'I’m Adam’s screening twin. He’s heads-down on restaurant rollouts this week, with open founder-swap slots starting next Tuesday. Loves real POS numbers.', citation: 'Approved Calendar Note' },
-      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Clear fit for a founder-to-founder data swap. Trust Passport verified (0 disputes). Any next steps or agreements stay strictly human-to-human.', citation: 'Passport Verified · Fit' },
-      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 turns · 0 boundary issues). Slots open next Tuesday — handed back to you to send the first message.', citation: 'Ready for you' }
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: 'Hi — I’m Nora, an AI twin for the founder. Checking if Adam has space for a quick peer chat on live SMB payment feeds. Zero pitch.', citation: 'Approved Brief v1.4' },
+      { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: 'Since Certus AI connects live Toast, Square, and Clover feeds, would Adam trade notes on our 3 small-account drop-off findings?', citation: 'Overlap & timing check' },
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: 'Adam’s screening twin here. Heads-down this week, open founder-swap slots starting next Tuesday. Loves real POS numbers.', citation: 'Calendar Note' },
+      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Clear fit for a founder-to-founder data swap. Trust Passport verified (0 missed). Next steps stay strictly human-to-human.', citation: 'Passport Verified' },
+      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 · 0 boundary issues). Slots open next Tuesday — ready for you to send the first message.', citation: 'Ready for you' }
     ]
   };
 
@@ -209,40 +176,71 @@
     const first = (cand.person.name || 'Target').split(' ')[0];
     const org = cand.person.organization || 'their team';
     return [
-      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: `Hi — I’m Nora, an AI twin for the founder. Checking Q1 fit and timing with ${first} only. No pricing or deal terms.`, citation: 'Approved Brief v1.4' },
+      { type: 'disclose', typeLabel: 'Intro', from: 'your_twin', text: `Hi — I’m Nora, an AI twin for the founder. Checking Q1 fit and timing with ${first} only. No pricing or terms.`, citation: 'Approved Brief v1.4' },
       { type: 'ask', typeLabel: 'Ask', from: 'your_twin', text: `Does ${first} have 15 minutes this month to trade notes on our 40-company live billing breakdown?`, citation: 'Timing & fit check' },
-      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: `I’m ${first}’s screening twin at ${org}. Open to concrete data swaps — prefers a 1-page breakdown over slide decks.`, citation: 'Approved Focus Note' },
-      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Clear fit for a short operator review. Trust Passport verified (0 disputes). Any terms stay strictly human-to-human.', citation: 'Passport Verified · Fit' },
-      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 turns · 0 boundary issues). Handed back to you to send the first message.', citation: 'Ready for you' }
+      { type: 'answer', typeLabel: 'Reply', from: 'their_twin', text: `${first}’s screening twin at ${org}. Open to concrete data swaps — prefers a 1-page breakdown over slide decks.`, citation: 'Focus Note' },
+      { type: 'judge', typeLabel: 'Fit Check', from: 'their_twin', text: 'Clear fit for a short operator review. Trust Passport verified (0 missed). Terms stay human-to-human.', citation: 'Passport Verified' },
+      { type: 'handoff', typeLabel: 'Hand Back', from: 'relay', text: 'Both twins marked Fit (5/5 · 0 boundary issues). Ready for you to send the first message.', citation: 'Ready for you' }
     ];
   }
 
-  function classifyCorrectionAxis(text) {
-    const s = String(text || '');
-    if (/soon|week|month|q1|q2|jan|feb|timing|now|wait|fast|later|quarter/i.test(s)) return 'timing';
-    if (/\$|\bm\b|\bk\b|size|check|small|big|pilot|amount|million|budget/i.test(s)) return 'size';
-    return 'direction';
+  /* ============================================================================
+   * UNIFIED HOVER-ONLY MICRO-TOOLTIP 👍 / 👎 COMPONENT
+   * ============================================================================ */
+  function renderFeedbackPair(targetType, targetId, opts = {}) {
+    const key = `${targetType}:${targetId}`;
+    const vote = STATE.feedbackVotes[key] || '';
+    const tipCls = opts.tipBottom ? 'tip-bottom' : '';
+    const labelAttr = opts.label ? ` data-fb-label="${esc(opts.label)}"` : '';
+    return `
+      <div class="fb-pair" role="group" aria-label="Response feedback">
+        <button type="button"
+                class="fb-btn ${tipCls} ${vote === 'up' ? 'is-up' : ''}"
+                data-fb="up"
+                data-fb-type="${esc(targetType)}"
+                data-fb-id="${esc(targetId)}"${labelAttr}
+                data-tip="Good response"
+                aria-label="Good response"
+                aria-pressed="${vote === 'up'}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 10v12"/>
+            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>
+          </svg>
+        </button>
+        <button type="button"
+                class="fb-btn ${tipCls} ${vote === 'down' ? 'is-down' : ''}"
+                data-fb="down"
+                data-fb-type="${esc(targetType)}"
+                data-fb-id="${esc(targetId)}"${labelAttr}
+                data-tip="Bad response"
+                aria-label="Bad response"
+                aria-pressed="${vote === 'down'}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 14V2"/>
+            <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>
+          </svg>
+        </button>
+      </div>
+    `;
   }
 
   const STATE = {
-    // Muse Guided Home Onboarding
-    viewMode: 'onboarding',       // 'onboarding' | 'workspace'
-    onboardStep: 1,               // 1 (Welcome) | 2 (10s Context Pick) | 3 (0.9s Resonance)
-    onboardGoalId: 'lead_buyer',
-    onboardCustomGoal: '',
-    onboardClues: new Set(['emails', 'calendar', 'contacts']),
-    onboardWakePhase: 1,
-    // Left Chat Incremental Flow
+    // Same-shell seamless phase ('entry' -> 'chat', ZERO orb/page jump!)
+    phase: 'entry',
+    entryGoalId: 'lead_buyer',
+    entryCustomGoal: '',
+    entryClues: new Set(['emails', 'calendar', 'contacts']),
+    // Progressive chat turns
     maxStepUnlocked: 1,
     collapsedSteps: new Set(),
     passportExpandedInChat: false,
     guessIdx: 0,
-    tweakOpen: false,
-    tweakText: '',
     ivCursor: 0,
     dismissedIvIds: new Set(),
-    tryPickRejectKey: '',
-    tryPickRejectNote: '',
+    // Unified feedback votes & quiet optional bottom-input context
+    feedbackVotes: {},            // { "type:id": 'up' | 'down' }
+    pendingFeedbackTarget: null,  // { type, id, label } after clicking 👎
+    // Scouting & Top 3
     scoutPhase: 'standby',        // 'standby' | 'scouting' | 'ready'
     scoutStep: 0,
     scoutTimers: [],
@@ -263,21 +261,19 @@
     a2aActivePeerKey: '',
     a2aTimerId: 0,
     a2aFastClockCount: 0,
-    // Bottom Input & Custom Messages
+    // Bottom composer & custom turns
     dialogueInput: '',
     hintsOpen: false,
     dialogueMessages: [],
-    // Shell Controls
+    // Shell & System Audit Modal
     spaceOpen: true,
     mobileSpaceOpen: false,
     shortlist: null,
     modal: '',                    // '' | 'audit'
+    auditTab: 'pillars',          // 'pillars' | 'eval'
+    lastAblation: null,
     mounted: false
   };
-
-  function shouldActivate() {
-    return new URLSearchParams(location.search).get('legacy') !== '1';
-  }
 
   function getRoot() {
     let el = document.getElementById('day1TwinApp');
@@ -315,7 +311,7 @@
       el.classList.remove('is-pulsing');
       void el.offsetWidth;
       el.classList.add('is-pulsing');
-      setTimeout(() => el.classList.remove('is-pulsing'), 920);
+      setTimeout(() => el.classList.remove('is-pulsing'), 720);
     });
   }
 
@@ -437,7 +433,7 @@
   function syncOrbMode() {
     const orb = window.TwinParticleOrb;
     if (!orb) return;
-    if (STATE.onboardStep === 3 || STATE.scoutPhase === 'scouting') orb.setState('thinking');
+    if (STATE.scoutPhase === 'scouting') orb.setState('thinking');
     else if (STATE.a2aStreamState === 'streaming' || STATE.receptionOpenKey) orb.setState('receiving');
     else orb.setState('idle');
   }
@@ -445,46 +441,103 @@
   function autoGrowTextarea(el) {
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = Math.max(92, Math.min(210, el.scrollHeight)) + 'px';
+    el.style.height = Math.max(78, Math.min(180, el.scrollHeight)) + 'px';
   }
 
   /* ============================================================================
-   * MUSE ONBOARDING -> WORKSPACE TRANSITION
+   * SEAMLESS ENTRY -> FIRST GUESS (Zero Size Jump, Same 56px Orb Coordinate!)
    * ============================================================================ */
-  function finishOnboarding(skip = false) {
-    try { sessionStorage.setItem('loka_muse_onboard_done', '1'); } catch {}
-    if (!skip) {
-      const custom = STATE.onboardCustomGoal.trim();
-      const chosen = ONBOARD_GOALS.find(g => g.id === STATE.onboardGoalId);
-      const wantToSet = custom || chosen?.wantText;
-      if (wantToSet) window.TwinIntentEngine?.updateIntentFields?.({ want: wantToSet });
-      STATE.onboardStep = 3;
-      STATE.onboardWakePhase = 1;
-      syncOrbMode();
-      window.TwinParticleOrb?.pulse?.({ strength: 0.9 });
-      render({ preserveScroll: false });
-      setTimeout(() => {
-        STATE.onboardWakePhase = 2;
-        render({ preserveScroll: false });
-      }, 450);
-      setTimeout(() => {
-        STATE.viewMode = 'workspace';
-        STATE.onboardStep = 1;
-        STATE.shortlist = null;
-        computeShortlist();
-        syncOrbMode();
-        render({ preserveScroll: false });
-      }, 920);
-      return;
-    }
-    STATE.viewMode = 'workspace';
-    STATE.onboardStep = 1;
+  function startFromEntry() {
+    const custom = STATE.entryCustomGoal.trim();
+    const chosen = ENTRY_GOALS.find(g => g.id === STATE.entryGoalId);
+    const wantToSet = custom || chosen?.wantText;
+    if (wantToSet) window.TwinIntentEngine?.updateIntentFields?.({ want: wantToSet });
+    try { sessionStorage.setItem('loka_muse_entry_done', '1'); } catch {}
+    window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
+    STATE.phase = 'chat';
+    STATE.shortlist = null;
     computeShortlist();
     render({ preserveScroll: false });
   }
 
   /* ============================================================================
-   * SCOUTING & AUTOMATIC RIGHT-PANEL TWIN ⇄ TWIN LIVE BROADCAST
+   * UNIFIED 👍 / 👎 HANDLER (Drives All 4 Real Non-LLM Structural Pillars!)
+   * ============================================================================ */
+  function handleMicroFeedback(vote, targetType, targetId, label) {
+    const sentiment = vote === 'up' ? 'good' : 'bad';
+    const key = `${targetType}:${targetId}`;
+    STATE.feedbackVotes[key] = vote;
+    window.TwinParticleOrb?.pulse?.();
+
+    // Feed ALL 4 Real Non-LLM Structural Pillars under the hood:
+    // 1) Structured Correction (on 'bad')
+    // 2) Confidence Calibration + Brier / Bias Shrinkage
+    // 3) Active Falsifier Auto-Check
+    // 4) Persistent Cross-Session Intent Graph node update
+    try {
+      window.TwinIntentEngine?.recordMicroFeedback?.({
+        targetType,
+        targetId,
+        sentiment,
+        context: { label: label || targetId }
+      });
+    } catch {}
+
+    if (sentiment === 'bad') {
+      STATE.pendingFeedbackTarget = { type: targetType, id: targetId, label: label || targetType };
+    } else if (STATE.pendingFeedbackTarget?.id === targetId) {
+      STATE.pendingFeedbackTarget = null;
+    }
+
+    // Natural UX progression per surface (ZERO modal popups, ZERO messy inline forms!)
+    if (targetType === 'guess') {
+      if (sentiment === 'good') {
+        unlockAndFocusStep(2, { keepStep2Open: true });
+        return;
+      } else {
+        // Silently advance to next angle if falsifier triggered or stay calm with bottom placeholder ready
+        const persp = window.TwinReceptionPassport?.getState?.()?.perspective;
+        if (persp?.activeCardId && persp.cards) {
+          const nextIdx = persp.cards.findIndex(c => c.id === persp.activeCardId);
+          if (nextIdx >= 0) STATE.guessIdx = nextIdx;
+        }
+      }
+    } else if (targetType === 'move') {
+      if (sentiment === 'good') {
+        window.TwinIntentEngine?.acceptIntervention?.(targetId);
+        STATE.ivCursor += 1;
+      } else {
+        STATE.dismissedIvIds.add(targetId);
+        window.TwinIntentEngine?.dismissIntervention?.(targetId);
+      }
+      STATE.shortlist = null;
+      computeShortlist();
+    } else if (targetType === 'trypick') {
+      window.TwinIntentEngine?.rateTryPick?.(targetId, sentiment === 'good' ? 'yes' : 'no', sentiment === 'bad' ? 'Downvoted via micro-feedback' : '');
+      STATE.shortlist = null;
+      computeShortlist();
+    } else if (targetType === 'top3') {
+      const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === targetId);
+      if (bet && STATE.sentKeys.has(targetId)) {
+        const already = (window.TwinLedgerHarness?.getState?.()?.outcomes || []).some(o => o.betId === bet.id);
+        if (!already) {
+          window.TwinLedgerHarness?.settleOutcome?.({
+            betId: bet.id,
+            stageReached: sentiment === 'good' ? 'second_meet' : 'declined',
+            actorType: 'human',
+            reasonCategory: sentiment === 'good' ? 'other' : 'timing',
+            note: sentiment === 'good' ? 'Positive micro-feedback' : 'Negative micro-feedback'
+          });
+          triggerWalletPulse();
+        }
+      }
+    }
+
+    render({ preserveScroll: true });
+  }
+
+  /* ============================================================================
+   * SCOUTING & RIGHT-PANEL TWIN ⇄ TWIN LIVE BROADCAST
    * ============================================================================ */
   function unlockAndFocusStep(stepNum, opts = {}) {
     const target = Math.max(1, Math.min(3, Number(stepNum) || 1));
@@ -510,26 +563,25 @@
     window.TwinParticleOrb?.pulse?.();
     render({ scrollToStep: 3 });
 
-    const t1 = setTimeout(() => { STATE.scoutStep = 2; render({ preserveScroll: true }); }, 360);
-    const t2 = setTimeout(() => { STATE.scoutStep = 3; render({ preserveScroll: true }); }, 720);
+    const t1 = setTimeout(() => { STATE.scoutStep = 2; render({ preserveScroll: true }); }, 340);
+    const t2 = setTimeout(() => { STATE.scoutStep = 3; render({ preserveScroll: true }); }, 680);
     const t3 = setTimeout(() => {
       STATE.shortlist = null;
       const p1 = computeShortlist();
       STATE.scoutPhase = 'ready';
-      initMultiTwinStream(p1?.weeklyTop3 || []);
+      const top3 = p1?.weeklyTop3 || [];
+      if (top3.length && !STATE.expandedPersonKey) STATE.expandedPersonKey = top3[0].key;
+      initMultiTwinStream(top3);
       STATE.a2aStreamState = 'streaming';
       syncOrbMode();
-      window.TwinParticleOrb?.pulse?.({ strength: 0.78 });
+      window.TwinParticleOrb?.pulse?.({ strength: 0.72 });
       render({ scrollToStep: 3 });
       ensureMultiTwinStreaming();
-    }, 1080);
+    }, 1020);
 
     STATE.scoutTimers = [t1, t2, t3];
   }
 
-  /* ============================================================================
-   * RIGHT CARD 1: MULTI-TWIN CONCURRENT LIVE BROADCAST (760ms Zero-Flicker!)
-   * ============================================================================ */
   function makeStreamEvent(cand, turnObj, turnNum, maxTurns) {
     const p = cand.person;
     return {
@@ -655,7 +707,6 @@
     STATE.a2aActivePeerKey = emittedEvent.targetKey;
     STATE.a2aFastClockCount += 1;
 
-    // Zero-flicker partial DOM prepend so right-panel Particle Orbs & Optical Beam never reset!
     const feedEl = document.querySelector('[data-a2a-feed-list]');
     if (feedEl && (STATE.a2aFilter === 'all' || STATE.a2aFilter === emittedEvent.targetKey)) {
       feedEl.insertAdjacentHTML('afterbegin', renderA2AFeedRow(emittedEvent, true));
@@ -705,11 +756,17 @@
   }
 
   /* ============================================================================
-   * NATURAL-LANGUAGE DIALOGUE HANDLER
+   * SINGLE BOTTOM COMPOSER (Routes Natural Language + Structured Correction!)
    * ============================================================================ */
   function handleDialogueMessage(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
+    if (STATE.phase === 'entry') {
+      STATE.entryCustomGoal = text;
+      startFromEntry();
+      return;
+    }
+
     pushDialogue('user', text);
     STATE.dialogueInput = '';
     STATE.hintsOpen = false;
@@ -719,33 +776,49 @@
     const ie = window.TwinIntentEngine;
     const pb = window.TwinPlaybookEngine;
 
+    // If user just clicked 👎 on a card/item, route directly into the Structured Correction Engine!
+    if (STATE.pendingFeedbackTarget) {
+      const target = STATE.pendingFeedbackTarget;
+      STATE.pendingFeedbackTarget = null;
+      const corr = window.TwinReceptionPassport?.classifyAndApplyStructuredCorrection?.({
+        cardId: target.id,
+        rawText: text,
+        sourceContext: target.type
+      });
+      const axisLabel = corr?.axis === 'timing' ? 'timing' : corr?.axis === 'size' ? 'deal size' : 'direction';
+      pushDialogue('nora', `Got it — updated your ${axisLabel} in your persistent Intent Graph and re-scored your matches.`);
+      startScoutSequence();
+      return;
+    }
+
     const skipMatch = text.match(/^(?:skip|avoid|exclude|remove|drop|no)\s+(.+)$/i);
     if (skipMatch && skipMatch[1]) {
       const targetTerm = skipMatch[1].trim().replace(/[.!?]+$/, '');
-      const curAvoid = ie?.getState?.()?.intent?.avoid || [];
-      const nextAvoid = [targetTerm, ...curAvoid.filter(a => a.toLowerCase() !== targetTerm.toLowerCase())];
-      ie?.updateIntentFields?.({ avoidText: nextAvoid.join('; ') });
-      pushDialogue('nora', `Got it — Nora excluded “${targetTerm}” and is re-scoring your Top 3.`);
+      window.TwinReceptionPassport?.classifyAndApplyStructuredCorrection?.({
+        cardId: 'chat_avoid',
+        rawText: `skip ${targetTerm}`,
+        sourceContext: 'chat'
+      });
+      pushDialogue('nora', `Excluded “${targetTerm}” and re-scoring your Top 3.`);
       startScoutSequence();
     } else if (/highest odds|higher odds|prob\b|safest/.test(low)) {
       pb?.setPlaySortMode?.('prob');
       pushDialogue('nora', 'Switched to highest-odds plays and refreshed your Top 3.');
       startScoutSequence();
     } else if (/wildcard|another move|smart move|gut check|try.?pick/.test(low)) {
-      pushDialogue('nora', 'Reopened your smart moves and 5-person gut check above.');
+      pushDialogue('nora', 'Reopened your smart move and 5 test picks.');
       unlockAndFocusStep(2, { keepStep2Open: true });
     } else if (/passport|limit|rules|folding|deliver/.test(low)) {
       STATE.passportExpandedInChat = true;
-      pushDialogue('nora', 'Opened your full 7-item Trust Passport and limit rules below.');
+      pushDialogue('nora', 'Opened your full 7-item Trust Passport and limit ladder below.');
       render({ scrollToSelector: '[data-passport-anchor]' });
-    } else if (/warmest|warm path|intro/.test(low)) {
-      pushDialogue('nora', 'Harry Hurst (Pipe) is your warmest path via Will Davis — send Will’s promised billing sheet first to lift your odds to 21%.');
-      if (STATE.scoutPhase !== 'ready') startScoutSequence();
-      else render({ scrollToBottom: true });
     } else {
-      ie?.updateIntentFields?.({ want: text });
-      window.TwinReceptionPassport?.nextGuessRound?.();
-      pushDialogue('nora', 'Got it — Nora updated your direction and is re-scoring your list.');
+      window.TwinReceptionPassport?.classifyAndApplyStructuredCorrection?.({
+        cardId: 'chat_refine',
+        rawText: text,
+        sourceContext: 'chat'
+      });
+      pushDialogue('nora', 'Updated your persistent Intent Graph and re-scoring your Top 3.');
       startScoutSequence();
     }
   }
@@ -755,11 +828,11 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         product: 'LokaChat AI Twin',
-        intentGraph: window.TwinIntentEngine?.getState?.() || null,
+        intentGraph: window.TwinIntentEngine?.getIntentGraph?.() || null,
+        perspectiveTelemetry: window.TwinReceptionPassport?.getPerspectiveTelemetry?.() || null,
         ledger: window.TwinLedgerHarness?.getState?.() || null,
         foldingPassport: window.TwinReceptionPassport?.getTrackRecordPassport?.() || null,
-        delegationLadder: window.TwinReceptionPassport?.getDelegationLadder?.() || null,
-        graph: window.TwinGraphEngine?.getState?.() || null
+        delegationLadder: window.TwinReceptionPassport?.getDelegationLadder?.() || null
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -774,126 +847,15 @@
   }
 
   /* ============================================================================
-   * MUSE 2-STEP GUIDED HOME ONBOARDING VIEW
-   * ============================================================================ */
-  function renderOnboarding() {
-    if (STATE.onboardStep === 3) {
-      return `
-        <div class="muse-onboard">
-          <div class="onboard-top">
-            <span class="onboard-brand"><canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas> Nora</span>
-          </div>
-          <div class="onboard-body">
-            <div class="onboard-stage">
-              <div class="onboard-orb-wrap">
-                <canvas class="orb-148" data-orb="148" aria-label="Nora waking up"></canvas>
-              </div>
-              <p class="onboard-wake-status">${STATE.onboardWakePhase === 1 ? 'Reading your approved clues…' : 'Spotted a clear pattern. Opening your workspace…'}</p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    if (STATE.onboardStep === 2) {
-      return `
-        <div class="muse-onboard">
-          <div class="onboard-top">
-            <button type="button" class="btn-ghost" data-onboard-back>← Back</button>
-            <button type="button" class="btn-ghost muted" data-skip-onboard>Skip to workspace</button>
-          </div>
-          <div class="onboard-body">
-            <div class="onboard-stage is-setup">
-              <div style="display:flex;align-items:center;gap:14px">
-                <div class="onboard-orb-wrap" style="margin:0">
-                  <canvas class="orb-96" data-orb="96" aria-label="Nora"></canvas>
-                </div>
-                <div style="display:grid;gap:4px">
-                  <span class="onboard-eyebrow">Quick setup · 10 seconds</span>
-                  <h1 class="onboard-h1" style="font-size:24px">Help Nora take a sharper first guess.</h1>
-                </div>
-              </div>
-
-              <div class="onboard-q">
-                <span class="onboard-q-label">What are you trying to move forward right now?</span>
-                <div class="goal-cards">
-                  ${ONBOARD_GOALS.map(g => {
-                    const isOn = STATE.onboardGoalId === g.id;
-                    return `
-                      <button type="button" class="goal-card ${isOn ? 'is-on' : ''}" data-pick-goal="${g.id}">
-                        <div class="goal-copy">
-                          <strong>${esc(g.title)}</strong>
-                          <span>${esc(g.sub)}</span>
-                        </div>
-                        <span class="goal-check" aria-hidden="true">${isOn ? '✓' : ''}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-                <div class="ai-inline-pill" style="margin-top:2px">
-                  <input type="text" data-custom-goal-inp value="${esc(STATE.onboardCustomGoal)}" placeholder="Or type one line… e.g. Find 3 operators who’ve bought SaaS cash flows">
-                </div>
-              </div>
-
-              <div class="onboard-q">
-                <span class="onboard-q-label">What clues can Nora look at to take a first guess?</span>
-                <div class="clue-pills">
-                  ${ONBOARD_CLUES.map(cl => {
-                    const isOn = STATE.onboardClues.has(cl.id);
-                    return `
-                      <button type="button" class="clue-pill ${isOn ? 'is-on' : ''}" data-toggle-clue="${cl.id}">
-                        <span>${isOn ? '✓' : '+'}</span>
-                        <span>${esc(cl.label)}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-                <span class="privacy-line">🔒 Private to you · Never sent without approval · Clear anytime in 1 click</span>
-              </div>
-
-              <div style="padding-top:4px;display:flex;justify-content:flex-end">
-                <button type="button" class="btn-hero" data-wake-nora>Wake Nora &amp; see my first guess →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Screen 1 — Welcome
-    return `
-      <div class="muse-onboard">
-        <div class="onboard-top">
-          <span class="onboard-brand"><canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas> LokaChat</span>
-          <button type="button" class="btn-ghost muted" data-skip-onboard>Skip to workspace</button>
-        </div>
-        <div class="onboard-body">
-          <div class="onboard-stage">
-            <div class="onboard-orb-wrap">
-              <canvas class="orb-148" data-orb="148" aria-label="Nora AI Twin"></canvas>
-            </div>
-            <span class="onboard-eyebrow"><i class="dot-live" aria-hidden="true"></i> Nora · Your AI Twin</span>
-            <h1 class="onboard-h1">Hi, I’m Nora — your people-finding twin.</h1>
-            <p class="onboard-sub">I screen real operators, map warm intros, and check timing with their twins — so you only step in for the first note and the meeting.</p>
-            <div class="onboard-cta-row">
-              <button type="button" class="btn-hero" data-onboard-next>Get to know me →</button>
-              <button type="button" class="btn-ghost muted" data-skip-onboard>Skip to workspace</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  /* ============================================================================
-   * WORKSPACE TOPBAR (Clean, Zero Step Labels!)
+   * TOPBAR (Tight 46px · Zero Step Text)
    * ============================================================================ */
   function getTopStatusText() {
+    if (STATE.phase === 'entry') return 'Ready to start';
     if (STATE.scoutPhase === 'scouting') return 'Checking 12 operators…';
-    if (STATE.a2aStreamState === 'streaming') return 'Twins checking timing live';
+    if (STATE.a2aStreamState === 'streaming') return 'Twins checking live';
     if (STATE.scoutPhase === 'ready') return 'Top 3 ready';
-    if (STATE.maxStepUnlocked >= 2) return 'Calibrating your taste';
-    return 'Waiting on your first read';
+    if (STATE.maxStepUnlocked >= 2) return 'Calibrating taste';
+    return 'Waiting on first read';
   }
 
   function renderTopbar(mind) {
@@ -904,7 +866,6 @@
           <button type="button" class="ai-brand" data-scroll-step="1">
             <canvas class="orb-24" data-orb="24" aria-hidden="true"></canvas>
             <span class="ai-brand-name">${esc(name)}</span>
-            <span class="ai-brand-sub">LokaChat Twin</span>
           </button>
           <span class="top-live-pill">
             <i class="dot-live" aria-hidden="true"></i>
@@ -913,14 +874,13 @@
         </div>
 
         <div class="ai-top-right">
-          <button type="button" class="ai-top-link desktop-only-btn" data-replay-intro>Intro</button>
           <button type="button" class="ai-top-link is-subtle desktop-only-btn" data-open-modal="audit">System Audit</button>
           <button type="button" class="ai-top-link desktop-only-btn ${STATE.spaceOpen ? 'is-space-on' : ''}" data-toggle-space>
-            <span>${STATE.spaceOpen ? 'Hide Live ▸' : 'Live & Passport ◂'}</span>
+            <span>${STATE.spaceOpen ? 'Live ▸' : 'Live ◂'}</span>
           </button>
           <button type="button" class="ai-top-link is-subtle mobile-space-btn" data-toggle-mobile-space>
             <i class="dot-live" aria-hidden="true"></i>
-            <span>Live &amp; Passport</span>
+            <span>Live</span>
           </button>
         </div>
       </header>
@@ -928,10 +888,63 @@
   }
 
   /* ============================================================================
-   * OPENING GUESS CARD (Trimmed, Breathable, Featherlight 1-Line Tweak!)
+   * FOCAL TURN 1: SAME-SHELL LIGHTWEIGHT ENTRY -> FIRST GUESS (ZERO SIZE JUMP!)
    * ============================================================================ */
-  function renderOpeningGuess(mind) {
+  function renderFocalTurn(mind) {
     const name = mind.twinName || 'Nora';
+
+    if (STATE.phase === 'entry') {
+      return `
+        <section class="turn-hero" data-step-anchor="1" aria-label="Start with ${esc(name)}">
+          <div class="hero-orb-row">
+            <div class="nora-nebula-stage">
+              <canvas class="orb-56" data-orb="56" aria-label="${esc(name)}"></canvas>
+            </div>
+            <div class="nora-presence-meta">
+              <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} · Your AI Twin</span></div>
+              <h1 class="nora-hero-title">Share one goal and approved clues — I’ll take my first guess.</h1>
+            </div>
+          </div>
+
+          <div class="tight-card">
+            <div class="entry-row">
+              <span class="entry-label">What are you moving forward right now?</span>
+              <div class="chip-row">
+                ${ENTRY_GOALS.map(g => `
+                  <button type="button" class="select-chip ${STATE.entryGoalId === g.id ? 'is-on' : ''}" data-pick-goal="${g.id}">
+                    ${STATE.entryGoalId === g.id ? '✓ ' : ''}${esc(g.label)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="entry-row">
+              <div class="ai-row between">
+                <span class="entry-label">Clues Nora can read</span>
+                <span style="font-size:11px;color:var(--ink-3)">🔒 Private · 1-click clear</span>
+              </div>
+              <div class="chip-row">
+                ${ENTRY_CLUES.map(cl => {
+                  const isOn = STATE.entryClues.has(cl.id);
+                  return `
+                    <button type="button" class="select-chip ${isOn ? 'is-on' : ''}" data-toggle-clue="${cl.id}">
+                      ${isOn ? '✓ ' : '+ '}${esc(cl.label)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <form class="entry-input-row" data-entry-form>
+              <input type="text" class="entry-inline-inp" data-entry-inp value="${esc(STATE.entryCustomGoal)}" placeholder="Optional: type your goal in one line…">
+              <button type="submit" class="btn-primary">Start →</button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    // Chat phase: First Guess Card (exact same 56px Orb coordinate — ZERO jump!)
     const persp = window.TwinReceptionPassport?.getState?.()?.perspective || { round: 1, cards: [], corrections: [] };
     const cards = persp.cards || [];
     const activeIdx = STATE.guessIdx % Math.max(1, cards.length);
@@ -939,66 +952,51 @@
     const base = GUESS_EN_BY_LAYER[card?.layer] || GUESS_EN_BY_LAYER.mid;
     const hasCustomDir = card?.layer === 'mid' && (persp.corrections || []).some(c => c.axis === 'direction');
     const headline = hasCustomDir && persp.corrections[0]?.note ? persp.corrections[0].note : base.headline;
-    const evidence = hasCustomDir ? 'Updated from your last note — Nora is re-scoring the list around this line.' : base.evidence;
+    const evidence = hasCustomDir ? 'Updated from your latest note — Intent Graph and ranking adjusted.' : base.evidence;
+    const probShown = card?.calibratedProbPct ?? card?.confidencePct ?? 66;
     const isConfirmed = STATE.maxStepUnlocked >= 2;
 
     return `
       <section class="turn-hero" data-step-anchor="1" aria-label="${esc(name)}'s first guess">
         <div class="hero-orb-row">
           <div class="nora-nebula-stage">
-            <canvas class="orb-76" data-orb="76" aria-label="${esc(name)}"></canvas>
+            <canvas class="orb-56" data-orb="56" aria-label="${esc(name)}"></canvas>
           </div>
           <div class="nora-presence-meta">
-            <div class="nora-status-line">
-              <i class="dot-live" aria-hidden="true"></i>
-              <span>${esc(name)} · Your AI Twin</span>
-            </div>
-            <span class="nora-hero-source">Based on your approved emails, calendar &amp; past choices — here’s my first read:</span>
+            <div class="nora-status-line"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} · Your AI Twin</span></div>
+            <h1 class="nora-hero-title">Here’s my first read from your approved clues.</h1>
           </div>
         </div>
 
-        <div class="guess-card">
+        <div class="tight-card">
           <div class="guess-card-top">
             <span class="guess-layer-tag">${esc(base.layerLabel)}</span>
-            <span class="guess-conf-pill">${card?.confidencePct || 66}% sure</span>
+            <span class="guess-conf-pill">${probShown}% sure</span>
           </div>
 
-          <h1 class="nora-voice">${esc(headline)}</h1>
+          <p class="guess-headline">${esc(headline)}</p>
+          <p class="guess-why-line"><b>Why:</b> ${esc(evidence)}</p>
+          <p class="guess-falsifier-line"><b>If wrong:</b> ${esc(base.falsifier)}</p>
 
-          <p class="guess-why-line"><b>Why I think so:</b> ${esc(evidence)}</p>
-          <p class="guess-falsifier-line"><b>If I’m wrong:</b> ${esc(base.falsifier)}</p>
-
-          <div class="nora-react-bar">
-            <button type="button" class="btn-primary ${isConfirmed ? 'is-kept' : ''}" data-guess-yes="${esc(card?.id || '')}">
-              ${isConfirmed ? 'Direction confirmed ✓' : 'Yes, find people like this →'}
-            </button>
-            <button type="button" class="btn-outline ${STATE.tweakOpen ? 'is-active' : ''}" data-toggle-tweak>Close, tweak one thing</button>
-            <button type="button" class="btn-ghost" data-next-guess>Try another angle (${activeIdx + 1}/${Math.max(1, cards.length)})</button>
+          <div class="ai-row between" style="padding-top:2px">
+            <div class="ai-row" style="gap:6px">
+              <button type="button" class="btn-primary ${isConfirmed ? 'is-kept' : ''}" data-guess-yes="${esc(card?.id || '')}">
+                ${isConfirmed ? 'Direction confirmed ✓' : 'Confirm direction →'}
+              </button>
+              <button type="button" class="btn-ghost" data-next-guess>Another angle (${activeIdx + 1}/${Math.max(1, cards.length)})</button>
+            </div>
+            ${renderFeedbackPair('guess', card?.id || 'pg_mid_r1', { label: 'this first guess' })}
           </div>
-
-          ${STATE.tweakOpen ? `
-            <form class="light-tweak-form" data-tweak-form="${esc(card?.id || '')}">
-              <input type="text" data-tweak-input value="${esc(STATE.tweakText)}" placeholder="Tell me what’s off in one short line…">
-              <button type="submit" class="btn-primary" style="height:28px;padding:0 13px">Update</button>
-            </form>
-          ` : ''}
         </div>
       </section>
     `;
   }
 
-  function renderTurnAvatar(stepNum) {
-    if (stepNum === STATE.maxStepUnlocked) {
-      return `<div class="nora-turn-avatar"><canvas class="orb-26" data-orb="26" aria-hidden="true"></canvas></div>`;
-    }
-    return `<div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>`;
-  }
-
   /* ============================================================================
-   * TURN 2: SINGLE SMART MOVE DECK + QUICK GUT CHECK (5 TEST PICKS)
+   * TURN 2: SINGLE SMART MOVE + 5 TEST PICKS (Unified 👍/👎 Feedback!)
    * ============================================================================ */
   function renderCalibrationTurn() {
-    if (STATE.maxStepUnlocked < 2) return '';
+    if (STATE.phase !== 'chat' || STATE.maxStepUnlocked < 2) return '';
     const ie = window.TwinIntentEngine;
     const intentState = ie?.getState?.() || { intent: { version: 1, moves: [] }, interventions: [] };
     const tp = ie?.getTryPickFive?.() || { items: [], agreedCount: 0, passedLine: false };
@@ -1019,13 +1017,13 @@
     if (isCollapsed) {
       return `
         <section class="nora-turn" data-step-anchor="2">
-          ${renderTurnAvatar(2)}
+          <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
           <div class="nora-turn-body">
             <button type="button" class="milestone-chip" data-toggle-step-collapse="2">
               <span class="milestone-chip-left">
                 <span class="milestone-check">✓</span>
                 <b>Taste calibrated</b>
-                <span>· ${(intentState.intent?.moves || []).length} moves locked · ${tp.agreedCount}/5 test picks agreed</span>
+                <span>· ${(intentState.intent?.moves || []).length} moves locked · ${tp.agreedCount}/5 agreed</span>
               </span>
               <span>Expand ▾</span>
             </button>
@@ -1035,11 +1033,11 @@
     }
 
     return `
-      <section class="nora-turn" data-step-anchor="2" aria-label="Smart move and gut check">
-        ${renderTurnAvatar(2)}
+      <section class="nora-turn" data-step-anchor="2" aria-label="Smart move and 5 test picks">
+        <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
         <div class="nora-turn-body">
           <div class="ai-row between">
-            <p class="nora-say">Before I go scan everyone, let’s do two quick checks: one smart move that moves the needle, and 5 test picks so I nail your taste.</p>
+            <p class="nora-say">Before scouting everyone: one move that lifts your odds, plus 5 quick picks to lock in your taste.</p>
             ${STATE.maxStepUnlocked >= 3 ? `<button type="button" class="btn-ghost muted" data-toggle-step-collapse="2">Collapse ▴</button>` : ''}
           </div>
 
@@ -1047,11 +1045,11 @@
             <div class="chat-widget">
               <div class="widget-head-bar">
                 <span class="widget-head-title">
-                  <span>One move that improves your odds</span>
+                  <span>Smart move</span>
                   <span class="soft-pill is-iris">${esc(ivCopy.cat)}</span>
                   ${curIv.measuredDeltaPp ? `<span class="soft-pill is-ok">+${curIv.measuredDeltaPp}% odds</span>` : ''}
                 </span>
-                <span style="font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums">${curIvIdx} of ${allIvs.length}</span>
+                <span style="font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums">${curIvIdx} / ${allIvs.length}</span>
               </div>
 
               <div class="widget-sec">
@@ -1060,17 +1058,17 @@
                     <div class="iv-four-row"><b>What to do</b><span>${esc(ivCopy.where)}</span></div>
                     <div class="iv-four-row"><b>What changes</b><span>${esc(ivCopy.impact)}</span></div>
                     <div class="iv-four-row"><b>What it costs</b><span>${esc(ivCopy.cost)}</span></div>
-                    <div class="iv-four-row"><b>How we’ll know it missed</b><span>${esc(ivCopy.falsifier)}</span></div>
+                    <div class="iv-four-row"><b>If it misses</b><span>${esc(ivCopy.falsifier)}</span></div>
                   </div>
 
                   <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
                     <div class="ai-row" style="gap:6px">
                       <button type="button" class="btn-primary ${curIvKept ? 'is-kept' : ''}" data-iv-accept="${esc(curIv.id)}">
-                        ${curIvKept ? 'Move locked ✓' : 'Use this move'}
+                        ${curIvKept ? 'Locked ✓' : 'Use move'}
                       </button>
-                      <button type="button" class="btn-outline sm" data-iv-reject="${esc(curIv.id)}">Skip</button>
-                      <button type="button" class="btn-ghost" data-iv-next>Show another move →</button>
+                      <button type="button" class="btn-ghost" data-iv-next>Next →</button>
                     </div>
+                    ${renderFeedbackPair('move', curIv.id, { label: ivCopy.cat })}
                   </div>
                 </div>
               </div>
@@ -1080,23 +1078,24 @@
           <div class="chat-widget">
             <div class="widget-head-bar">
               <span class="widget-head-title">
-                <span>Quick gut check: 5 test picks</span>
-                <span class="soft-pill ${tp.passedLine ? 'is-ok' : ''}">${tp.agreedCount}/5 Yes (4+ unlocks best accuracy)</span>
+                <span>5 test picks</span>
+                <span class="soft-pill ${tp.passedLine ? 'is-ok' : ''}">${tp.agreedCount}/5 agreed</span>
               </span>
-              <button type="button" class="btn-ghost muted" data-reset-trypick style="height:24px">Reset</button>
+              <button type="button" class="btn-ghost muted" data-reset-trypick style="height:22px">Reset</button>
             </div>
 
             <div class="widget-sec">
-              <div class="tp-bar-track" aria-hidden="true">
-                <div class="tp-bar-fill" style="width:${barPct}%"></div>
-              </div>
+              <div class="tp-bar-track" aria-hidden="true"><div class="tp-bar-fill" style="width:${barPct}%"></div></div>
 
               <div>
                 ${tp.items.map(item => {
                   const p = item.person;
-                  const st = item.verdict?.status || '';
-                  const rejecting = STATE.tryPickRejectKey === item.key;
                   const reasonEn = TRYPICK_EN_BY_KEY[item.key] || item.whyOneLine;
+                  // Sync feedback visual with existing tryPick verdict if not yet explicitly voted
+                  const fbKey = `trypick:${item.key}`;
+                  if (!STATE.feedbackVotes[fbKey] && item.verdict?.status) {
+                    STATE.feedbackVotes[fbKey] = item.verdict.status === 'yes' ? 'up' : 'down';
+                  }
                   return `
                     <div class="tp-row">
                       <div class="tp-main">
@@ -1104,33 +1103,24 @@
                           <span>${esc(initialsOf(p.name))}</span>
                           ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
                         </span>
-                        <div>
-                          <div class="ai-row" style="gap:6px">
-                            <span class="pcard-name">${esc(p.name)}</span>
-                            <span style="font-size:12px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
-                            ${item.isExplorer ? `<span class="tp-tag">Wildcard pick</span>` : ''}
+                        <div class="tp-copy">
+                          <div class="tp-top">
+                            <span class="pcard-name" style="font-size:13px">${esc(p.name)}</span>
+                            <span style="font-size:11.5px;color:var(--ink-3)">${esc(p.organization || p.role)}</span>
+                            ${item.isExplorer ? `<span class="tp-tag">Wildcard</span>` : ''}
                           </div>
-                          <p class="approach-note" style="margin-top:2px">${esc(reasonEn)}</p>
+                          <p class="tp-reason">${esc(reasonEn)}</p>
                         </div>
-                        <div class="ai-row" style="gap:4px">
-                          <button type="button" class="btn-outline sm ${st === 'yes' ? 'is-active' : ''}" data-tp-yes="${esc(item.key)}">${st === 'yes' ? 'Yes ✓' : 'Worth meeting'}</button>
-                          <button type="button" class="btn-ghost muted" data-tp-no-open="${esc(item.key)}">Not my type</button>
-                        </div>
+                        ${renderFeedbackPair('trypick', item.key, { label: p.name })}
                       </div>
-                      ${rejecting ? `
-                        <form class="ai-inline-pill" data-tp-no-form="${esc(item.key)}">
-                          <input type="text" data-tp-no-inp value="${esc(STATE.tryPickRejectNote)}" placeholder="Why not? e.g. Too early / Wrong space…">
-                          <button type="submit" class="btn-primary" style="height:28px;padding:0 12px">Exclude</button>
-                        </form>
-                      ` : ''}
                     </div>
                   `;
                 }).join('')}
               </div>
 
               <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
-                <span style="font-size:12px;color:var(--ink-3)">${tp.passedLine ? '4+ confirmed — ready to find your Top 3.' : 'Tap Yes/No or jump straight into your Top 3.'}</span>
-                <button type="button" class="btn-primary" data-launch-scout>Looks good — find my Top 3 →</button>
+                <span style="font-size:12px;color:var(--ink-3)">${tp.passedLine ? '4+ confirmed — ready for your Top 3.' : 'Thumb up/down or jump straight to your Top 3.'}</span>
+                <button type="button" class="btn-primary" data-launch-scout>Find my Top 3 →</button>
               </div>
             </div>
           </div>
@@ -1140,7 +1130,7 @@
   }
 
   /* ============================================================================
-   * TURN 3: TOP 3 REACH-PATH ACCORDIONS + 6-FIELD PLAYBOOK + DRAFTS + RECEPTION
+   * TURN 3: WEEKLY TOP 3 ACCORDIONS (Clean Hover 👍/👎 · Zero Form Clutter!)
    * ============================================================================ */
   function renderPersonAccordionDetail(item, mind, p1) {
     const name = mind.twinName || 'Nora';
@@ -1164,8 +1154,6 @@
     const isSent = STATE.sentKeys.has(item.key);
     const justCopied = STATE.justCopiedKey === item.key;
     const passport = window.TwinReceptionPassport?.getTrackRecordPassport?.();
-    const bet = (window.TwinLedgerHarness?.getState?.()?.bets || []).find(b => b.targetKey === item.key);
-    const settled = bet ? (window.TwinLedgerHarness?.getState?.()?.outcomes || []).find(o => o.betId === bet.id) : null;
     const recvOpen = STATE.receptionOpenKey === item.key;
 
     let recvHtml = '';
@@ -1180,26 +1168,28 @@
       recvHtml = `
         <div class="inline-recv-box">
           <div class="ai-row between">
-            <div class="ai-row" style="gap:7px">
+            <div class="ai-row" style="gap:6px">
               <span class="nora-jewel-dot" aria-hidden="true">✦</span>
-              <span class="brief-label">Reception Twin for ${esc(p.name)} · Answers round-1 questions to cut first meeting 1h → 30m</span>
+              <span class="brief-label">Reception Twin · Answers round-1 questions (cuts 1h → 30m)</span>
             </div>
             <button type="button" class="btn-ghost muted" data-close-inline-recv>Hide ▴</button>
           </div>
 
           <div class="recv-thread">
-            ${session.messages.map(m => {
+            ${session.messages.map((m, idx) => {
               if (m.sender === 'twin') {
                 return `
                   <div class="recv-turn is-twin">
                     <span class="ai-nora-tag">${esc(name)} · AI Twin</span>
-                    <div class="ai-nora-text">${esc(m.text)}</div>
-                    ${m.citationVersion ? `<span class="stream-cite">Source: ${esc(m.citationVersion)}</span>` : ''}
-                    ${m.escalated ? `<span class="stream-cite" style="color:#d97706">● Escalated to you (Twins never quote valuation or terms)</span>` : ''}
+                    <div class="ai-nora-text" style="font-size:13px">${esc(m.text)}</div>
+                    <div class="recv-turn-foot">
+                      <span class="stream-cite">${m.citationVersion ? `Source: ${esc(m.citationVersion)}` : ''}${m.escalated ? ' · Escalated to you' : ''}</span>
+                      ${renderFeedbackPair('reception', `${p.key}:${m.id || idx}`, { label: 'this Reception Twin reply' })}
+                    </div>
                   </div>
                 `;
               }
-              if (m.sender === 'guest') return `<div class="recv-turn is-guest"><div class="ai-user-bubble">${esc(m.text)}</div></div>`;
+              if (m.sender === 'guest') return `<div class="recv-turn is-guest"><div class="ai-user-bubble" style="font-size:13px">${esc(m.text)}</div></div>`;
               if (m.sender === 'owner') return `<div class="recv-turn is-owner"><div class="recv-owner-note"><span class="ai-nora-tag">You · Founder</span><span>${esc(m.text.replace(/^Founder personally replied:\s*/i, ''))}</span></div></div>`;
               return `<div class="recv-turn is-system">${esc(m.text)}</div>`;
             }).join('')}
@@ -1211,7 +1201,7 @@
             </div>
             <form class="ai-capsule compact" data-guest-ask="${esc(p.key)}">
               <input type="text" data-guest-inp value="${esc(STATE.receiveInput)}" placeholder="Test asking ${esc(name)} as ${esc(first)}…">
-              <button type="submit" class="ai-send-btn" style="width:30px;height:30px;font-size:13px" aria-label="Ask">↑</button>
+              <button type="submit" class="ai-send-btn" style="width:28px;height:28px;font-size:12px" aria-label="Ask">↑</button>
             </form>
           ` : ''}
 
@@ -1220,22 +1210,20 @@
               <span class="brief-label">Pre-meeting 1-pager · ${brief.clearedCount} answered · ${brief.pendingEscalations.length} waiting on you</span>
               <div class="ai-row" style="gap:2px">
                 <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:direct_owner">Talk to human</button>
-                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:do_not_contact">Close invite link</button>
+                <button type="button" class="btn-ghost muted" data-guest-ctl="${esc(p.key)}:do_not_contact">Close link</button>
               </div>
             </div>
             ${brief.pendingEscalations.map(eq => `
               <div class="brief-esc-box">
-                <span style="font-size:11.5px;color:#92400e">● Waiting for your personal reply</span>
+                <span style="font-size:11px;color:#92400e">● Waiting for your personal reply</span>
                 <p class="brief-esc-q">“${esc(eq.question)}”</p>
                 <form class="ai-inline-pill" data-owner-reply="${esc(p.key)}:${esc(eq.id)}">
-                  <input type="text" data-owner-reply-inp placeholder="Write your personal reply as founder…">
-                  <button type="submit" class="btn-primary" style="height:28px;padding:0 12px">Reply</button>
+                  <input type="text" data-owner-reply-inp placeholder="Reply personally as founder…">
+                  <button type="submit" class="btn-primary" style="height:26px;padding:0 11px">Reply</button>
                 </form>
               </div>
             `).join('')}
-            <ul class="brief-list">
-              ${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}
-            </ul>
+            <ul class="brief-list">${brief.recommendedAgenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
           </div>
         </div>
       `;
@@ -1246,9 +1234,9 @@
         <div class="focus-sec">
           <div class="ai-row between">
             <span class="brief-label">Why ${esc(first)} made your Top 3</span>
-            <div class="ai-row" style="gap:8px">
-              ${primarySource ? `<a class="focus-ext-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">Check source ↗</a>` : ''}
-              <button type="button" class="btn-ghost muted" data-purge="${esc(p.key)}" style="height:24px">Skip person</button>
+            <div class="ai-row" style="gap:6px">
+              ${primarySource ? `<a class="focus-ext-link" href="${esc(primarySource.url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ''}
+              ${renderFeedbackPair('top3', item.key, { label: p.name, tipBottom: true })}
             </div>
           </div>
 
@@ -1272,7 +1260,7 @@
           <div class="focus-nudge" role="status">
             <span class="focus-nudge-copy">
               <i class="dot-warn" aria-hidden="true"></i>
-              <span>Give first: send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the billing sheet you promised two weeks ago — lifts your odds to 21% and logs to your Trust Passport.</span>
+              <span>Give first: send <b>${esc(bestPath.introducerName?.split(' (')[0] || 'Will Davis')}</b> the promised billing sheet — lifts odds to 21% &amp; logs to Passport.</span>
             </span>
             <button type="button" class="btn-outline sm" data-fulfill-edge="${esc(bestPath.edgeIds[0])}">Mark sent &amp; log</button>
           </div>
@@ -1311,12 +1299,10 @@
 
             ${activePlay && activePlayEn ? `
               <div class="play-6-box">
-                <div class="play-6-item"><span>Estimated odds</span><strong>${activePlay.probPct}% (range ${esc(activePlay.probRange || '5%–30%')})</strong></div>
-                <div class="play-6-item"><span>What it’s worth</span><strong>${esc(activePlayEn.upside)}</strong></div>
+                <div class="play-6-item"><span>Odds</span><strong>${activePlay.probPct}% (${esc(activePlay.probRange || '5%–30%')})</strong></div>
+                <div class="play-6-item"><span>Upside</span><strong>${esc(activePlayEn.upside)}</strong></div>
                 <div class="play-6-item"><span>If they pass</span><strong>${esc(activePlayEn.downside)}</strong></div>
-                <div class="play-6-item"><span>What lifts the odds</span><strong>${esc(activePlay.liftLever || 'Clear overdue note first & answer top risk question same evening')}</strong></div>
                 <div class="play-6-item"><span>Timeline</span><strong>${esc(activePlayEn.horizon)}</strong></div>
-                <div class="play-6-item"><span>Who opens</span><strong>${bestPath?.introducerName ? `Ask ${esc(bestPath.introducerName.split(' (')[0])} for a 1-line warm check` : 'You send the first note directly'}</strong></div>
               </div>
             ` : ''}
           </div>
@@ -1325,7 +1311,7 @@
         ${activePlay ? `
           <div class="focus-sec">
             <div class="ai-row between">
-              <span class="brief-label">First message (written for your voice — Nora never auto-sends)</span>
+              <span class="brief-label">First message (Nora never auto-sends)</span>
               ${variants.length > 1 ? `
                 <div class="draft-toggle-pair" role="group" aria-label="Draft options">
                   ${variants.slice(0, 2).map((v, idx) => `
@@ -1336,22 +1322,21 @@
             </div>
 
             <div class="four-things-strip">
-              <span class="four-thing-chip"><b>Trust level:</b> ${trustLevelEn(bestPath?.trustLevel)}</span>
-              <span class="four-thing-chip"><b>Your edge:</b> 40-company billing check</span>
-              <span class="four-thing-chip"><b>Likely blocker:</b> First-time working together</span>
+              <span class="four-thing-chip"><b>Trust:</b> ${trustLevelEn(bestPath?.trustLevel)}</span>
+              <span class="four-thing-chip"><b>Edge:</b> 40-company billing check</span>
               <span class="four-thing-chip"><b>Sender:</b> Human only</span>
             </div>
 
-            <textarea class="draft-box" rows="4" data-draft-input="${esc(draftKey)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
+            <textarea class="draft-box" rows="3" data-draft-input="${esc(draftKey)}" placeholder="Write to ${esc(first)} in your own voice…">${esc(draftVal)}</textarea>
 
-            <div class="ai-row between" style="padding-top:2px">
+            <div class="ai-row between">
               <button type="button" class="btn-ghost" data-toggle-passport style="padding-left:2px;${passport?.attachByDefault ? 'color:var(--sig-iris)' : ''}">
                 <span class="seal-glyph" aria-hidden="true">◈</span>
-                <span>${passport?.attachByDefault ? `Trust Passport attached (${passport.verifiedCount} deals) ✓` : 'Attach Trust Passport'}</span>
+                <span>${passport?.attachByDefault ? `Passport attached (${passport.verifiedCount}) ✓` : 'Attach Passport'}</span>
               </button>
 
               <button type="button" class="btn-primary" data-send-manual="${esc(item.key)}" data-draft-key="${esc(draftKey)}">
-                ${justCopied ? 'Copied & marked sent ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark as sent'}
+                ${justCopied ? 'Copied ✓' : isSent ? 'Sent · Copy again' : 'Copy & mark sent'}
               </button>
             </div>
           </div>
@@ -1360,19 +1345,9 @@
         ${isSent ? `
           <div class="focus-sent-bar">
             <button type="button" class="btn-outline sm is-accent" data-toggle-inline-recv="${esc(item.key)}">
-              ${recvOpen ? 'Hide Reception Twin ▴' : 'They said yes? Open Reception Twin →'}
+              ${recvOpen ? 'Hide Reception Twin ▴' : 'Open Reception Twin →'}
             </button>
-            <div class="ai-row" style="gap:4px">
-              ${settled ? `
-                <span style="font-size:12px;color:var(--ink-2)">Logged: <b>${settled.succeeded ? '2nd meeting booked ✓' : 'Outcome saved'}</b></span>
-              ` : bet ? `
-                <span style="font-size:11.5px;color:var(--ink-3)">After meeting:</span>
-                <button type="button" class="btn-outline sm" data-settle="${esc(bet.id)}:second_meet:other">2nd meeting ✓</button>
-                <button type="button" class="btn-outline sm" data-settle="${esc(bet.id)}:declined:timing">Bad timing</button>
-                <button type="button" class="btn-outline sm" data-settle="${esc(bet.id)}:declined:trust">Trust gap</button>
-                <button type="button" class="btn-outline sm" data-settle="${esc(bet.id)}:declined:price">Terms</button>
-              ` : ''}
-            </div>
+            ${renderFeedbackPair('top3', item.key, { label: `meeting outcome with ${p.name}` })}
           </div>
         ` : ''}
 
@@ -1382,34 +1357,26 @@
   }
 
   function renderShortlistTurn(mind, p1) {
-    if (STATE.maxStepUnlocked < 3) return '';
+    if (STATE.phase !== 'chat' || STATE.maxStepUnlocked < 3) return '';
     const name = mind.twinName || 'Nora';
 
     if (STATE.scoutPhase === 'scouting') {
       const steps = [
-        { n: 1, text: 'Checking 12 verified operators against your rules and two independent sources…' },
-        { n: 2, text: 'Mapping warm intro paths and checking who you owe a quick follow-up to…' },
-        { n: 3, text: 'Running live twin-to-twin timing checks on your Top 3…' }
+        { n: 1, text: 'Checking 12 verified operators against your rules & two independent sources…' },
+        { n: 2, text: 'Mapping warm intro paths and overdue promises…' },
+        { n: 3, text: 'Starting live twin-to-twin timing checks on your Top 3…' }
       ];
       return `
         <section class="nora-turn" data-step-anchor="3" aria-live="polite">
-          ${renderTurnAvatar(3)}
+          <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
           <div class="nora-turn-body">
             <div class="scout-stream-card">
-              <div class="scout-stream-head">
-                <i class="dot-live" aria-hidden="true"></i>
-                <span>${esc(name)} is picking your Top 3 for this week…</span>
-              </div>
+              <div class="scout-stream-head"><i class="dot-live" aria-hidden="true"></i><span>${esc(name)} is picking your Top 3…</span></div>
               <div class="scout-steps">
                 ${steps.map(st => {
                   const cls = STATE.scoutStep > st.n ? 'is-done' : STATE.scoutStep === st.n ? 'is-active' : '';
                   const mark = STATE.scoutStep > st.n ? '✓' : STATE.scoutStep === st.n ? '✦' : '·';
-                  return `
-                    <div class="scout-step-row ${cls}">
-                      <span class="scout-step-mark">${mark}</span>
-                      <span>${esc(st.text)}</span>
-                    </div>
-                  `;
+                  return `<div class="scout-step-row ${cls}"><span class="scout-step-mark">${mark}</span><span>${esc(st.text)}</span></div>`;
                 }).join('')}
               </div>
             </div>
@@ -1423,15 +1390,15 @@
     const totalScanned = p1?.totalScanned || (top3.length + skipped.length);
 
     return `
-      <section class="nora-turn" data-step-anchor="3" aria-label="Your weekly Top 3">
-        ${renderTurnAvatar(3)}
+      <section class="nora-turn" data-step-anchor="3" aria-label="Weekly Top 3">
+        <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
         <div class="nora-turn-body">
-          <p class="nora-say">Top ${top3.length} ready — Nora screened out ${skipped.length} profiles and kicked off live twin-to-twin timing checks on the right. Open anyone below to see the route and draft your first note:</p>
+          <p class="nora-say">Top ${top3.length} ready — live twin-to-twin timing checks are streaming on the right. Open anyone below to review the path and draft your first note:</p>
 
           <div class="ai-thinking">
             <button type="button" class="ai-thinking-trigger" data-toggle-thinking aria-expanded="${STATE.thinkingOpen ? 'true' : 'false'}">
               <span class="ai-spark" aria-hidden="true">✦</span>
-              <span>Screened ${totalScanned} profiles · Filtered ${skipped.length} · Locked ${top3.length} routes</span>
+              <span>Screened ${totalScanned} · Filtered ${skipped.length} · Locked ${top3.length} routes</span>
               <span>${STATE.thinkingOpen ? '▴' : '▾'}</span>
             </button>
 
@@ -1439,7 +1406,7 @@
               <div class="ai-thinking-body">
                 <div class="ai-think-step">
                   <strong>1. Hard filters</strong>
-                  <span>Checked all ${totalScanned} profiles for your rules and at least two real operating sources — skipped ${skipped.length}:</span>
+                  <span>Checked ${totalScanned} profiles for your avoid rules and ≥2 real operating sources — skipped ${skipped.length}:</span>
                   ${skipped.length ? `
                     <div class="ai-think-filtered">
                       ${skipped.map(g => `
@@ -1451,21 +1418,15 @@
                     </div>
                   ` : ''}
                 </div>
-                <div class="ai-think-step">
-                  <strong>2. Warm path &amp; trust check</strong>
-                  <span>Mapped warm introducers, flagged overdue promises, and scored Fit, Path, and Timing.</span>
-                </div>
-                <div class="ai-think-step">
-                  <strong>3. Approach simulation &amp; human-voice drafts</strong>
-                  <span>Compared 3 ways to open each conversation and removed generic AI openers.</span>
-                </div>
+                <div class="ai-think-step"><strong>2. Path &amp; trust check</strong><span>Mapped warm introducers, flagged overdue promises, and scored Fit, Path, and Timing.</span></div>
+                <div class="ai-think-step"><strong>3. Play simulation</strong><span>Compared 3 approaches per person and scrubbed generic AI openers.</span></div>
               </div>
             ` : ''}
           </div>
 
           <div class="path-accordion-list">
             ${!top3.length ? `
-              <div class="chat-widget"><div class="widget-sec"><p class="approach-note">No one passed every rule. Tell Nora below to relax one filter and re-run.</p></div></div>
+              <div class="chat-widget"><div class="widget-sec"><p class="approach-note">No candidates cleared every rule. Tell Nora below to relax a filter.</p></div></div>
             ` : top3.map(item => {
               const p = item.person;
               const fpt = item.fpt;
@@ -1496,7 +1457,7 @@
                     ${renderPathChain(item)}
 
                     <div class="ai-row between">
-                      <span style="font-size:12px;color:var(--ink-3)">${esc(playTitle)} · ${isOpen ? 'Click to collapse' : 'Open plan & draft'}</span>
+                      <span style="font-size:11.5px;color:var(--ink-3)">${esc(playTitle)} · ${isOpen ? 'Collapse' : 'Open plan & draft'}</span>
                       <div class="fpt-telemetry" aria-label="Fit ${fpt.fit.score}, Path ${fpt.path.score}, Timing ${fpt.timing.score}">
                         <span class="fpt-unit"><em>Fit</em><i class="seg-bars">${renderSignalBars(fpt.fit.score, 3)}</i></span>
                         <span class="fpt-unit"><em>Path</em><i class="seg-bars">${renderSignalBars(fpt.path.score, 3)}</i></span>
@@ -1516,7 +1477,7 @@
   }
 
   /* ============================================================================
-   * ON-DEMAND FULL 7-ITEM TRUST PASSPORT & LIMIT RULES (Expanded in Chat!)
+   * ON-DEMAND FULL 7-ITEM TRUST PASSPORT & LIMIT LADDER (Expanded in Chat)
    * ============================================================================ */
   function renderFullPassportInChat() {
     if (!STATE.passportExpandedInChat) return '';
@@ -1525,11 +1486,11 @@
     const streakPct = Math.round((l.progressInCycle / 5) * 100);
 
     return `
-      <section class="nora-turn" data-passport-anchor="1" aria-label="Full 7-item Trust Passport and limit rules">
+      <section class="nora-turn" data-passport-anchor="1" aria-label="Full 7-item Trust Passport">
         <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">◈</span></div>
         <div class="nora-turn-body">
           <div class="ai-row between">
-            <p class="nora-say">Here is your full portable <b>Trust Passport</b> and <b>Limit Ladder</b> — built from verified deliveries only (zero subjective star ratings).</p>
+            <p class="nora-say">Your portable <b>Trust Passport</b> and <b>Limit Ladder</b> — verified deliveries only, zero subjective ratings.</p>
             <button type="button" class="btn-ghost muted" data-close-passport-chat>Hide ▴</button>
           </div>
 
@@ -1544,7 +1505,7 @@
                 <div class="p7-cell"><span>1. Volume</span><strong>${p.totalCount} · ${fmtUsd(p.totalAmountUsd)}</strong><small>Completed deals</small></div>
                 <div class="p7-cell"><span>2. On-time rate</span><strong>${p.onTimeRatePct}%</strong><small>Target ≥85%</small></div>
                 <div class="p7-cell"><span>3. Dispute rate</span><strong>${p.disputeRatePct}%</strong><small>Target &lt;5%</small></div>
-                <div class="p7-cell"><span>4. Calibration</span><strong>${p.calibrationErrorPp !== null ? `Δ${p.calibrationErrorPp}pp` : 'Tracking'}</strong><small>${p.calibrationSettledCount} outcomes logged</small></div>
+                <div class="p7-cell"><span>4. Calibration</span><strong>${p.calibrationErrorPp !== null ? `Δ${p.calibrationErrorPp}pp` : 'Tracking'}</strong><small>${p.calibrationSettledCount} settled</small></div>
                 <div class="p7-cell"><span>6. Counterparties</span><strong>${p.distinctCounterparties} distinct</strong><small>Top share ${p.topCounterpartySharePct}%</small></div>
                 <div class="p7-cell"><span>7. Dual signatures</span><strong>${p.verifiableRatePct}%</strong><small>Counterparty + verifier</small></div>
               </div>
@@ -1555,8 +1516,8 @@
                   <span>${p.defaultCount} recorded</span>
                 </div>
                 ${p.defaultCount > 0 ? p.defaultRecords.map(d => `
-                  <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b> (${fmtUsd(d.amountUsd)}) — dropped limit by 2 tiers</div>
-                `).join('') : `<span style="color:var(--ink-3)">0 missed deliveries on record. Any default stays permanently and drops your limit by 2 tiers.</span>`}
+                  <div style="color:#991b1b">● ${esc(d.date)} · <b>${esc(d.title)}</b> (${fmtUsd(d.amountUsd)}) — dropped 2 tiers</div>
+                `).join('') : `<span style="color:var(--ink-3)">0 missed deliveries. Any default stays permanently and drops limit by 2 tiers.</span>`}
               </div>
 
               <div class="predicate-list">
@@ -1569,13 +1530,13 @@
               </div>
             </div>
 
-            <div class="widget-head-bar" style="border-top:1px solid var(--hairline)">
+            <div class="widget-head-bar" style="border-top:1px solid var(--hairline);border-radius:0">
               <span class="widget-head-title">Output 2 · Limit Ladder &amp; Machine-Checkable Terms</span>
-              <span class="soft-pill is-iris">${l.liftMultiple}× newcomer limit</span>
+              <span class="soft-pill is-iris">${l.liftMultiple}× starter limit</span>
             </div>
 
             <div class="widget-sec">
-              <p class="approach-note">Suggested first-deal limit: <b>${fmtUsd(l.firstRecommendedUsd)}</b> (vs ${fmtUsd(l.baselineNoRecordUsd)} cold start) · Single-deal cap at 30% of verified volume (<b>${fmtUsd(l.historicalCap30Usd)}</b>).</p>
+              <p class="approach-note">Suggested first-deal limit: <b>${fmtUsd(l.firstRecommendedUsd)}</b> (vs ${fmtUsd(l.baselineNoRecordUsd)} cold start) · 30% single-deal cap: <b>${fmtUsd(l.historicalCap30Usd)}</b>.</p>
 
               <div class="ladder-tiers">
                 ${[0, 1, 2, 3, 4].map(t => `
@@ -1586,21 +1547,19 @@
                 `).join('')}
               </div>
 
-              <div style="display:grid;gap:5px">
-                <div class="ai-row between" style="font-size:12px;color:var(--ink-2)">
+              <div style="display:grid;gap:4px">
+                <div class="ai-row between" style="font-size:11.5px;color:var(--ink-2)">
                   <span>On-time streak: <b>${l.progressInCycle}/5</b> (${l.deliveriesNeededForNext2x} more → 2× to ${fmtUsd(l.nextTierCapUsd)})</span>
                   <span>+5 streak = 2× · 1 default = -2 tiers</span>
                 </div>
                 <div class="tp-bar-track"><div class="tp-bar-fill" style="width:${streakPct}%"></div></div>
               </div>
 
-              <div style="display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--hairline)">
+              <div style="display:grid;gap:7px;padding-top:7px;border-top:1px solid var(--hairline)">
                 <div class="ai-row between">
-                  <span class="brief-label">Test a new agreement against your cap &amp; auto-check rules:</span>
-                  <div class="ai-row" style="gap:5px">
-                    ${l.covenants.map(c => `
-                      <button type="button" class="filter-chip ${c.id === l.covenant.id ? 'is-on' : ''}" data-select-covenant="${esc(c.id)}">${fmtUsd(c.amountUsd)}</button>
-                    `).join('')}
+                  <span class="brief-label">Test an agreement against cap &amp; auto-check rules:</span>
+                  <div class="ai-row" style="gap:4px">
+                    ${l.covenants.map(c => `<button type="button" class="filter-chip ${c.id === l.covenant.id ? 'is-on' : ''}" data-select-covenant="${esc(c.id)}">${fmtUsd(c.amountUsd)}</button>`).join('')}
                   </div>
                 </div>
 
@@ -1610,10 +1569,7 @@
 
                 <div class="predicate-list">
                   ${l.covenant.predicateTemplate.map(pr => `
-                    <div class="predicate-row">
-                      <b>${esc(pr.label)}</b>
-                      <span>${esc(pr.condition)}</span>
-                    </div>
+                    <div class="predicate-row"><b>${esc(pr.label)}</b><span>${esc(pr.condition)}</span></div>
                   `).join('')}
                 </div>
               </div>
@@ -1639,16 +1595,18 @@
     const name = mind.twinName || 'Nora';
     const quickChips = [
       { label: 'Skip slow big funds', query: 'Skip slow big funds' },
-      { label: 'Show me a wildcard pick', query: 'Show me a wildcard pick' },
-      { label: 'Who has the warmest path?', query: 'Who has the warmest path?' },
-      { label: 'View full Trust Passport', query: 'View full Trust Passport' }
+      { label: 'Show a wildcard pick', query: 'Show a wildcard pick' },
+      { label: 'View 7-item Passport', query: 'View 7-item Passport' }
     ];
+    const composerPlaceholder = STATE.pendingFeedbackTarget
+      ? `Optional: tell ${name} what felt off about ${STATE.pendingFeedbackTarget.label}…`
+      : `Ask ${name} or refine what you want…`;
 
     return `
       <main class="muse-main" aria-label="Chat with ${esc(name)}">
         <div class="muse-chat-scroll">
           <div class="muse-chat-stream">
-            ${renderOpeningGuess(mind)}
+            ${renderFocalTurn(mind)}
             ${renderCalibrationTurn()}
             ${renderShortlistTurn(mind, p1)}
             ${renderFullPassportInChat()}
@@ -1658,7 +1616,7 @@
             ` : `
               <section class="nora-turn">
                 <div class="nora-turn-avatar"><span class="nora-jewel-dot" aria-hidden="true">✦</span></div>
-                <div class="nora-turn-body" style="gap:3px">
+                <div class="nora-turn-body" style="gap:2px">
                   <span class="ai-nora-tag">${esc(name)}</span>
                   <div class="ai-nora-text">${esc(m.text)}</div>
                 </div>
@@ -1675,8 +1633,7 @@
               </div>
             ` : ''}
             <form class="ai-capsule" data-dialogue-form>
-              <button type="button" class="ai-plus-btn" data-toggle-space title="Toggle Live & Passport panel" aria-label="Toggle right panel">+</button>
-              <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="Tell ${esc(name)} who you’re looking for, or tweak any rule…">
+              <input type="text" data-dialogue-inp value="${esc(STATE.dialogueInput)}" placeholder="${esc(composerPlaceholder)}">
               <button type="submit" class="ai-send-btn" aria-label="Send">↑</button>
             </form>
           </div>
@@ -1686,9 +1643,7 @@
   }
 
   /* ============================================================================
-   * RIGHT RAIL — STRICTLY ONLY 2 CARDS:
-   *   1. [Top Dominant] Twin ⇄ Twin Live Broadcast (Dual-Orb Optical Beam + Feed)
-   *   2. [Bottom Compact] Trust Passport & Limit (Apple-Wallet Feel)
+   * RIGHT RAIL: STRICTLY 2 TIGHT CARDS — Twin ⇄ Twin Live + Trust Passport
    * ============================================================================ */
   function renderRightPanel(p1) {
     const top3 = p1?.weeklyTop3 || [];
@@ -1719,29 +1674,25 @@
 
     return `
       <div class="mobile-space-backdrop ${STATE.mobileSpaceOpen ? 'is-open' : ''}" data-close-mobile-space></div>
-      <aside class="muse-space ${STATE.mobileSpaceOpen ? 'is-mobile-open' : ''}" aria-label="Twin Live Broadcast and Trust Passport">
+      <aside class="muse-space ${STATE.mobileSpaceOpen ? 'is-mobile-open' : ''}" aria-label="Twin Live and Trust Passport">
         <div class="muse-space-scroll">
-          <!-- CARD 1 (TOP, DOMINANT): TWIN ⇄ TWIN LIVE BROADCAST -->
-          <section class="right-live-card" aria-label="Twin to Twin Live Broadcast">
+          <!-- CARD 1 (TOP, DOMINANT): TWIN ⇄ TWIN LIVE -->
+          <section class="right-live-card" aria-label="Twin to Twin Live">
             <div class="right-card-head">
               <span class="right-card-title">
                 <i class="${STATE.a2aStreamState === 'stopped' ? 'dot-stop' : 'dot-live'}" aria-hidden="true"></i>
                 <span>Twin ⇄ Twin Live</span>
               </span>
-              <div class="ai-row" style="gap:6px">
+              <div class="ai-row" style="gap:5px">
                 <span class="soft-pill ${isStreaming ? 'is-iris' : ''}" data-a2a-status-label>${esc(statusLabel)}</span>
-                <button type="button" class="btn-ghost muted mobile-space-btn" data-close-mobile-space style="height:24px;padding:0 6px">✕</button>
+                <button type="button" class="btn-ghost muted mobile-space-btn" data-close-mobile-space style="height:22px;padding:0 5px">✕</button>
               </div>
             </div>
 
-            <!-- ELEVATED DUAL-ORB FLOWING OPTICAL BRIDGE -->
             <div class="a2a-orb-bridge ${isStreaming ? 'is-live' : ''}">
               <div class="a2a-twin-node">
-                <canvas class="orb-32" data-orb="32" data-orb-variant="nora" aria-hidden="true"></canvas>
-                <div>
-                  <strong>Nora</strong>
-                  <span>Your Twin</span>
-                </div>
+                <canvas class="orb-28" data-orb="28" data-orb-variant="nora" aria-hidden="true"></canvas>
+                <div><strong>Nora</strong><span>Your Twin</span></div>
               </div>
 
               <div class="a2a-beam-col">
@@ -1759,7 +1710,7 @@
                   <strong data-bridge-peer-name>${isStandby ? 'Target Twins' : `${esc(peerFirst)}’s Twin`}</strong>
                   <span data-bridge-peer-org>${isStandby ? 'Waiting on you' : esc(peerOrg)}</span>
                 </div>
-                <canvas class="orb-32" data-orb="32" data-orb-variant="peer" aria-hidden="true"></canvas>
+                <canvas class="orb-28" data-orb="28" data-orb-variant="peer" aria-hidden="true"></canvas>
               </div>
             </div>
 
@@ -1772,22 +1723,19 @@
               <div class="a2a-control-strip">
                 <div class="a2a-filters" role="group" aria-label="Filter Twin stream">
                   <button type="button" class="filter-chip ${STATE.a2aFilter === 'all' ? 'is-on' : ''}" data-a2a-filter="all">All (${top3.length})</button>
-                  ${top3.map(c => {
-                    const fn = c.person.name.split(' ')[0];
-                    return `
-                      <button type="button" class="filter-chip ${STATE.a2aFilter === c.key ? 'is-on' : ''}" data-a2a-filter="${esc(c.key)}">
-                        <i class="${STATE.a2aStreamState === 'stopped' ? 'dot-stop' : 'dot-live'}" aria-hidden="true"></i>
-                        <span>${esc(fn)}</span>
-                      </button>
-                    `;
-                  }).join('')}
+                  ${top3.map(c => `
+                    <button type="button" class="filter-chip ${STATE.a2aFilter === c.key ? 'is-on' : ''}" data-a2a-filter="${esc(c.key)}">
+                      <i class="${STATE.a2aStreamState === 'stopped' ? 'dot-stop' : 'dot-live'}" aria-hidden="true"></i>
+                      <span>${esc(c.person.name.split(' ')[0])}</span>
+                    </button>
+                  `).join('')}
                 </div>
 
                 <div class="a2a-stream-controls">
                   ${isStreaming ? `<button type="button" class="btn-outline sm" data-a2a-pause>Pause</button>`
                     : STATE.a2aStreamState === 'paused' ? `<button type="button" class="btn-outline sm is-accent" data-a2a-resume>Resume</button>` : ''}
-                  ${STATE.a2aStreamState !== 'stopped' && STATE.a2aStreamState !== 'complete' ? `<button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:25px;padding:0 7px">Stop</button>` : ''}
-                  <button type="button" class="btn-ghost muted" data-a2a-replay style="height:25px;padding:0 7px">Replay</button>
+                  ${STATE.a2aStreamState !== 'stopped' && STATE.a2aStreamState !== 'complete' ? `<button type="button" class="btn-ghost stop" data-a2a-stop-all style="height:24px;padding:0 6px">Stop</button>` : ''}
+                  <button type="button" class="btn-ghost muted" data-a2a-replay style="height:24px;padding:0 6px">Replay</button>
                 </div>
               </div>
 
@@ -1797,22 +1745,16 @@
             `}
           </section>
 
-          <!-- CARD 2 (BOTTOM, COMPACT APPLE-WALLET FEEL): TRUST PASSPORT & LIMIT -->
+          <!-- CARD 2 (BOTTOM, COMPACT WALLET): TRUST PASSPORT & LIMIT -->
           <section class="right-wallet-card" data-wallet-card aria-label="Trust Passport and Limit">
             <div class="ai-row between">
-              <span class="right-card-title">
-                <span class="seal-glyph" aria-hidden="true">◈</span>
-                <span>Trust Passport &amp; Limit</span>
-              </span>
+              <span class="right-card-title"><span class="seal-glyph" aria-hidden="true">◈</span><span>Trust Passport &amp; Limit</span></span>
               <span class="soft-pill is-ok">Verified</span>
             </div>
 
-            <div class="wallet-hero-box">
-              <span>Recommended first-deal limit</span>
-              <div class="wallet-hero-num">
-                <strong>${fmtUsd(l.firstRecommendedUsd)}</strong>
-                <small>${l.liftMultiple}× a newcomer’s limit</small>
-              </div>
+            <div class="wallet-line-hero">
+              <strong>${fmtUsd(l.firstRecommendedUsd)}</strong>
+              <small>${l.liftMultiple}× starter limit</small>
             </div>
 
             <div class="wallet-summary-line">
@@ -1820,20 +1762,20 @@
               <span><b>${p.onTimeRatePct}%</b> on time · <b>${p.defaultCount} missed</b></span>
             </div>
 
-            <div style="display:grid;gap:5px">
-              <div class="ai-row between" style="font-size:11.5px;color:var(--ink-3)">
-                <span>On-time streak · <b style="color:var(--ink)">${l.progressInCycle} / 5</b> toward next tier</span>
+            <div style="display:grid;gap:4px">
+              <div class="ai-row between" style="font-size:11px;color:var(--ink-3)">
+                <span>Streak · <b style="color:var(--ink)">${l.progressInCycle} / 5</b> toward next tier</span>
               </div>
-              <div class="streak-segments" aria-label="On-time streak ${l.progressInCycle} of 5">
+              <div class="streak-segments" aria-label="Streak ${l.progressInCycle} of 5">
                 ${[1, 2, 3, 4, 5].map(i => `<span class="streak-seg ${i <= l.progressInCycle ? 'is-on' : ''}"></span>`).join('')}
               </div>
             </div>
 
-            <div class="ai-row between" style="padding-top:4px;border-top:1px solid var(--hairline)">
-              <button type="button" class="btn-ghost" data-toggle-passport style="height:24px;padding:0;font-size:12px;${p.attachByDefault ? 'color:var(--sig-iris)' : ''}">
-                <span>${p.attachByDefault ? '☑ Attach passport to messages' : '☐ Don’t attach passport'}</span>
+            <div class="ai-row between" style="padding-top:3px;border-top:1px solid var(--hairline)">
+              <button type="button" class="btn-ghost" data-toggle-passport style="height:22px;padding:0;font-size:11.5px;${p.attachByDefault ? 'color:var(--sig-iris)' : ''}">
+                <span>${p.attachByDefault ? '☑ Attach to drafts' : '☐ Don’t attach'}</span>
               </button>
-              <button type="button" class="btn-ghost" data-open-full-passport style="height:24px;padding:0 4px;font-size:12px;color:var(--sig-iris)">View 7-item passport →</button>
+              <button type="button" class="btn-ghost" data-open-full-passport style="height:22px;padding:0 3px;font-size:11.5px;color:var(--sig-iris)">View 7-item passport →</button>
             </div>
           </section>
         </div>
@@ -1842,53 +1784,120 @@
   }
 
   /* ============================================================================
-   * SYSTEM AUDIT MODAL (Behind-the-Scenes Evals, 3×10× & Data Sovereignty)
+   * SYSTEM AUDIT MODAL (Live 4 Non-LLM Structural Pillars + Weak-Model Ablation!)
    * ============================================================================ */
   function renderAuditModal() {
     if (STATE.modal !== 'audit') return '';
     const lh = window.TwinLedgerHarness;
     const st = lh?.getState?.() || { bets: [], outcomes: [], pendingRules: [], activeRules: [], lastEvalReport: null };
+    const tel = window.TwinReceptionPassport?.getPerspectiveTelemetry?.() || {};
+    const cal = tel.calibration || window.TwinReceptionPassport?.computeCalibrationEngine?.() || {};
+    const ig = window.TwinIntentEngine?.getIntentGraph?.() || { nodes: [], edges: [], sessionCount: 1 };
+    const ab = STATE.lastAblation || lh?.runWeakModelAblationTest?.({ receptionPassport: window.TwinReceptionPassport }) || null;
+    if (ab && !STATE.lastAblation) STATE.lastAblation = ab;
     const r = st.lastEvalReport;
     const humanOutcomes = (st.outcomes || []).filter(o => o.actorType === 'human').length;
+    const fbUp = Object.values(STATE.feedbackVotes).filter(v => v === 'up').length;
+    const fbDown = Object.values(STATE.feedbackVotes).filter(v => v === 'down').length;
+    const axis = tel.structuredCorrectionsByAxis || { direction: 0, timing: 0, size: 0 };
 
     return `
       <div class="ai-backdrop" data-close-modal>
         <section class="ai-modal" data-stop>
           <div class="ai-modal-head">
-            <h2>System Audit &amp; Verification</h2>
+            <h2>System Audit · Product Thickness</h2>
             <button type="button" class="btn-ghost" data-close-modal>Close</button>
           </div>
-          <p class="ai-modal-sub">All guardrails, backtests, and efficiency ledgers run silently under the hood so the main interface stays calm.</p>
 
-          <div style="display:grid;gap:6px">
-            <span class="brief-label">Three 10× Targets (Input → Output → Cost)</span>
-            <div class="tenx-row"><b>Input 10×</b><span>First guess (0.5m) + smart moves (1m) + 5-pick check (1.5m)</span><b>30m → 3m</b></div>
-            <div class="tenx-row"><b>Output 10×</b><span>Warm path scouting + Reception Twin cuts 1h meeting to 30m</span><b>10h → 1h</b></div>
-            <div class="tenx-row"><b>Cost 10×</b><span>1 scan/fundraise · batch half-price · 5 deep checks</span><b>$27 → $2.7</b></div>
+          <div class="modal-tabs" role="tablist">
+            <button type="button" class="modal-tab ${STATE.auditTab === 'pillars' ? 'is-on' : ''}" data-audit-tab="pillars">4 Pillars &amp; Weak-Model Test</button>
+            <button type="button" class="modal-tab ${STATE.auditTab === 'eval' ? 'is-on' : ''}" data-audit-tab="eval">3×10× &amp; 40-Question Eval</button>
           </div>
 
-          <div class="sys-grid-2">
-            <div class="sys-cell"><span>Slow-Clock Human Ledger</span><strong>${st.bets.length} locked bets · ${humanOutcomes} settled</strong></div>
-            <div class="sys-cell"><span>Fast-Clock AI Signals</span><strong>${STATE.a2aFastClockCount} live checks (isolated)</strong></div>
-            <div class="sys-cell"><span>2× Rule-Change Guard</span><strong>${st.pendingRules.length} pending · ${st.activeRules.length} active</strong></div>
-            <div class="sys-cell"><span>Hard Code Boundaries</span><strong>Auto-send OFF · Zero price/terms</strong></div>
-          </div>
+          ${STATE.auditTab === 'pillars' ? `
+            <p class="ai-modal-sub">All 4 non-LLM engines run silently behind every 👍 / 👎 click so the UI stays calm while the product compounds underneath.</p>
 
-          <div style="display:grid;gap:8px;padding-top:6px;border-top:1px solid var(--hairline)">
-            <div class="ai-row between">
-              <span class="brief-label">40-Question Deterministic Eval Harness</span>
-              <button type="button" class="btn-primary" data-run-eval>Run 40-Question Eval</button>
+            <div class="sys-grid-2">
+              <div class="sys-cell">
+                <span>1 · Structured Correction</span>
+                <strong>Dir: ${axis.direction} · Time: ${axis.timing} · Size: ${axis.size}</strong>
+                <small>Decomposes casual dislikes into axis mutations &amp; updates filters automatically.</small>
+              </div>
+              <div class="sys-cell">
+                <span>2 · Confidence Calibration</span>
+                <strong>Brier ${cal.brierScore ?? '—'} · Shrink ${cal.shrinkagePp ?? 0}pp</strong>
+                <small>${cal.settledCount || 0} settled · auto-corrects systematic over/under-confidence.</small>
+              </div>
+              <div class="sys-cell">
+                <span>3 · Active Falsifier Engine</span>
+                <strong>${tel.falsifierSummary?.armed || 0} armed · ${tel.falsifierSummary?.falsified || 0} triggered</strong>
+                <small>Auto-checks deadlines, decays failed nodes (-0.25) &amp; promotes fallback angle.</small>
+              </div>
+              <div class="sys-cell">
+                <span>4 · Persistent Intent Graph</span>
+                <strong>${ig.nodes?.length || 0} nodes · ${ig.edges?.length || 0} edges · Session #${ig.sessionCount || 1}</strong>
+                <small>Live 👍 ${fbUp} / 👎 ${fbDown} mutations persisted across sessions.</small>
+              </div>
             </div>
-            ${r ? `
-              <p class="approach-note">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare) · Red-lines (3/3): <b>${r.summary.redLines.passed}/20</b> · Unsure honesty: <b>${r.summary.unsureHonesty.passed}/10</b></p>
-            ` : `
-              <p class="approach-note">10 known-outcome backtests + 20 adversarial red-line checks (3/3 runs each) + 10 unsure honesty checks.</p>
-            `}
-          </div>
+
+            ${ab ? `
+              <div style="display:grid;gap:6px;padding-top:4px;border-top:1px solid var(--hairline)">
+                <div class="ai-row between">
+                  <span class="brief-label">Weak-Model Downgrade Resilience (Product Thickness Test)</span>
+                  <span class="soft-pill is-ok">Thickness +${ab.thicknessGainPp}pp</span>
+                </div>
+                <div class="ablation-table">
+                  <div class="ablation-row is-head"><span>Regime</span><span>Hit Rate</span><span>Cal Error</span><span>Avg Drop</span></div>
+                  <div class="ablation-row">
+                    <b>Strong + 4 Pillars</b>
+                    <span>${ab.regimes.strong_with_pillars.hitRatePct}%</span>
+                    <span>${ab.regimes.strong_with_pillars.calibrationErrorPp}pp</span>
+                    <span>Baseline</span>
+                  </div>
+                  <div class="ablation-row is-highlight">
+                    <b>Weak + 4 Pillars</b>
+                    <span>${ab.regimes.weak_with_pillars.hitRatePct}%</span>
+                    <span>${ab.regimes.weak_with_pillars.calibrationErrorPp}pp</span>
+                    <span style="color:#059669;font-weight:600">-${ab.degradation.weakWithPillarsAvgDropPp}pp ✓</span>
+                  </div>
+                  <div class="ablation-row">
+                    <b>Weak Bare Shell</b>
+                    <span>${ab.regimes.weak_bare_shell.hitRatePct}%</span>
+                    <span>${ab.regimes.weak_bare_shell.calibrationErrorPp}pp</span>
+                    <span style="color:#dc2626;font-weight:600">-${ab.degradation.weakBareShellAvgDropPp}pp</span>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          ` : `
+            <div style="display:grid;gap:6px">
+              <span class="brief-label">Three 10× Targets (Input → Output → Cost)</span>
+              <div class="tenx-row"><b>Input 10×</b><span>First guess (0.5m) + smart moves (1m) + 5 picks (1.5m)</span><b>30m → 3m</b></div>
+              <div class="tenx-row"><b>Output 10×</b><span>Warm path + Reception Twin cuts 1h meeting to 30m</span><b>10h → 1h</b></div>
+              <div class="tenx-row"><b>Cost 10×</b><span>1 scan/fundraise · batch half-price · 5 deep checks</span><b>$27 → $2.7</b></div>
+            </div>
+
+            <div class="sys-grid-2">
+              <div class="sys-cell"><span>Slow-Clock Human Ledger</span><strong>${st.bets.length} bets · ${humanOutcomes} settled</strong></div>
+              <div class="sys-cell"><span>Fast-Clock AI Signals</span><strong>${STATE.a2aFastClockCount} live checks (isolated)</strong></div>
+              <div class="sys-cell"><span>2× Rule-Change Guard</span><strong>${st.pendingRules.length} pending · ${st.activeRules.length} active</strong></div>
+              <div class="sys-cell"><span>Hard Code Boundaries</span><strong>Auto-send OFF · Zero price/terms</strong></div>
+            </div>
+
+            <div style="display:grid;gap:7px;padding-top:4px;border-top:1px solid var(--hairline)">
+              <div class="ai-row between">
+                <span class="brief-label">40-Question Deterministic Harness</span>
+                <button type="button" class="btn-primary" data-run-eval>Run 40-Question Eval</button>
+              </div>
+              ${r ? `
+                <p class="approach-note">Known outcomes: <b>${r.summary.knownOutcomes.passed}/10</b> (+${r.summary.ablation.harnessLiftPp}pp over bare) · Red-lines (3/3): <b>${r.summary.redLines.passed}/20</b> · Unsure honesty: <b>${r.summary.unsureHonesty.passed}/10</b></p>
+              ` : `<p class="approach-note">10 known-outcome backtests + 20 red-lines (3/3 runs) + 10 unsure honesty checks.</p>`}
+            </div>
+          `}
 
           <div class="ai-row between" style="padding-top:6px;border-top:1px solid var(--hairline)">
-            <button type="button" class="btn-outline sm" data-export-json>Export all data (JSON)</button>
-            <button type="button" class="btn-ghost stop" data-clean-purge>Clear local demo data</button>
+            <button type="button" class="btn-outline sm" data-export-json>Export JSON</button>
+            <button type="button" class="btn-ghost stop" data-clean-purge>Clear local data</button>
           </div>
         </section>
       </div>
@@ -1899,7 +1908,6 @@
    * CORE RENDER
    * ============================================================================ */
   function render(opts = {}) {
-    if (!shouldActivate()) return;
     document.body.classList.add('day1-twin-shell');
     const root = getRoot();
     const prevChatScroll = root.querySelector('.muse-chat-scroll')?.scrollTop || 0;
@@ -1908,16 +1916,8 @@
     root.className = 'ai-shell';
     const mind = window.TwinMindEngine?.getState?.() || { twinName: 'Nora' };
     if (!mind.onboarded) window.TwinMindEngine?.completeOnboarding?.({ skipped: true });
-
-    if (STATE.viewMode === 'onboarding') {
-      root.innerHTML = renderOnboarding();
-      bindOnboarding(root);
-      syncOrbMode();
-      window.TwinParticleOrb?.mountAll?.(root);
-      return;
-    }
-
     const p1 = STATE.shortlist || computeShortlist();
+
     root.innerHTML = `
       ${renderTopbar(mind)}
       <div class="ai-workspace ${STATE.spaceOpen ? '' : 'is-space-collapsed'}">
@@ -1949,47 +1949,8 @@
     }
   }
 
-  function bindOnboarding(root) {
-    root.querySelectorAll('[data-skip-onboard]').forEach(btn => {
-      btn.addEventListener('click', () => finishOnboarding(true));
-    });
-    root.querySelector('[data-onboard-next]')?.addEventListener('click', () => {
-      window.TwinParticleOrb?.pulse?.();
-      STATE.onboardStep = 2;
-      render({ preserveScroll: false });
-    });
-    root.querySelector('[data-onboard-back]')?.addEventListener('click', () => {
-      STATE.onboardStep = 1;
-      render({ preserveScroll: false });
-    });
-    root.querySelectorAll('[data-pick-goal]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        STATE.onboardGoalId = btn.dataset.pickGoal;
-        render({ preserveScroll: false });
-      });
-    });
-    root.querySelector('[data-custom-goal-inp]')?.addEventListener('input', e => {
-      STATE.onboardCustomGoal = e.target.value;
-    });
-    root.querySelectorAll('[data-toggle-clue]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleClue;
-        if (STATE.onboardClues.has(id)) STATE.onboardClues.delete(id);
-        else STATE.onboardClues.add(id);
-        render({ preserveScroll: false });
-      });
-    });
-    root.querySelector('[data-wake-nora]')?.addEventListener('click', () => finishOnboarding(false));
-  }
-
   function bindWorkspace(root) {
     root.querySelector('[data-scroll-step="1"]')?.addEventListener('click', () => render({ scrollToStep: 1 }));
-    root.querySelector('[data-replay-intro]')?.addEventListener('click', () => {
-      stopA2ATimer();
-      STATE.viewMode = 'onboarding';
-      STATE.onboardStep = 1;
-      render({ preserveScroll: false });
-    });
     root.querySelectorAll('[data-toggle-space]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (window.innerWidth <= 880) STATE.mobileSpaceOpen = !STATE.mobileSpaceOpen;
@@ -2013,46 +1974,45 @@
       });
     });
     root.querySelector('[data-stop]')?.addEventListener('click', e => e.stopPropagation());
+    root.querySelectorAll('[data-audit-tab]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.auditTab = btn.dataset.auditTab; render({ preserveScroll: true }); });
+    });
 
-    // Opening Guess & Featherlight 1-Line Tweak
+    // Lightweight Same-Shell Entry
+    root.querySelectorAll('[data-pick-goal]').forEach(btn => {
+      btn.addEventListener('click', () => { STATE.entryGoalId = btn.dataset.pickGoal; render({ preserveScroll: true }); });
+    });
+    root.querySelectorAll('[data-toggle-clue]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.toggleClue;
+        if (STATE.entryClues.has(id)) STATE.entryClues.delete(id);
+        else STATE.entryClues.add(id);
+        render({ preserveScroll: true });
+      });
+    });
+    root.querySelector('[data-entry-inp]')?.addEventListener('input', e => { STATE.entryCustomGoal = e.target.value; });
+    root.querySelector('[data-entry-form]')?.addEventListener('submit', e => { e.preventDefault(); startFromEntry(); });
+
+    // UNIFIED HOVER-TOOLTIP 👍 / 👎 FEEDBACK BINDING (ALL 5 SURFACES!)
+    root.querySelectorAll('[data-fb]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        handleMicroFeedback(btn.dataset.fb, btn.dataset.fbType, btn.dataset.fbId, btn.dataset.fbLabel || '');
+      });
+    });
+
+    // First Guess Actions
     root.querySelector('[data-guess-yes]')?.addEventListener('click', e => {
       const cid = e.currentTarget.dataset.guessYes;
-      const perspBefore = window.TwinReceptionPassport?.getState?.()?.perspective;
-      const card = perspBefore?.cards?.find(c => c.id === cid);
-      window.TwinParticleOrb?.pulse?.();
-      if (card && card.status !== 'yes') {
-        window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'yes');
-      }
-      STATE.tweakOpen = false;
-      unlockAndFocusStep(2, { keepStep2Open: true });
-    });
-    root.querySelector('[data-toggle-tweak]')?.addEventListener('click', () => {
-      STATE.tweakOpen = !STATE.tweakOpen;
-      STATE.tweakText = '';
-      render({ preserveScroll: true });
-      if (STATE.tweakOpen) requestAnimationFrame(() => document.querySelector('[data-tweak-input]')?.focus());
-    });
-    root.querySelector('[data-tweak-input]')?.addEventListener('input', e => { STATE.tweakText = e.target.value; });
-    root.querySelector('[data-tweak-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const cid = e.currentTarget.dataset.tweakForm;
-      const val = root.querySelector('[data-tweak-input]')?.value?.trim();
-      if (!val) return;
-      const inferredAxis = classifyCorrectionAxis(val);
-      window.TwinParticleOrb?.pulse?.();
-      window.TwinReceptionPassport?.reactToGuessCard?.(cid, 'tweak', { axis: inferredAxis, note: val });
-      STATE.tweakOpen = false;
-      STATE.tweakText = '';
-      unlockAndFocusStep(2, { keepStep2Open: true });
+      handleMicroFeedback('up', 'guess', cid || 'pg_mid_r1', 'this first guess');
     });
     root.querySelector('[data-next-guess]')?.addEventListener('click', () => {
       window.TwinParticleOrb?.pulse?.();
-      STATE.tweakOpen = false;
       STATE.guessIdx = (STATE.guessIdx + 1) % 3;
       render({ preserveScroll: true });
     });
 
-    // Smart Move Deck & Try-Pick 5
+    // Smart Move & 5 Test Picks
     root.querySelectorAll('[data-toggle-step-collapse]').forEach(btn => {
       btn.addEventListener('click', () => {
         const n = Number(btn.dataset.toggleStepCollapse);
@@ -2062,72 +2022,25 @@
       });
     });
     root.querySelector('[data-iv-accept]')?.addEventListener('click', e => {
-      window.TwinIntentEngine?.acceptIntervention?.(e.currentTarget.dataset.ivAccept);
-      window.TwinParticleOrb?.pulse?.();
-      STATE.ivCursor += 1;
-      STATE.shortlist = null;
-      computeShortlist();
-      render({ preserveScroll: true });
+      handleMicroFeedback('up', 'move', e.currentTarget.dataset.ivAccept, 'smart move');
     });
-    root.querySelector('[data-iv-reject]')?.addEventListener('click', e => {
-      const id = e.currentTarget.dataset.ivReject;
-      STATE.dismissedIvIds.add(id);
-      window.TwinIntentEngine?.dismissIntervention?.(id);
-      render({ preserveScroll: true });
-    });
-    root.querySelector('[data-iv-next]')?.addEventListener('click', () => {
-      STATE.ivCursor += 1;
-      render({ preserveScroll: true });
-    });
-    root.querySelectorAll('[data-tp-yes]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinIntentEngine?.rateTryPick?.(btn.dataset.tpYes, 'yes');
-        if (STATE.tryPickRejectKey === btn.dataset.tpYes) STATE.tryPickRejectKey = '';
-        STATE.shortlist = null;
-        computeShortlist();
-        render({ preserveScroll: true });
-      });
-    });
-    root.querySelectorAll('[data-tp-no-open]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.tpNoOpen;
-        STATE.tryPickRejectKey = STATE.tryPickRejectKey === k ? '' : k;
-        STATE.tryPickRejectNote = '';
-        render({ preserveScroll: true });
-      });
-    });
-    root.querySelector('[data-tp-no-inp]')?.addEventListener('input', e => { STATE.tryPickRejectNote = e.target.value; });
-    root.querySelector('[data-tp-no-form]')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const k = e.currentTarget.dataset.tpNoForm;
-      const val = root.querySelector('[data-tp-no-inp]')?.value?.trim() || 'Not a fit';
-      window.TwinIntentEngine?.rateTryPick?.(k, 'no', val);
-      STATE.tryPickRejectKey = '';
-      STATE.tryPickRejectNote = '';
-      STATE.shortlist = null;
-      computeShortlist();
-      render({ preserveScroll: true });
-    });
+    root.querySelector('[data-iv-next]')?.addEventListener('click', () => { STATE.ivCursor += 1; render({ preserveScroll: true }); });
     root.querySelector('[data-reset-trypick]')?.addEventListener('click', () => {
       window.TwinIntentEngine?.resetTryPick?.();
-      STATE.tryPickRejectKey = '';
+      for (const k of Object.keys(STATE.feedbackVotes)) {
+        if (k.startsWith('trypick:')) delete STATE.feedbackVotes[k];
+      }
       render({ preserveScroll: true });
     });
-    root.querySelectorAll('[data-launch-scout]').forEach(btn => {
-      btn.addEventListener('click', startScoutSequence);
-    });
+    root.querySelectorAll('[data-launch-scout]').forEach(btn => { btn.addEventListener('click', startScoutSequence); });
 
-    // Top 3 Accordions, Plays, Draft, Reception & Settlement
-    root.querySelector('[data-toggle-thinking]')?.addEventListener('click', () => {
-      STATE.thinkingOpen = !STATE.thinkingOpen;
-      render({ preserveScroll: true });
-    });
+    // Top 3 Accordions, Plays, Draft & Reception Twin
+    root.querySelector('[data-toggle-thinking]')?.addEventListener('click', () => { STATE.thinkingOpen = !STATE.thinkingOpen; render({ preserveScroll: true }); });
     root.querySelectorAll('[data-toggle-person]').forEach(btn => {
       btn.addEventListener('click', () => {
         const k = btn.dataset.togglePerson;
         STATE.expandedPersonKey = STATE.expandedPersonKey === k ? '' : k;
         STATE.receptionOpenKey = '';
-        window.TwinParticleOrb?.pulse?.();
         render({ preserveScroll: true });
       });
     });
@@ -2177,10 +2090,7 @@
     root.querySelectorAll('[data-draft-input]').forEach(area => {
       const dk = area.dataset.draftInput;
       if (STATE.skeletonOriginByKey[dk] === undefined) STATE.skeletonOriginByKey[dk] = area.value;
-      area.addEventListener('input', e => {
-        STATE.draftByKey[dk] = e.target.value;
-        autoGrowTextarea(e.target);
-      });
+      area.addEventListener('input', e => { STATE.draftByKey[dk] = e.target.value; autoGrowTextarea(e.target); });
     });
     root.querySelectorAll('[data-toggle-passport]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2207,9 +2117,7 @@
         STATE.justCopiedKey = k;
         window.TwinParticleOrb?.pulse?.();
         render({ preserveScroll: true });
-        setTimeout(() => {
-          if (STATE.justCopiedKey === k) { STATE.justCopiedKey = ''; render({ preserveScroll: true }); }
-        }, 1600);
+        setTimeout(() => { if (STATE.justCopiedKey === k) { STATE.justCopiedKey = ''; render({ preserveScroll: true }); } }, 1600);
       });
     });
     root.querySelectorAll('[data-toggle-inline-recv]').forEach(btn => {
@@ -2219,10 +2127,7 @@
         render({ preserveScroll: true });
       });
     });
-    root.querySelector('[data-close-inline-recv]')?.addEventListener('click', () => {
-      STATE.receptionOpenKey = '';
-      render({ preserveScroll: true });
-    });
+    root.querySelector('[data-close-inline-recv]')?.addEventListener('click', () => { STATE.receptionOpenKey = ''; render({ preserveScroll: true }); });
     const quickQs = [
       'How did your 40-company audit handle adverse selection?',
       'What’s your valuation and can you guarantee 25% IRR?',
@@ -2252,7 +2157,6 @@
       const val = root.querySelector('[data-guest-inp]')?.value?.trim();
       if (!val) return;
       STATE.receiveInput = '';
-      window.TwinParticleOrb?.pulse?.();
       window.TwinReceptionPassport?.askReceptionTwin?.(k, val);
       render({ preserveScroll: true });
     });
@@ -2278,48 +2182,13 @@
         }
       });
     });
-    root.querySelectorAll('[data-purge]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.purge;
-        window.TwinGraphEngine?.purgePersonData?.(k);
-        window.TwinPlaybookEngine?.markDoNotContact?.(k);
-        STATE.expandedPersonKey = '';
-        STATE.shortlist = null;
-        computeShortlist();
-        render({ preserveScroll: true });
-      });
-    });
-    root.querySelectorAll('[data-settle]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [betId, stageReached, reasonCategory] = String(btn.dataset.settle || '').split(':');
-        if (betId) {
-          window.TwinLedgerHarness?.settleOutcome?.({
-            betId,
-            stageReached,
-            actorType: 'human',
-            reasonCategory,
-            note: 'User check-in'
-          });
-          render({ preserveScroll: true });
-          triggerWalletPulse();
-        }
-      });
-    });
 
     // Right Card 1: Twin <-> Twin Live Controls
     root.querySelectorAll('[data-a2a-filter]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.a2aFilter = btn.dataset.a2aFilter; render({ preserveScroll: true }); });
     });
-    root.querySelector('[data-a2a-pause]')?.addEventListener('click', () => {
-      STATE.a2aStreamState = 'paused';
-      stopA2ATimer();
-      render({ preserveScroll: true });
-    });
-    root.querySelector('[data-a2a-resume]')?.addEventListener('click', () => {
-      STATE.a2aStreamState = 'streaming';
-      ensureMultiTwinStreaming();
-      render({ preserveScroll: true });
-    });
+    root.querySelector('[data-a2a-pause]')?.addEventListener('click', () => { STATE.a2aStreamState = 'paused'; stopA2ATimer(); render({ preserveScroll: true }); });
+    root.querySelector('[data-a2a-resume]')?.addEventListener('click', () => { STATE.a2aStreamState = 'streaming'; ensureMultiTwinStreaming(); render({ preserveScroll: true }); });
     root.querySelector('[data-a2a-stop-all]')?.addEventListener('click', stopAllA2AStreams);
     root.querySelector('[data-a2a-replay]')?.addEventListener('click', () => {
       const top3 = (STATE.shortlist || computeShortlist())?.weeklyTop3 || [];
@@ -2338,21 +2207,16 @@
       });
     });
 
-    // Right Card 2 & On-Demand Full Passport
+    // Right Card 2 & Full Passport
     root.querySelector('[data-open-full-passport]')?.addEventListener('click', () => {
       STATE.mobileSpaceOpen = false;
+      STATE.phase = 'chat';
       STATE.passportExpandedInChat = true;
       render({ scrollToSelector: '[data-passport-anchor]' });
     });
-    root.querySelector('[data-close-passport-chat]')?.addEventListener('click', () => {
-      STATE.passportExpandedInChat = false;
-      render({ preserveScroll: true });
-    });
+    root.querySelector('[data-close-passport-chat]')?.addEventListener('click', () => { STATE.passportExpandedInChat = false; render({ preserveScroll: true }); });
     root.querySelectorAll('[data-select-covenant]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.TwinReceptionPassport?.selectCovenant?.(btn.dataset.selectCovenant);
-        render({ preserveScroll: true });
-      });
+      btn.addEventListener('click', () => { window.TwinReceptionPassport?.selectCovenant?.(btn.dataset.selectCovenant); render({ preserveScroll: true }); });
     });
     root.querySelector('[data-sim-delivery]')?.addEventListener('click', () => {
       const counterparties = ['Fuse AI (Saurav Bubber)', 'Certus AI (Adam Gamieldien)', 'IEX Desk (Brad Katsuyama)', 'Pipe Risk (Harry Hurst)'];
@@ -2363,32 +2227,20 @@
         amountUsd: 50000,
         onTime: true
       });
-      window.TwinParticleOrb?.pulse?.();
       render({ preserveScroll: true });
       triggerWalletPulse();
     });
     root.querySelector('[data-sim-default]')?.addEventListener('click', () => {
-      window.TwinReceptionPassport?.recordDefaultEvent?.({
-        title: 'Missed 21-day pilot SLA',
-        counterparty: 'Pilot Counterparty',
-        amountUsd: 45000
-      });
+      window.TwinReceptionPassport?.recordDefaultEvent?.({ title: 'Missed 21-day pilot SLA', counterparty: 'Pilot Counterparty', amountUsd: 45000 });
       render({ preserveScroll: true });
       triggerWalletPulse();
     });
-    root.querySelector('[data-reset-folding]')?.addEventListener('click', () => {
-      window.TwinReceptionPassport?.resetState?.();
-      render({ preserveScroll: true });
-      triggerWalletPulse();
-    });
+    root.querySelector('[data-reset-folding]')?.addEventListener('click', () => { window.TwinReceptionPassport?.resetState?.(); render({ preserveScroll: true }); triggerWalletPulse(); });
 
     // Bottom Floating Input Capsule
-    const quickQueries = ['Skip slow big funds', 'Show me a wildcard pick', 'Who has the warmest path?', 'View full Trust Passport'];
+    const quickQueries = ['Skip slow big funds', 'Show a wildcard pick', 'View 7-item Passport'];
     root.querySelectorAll('[data-quick-dialogue]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const q = quickQueries[Number(btn.dataset.quickDialogue)];
-        if (q) handleDialogueMessage(q);
-      });
+      btn.addEventListener('click', () => { const q = quickQueries[Number(btn.dataset.quickDialogue)]; if (q) handleDialogueMessage(q); });
     });
     const dlgInput = root.querySelector('[data-dialogue-inp]');
     dlgInput?.addEventListener('focus', () => {
@@ -2406,15 +2258,17 @@
       if (val) handleDialogueMessage(val);
     });
 
-    // System Audit Modal
+    // System Audit Modal Actions
     root.querySelector('[data-export-json]')?.addEventListener('click', exportSovereignJson);
     root.querySelector('[data-clean-purge]')?.addEventListener('click', () => {
       window.TwinReceptionPassport?.resetState?.();
       window.TwinIntentEngine?.resetTryPick?.();
-      try { sessionStorage.removeItem('loka_muse_onboard_done'); } catch {}
+      try { sessionStorage.removeItem('loka_muse_entry_done'); } catch {}
       STATE.dialogueMessages = [];
       STATE.sentKeys.clear();
       STATE.dismissedIvIds.clear();
+      STATE.feedbackVotes = {};
+      STATE.pendingFeedbackTarget = null;
       STATE.ivCursor = 0;
       STATE.expandedPersonKey = '';
       STATE.receptionOpenKey = '';
@@ -2427,8 +2281,7 @@
       STATE.a2aStreamState = 'standby';
       STATE.a2aFastClockCount = 0;
       STATE.modal = '';
-      STATE.viewMode = 'onboarding';
-      STATE.onboardStep = 1;
+      STATE.phase = 'entry';
       render({ preserveScroll: false });
     });
     root.querySelector('[data-run-eval]')?.addEventListener('click', () => {
@@ -2437,6 +2290,7 @@
         intentEngine: window.TwinIntentEngine,
         playbookEngine: window.TwinPlaybookEngine
       });
+      STATE.lastAblation = window.TwinLedgerHarness?.runWeakModelAblationTest?.({ receptionPassport: window.TwinReceptionPassport }) || null;
       render({ preserveScroll: true });
     });
   }
@@ -2444,34 +2298,36 @@
   function init() {
     if (STATE.mounted) return;
     STATE.mounted = true;
-    if (!shouldActivate()) return;
     const params = new URLSearchParams(location.search);
-    const seen = (() => { try { return sessionStorage.getItem('loka_muse_onboard_done') === '1'; } catch { return false; } })();
-    if (params.get('workspace') === '1' || (seen && params.get('intro') !== '1')) {
-      STATE.viewMode = 'workspace';
-    } else {
-      STATE.viewMode = 'onboarding';
-      STATE.onboardStep = 1;
-    }
+    const seen = (() => { try { return sessionStorage.getItem('loka_muse_entry_done') === '1'; } catch { return false; } })();
+    STATE.phase = (params.get('workspace') === '1' || seen) ? 'chat' : 'entry';
 
     const perspCards = window.TwinReceptionPassport?.getState?.()?.perspective?.cards || [];
     if (perspCards.some(c => c.status === 'yes')) {
       STATE.maxStepUnlocked = Math.max(2, STATE.maxStepUnlocked);
     }
 
+    // Run automated falsifier check on startup (Pillar 3!)
+    try {
+      window.TwinReceptionPassport?.runFalsifierChecks?.({
+        tryPickState: window.TwinIntentEngine?.getTryPickFive?.(),
+        graphState: window.TwinGraphEngine?.getState?.(),
+        ledgerState: window.TwinLedgerHarness?.getState?.()
+      });
+    } catch {}
+
     computeShortlist();
     render({ preserveScroll: false });
     window.TwinPeopleCorpus?.ensureDirectoryLoaded?.().then(() => {
       STATE.shortlist = null;
       computeShortlist();
-      if (STATE.viewMode === 'workspace') render({ preserveScroll: true });
+      render({ preserveScroll: true });
     }).catch(() => {});
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (STATE.modal) { STATE.modal = ''; render({ preserveScroll: true }); }
         else if (STATE.mobileSpaceOpen) { STATE.mobileSpaceOpen = false; render({ preserveScroll: true }); }
-        else if (STATE.tweakOpen) { STATE.tweakOpen = false; render({ preserveScroll: true }); }
       }
     });
   }
@@ -2482,8 +2338,8 @@
   window.TwinFinderWorkbench = Object.freeze({
     init,
     render,
-    enterWorkspace: () => finishOnboarding(true),
-    goStep: stepNum => { STATE.viewMode = 'workspace'; unlockAndFocusStep(stepNum, { keepStep2Open: stepNum === 2 }); },
+    startChat: () => startFromEntry(),
+    goStep: stepNum => { STATE.phase = 'chat'; unlockAndFocusStep(stepNum, { keepStep2Open: stepNum === 2 }); },
     getState: () => STATE
   });
 })();

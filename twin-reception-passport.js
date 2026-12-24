@@ -110,8 +110,107 @@
     } catch {}
   }
 
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  /* ============================================================================
+   * PILLAR 2: CONFIDENCE CALIBRATION ENGINE (《透视 1.0》把握度校准)
+   * Tracks exAnteProbPct / rawModelProbPct / calibratedProbPct / outcome / settledAt
+   * Computes mean signed bias, MAE, and Brier Score; applies systematic shrinkage
+   * clamp(signedBias * 0.65, -20, +20) whenever settledCount >= 2.
+   * ============================================================================ */
+  function computeCalibrationEngine(entriesOverride = null) {
+    const entries = Array.isArray(entriesOverride)
+      ? entriesOverride
+      : (readState()?.perspective?.calibrationLedger || []);
+    const settled = entries.filter(e => e && (e.outcome === 0 || e.outcome === 1));
+
+    if (!settled.length) {
+      return {
+        settledCount: 0,
+        avgRawProbPct: null,
+        avgExAntePct: null,
+        realizedHitRatePct: null,
+        signedBiasPp: 0,
+        rawSignedBiasPp: 0,
+        maePp: null,
+        calibrationErrorPp: null,
+        brierScore: null,
+        rawBrierScore: null,
+        shrinkagePp: 0,
+        calibrationActive: false,
+        direction: 'uncalibrated'
+      };
+    }
+
+    const n = settled.length;
+    const avgRaw = settled.reduce((s, e) => s + Number(e.rawModelProbPct ?? e.exAnteProbPct ?? 50), 0) / n;
+    const avgExAnte = settled.reduce((s, e) => s + Number(e.exAnteProbPct ?? e.calibratedProbPct ?? e.rawModelProbPct ?? 50), 0) / n;
+    const realizedPct = (settled.reduce((s, e) => s + Number(e.outcome), 0) / n) * 100;
+
+    const signedBiasPp = Number((avgExAnte - realizedPct).toFixed(2));
+    const rawSignedBiasPp = Number((avgRaw - realizedPct).toFixed(2));
+    const maePp = Number((settled.reduce((s, e) => {
+      const p = Number(e.exAnteProbPct ?? e.calibratedProbPct ?? e.rawModelProbPct ?? 50);
+      return s + Math.abs(p - (Number(e.outcome) * 100));
+    }, 0) / n).toFixed(2));
+    const calibrationErrorPp = Number(Math.abs(avgExAnte - realizedPct).toFixed(2));
+
+    const brierScore = Number((settled.reduce((s, e) => {
+      const p = Number(e.exAnteProbPct ?? e.calibratedProbPct ?? e.rawModelProbPct ?? 50) / 100;
+      return s + Math.pow(p - Number(e.outcome), 2);
+    }, 0) / n).toFixed(4));
+    const rawBrierScore = Number((settled.reduce((s, e) => {
+      const p = Number(e.rawModelProbPct ?? e.exAnteProbPct ?? 50) / 100;
+      return s + Math.pow(p - Number(e.outcome), 2);
+    }, 0) / n).toFixed(4));
+
+    const calibrationActive = n >= 2;
+    const shrinkagePp = calibrationActive ? clamp(Number((signedBiasPp * 0.65).toFixed(2)), -20, 20) : 0;
+
+    return {
+      settledCount: n,
+      avgRawProbPct: Number(avgRaw.toFixed(2)),
+      avgExAntePct: Number(avgExAnte.toFixed(2)),
+      realizedHitRatePct: Number(realizedPct.toFixed(2)),
+      signedBiasPp,
+      rawSignedBiasPp,
+      maePp,
+      calibrationErrorPp,
+      brierScore,
+      rawBrierScore,
+      shrinkagePp,
+      calibrationActive,
+      direction: !calibrationActive
+        ? 'warming_up'
+        : shrinkagePp > 0.5
+          ? 'overconfident_shrink_down'
+          : shrinkagePp < -0.5
+            ? 'underconfident_lift_up'
+            : 'well_calibrated'
+    };
+  }
+
+  function calibrateProbability(rawProbPct, entriesOverride = null) {
+    const raw = clamp(Math.round(Number(rawProbPct) || 50), 5, 95);
+    const cal = computeCalibrationEngine(entriesOverride);
+    const shrinkagePp = cal.calibrationActive ? cal.shrinkagePp : 0;
+    const calibratedProbPct = clamp(Math.round(raw - shrinkagePp), 5, 95);
+    return {
+      rawProbPct: raw,
+      rawModelProbPct: raw,
+      calibratedProbPct,
+      exAnteProbPct: calibratedProbPct,
+      shrinkagePp,
+      calibrationAdjustmentPp: calibratedProbPct - raw,
+      calibrationActive: cal.calibrationActive,
+      settledCount: cal.settledCount
+    };
+  }
+
   /* Synthesize up to 3 Perspective Guess Cards (《透视 1.0》: 每次不超过3张 · 表层不抢 · 主攻中层与温和向上深层落差 · Muse-level First Read) */
-  function buildPerspectiveCards(round = 1, intensity = 'gentle', corrections = [], intent = null) {
+  function buildPerspectiveCards(round = 1, intensity = 'gentle', corrections = [], intent = null, { calibrationLedger = null, nowMs = Date.now() } = {}) {
     const want = intent?.want || 'An operator or institutional buyer who has actually underwritten recurring-revenue bids firsthand.';
     const floor = Number(intent?.minDealFloorM || 5);
     const hasDirCorrection = corrections.some(c => c.axis === 'direction');
@@ -120,12 +219,30 @@
     const lastNote = corrections[0]?.note || '';
 
     const roundBoost = Math.min(24, (round - 1) * 9);
+    const DAY_MS = 86400 * 1000;
+
+    const rawMid = Math.min(91, 66 + roundBoost);
+    const rawDeep = Math.min(84, 58 + roundBoost);
+    const rawRoute = Math.min(88, 71 + roundBoost);
+
+    const calMid = calibrateProbability(rawMid, calibrationLedger || []);
+    const calDeep = calibrateProbability(rawDeep, calibrationLedger || []);
+    const calRoute = calibrateProbability(rawRoute, calibrationLedger || []);
+
+    const midId = `pg_mid_r${round}`;
+    const deepId = `pg_deep_upward_r${round}`;
+    const routeId = `pg_timing_route_r${round}`;
+
+    const midFalsifierText = 'Fewer than four of five calibration picks feel worth meeting.';
+    const deepFalsifierText = 'Two buyers review the one-page audit and neither asks a follow-up question within two weeks.';
+    const routeFalsifierText = 'Will doesn’t respond within two weeks of receiving the sheet — then switch to a direct operator route.';
 
     const cards = [
       {
-        id: `pg_mid_r${round}`,
+        id: midId,
         layer: 'mid',
         layerLabel: 'First read',
+        linkedGraphNodeId: 'ig_want_primary',
         headline: hasDirCorrection && lastNote
           ? lastNote
           : 'You’re not looking for another pitch-deck investor — you want an operator who has actually underwritten recurring-revenue bids and reads raw billing cohorts like a P&L.',
@@ -135,16 +252,35 @@
         canonicalWant: hasDirCorrection && lastNote ? lastNote : want,
         guess: hasDirCorrection && lastNote ? lastNote : want,
         evidence: 'From six weeks of underwriting traces and two buyer profiles you studied closely without cold-messaging.',
-        confidencePct: Math.min(91, 66 + roundBoost),
+        rawModelProbPct: calMid.rawModelProbPct,
+        calibratedProbPct: calMid.calibratedProbPct,
+        exAnteProbPct: calMid.exAnteProbPct,
+        confidencePct: calMid.calibratedProbPct,
+        calibrationAdjustmentPp: calMid.calibrationAdjustmentPp,
+        outcome: null,
+        settledAt: null,
         nextAction: 'Focuses your weekly shortlist to three verified operators instead of noisy outbound lists.',
         tradeOff: 'Caps outreach at three high-conviction people per week and filters out generic advisors.',
-        falsifier: 'Fewer than four of five calibration picks feel worth meeting.',
+        falsifier: midFalsifierText,
+        falsifierCheck: {
+          id: `fals_${midId}`,
+          cardId: midId,
+          linkedGraphNodeId: 'ig_want_primary',
+          conditionText: midFalsifierText,
+          checkType: 'trypick_below_4_of_5',
+          threshold: { minAgreed: 4, outOf: 5 },
+          dueAtIso: new Date(nowMs + 7 * DAY_MS).toISOString(),
+          status: 'armed',
+          lastCheckedAt: null,
+          evidence: null
+        },
         status: 'pending'
       },
       {
-        id: `pg_deep_upward_r${round}`,
+        id: deepId,
         layer: 'deep_upward',
         layerLabel: intensity === 'direct' ? 'Honest gap' : 'Unspoken edge',
+        linkedGraphNodeId: 'ig_want_institutional',
         headline: hasSizeCorrection
           ? `Anchoring around a $${floor}M check may actually slow you down — one reference operator who validates the model unlocks multiple institutional bids behind them.`
           : 'You’ve been circling smaller advisors because Tier-1 institutional buyers feel too early — yet your recurring-revenue cohort audit already clears their real proof bar.',
@@ -153,16 +289,35 @@
           ? `Anchoring around a $${floor}M check may actually slow you down — one reference operator who validates the model unlocks multiple institutional bids behind them.`
           : 'You’ve been circling smaller advisors because Tier-1 institutional buyers feel too early — yet your recurring-revenue cohort audit already clears their real proof bar.',
         evidence: 'Your traces show you paused twice before messaging institutional buyers while spending cycles on smaller advisors.',
-        confidencePct: Math.min(84, 58 + roundBoost),
+        rawModelProbPct: calDeep.rawModelProbPct,
+        calibratedProbPct: calDeep.calibratedProbPct,
+        exAnteProbPct: calDeep.exAnteProbPct,
+        confidencePct: calDeep.calibratedProbPct,
+        calibrationAdjustmentPp: calDeep.calibrationAdjustmentPp,
+        outcome: null,
+        settledAt: null,
         nextAction: 'Skip pitching terms — invite one institutional buyer to poke holes in your one-page cohort breakdown first.',
         tradeOff: 'Invites sharper scrutiny on billing anomalies and requires sharing one past underwriting miss candidly.',
-        falsifier: 'Two buyers review the one-page audit and neither asks a follow-up question within two weeks.',
+        falsifier: deepFalsifierText,
+        falsifierCheck: {
+          id: `fals_${deepId}`,
+          cardId: deepId,
+          linkedGraphNodeId: 'ig_want_institutional',
+          conditionText: deepFalsifierText,
+          checkType: 'zero_followup_after_review',
+          threshold: { minFollowups: 1, reviewsRequired: 2, windowDays: 14 },
+          dueAtIso: new Date(nowMs + 14 * DAY_MS).toISOString(),
+          status: 'armed',
+          lastCheckedAt: null,
+          evidence: null
+        },
         status: 'pending'
       },
       {
-        id: `pg_timing_route_r${round}`,
+        id: routeId,
         layer: 'route',
         layerLabel: 'Cleanest door',
+        linkedGraphNodeId: 'ig_route_will_davis',
         headline: hasTimingCorrection
           ? 'Rather than waiting passively for Q1 calendars to open, clear the promised note to Will Davis now so his warm intro is primed the day windows unlock.'
           : 'The cleanest door to Harry isn’t a clever cold message — it’s clearing the cohort anomaly note you promised Will Davis two weeks ago, with zero ask attached.',
@@ -171,10 +326,28 @@
           ? 'Rather than waiting passively for Q1 calendars to open, clear the promised note to Will Davis now so his warm intro is primed the day windows unlock.'
           : 'The cleanest door to Harry isn’t a clever cold message — it’s clearing the cohort anomaly note you promised Will Davis two weeks ago, with zero ask attached.',
         evidence: 'Will Davis explicitly offered to check with Harry once you send the cleaned cohort anomalies.',
-        confidencePct: Math.min(88, 71 + roundBoost),
+        rawModelProbPct: calRoute.rawModelProbPct,
+        calibratedProbPct: calRoute.calibratedProbPct,
+        exAnteProbPct: calRoute.exAnteProbPct,
+        confidencePct: calRoute.calibratedProbPct,
+        calibrationAdjustmentPp: calRoute.calibrationAdjustmentPp,
+        outcome: null,
+        settledAt: null,
         nextAction: 'Send the promised anomaly sheet to Will Davis with zero ask attached, then let him make a one-line check.',
         tradeOff: 'Takes half a day to ship the anomaly sheet with zero ask attached.',
-        falsifier: 'Will doesn’t respond within two weeks of receiving the sheet — then switch to a direct operator route.',
+        falsifier: routeFalsifierText,
+        falsifierCheck: {
+          id: `fals_${routeId}`,
+          cardId: routeId,
+          linkedGraphNodeId: 'ig_route_will_davis',
+          conditionText: routeFalsifierText,
+          checkType: 'overdue_promise_unanswered',
+          threshold: { maxOverdueCount: 0, windowDays: 14 },
+          dueAtIso: new Date(nowMs + 14 * DAY_MS).toISOString(),
+          status: 'armed',
+          lastCheckedAt: null,
+          evidence: null
+        },
         status: 'pending'
       }
     ];
@@ -182,19 +355,35 @@
     return cards;
   }
 
+  function syncFalsifiersFromCards(perspective) {
+    const custom = (perspective.falsifiers || []).filter(f => f.checkType === 'custom_deadline');
+    const cardFals = (perspective.cards || []).map(c => c.falsifierCheck).filter(Boolean);
+    perspective.falsifiers = [...cardFals, ...custom];
+    if (!perspective.activeCardId && perspective.cards?.length) {
+      perspective.activeCardId = perspective.cards[0].id;
+    }
+    return perspective.falsifiers;
+  }
+
   function createSeedState() {
     const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
-    const cards = buildPerspectiveCards(1, 'gentle', [], intent);
+    const nowMs = Date.now();
+    const cards = buildPerspectiveCards(1, 'gentle', [], intent, { calibrationLedger: [], nowMs });
     return {
       version: 1,
-      updatedAt: Date.now(),
+      updatedAt: nowMs,
       // Perspective (透视 1.0) state
       perspective: {
         round: 1,
         intensity: 'gentle', // 'gentle' | 'direct' (user-controlled dose; auto-steps down on repeated 'no')
         consecutiveRejects: 0,
+        activeCardId: cards[0]?.id || null,
         cards,
         corrections: [], // { id, cardId, verdict: 'yes'|'tweak'|'no', axis: 'direction'|'timing'|'size'|'none', note, round, at }
+        structuredCorrections: [], // Pillar 1: Structured mutation records
+        calibrationLedger: [], // Pillar 2: Ex-ante vs ex-post probability calibration ledger
+        falsifiers: cards.map(c => c.falsifierCheck), // Pillar 3: Active machine-checkable falsifiers
+        falsifierLog: [], // Pillar 3: Immutable falsifier event log
         metrics: {
           firstHitCount: 0,
           totalJudged: 0,
@@ -258,15 +447,37 @@
     const saved = safeStorageGet(STORAGE_KEY);
     if (saved && saved.version === 1 && saved.perspective && saved.passport) {
       let dirty = false;
-      // Seamless upgrade if older cached cards lacked Muse headline/observation copy
-      if (!saved.perspective.cards?.[0]?.headline) {
+      // Seamless upgrade if older cached cards lacked Muse headline/observation or 4-pillar fields
+      if (!saved.perspective.cards?.[0]?.headline || !saved.perspective.cards?.[0]?.falsifierCheck) {
         const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
+        if (!Array.isArray(saved.perspective.calibrationLedger)) saved.perspective.calibrationLedger = [];
         saved.perspective.cards = buildPerspectiveCards(
           saved.perspective.round || 1,
           saved.perspective.intensity || 'gentle',
           saved.perspective.corrections || [],
-          intent
+          intent,
+          { calibrationLedger: saved.perspective.calibrationLedger }
         );
+        dirty = true;
+      }
+      if (!Array.isArray(saved.perspective.structuredCorrections)) {
+        saved.perspective.structuredCorrections = [];
+        dirty = true;
+      }
+      if (!Array.isArray(saved.perspective.calibrationLedger)) {
+        saved.perspective.calibrationLedger = [];
+        dirty = true;
+      }
+      if (!Array.isArray(saved.perspective.falsifiers) || !saved.perspective.falsifiers.length) {
+        syncFalsifiersFromCards(saved.perspective);
+        dirty = true;
+      }
+      if (!Array.isArray(saved.perspective.falsifierLog)) {
+        saved.perspective.falsifierLog = [];
+        dirty = true;
+      }
+      if (!saved.perspective.activeCardId && saved.perspective.cards?.[0]?.id) {
+        saved.perspective.activeCardId = saved.perspective.cards[0].id;
         dirty = true;
       }
       // Seamless upgrade for Folding 1.0 7-field passport & delegation ladder fields
@@ -311,12 +522,506 @@
     return saveState(MEM_STATE);
   }
 
+  /* ============================================================================
+   * PILLAR 1: STRUCTURED CORRECTION ENGINE (《透视 1.0》纠正结构化)
+   * Decomposes ANY casual rejection/note (or 1-click 👎 without text) into a
+   * structured mutation record: direction | timing | size, and applies it live
+   * to TwinIntentEngine (Intent fields + Persistent Intent Graph).
+   * ============================================================================ */
+  function classifyCorrectionText(rawText = '', { cardLayer = 'mid', explicitAxis = '' } = {}) {
+    const text = String(rawText || '').trim();
+    const low = text.toLowerCase();
+
+    if (explicitAxis && ['direction', 'timing', 'size'].includes(explicitAxis)) {
+      return { axis: explicitAxis, confidence: text ? 0.95 : 0.78 };
+    }
+
+    if (!text) {
+      // 1-click 👎 without freeform text: infer from card layer deterministically
+      if (cardLayer === 'route') return { axis: 'timing', confidence: 0.62 };
+      if (cardLayer === 'deep_upward') return { axis: 'size', confidence: 0.62 };
+      return { axis: 'direction', confidence: 0.62 };
+    }
+
+    let sizeScore = 0;
+    let timingScore = 0;
+    let directionScore = 0;
+
+    // Size signals (numeric thresholds, deal floors, check sizes)
+    if (/\$\s*\d+(?:\.\d+)?\s*(?:b|bn|billion|m|mm|million|k|thousand)?\+?/i.test(text)) sizeScore += 4;
+    if (/\b\d+(?:\.\d+)?\s*(?:m|mm|million|k|thousand|b|bn)\+?\b/i.test(text)) sizeScore += 3;
+    if (/\b(too\s+small|too\s+big|smaller|larger|bigger|check\s*size|ticket|tranche|deal\s*floor|minimum|min\s+check|amount|scale)\b|太小|太大|金额|规模|额度|起步/i.test(low)) sizeScore += 3;
+
+    // Timing signals (quarters, months, deferrals, urgency)
+    if (/\b(q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b/i.test(low)) timingScore += 4;
+    if (/\b(not\s+right\s+now|not\s+now|wait\s+for|wait\s+until|later|next\s+(?:week|month|quarter|year)|too\s+early|too\s+late|timing|deadline|window|calendar|hold\s+off|defer|urgent|sooner)\b|时机|再等|先等|太早|太晚|下季度|一月/i.test(low)) timingScore += 4;
+    if (/\b\d+\s*(?:days|weeks|months)\b/i.test(low)) timingScore += 2;
+
+    // Direction signals (skip/avoid/only/role/profile pivots)
+    if (/\b(skip|avoid|only|instead|wrong\s+(?:person|type|profile|fit)|don't\s+want|not\s+looking\s+for|no\s+pure|focus\s+on|prefer)\b|不要|跳过|只要|换人|换方向/i.test(low)) directionScore += 3;
+    if (/\b(advisor|advisors|operator|operators|founder|founders|buyer|buyers|investor|investors|vc|vcs|fund|funds|broker|brokers|consultant|banker|lp|gp)\b/i.test(low)) directionScore += 2;
+
+    if (sizeScore > timingScore && sizeScore >= directionScore && sizeScore >= 3) {
+      return { axis: 'size', confidence: clamp(0.82 + Math.min(0.14, sizeScore * 0.02), 0.75, 0.96) };
+    }
+    if (timingScore >= sizeScore && timingScore >= directionScore && timingScore >= 3) {
+      return { axis: 'timing', confidence: clamp(0.82 + Math.min(0.14, timingScore * 0.02), 0.75, 0.96) };
+    }
+    if (directionScore >= 2) {
+      return { axis: 'direction', confidence: clamp(0.80 + Math.min(0.14, directionScore * 0.03), 0.75, 0.94) };
+    }
+
+    // Fallback: use card layer or default to direction
+    return { axis: cardLayer === 'route' ? 'timing' : 'direction', confidence: 0.72 };
+  }
+
+  function extractDollarFloorM(text, previousFloorM = 5) {
+    const str = String(text || '');
+    const unitMatch = str.match(/\$?\s*(\d+(?:\.\d+)?)\s*(b|bn|billion|m|mm|million|k|thousand)\b/i);
+    if (unitMatch) {
+      const val = parseFloat(unitMatch[1]);
+      const unit = unitMatch[2].toLowerCase();
+      if (unit.startsWith('b')) return Number((val * 1000).toFixed(2));
+      if (unit.startsWith('k') || unit.startsWith('t')) return Math.max(0.1, Number((val / 1000).toFixed(2)));
+      return Number(val.toFixed(2));
+    }
+    const dollarMatch = str.match(/\$\s*(\d+(?:\.\d+)?)\+?/);
+    if (dollarMatch) {
+      const val = parseFloat(dollarMatch[1]);
+      if (val >= 100000) return Number((val / 1e6).toFixed(2));
+      if (val > 0) return Number(val.toFixed(2));
+    }
+    const low = str.toLowerCase();
+    if (/too\s+small|bigger|larger|higher|more|太小/i.test(low)) {
+      return Number(Math.max(previousFloorM + 2.5, previousFloorM * 1.5).toFixed(1));
+    }
+    if (/too\s+big|smaller|lower|less|太大/i.test(low)) {
+      return Math.max(0.5, Number((previousFloorM * 0.5).toFixed(1)));
+    }
+    return Math.max(0.5, Number((previousFloorM * 0.8).toFixed(1)));
+  }
+
+  function extractTimingConstraint(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return { constraint: 'Deferred timing window (1-click reject)', horizonWeight: 0.35 };
+    const low = clean.toLowerCase();
+    const qMatch = clean.match(/\b(Q[1-4](?:\s*20\d{2})?)\b/i);
+    const monthMatch = clean.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i);
+    const relMatch = clean.match(/\b(next\s+(?:week|month|quarter|year)|\d+\s*(?:days|weeks|months))\b/i);
+    const isDefer = /\b(not\s+right\s+now|not\s+now|wait|later|defer|hold\s+off|too\s+early|next\s+quarter)\b|再等|先等|太早|下季度/i.test(low);
+    const isUrgent = /\b(urgent|sooner|asap|immediately|this\s+week|faster)\b|尽快|马上/i.test(low);
+
+    let constraint = clean;
+    if (qMatch) constraint = isDefer ? `Wait for ${qMatch[1].toUpperCase()}` : `${qMatch[1].toUpperCase()} window`;
+    else if (monthMatch) constraint = isDefer ? `Wait until ${monthMatch[1]}` : `${monthMatch[1]} window`;
+    else if (relMatch) constraint = isDefer ? `Wait until ${relMatch[1]}` : relMatch[1];
+
+    const horizonWeight = isDefer ? 0.25 : isUrgent ? 0.88 : 0.4;
+    return { constraint, horizonWeight };
+  }
+
+  function extractDirectionClauses(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return { avoidTerms: [], wantClause: '' };
+
+    const segments = clean.split(/[,;.\n]+|\s+but\s+|\s+instead\s+/i).map(s => s.trim()).filter(Boolean);
+    const avoidTerms = [];
+    const wantParts = [];
+
+    for (const seg of segments) {
+      const negMatch = seg.match(/^(?:skip|avoid|no|not|exclude|drop|don't\s+want|do\s+not\s+want|不要|跳过)\s+(.+)$/i);
+      if (negMatch) {
+        const term = negMatch[1].trim();
+        if (term) avoidTerms.push(term);
+        continue;
+      }
+      const posMatch = seg.match(/^(?:only|just|focus\s+on|prefer|want|need|target|只要|只看)\s+(.+)$/i);
+      if (posMatch) {
+        wantParts.push(seg);
+        continue;
+      }
+      wantParts.push(seg);
+    }
+
+    return {
+      avoidTerms,
+      wantClause: wantParts.join(', ').trim()
+    };
+  }
+
+  function classifyAndApplyStructuredCorrection({ cardId = '', rawText = '', sourceContext = {} } = {}) {
+    const state = readState();
+    const p = state.perspective;
+    const card = (p.cards || []).find(c => c.id === cardId)
+      || (p.cards || []).find(c => c.id === p.activeCardId)
+      || p.cards?.[0]
+      || null;
+    const resolvedCardId = cardId || card?.id || 'unscoped_card';
+    const cleanText = String(rawText || '').trim();
+    const ie = globalScope?.TwinIntentEngine;
+    const intentBefore = ie?.getState?.()?.intent || { want: '', timeframe: '90 days', minDealFloorM: 5, avoid: [] };
+
+    const classified = classifyCorrectionText(cleanText, {
+      cardLayer: sourceContext.layer || card?.layer || 'mid',
+      explicitAxis: sourceContext.explicitAxis || ''
+    });
+    const axis = classified.axis;
+    const confidence = Number(classified.confidence.toFixed(2));
+
+    let extractedConstraint = '';
+    let previousValue = null;
+    let updatedValue = null;
+    let graphNodeId = sourceContext.graphNodeId || card?.linkedGraphNodeId || 'ig_want_primary';
+
+    if (axis === 'size') {
+      previousValue = Number(intentBefore.minDealFloorM ?? 5);
+      const nextFloorM = extractDollarFloorM(cleanText, previousValue);
+      updatedValue = nextFloorM;
+      extractedConstraint = `minDealFloorM >= $${nextFloorM}M`;
+      if (ie?.updateIntentFields) {
+        ie.updateIntentFields({ minDealFloorM: nextFloorM });
+      }
+      if (ie?.upsertIntentGraphNode) {
+        const node = ie.upsertIntentGraphNode({
+          id: 'ig_size_floor',
+          kind: 'move',
+          label: extractedConstraint,
+          layer: 'mid',
+          source: 'correction',
+          initialStrength: 0.82,
+          strengthDelta: 0.16,
+          reason: cleanText ? `Size correction: "${cleanText}"` : '1-click size constraint adjustment'
+        });
+        ie.addIntentGraphEdge?.({ fromId: node.id, toId: 'ig_want_primary', relation: 'refines', weight: 0.86 });
+        graphNodeId = node.id;
+      }
+    } else if (axis === 'timing') {
+      previousValue = intentBefore.timeframe || '90 days';
+      const { constraint, horizonWeight } = extractTimingConstraint(cleanText);
+      extractedConstraint = constraint;
+      updatedValue = constraint;
+      if (ie?.updateIntentFields) {
+        ie.updateIntentFields({ timeframe: constraint });
+      }
+      if (ie?.setTimingHorizonWeight) {
+        ie.setTimingHorizonWeight(horizonWeight, cleanText ? `Timing correction: "${cleanText}"` : '1-click timing rejection');
+      }
+      graphNodeId = 'ig_move_timing';
+    } else {
+      // axis === 'direction'
+      previousValue = intentBefore.want || '';
+      const { avoidTerms, wantClause } = extractDirectionClauses(cleanText);
+      const constraintParts = [];
+      let createdAvoidId = null;
+
+      if (avoidTerms.length && ie) {
+        const curAvoid = [...(ie.getState().intent.avoid || [])];
+        for (const term of avoidTerms) {
+          if (!curAvoid.some(a => a.toLowerCase() === term.toLowerCase())) {
+            curAvoid.unshift(term);
+          }
+          const avNode = ie.upsertIntentGraphNode?.({
+            kind: 'avoid',
+            label: term,
+            layer: 'mid',
+            source: 'correction',
+            initialStrength: 0.88,
+            strengthDelta: 0.12,
+            reason: `Direction correction hard-gate: "${cleanText}"`
+          });
+          if (avNode) {
+            createdAvoidId = avNode.id;
+            ie.addIntentGraphEdge?.({ fromId: avNode.id, toId: 'ig_want_primary', relation: 'conflicts', weight: 0.9 });
+          }
+        }
+        ie.updateIntentFields({ avoidText: curAvoid.slice(0, 8).join('; ') });
+        constraintParts.push(`Avoid: ${avoidTerms.join(', ')}`);
+      }
+
+      if (wantClause && ie) {
+        ie.updateIntentFields({ want: wantClause });
+        ie.upsertIntentGraphNode?.({
+          id: 'ig_want_primary',
+          kind: 'want',
+          label: wantClause,
+          layer: 'mid',
+          source: 'correction',
+          strengthDelta: 0.15,
+          reason: `Direction correction refined want: "${cleanText}"`
+        });
+        constraintParts.push(`Want: ${wantClause}`);
+      } else if (!cleanText && ie) {
+        // 1-click 👎 without freeform text: decay target node and record rejected direction
+        ie.decayIntentNode?.(graphNodeId, -0.15, `1-click bad_response on ${resolvedCardId}`, 'correction');
+        constraintParts.push(`Rejected direction on ${card?.layerLabel || resolvedCardId}`);
+      }
+
+      extractedConstraint = constraintParts.join(' | ') || cleanText || `Direction pivot on ${resolvedCardId}`;
+      updatedValue = ie?.getState?.()?.intent?.want || wantClause || extractedConstraint;
+      graphNodeId = createdAvoidId || 'ig_want_primary';
+    }
+
+    const record = {
+      id: 'scor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      cardId: resolvedCardId,
+      rawText: cleanText,
+      axis,
+      confidence,
+      extractedConstraint,
+      previousValue,
+      updatedValue,
+      graphNodeId,
+      appliedAt: new Date().toISOString()
+    };
+
+    if (!Array.isArray(p.structuredCorrections)) p.structuredCorrections = [];
+    p.structuredCorrections.unshift(record);
+    if (axis === 'direction') p.metrics.directionCorrections = (p.metrics.directionCorrections || 0) + 1;
+
+    if (!sourceContext.skipMirrorCorrection) {
+      p.corrections.unshift({
+        id: record.id,
+        cardId: resolvedCardId,
+        verdict: sourceContext.verdict || (sourceContext.sentiment === 'bad_response' ? 'no' : 'tweak'),
+        axis,
+        note: cleanText || extractedConstraint,
+        round: p.round,
+        at: Date.now(),
+        structuredId: record.id
+      });
+    }
+
+    saveState(state);
+    return record;
+  }
+
+  /* ============================================================================
+   * PILLAR 2 (cont.): RECORD CARD / FEEDBACK / MEETING CALIBRATION OUTCOME
+   * ============================================================================ */
+  function recordCardCalibrationOutcome(cardId, hitBool, meta = {}) {
+    const state = readState();
+    const p = state.perspective;
+    if (!Array.isArray(p.calibrationLedger)) p.calibrationLedger = [];
+
+    const card = (p.cards || []).find(c => c.id === cardId) || null;
+    const rawModelProbPct = Number(meta.rawModelProbPct ?? card?.rawModelProbPct ?? card?.confidencePct ?? 66);
+    const calibratedProbPct = Number(meta.calibratedProbPct ?? card?.calibratedProbPct ?? card?.confidencePct ?? rawModelProbPct);
+    const exAnteProbPct = Number(meta.exAnteProbPct ?? card?.exAnteProbPct ?? calibratedProbPct);
+    const outcome = hitBool ? 1 : 0;
+    const settledAt = new Date().toISOString();
+
+    if (card) {
+      card.outcome = outcome;
+      card.settledAt = settledAt;
+    }
+
+    const entry = {
+      id: 'cal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      cardId: cardId || card?.id || 'unscoped',
+      source: meta.source || 'perspective_card',
+      exAnteProbPct,
+      rawModelProbPct,
+      calibratedProbPct,
+      outcome,
+      settledAt,
+      meta: { ...meta }
+    };
+    p.calibrationLedger.unshift(entry);
+    saveState(state);
+
+    return {
+      entry,
+      calibration: computeCalibrationEngine()
+    };
+  }
+
+  /* ============================================================================
+   * PILLAR 3: ACTIVE FALSIFIER ENGINE (《透视 1.0》反例机制 — 自带证伪条件，到期自动检查)
+   * ============================================================================ */
+  function registerFalsifier({
+    cardId = 'custom_card',
+    conditionText = '',
+    checkType = 'custom_deadline',
+    threshold = {},
+    dueAtIso = new Date(Date.now() + 7 * 86400 * 1000).toISOString(),
+    linkedGraphNodeId = 'ig_want_primary'
+  } = {}) {
+    const state = readState();
+    const p = state.perspective;
+    if (!Array.isArray(p.falsifiers)) p.falsifiers = [];
+    const obj = {
+      id: 'fals_custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      cardId,
+      linkedGraphNodeId,
+      conditionText: String(conditionText || 'Custom falsifier deadline'),
+      checkType,
+      threshold,
+      dueAtIso,
+      status: 'armed',
+      lastCheckedAt: null,
+      evidence: null
+    };
+    p.falsifiers.push(obj);
+    saveState(state);
+    return obj;
+  }
+
+  function runFalsifierChecks({ nowMs = Date.now(), tryPickState = null, graphState = null, ledgerState = null } = {}) {
+    const state = readState();
+    const p = state.perspective;
+    if (!Array.isArray(p.falsifiers)) syncFalsifiersFromCards(p);
+    if (!Array.isArray(p.falsifierLog)) p.falsifierLog = [];
+
+    const ie = globalScope?.TwinIntentEngine;
+    const tp = tryPickState || ie?.getTryPickFive?.() || { decidedCount: 0, agreedCount: 0, passedLine: false };
+    const gs = graphState || globalScope?.TwinGraphEngine?.getState?.() || { relationships: [], segments: [] };
+    const ls = ledgerState || globalScope?.TwinLedgerHarness?.getState?.() || { outcomes: [] };
+
+    const checkIso = new Date(nowMs).toISOString();
+    const newlyFalsified = [];
+    const newlyCleared = [];
+    let checkedCount = 0;
+    let promotedFallbackCard = null;
+
+    for (const f of p.falsifiers) {
+      if (f.status !== 'armed') continue;
+      checkedCount += 1;
+      f.lastCheckedAt = checkIso;
+
+      const dueMs = Date.parse(f.dueAtIso || '') || (nowMs + 7 * 86400 * 1000);
+      const isDue = nowMs >= dueMs;
+      let nextStatus = 'armed';
+      let evidence = f.evidence;
+
+      if (f.checkType === 'trypick_below_4_of_5') {
+        const minAgreed = Number(f.threshold?.minAgreed ?? 4);
+        const outOf = Number(f.threshold?.outOf ?? 5);
+        const agreed = Number(tp.agreedCount || 0);
+        const decided = Number(tp.decidedCount || 0);
+        const maxPossible = agreed + Math.max(0, outOf - decided);
+        if (tp.passedLine || agreed >= minAgreed) {
+          nextStatus = 'cleared';
+          evidence = `Try-Pick bar cleared (${agreed}/${outOf} agreed >= ${minAgreed}).`;
+        } else if ((decided >= outOf && agreed < minAgreed) || (decided >= 2 && maxPossible < minAgreed) || (isDue && agreed < minAgreed)) {
+          nextStatus = 'falsified';
+          evidence = `Try-Pick failed bar: ${agreed}/${Math.max(decided, outOf)} agreed (required >= ${minAgreed}/${outOf}${isDue ? ', deadline expired' : ''}).`;
+        }
+      } else if (f.checkType === 'overdue_promise_unanswered') {
+        const overdueEdges = (gs.relationships || []).filter(r => Boolean(r.overduePromise));
+        const fulfilledSegs = (gs.segments || []).filter(s => String(s.id || '').startsWith('seg_fulfill_'));
+        if (overdueEdges.length === 0 && fulfilledSegs.length > 0) {
+          nextStatus = 'cleared';
+          evidence = `Introducer promise fulfilled (${fulfilledSegs.length} verified fulfillment segment).`;
+        } else if (isDue && overdueEdges.length > 0) {
+          nextStatus = 'falsified';
+          evidence = `Deadline ${f.dueAtIso.slice(0, 10)} passed with ${overdueEdges.length} unanswered overdue promise(s): "${overdueEdges[0].overduePromise}".`;
+        }
+      } else if (f.checkType === 'zero_followup_after_review') {
+        const humanOuts = (ls.outcomes || []).filter(o => o.actorType === 'human');
+        const followups = humanOuts.filter(o => o.succeeded);
+        const misses = humanOuts.filter(o => !o.succeeded);
+        const minFollowups = Number(f.threshold?.minFollowups ?? 1);
+        const reqReviews = Number(f.threshold?.reviewsRequired ?? 2);
+        if (followups.length >= minFollowups) {
+          nextStatus = 'cleared';
+          evidence = `Cleared with ${followups.length} verified follow-up/2nd-meeting outcome(s).`;
+        } else if ((misses.length >= reqReviews && followups.length === 0) || (isDue && followups.length === 0)) {
+          nextStatus = 'falsified';
+          evidence = `Zero follow-ups recorded after review (${misses.length} non-converting review(s), due ${f.dueAtIso.slice(0, 10)}).`;
+        }
+      } else if (f.checkType === 'custom_deadline') {
+        if (f.threshold?.cleared === true) {
+          nextStatus = 'cleared';
+          evidence = f.threshold.evidence || 'Custom condition cleared before deadline.';
+        } else if (isDue) {
+          nextStatus = 'falsified';
+          evidence = `Custom deadline ${f.dueAtIso.slice(0, 10)} expired: ${f.conditionText}`;
+        }
+      }
+
+      f.status = nextStatus;
+      f.evidence = evidence;
+
+      // Sync onto matching card
+      const card = (p.cards || []).find(c => c.id === f.cardId);
+      if (card && card.falsifierCheck) {
+        card.falsifierCheck = { ...f };
+      }
+
+      if (nextStatus === 'cleared') {
+        newlyCleared.push({ ...f });
+      } else if (nextStatus === 'falsified') {
+        if (card) card.status = 'falsified';
+
+        // 2. Decay linked Intent Graph node's strength by -0.25!
+        const decayRes = ie?.decayIntentNode?.(
+          f.linkedGraphNodeId || card?.linkedGraphNodeId || 'ig_want_primary',
+          -0.25,
+          `Falsifier triggered (${f.checkType}): ${evidence}`,
+          'feedback'
+        ) || null;
+
+        // 3. Automatically promote the next non-falsified fallback angle/route!
+        const fallback = (p.cards || []).find(c =>
+          c.id !== f.cardId &&
+          c.status !== 'falsified' &&
+          c.falsifierCheck?.status !== 'falsified'
+        ) || null;
+        if (fallback) {
+          p.activeCardId = fallback.id;
+          fallback.promotedByFalsifier = f.id;
+          promotedFallbackCard = fallback;
+        }
+
+        // 4. Append immutable event to falsifierLog[]
+        const logEvent = Object.freeze({
+          id: 'flog_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+          falsifierId: f.id,
+          cardId: f.cardId,
+          checkType: f.checkType,
+          triggeredAt: checkIso,
+          evidence,
+          decayedGraphNodeId: decayRes?.nodeId || f.linkedGraphNodeId || null,
+          strengthBefore: decayRes?.strengthBefore ?? null,
+          strengthAfter: decayRes?.strengthAfter ?? null,
+          strengthDelta: decayRes?.deltaApplied ?? -0.25,
+          promotedFallbackCardId: fallback?.id || null,
+          promotedFallbackHeadline: fallback?.headline || null
+        });
+        p.falsifierLog.unshift(logEvent);
+        newlyFalsified.push(logEvent);
+      }
+    }
+
+    saveState(state);
+
+    return {
+      checkedCount,
+      newlyFalsified,
+      newlyCleared,
+      armedCount: p.falsifiers.filter(f => f.status === 'armed').length,
+      clearedCount: p.falsifiers.filter(f => f.status === 'cleared').length,
+      falsifiedCount: p.falsifiers.filter(f => f.status === 'falsified').length,
+      activeCardId: p.activeCardId,
+      promotedFallbackCard,
+      falsifiers: p.falsifiers,
+      falsifierLog: p.falsifierLog
+    };
+  }
+
   /* Perspective (透视) Actions: React to a guess card (Spot on / Close + structured correction / Not this) */
   function setIntensity(level) {
     const state = readState();
     state.perspective.intensity = level === 'direct' ? 'direct' : 'gentle';
     const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
-    state.perspective.cards = buildPerspectiveCards(state.perspective.round, state.perspective.intensity, state.perspective.corrections, intent);
+    state.perspective.cards = buildPerspectiveCards(
+      state.perspective.round,
+      state.perspective.intensity,
+      state.perspective.corrections,
+      intent,
+      { calibrationLedger: state.perspective.calibrationLedger }
+    );
+    syncFalsifiersFromCards(state.perspective);
     return saveState(state);
   }
 
@@ -330,23 +1035,36 @@
     p.metrics.totalJudged += 1;
 
     const cleanNote = String(note || '').trim();
-    p.corrections.unshift({
-      id: 'cor_' + Date.now(),
-      cardId,
-      verdict,
-      axis: verdict === 'tweak' ? (axis || 'direction') : 'none',
-      note: cleanNote,
-      round: p.round,
-      at: Date.now()
-    });
-
     const ie = globalScope?.TwinIntentEngine;
+
+    let structuredRec = null;
 
     if (verdict === 'yes') {
       p.consecutiveRejects = 0;
       p.metrics.firstHitCount += 1;
       if (surprised) p.metrics.surprisedHits += 1;
+
+      p.corrections.unshift({
+        id: 'cor_' + Date.now(),
+        cardId,
+        verdict,
+        axis: 'none',
+        note: cleanNote,
+        round: p.round,
+        at: Date.now()
+      });
+
+      recordCardCalibrationOutcome(cardId, true, { source: 'guess_card_yes', surprised });
+
       if (ie) {
+        ie.upsertIntentGraphNode?.({
+          id: card.linkedGraphNodeId || 'ig_want_primary',
+          kind: card.layer === 'route' ? 'route' : 'want',
+          layer: card.layer === 'deep_upward' ? 'deep' : 'mid',
+          source: 'choice',
+          strengthDelta: 0.14,
+          reason: `Confirmed guess card (${card.layerLabel})`
+        });
         if (card.layer === 'mid') {
           ie.updateIntentFields({ want: card.canonicalWant || card.guess });
         } else {
@@ -367,32 +1085,70 @@
       }
     } else if (verdict === 'tweak') {
       p.consecutiveRejects = 0;
-      if (axis === 'direction') p.metrics.directionCorrections += 1;
-      if (ie && cleanNote) {
-        if (axis === 'direction') {
-          ie.updateIntentFields({ want: cleanNote });
-        } else if (axis === 'timing') {
-          ie.updateIntentFields({ timeframe: cleanNote });
-        } else if (axis === 'size') {
-          const num = parseFloat(cleanNote.replace(/[^0-9.]/g, ''));
-          if (Number.isFinite(num) && num > 0) ie.updateIntentFields({ minDealFloorM: num });
-          else ie.updateIntentFields({ want: `${ie.getState().intent.want} (${cleanNote})` });
+      structuredRec = classifyAndApplyStructuredCorrection({
+        cardId,
+        rawText: cleanNote,
+        sourceContext: {
+          explicitAxis: axis && axis !== 'none' ? axis : '',
+          verdict: 'tweak',
+          skipMirrorCorrection: true
         }
-      }
-      // Iterate to next round immediately with sharper guess!
+      });
+
+      p.corrections.unshift({
+        id: structuredRec.id,
+        cardId,
+        verdict,
+        axis: structuredRec.axis,
+        note: cleanNote || structuredRec.extractedConstraint,
+        round: p.round,
+        at: Date.now(),
+        structuredId: structuredRec.id
+      });
+
+      recordCardCalibrationOutcome(cardId, false, { source: 'guess_card_tweak', axis: structuredRec.axis, note: cleanNote });
+
+      // Iterate to next round immediately with sharper calibrated guess!
       p.round += 1;
       const updatedIntent = ie?.getState?.()?.intent || null;
-      p.cards = buildPerspectiveCards(p.round, p.intensity, p.corrections, updatedIntent);
+      p.cards = buildPerspectiveCards(
+        p.round,
+        p.intensity,
+        p.corrections,
+        updatedIntent,
+        { calibrationLedger: p.calibrationLedger }
+      );
+      p.activeCardId = p.cards[0]?.id || null;
+      syncFalsifiersFromCards(p);
     } else if (verdict === 'no') {
       p.consecutiveRejects += 1;
       // 《透视 1.0》边界：看反应退让 — 出现连续拒绝自动降强度，绝不加码！
       if (p.consecutiveRejects >= 2 && p.intensity === 'direct') {
         p.intensity = 'gentle';
       }
-      if (ie && cleanNote) {
-        const curAvoid = ie.getState().intent.avoid || [];
-        ie.updateIntentFields({ avoidText: [...curAvoid, cleanNote].join('; ') });
-      }
+
+      structuredRec = classifyAndApplyStructuredCorrection({
+        cardId,
+        rawText: cleanNote,
+        sourceContext: {
+          verdict: 'no',
+          sentiment: 'bad_response',
+          skipMirrorCorrection: true
+        }
+      });
+
+      p.corrections.unshift({
+        id: structuredRec.id,
+        cardId,
+        verdict,
+        axis: structuredRec.axis,
+        note: cleanNote || structuredRec.extractedConstraint,
+        round: p.round,
+        at: Date.now(),
+        structuredId: structuredRec.id
+      });
+
+      recordCardCalibrationOutcome(cardId, false, { source: 'guess_card_no', axis: structuredRec.axis, note: cleanNote });
     }
 
     return saveState(state);
@@ -402,7 +1158,15 @@
     const state = readState();
     state.perspective.round += 1;
     const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
-    state.perspective.cards = buildPerspectiveCards(state.perspective.round, state.perspective.intensity, state.perspective.corrections, intent);
+    state.perspective.cards = buildPerspectiveCards(
+      state.perspective.round,
+      state.perspective.intensity,
+      state.perspective.corrections,
+      intent,
+      { calibrationLedger: state.perspective.calibrationLedger }
+    );
+    state.perspective.activeCardId = state.perspective.cards[0]?.id || null;
+    syncFalsifiersFromCards(state.perspective);
     return saveState(state);
   }
 
@@ -684,50 +1448,80 @@
   /* Perspective (透视 1.0) 4 Non-LLM Structural Pillars Telemetry */
   function getPerspectiveTelemetry() {
     const state = readState();
-    const p = state.perspective || { round: 1, cards: [], corrections: [] };
+    const p = state.perspective || { round: 1, cards: [], corrections: [], structuredCorrections: [], falsifiers: [], falsifierLog: [] };
     const ie = globalScope?.TwinIntentEngine;
     const intentState = ie?.getState?.() || { intent: { version: 1 } };
+    const intentGraph = ie?.getIntentGraph?.() || { version: 1, sessionCount: 1, timingHorizonWeight: 0.5, nodes: [], edges: [] };
     const tp = ie?.getTryPickFive?.() || { decidedCount: 0, agreedCount: 0, passedLine: false };
-    const cal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null };
+    const ledgerCal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null };
+    const cardCal = computeCalibrationEngine();
     const overdueCount = (globalScope?.TwinGraphEngine?.getState?.()?.relationships || []).filter(r => Boolean(r.overduePromise)).length;
 
     const byAxis = { direction: 0, timing: 0, size: 0 };
-    for (const c of (p.corrections || [])) {
+    const sourceCorrections = (p.structuredCorrections && p.structuredCorrections.length)
+      ? p.structuredCorrections
+      : (p.corrections || []);
+    for (const c of sourceCorrections) {
       if (c.axis === 'direction') byAxis.direction += 1;
       else if (c.axis === 'timing') byAxis.timing += 1;
       else if (c.axis === 'size') byAxis.size += 1;
     }
 
     const avgExAnteConfidencePct = p.cards?.length
-      ? Math.round(p.cards.reduce((s, c) => s + (Number(c.confidencePct) || 65), 0) / p.cards.length)
+      ? Math.round(p.cards.reduce((s, c) => s + (Number(c.calibratedProbPct ?? c.confidencePct) || 65), 0) / p.cards.length)
       : 66;
-    const exPostCalibrationErrorPp = (cal.settledCount > 0 && cal.avgPredictedPct !== null && cal.actualSuccessPct !== null)
-      ? Math.abs(Math.round(cal.actualSuccessPct - cal.avgPredictedPct))
-      : null;
+    const exPostCalibrationErrorPp = cardCal.settledCount > 0
+      ? Math.round(cardCal.calibrationErrorPp)
+      : (ledgerCal.settledCount > 0 && ledgerCal.avgPredictedPct !== null && ledgerCal.actualSuccessPct !== null)
+        ? Math.abs(Math.round(ledgerCal.actualSuccessPct - ledgerCal.avgPredictedPct))
+        : null;
 
-    let falsifierTriggered = false;
+    const falsifiers = p.falsifiers || [];
+    const falsifiedList = falsifiers.filter(f => f.status === 'falsified');
+    const clearedList = falsifiers.filter(f => f.status === 'cleared');
+    const armedList = falsifiers.filter(f => f.status === 'armed');
+
+    let falsifierTriggered = falsifiedList.length > 0;
     let falsifierMessage = 'Passing · 5-person bar active';
-    if (tp.decidedCount >= 3 && tp.agreedCount < Math.min(tp.decidedCount, 4)) {
+    if (falsifiedList.length > 0) {
+      falsifierMessage = `Falsified (${falsifiedList.length}) · ${falsifiedList[0].evidence || falsifiedList[0].conditionText}`;
+    } else if (tp.decidedCount >= 3 && tp.agreedCount < Math.min(tp.decidedCount, 4)) {
       falsifierTriggered = true;
       falsifierMessage = `Triggered · Only ${tp.agreedCount}/${tp.decidedCount} agreed (bar: 4/5) — adjust guess`;
-    } else if (tp.passedLine) {
-      falsifierMessage = `Cleared · ${tp.agreedCount}/5 agreed (4/5 bar met)`;
+    } else if (tp.passedLine || clearedList.length > 0) {
+      falsifierMessage = tp.passedLine
+        ? `Cleared · ${tp.agreedCount}/5 agreed (4/5 bar met)`
+        : `Cleared · ${clearedList.length} falsifier condition(s) verified`;
     } else if (overdueCount > 0) {
-      falsifierMessage = `Watching · 1 overdue introducer promise flagged`;
+      falsifierMessage = `Watching · ${armedList.length} armed · 1 overdue introducer promise flagged`;
     }
 
     return {
       round: p.round || 1,
       intensity: p.intensity || 'gentle',
+      activeCardId: p.activeCardId || p.cards?.[0]?.id || null,
       structuredCorrectionsByAxis: byAxis,
+      structuredCorrectionsCount: (p.structuredCorrections || []).length,
+      recentStructuredCorrections: (p.structuredCorrections || []).slice(0, 5),
       totalCorrections: (p.corrections || []).length,
       avgExAnteConfidencePct,
       exPostCalibrationErrorPp,
+      calibration: cardCal,
       falsifierStatus: {
         triggered: falsifierTriggered,
-        message: falsifierMessage
+        message: falsifierMessage,
+        armedCount: armedList.length,
+        clearedCount: clearedList.length,
+        falsifiedCount: falsifiedList.length,
+        logCount: (p.falsifierLog || []).length
       },
-      intentGraphVersion: intentState.intent?.version || 1
+      intentGraphVersion: intentGraph.version || intentState.intent?.version || 1,
+      intentGraphSummary: {
+        nodeCount: (intentGraph.nodes || []).length,
+        edgeCount: (intentGraph.edges || []).length,
+        sessionCount: intentGraph.sessionCount || 1,
+        timingHorizonWeight: intentGraph.timingHorizonWeight ?? 0.5
+      }
     };
   }
 
@@ -1094,6 +1888,16 @@
     setIntensity,
     reactToGuessCard,
     nextGuessRound,
+    // Pillar 1: Structured Correction Engine
+    classifyCorrectionText,
+    classifyAndApplyStructuredCorrection,
+    // Pillar 2: Confidence Calibration Engine
+    computeCalibrationEngine,
+    calibrateProbability,
+    recordCardCalibrationOutcome,
+    // Pillar 3: Active Falsifier Engine
+    registerFalsifier,
+    runFalsifierChecks,
     getTrackRecordPassport,
     getDelegationLadder,
     selectCovenant,

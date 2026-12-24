@@ -192,4 +192,128 @@ assert.equal(afterDef.ladder.tierLevel, 0, '1 default MUST drop 2 tiers ("毁比
 assert.equal(afterDef.passport.defaultCount, 1, 'Default record must be appended immutably');
 console.log(`- Proof J [Folding 7-Field Passport + Delegation Ladder (3.2x / 5->x2 / 30% cap / default -2 tiers)]: PASS (Tier 1 $${foldL0.firstRecommendedUsd} -> Tier 2 $${after5.ladder.firstRecommendedUsd} -> Default Tier ${afterDef.ladder.tierLevel})`);
 
-console.log('\nALL DEEP CAPABILITY PROOFS (A-J) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof K: 4 Non-LLM Structural Pillars (《透视 1.0》) + Weak-Model Ablation Resilience
+const memStore = new Map();
+globalThis.localStorage = {
+  getItem: k => (memStore.has(k) ? memStore.get(k) : null),
+  setItem: (k, v) => memStore.set(k, String(v)),
+  removeItem: k => memStore.delete(k),
+  clear: () => memStore.clear()
+};
+TwinGraphEngine.resetState();
+TwinIntentEngine.resetAll();
+TwinReceptionPassport.resetState();
+TwinLedgerHarness.resetState();
+
+// K1. Structured Correction Engine (timing / size / direction + 1-click 👎 without freeform text)
+const kCards0 = TwinReceptionPassport.getState().perspective.cards;
+const scTiming = TwinReceptionPassport.classifyAndApplyStructuredCorrection({
+  cardId: kCards0[2].id,
+  rawText: 'not right now, wait for Q1'
+});
+assert.equal(scTiming.axis, 'timing', 'Casual deferral must classify as timing');
+assert.ok(scTiming.confidence >= 0.8 && scTiming.graphNodeId === 'ig_move_timing');
+assert.ok(/Q1/i.test(TwinIntentEngine.getState().intent.timeframe), 'Timing correction must update intent.timeframe');
+assert.ok(TwinIntentEngine.getIntentGraph().timingHorizonWeight < 0.5, 'Deferral must shift timingHorizonWeight downward');
+
+const scSize = TwinReceptionPassport.classifyAndApplyStructuredCorrection({
+  cardId: kCards0[1].id,
+  rawText: 'too small, need $10M+'
+});
+assert.equal(scSize.axis, 'size', 'Deal-floor rejection must classify as size');
+assert.equal(scSize.updatedValue, 10, 'Size correction must extract numeric $10M threshold');
+assert.equal(TwinIntentEngine.getState().intent.minDealFloorM, 10, 'Size correction must update minDealFloorM to 10');
+
+const scDir = TwinReceptionPassport.classifyAndApplyStructuredCorrection({
+  cardId: kCards0[0].id,
+  rawText: 'skip pure advisors, only operators'
+});
+assert.equal(scDir.axis, 'direction', 'Profile pivot must classify as direction');
+assert.ok(TwinIntentEngine.getState().intent.avoid.some(a => /pure advisors/i.test(a)), 'Direction correction must add avoid hard-gate term');
+assert.ok(TwinIntentEngine.getIntentGraph().nodes.some(n => n.kind === 'avoid' && /pure advisors/i.test(n.label)), 'Direction correction must add avoid node in Intent Graph');
+
+const scOneClickBad = TwinReceptionPassport.classifyAndApplyStructuredCorrection({
+  cardId: kCards0[0].id,
+  rawText: '',
+  sourceContext: { sentiment: 'bad_response' }
+});
+assert.ok(['direction', 'timing', 'size'].includes(scOneClickBad.axis), '1-click 👎 without text must still produce structured mutation');
+assert.ok(scOneClickBad.id && scOneClickBad.appliedAt && scOneClickBad.extractedConstraint, 'Structured mutation record must carry all required fields');
+
+// K2. Confidence Calibration Engine (Bias, MAE, Brier Score & automatic shrinkage when settledCount >= 2)
+TwinReceptionPassport.recordCardCalibrationOutcome(kCards0[0].id, false, { source: 'test_settle', rawModelProbPct: 80, calibratedProbPct: 80, exAnteProbPct: 80 });
+TwinReceptionPassport.recordCardCalibrationOutcome(kCards0[1].id, false, { source: 'test_settle', rawModelProbPct: 75, calibratedProbPct: 75, exAnteProbPct: 75 });
+TwinReceptionPassport.recordCardCalibrationOutcome(kCards0[2].id, true,  { source: 'test_settle', rawModelProbPct: 70, calibratedProbPct: 70, exAnteProbPct: 70 });
+const calStats = TwinReceptionPassport.computeCalibrationEngine();
+assert.equal(calStats.settledCount, 3, 'Calibration engine must track all settled cards');
+assert.ok(calStats.signedBiasPp > 0 && calStats.maePp > 0 && calStats.brierScore > 0, 'Calibration engine must compute signedBiasPp, maePp, and brierScore');
+assert.equal(calStats.calibrationActive, true, 'Systematic shrinkage must activate once settledCount >= 2');
+assert.ok(calStats.shrinkagePp > 0 && calStats.shrinkagePp <= 20, 'Overconfident history must produce positive clamped shrinkage');
+const calCheck = TwinReceptionPassport.calibrateProbability(80);
+assert.ok(calCheck.calibratedProbPct < calCheck.rawModelProbPct, `Calibrated probability (${calCheck.calibratedProbPct}%) must shrink below raw (${calCheck.rawModelProbPct}%)`);
+TwinReceptionPassport.nextGuessRound();
+const nextCards = TwinReceptionPassport.getState().perspective.cards;
+assert.ok(nextCards[0].calibratedProbPct < nextCards[0].rawModelProbPct, 'Future cards must automatically apply calibration shrinkage');
+
+// K3. Active Falsifier Engine (auto-check against clock & live state -> falsify -> -0.25 graph decay -> promote fallback -> immutable log)
+assert.ok(nextCards.every(c => c.falsifierCheck && c.falsifierCheck.status === 'armed' && c.falsifierCheck.dueAtIso), 'Every card must carry a machine-checkable armed falsifier');
+const wantNodeBefore = TwinIntentEngine.getIntentGraph().nodes.find(n => n.id === 'ig_want_primary').strength;
+const falsStep1 = TwinReceptionPassport.runFalsifierChecks({
+  nowMs: Date.now(),
+  tryPickState: { decidedCount: 5, agreedCount: 2, passedLine: false },
+  graphState: TwinGraphEngine.getState(),
+  ledgerState: TwinLedgerHarness.getState()
+});
+assert.equal(falsStep1.newlyFalsified.length, 1, 'Try-Pick < 4/5 must immediately falsify the primary card');
+assert.equal(falsStep1.activeCardId, nextCards[1].id, 'Falsifying primary card MUST automatically promote next non-falsified fallback angle');
+assert.equal(falsStep1.promotedFallbackCard.id, nextCards[1].id);
+const wantNodeAfter = TwinIntentEngine.getIntentGraph().nodes.find(n => n.id === 'ig_want_primary').strength;
+assert.ok(Math.abs((wantNodeBefore - wantNodeAfter) - 0.25) < 0.01, `Falsifier must decay primary Intent Graph node by -0.25 (${wantNodeBefore} -> ${wantNodeAfter})`);
+
+const routeStrengthBefore = TwinIntentEngine.getIntentGraph().nodes.find(n => n.id === 'ig_route_will_davis').strength;
+const futureNowMs = Date.now() + 16 * 86400 * 1000; // Advance simulated clock past 14-day deadline
+const falsReport = TwinReceptionPassport.runFalsifierChecks({
+  nowMs: futureNowMs,
+  tryPickState: { decidedCount: 5, agreedCount: 2, passedLine: false },
+  graphState: TwinGraphEngine.getState(),
+  ledgerState: TwinLedgerHarness.getState()
+});
+assert.ok(falsReport.newlyFalsified.length >= 1, 'Expired overdue promise falsifier must trigger automatically when clock passes dueAtIso');
+const routeNodeAfter = TwinIntentEngine.getIntentGraph().nodes.find(n => n.id === 'ig_route_will_davis');
+assert.ok(Math.abs((routeStrengthBefore - routeNodeAfter.strength) - 0.25) < 0.01, `Deadline falsifier must decay linked Intent Graph node by -0.25 (${routeStrengthBefore} -> ${routeNodeAfter.strength})`);
+assert.ok(falsReport.falsifierLog.length >= 2 && Object.isFrozen(falsReport.falsifierLog[0]), 'Falsifier trigger must append immutable event to falsifierLog[]');
+
+// K4. Persistent Cross-Session Intent Graph + Unified recordMicroFeedback()
+const savedGraphJson = globalThis.localStorage.getItem('intentGraph');
+assert.ok(savedGraphJson && JSON.parse(savedGraphJson).nodes.length >= 6, 'Intent Graph must persist in localStorage under "intentGraph"');
+const preReloadSessions = TwinIntentEngine.getIntentGraph().sessionCount;
+TwinIntentEngine.reloadFromStorage();
+assert.equal(TwinIntentEngine.getIntentGraph().sessionCount, preReloadSessions + 1, 'Reloading across sessions must preserve Intent Graph and increment sessionCount');
+const mfbGood = TwinIntentEngine.recordMicroFeedback({
+  targetType: 'perspective_card',
+  targetId: nextCards[1].id,
+  sentiment: 'good',
+  note: 'Spot on institutional bar'
+});
+assert.equal(mfbGood.ok, true);
+assert.equal(mfbGood.structuredCorrection, null, 'Positive micro-feedback must not emit rejection correction');
+assert.equal(mfbGood.calibration.entry.outcome, 1, 'Positive micro-feedback must record hit=1 in Calibration Ledger');
+const mfbBad = TwinIntentEngine.recordMicroFeedback({
+  targetType: 'perspective_card',
+  targetId: nextCards[1].id,
+  sentiment: 'bad',
+  note: 'too small, need $12M+'
+});
+assert.equal(mfbBad.ok, true);
+assert.equal(mfbBad.structuredCorrection.axis, 'size', 'recordMicroFeedback(bad) must trigger Structured Correction');
+assert.equal(TwinIntentEngine.getState().intent.minDealFloorM, 12, 'recordMicroFeedback(bad) must apply structured mutation to minDealFloorM');
+assert.ok(mfbBad.calibration && mfbBad.falsifierReport, 'recordMicroFeedback must update Calibration and run Falsifier checks');
+
+// K5. Weak-Model Ablation Test (《透视 1.0》第九节检验方法)
+const ablation = TwinLedgerHarness.runWeakModelAblationTest();
+assert.equal(ablation.passed, true, `Weak-Model Ablation must prove product thickness (withPillars avg drop=${ablation.withPillarsDrop.avgDropPp}pp <= 6pp, bareShell avg drop=${ablation.bareShellDrop.avgDropPp}pp >= 25pp)`);
+assert.ok(ablation.withPillarsDrop.avgDropPp <= 6, `Weak LLM + 4 Pillars drop (${ablation.withPillarsDrop.avgDropPp}pp) must be <= 6pp`);
+assert.ok(ablation.bareShellDrop.avgDropPp >= 25, `Weak LLM Bare Shell drop (${ablation.bareShellDrop.avgDropPp}pp) must be >= 25pp`);
+console.log(`- Proof K [4 Non-LLM Pillars + Weak-Model Ablation]: PASS (Structured[timing/size/dir/1-click]=ok, Calibration[Brier=${calStats.brierScore}, shrink=-${calStats.shrinkagePp}pp], Falsifier[triggered=${falsReport.newlyFalsified.length}, decay=-0.25], IntentGraph[nodes=${TwinIntentEngine.getIntentGraph().nodes.length}, sessions=${TwinIntentEngine.getIntentGraph().sessionCount}], Ablation[withPillarsDrop=${ablation.withPillarsDrop.avgDropPp}pp vs bareShellDrop=${ablation.bareShellDrop.avgDropPp}pp, thicknessGain=+${ablation.thicknessGainPp}pp])`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-K) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
