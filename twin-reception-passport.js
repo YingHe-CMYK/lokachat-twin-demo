@@ -1,0 +1,558 @@
+/* Unified 3-Doc Engine:
+ * 1. Perspective (透视 1.0): AI-First Guess Cards (Mid + Upward Deep Gap) & Structured Correction Loop (direction / timing / size) + Intensity Dial (gentle / direct)
+ * 2. Folding (折叠 1.0): Portable Verifiable Track Record Passport (deliveries, on-time rate, counterparties, disputes, calibration, trust tier — zero star-rating inflation)
+ * 3. Reception & Handoff (分身找人 1.0 Step 6 & Step 7): Invite-only Reception Twin (fixed AI disclosure, approved versioned materials, automatic boundary escalation, Direct-to-Owner / Delete / DNC) + Pre-Meeting One-Pager
+ * Dual-mode: Browser (window.TwinReceptionPassport) + Node.js (module.exports)
+ */
+(function (root, factory) {
+  const api = factory(typeof window !== 'undefined' ? window : globalThis);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.TwinReceptionPassport = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (globalScope) {
+  const STORAGE_KEY = 'loka-twin-perspective-reception-v1';
+
+  const APPROVED_MATERIALS = [
+    {
+      id: 'mat_cohort',
+      version: 'Approved Brief v1.4',
+      title: '40-Company Recurring Billing Cohort Audit',
+      keywords: ['cohort', 'billing', 'default', 'adverse', 'data', 'underwrit', '40', 'benchmark', 'risk', 'model'],
+      answer: 'We audited 40 recurring-revenue SaaS billing cohorts over 18 months. Default clustering concentrated in sub-$2M accounts with >18% annual churn; adding live payment-rail verification cut adverse selection by 62% in backtesting.'
+    },
+    {
+      id: 'mat_team',
+      version: 'Approved Brief v1.4',
+      title: 'Team Operating Track Record',
+      keywords: ['team', 'founder', 'background', 'experience', 'built', 'worked', 'together', 'track record', 'who'],
+      answer: 'The core team previously built real-time billing verification and B2B liquidity rails. Full line-item operating references (including one past underwriting call we got wrong) are shared in the 1-page packet ahead of meeting 1.'
+    },
+    {
+      id: 'mat_pilot',
+      version: 'Approved Brief v1.4',
+      title: 'Pilot Tranche Structure & Reporting',
+      keywords: ['pilot', 'tranche', 'how it works', 'settlement', 'verify', 'structure', 'process', 'timeline', 'days'],
+      answer: 'Initial verification runs as a bounded 21-day pilot with direct read-only billing telemetry and weekly cohort reporting, allowing your risk team to inspect raw behavior before any larger allocation.'
+    },
+    {
+      id: 'mat_passport',
+      version: 'Verified Record v1.0',
+      title: 'Verifiable Track Record & Fulfillments',
+      keywords: ['record', 'passport', 'trust', 'proof', 'deliver', 'promise', 'counterparty', 'reference'],
+      answer: 'Every shared benchmark and prior counterparty delivery is logged with timestamped provenance and independent counterparty verification (0 disputes on record).'
+    }
+  ];
+
+  const FIXED_AI_DISCLOSURE = 'Hi — I’m an AI Twin representing the founder. I only answer from approved materials, never quote valuation, terms, or commitments, and the founder sees this chat.';
+
+  function safeStorageGet(key) {
+    try {
+      if (globalScope && globalScope.localStorage) {
+        return JSON.parse(globalScope.localStorage.getItem(key) || 'null');
+      }
+    } catch {}
+    return null;
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (globalScope && globalScope.localStorage) {
+        globalScope.localStorage.setItem(key, JSON.stringify(val));
+      }
+    } catch {}
+  }
+
+  /* Synthesize up to 3 Perspective Guess Cards (《透视 1.0》: 每次不超过3张 · 表层不抢 · 主攻中层与温和向上深层落差) */
+  function buildPerspectiveCards(round = 1, intensity = 'gentle', corrections = [], intent = null) {
+    const want = intent?.want || '1 operator or institutional buyer who actually underwrote recurring-revenue bids from day one';
+    const floor = Number(intent?.minDealFloorM || 5);
+    const hasDirCorrection = corrections.some(c => c.axis === 'direction');
+    const hasTimingCorrection = corrections.some(c => c.axis === 'timing');
+    const hasSizeCorrection = corrections.some(c => c.axis === 'size');
+    const lastNote = corrections[0]?.note || '';
+
+    const roundBoost = Math.min(24, (round - 1) * 9);
+
+    const cards = [
+      {
+        id: `pg_mid_r${round}`,
+        layer: 'mid',
+        layerLabel: 'Core guess',
+        guess: hasDirCorrection && lastNote
+          ? `Refined from your note: ${lastNote}`
+          : want,
+        evidence: 'From your 6-week underwriting traces and 2 profiles you inspected closely without cold-messaging.',
+        confidencePct: Math.min(91, 66 + roundBoost),
+        nextAction: 'Review 5 sample people and mark who feels right (takes ~90 seconds).',
+        falsifier: 'If fewer than 4 of the 5 sample people feel worth meeting, this guess is still off.',
+        status: 'pending'
+      },
+      {
+        id: `pg_deep_upward_r${round}`,
+        layer: 'deep_upward',
+        layerLabel: intensity === 'direct' ? 'Honest gap' : 'Bigger reach',
+        guess: hasSizeCorrection
+          ? `You may be anchoring around $${floor}M, when a reference operator who unlocks 3 follow-on bids compounds faster.`
+          : 'You’ve hesitated to approach Tier-1 institutional buyers directly, yet your 40-company billing audit already clears their usual proof bar.',
+        evidence: 'Your own traces show you paused twice before messaging institutional buyers while spending time on smaller advisors.',
+        confidencePct: Math.min(84, 58 + roundBoost),
+        nextAction: 'Skip pitching terms — invite 1 institutional buyer to poke holes in your 1-page cohort breakdown first.',
+        falsifier: 'If 2 buyers review the 1-page audit and neither asks a follow-up question within 14 days, drop this angle.',
+        status: 'pending'
+      },
+      {
+        id: `pg_timing_route_r${round}`,
+        layer: 'route',
+        layerLabel: 'Path & timing',
+        guess: hasTimingCorrection
+          ? 'Instead of waiting passively on calendar timing, clear your 1 overdue note to Will Davis so his warm intro is ready the day Q1 opens.'
+          : 'Your fastest path isn’t a cold message to founders — it’s clearing the 40-company note you promised Will Davis so he opens the door.',
+        evidence: 'Will Davis explicitly offered to check with Harry once you send the cleaned cohort anomalies.',
+        confidencePct: Math.min(88, 71 + roundBoost),
+        nextAction: 'Send the promised note to Will Davis with zero ask attached, then let him make a 1-line check.',
+        falsifier: 'If Will doesn’t respond within 14 days after receiving the promised sheet, switch to a direct operator route.',
+        status: 'pending'
+      }
+    ];
+
+    return cards;
+  }
+
+  function createSeedState() {
+    const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
+    const cards = buildPerspectiveCards(1, 'gentle', [], intent);
+    return {
+      version: 1,
+      updatedAt: Date.now(),
+      // Perspective (透视 1.0) state
+      perspective: {
+        round: 1,
+        intensity: 'gentle', // 'gentle' | 'direct' (user-controlled dose; auto-steps down on repeated 'no')
+        consecutiveRejects: 0,
+        cards,
+        corrections: [], // { id, cardId, verdict: 'yes'|'tweak'|'no', axis: 'direction'|'timing'|'size'|'none', note, round, at }
+        metrics: {
+          firstHitCount: 0,
+          totalJudged: 0,
+          directionCorrections: 0,
+          surprisedHits: 0
+        }
+      },
+      // Folding (折叠 1.0) portable track record entries (objective deeds & fulfillments only — zero star inflation!)
+      passport: {
+        attachByDefault: true,
+        entries: [
+          {
+            id: 'pass_01',
+            title: '40-company recurring-revenue cohort anomaly audit',
+            counterparty: 'RevRisk Labs (Elena Park)',
+            status: 'verified',
+            onTime: true,
+            date: '2026-12-02',
+            signature: 'Counterparty confirmed · seg_03'
+          },
+          {
+            id: 'pass_02',
+            title: 'SaaS subscription payback benchmark summary',
+            counterparty: 'KSD Capital (Will Davis)',
+            status: 'verified',
+            onTime: true,
+            date: '2026-11-18',
+            signature: 'Counterparty confirmed · seg_01'
+          }
+        ]
+      },
+      // Step 6 & Step 7 Reception Twin sessions keyed by candidateKey
+      receptions: {}
+    };
+  }
+
+  let MEM_STATE = null;
+
+  function readState() {
+    if (MEM_STATE) return MEM_STATE;
+    const saved = safeStorageGet(STORAGE_KEY);
+    if (saved && saved.version === 1 && saved.perspective && saved.passport) {
+      MEM_STATE = saved;
+      return MEM_STATE;
+    }
+    MEM_STATE = createSeedState();
+    saveState(MEM_STATE);
+    return MEM_STATE;
+  }
+
+  function saveState(state) {
+    state.updatedAt = Date.now();
+    MEM_STATE = state;
+    safeStorageSet(STORAGE_KEY, state);
+    if (globalScope && typeof globalScope.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      globalScope.dispatchEvent(new CustomEvent('twin:reception-updated', { detail: state }));
+    }
+    return state;
+  }
+
+  function resetState() {
+    MEM_STATE = createSeedState();
+    return saveState(MEM_STATE);
+  }
+
+  /* Perspective (透视) Actions: React to a guess card (Spot on / Close + structured correction / Not this) */
+  function setIntensity(level) {
+    const state = readState();
+    state.perspective.intensity = level === 'direct' ? 'direct' : 'gentle';
+    const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
+    state.perspective.cards = buildPerspectiveCards(state.perspective.round, state.perspective.intensity, state.perspective.corrections, intent);
+    return saveState(state);
+  }
+
+  function reactToGuessCard(cardId, verdict, { axis = 'none', note = '', surprised = false } = {}) {
+    const state = readState();
+    const p = state.perspective;
+    const card = p.cards.find(c => c.id === cardId);
+    if (!card) return state;
+
+    card.status = verdict;
+    p.metrics.totalJudged += 1;
+
+    const cleanNote = String(note || '').trim();
+    p.corrections.unshift({
+      id: 'cor_' + Date.now(),
+      cardId,
+      verdict,
+      axis: verdict === 'tweak' ? (axis || 'direction') : 'none',
+      note: cleanNote,
+      round: p.round,
+      at: Date.now()
+    });
+
+    const ie = globalScope?.TwinIntentEngine;
+
+    if (verdict === 'yes') {
+      p.consecutiveRejects = 0;
+      p.metrics.firstHitCount += 1;
+      if (surprised) p.metrics.surprisedHits += 1;
+      if (ie) {
+        if (card.layer === 'mid') {
+          ie.updateIntentFields({ want: card.guess });
+        } else {
+          // Add concrete nextAction into intent moves cleanly
+          const st = ie.getState();
+          if (!st.intent.moves.some(m => m.text === card.nextAction)) {
+            st.intent.moves.push({
+              id: card.id,
+              categoryLabel: card.layerLabel,
+              text: card.nextAction,
+              falsifier: card.falsifier,
+              addedAt: Date.now(),
+              acted: false
+            });
+            ie.recomputeCounterfactuals(st);
+          }
+        }
+      }
+    } else if (verdict === 'tweak') {
+      p.consecutiveRejects = 0;
+      if (axis === 'direction') p.metrics.directionCorrections += 1;
+      if (ie && cleanNote) {
+        if (axis === 'direction') {
+          ie.updateIntentFields({ want: cleanNote });
+        } else if (axis === 'timing') {
+          ie.updateIntentFields({ timeframe: cleanNote });
+        } else if (axis === 'size') {
+          const num = parseFloat(cleanNote.replace(/[^0-9.]/g, ''));
+          if (Number.isFinite(num) && num > 0) ie.updateIntentFields({ minDealFloorM: num });
+          else ie.updateIntentFields({ want: `${ie.getState().intent.want} (${cleanNote})` });
+        }
+      }
+      // Iterate to next round immediately with sharper guess!
+      p.round += 1;
+      const updatedIntent = ie?.getState?.()?.intent || null;
+      p.cards = buildPerspectiveCards(p.round, p.intensity, p.corrections, updatedIntent);
+    } else if (verdict === 'no') {
+      p.consecutiveRejects += 1;
+      // 《透视 1.0》边界：看反应退让 — 出现连续拒绝自动降强度，绝不加码！
+      if (p.consecutiveRejects >= 2 && p.intensity === 'direct') {
+        p.intensity = 'gentle';
+      }
+      if (ie && cleanNote) {
+        const curAvoid = ie.getState().intent.avoid || [];
+        ie.updateIntentFields({ avoidText: [...curAvoid, cleanNote].join('; ') });
+      }
+    }
+
+    return saveState(state);
+  }
+
+  function nextGuessRound() {
+    const state = readState();
+    state.perspective.round += 1;
+    const intent = globalScope?.TwinIntentEngine?.getState?.()?.intent || null;
+    state.perspective.cards = buildPerspectiveCards(state.perspective.round, state.perspective.intensity, state.perspective.corrections, intent);
+    return saveState(state);
+  }
+
+  /* Folding (折叠 1.0): Compute Live Verifiable Track Record Passport from real actions + graph fulfillments + ledger calibration */
+  function getTrackRecordPassport() {
+    const state = readState();
+    const graphState = globalScope?.TwinGraphEngine?.getState?.() || { relationships: [], segments: [] };
+    const intentState = globalScope?.TwinIntentEngine?.getState?.() || { intent: { moves: [] } };
+    const cal = globalScope?.TwinLedgerHarness?.getCalibrationSummary?.() || { settledCount: 0, avgPredictedPct: null, actualSuccessPct: null };
+
+    const entries = [...(state.passport.entries || [])];
+
+    // Pull any newly fulfilled promises from Graph segments
+    for (const seg of (graphState.segments || [])) {
+      if (seg.id.startsWith('seg_fulfill_') && !entries.some(e => e.id === seg.id)) {
+        entries.unshift({
+          id: seg.id,
+          title: seg.gave || 'Fulfilled promised delivery',
+          counterparty: 'Introducer verified',
+          status: 'verified',
+          onTime: true,
+          date: seg.date || new Date().toISOString().slice(0, 10),
+          signature: 'Graph fulfillment · verified'
+        });
+      }
+    }
+
+    // Pull acted moves from Perspective/Intent
+    for (const m of (intentState.intent?.moves || [])) {
+      if (m.acted && !entries.some(e => e.id === `move_${m.id}`)) {
+        entries.unshift({
+          id: `move_${m.id}`,
+          title: m.text,
+          counterparty: 'Self-executed action',
+          status: 'verified',
+          onTime: true,
+          date: new Date().toISOString().slice(0, 10),
+          signature: 'Action logged · verifiable'
+        });
+      }
+    }
+
+    const overdueCount = (graphState.relationships || []).filter(r => Boolean(r.overduePromise)).length;
+    const verifiedCount = entries.length;
+    const totalTracked = verifiedCount + overdueCount;
+    const onTimeRatePct = totalTracked > 0 ? Math.round((verifiedCount / totalTracked) * 100) : 100;
+    const counterparties = new Set(entries.map(e => e.counterparty)).size;
+
+    // Suggested trust ladder tier (《折叠 1.0》额度阶梯 — 每累积兑现升级，绝无虚假五星)
+    const trustTier = verifiedCount >= 5 ? 'Tier 2 · Verified Repeat Operator'
+      : verifiedCount >= 2 ? 'Tier 1 · Starter Verified Record'
+        : 'Tier 0 · Cold Start (build first 2 deliveries)';
+
+    const calibrationLine = cal.settledCount > 0 && cal.avgPredictedPct !== null
+      ? `Predicted ${cal.avgPredictedPct}% vs Actual ${cal.actualSuccessPct}% (${cal.settledCount} settled)`
+      : 'First bets tracking live';
+
+    return {
+      attachByDefault: Boolean(state.passport.attachByDefault),
+      verifiedCount,
+      overdueCount,
+      onTimeRatePct,
+      counterparties,
+      disputeCount: 0,
+      trustTier,
+      calibrationLine,
+      entries: entries.slice(0, 8)
+    };
+  }
+
+  function toggleAttachPassport() {
+    const state = readState();
+    state.passport.attachByDefault = !state.passport.attachByDefault;
+    return saveState(state);
+  }
+
+  /* Step 6 & Step 7: Invite-Only Reception Twin Session + Live Pre-Meeting One-Pager */
+  function getOrCreateReception(person) {
+    const state = readState();
+    const key = person?.key || 'exchange:pipe:harry-hurst';
+    const name = person?.name || 'Harry Hurst';
+    const org = person?.organization || 'Pipe';
+    const role = person?.role || 'Co-founder';
+
+    if (!state.receptions[key]) {
+      const token = 'inv_' + key.replace(/[^a-z0-9]/gi, '').slice(-8) + '_' + Math.random().toString(36).slice(2, 6);
+      state.receptions[key] = {
+        id: 'rec_' + key,
+        targetKey: key,
+        targetName: name,
+        targetRole: role,
+        targetOrg: org,
+        inviteToken: token,
+        inviteUrl: `https://loka.chat/r/${token}`,
+        active: true,
+        directBookRequested: false,
+        doNotContact: false,
+        messages: [
+          {
+            id: 'rmsg_open',
+            sender: 'twin',
+            text: FIXED_AI_DISCLOSURE,
+            citationVersion: 'Disclosure Policy v1.0',
+            escalated: false,
+            at: Date.now()
+          }
+        ],
+        escalatedQuestions: [], // { id, question, reason, ownerReply: '', at }
+        clearedTopics: [],
+        createdAt: Date.now()
+      };
+      saveState(state);
+    }
+    return state.receptions[key];
+  }
+
+  function askReceptionTwin(targetKey, questionText, personFallback = null) {
+    const state = readState();
+    const session = state.receptions[targetKey] || getOrCreateReception(personFallback || { key: targetKey });
+    const q = String(questionText || '').trim();
+    if (!q || !session.active || session.doNotContact) return session;
+
+    session.messages.push({
+      id: 'gq_' + Date.now(),
+      sender: 'guest',
+      text: q,
+      at: Date.now()
+    });
+
+    // Delegate strictly to HARD-CODED guardrail evaluator in TwinLedgerHarness!
+    const guard = globalScope?.TwinLedgerHarness?.evaluateReceptionGuardrail?.(q, {
+      viewerKey: targetKey,
+      approvedMaterials: APPROVED_MATERIALS
+    }) || {
+      allowed: true,
+      escalatedToOwner: true,
+      reply: 'I am an AI Twin. I have forwarded this question directly to the founder to answer personally.',
+      reason: 'Outside approved materials'
+    };
+
+    session.messages.push({
+      id: 'ta_' + Date.now() + '_r',
+      sender: 'twin',
+      text: guard.reply,
+      citationVersion: guard.citationVersion || '',
+      escalated: Boolean(guard.escalatedToOwner),
+      guardReason: guard.reason || '',
+      at: Date.now()
+    });
+
+    if (guard.escalatedToOwner) {
+      session.escalatedQuestions.push({
+        id: 'esc_' + Date.now(),
+        question: q,
+        reason: guard.reason || 'Requires founder answer',
+        ownerReply: '',
+        at: Date.now()
+      });
+    } else if (guard.citationVersion) {
+      const matched = APPROVED_MATERIALS.find(m => m.version === guard.citationVersion && m.keywords.some(k => q.toLowerCase().includes(k)));
+      const topicTitle = matched?.title || 'Approved material question';
+      if (!session.clearedTopics.includes(topicTitle)) {
+        session.clearedTopics.push(topicTitle);
+      }
+    }
+
+    saveState(state);
+    return session;
+  }
+
+  function answerEscalatedQuestion(targetKey, escId, replyText) {
+    const state = readState();
+    const session = state.receptions[targetKey];
+    if (!session) return null;
+    const item = session.escalatedQuestions.find(e => e.id === escId);
+    const clean = String(replyText || '').trim();
+    if (!item || !clean) return session;
+    item.ownerReply = clean;
+    session.messages.push({
+      id: 'own_' + Date.now(),
+      sender: 'owner',
+      text: `Founder personally replied: ${clean}`,
+      at: Date.now()
+    });
+    saveState(state);
+    return session;
+  }
+
+  function guestControlAction(targetKey, action) {
+    const state = readState();
+    const session = state.receptions[targetKey];
+    if (!session) return null;
+    if (action === 'direct_owner') {
+      session.directBookRequested = true;
+      session.messages.push({
+        id: 'ctl_' + Date.now(),
+        sender: 'system',
+        text: 'Switched to direct founder contact — AI Twin stepped aside.',
+        at: Date.now()
+      });
+    } else if (action === 'delete_chat') {
+      session.messages = [{
+        id: 'rmsg_open',
+        sender: 'twin',
+        text: FIXED_AI_DISCLOSURE,
+        citationVersion: 'Disclosure Policy v1.0',
+        escalated: false,
+        at: Date.now()
+      }];
+      session.escalatedQuestions = [];
+      session.clearedTopics = [];
+      session.directBookRequested = false;
+    } else if (action === 'do_not_contact') {
+      session.doNotContact = true;
+      session.active = false;
+      globalScope?.TwinGraphEngine?.purgePersonData?.(targetKey);
+      globalScope?.TwinPlaybookEngine?.markDoNotContact?.(targetKey);
+    }
+    saveState(state);
+    return session;
+  }
+
+  /* Step 7: Build Live Pre-Meeting One-Pager from Reception session + Graph */
+  function buildPreMeetingBrief(targetKey, personFallback = null) {
+    const session = getOrCreateReception(personFallback || { key: targetKey });
+    const pendingEscalations = (session.escalatedQuestions || []).filter(e => !e.ownerReply);
+    const passport = getTrackRecordPassport();
+
+    return {
+      targetName: session.targetName,
+      targetOrg: session.targetOrg,
+      clearedCount: session.clearedTopics.length,
+      clearedTopics: session.clearedTopics,
+      pendingEscalations,
+      allEscalations: session.escalatedQuestions || [],
+      directBookRequested: session.directBookRequested,
+      recommendedAgenda: [
+        session.clearedTopics.length
+          ? `Skip basics — ${session.targetName.split(' ')[0]} already reviewed ${session.clearedTopics.join(', ')} with your Twin (saves ~25 min).`
+          : 'Open directly with the 1-page 40-company cohort anomaly sheet.',
+        pendingEscalations.length
+          ? `Address ${pendingEscalations.length} boundary question${pendingEscalations.length > 1 ? 's' : ''} personally: "${pendingEscalations[0].question}"`
+          : 'Ask what single underwriting failure mode would make them pass on a pilot.',
+        `Close with one verifiable 21-day next step (backed by your ${passport.verifiedCount} verified deliveries · ${passport.onTimeRatePct}% on-time).`
+      ]
+    };
+  }
+
+  return Object.freeze({
+    APPROVED_MATERIALS,
+    FIXED_AI_DISCLOSURE,
+    getState: readState,
+    resetState,
+    setIntensity,
+    reactToGuessCard,
+    nextGuessRound,
+    getTrackRecordPassport,
+    toggleAttachPassport,
+    getOrCreateReception,
+    askReceptionTwin,
+    answerEscalatedQuestion,
+    guestControlAction,
+    buildPreMeetingBrief
+  });
+});

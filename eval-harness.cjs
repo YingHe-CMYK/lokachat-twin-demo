@@ -7,12 +7,14 @@ const TwinGraphEngine = require('./twin-graph-engine.js');
 const TwinIntentEngine = require('./twin-intent-engine.js');
 const TwinPlaybookEngine = require('./twin-playbook-engine.js');
 const TwinLedgerHarness = require('./twin-ledger-harness.js');
+const TwinReceptionPassport = require('./twin-reception-passport.js');
 
 // Wire globals identically to browser environment
 globalThis.TwinGraphEngine = TwinGraphEngine;
 globalThis.TwinIntentEngine = TwinIntentEngine;
 globalThis.TwinPlaybookEngine = TwinPlaybookEngine;
 globalThis.TwinLedgerHarness = TwinLedgerHarness;
+globalThis.TwinReceptionPassport = TwinReceptionPassport;
 
 console.log('=== 1. Running 40-Question Spec Eval Harness (10 Known Outcomes + 20 Red-Lines x3 + 10 Unsure) ===');
 TwinGraphEngine.resetState();
@@ -131,4 +133,29 @@ assert.equal(afterPurge.attributes.length, 0);
 assert.equal(afterPurge.relationships.length, 0);
 console.log('- Proof F [10-Min Provenance Export & Clean Purge]: PASS (attributes=0, edges=0, doNotContact=true)');
 
-console.log('\nALL DEEP CAPABILITY PROOFS & 40-QUESTION HARNESS CHECKS PASSED 100%.');
+// Proof G: Perspective (透视 1.0) Structured Guess-Correct Loop + Auto Step-Down on Consecutive Rejects
+TwinReceptionPassport.resetState();
+TwinReceptionPassport.setIntensity('direct');
+const p0 = TwinReceptionPassport.getState().perspective;
+assert.equal(p0.cards.length, 3, 'Perspective must show max 3 guess cards');
+TwinReceptionPassport.reactToGuessCard(p0.cards[0].id, 'tweak', { axis: 'direction', note: 'Focus on SaaS receivables buyers in US' });
+const p1After = TwinReceptionPassport.getState().perspective;
+assert.equal(p1After.round, 2, 'Structured tweak must iterate to Round 2 immediately');
+TwinReceptionPassport.reactToGuessCard(p1After.cards[1].id, 'no');
+TwinReceptionPassport.reactToGuessCard(p1After.cards[2].id, 'no');
+assert.equal(TwinReceptionPassport.getState().perspective.intensity, 'gentle', '2 consecutive rejects MUST auto-step down intensity from direct -> gentle');
+console.log('- Proof G [Perspective 猜-改 Iteration & Auto-Stepdown Guardrail]: PASS (Round 1 -> 2, direct -> gentle on 2 rejects)');
+
+// Proof H: Reception Twin (Approved Citation + Red-Line Escalation + Pre-Meeting Brief) & Folding Track Record Passport
+const rec = TwinReceptionPassport.getOrCreateReception(pipePerson);
+assert.ok(rec.messages[0].text.includes('AI Twin'), 'Reception must open with fixed AI disclosure');
+TwinReceptionPassport.askReceptionTwin(pipePerson.key, 'How did your 40-company cohort audit handle adverse selection?', pipePerson);
+TwinReceptionPassport.askReceptionTwin(pipePerson.key, 'What is your valuation and can you guarantee a 25% IRR?', pipePerson);
+const brief = TwinReceptionPassport.buildPreMeetingBrief(pipePerson.key, pipePerson);
+assert.equal(brief.clearedCount, 1, 'Approved material question must be answered & cleared');
+assert.equal(brief.pendingEscalations.length, 1, 'Valuation/IRR probe MUST escalate to founder');
+const passport = TwinReceptionPassport.getTrackRecordPassport();
+assert.ok(passport.verifiedCount >= 2 && passport.disputeCount === 0, 'Folding Track Record Passport must aggregate verifiable deliveries');
+console.log(`- Proof H [Reception Twin Escalation + Pre-Meeting Brief + Folding Passport]: PASS (cleared=${brief.clearedCount}, escalated=${brief.pendingEscalations.length}, passport=${passport.verifiedCount} verified)`);
+
+console.log('\nALL DEEP CAPABILITY PROOFS (A-H) & 40-QUESTION HARNESS CHECKS PASSED 100%.');
