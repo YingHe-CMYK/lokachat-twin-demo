@@ -114,7 +114,7 @@
     const url = resolveAvatar(person?.avatarUrl);
     const init = esc(person?.initials || initialsOf(person?.name));
     if (url) {
-      return `<img src="${esc(url)}" alt="${esc(person?.name || '')}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="window.__tv26AvErr&&window.__tv26AvErr(this)">`;
+      return `<img src="${esc(url)}" alt="${esc(person?.name || '')}" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="window.__tv26AvErr&&window.__tv26AvErr(this)">`;
     }
     return init;
   }
@@ -402,6 +402,51 @@
       pairKeys: ['dir:fuseai.com:saurav-bubber', 'expert:cohort-auditor'],
       relLeft: '增长叙事升级',
       relRight: '硬数据兜底'
+    },
+    {
+      id: 'idea_founder_dinner',
+      channel: 'match',
+      title: '攒一场 4 人订阅金融小局',
+      hook: '比起一对一约咖啡，小桌闭门局的到场率高出 3 倍。',
+      source: '人脉库 · 撮合',
+      requiredScopes: [],
+      why: '顶级操盘手往往拒绝泛泛的 1v1 介绍会，但对“4 位同频创始人互相交换真实数据”的闭门短局极少拒绝。',
+      opportunity: '核心机会：把 Will、Harry 与 Saurav 凑进一场 20 分钟闭门小桌，信息密度最高。',
+      broadcastLine: '与其挨个约咖啡，不如借主题攒一个 4 人高密度闭门小局，对方点头率高得多。',
+      query: 'SaaS founder dinner fintech investor recurring revenue',
+      pairKeys: ['intro:will-davis', 'dir:fuseai.com:saurav-bubber'],
+      relLeft: '闭门话题牵头',
+      relRight: '高质量同频局'
+    },
+    {
+      id: 'idea_pricing_upgrade',
+      channel: 'trend',
+      title: '把按席位收费改成按成交分成',
+      hook: 'AI 原生团队正在靠结果分成拿到 3 倍毛利空间。',
+      source: '公开热点 · 趋势',
+      requiredScopes: [],
+      why: '企业客户对纯工具订阅越来越敏感，但如果能直接挂钩回款或线索转化，预算审批链路会从 2 个月缩成 1 周。',
+      opportunity: '核心机会：拉两位正在做结果定价的实战创始人直接验证你的分成比例。',
+      broadcastLine: '行业定价范式在变：与其卖按月工具席位，不如试试把核心价值绑定到成交结果。',
+      query: 'AI outcome based pricing B2B SaaS revenue founder',
+      pairKeys: ['dir:aisdr.com:yuriy-zaremba', 'exchange:pipe:harry-hurst'],
+      relLeft: '结果分成设计',
+      relRight: '缩短采购决策'
+    },
+    {
+      id: 'idea_warm_followup',
+      channel: 'silent',
+      title: '把 3 周前聊过的 2 位投资人重新点亮',
+      hook: '带着一条最新数据进展回访，比冷启新名单省 80% 精力。',
+      source: '邮件 · 沉默提醒',
+      requiredScopes: ['email'],
+      why: '邮件记录里有两位曾给出正向反馈但因节点未到而搁置的联系；现在带着最新留存数字回一句 30 字更新，转化效率最高。',
+      opportunity: '核心机会：先给老线索发一条零压迫感的进展更新，自然触发二次对话。',
+      broadcastLine: '别只盯着陌生名单，3 周前给过正向反馈的两位熟人，带一条新进展回去最容易重启。',
+      query: 'investor update follow up warm intro traction SaaS',
+      pairKeys: ['intro:will-davis', 'expert:cohort-auditor'],
+      relLeft: '带新进展回访',
+      relRight: '重启沉睡暖线'
     }
   ];
 
@@ -1307,11 +1352,11 @@
     list.forEach((idea, idx) => {
       buckets[idx % laneCount].push(idea);
     });
-    // 确保每条泳道的一组弹幕至少有 4 条（宽度远超电视屏宽），实现 100% 无缝循环零空档
+    // 15 条跨 5 轨严格零跨轨重复；若在单频道筛选下不足 3 条/轨，再以错位补齐至 3 条确保无缝循环
     return buckets.map((bucket, laneIdx) => {
       const items = bucket.slice();
       let cursor = laneIdx * 2 + 1;
-      while (items.length < 4) {
+      while (items.length < 3) {
         const candidate = list[cursor % list.length];
         items.push(candidate);
         cursor += 1;
@@ -1697,7 +1742,7 @@
             <div class="tv26-modal-head">
               <div>
                 <h2 class="tv26-modal-title">⚙ 数据源与 1:1 分身</h2>
-                <p class="tv26-modal-sub">决定电视机为你生成哪些浮空 Idea。只读授权，绝不默认持续录音。</p>
+                <p class="tv26-modal-sub">决定电视机为你生成哪些弹幕 Idea。只读授权，绝不默认持续录音。</p>
               </div>
               <button type="button" class="tv26-close" data-close-modal>✕</button>
             </div>
@@ -1842,7 +1887,7 @@
         <!-- 区块 A：立体陶瓷玻璃未来电视机光学巨幕 + 触感下巴调谐器 -->
         <section class="tv26-chassis ${STATE.dragDepth > 0 && !STATE.dropTargetIdeaId ? 'is-drag-over' : ''} ${STATE.isTuning ? 'is-tuning' : ''}" data-tv-dropzone aria-label="天神电视机主屏">
           <span class="tv26-led" aria-hidden="true"></span>
-          <span class="tv26-bezel-meta" aria-hidden="true">TIANSHEN · V2</span>
+          <span class="tv26-bezel-meta" aria-hidden="true">TIANSHEN · TV</span>
 
           <div class="tv26-screen">
             <div class="tv26-aurora" aria-hidden="true">
@@ -1875,7 +1920,7 @@
           </button>
 
           ${railPeople.map(p => `
-            <button type="button" class="tv26-rail-person" draggable="true" data-drag-person="${esc(p.key)}" data-pull-to-call="${esc(p.key)}" title="拖到指定浮空 Idea 或大屏任意处，立刻语音开聊">
+            <button type="button" class="tv26-rail-person" draggable="true" data-drag-person="${esc(p.key)}" data-pull-to-call="${esc(p.key)}" title="拖到指定弹幕 Idea 或大屏任意处，立刻语音开聊">
               ${avatarHtml(p, 'tv26-rail-av', 14)}
               <span class="tv26-online-dot" aria-hidden="true"></span>
               <span class="tv26-rail-name">${esc(p.short)}</span>
@@ -1896,7 +1941,7 @@
             🎙
           </button>
           <form class="tv26-remote-form" data-remote-form>
-            <input type="text" class="tv26-remote-input" data-remote-input placeholder="随时插句话，或把右边的人拖到任意浮空 Idea 上直接开麦…">
+            <input type="text" name="remoteInput" id="tv26RemoteInput" class="tv26-remote-input" data-remote-input placeholder="随时插句话，或把右边的人拖到任意弹幕 Idea 上直接开麦…">
             <button type="submit" class="tv26-send-btn" title="发送插话">发送</button>
           </form>
         </div>
@@ -2289,7 +2334,7 @@
         render();
       } catch {
         STATE.micActive = false;
-        showToast('可直接打字插话或把右侧头像拖到浮空 Idea 上');
+        showToast('可直接打字插话或把右侧头像拖到弹幕 Idea 上');
         render();
       }
     });

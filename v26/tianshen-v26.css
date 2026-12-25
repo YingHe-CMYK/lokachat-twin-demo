@@ -4369,6 +4369,11 @@ button.tv26-float-idea {
     inset 0 0 0 1.5px rgba(79, 70, 229, 0.55),
     0 14px 34px -12px rgba(79, 70, 229, 0.34);
 }
+.tv26-float-idea.tv26-dm-pill.is-airing::before,
+.tv26-float-idea.tv26-dm-pill.is-airing::after {
+  display: none !important;
+  content: none !important;
+}
 
 .tv26-float-idea.tv26-dm-pill:hover {
   transform: translateY(-2px) scale(1.055) !important;
