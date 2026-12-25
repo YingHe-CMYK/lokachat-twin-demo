@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="twin-static-host" content="true">
+  <meta name="twin-asset-base" content="../">
+  <meta name="description" content="天神 TV · V1 — 主动运转的活体 Idea 电视机：屏内飘动 Idea、一键人⇄人匹配、拖人进屏直接开电话语音聊天，以及内置付费模型与自定义 API 设置。">
+  <title>天神 TV · 你的 1:1 分身电视台 (V1)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffffff' fill-opacity='0.94'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style id="antiFoucGuard">
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: #F4F6FA;
+    }
+  </style>
+  <link rel="stylesheet" href="./tianshen-tv.css?v=v25">
+</head>
+<body class="tv-body">
+  <div id="tianshenTvApp" class="tv-app" data-state="broadcast"></div>
+
+  <script>
+    (() => {
+      const metaBase = document.querySelector('meta[name="twin-asset-base"]')?.getAttribute('content');
+      const ASSET_BASE = (metaBase && metaBase.trim()) || '../';
+      window.__TWIN_ASSET_BASE__ = ASSET_BASE;
+
+      const ROOT_JSON_RE = /^(?:\.\/)?(directory\.json|profiles\.json|scout-exchange-sources\.json)(\?.*|#.*)?$/;
+      const VERSION_PREFIX_RE = /^.*\/(?:v23|v24|v25)\//;
+
+      if (typeof window.fetch === 'function') {
+        const origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          if (typeof input === 'string') {
+            const stripped = input.replace(VERSION_PREFIX_RE, '');
+            const match = stripped.match(ROOT_JSON_RE);
+            if (match) return origFetch(ASSET_BASE + match[1] + (match[2] || ''), init);
+          } else if (typeof URL !== 'undefined' && input instanceof URL && input.origin === location.origin) {
+            const trimmed = input.pathname.replace(VERSION_PREFIX_RE, '');
+            const match = trimmed.match(ROOT_JSON_RE);
+            if (match) return origFetch(new URL(ASSET_BASE + match[1] + input.search + input.hash, location.href), init);
+          }
+          return origFetch(input, init);
+        };
+      }
+    })();
+  </script>
+
+  <script src="../twin-people-corpus.js?v=v25"></script>
+  <script>
+    (() => {
+      const base = window.__TWIN_ASSET_BASE__ || '../';
+      const corpus = window.TwinPeopleCorpus;
+      if (!corpus) return;
+      const PORTRAIT_RE = /^(?:\.\/)?(portraits\/.+)$/;
+      const fixRecord = (rec) => {
+        if (rec && typeof rec.avatarUrl === 'string') {
+          const m = rec.avatarUrl.match(PORTRAIT_RE);
+          if (m) rec.avatarUrl = base + m[1];
+        }
+        return rec;
+      };
+      const fixMatch = (item) => {
+        if (!item) return item;
+        if (item.person) fixRecord(item.person);
+        if (typeof item.avatarUrl === 'string') fixRecord(item);
+        return item;
+      };
+      const fixList = (list) => Array.isArray(list) ? list.map(fixRecord) : list;
+      const wrapped = {
+        ...corpus,
+        ensureDirectoryLoaded: () => corpus.ensureDirectoryLoaded().then(fixList),
+        allPeople: () => fixList(corpus.allPeople()),
+        findByKey: (key) => fixRecord(corpus.findByKey(key)),
+        getDay1Directory: () => fixList(corpus.getDay1Directory()),
+        getGroupedDay1Directory: () => {
+          const groups = corpus.getGroupedDay1Directory();
+          if (Array.isArray(groups)) {
+            groups.forEach((g) => { if (g && Array.isArray(g.people)) fixList(g.people); });
+          }
+          return groups;
+        },
+        search: (...args) => {
+          const res = corpus.search(...args);
+          if (res) {
+            if (res.anchorPerson) fixRecord(res.anchorPerson);
+            if (Array.isArray(res.matches)) res.matches.forEach(fixMatch);
+          }
+          return res;
+        }
+      };
+      window.TwinPeopleCorpus = Object.freeze(wrapped);
+    })();
+  </script>
+
+  <script src="../twin-scoring-engine.js?v=v25"></script>
+  <script src="../twin-particle-orb.js?v=v25"></script>
+  <script src="../v24/magic-models-ideas.js?v=v25"></script>
+  <script src="./tianshen-tv-app.js?v=v25"></script>
+</body>
+</html>
