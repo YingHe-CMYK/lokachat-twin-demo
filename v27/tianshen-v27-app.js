@@ -1582,13 +1582,13 @@ const plain = await window.TianshenNostrChat.decryptEvent(saved.record);`;
     return '超维创造';
   }
 
-  function renderDanmakuItem(idea, isAiring) {
+  function renderDanmakuItem(idea, isAiring, isClone = false) {
     const p1 = findPerson(idea.pairKeys?.[0]);
     const p2 = findPerson(idea.pairKeys?.[1]);
     const baseTag = danmakuBaseTag(idea);
     const tint = danmakuTintClass(idea);
     return `
-      <div role="button" tabindex="0"
+      <div role="button" tabindex="${isClone ? '-1' : '0'}"
         class="tv27-float-idea tv27-dm-pill ${tint} ${isAiring ? 'is-airing' : ''}"
         data-open-idea="${esc(idea.id)}"
         data-idea-dropzone="${esc(idea.id)}"
@@ -1658,12 +1658,13 @@ const plain = await window.TianshenNostrChat.decryptEvent(saved.record);`;
         <div class="tv27-dm-sky ${STATE.paused ? 'is-paused' : ''}" data-dm-sky>
           ${lanes.map((laneIdeas, idx) => {
             const cfg = DANMAKU_LANES[idx];
-            const groupHtml = laneIdeas.map(it => renderDanmakuItem(it, it.id === airing.id)).join('');
+            const groupHtml = laneIdeas.map(it => renderDanmakuItem(it, it.id === airing.id, false)).join('');
+            const cloneHtml = laneIdeas.map(it => renderDanmakuItem(it, it.id === airing.id, true)).join('');
             return `
               <div class="tv27-dm-lane" data-dm-lane="${idx}">
                 <div class="tv27-dm-track" style="--dm-dur:${cfg.dur};--dm-delay:${cfg.delay};--dm-gap:${cfg.gap}">
                   <div class="tv27-dm-group">${groupHtml}</div>
-                  <div class="tv27-dm-group" aria-hidden="true">${groupHtml}</div>
+                  <div class="tv27-dm-group" aria-hidden="true">${cloneHtml}</div>
                 </div>
               </div>
             `;

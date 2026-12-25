@@ -2344,6 +2344,8 @@ canvas.orb-104 { width: 104px; height: 104px; display: block; }
   border-radius: 50%;
   border: 2px solid var(--mood-primary);
   box-shadow: 0 0 22px var(--mood-glow);
+  transform: translate(-50%, -50%);
+  opacity: 0;
   pointer-events: none;
   z-index: -1;
   animation: tv27SonarRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
