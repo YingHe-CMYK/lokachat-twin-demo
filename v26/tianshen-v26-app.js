@@ -660,10 +660,12 @@
 
   function getSkyIdeas() {
     const filtered = getFilteredIdeas();
-    if (filtered.length <= 6) return filtered;
+    if (!filtered.length) return [];
     const offset = STATE.tuneOffset % filtered.length;
     const out = [];
-    for (let i = 0; i < 6; i++) out.push(filtered[(offset + i) % filtered.length]);
+    for (let i = 0; i < filtered.length; i++) {
+      out.push(filtered[(offset + i) % filtered.length]);
+    }
     return out;
   }
 
@@ -808,6 +810,10 @@
     if (STATE.screenState !== 'broadcast') return;
     const svg = root.querySelector('[data-tether-svg]');
     if (!svg) return;
+    if (root.querySelector('.tv26-sky-stage.is-danmaku-mode')) {
+      svg.innerHTML = '';
+      return;
+    }
     const svgRect = svg.getBoundingClientRect();
     if (!svgRect.width || !svgRect.height || window.innerWidth <= 860) {
       svg.innerHTML = '';
@@ -1142,7 +1148,7 @@
       turns.push({
         speakerKey: 'nora',
         speakerName: `${STATE.twinName}（你的 1:1 分身）`,
-        text: replyText || `收到「${clean.slice(0, 22)}」。我已帮你把方向对准这个切口——你可以从右边拖一位熟人进来一起聊，或挂断后把它变成新 Idea 放回浮空星空。`,
+        text: replyText || `收到「${clean.slice(0, 22)}」。我已帮你把方向对准这个切口——你可以从右边拖一位熟人进来一起聊，或挂断后把它变成新 Idea 弹幕放回电视广播。`,
         pitch: 1.06,
         rate: 1.04
       });
@@ -1178,6 +1184,7 @@
     const newIdea = {
       id: `idea_call_${Date.now()}`,
       channel: 'match',
+      isUserDanmaku: true,
       title: STATE.callSummary.title,
       hook: STATE.callSummary.consensus.slice(0, 28),
       source: '刚刚通话 · 新火花',
@@ -1200,13 +1207,31 @@
     STATE.screenState = 'broadcast';
     STATE.paused = false;
     playSparkleArpeggio();
-    showToast('✦ 新 Idea 已升空飞入电视广播星空！');
+    showToast('✦ 新 Idea 已化作高亮弹幕飞入电视屏！');
     render();
   }
 
   /* --------------------------------------------------------------------------
-   * 自主广播时钟（人不动时，聚光灯沿着浮空星空温和游走）
+   * 自主广播时钟（弹幕流原位无刷新轮播，绝不打断飞行动效）
    * -------------------------------------------------------------------------- */
+  function syncBroadcastAiringInPlace(airing) {
+    if (!airing) return;
+    const subEl = root.querySelector('.tv26-host-sub');
+    if (subEl) subEl.textContent = airing.broadcastLine;
+    const ctaEl = root.querySelector('.tv26-host-cta');
+    if (ctaEl) ctaEl.setAttribute('data-open-idea', airing.id);
+    root.querySelectorAll('.tv26-dm-pill').forEach(pill => {
+      const id = pill.getAttribute('data-open-idea');
+      const isNow = id === airing.id;
+      pill.classList.toggle('is-airing', isNow);
+      const tag = pill.querySelector('.tv26-dm-tag');
+      if (tag) {
+        const baseTag = pill.getAttribute('data-base-tag') || '灵感';
+        tag.textContent = isNow ? '● 播报' : baseTag;
+      }
+    });
+  }
+
   function startBroadcastLoop() {
     clearInterval(STATE.broadcastTimer);
     STATE.broadcastTimer = setInterval(() => {
@@ -1214,42 +1239,85 @@
       const list = getSkyIdeas();
       if (!list.length) return;
       STATE.airingIdx = (STATE.airingIdx + 1) % list.length;
-      render();
+      const airing = list[STATE.airingIdx];
+      if (root.querySelector('.tv26-sky-stage.is-danmaku-mode')) {
+        syncBroadcastAiringInPlace(airing);
+      } else {
+        render();
+      }
       if (STATE.soundOn) {
-        speakText(list[STATE.airingIdx].broadcastLine, 1.05, 1.02);
+        speakText(airing.broadcastLine, 1.05, 1.02);
       }
     }, 9000);
   }
 
   /* --------------------------------------------------------------------------
-   * 渲染 4 个电视机屏内纯净状态
+   * 渲染 4 个电视机屏内纯净状态（State 1：5 轨昼光弹幕流）
    * -------------------------------------------------------------------------- */
-  function renderFloatingIdea(idea, slotIdx, isAiring) {
-    const slot = SLOTS_6[slotIdx % SLOTS_6.length];
+  const DANMAKU_LANES = [
+    { dur: '29s', delay: '-4s',  gap: '48px' },
+    { dur: '36s', delay: '-21s', gap: '58px' },
+    { dur: '26s', delay: '-12s', gap: '44px' },
+    { dur: '40s', delay: '-29s', gap: '56px' },
+    { dur: '32s', delay: '-8s',  gap: '50px' }
+  ];
+
+  function danmakuTintClass(idea) {
+    if (idea.isUserDanmaku) return 'is-vip';
+    if (idea.channel === 'silent') return 'is-tint-amber';
+    if (idea.channel === 'trend') return 'is-tint-cyan';
+    return 'is-tint-iris';
+  }
+
+  function danmakuBaseTag(idea) {
+    if (idea.isUserDanmaku) return '✦ 新灵感';
+    if (idea.channel === 'silent') return '沉默提醒';
+    if (idea.channel === 'trend') return '趋势机会';
+    return '人脉撮合';
+  }
+
+  function renderDanmakuItem(idea, isAiring) {
     const p1 = findPerson(idea.pairKeys?.[0]);
     const p2 = findPerson(idea.pairKeys?.[1]);
+    const baseTag = danmakuBaseTag(idea);
+    const tint = danmakuTintClass(idea);
     return `
       <div role="button" tabindex="0"
-        class="tv26-float-idea ${isAiring ? 'is-airing' : ''}"
+        class="tv26-float-idea tv26-dm-pill ${tint} ${isAiring ? 'is-airing' : ''}"
         data-open-idea="${esc(idea.id)}"
         data-idea-dropzone="${esc(idea.id)}"
-        style="--fx:${slot.fx};--fy:${slot.fy};--fdur:${slot.fdur};--fdelay:${slot.fdelay}"
+        data-base-tag="${esc(baseTag)}"
         aria-label="${esc(idea.title)}">
-        ${isAiring ? `<span class="tv26-air-badge">● 正在播报</span>` : ''}
-        <div class="tv26-fi-title">${esc(idea.title)}</div>
-        <div class="tv26-fi-hook">${esc(idea.hook)}</div>
-        <div class="tv26-fi-foot">
-          <span class="tv26-fi-tag">${esc(idea.source)}</span>
-          <span class="tv26-mini-stack">
-            <span class="tv26-mini-stack-avs">
-              ${p1 ? avatarHtml(p1, 'tv26-mini-av', 8) : ''}
-              ${p2 ? avatarHtml(p2, 'tv26-mini-av', 8) : ''}
-            </span>
-            <span>${esc(p1?.short || '')}${p2 ? ` ⇄ ${esc(p2.short)}` : ''}</span>
+        <span class="tv26-dm-tag">${isAiring ? '● 播报' : esc(baseTag)}</span>
+        <span class="tv26-dm-text">${esc(idea.title)}</span>
+        ${(p1 || p2) ? `
+          <span class="tv26-dm-avatars" aria-hidden="true">
+            ${p1 ? avatarHtml(p1, 'tv26-mini-av', 8) : ''}
+            ${p2 ? avatarHtml(p2, 'tv26-mini-av', 8) : ''}
           </span>
-        </div>
+        ` : ''}
+        <span class="tv26-dm-go">找人 →</span>
       </div>
     `;
+  }
+
+  function buildDanmakuLanes(list) {
+    const laneCount = DANMAKU_LANES.length;
+    const buckets = Array.from({ length: laneCount }, () => []);
+    list.forEach((idea, idx) => {
+      buckets[idx % laneCount].push(idea);
+    });
+    // 确保每条泳道的一组弹幕至少有 4 条（宽度远超电视屏宽），实现 100% 无缝循环零空档
+    return buckets.map((bucket, laneIdx) => {
+      const items = bucket.slice();
+      let cursor = laneIdx * 2 + 1;
+      while (items.length < 4) {
+        const candidate = list[cursor % list.length];
+        items.push(candidate);
+        cursor += 1;
+      }
+      return items;
+    });
   }
 
   function renderBroadcastState() {
@@ -1261,7 +1329,7 @@
             <h2 class="tv26-focus-title">${STATE.channelFilter !== 'all' ? '这个频道暂无灵感' : '所有数据源已暂停'}</h2>
             <p class="tv26-focus-why">${STATE.channelFilter !== 'all'
               ? '当前筛选与数据源授权下没有可播报的灵感，可以切回「全部灵感」或开启更多数据源。'
-              : '你关闭了全部信息源，电视台不会凭空编造内容。重新打开任意数据源，或直接丢进一个你的 Idea。'}</p>
+              : '你关闭了全部信息源，电视台不会凭空编造内容。重新打开任意数据源，或直接发一条你的 Idea 弹幕。'}</p>
             <div class="tv26-focus-actions">
               ${STATE.channelFilter !== 'all' ? `<button type="button" class="tv26-cta-primary" data-channel-filter="all">切回全部灵感</button>` : ''}
               <button type="button" class="tv26-cta-ghost" data-open-modal="sources">打开数据源设置</button>
@@ -1273,14 +1341,29 @@
 
     const safeIdx = STATE.airingIdx % list.length;
     const airing = list[safeIdx];
+    const lanes = buildDanmakuLanes(list);
 
     return `
-      <div class="tv26-sky-stage" data-sky-stage>
-        <button type="button" class="tv26-add-idea" data-open-modal="add_idea">+ 丢 Idea</button>
+      <div class="tv26-sky-stage is-danmaku-mode" data-sky-stage>
+        <div class="tv26-dm-top-bar">
+          <span class="tv26-dm-hint">弹幕实时广播 · 悬停定格 · 点击一键找人 · 拖人脉砸弹幕直接开麦</span>
+          <button type="button" class="tv26-add-idea" data-open-modal="add_idea">+ 发 Idea 弹幕</button>
+        </div>
 
-        <svg class="tv26-tether-svg" data-tether-svg aria-hidden="true"></svg>
-
-        ${list.map((it, idx) => renderFloatingIdea(it, idx, it.id === airing.id)).join('')}
+        <div class="tv26-dm-sky ${STATE.paused ? 'is-paused' : ''}" data-dm-sky>
+          ${lanes.map((laneIdeas, idx) => {
+            const cfg = DANMAKU_LANES[idx];
+            const groupHtml = laneIdeas.map(it => renderDanmakuItem(it, it.id === airing.id)).join('');
+            return `
+              <div class="tv26-dm-lane" data-dm-lane="${idx}">
+                <div class="tv26-dm-track" style="--dm-dur:${cfg.dur};--dm-delay:${cfg.delay};--dm-gap:${cfg.gap}">
+                  <div class="tv26-dm-group">${groupHtml}</div>
+                  <div class="tv26-dm-group" aria-hidden="true">${groupHtml}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
 
         <div class="tv26-host-podium">
           <div class="tv26-host-orb-row">
@@ -1302,7 +1385,7 @@
     return `
       <div class="tv26-focus-view">
         <div class="tv26-view-head">
-          <button type="button" class="tv26-back-btn" data-back-broadcast>← 回到星空广播</button>
+          <button type="button" class="tv26-back-btn" data-back-broadcast>← 回到弹幕广播</button>
           <span class="tv26-focus-eyebrow">${esc(idea.source)}</span>
         </div>
 
@@ -1682,7 +1765,7 @@
             <div class="tv26-modal-head">
               <div>
                 <h2 class="tv26-modal-title">✦ 丢进一个新的 Idea</h2>
-                <p class="tv26-modal-sub">它会立刻升空进入电视浮空星空，并帮你从 2,181 人脉库一键匹配最对味的人。</p>
+                <p class="tv26-modal-sub">它会立刻化作高亮弹幕飞进电视屏，并帮你从 2,181 人脉库一键匹配最对味的人。</p>
               </div>
               <button type="button" class="tv26-close" data-close-modal>✕</button>
             </div>
@@ -1856,10 +1939,13 @@
     function clearDropVisuals() {
       STATE.dragDepth = 0;
       STATE.dropTargetIdeaId = null;
+      root.removeAttribute('data-dragging');
       syncPortalVisual();
       root.querySelectorAll('.tv26-float-idea.is-drop-target').forEach(el => {
         el.classList.remove('is-drop-target');
         el.querySelector('.tv26-drop-badge')?.remove();
+        const go = el.querySelector('.tv26-dm-go');
+        if (go) go.textContent = '找人 →';
       });
     }
 
@@ -1884,7 +1970,7 @@
       });
 
       card.addEventListener('pointermove', (e) => {
-        if (STATE.draggingKey || window.innerWidth <= 860) return;
+        if (STATE.draggingKey || window.innerWidth <= 860 || card.classList.contains('tv26-dm-pill')) return;
         const r = card.getBoundingClientRect();
         if (!r.width || !r.height) return;
         const nx = (e.clientX - r.left) / r.width - 0.5;
@@ -1907,21 +1993,25 @@
         }
       });
 
-      // 直拖人物落到这张特定 Idea 上
+      // 直拖人物落到这张特定弹幕 Idea 上
       card.addEventListener('dragenter', (e) => {
         e.preventDefault();
         e.stopPropagation();
         cardDragDepth += 1;
         STATE.dropTargetIdeaId = ideaId;
         card.classList.add('is-drop-target');
-        // 移除可能重叠的“正在播报”角标并显示“松手直接和 TA 聊这条！”
-        const air = card.querySelector('.tv26-air-badge');
-        if (air) air.style.opacity = '0';
-        if (!card.querySelector('.tv26-drop-badge')) {
-          const b = document.createElement('span');
-          b.className = 'tv26-drop-badge';
-          b.textContent = '松手直接和 TA 聊这条！';
-          card.prepend(b);
+        if (card.classList.contains('tv26-dm-pill')) {
+          const go = card.querySelector('.tv26-dm-go');
+          if (go) go.textContent = '松手开麦！';
+        } else {
+          const air = card.querySelector('.tv26-air-badge');
+          if (air) air.style.opacity = '0';
+          if (!card.querySelector('.tv26-drop-badge')) {
+            const b = document.createElement('span');
+            b.className = 'tv26-drop-badge';
+            b.textContent = '松手直接和 TA 聊这条！';
+            card.prepend(b);
+          }
         }
         syncPortalVisual();
         STATE.hoveredIdeaId = ideaId;
@@ -1940,6 +2030,8 @@
         if (cardDragDepth === 0) {
           card.classList.remove('is-drop-target');
           card.querySelector('.tv26-drop-badge')?.remove();
+          const go = card.querySelector('.tv26-dm-go');
+          if (go) go.textContent = '找人 →';
           const air = card.querySelector('.tv26-air-badge');
           if (air) air.style.opacity = '';
           if (STATE.dropTargetIdeaId === ideaId) STATE.dropTargetIdeaId = null;
@@ -2009,6 +2101,7 @@
       el.addEventListener('dragstart', (e) => {
         const key = el.getAttribute('data-drag-person');
         STATE.draggingKey = key;
+        root.setAttribute('data-dragging', 'true');
         if (e.dataTransfer) {
           e.dataTransfer.effectAllowed = 'copy';
           e.dataTransfer.setData('text/x-tv-person', key);
@@ -2332,6 +2425,7 @@
       const customIdea = {
         id: `idea_user_${Date.now()}`,
         channel: 'match',
+        isUserDanmaku: true,
         title: title.slice(0, 18),
         hook: '你刚刚丢进电视的新念头，已匹配 2,181 真实人脉。',
         source: '你刚刚提出',
@@ -2353,7 +2447,7 @@
       STATE.modal = null;
       STATE.screenState = 'match';
       playSparkleArpeggio();
-      showToast('已升空入电视星空并完成 2,181 人脉匹配！');
+      showToast('已化作高亮弹幕飞入电视屏，并完成 2,181 人脉匹配！');
       render();
     });
   }
@@ -2387,7 +2481,12 @@
   if (CORPUS?.ensureDirectoryLoaded) {
     CORPUS.ensureDirectoryLoaded().then(() => {
       STATE.corpusCount = CORPUS.allPeople?.()?.length || 2181;
-      render();
+      if (STATE.screenState === 'broadcast' && root.querySelector('.tv26-sky-stage.is-danmaku-mode')) {
+        const countEl = root.querySelector('.tv26-rail-count');
+        if (countEl) countEl.textContent = STATE.corpusCount.toLocaleString('en-US');
+      } else {
+        render();
+      }
     }).catch(() => {});
   }
 })();

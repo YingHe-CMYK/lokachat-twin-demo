@@ -4223,3 +4223,248 @@ button.tv26-float-idea {
     max-width: 46vw;
   }
 }
+
+
+/* ============================================================================
+ * v26.2 UPGRADE: 5-LANE LIVING DANMAKU (弹幕式飘动 Idea 流)
+ * 真正从右到左丝滑飞过的玻璃弹幕气泡，悬停单轨即刻定格，拖拽全屏定格可精准砸中任意弹幕！
+ * ============================================================================ */
+.tv26-sky-stage.is-danmaku-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 0 18px;
+  gap: 8px;
+}
+
+.tv26-dm-top-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 22px;
+  flex: none;
+}
+
+.tv26-dm-top-bar .tv26-add-idea {
+  position: static;
+}
+
+.tv26-dm-hint {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink-3, #5a6477);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tv26-dm-sky {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  overflow: hidden;
+  padding: 6px 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.tv26-dm-lane {
+  width: 100%;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+}
+
+.tv26-dm-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: tv26DanmakuFly var(--dm-dur, 30s) linear infinite;
+  animation-delay: var(--dm-delay, 0s);
+}
+
+.tv26-dm-group {
+  display: flex;
+  align-items: center;
+  gap: var(--dm-gap, 48px);
+  padding-right: var(--dm-gap, 48px);
+}
+
+/* 悬停哪条泳道，那条泳道立刻丝滑定格，绝不让你追着点！ */
+.tv26-dm-lane:hover .tv26-dm-track,
+.tv26-dm-lane:focus-within .tv26-dm-track,
+.tv26-dm-sky.is-paused .tv26-dm-track,
+#tianshenTvApp[data-dragging="true"] .tv26-dm-track {
+  animation-play-state: paused !important;
+}
+
+@keyframes tv26DanmakuFly {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* 覆盖旧静态定位，升级为极轻高定弹幕气泡！ */
+.tv26-float-idea.tv26-dm-pill {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  height: 46px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  transform: none;
+  animation: none;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 0 0 1px rgba(15, 23, 42, 0.075),
+    0 10px 26px -14px rgba(15, 23, 42, 0.16);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), background 180ms ease, box-shadow 200ms ease;
+}
+
+.tv26-float-idea.tv26-dm-pill.is-tint-iris {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(238, 242, 255, 0.82));
+}
+.tv26-float-idea.tv26-dm-pill.is-tint-cyan {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(224, 242, 254, 0.82));
+}
+.tv26-float-idea.tv26-dm-pill.is-tint-emerald {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(209, 250, 229, 0.78));
+}
+.tv26-float-idea.tv26-dm-pill.is-tint-amber {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(254, 243, 199, 0.80));
+}
+.tv26-float-idea.tv26-dm-pill.is-vip {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(14, 165, 233, 0.92));
+  color: #ffffff;
+}
+.tv26-float-idea.tv26-dm-pill.is-vip .tv26-dm-text { color: #ffffff; }
+.tv26-float-idea.tv26-dm-pill.is-vip .tv26-dm-tag { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+.tv26-float-idea.tv26-dm-pill.is-vip .tv26-dm-go { color: #ffffff; }
+.tv26-float-idea.tv26-dm-pill.is-vip:hover {
+  background: linear-gradient(135deg, #4f46e5, #0284c7);
+}
+
+.tv26-float-idea.tv26-dm-pill.is-airing {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(79, 70, 229, 0.55),
+    0 14px 34px -12px rgba(79, 70, 229, 0.34);
+}
+
+.tv26-float-idea.tv26-dm-pill:hover {
+  transform: translateY(-2px) scale(1.055) !important;
+  background: #ffffff;
+  z-index: 12;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(79, 70, 229, 0.45),
+    0 18px 36px -12px rgba(79, 70, 229, 0.30);
+}
+
+.tv26-float-idea.tv26-dm-pill.is-drop-target {
+  transform: scale(1.08) !important;
+  background: #ffffff;
+  z-index: 20;
+  box-shadow:
+    inset 0 0 0 2px #10b981,
+    0 18px 40px -10px rgba(16, 185, 129, 0.42);
+}
+
+.tv26-dm-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.10);
+  color: #4338ca;
+  flex: none;
+}
+.tv26-float-idea.tv26-dm-pill.is-airing .tv26-dm-tag {
+  background: #0b0d12;
+  color: #ffffff;
+}
+.tv26-float-idea.tv26-dm-pill.is-tint-emerald .tv26-dm-tag {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+.tv26-float-idea.tv26-dm-pill.is-tint-amber .tv26-dm-tag {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.tv26-dm-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0b0d12;
+}
+
+.tv26-dm-avatars {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.tv26-dm-avatars .tv26-mini-av {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+.tv26-dm-avatars .tv26-mini-av + .tv26-mini-av {
+  margin-left: -7px;
+}
+
+.tv26-dm-go {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #4f46e5;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 180ms ease, opacity 180ms ease;
+}
+.tv26-float-idea.tv26-dm-pill:hover .tv26-dm-go,
+.tv26-float-idea.tv26-dm-pill.is-drop-target .tv26-dm-go {
+  max-width: 72px;
+  opacity: 1;
+}
+.tv26-float-idea.tv26-dm-pill.is-drop-target .tv26-dm-go {
+  color: #059669;
+}
+
+.tv26-sky-stage.is-danmaku-mode .tv26-host-podium {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  flex: none;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (max-width: 860px) {
+  .tv26-dm-hint { display: none; }
+  .tv26-float-idea.tv26-dm-pill { height: 40px; padding: 0 11px 0 8px; gap: 7px; }
+  .tv26-dm-text { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv26-dm-track { animation: none !important; }
+}
