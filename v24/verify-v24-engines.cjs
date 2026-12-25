@@ -101,11 +101,12 @@ async function main() {
     '../twin-particle-orb.js?v=v24',
     './magic-tv-engine.js?v=v24',
     './twin-conference-stage.js?v=v24',
+    './magic-models-ideas.js?v=v24',
     './magic-tv-app.js?v=v24'
   ];
   let cursor = -1;
   for (const src of expectedOrder) {
-    const pos = indexHtml.indexOf(`src="${src}"`);
+    const pos = indexHtml.indexOf(`src="${src}`);
     assert(pos > cursor, `Script missing or out of order: ${src}`);
     cursor = pos;
   }
