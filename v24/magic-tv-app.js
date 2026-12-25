@@ -1337,11 +1337,15 @@
           </div>
 
           <div class="tom-chips">
-            ${tomNodes.map(n => `
-              <button type="button" class="tom-chip ${n.user_verified === 'rejected' ? 'is-warn' : ''}" data-verify-tom="${esc(n.id)}" title="${esc(n.statement)} (click to verify/tweak)">
-                <span>${esc(n.kind === 'expectation' ? 'Exp:' : 'Hyp:')} ${esc((n.shortLabel || n.statement || '').slice(0, 26))}</span>
-              </button>
-            `).join('')}
+            ${tomNodes.map(n => {
+              const raw = n.shortLabel || n.statement || '';
+              const short = raw.length > 22 ? `${raw.slice(0, 21).trim()}…` : raw;
+              return `
+                <button type="button" class="tom-chip ${n.user_verified === 'rejected' ? 'is-warn' : ''}" data-verify-tom="${esc(n.id)}" title="${esc(n.statement)} (click to verify/tweak)">
+                  <span>${esc(n.kind === 'expectation' ? 'Exp:' : 'Hyp:')} ${esc(short)}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
 
           <form class="interrupt-form" data-interrupt-form>
