@@ -1,23 +1,24 @@
 /* ============================================================================
- * v26/tianshen-v26-app.js — 天神 TV · V26（立体浮空灵感星空 · 物理交互旗舰版）
+ * v26/tianshen-v26-app.js — 天神 TV · V2 空间陶瓷玻璃未来电视机（物理交互旗舰版）
+ * 严格对齐 v26/tianshen-v26.css（Apple VisionOS × Teenage Engineering × Dieter Rams）
  * 5 大颠覆式交互升级：
- *   1. 自由浮空 3D 灵感星空（.tv26-sky-stage + SLOTS_6 + 3D 光标视差倾斜 + SVG 聚光光束）
- *      + 电视下巴触感调谐器（.tv26-chin 频道筛选 + 换台 ↻ 模拟扫描闪烁 & 昼光情绪色相流转）
- *   2. 任意人物头像直拖到具体某张浮空 Idea（.is-drop-target → 直接以该人+该 Idea 开麦）
- *      或拖至电视任意空白处（.tv26-splash 水波纹涟漪 → 以当前播报 Idea 开麦）
- *   3. 右侧人脉轨「🎲 盲盒」按钮（.tv26-rail-circle.is-dice）：从 2,181 真实人物库随机抽
- *      拥有真实头像的创始人，播放上行琶音并空降语音通话房激发意外灵感！
- *   4. 空间人⇄人光子桥（State 3：.tv26-photon-path 动态虚线曲线）+ 语音引力圆桌（State 4：
- *      中央 104px 3D 粒子球 + 1–4 环绕头像 + 动态未入座嘉宾建议 + <300ms 瞬时打断 + 小结回流）
- *   5. 独立纯净弹窗（⚡ 模型/API 2-Tab 含内置付费&BYOK、⚙ 5项数据源+改名、🔍 2,181搜人、+ 丢Idea）
+ *   1. 自由浮空 3D 灵感星空（.tv26-sky-stage + SLOTS_6 中心坐标 + --rx/--ry 3D 视差倾斜
+ *      + .tv26-tether-svg 动态聚光光束）+ 下巴触感调谐器（.tv26-chin + 换台 ↻ .is-tuning）
+ *   2. 直拖任意人物头像到具体某张浮空 Idea（.is-drop-target → 以该人+该 Idea 直接开麦）
+ *      或拖至电视任意空白处（.tv26-drop-portal 雷达 + .tv26-splash 液态水波纹）
+ *   3. 右侧人脉轨「🎲 盲盒」（.tv26-rail-circle.is-dice）：从 2,181 真实人物库随机抽
+ *      拥有真实头像的创始人，播放上行琶音空降电视语音通话房
+ *   4. 空间光子桥（State 3：.tv26-photon-path 动态虚线）+ 声场引力圆桌（State 4：
+ *      中央 104px 3D 粒子球 + 1–4 环绕头像 + .tv26-call-svg 连线 + 动态未入座嘉宾建议
+ *      + <300ms 瞬时打断 + .tv26-outcome-card 一键回流新 Idea）
+ *   5. 独立纯净弹窗（⚡ 模型/API 2-Tab、⚙ 5项数据源+改名、🔍 2,181 搜人、+ 丢 Idea）
  * ============================================================================ */
 (() => {
   'use strict';
 
   const root =
-    document.getElementById('tianshenV26App') ||
-    document.getElementById('tianshenTv26App') ||
     document.getElementById('tianshenTvApp') ||
+    document.getElementById('tianshenV26App') ||
     document.querySelector('.tv26-app');
   if (!root) return;
 
@@ -26,24 +27,24 @@
   const MI = window.MagicModelsAndIdeas;
 
   /* --------------------------------------------------------------------------
-   * 常量契约：6 槽位非重叠浮空坐标 + 4 大昼光情绪色相 + 频道定义
+   * 常量契约：6 槽位非重叠浮空中心坐标（适配 translate(-50%, -50%)，零遮挡 + 留白）
    * -------------------------------------------------------------------------- */
   const SLOTS_6 = [
-    { fx: '4%',  fy: '8%',  fdur: '6.4s', fdelay: '0s' },
-    { fx: '35%', fy: '4%',  fdur: '7.2s', fdelay: '-1.8s' },
-    { fx: '67%', fy: '9%',  fdur: '6.8s', fdelay: '-3.2s' },
-    { fx: '7%',  fy: '46%', fdur: '7.6s', fdelay: '-0.9s' },
-    { fx: '37%', fy: '43%', fdur: '6.2s', fdelay: '-2.6s' },
-    { fx: '66%', fy: '47%', fdur: '7.1s', fdelay: '-4.1s' }
+    { fx: '18%', fy: '27%', fdur: '6.4s', fdelay: '0s' },
+    { fx: '50%', fy: '24%', fdur: '7.2s', fdelay: '-1.8s' },
+    { fx: '82%', fy: '28%', fdur: '6.8s', fdelay: '-3.2s' },
+    { fx: '20%', fy: '58%', fdur: '7.6s', fdelay: '-0.9s' },
+    { fx: '50%', fy: '55%', fdur: '6.2s', fdelay: '-2.6s' },
+    { fx: '80%', fy: '59%', fdur: '7.1s', fdelay: '-4.1s' }
   ];
 
   const MOODS = ['iris', 'cyan', 'emerald', 'amber'];
 
   const MOOD_COLORS = {
-    iris:    { from: '#4F46E5', mid: '#6366F1', to: '#0EA5E9', glow: 'rgba(79,70,229,0.42)' },
-    cyan:    { from: '#0284C7', mid: '#0EA5E9', to: '#14B8A6', glow: 'rgba(14,165,233,0.42)' },
-    emerald: { from: '#059669', mid: '#10B981', to: '#06B6D4', glow: 'rgba(16,185,129,0.40)' },
-    amber:   { from: '#D97706', mid: '#F59E0B', to: '#F43F5E', glow: 'rgba(217,119,6,0.38)' }
+    iris:    { from: '#4F46E5', mid: '#6366F1', to: '#0EA5E9', glow: 'rgba(79,70,229,0.40)', label: '极光靛' },
+    cyan:    { from: '#0284C7', mid: '#0EA5E9', to: '#06B6D4', glow: 'rgba(14,165,233,0.40)', label: '晴空青' },
+    emerald: { from: '#059669', mid: '#10B981', to: '#0EA5E9', glow: 'rgba(16,185,129,0.40)', label: '晨露绿' },
+    amber:   { from: '#D97706', mid: '#F59E0B', to: '#4F46E5', glow: 'rgba(217,119,6,0.38)', label: '琥珀暖' }
   };
 
   const CHANNELS = [
@@ -56,7 +57,7 @@
   const FAILED_AVATARS = new Set();
 
   /* --------------------------------------------------------------------------
-   * 工具函数（安全转义 / 头像零破图兜底 / 名称缩写）
+   * 工具函数（安全转义 / 零破图头像兜底 / 名称缩写）
    * -------------------------------------------------------------------------- */
   function esc(str) {
     return String(str == null ? '' : str)
@@ -76,8 +77,7 @@
   function resolveAvatar(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
-    if (!trimmed) return '';
-    if (FAILED_AVATARS.has(trimmed)) return '';
+    if (!trimmed || FAILED_AVATARS.has(trimmed)) return '';
     const m = trimmed.match(/^(?:\.\/)?(portraits\/.+)$/);
     const resolved = m ? `../${m[1]}` : trimmed;
     if (FAILED_AVATARS.has(resolved)) return '';
@@ -88,7 +88,6 @@
   function initialsOf(name) {
     const clean = String(name || 'AI').trim();
     if (!clean) return 'AI';
-    // 纯中文名取最后两字或前两字
     if (/^[\u4e00-\u9fff]{2,}$/.test(clean)) return clean.slice(0, 2);
     const parts = clean.split(/\s+/).filter(Boolean);
     if (!parts.length) return 'AI';
@@ -104,9 +103,7 @@
       const p = img?.parentElement;
       if (p) {
         img.remove();
-        if (!p.querySelector('.tv26-av-init-fallback') && p.childNodes.length === 0) {
-          p.insertAdjacentText('afterbegin', p.getAttribute('data-init') || 'AI');
-        } else if (!p.textContent.trim()) {
+        if (!p.textContent.trim()) {
           p.insertAdjacentText('afterbegin', p.getAttribute('data-init') || 'AI');
         }
       }
@@ -117,14 +114,18 @@
     const url = resolveAvatar(person?.avatarUrl);
     const init = esc(person?.initials || initialsOf(person?.name));
     if (url) {
-      return `<img src="${esc(url)}" alt="${esc(person?.name || '')}" loading="lazy" decoding="async" onerror="window.__tv26AvErr&&window.__tv26AvErr(this)">`;
+      return `<img src="${esc(url)}" alt="${esc(person?.name || '')}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="window.__tv26AvErr&&window.__tv26AvErr(this)">`;
     }
     return init;
   }
 
-  function avatarHtml(person, cls) {
+  function avatarHtml(person, cls, fontPx = 14) {
     const init = esc(person?.initials || initialsOf(person?.name));
-    return `<div class="${cls}" data-init="${init}">${avatarInnerHtml(person)}</div>`;
+    const hasImg = Boolean(resolveAvatar(person?.avatarUrl));
+    const fallbackStyle = hasImg
+      ? 'overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0'
+      : `overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:${fontPx}px;font-weight:700;color:var(--iris);letter-spacing:-0.02em`;
+    return `<div class="${cls}" data-init="${init}" style="${fallbackStyle}">${avatarInnerHtml(person)}</div>`;
   }
 
   /* --------------------------------------------------------------------------
@@ -140,6 +141,7 @@
       initials: 'WD',
       avatarUrl: '',
       statusLabel: '可暖引荐',
+      statusCls: 'is-warm',
       whyDefault: '你 14 天前答应给他的 40 家账单表，交付后可直接帮引荐 Harry。',
       voicePitch: 0.86,
       voiceRate: 1.0
@@ -153,6 +155,7 @@
       initials: 'HH',
       avatarUrl: '',
       statusLabel: '授权分身在线',
+      statusCls: '',
       whyDefault: '做过订阅现金流竞价平台，一眼能看穿原始账单数据里的坏账漏洞。',
       voicePitch: 0.94,
       voiceRate: 1.04
@@ -166,6 +169,7 @@
       initials: 'SB',
       avatarUrl: '../portraits/09a830c544ae89a6.jpg',
       statusLabel: '授权分身在线',
+      statusCls: '',
       whyDefault: '曾在 Deel 操盘从 5,000 万到 6 亿美元 ARR 的实战增长体系。',
       voicePitch: 1.02,
       voiceRate: 1.06
@@ -179,6 +183,7 @@
       initials: 'YZ',
       avatarUrl: '../portraits/0269f7b683a13828.jpg',
       statusLabel: '授权分身在线',
+      statusCls: '',
       whyDefault: '两度 YC 创始人，从 0 到 200 万美元全靠创始人亲自跑通首批大客户。',
       voicePitch: 0.90,
       voiceRate: 1.02
@@ -192,6 +197,7 @@
       initials: 'EP',
       avatarUrl: '',
       statusLabel: '独立核验分身',
+      statusCls: 'is-iris',
       whyDefault: '第三方独立签核账单队列数据，能把机构买家对自报数据的疑虑降到最低。',
       voicePitch: 1.12,
       voiceRate: 1.0
@@ -205,6 +211,7 @@
       initials: '风控',
       avatarUrl: '',
       statusLabel: 'AI 专家视角',
+      statusCls: 'is-iris',
       whyDefault: '在打扰真人前先帮你无成本挑刺，提前暴露数字与逻辑里的漏洞。',
       voicePitch: 0.80,
       voiceRate: 0.98
@@ -212,7 +219,7 @@
   ];
 
   /* --------------------------------------------------------------------------
-   * 12 条立体浮空中文 Idea 节目单（支持频道筛选 + 「换台 ↻」轮换新灵感）
+   * 12 条立体浮空中文 Idea 节目单（频道筛选 + 换台 ↻ 惊喜轮换）
    * -------------------------------------------------------------------------- */
   const INITIAL_IDEAS = [
     {
@@ -410,18 +417,18 @@
     corpusCount: 2181,
     scopes: new Set(['calendar', 'contacts', 'email', 'docs', 'public']),
     ideas: [...INITIAL_IDEAS],
-    channelFilter: 'all', // 'all' | 'silent' | 'match' | 'trend'
-    moodIdx: 0,           // 0:iris | 1:cyan | 2:emerald | 3:amber
-    tuneOffset: 0,        // 换台轮换偏移量
-    isTuning: false,      // 260ms 模拟-数字扫描闪光态
+    channelFilter: 'all',
+    moodIdx: 0,
+    tuneOffset: 0,
+    isTuning: false,
     tuneTimer: null,
     airingIdx: 0,
-    hoveredIdeaId: null,  // 悬停时聚光灯实时吸附
+    hoveredIdeaId: null,
     activeIdea: null,
     matchBatchOffset: 0,
     matchedPeople: [],
-    // 语音通话房状态
-    callGuests: [],       // 最多 4 位
+    // 语音通话房
+    callGuests: [], // 最多 4 位
     callTopic: '',
     callSeconds: 0,
     callTimer: null,
@@ -429,16 +436,16 @@
     callLines: [],
     callSummaryOpen: false,
     callSummary: null,
-    // 拖拽态
+    // 拖拽
     draggingKey: null,
     dragDepth: 0,
     dropTargetIdeaId: null,
-    // 独立弹窗（models | sources | search | add_idea | null）
+    // 弹窗
     modal: null,
     modelsTab: 'paid',
     modelTestResult: null,
     searchQuery: '',
-    // 语音 & 定时器
+    // 运行态
     broadcastTimer: null,
     audioCtx: null,
     speechRecognition: null,
@@ -448,7 +455,7 @@
   };
 
   /* --------------------------------------------------------------------------
-   * 轻量 Web Audio 物理音效 + 浏览器语音播报（默认静音，一键开启）
+   * Web Audio 触感音效 + 浏览器语音播报（默认静音，一键开启）
    * -------------------------------------------------------------------------- */
   function ensureAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -478,7 +485,6 @@
     } catch {}
   }
 
-  // 触感调台音效：双段轻扫频 + 极微电台切频感
   function playTuneSound() {
     if (!STATE.soundOn) return;
     try {
@@ -488,19 +494,18 @@
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(280, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
-      osc.frequency.exponentialRampToValueAtTime(440, now + 0.18);
+      osc.frequency.setValueAtTime(290, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(460, now + 0.19);
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(0.06, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       osc.connect(g);
       g.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.23);
+      osc.stop(now + 0.24);
 
-      // 短促白噪切台质感
-      const len = Math.floor(ctx.sampleRate * 0.06);
+      const len = Math.floor(ctx.sampleRate * 0.055);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
@@ -508,10 +513,10 @@
       noise.buffer = buf;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1600, now);
+      bp.frequency.setValueAtTime(1650, now);
       const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.025, now);
-      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      ng.gain.setValueAtTime(0.022, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
       noise.connect(bp);
       bp.connect(ng);
       ng.connect(ctx.destination);
@@ -519,15 +524,13 @@
     } catch {}
   }
 
-  // 盲盒开出闪亮琶音（C5 - E5 - G5 - C6）
   function playSparkleArpeggio() {
     if (!STATE.soundOn) return;
     try {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
-        const t = ctx.currentTime + i * 0.065;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const t = ctx.currentTime + i * 0.062;
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sine';
@@ -567,9 +570,7 @@
     div.setAttribute('role', 'status');
     div.textContent = msg;
     root.appendChild(div);
-    STATE.toastTimer = setTimeout(() => {
-      div.remove();
-    }, 2800);
+    STATE.toastTimer = setTimeout(() => div.remove(), 2800);
   }
 
   function spawnSplash(clientX, clientY) {
@@ -588,7 +589,7 @@
     ripple.style.top = `${Math.round(y)}px`;
     ripple.setAttribute('aria-hidden', 'true');
     screenEl.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 760);
+    setTimeout(() => ripple.remove(), 780);
   }
 
   function syncOrbState() {
@@ -609,7 +610,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 人物解析 & 2,181 真实人物匹配引擎 & 随机盲盒
+   * 人物解析 & 2,181 真实人物匹配引擎 & 🎲 盲盒
    * -------------------------------------------------------------------------- */
   function corpusToPerson(c) {
     const first = String(c.name || 'Founder').split(/\s+/)[0];
@@ -622,6 +623,7 @@
       initials: initialsOf(c.name),
       avatarUrl: resolveAvatar(c.avatarUrl),
       statusLabel: '公开分身可聊',
+      statusCls: '',
       whyDefault: (c.companyDescription || c.bio || c.askFirst || '来自 2,181 真实人物库，具备高度相关实战背景。').slice(0, 48),
       bio: c.bio || c.companyDescription || '',
       voicePitch: 0.92 + (Math.abs(String(c.key).length * 7) % 24) / 100,
@@ -638,9 +640,7 @@
       const fromCorpus = CORPUS?.findByKey?.(feat.key);
       if (fromCorpus && fromCorpus.avatarUrl) {
         const av = resolveAvatar(fromCorpus.avatarUrl);
-        if (av) {
-          return { ...feat, avatarUrl: av, bio: fromCorpus.bio || fromCorpus.companyDescription || '' };
-        }
+        if (av) return { ...feat, avatarUrl: av, bio: fromCorpus.bio || fromCorpus.companyDescription || '' };
       }
       return { ...feat, avatarUrl: resolveAvatar(feat.avatarUrl) };
     }
@@ -658,15 +658,12 @@
     });
   }
 
-  // 返回当前浮空星空展示的最多 6 条灵感（确保新添加/回流的灵感永远置顶槽位 0）
   function getSkyIdeas() {
     const filtered = getFilteredIdeas();
     if (filtered.length <= 6) return filtered;
     const offset = STATE.tuneOffset % filtered.length;
     const out = [];
-    for (let i = 0; i < 6; i++) {
-      out.push(filtered[(offset + i) % filtered.length]);
-    }
+    for (let i = 0; i < 6; i++) out.push(filtered[(offset + i) % filtered.length]);
     return out;
   }
 
@@ -689,7 +686,6 @@
         const res = CORPUS.search(idea?.query || idea?.title || '', { limit: 24, excludeKeys: [] });
         const scored = SCORING?.scoreCandidates ? SCORING.scoreCandidates(res, { iterationRound: 1 }) : null;
         const rawList = (scored?.candidates || res?.matches || []).map(item => item.person || item).filter(Boolean);
-        // 尽量在后续批次优先呈现带真实头像的人物
         const start = (offset * 3) % Math.max(1, rawList.length);
         const ordered = [...rawList.slice(start), ...rawList.slice(0, start)];
         for (const c of ordered) {
@@ -754,36 +750,29 @@
     return results;
   }
 
-  // 🎲 盲盒：随机抽取 2,181 真实人物库里拥有真实头像的创始人！
   function pickRandomPortraitFounder() {
     const inRoom = new Set(STATE.callGuests.map(g => g.key));
     const all = CORPUS?.allPeople?.() || [];
-    const withRealLocalPortrait = all.filter(c => {
+    const withLocal = all.filter(c => {
       if (!c || !c.key || !c.name) return false;
       if (inRoom.has(c.key) || c.key === STATE.lastDiceKey) return false;
       const av = resolveAvatar(c.avatarUrl);
       return Boolean(av && av.startsWith('../portraits/'));
     });
 
-    if (withRealLocalPortrait.length) {
-      const chosen = withRealLocalPortrait[Math.floor(Math.random() * withRealLocalPortrait.length)];
+    if (withLocal.length) {
+      const chosen = withLocal[Math.floor(Math.random() * withLocal.length)];
       STATE.lastDiceKey = chosen.key;
       return corpusToPerson(chosen);
     }
 
-    const withAnyPortrait = all.filter(c => {
-      if (!c || !c.key || !c.name) return false;
-      if (inRoom.has(c.key)) return false;
-      return Boolean(resolveAvatar(c.avatarUrl));
-    });
-
-    if (withAnyPortrait.length) {
-      const chosen = withAnyPortrait[Math.floor(Math.random() * withAnyPortrait.length)];
+    const withAny = all.filter(c => c && c.key && c.name && !inRoom.has(c.key) && Boolean(resolveAvatar(c.avatarUrl)));
+    if (withAny.length) {
+      const chosen = withAny[Math.floor(Math.random() * withAny.length)];
       STATE.lastDiceKey = chosen.key;
       return corpusToPerson(chosen);
     }
 
-    // 兜底：精选里优先挑带真实头像且未入座的创始人
     const featFallback = FEATURED_PEOPLE
       .map(p => findPerson(p.key))
       .filter(p => p && !inRoom.has(p.key) && p.avatarUrl);
@@ -813,21 +802,23 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 实时动态 SVG 绘线：聚光光束 Tether（State 1）+ 光子虚线桥（State 3）
+   * 实时动态 SVG 光束：聚光 Tether（State 1）+ 光子桥（State 3）+ 声场引力线（State 4）
    * -------------------------------------------------------------------------- */
   function drawSpotlightTether() {
     if (STATE.screenState !== 'broadcast') return;
     const svg = root.querySelector('[data-tether-svg]');
     if (!svg) return;
-
     const svgRect = svg.getBoundingClientRect();
-    if (!svgRect.width || !svgRect.height) return;
-
+    if (!svgRect.width || !svgRect.height || window.innerWidth <= 860) {
+      svg.innerHTML = '';
+      return;
+    }
     svg.setAttribute('viewBox', `0 0 ${svgRect.width.toFixed(1)} ${svgRect.height.toFixed(1)}`);
 
-    const orbEl = root.querySelector('.tv26-host-orb canvas') || root.querySelector('.tv26-host-orb');
+    const orbEl = root.querySelector('.tv26-host-orb-wrap canvas') || root.querySelector('.tv26-host-orb-wrap');
+    const escapedId = STATE.hoveredIdeaId && window.CSS?.escape ? CSS.escape(STATE.hoveredIdeaId) : STATE.hoveredIdeaId;
     const targetCard =
-      (STATE.hoveredIdeaId && root.querySelector(`.tv26-float-idea[data-open-idea="${CSS.escape ? CSS.escape(STATE.hoveredIdeaId) : STATE.hoveredIdeaId}"]`)) ||
+      (escapedId && root.querySelector(`.tv26-float-idea[data-open-idea="${escapedId}"]`)) ||
       root.querySelector('.tv26-float-idea.is-airing') ||
       root.querySelector('.tv26-float-idea');
 
@@ -840,90 +831,82 @@
     const cardRect = targetCard.getBoundingClientRect();
 
     const x1 = orbRect.left + orbRect.width / 2 - svgRect.left;
-    const y1 = orbRect.top + orbRect.height * 0.28 - svgRect.top;
+    const y1 = orbRect.top + orbRect.height * 0.25 - svgRect.top;
     const x2 = cardRect.left + cardRect.width / 2 - svgRect.left;
-    const y2 = cardRect.bottom - svgRect.top - 4;
+    const y2 = cardRect.bottom - svgRect.top - 2;
 
-    const dy = Math.max(40, (y1 - y2) * 0.56);
-    const cx1 = x1;
-    const cy1 = y1 - dy;
-    const cx2 = x2;
-    const cy2 = y2 + dy * 0.72;
-
-    const mood = MOODS[STATE.moodIdx] || 'iris';
-    const pal = MOOD_COLORS[mood];
-    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    const dy = Math.max(46, Math.abs(y1 - y2) * 0.54);
+    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 - dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 + dy * 0.72).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    const pal = MOOD_COLORS[MOODS[STATE.moodIdx] || 'iris'];
 
     svg.innerHTML = `
-      <defs>
-        <linearGradient id="tv26TetherGrad" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stop-color="${pal.from}" stop-opacity="0.72"/>
-          <stop offset="52%" stop-color="${pal.mid}" stop-opacity="0.46"/>
-          <stop offset="100%" stop-color="${pal.to}" stop-opacity="0.82"/>
-        </linearGradient>
-        <filter id="tv26TetherGlow" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="4.5" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-      </defs>
-      <path d="${d}" fill="none" stroke="${pal.glow}" stroke-width="5.5" stroke-linecap="round" opacity="0.28" filter="url(#tv26TetherGlow)"/>
-      <path class="tv26-tether-beam" d="${d}" fill="none" stroke="url(#tv26TetherGrad)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8"/>
-      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.5" fill="${pal.to}" opacity="0.92"/>
-      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="10" fill="${pal.to}" opacity="0.18"/>
-      <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.2" fill="${pal.from}" opacity="0.7"/>
+      <path class="tv26-tether-glow" d="${d}" stroke="${pal.from}"/>
+      <path d="${d}"/>
+      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4" fill="${pal.to}" opacity="0.95"/>
+      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="9" fill="${pal.to}" opacity="0.22"/>
     `;
   }
 
   function drawBridgePhotons() {
     if (STATE.screenState !== 'match') return;
     const svg = root.querySelector('[data-bridge-svg]');
-    const wrap = root.querySelector('[data-bridge-visual]');
+    const wrap = root.querySelector('[data-bridge-wrap]');
     if (!svg || !wrap) return;
-
     const svgRect = svg.getBoundingClientRect();
     if (!svgRect.width || !svgRect.height) return;
     svg.setAttribute('viewBox', `0 0 ${svgRect.width.toFixed(1)} ${svgRect.height.toFixed(1)}`);
 
-    const circles = [...wrap.querySelectorAll('.tv26-bridge-circle')];
-    if (circles.length < 2) {
+    const avs = [...wrap.querySelectorAll('.tv26-bridge-av')];
+    if (avs.length < 2) {
       svg.innerHTML = '';
       return;
     }
 
-    const mood = MOODS[STATE.moodIdx] || 'iris';
-    const pal = MOOD_COLORS[mood];
-    const pts = circles.map(c => {
-      const r = c.getBoundingClientRect();
+    const pts = avs.map(el => {
+      const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2 - svgRect.left, y: r.top + r.height / 2 - svgRect.top };
     });
 
-    const paths = [];
+    const segs = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i];
       const b = pts[i + 1];
       const mx = (a.x + b.x) / 2;
-      const arc = i % 2 === 0 ? -24 : 24;
-      const my = (a.y + b.y) / 2 + arc;
+      const my = (a.y + b.y) / 2 + (i % 2 === 0 ? -24 : 24);
       const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-      paths.push(`
-        <path d="${d}" fill="none" stroke="${pal.glow}" stroke-width="4" opacity="0.16" stroke-linecap="round"/>
-        <path class="tv26-photon-path" d="${d}" fill="none" stroke="url(#tv26PhotonGrad)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 7"/>
-      `);
+      segs.push(`<path class="tv26-photon-path" d="${d}"/>`);
+    }
+    svg.innerHTML = segs.join('');
+  }
+
+  function drawCallGravityLines() {
+    if (STATE.screenState !== 'call' || STATE.callSummaryOpen) return;
+    const svg = root.querySelector('[data-call-svg]');
+    const ring = root.querySelector('[data-gravity-ring]');
+    if (!svg || !ring) return;
+    const svgRect = svg.getBoundingClientRect();
+    if (!svgRect.width || !svgRect.height) return;
+    svg.setAttribute('viewBox', `0 0 ${svgRect.width.toFixed(1)} ${svgRect.height.toFixed(1)}`);
+
+    const orbEl = ring.querySelector('.orb-104');
+    const guests = [...ring.querySelectorAll('.tv26-call-av')];
+    if (!orbEl || !guests.length) {
+      svg.innerHTML = '';
+      return;
     }
 
-    svg.innerHTML = `
-      <defs>
-        <linearGradient id="tv26PhotonGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${pal.from}"/>
-          <stop offset="50%" stop-color="${pal.to}"/>
-          <stop offset="100%" stop-color="${pal.mid}"/>
-        </linearGradient>
-      </defs>
-      ${paths.join('')}
-    `;
+    const oRect = orbEl.getBoundingClientRect();
+    const ox = oRect.left + oRect.width / 2 - svgRect.left;
+    const oy = oRect.top + oRect.height / 2 - svgRect.top;
+
+    svg.innerHTML = guests.map(el => {
+      const r = el.getBoundingClientRect();
+      const gx = r.left + r.width / 2 - svgRect.left;
+      const gy = r.top + r.height / 2 - svgRect.top;
+      const node = el.closest('.tv26-call-node');
+      const isActive = node?.classList?.contains('is-speaking');
+      return `<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" style="${isActive ? 'opacity:0.88;stroke-width:2.5' : 'opacity:0.32'}"/>`;
+    }).join('');
   }
 
   function scheduleDynamicSvgs() {
@@ -931,27 +914,25 @@
       requestAnimationFrame(() => {
         if (STATE.screenState === 'broadcast') drawSpotlightTether();
         else if (STATE.screenState === 'match') drawBridgePhotons();
+        else if (STATE.screenState === 'call') drawCallGravityLines();
       });
     });
   }
 
   /* --------------------------------------------------------------------------
-   * 触感换台（调谐器核心：换色相 + 260ms 闪烁扫描 + 换批新灵感）
+   * 触感换台（调谐器：260ms .is-tuning 扫描闪烁 + 昼光色相切换 + 新灵感轮换）
    * -------------------------------------------------------------------------- */
   function tuneChannel() {
     STATE.moodIdx = (STATE.moodIdx + 1) % MOODS.length;
     const filtered = getFilteredIdeas();
     if (filtered.length > 6) {
       STATE.tuneOffset = (STATE.tuneOffset + 3) % filtered.length;
+      STATE.airingIdx = (STATE.airingIdx + 1) % 6;
     } else if (filtered.length > 0) {
       STATE.airingIdx = (STATE.airingIdx + 1) % filtered.length;
     }
-    if (filtered.length > 6) {
-      STATE.airingIdx = (STATE.airingIdx + 1) % 6;
-    }
     STATE.hoveredIdeaId = null;
 
-    // 触发 260ms 模拟-数字换台扫描动画
     STATE.isTuning = true;
     clearTimeout(STATE.tuneTimer);
     playTuneSound();
@@ -959,19 +940,18 @@
 
     render();
 
-    const moodNames = { iris: '极光靛', cyan: '晴空青', emerald: '晨露绿', amber: '琥珀暖' };
-    showToast(`↻ 已换台 · ${moodNames[MOODS[STATE.moodIdx]]} 频道`);
+    const pal = MOOD_COLORS[MOODS[STATE.moodIdx]];
+    showToast(`↻ 已换台 · ${pal.label} 频道`);
 
     STATE.tuneTimer = setTimeout(() => {
       STATE.isTuning = false;
-      root.querySelector('.tv26-screen')?.classList.remove('is-tuning');
       root.querySelector('.tv26-chassis')?.classList.remove('is-tuning');
       syncOrbState();
     }, 260);
   }
 
   /* --------------------------------------------------------------------------
-   * 实时语音通话房逻辑（拖人到指定 Idea / 盲盒空降 / <300ms 瞬时打断）
+   * 实时语音通话房逻辑（拖入指定 Idea / 盲盒空降 / <300ms 瞬时打断）
    * -------------------------------------------------------------------------- */
   function startCallTimer() {
     clearInterval(STATE.callTimer);
@@ -989,7 +969,7 @@
 
   function buildGuestReply(guest, topic, opts = {}) {
     if (opts.fromDice) {
-      return `哈喽！我是盲盒空降的 ${guest.name}（${guest.org}）公开分身。刚好撞上「${topic}」，以我在 ${guest.org} 的一线踩坑经验，咱们不妨从最小可验证切口先碰撞一轮！`;
+      return `哈喽！我是盲盒空降的 ${guest.name}（${guest.org}）公开分身。刚好撞上「${topic}」，以我在 ${guest.org} 的一线经验，咱们先从最小可验证切口碰撞一轮！`;
     }
     const k = guest.key;
     if (k === 'intro:will-davis') {
@@ -1043,16 +1023,13 @@
       STATE.callTopic = topic || defaultTopic;
       startCallTimer();
     } else if (topic && topic !== STATE.callTopic && opts.forceTopic) {
-      // 把人直拖到某条特定 Idea 上时，即使在通话中也切为该精确议题
       STATE.callTopic = topic;
     }
 
     const newlyAdded = [];
     for (const p of resolved) {
       if (!STATE.callGuests.some(g => g.key === p.key)) {
-        if (STATE.callGuests.length >= 4) {
-          STATE.callGuests.shift();
-        }
+        if (STATE.callGuests.length >= 4) STATE.callGuests.shift();
         STATE.callGuests.push(p);
         newlyAdded.push(p);
       }
@@ -1252,26 +1229,26 @@
     const p1 = findPerson(idea.pairKeys?.[0]);
     const p2 = findPerson(idea.pairKeys?.[1]);
     return `
-      <button type="button"
+      <div role="button" tabindex="0"
         class="tv26-float-idea ${isAiring ? 'is-airing' : ''}"
         data-open-idea="${esc(idea.id)}"
         data-idea-dropzone="${esc(idea.id)}"
-        style="--fx:${slot.fx};--fy:${slot.fy};--fdur:${slot.fdur};--fdelay:${slot.fdelay};left:${slot.fx};top:${slot.fy}"
+        style="--fx:${slot.fx};--fy:${slot.fy};--fdur:${slot.fdur};--fdelay:${slot.fdelay}"
         aria-label="${esc(idea.title)}">
-        <span class="tv26-idea-drop-hint" aria-hidden="true">松手直接和 TA 聊这条！</span>
-        <div class="tv26-float-head">
-          <span class="tv26-idea-source">${isAiring ? '● 聚光播报中' : esc(idea.source)}</span>
-        </div>
-        <div class="tv26-idea-title">${esc(idea.title)}</div>
-        <div class="tv26-idea-hook">${esc(idea.hook)}</div>
-        <div class="tv26-idea-foot">
+        ${isAiring ? `<span class="tv26-air-badge">● 正在播报</span>` : ''}
+        <div class="tv26-fi-title">${esc(idea.title)}</div>
+        <div class="tv26-fi-hook">${esc(idea.hook)}</div>
+        <div class="tv26-fi-foot">
+          <span class="tv26-fi-tag">${esc(idea.source)}</span>
           <span class="tv26-mini-stack">
-            ${p1 ? avatarHtml(p1, 'tv26-mini-av') : ''}
-            ${p2 ? avatarHtml(p2, 'tv26-mini-av') : ''}
+            <span class="tv26-mini-stack-avs">
+              ${p1 ? avatarHtml(p1, 'tv26-mini-av', 8) : ''}
+              ${p2 ? avatarHtml(p2, 'tv26-mini-av', 8) : ''}
+            </span>
+            <span>${esc(p1?.short || '')}${p2 ? ` ⇄ ${esc(p2.short)}` : ''}</span>
           </span>
-          <span class="tv26-idea-pair-names">${esc(p1?.short || '')}${p2 ? ` ⇄ ${esc(p2.short)}` : ''}</span>
         </div>
-      </button>
+      </div>
     `;
   }
 
@@ -1285,9 +1262,9 @@
             <p class="tv26-focus-why">${STATE.channelFilter !== 'all'
               ? '当前筛选与数据源授权下没有可播报的灵感，可以切回「全部灵感」或开启更多数据源。'
               : '你关闭了全部信息源，电视台不会凭空编造内容。重新打开任意数据源，或直接丢进一个你的 Idea。'}</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-              ${STATE.channelFilter !== 'all' ? `<button type="button" class="tv26-primary-cta" data-channel-filter="all">切回全部灵感</button>` : ''}
-              <button type="button" class="tv26-ghost-cta" data-open-modal="sources">打开数据源设置</button>
+            <div class="tv26-focus-actions">
+              ${STATE.channelFilter !== 'all' ? `<button type="button" class="tv26-cta-primary" data-channel-filter="all">切回全部灵感</button>` : ''}
+              <button type="button" class="tv26-cta-ghost" data-open-modal="sources">打开数据源设置</button>
             </div>
           </div>
         </div>
@@ -1298,30 +1275,22 @@
     const airing = list[safeIdx];
 
     return `
-      <div class="tv26-broadcast-view">
-        <div class="tv26-screen-top-meta">
-          <span class="tv26-channel-tag">✦ 自由浮空 Idea 星空 · 可直拖右侧头像到任意气泡上开聊</span>
-          <button type="button" class="tv26-add-idea-btn" data-open-modal="add_idea">+ 丢 Idea</button>
-        </div>
+      <div class="tv26-sky-stage" data-sky-stage>
+        <button type="button" class="tv26-add-idea" data-open-modal="add_idea">+ 丢 Idea</button>
 
         <svg class="tv26-tether-svg" data-tether-svg aria-hidden="true"></svg>
 
-        <div class="tv26-sky-stage" data-sky-stage>
-          ${list.map((it, idx) => renderFloatingIdea(it, idx, it.id === airing.id)).join('')}
-        </div>
+        ${list.map((it, idx) => renderFloatingIdea(it, idx, it.id === airing.id)).join('')}
 
-        <div class="tv26-host-bar">
-          <div class="tv26-host-orb">
-            <canvas class="orb-64" data-orb="64" data-orb-variant="nora" aria-hidden="true"></canvas>
-          </div>
-          <div class="tv26-host-copy">
-            <div class="tv26-host-meta">
-              <span class="tv26-eq ${!STATE.paused ? 'is-active' : ''}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="tv26-host-label">${esc(STATE.twinName)} 聚光播报中</span>
+        <div class="tv26-host-podium">
+          <div class="tv26-host-orb-row">
+            <div class="tv26-wave-bars ${STATE.paused ? 'is-idle' : ''}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="tv26-host-orb-wrap" data-chat-airing-now title="轻点直接和 ${esc(STATE.twinName)} 语音聊这条">
+              <canvas class="orb-64" data-orb="64" data-orb-variant="nora" aria-hidden="true"></canvas>
             </div>
-            <span class="tv26-host-line">${esc(airing.broadcastLine)}</span>
+            <button type="button" class="tv26-host-cta" data-open-idea="${esc(airing.id)}">点进这条 →</button>
           </div>
-          <button type="button" class="tv26-host-cta" data-open-idea="${esc(airing.id)}">点进这条 →</button>
+          <p class="tv26-host-sub">${esc(airing.broadcastLine)}</p>
         </div>
       </div>
     `;
@@ -1334,7 +1303,7 @@
       <div class="tv26-focus-view">
         <div class="tv26-view-head">
           <button type="button" class="tv26-back-btn" data-back-broadcast>← 回到星空广播</button>
-          <span class="tv26-idea-source">${esc(idea.source)}</span>
+          <span class="tv26-focus-eyebrow">${esc(idea.source)}</span>
         </div>
 
         <div class="tv26-focus-center">
@@ -1343,8 +1312,8 @@
           <div class="tv26-focus-opp">${esc(idea.opportunity)}</div>
 
           <div class="tv26-focus-actions">
-            <button type="button" class="tv26-primary-cta" data-match-idea-now>✦ 一键为这个 Idea 找人匹配</button>
-            <button type="button" class="tv26-ghost-cta" data-chat-idea-now>🎙 直接和 ${esc(STATE.twinName)} 语音聊聊</button>
+            <button type="button" class="tv26-cta-primary" data-match-idea-now>✦ 一键为这个 Idea 找人匹配</button>
+            <button type="button" class="tv26-cta-ghost" data-chat-idea-now>🎙 直接和 ${esc(STATE.twinName)} 语音聊聊</button>
           </div>
         </div>
       </div>
@@ -1361,64 +1330,60 @@
       <div class="tv26-match-view">
         <div class="tv26-view-head">
           <button type="button" class="tv26-back-btn" data-back-focus>← 返回 Idea</button>
-          <span class="tv26-view-title">为「${esc(idea.title)}」点亮的人 ⇄ 人光子桥</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">为「${esc(idea.title)}」匹配到的人 ⇄ 人关系桥</span>
           <button type="button" class="tv26-back-btn" data-shuffle-match>↻ 换一批</button>
         </div>
 
-        <div class="tv26-match-stage">
-          <div class="tv26-bridge-visual" data-bridge-visual>
+        <div class="tv26-constellation-stage">
+          <div class="tv26-bridge-wrap" data-bridge-wrap>
             <svg class="tv26-bridge-svg" data-bridge-svg aria-hidden="true"></svg>
 
             <div class="tv26-bridge-node">
-              <div class="tv26-bridge-circle is-you">你</div>
+              <div class="tv26-bridge-av is-you">你</div>
               <span class="tv26-bridge-name">你 + ${esc(STATE.twinName)}</span>
               <span class="tv26-bridge-org">发起方</span>
             </div>
 
             ${pA ? `
-              <div class="tv26-bridge-link">
-                <span class="tv26-bridge-rel">${esc(idea.relLeft || '互补协作')}</span>
-              </div>
+              <span class="tv26-bridge-badge">${esc(idea.relLeft || '互补协作')}</span>
               <div class="tv26-bridge-node">
-                ${avatarHtml(pA, 'tv26-bridge-circle')}
+                ${avatarHtml(pA, 'tv26-bridge-av', 20)}
                 <span class="tv26-bridge-name">${esc(pA.name)}</span>
                 <span class="tv26-bridge-org">${esc(pA.org)}</span>
               </div>
             ` : ''}
 
             ${pB ? `
-              <div class="tv26-bridge-link">
-                <span class="tv26-bridge-rel">${esc(idea.relRight || '双人互补')}</span>
-              </div>
+              <span class="tv26-bridge-badge">${esc(idea.relRight || '双人互补')}</span>
               <div class="tv26-bridge-node">
-                ${avatarHtml(pB, 'tv26-bridge-circle')}
+                ${avatarHtml(pB, 'tv26-bridge-av', 20)}
                 <span class="tv26-bridge-name">${esc(pB.name)}</span>
                 <span class="tv26-bridge-org">${esc(pB.org)}</span>
               </div>
             ` : ''}
           </div>
 
-          <div class="tv26-match-cards">
+          <div class="tv26-match-grid">
             ${people.map(p => `
               <div class="tv26-match-card" draggable="true" data-drag-person="${esc(p.key)}">
-                <div class="tv26-match-card-top">
-                  ${avatarHtml(p, 'tv26-match-av')}
-                  <div class="tv26-match-id">
-                    <div class="tv26-match-name">${esc(p.name)}</div>
-                    <div class="tv26-match-role">${esc(p.role)}</div>
+                <div class="tv26-match-head">
+                  ${avatarHtml(p, 'tv26-match-av', 14)}
+                  <div style="min-width:0;flex:1">
+                    <div style="font-size:14px;font-weight:700;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
+                    <div style="font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.role)}</div>
                   </div>
                 </div>
-                <div class="tv26-match-reason">${esc(p.whyDefault)}</div>
-                <div class="tv26-match-foot">
-                  <span class="tv26-status-tag">${esc(p.statusLabel)}</span>
-                  <button type="button" class="tv26-pull-btn" data-pull-to-call="${esc(p.key)}">拉进电话</button>
+                <p class="tv26-match-reason">${esc(p.whyDefault)}</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto">
+                  <span class="tv26-status-pill ${esc(p.statusCls || '')}">${esc(p.statusLabel)}</span>
+                  <button type="button" class="tv26-pull-btn" style="margin-top:0" data-pull-to-call="${esc(p.key)}">拉进电话</button>
                 </div>
               </div>
             `).join('')}
           </div>
 
           ${pA && pB ? `
-            <button type="button" class="tv26-primary-cta" data-call-pair-now>📞 双人一起开麦（3 人圆桌）</button>
+            <button type="button" class="tv26-cta-primary" data-call-pair-now>📞 双人一起开麦（3 人圆桌）</button>
           ` : ''}
         </div>
       </div>
@@ -1432,15 +1397,15 @@
         <div class="tv26-call-view">
           <div class="tv26-call-arena">
             <div class="tv26-outcome-card">
-              <span class="tv26-idea-source" style="align-self:flex-start">通话小结 · 沉淀输出</span>
-              <h2 class="tv26-outcome-title">${esc(sum.title)}</h2>
-              <p class="tv26-outcome-consensus"><b>核心共识：</b>${esc(sum.consensus)}</p>
-              <div class="tv26-outcome-steps">
+              <span class="tv26-focus-eyebrow" style="align-self:flex-start">通话小结 · 沉淀输出</span>
+              <h2 style="margin:0;font-size:21px;font-weight:800;letter-spacing:-0.02em">${esc(sum.title)}</h2>
+              <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--ink-2)"><b>核心共识：</b>${esc(sum.consensus)}</p>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink-2)">
                 ${sum.nextSteps.map(st => `<div>☐ ${esc(st)}</div>`).join('')}
               </div>
-              <div class="tv26-outcome-actions">
-                <button type="button" class="tv26-primary-cta" data-recycle-idea>✦ 变成新 Idea 放回电视广播</button>
-                <button type="button" class="tv26-back-btn" data-back-broadcast>直接回广播</button>
+              <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+                <button type="button" class="tv26-cta-primary" style="height:40px;padding:0 20px;font-size:13px" data-recycle-idea>✦ 变成新 Idea 放回电视广播</button>
+                <button type="button" class="tv26-back-btn" style="height:40px;padding:0 18px" data-back-broadcast>直接回广播</button>
               </div>
             </div>
           </div>
@@ -1452,53 +1417,65 @@
     const ss = String(STATE.callSeconds % 60).padStart(2, '0');
     const latest = STATE.callLines[STATE.callLines.length - 1];
 
-    // 智能建议一位尚未入座圆桌的人，绝不重复推荐已在座嘉宾！
+    // 动态推荐一位尚未入座的嘉宾，绝不重复推荐已在座人物！
     const seatedKeys = new Set(STATE.callGuests.map(g => g.key));
     const suggestPerson = STATE.callGuests.length < 4
       ? FEATURED_PEOPLE.map(p => findPerson(p.key)).find(p => p && !seatedKeys.has(p.key))
       : null;
 
+    // 让 Nora 104px 粒子球自然居于嘉宾队列中央！
+    const leftGuests = STATE.callGuests.filter((_, idx) => idx % 2 === 1);
+    const rightGuests = STATE.callGuests.filter((_, idx) => idx % 2 === 0);
+
+    const renderGuestNode = (g) => `
+      <div class="tv26-call-node ${STATE.activeSpeakerKey === g.key ? 'is-speaking' : ''}">
+        ${avatarHtml(g, 'tv26-call-av', 20)}
+        <button type="button" class="tv26-eject-btn" data-eject-guest="${esc(g.key)}" title="请出通话">✕</button>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <span style="font-size:12.5px;font-weight:700;color:var(--ink-1);white-space:nowrap">${esc(g.name)}</span>
+          <span style="font-size:10.5px;color:var(--ink-3);white-space:nowrap">${esc(g.statusLabel)}</span>
+        </div>
+      </div>
+    `;
+
     return `
       <div class="tv26-call-view">
         <div class="tv26-view-head">
-          <div class="tv26-call-head-left">
-            <span class="tv26-live-pill"><span class="tv26-live-beacon"></span><span>通话中</span><span class="num-mono" data-call-clock>${mm}:${ss}</span></span>
-            <span class="tv26-call-topic-label">主题：${esc(STATE.callTopic)}</span>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <span class="tv26-live-pill"><span class="tv26-beacon"></span><span>通话中</span><span class="num-mono" data-call-clock>${mm}:${ss}</span></span>
+            <span style="font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">主题：${esc(STATE.callTopic)}</span>
           </div>
           <button type="button" class="tv26-hangup-btn" data-hangup-call>挂断并沉淀</button>
         </div>
 
         <div class="tv26-call-arena">
-          <div class="tv26-call-orbit" data-guest-count="${STATE.callGuests.length}">
-            <div class="tv26-call-node is-center-orb ${STATE.activeSpeakerKey === 'nora' ? 'is-speaking' : ''}">
-              <div class="tv26-call-orb-wrap">
-                <canvas class="orb-104" data-orb="104" data-orb-variant="nora" aria-hidden="true"></canvas>
+          <div class="tv26-gravity-ring" data-gravity-ring>
+            <svg class="tv26-call-svg" data-call-svg aria-hidden="true"></svg>
+
+            ${leftGuests.map(renderGuestNode).join('')}
+
+            <div class="tv26-call-node ${STATE.activeSpeakerKey === 'nora' ? 'is-speaking' : ''}">
+              <canvas class="orb-104" data-orb="104" data-orb-variant="nora" aria-hidden="true"></canvas>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+                <span style="font-size:13px;font-weight:700;color:var(--ink-1)">${esc(STATE.twinName)}</span>
+                <span style="font-size:10.5px;color:var(--ink-3)">你的 1:1 分身</span>
               </div>
-              <span class="tv26-call-name">${esc(STATE.twinName)}</span>
-              <span class="tv26-call-role">你的 1:1 分身</span>
             </div>
 
-            ${STATE.callGuests.map((g, idx) => `
-              <div class="tv26-call-node is-guest ${STATE.activeSpeakerKey === g.key ? 'is-speaking' : ''}" data-guest-slot="${idx}">
-                <div class="tv26-call-av" data-init="${esc(g.initials || initialsOf(g.name))}">${avatarInnerHtml(g)}</div>
-                <button type="button" class="tv26-call-eject" data-eject-guest="${esc(g.key)}" title="请出通话">✕</button>
-                <span class="tv26-call-name">${esc(g.name)}</span>
-                <span class="tv26-call-role">${esc(g.statusLabel)}</span>
-              </div>
-            `).join('')}
+            ${rightGuests.map(renderGuestNode).join('')}
           </div>
 
-          <div class="tv26-call-subtitles">
-            <span class="tv26-call-speaker-pill">${esc(latest?.speakerName || `${STATE.twinName} · 实时语音已接通`)}</span>
-            <p class="tv26-call-line">${esc(latest?.text || '随时开口打断，或继续把右侧的人拖进电视加入圆桌。')}</p>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;max-width:700px">
+            <span class="tv26-status-pill is-iris">${esc(latest?.speakerName || `${STATE.twinName} · 实时语音已接通`)}</span>
+            <p class="tv26-call-sub">${esc(latest?.text || '随时开口打断，或继续把右侧的人拖进电视加入圆桌。')}</p>
           </div>
 
-          <div class="tv26-quick-voice-row">
+          <div class="tv26-voice-chips">
             <button type="button" class="tv26-voice-chip" data-quick-say="这个方向最容易踩的坑是什么？">🎙 问问最容易踩的坑</button>
             <button type="button" class="tv26-voice-chip" data-quick-say="怎么设计一个低摩擦的小额试跑？">🎙 怎么先低摩擦试跑？</button>
             ${suggestPerson
-              ? `<button type="button" class="tv26-voice-chip is-invite" data-quick-add-person="${esc(suggestPerson.key)}">+ 拉 ${esc(suggestPerson.short)} 进圆桌</button>`
-              : `<button type="button" class="tv26-voice-chip is-invite" data-serendipity-dice>🎲 再抽一位盲盒</button>`}
+              ? `<button type="button" class="tv26-voice-chip" data-quick-add-person="${esc(suggestPerson.key)}">+ 拉 ${esc(suggestPerson.short)} 进圆桌</button>`
+              : `<button type="button" class="tv26-voice-chip" data-serendipity-dice>🎲 再抽一位盲盒</button>`}
           </div>
         </div>
       </div>
@@ -1506,7 +1483,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 渲染独立轻量弹窗（⚡ 模型/API 2-Tab、⚙ 数据源、🔍 2,181 搜人、+ 丢 Idea）
+   * 渲染独立纯净弹窗（⚡ 模型/API 2-Tab、⚙ 数据源、🔍 2,181 搜人、+ 丢 Idea）
    * -------------------------------------------------------------------------- */
   function renderModal() {
     if (!STATE.modal) return '';
@@ -1535,87 +1512,89 @@
               <button type="button" class="tv26-tab-btn ${STATE.modelsTab === 'byok' ? 'is-on' : ''}" data-models-tab="byok">添加我的模型 / 接 API</button>
             </div>
 
-            ${STATE.modelsTab === 'paid' ? `
-              <div class="tv26-plan-row">
-                ${plans.map(pl => `
-                  <button type="button" class="tv26-plan-card ${mState.planId === pl.id ? 'is-on' : ''}" data-set-plan="${pl.id}">
-                    <strong style="font-size:13.5px">${pl.name}</strong>
-                    <span class="num-mono" style="font-size:14px;font-weight:700;color:var(--iris,#4F46E5)">${pl.price}</span>
-                    <span style="font-size:11.5px;color:var(--ink-3,#5C6578)">${pl.desc}</span>
-                  </button>
-                `).join('')}
-              </div>
-
-              <div class="tv26-modal-list">
-                ${allModels.filter(m => !m.isCustom).map(m => {
-                  const active = mState.routes.broadcastHost === m.id;
-                  return `
-                    <div class="tv26-list-row">
-                      <div style="min-width:0">
-                        <div style="font-size:13.5px;font-weight:650">${esc(m.name)} <span class="num-mono" style="font-size:11px;color:var(--ink-3,#5C6578)">${m.priceInPer1M ? `$${m.priceInPer1M}/1M` : '免费'}</span></div>
-                        <div style="font-size:12px;color:var(--ink-3,#5C6578)">${esc(m.tagline)}</div>
-                      </div>
-                      ${m.unlocked
-                        ? `<button type="button" class="tv26-pull-btn" style="background:${active ? 'var(--live-deep,#047857)' : 'var(--obsidian,#0B0D12)'}" data-use-model="${esc(m.id)}">${active ? '使用中 ✓' : '启用'}</button>`
-                        : `<button type="button" class="tv26-back-btn" data-set-plan="${m.tier === 'ultra' ? 'studio_ultra' : 'pro_broadcast'}">解锁 ${m.tier.toUpperCase()}</button>`}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-              <div style="font-size:11.5px;color:var(--ink-3,#5C6578)">当前为 Demo 套餐预览（无真实扣费）· 剩余体验额度：<b class="num-mono">${mState.creditsRemaining}</b></div>
-            ` : `
-              <div class="tv26-preset-row">
-                <button type="button" class="tv26-back-btn" data-byok-preset="openai">OpenAI 兼容</button>
-                <button type="button" class="tv26-back-btn" data-byok-preset="deepseek">DeepSeek</button>
-                <button type="button" class="tv26-back-btn" data-byok-preset="anthropic">Anthropic</button>
-                <button type="button" class="tv26-back-btn" data-byok-preset="gemini">Gemini</button>
-                <button type="button" class="tv26-back-btn" data-byok-preset="ollama">本地 Ollama</button>
-              </div>
-
-              <form class="tv26-modal-form" data-byok-form>
-                <div class="tv26-form-grid">
-                  <input type="text" class="tv26-input" name="name" placeholder="显示名称（如：我的 DeepSeek）" required>
-                  <select class="tv26-input" name="format">
-                    <option value="openai">OpenAI 兼容协议</option>
-                    <option value="anthropic">Anthropic 协议</option>
-                    <option value="gemini">Google Gemini 协议</option>
-                    <option value="custom">自定义端点</option>
-                  </select>
-                  <input type="url" class="tv26-input" name="baseUrl" value="https://api.openai.com/v1" placeholder="Base URL" required>
-                  <input type="text" class="tv26-input" name="modelId" value="gpt-4o-mini" placeholder="模型 ID（如 gpt-4o / deepseek-chat）" required>
-                </div>
-                <input type="password" class="tv26-input" name="apiKey" placeholder="API Key（仅保存在你的浏览器本地，绝不上传）">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-                  <button type="button" class="tv26-ghost-cta" style="color:var(--coral,#E11D48);padding:0 8px" data-wipe-keys>清空本地 Key</button>
-                  <button type="submit" class="tv26-primary-cta" style="height:38px;padding:0 20px;font-size:13px">+ 添加并设为默认</button>
-                </div>
-              </form>
-
-              ${allModels.filter(m => m.isCustom).length ? `
-                <div class="tv26-modal-list" style="margin-top:4px">
-                  <div style="font-size:12px;font-weight:650;color:var(--ink-2,#3A4252)">已接入的自有模型</div>
-                  ${allModels.filter(m => m.isCustom).map(m => `
-                    <div class="tv26-list-row">
-                      <div style="min-width:0">
-                        <div style="font-size:13px;font-weight:650">${esc(m.name)} <span class="num-mono" style="font-size:11px;color:var(--live-deep,#047857)">${esc(m.maskedApiKey || '本地无 Key')}</span></div>
-                        <div style="font-size:11.5px;color:var(--ink-3,#5C6578);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.baseUrl)} · ${esc(m.modelId)}</div>
-                      </div>
-                      <div style="display:flex;gap:6px;flex:none">
-                        <button type="button" class="tv26-back-btn" data-test-model="${esc(m.id)}">测通</button>
-                        <button type="button" class="tv26-pull-btn" data-use-model="${esc(m.id)}">${mState.routes.broadcastHost === m.id ? '使用中 ✓' : '启用'}</button>
-                        <button type="button" class="tv26-close" style="width:28px;height:28px" data-remove-model="${esc(m.id)}">✕</button>
-                      </div>
-                    </div>
+            <div class="tv26-modal-body">
+              ${STATE.modelsTab === 'paid' ? `
+                <div class="tv26-plan-row">
+                  ${plans.map(pl => `
+                    <button type="button" class="tv26-plan-card ${mState.planId === pl.id ? 'is-on' : ''}" data-set-plan="${pl.id}">
+                      <strong style="font-size:13.5px">${pl.name}</strong>
+                      <span class="num-mono" style="font-size:14px;font-weight:700;color:var(--iris)">${pl.price}</span>
+                      <span style="font-size:11.5px;color:var(--ink-3)">${pl.desc}</span>
+                    </button>
                   `).join('')}
                 </div>
-              ` : ''}
 
-              ${STATE.modelTestResult ? `
-                <div class="tv26-list-row" style="background:${STATE.modelTestResult.ok ? 'var(--live-soft,rgba(16,185,129,0.12))' : 'var(--amber-soft,rgba(217,119,6,0.11))'};font-size:12.5px">
-                  <span><b>${esc(STATE.modelTestResult.modelName || '测通结果')}：</b>${esc(STATE.modelTestResult.message || STATE.modelTestResult.status)}</span>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  ${allModels.filter(m => !m.isCustom).map(m => {
+                    const active = mState.routes.broadcastHost === m.id;
+                    return `
+                      <div class="tv26-list-row">
+                        <div style="min-width:0">
+                          <div style="font-size:13.5px;font-weight:700">${esc(m.name)} <span class="num-mono" style="font-size:11px;color:var(--ink-3)">${m.priceInPer1M ? `$${m.priceInPer1M}/1M` : '免费'}</span></div>
+                          <div style="font-size:12px;color:var(--ink-3)">${esc(m.tagline)}</div>
+                        </div>
+                        ${m.unlocked
+                          ? `<button type="button" class="tv26-pull-btn" style="margin-top:0;background:${active ? 'var(--emerald-deep)' : 'var(--obsidian)'};color:#fff" data-use-model="${esc(m.id)}">${active ? '使用中 ✓' : '启用'}</button>`
+                          : `<button type="button" class="tv26-back-btn" data-set-plan="${m.tier === 'ultra' ? 'studio_ultra' : 'pro_broadcast'}">解锁 ${m.tier.toUpperCase()}</button>`}
+                      </div>
+                    `;
+                  }).join('')}
                 </div>
-              ` : ''}
-            `}
+                <div style="font-size:11.5px;color:var(--ink-3)">当前为 Demo 套餐预览（无真实扣费）· 剩余体验额度：<b class="num-mono">${mState.creditsRemaining}</b></div>
+              ` : `
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="tv26-back-btn" data-byok-preset="openai">OpenAI 兼容</button>
+                  <button type="button" class="tv26-back-btn" data-byok-preset="deepseek">DeepSeek</button>
+                  <button type="button" class="tv26-back-btn" data-byok-preset="anthropic">Anthropic</button>
+                  <button type="button" class="tv26-back-btn" data-byok-preset="gemini">Gemini</button>
+                  <button type="button" class="tv26-back-btn" data-byok-preset="ollama">本地 Ollama</button>
+                </div>
+
+                <form style="display:flex;flex-direction:column;gap:10px" data-byok-form>
+                  <div class="tv26-form-grid">
+                    <input type="text" class="tv26-input" name="name" placeholder="显示名称（如：我的 DeepSeek）" required>
+                    <select class="tv26-input" name="format">
+                      <option value="openai">OpenAI 兼容协议</option>
+                      <option value="anthropic">Anthropic 协议</option>
+                      <option value="gemini">Google Gemini 协议</option>
+                      <option value="custom">自定义端点</option>
+                    </select>
+                    <input type="url" class="tv26-input" name="baseUrl" value="https://api.openai.com/v1" placeholder="Base URL" required>
+                    <input type="text" class="tv26-input" name="modelId" value="gpt-4o-mini" placeholder="模型 ID（如 gpt-4o / deepseek-chat）" required>
+                  </div>
+                  <input type="password" class="tv26-input" name="apiKey" placeholder="API Key（仅保存在你的浏览器本地，绝不上传）">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                    <button type="button" class="tv26-cta-ghost" style="height:36px;color:var(--coral);padding:0 12px;font-size:12.5px" data-wipe-keys>清空本地 Key</button>
+                    <button type="submit" class="tv26-cta-primary" style="height:38px;padding:0 20px;font-size:13px">+ 添加并设为默认</button>
+                  </div>
+                </form>
+
+                ${allModels.filter(m => m.isCustom).length ? `
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-2)">已接入的自有模型</div>
+                    ${allModels.filter(m => m.isCustom).map(m => `
+                      <div class="tv26-list-row">
+                        <div style="min-width:0">
+                          <div style="font-size:13px;font-weight:700">${esc(m.name)} <span class="num-mono" style="font-size:11px;color:var(--emerald-deep)">${esc(m.maskedApiKey || '本地无 Key')}</span></div>
+                          <div style="font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.baseUrl)} · ${esc(m.modelId)}</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex:none;align-items:center">
+                          <button type="button" class="tv26-back-btn" style="height:30px;padding:0 10px" data-test-model="${esc(m.id)}">测通</button>
+                          <button type="button" class="tv26-pull-btn" style="margin-top:0;height:30px" data-use-model="${esc(m.id)}">${mState.routes.broadcastHost === m.id ? '使用中 ✓' : '启用'}</button>
+                          <button type="button" class="tv26-close" style="width:28px;height:28px;flex:0 0 28px" data-remove-model="${esc(m.id)}">✕</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                ${STATE.modelTestResult ? `
+                  <div class="tv26-list-row" style="background:${STATE.modelTestResult.ok ? 'var(--emerald-soft)' : 'var(--amber-soft)'};font-size:12.5px">
+                    <span><b>${esc(STATE.modelTestResult.modelName || '测通结果')}：</b>${esc(STATE.modelTestResult.message || STATE.modelTestResult.status)}</span>
+                  </div>
+                ` : ''}
+              `}
+            </div>
           </section>
         </div>
       `;
@@ -1639,23 +1618,25 @@
               </div>
               <button type="button" class="tv26-close" data-close-modal>✕</button>
             </div>
-            <form style="display:flex;gap:8px" data-twin-name-form>
-              <input type="text" class="tv26-input" name="twinName" value="${esc(STATE.twinName)}" placeholder="给你的 1:1 分身起个名字">
-              <button type="submit" class="tv26-pull-btn" style="height:38px;padding:0 16px">改名</button>
-            </form>
-            <div class="tv26-modal-list">
-              ${defs.map(d => {
-                const on = STATE.scopes.has(d.id);
-                return `
-                  <div class="tv26-list-row">
-                    <div>
-                      <div style="font-size:13.5px;font-weight:650">${d.name}</div>
-                      <div style="font-size:12px;color:var(--ink-3,#5C6578)">${d.desc}</div>
+            <div class="tv26-modal-body">
+              <form style="display:flex;gap:8px" data-twin-name-form>
+                <input type="text" class="tv26-input" name="twinName" value="${esc(STATE.twinName)}" placeholder="给你的 1:1 分身起个名字">
+                <button type="submit" class="tv26-pull-btn" style="margin-top:0;height:38px;padding:0 18px;background:var(--obsidian);color:#fff;flex:none">改名</button>
+              </form>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${defs.map(d => {
+                  const on = STATE.scopes.has(d.id);
+                  return `
+                    <div class="tv26-list-row">
+                      <div>
+                        <div style="font-size:13.5px;font-weight:700">${d.name}</div>
+                        <div style="font-size:12px;color:var(--ink-3)">${d.desc}</div>
+                      </div>
+                      <button type="button" class="tv26-pull-btn" style="margin-top:0;flex:none;background:${on ? 'var(--emerald-deep)' : 'rgba(15,23,42,0.12)'};color:${on ? '#fff' : 'var(--ink-2)'}" data-toggle-scope="${d.id}">${on ? '已开启' : '已暂停'}</button>
                     </div>
-                    <button type="button" class="tv26-pull-btn" style="background:${on ? 'var(--live-deep,#047857)' : 'rgba(15,23,42,0.16)'};color:${on ? '#fff' : 'var(--ink-2,#3A4252)'}" data-toggle-scope="${d.id}">${on ? '已开启' : '已暂停'}</button>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+              </div>
             </div>
           </section>
         </div>
@@ -1675,19 +1656,19 @@
               <button type="button" class="tv26-close" data-close-modal>✕</button>
             </div>
             <input type="search" class="tv26-input" data-people-search-input value="${esc(STATE.searchQuery)}" placeholder="例如：Saurav、Yuriy、Harry、AI、Fintech…">
-            <div class="tv26-modal-list is-scroll">
+            <div class="tv26-modal-body">
               ${results.length ? results.map(p => `
                 <div class="tv26-list-row">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                    ${avatarHtml(p, 'tv26-match-av')}
+                    ${avatarHtml(p, 'tv26-match-av', 14)}
                     <div style="min-width:0">
-                      <div style="font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
-                      <div style="font-size:12px;color:var(--ink-3,#5C6578);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.role)}</div>
+                      <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
+                      <div style="font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.role)}</div>
                     </div>
                   </div>
-                  <button type="button" class="tv26-pull-btn" data-pull-to-call="${esc(p.key)}">拉进电视开麦</button>
+                  <button type="button" class="tv26-pull-btn" style="margin-top:0;flex:none" data-pull-to-call="${esc(p.key)}">拉进电视开麦</button>
                 </div>
-              `).join('') : `<div style="padding:18px;text-align:center;color:var(--ink-3,#5C6578);font-size:13px">未找到匹配人物，换个关键词试试</div>`}
+              `).join('') : `<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:13px">未找到匹配人物，换个关键词试试</div>`}
             </div>
           </section>
         </div>
@@ -1705,11 +1686,11 @@
               </div>
               <button type="button" class="tv26-close" data-close-modal>✕</button>
             </div>
-            <form class="tv26-modal-form" data-add-idea-form>
+            <form style="display:flex;flex-direction:column;gap:12px" data-add-idea-form>
               <input type="text" class="tv26-input" name="title" placeholder="一句话写下你的念头（如：找做 AI 语音硬件的实战合伙人）" required>
               <div style="display:flex;justify-content:flex-end;gap:8px">
                 <button type="button" class="tv26-back-btn" data-close-modal>取消</button>
-                <button type="submit" class="tv26-primary-cta" style="height:38px;padding:0 20px;font-size:13px">放进电视并立即找人 →</button>
+                <button type="submit" class="tv26-cta-primary" style="height:38px;padding:0 20px;font-size:13px">放进电视并立即找人 →</button>
               </div>
             </form>
           </section>
@@ -1749,88 +1730,91 @@
       <header class="tv26-topbar">
         <div class="tv26-brand-group">
           <div class="tv26-brand">
-            <span class="tv26-brand-dot" aria-hidden="true"></span>
+            <span class="tv26-brand-orb" aria-hidden="true"></span>
             <span>天神 TV</span>
           </div>
           <button type="button" class="tv26-live-pill ${STATE.paused ? 'is-paused' : ''}" data-toggle-pause title="暂停或恢复电视自动轮播">
-            <span class="tv26-live-beacon" aria-hidden="true"></span>
+            <span class="tv26-beacon" aria-hidden="true"></span>
             <span>${STATE.screenState === 'call' ? '通话中' : STATE.paused ? '已暂停' : '直播中'}</span>
           </button>
         </div>
 
         <div class="tv26-top-actions">
-          <button type="button" class="tv26-icon-pill ${STATE.soundOn ? 'is-on' : ''}" data-toggle-sound>
+          <button type="button" class="tv26-pill ${STATE.soundOn ? 'is-on' : ''}" data-toggle-sound>
             <span>${STATE.soundOn ? '🔊' : '🔇'}</span>
-            <span class="tv26-icon-label">${STATE.soundOn ? '声音已开' : '声音'}</span>
+            <span>${STATE.soundOn ? '声音已开' : '声音'}</span>
           </button>
-          <button type="button" class="tv26-icon-pill ${activeM && activeM.id !== 'loka-core-local' ? 'is-accent' : ''}" data-open-modal="models">
+          <button type="button" class="tv26-pill ${activeM && activeM.id !== 'loka-core-local' ? 'is-accent' : ''}" data-open-modal="models">
             <span>⚡</span>
-            <span class="tv26-icon-label">${esc(activeMLabel)}</span>
+            <span>${esc(activeMLabel)}</span>
           </button>
-          <button type="button" class="tv26-icon-pill" data-open-modal="sources">
+          <button type="button" class="tv26-pill" data-open-modal="sources">
             <span>⚙</span>
-            <span class="tv26-icon-label">数据源</span>
+            <span>数据源</span>
           </button>
         </div>
       </header>
 
       <div class="tv26-main-row">
-        <!-- 区块 A：立体浮空未来电视机光学巨幕 + 触感下巴调谐器 -->
-        <section class="tv26-chassis ${STATE.dragDepth > 0 && !STATE.dropTargetIdeaId ? 'is-drag-over' : ''} ${STATE.isTuning ? 'is-tuning' : ''}" data-tv-dropzone data-mood="${mood}" aria-label="天神电视机主屏">
-          <div class="tv26-screen ${STATE.isTuning ? 'is-tuning' : ''}">
+        <!-- 区块 A：立体陶瓷玻璃未来电视机光学巨幕 + 触感下巴调谐器 -->
+        <section class="tv26-chassis ${STATE.dragDepth > 0 && !STATE.dropTargetIdeaId ? 'is-drag-over' : ''} ${STATE.isTuning ? 'is-tuning' : ''}" data-tv-dropzone aria-label="天神电视机主屏">
+          <span class="tv26-led" aria-hidden="true"></span>
+          <span class="tv26-bezel-meta" aria-hidden="true">TIANSHEN · V2</span>
+
+          <div class="tv26-screen">
+            <div class="tv26-aurora" aria-hidden="true">
+              <div class="tv26-aurora-orb-1"></div>
+              <div class="tv26-aurora-orb-2"></div>
+            </div>
+
             ${screenInner}
-            ${STATE.dragDepth > 0 && !STATE.dropTargetIdeaId ? `
-              <div class="tv26-drop-veil">
-                <span class="tv26-drop-veil-badge">松手拉进电视 · 立刻开启语音通话</span>
-                <span class="tv26-drop-veil-sub">精准拖到某张浮空 Idea 上，还可直接带着该议题开聊</span>
-              </div>
-            ` : ''}
+
+            <div class="tv26-drop-portal ${STATE.dragDepth > 0 && !STATE.dropTargetIdeaId ? 'is-active' : ''}" aria-hidden="true">
+              <span class="tv26-drop-portal-label">松手拉进电视 · 立刻开启语音通话</span>
+            </div>
           </div>
 
           <div class="tv26-chin" aria-label="电视频道调谐器">
-            <div class="tv26-tuner-pills">
+            <div class="tv26-chin-channels">
               ${CHANNELS.map(ch => `
-                <button type="button" class="tv26-tuner-pill ${STATE.channelFilter === ch.id ? 'is-on is-active' : ''}" data-channel-filter="${ch.id}">${ch.label}</button>
+                <button type="button" class="tv26-tuner-pill ${STATE.channelFilter === ch.id ? 'is-active' : ''}" data-channel-filter="${ch.id}">${ch.label}</button>
               `).join('')}
             </div>
-            <button type="button" class="tv26-tune-btn" data-tune-channel title="换台切换频道情绪与新灵感">换台 ↻</button>
+            <button type="button" class="tv26-tune-btn" data-tune-channel title="换台切换昼光色相与新灵感">换台 ↻</button>
           </div>
         </section>
 
-        <!-- 区块 B：右侧圆形可拖拽人脉轨 + 🎲 盲盒按钮 -->
+        <!-- 区块 B：右侧圆形可拖拽人脉轨 + 🎲 盲盒 -->
         <aside class="tv26-people-rail" aria-label="可拖拽人脉轨">
-          <button type="button" class="tv26-search-circle" data-open-modal="search" title="搜索全部 2,181 位真实人物">
-            <span>🔍</span>
-            <span class="tv26-search-badge">${STATE.corpusCount.toLocaleString()}</span>
+          <button type="button" class="tv26-rail-circle" data-open-modal="search" title="搜索全部 2,181 位真实人物">
+            <span style="font-size:15px;line-height:1">🔍</span>
+            <span class="num-mono" style="font-size:9px">${STATE.corpusCount.toLocaleString()}</span>
           </button>
 
           ${railPeople.map(p => `
             <button type="button" class="tv26-rail-person" draggable="true" data-drag-person="${esc(p.key)}" data-pull-to-call="${esc(p.key)}" title="拖到指定浮空 Idea 或大屏任意处，立刻语音开聊">
-              <div class="tv26-rail-circle tv26-rail-av" data-init="${esc(p.initials || initialsOf(p.name))}">
-                ${avatarInnerHtml(p)}
-                <span class="tv26-rail-online" aria-hidden="true"></span>
-              </div>
+              ${avatarHtml(p, 'tv26-rail-av', 14)}
+              <span class="tv26-online-dot" aria-hidden="true"></span>
               <span class="tv26-rail-name">${esc(p.short)}</span>
             </button>
           `).join('')}
 
-          <button type="button" class="tv26-rail-person" data-serendipity-dice title="随机抽取 2,181 位真实创始人中带头像的一位空降开麦">
-            <div class="tv26-rail-circle is-dice" aria-hidden="true">🎲</div>
-            <span class="tv26-rail-name">盲盒</span>
+          <button type="button" class="tv26-rail-circle is-dice" data-serendipity-dice title="随机抽取 2,181 位真实创始人中带头像的一位空降开麦" style="background:linear-gradient(145deg,rgba(255,255,255,0.96),rgba(238,242,255,0.92));border:1px solid rgba(79,70,229,0.22);box-shadow:0 8px 20px -8px rgba(79,70,229,0.34)">
+            <span style="font-size:18px;line-height:1">🎲</span>
+            <span style="font-size:9.5px;color:var(--iris)">盲盒</span>
           </button>
         </aside>
       </div>
 
-      <!-- 区块 C：极简电视遥控器 / 语音底栏 -->
+      <!-- 区块 C：极简悬浮语音遥控器 -->
       <footer class="tv26-remote-wrap">
         <div class="tv26-remote">
-          <button type="button" class="tv26-mic-btn ${STATE.micActive ? 'is-listening' : ''}" data-toggle-mic title="点击或按空格键随时说话打断">
-            <span>🎙</span>
-            <span>${STATE.micActive ? '正在听…' : '说话 / 打断'}</span>
+          <button type="button" class="tv26-mic-btn ${STATE.micActive ? 'is-listening' : ''}" data-toggle-mic title="点击或按空格键随时说话打断" aria-label="说话或打断">
+            🎙
           </button>
           <form class="tv26-remote-form" data-remote-form>
             <input type="text" class="tv26-remote-input" data-remote-input placeholder="随时插句话，或把右边的人拖到任意浮空 Idea 上直接开麦…">
-            <button type="submit" class="tv26-send-btn" title="发送插话">↵</button>
+            <button type="submit" class="tv26-send-btn" title="发送插话">发送</button>
           </form>
         </div>
       </footer>
@@ -1844,7 +1828,6 @@
       syncOrbState();
     } catch {}
 
-    // 恢复输入焦点
     if (keepSearchFocus) {
       const inp = root.querySelector('[data-people-search-input]');
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
@@ -1858,17 +1841,26 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 事件绑定（含 3D 倾斜、直拖上具体 Idea、水波纹、调谐器、盲盒、弹窗）
+   * 事件绑定（3D 光标视差、直拖指定 Idea、液态水波纹、调谐器、盲盒、弹窗）
    * -------------------------------------------------------------------------- */
   function bindEvents() {
     const dropzone = root.querySelector('[data-tv-dropzone]');
+    const portal = dropzone?.querySelector('.tv26-drop-portal');
+
+    function syncPortalVisual() {
+      const show = STATE.dragDepth > 0 && !STATE.dropTargetIdeaId;
+      dropzone?.classList.toggle('is-drag-over', show);
+      portal?.classList.toggle('is-active', show);
+    }
 
     function clearDropVisuals() {
       STATE.dragDepth = 0;
       STATE.dropTargetIdeaId = null;
-      dropzone?.classList.remove('is-drag-over');
-      dropzone?.querySelector('.tv26-drop-veil')?.remove();
-      root.querySelectorAll('.tv26-float-idea.is-drop-target').forEach(el => el.classList.remove('is-drop-target'));
+      syncPortalVisual();
+      root.querySelectorAll('.tv26-float-idea.is-drop-target').forEach(el => {
+        el.classList.remove('is-drop-target');
+        el.querySelector('.tv26-drop-badge')?.remove();
+      });
     }
 
     function readDraggedKey(e) {
@@ -1879,22 +1871,26 @@
       );
     }
 
-    // 1. 浮空 Idea 专属交互：3D 光标视差倾斜 + 聚光灯吸附 + 直拖放进该 Idea 开聊！
+    // 1. 浮空 Idea 专属交互：3D 视差倾斜(--rx/--ry) + 聚光灯吸附 + 直拖该 Idea 开麦！
     root.querySelectorAll('.tv26-float-idea').forEach(card => {
       const ideaId = card.getAttribute('data-open-idea');
       let cardDragDepth = 0;
 
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+
       card.addEventListener('pointermove', (e) => {
-        if (STATE.draggingKey) return;
+        if (STATE.draggingKey || window.innerWidth <= 860) return;
         const r = card.getBoundingClientRect();
         if (!r.width || !r.height) return;
         const nx = (e.clientX - r.left) / r.width - 0.5;
         const ny = (e.clientY - r.top) / r.height - 0.5;
-        const rx = (-ny * 9).toFixed(2);
-        const ry = (nx * 10).toFixed(2);
-        card.style.setProperty('--mx', `${((nx + 0.5) * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${((ny + 0.5) * 100).toFixed(1)}%`);
-        card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-6px) scale(1.03)`;
+        card.style.setProperty('--rx', `${(-ny * 9).toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${(nx * 11).toFixed(2)}deg`);
       });
 
       card.addEventListener('pointerenter', () => {
@@ -1903,7 +1899,8 @@
       });
 
       card.addEventListener('pointerleave', () => {
-        card.style.transform = '';
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
         if (STATE.hoveredIdeaId === ideaId) {
           STATE.hoveredIdeaId = null;
           drawSpotlightTether();
@@ -1917,8 +1914,16 @@
         cardDragDepth += 1;
         STATE.dropTargetIdeaId = ideaId;
         card.classList.add('is-drop-target');
-        dropzone?.classList.remove('is-drag-over');
-        dropzone?.querySelector('.tv26-drop-veil')?.remove();
+        // 移除可能重叠的“正在播报”角标并显示“松手直接和 TA 聊这条！”
+        const air = card.querySelector('.tv26-air-badge');
+        if (air) air.style.opacity = '0';
+        if (!card.querySelector('.tv26-drop-badge')) {
+          const b = document.createElement('span');
+          b.className = 'tv26-drop-badge';
+          b.textContent = '松手直接和 TA 聊这条！';
+          card.prepend(b);
+        }
+        syncPortalVisual();
         STATE.hoveredIdeaId = ideaId;
         drawSpotlightTether();
       });
@@ -1934,7 +1939,11 @@
         cardDragDepth = Math.max(0, cardDragDepth - 1);
         if (cardDragDepth === 0) {
           card.classList.remove('is-drop-target');
+          card.querySelector('.tv26-drop-badge')?.remove();
+          const air = card.querySelector('.tv26-air-badge');
+          if (air) air.style.opacity = '';
           if (STATE.dropTargetIdeaId === ideaId) STATE.dropTargetIdeaId = null;
+          syncPortalVisual();
         }
       });
 
@@ -1964,20 +1973,12 @@
       });
     });
 
-    // 2. 电视机整屏拖拽接收（落到空白处触发水波纹并开聊当前播报 Idea）
+    // 2. 电视机整屏拖拽接收（落到空白处触发 .tv26-splash 水波纹并开聊当前播报 Idea）
     if (dropzone) {
       dropzone.addEventListener('dragenter', (e) => {
         e.preventDefault();
         STATE.dragDepth += 1;
-        if (!STATE.dropTargetIdeaId) {
-          dropzone.classList.add('is-drag-over');
-          if (!dropzone.querySelector('.tv26-drop-veil')) {
-            const veil = document.createElement('div');
-            veil.className = 'tv26-drop-veil';
-            veil.innerHTML = '<span class="tv26-drop-veil-badge">松手拉进电视 · 立刻开启语音通话</span><span class="tv26-drop-veil-sub">精准拖到某张浮空 Idea 上，还可直接带着该议题开聊</span>';
-            dropzone.querySelector('.tv26-screen')?.appendChild(veil);
-          }
-        }
+        syncPortalVisual();
       });
       dropzone.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -1985,10 +1986,7 @@
       });
       dropzone.addEventListener('dragleave', () => {
         STATE.dragDepth = Math.max(0, STATE.dragDepth - 1);
-        if (STATE.dragDepth === 0) {
-          dropzone.classList.remove('is-drag-over');
-          dropzone.querySelector('.tv26-drop-veil')?.remove();
-        }
+        syncPortalVisual();
       });
       dropzone.addEventListener('drop', (e) => {
         e.preventDefault();
@@ -2025,11 +2023,10 @@
       });
     });
 
-    // 4. 电视下巴触感调谐器（频道筛选 + 换台 ↻）
+    // 4. 电视下巴调谐器（频道筛选 + 换台 ↻）
     root.querySelectorAll('[data-channel-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const ch = btn.getAttribute('data-channel-filter');
-        STATE.channelFilter = ch;
+        STATE.channelFilter = btn.getAttribute('data-channel-filter');
         STATE.tuneOffset = 0;
         STATE.airingIdx = 0;
         STATE.hoveredIdeaId = null;
@@ -2045,9 +2042,7 @@
 
     // 5. 🎲 盲盒空降真实创始人
     root.querySelectorAll('[data-serendipity-dice]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        triggerSerendipityDice();
-      });
+      btn.addEventListener('click', () => triggerSerendipityDice());
     });
 
     // 6. 顶栏控制
@@ -2072,7 +2067,7 @@
       render();
     });
 
-    // 7. 4 态流转按钮
+    // 7. 4 态流转
     root.querySelectorAll('[data-open-idea]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-open-idea');
@@ -2084,6 +2079,11 @@
         playTone(440, 587, 0.14);
         render();
       });
+    });
+    root.querySelector('[data-chat-airing-now]')?.addEventListener('click', () => {
+      const sky = getSkyIdeas();
+      const airing = sky[STATE.airingIdx % Math.max(1, sky.length)];
+      enterCallWithPeople([], airing?.title);
     });
     root.querySelector('[data-back-broadcast]')?.addEventListener('click', () => {
       STATE.screenState = 'broadcast';
@@ -2111,8 +2111,7 @@
       enterCallWithPeople([], STATE.activeIdea?.title);
     });
     root.querySelector('[data-call-pair-now]')?.addEventListener('click', () => {
-      const pair = STATE.matchedPeople.slice(0, 2);
-      enterCallWithPeople(pair, STATE.activeIdea?.title);
+      enterCallWithPeople(STATE.matchedPeople.slice(0, 2), STATE.activeIdea?.title);
     });
     root.querySelectorAll('[data-pull-to-call]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -2145,7 +2144,7 @@
       });
     });
 
-    // 8. 底部极简遥控器
+    // 8. 底部遥控器
     root.querySelector('[data-remote-form]')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = root.querySelector('[data-remote-input]');
@@ -2161,7 +2160,6 @@
         render();
         return;
       }
-      // <50ms 瞬时打断当前播报
       const t0 = performance.now();
       STATE.turnEpoch += 1;
       cancelSpeech();
@@ -2203,7 +2201,7 @@
       }
     });
 
-    // 9. 独立弹窗开关
+    // 9. 弹窗开关
     root.querySelectorAll('[data-open-modal]').forEach(btn => {
       btn.addEventListener('click', () => {
         STATE.modal = btn.getAttribute('data-open-modal');
@@ -2218,7 +2216,7 @@
       el.addEventListener('click', (e) => e.stopPropagation());
     });
 
-    // 10. ⚡ 模型 / API 弹窗
+    // 10. ⚡ 模型 / API
     root.querySelectorAll('[data-models-tab]').forEach(btn => {
       btn.addEventListener('click', () => { STATE.modelsTab = btn.getAttribute('data-models-tab'); render(); });
     });
@@ -2326,7 +2324,7 @@
       render();
     });
 
-    // 13. + 丢进我的 Idea → 立即升空入星空并匹配 2,181 真人！
+    // 13. + 丢进我的 Idea
     root.querySelector('[data-add-idea-form]')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = new FormData(e.currentTarget).get('title')?.toString().trim();
@@ -2361,7 +2359,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 全局快捷键 & 窗口尺寸自适应重绘 SVG 光束
+   * 全局快捷键 & 自适应重绘 SVG 光束
    * -------------------------------------------------------------------------- */
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
